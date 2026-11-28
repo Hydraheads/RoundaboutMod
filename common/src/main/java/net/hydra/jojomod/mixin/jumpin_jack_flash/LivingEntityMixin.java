@@ -6,6 +6,9 @@ import net.hydra.jojomod.event.powers.jumpingJackFlash.ZeroGravityAccess;
 import net.hydra.jojomod.event.powers.jumpingJackFlash.ZeroGravityState;
 import net.hydra.jojomod.event.powers.jumpingJackFlash.ZeroGravitySystem;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -17,6 +20,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin implements ZeroGravityAccess {
+
+    @Unique
+    private static final EntityDataAccessor<Float> JJF_FIELD_VISUAL =
+            SynchedEntityData.defineId(LivingEntity.class, EntityDataSerializers.FLOAT);
+
+    @Inject(method = "defineSynchedData", at = @At("TAIL"))
+    private void jjf$defineFieldVisual(CallbackInfo ci) {
+        ((LivingEntity) (Object) this).getEntityData().define(JJF_FIELD_VISUAL, 0.0F);
+    }
+
+    @Override
+    public float jjf$getFieldVisual() {
+        return ((LivingEntity) (Object) this).getEntityData().get(JJF_FIELD_VISUAL);
+    }
 
     @Unique
     private final ZeroGravityState jjf$zeroGravityState =
@@ -35,6 +52,7 @@ public abstract class LivingEntityMixin implements ZeroGravityAccess {
         ZeroGravityState state =
                 jjf$zeroGravityState;
 
+        SpreadContactSystem.checkField(entity, state);
         ZeroGravitySystem.tickState(
                 entity
         );
@@ -48,10 +66,14 @@ public abstract class LivingEntityMixin implements ZeroGravityAccess {
                 state
         );
 
-        SpreadContactSystem.tick(
-                entity,
-                state
-        );
+        SpreadContactSystem.tick(entity, state);
+        if (!entity.level().isClientSide()) {
+            if (!state.isFieldCenter()) {
+                entity.getEntityData().set(JJF_FIELD_VISUAL, state.isZeroGravity() ? -1.0F : 0.0F);
+            } else if (entity.tickCount % 5 == 0 || jjf$getFieldVisual() <= 0.0F) {
+                entity.getEntityData().set(JJF_FIELD_VISUAL, state.getRadius());
+            }
+        }
     }
 
     @Override
