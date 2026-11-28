@@ -305,6 +305,60 @@ public class SilverChariotPharaohModel<T extends SilverChariotEntity> extends St
         return entity.getSkin() != SilverChariotEntity.PART_5 ? this.right_offhand_item : this.left_offhand_item;
     }
 
+    public void renderArmsOnlyForUserInFirstPersonControlMode() {
+        stand.skipDraw = true;
+        stand2.skipDraw = true;
+        head.skipDraw = true;
+        head2.skipDraw = true;
+        head_armor.skipDraw = true;
+
+        body.skipDraw = true;
+        body2.skipDraw = true;
+        torso.skipDraw = true;
+        upper_chest.skipDraw = true;
+        upper_chest_only.skipDraw = true;
+        chest_armor.skipDraw = true;
+
+        lower_chest.skipDraw = true;
+        lower_torso.skipDraw = true;
+        lower_armor.skipDraw = true;
+        // legs.skipDraw = true;
+        legs.visible = false;
+
+        // BAM.skipDraw = true;
+        BAM.visible = false;
+
+        right_arm.skipDraw = false;
+        left_arm.skipDraw = false;
+    }
+
+    public void resetSkipDraw() {
+        stand.skipDraw = false;
+        stand2.skipDraw = false;
+        head.skipDraw = false;
+        head2.skipDraw = false;
+        head_armor.skipDraw = false;
+
+        body.skipDraw = false;
+        body2.skipDraw = false;
+        torso.skipDraw = false;
+        upper_chest.skipDraw = false;
+        upper_chest_only.skipDraw = false;
+        chest_armor.skipDraw = false;
+
+        lower_chest.skipDraw = false;
+        lower_torso.skipDraw = false;
+        lower_armor.skipDraw = false;
+        // legs.skipDraw = false;
+        legs.visible = true;
+
+        // BAM.skipDraw = false;
+        BAM.visible = true;
+
+        right_arm.skipDraw = false;
+        left_arm.skipDraw = false;
+    }
+
     PowersSilverChariot powers = new PowersSilverChariot(null);
 
     @Override
@@ -319,9 +373,19 @@ public class SilverChariotPharaohModel<T extends SilverChariotEntity> extends St
             partial = 1.4f - Math.min(0.5f,0.9f*((float) pEntity.getMeltLevel()));
             full = 1.16666f - Math.min(0.5f,0.07f*((float) pEntity.getMeltLevel()));
         }
+        /*
         this.head.visible = !(pEntity.isRemoteControlled()
                 && pEntity.getUser() == minecraft.player
                 && minecraft.options.getCameraType().isFirstPerson());
+        */
+        if ((pEntity.isRemoteControlled()
+                && pEntity.getUser() == minecraft.player
+                && minecraft.options.getCameraType().isFirstPerson())) {
+            this.renderArmsOnlyForUserInFirstPersonControlMode();
+        } else {
+            resetSkipDraw();
+        }
+
         // if (!pEntity.isPart5Skin()) {
         if (pEntity.isRightHanded()) {
             this.right_sword.visible = true;
@@ -409,7 +473,7 @@ public class SilverChariotPharaohModel<T extends SilverChariotEntity> extends St
         this.animate(pEntity.scMiningBarrageLeft, SilverChariotAnimations.LeftBarrage(), pAgeInTicks, 1.65f);
         this.animate(pEntity.scBarrageFinisherRight, SilverChariotAnimations.RightHit3(), pAgeInTicks, 2.2f);
         this.animate(pEntity.scBarrageFinisherLeft, SilverChariotAnimations.LeftHit3(), pAgeInTicks, 2.2f);
-        this.animate(pEntity.scArmourShed, SilverChariotAnimations.ArmorShed(), pAgeInTicks, 0.2f);
+        this.animate(pEntity.scArmourShed, SilverChariotAnimations.ArmorShed(), pAgeInTicks, 1f);
         this.animate(pEntity.grabbedStandByBlackSabbath, MobSoulAnimation.grabbed_humanoid_stand,  pAgeInTicks, 1f);
         if (!pEntity.getArmoured()) {
             float time = (pEntity.tickCount + pAgeInTicks) * SilverChariotBaseRenderer.unarmouredOscillationSpeed();
