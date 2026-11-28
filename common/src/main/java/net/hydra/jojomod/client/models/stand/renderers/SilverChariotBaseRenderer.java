@@ -9,6 +9,7 @@ import net.hydra.jojomod.client.SilverChariotAfterimageState;
 import net.hydra.jojomod.client.gui.PowerInventoryMenu;
 import net.hydra.jojomod.client.models.layers.ModEntityRendererClient;
 import net.hydra.jojomod.client.models.stand.SilverChariotModel;
+import net.hydra.jojomod.client.models.stand.SilverChariotPharaohModel;
 import net.hydra.jojomod.client.models.stand.StandModel;
 import net.hydra.jojomod.entity.stand.SilverChariotEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
@@ -186,11 +187,19 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
             this.model.stand.visible = !(!renderAfterimagesInFirstPerson
                     && mobEntity.getUser() == minecraft.player
                     && minecraft.options.getCameraType().isFirstPerson());
+            if (model instanceof SilverChariotModel<SilverChariotEntity> scm) {
+                scm.resetSkipDraw();
+            } else if (model instanceof SilverChariotPharaohModel<SilverChariotEntity> scpm) {
+                scpm.resetSkipDraw();
+            }
             this.renderAfterimages(mobEntity, entityYaw, partialTicks, matrixStack, vertexConsumerProvider, packedLight, alpha);
             this.model.stand.visible = isStandVisible;
+            /*
             this.model.head.visible = !(mobEntity.isRemoteControlled()
                     && mobEntity.getUser() == minecraft.player
                     && minecraft.options.getCameraType().isFirstPerson());
+
+             */
         }
         // this.model.setAlpha(1f);
         // this.model.getHead().visible = true;
