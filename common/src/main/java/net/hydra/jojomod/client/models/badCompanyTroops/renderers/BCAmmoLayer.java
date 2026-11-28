@@ -42,7 +42,7 @@ public class BCAmmoLayer<T extends BCTroop, M extends StandModel<T>> extends Ren
     public void render(PoseStack matrixStack, MultiBufferSource bufferSource, int i, T mobEntity, float $$4, float $$5, float $$6, float $$7, float $$8, float $$9) {
         LivingEntity User = mobEntity.getUser();
 
-        if (!ClientUtil.isPlayer(User) || !mobEntity.isRecharging()) {return; }
+        if (!ClientUtil.isPlayer(User) || !mobEntity.isRechargingClient()) {return; }
 
         if (((((IEntityAndData)User).roundabout$getTrueInvisibility() > -1) ||
                 ((IEntityAndData)mobEntity).roundabout$getTrueInvisibility() > -1)
@@ -60,7 +60,7 @@ public class BCAmmoLayer<T extends BCTroop, M extends StandModel<T>> extends Ren
 
             matrixStack.pushPose();
 
-            float height = (mobEntity.getNameTagOffsetY() + 0.275F);
+            float height = (mobEntity.getNameTagOffsetY() + 2.75F);
 
             // Orient the texture
             matrixStack.scale(1, 1, 1);

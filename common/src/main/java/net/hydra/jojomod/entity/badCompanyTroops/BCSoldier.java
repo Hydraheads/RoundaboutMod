@@ -154,13 +154,7 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
         }
         shootingTicks--;
 
-        if (chargeTicks > -1) {
-            chargeTicks--;
-            if (chargeTicks <= 0) {
-                bulletsLeft = getBulletsAmount();
-                chargeTicks = -1;
-            }
-        }
+
 
 
     }
@@ -242,9 +236,7 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
             shootSingleBulletAtPosition(getEyePosition(1), target);
         }
 
-        bulletsLeft--;
-        if (bulletsLeft <= 0) { chargeTicks = getRechargeTime(); }
-        fireCooldown = getFireCooldownMax();
+        rechargeCheck();
         return true;
     }
 
@@ -269,13 +261,11 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
         return random.nextFloat(1.7F - 1.5F) + 1.5F;
     }
 
-    public int getRechargeTime() {
+    protected int getRechargeTime() {
         return 50 + (getBundle() ? 50 : 0);
     }
 
-    public int getBulletsAmount() { return 12; }
-    private int chargeTicks = -1;
-    public int bulletsLeft = getBulletsAmount();
+
     public int shootingTicks = 0;
 
     @Override
@@ -287,5 +277,5 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
         return false;
     }
 
-    public boolean isRecharging() {return chargeTicks > 0;}
+
 }

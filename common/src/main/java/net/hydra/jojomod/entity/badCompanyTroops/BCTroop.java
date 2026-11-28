@@ -4,14 +4,17 @@ import net.hydra.jojomod.entity.corpses.FallenMob;
 import net.hydra.jojomod.entity.stand.MultipleTypeStand;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.index.BadCompanyTactics;
+import net.hydra.jojomod.event.index.PacketDataIndex;
 import net.hydra.jojomod.event.index.Tactics;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.stand.powers.PowersBadCompany;
 import net.hydra.jojomod.stand.powers.PowersSurvivor;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -111,7 +114,23 @@ public class BCTroop extends MultipleTypeStand {
 
         setBodyRotationY(yaw);
 
+        if (chargeTicks > -1) {
+            chargeTicks--;
+            if (chargeTicks <= 0) {
+                bulletsLeft = getBulletsAmount();
+                chargeTicks = -1;
+                if (getUser() instanceof ServerPlayer PL) {
+                    S2CPacketUtil.sendGenericIntIntToClientPacket(PL, PacketDataIndex.S2C_BAD_COMPANY_RELOAD, getId(), 0);
+                }
+            }
+        }
+
     }
+
+
+    public int getBulletsAmount() { return 12; }
+    protected int chargeTicks = -1;
+    public int bulletsLeft = getBulletsAmount();
 
     public static int getMaximumRange() { return 15; }
     public static int getMaximumRangeBullets() { return 18; }
@@ -153,5 +172,29 @@ public class BCTroop extends MultipleTypeStand {
         return false;
     }
 
-    public boolean isRecharging() {return false;}
+    public boolean isRecharging() {return chargeTicks > 0;}
+
+    protected boolean rechargingClient = false;
+
+    public boolean isRechargingClient() {
+        return rechargingClient;
+    }
+    public void setRechargingClient(boolean value) {
+        rechargingClient = value;
+    }
+
+    protected int getRechargeTime() {
+        return 50;
+    }
+
+    protected void rechargeCheck() {
+        bulletsLeft--;
+        if (bulletsLeft <= 0) {
+            chargeTicks = getRechargeTime();
+            if (getUser() instanceof ServerPlayer PL) {
+                S2CPacketUtil.sendGenericIntIntToClientPacket(PL, PacketDataIndex.S2C_BAD_COMPANY_RELOAD, getId(), 1);
+            }
+        }
+        fireCooldown = getFireCooldownMax();
+    }
 }
