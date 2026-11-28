@@ -1117,6 +1117,14 @@ public class SilverChariotEntity extends FollowingStandEntity {
     }
 
     @Override
+    protected float getStandingEyeHeight(Pose $$0, EntityDimensions $$1) {
+        if (isRemoteControlled()) {
+            return 1.62F;
+        }
+        return super.getStandingEyeHeight($$0, $$1);
+    }
+
+    @Override
     public boolean hurt(DamageSource source, float amount) {
         // TODO: Silver Chariot should receive more damage while not armoured
         float amountNew = amount;
