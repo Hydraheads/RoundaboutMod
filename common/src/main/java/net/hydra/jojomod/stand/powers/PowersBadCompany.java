@@ -157,7 +157,7 @@ public class PowersBadCompany extends NewDashPreset {
         Minecraft mc = Minecraft.getInstance();
 
         StandIndicatorsRenderer.renderSimpleIconOnTop(LE, matrixStack, bufferSource, mc.getEntityRenderDispatcher(),
-                0.275F, 0.25f, StandIcons.BAD_COMPANY_AMMUNITION);
+                0.325F, 0.25f, StandIcons.BAD_COMPANY_AMMUNITION);
     }
 
     @Override

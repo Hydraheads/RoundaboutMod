@@ -2000,6 +2000,12 @@ public class ModSounds {
     public static final String BC_UI_SELECT = "bc_ui_select";
     public static final ResourceLocation BC_UI_SELECT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+BC_UI_SELECT);
     public static SoundEvent BC_UI_SELECT_EVENT = SoundEvent.createVariableRangeEvent(BC_UI_SELECT_ID);
+    public static final String BC_SOLDIER_SHOT = "bc_soldier_shot";
+    public static final ResourceLocation BC_SOLDIER_SHOT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+BC_SOLDIER_SHOT);
+    public static SoundEvent BC_SOLDIER_SHOT_EVENT = SoundEvent.createVariableRangeEvent(BC_SOLDIER_SHOT_ID);
+    public static final String BC_BUNDLE_SHOT = "bc_bundle_shot";
+    public static final ResourceLocation BC_BUNDLE_SHOT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+BC_BUNDLE_SHOT);
+    public static SoundEvent BC_BUNDLE_SHOT_EVENT = SoundEvent.createVariableRangeEvent(BC_BUNDLE_SHOT_ID);
 
     public static final String BC_SUMMON = "bc_summon";
     public static final ResourceLocation BC_SUMMON_ID = new ResourceLocation(Roundabout.MOD_ID+":"+BC_SUMMON);

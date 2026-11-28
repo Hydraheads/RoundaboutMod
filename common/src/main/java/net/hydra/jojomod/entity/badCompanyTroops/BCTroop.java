@@ -1,20 +1,25 @@
 package net.hydra.jojomod.entity.badCompanyTroops;
 
 import net.hydra.jojomod.entity.corpses.FallenMob;
+import net.hydra.jojomod.entity.projectile.BadCompanyBulletEntity;
 import net.hydra.jojomod.entity.stand.MultipleTypeStand;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.index.BadCompanyTactics;
 import net.hydra.jojomod.event.index.PacketDataIndex;
 import net.hydra.jojomod.event.index.Tactics;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersBadCompany;
 import net.hydra.jojomod.stand.powers.PowersSurvivor;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -24,6 +29,9 @@ import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.Random;
 
 public class BCTroop extends MultipleTypeStand {
     protected BCTroop(EntityType<? extends MultipleTypeStand> entityType, Level world) {
@@ -197,4 +205,48 @@ public class BCTroop extends MultipleTypeStand {
         }
         fireCooldown = getFireCooldownMax();
     }
+
+    public boolean shootAt(LivingEntity target) {
+        getLookControl().setLookAt(target, 30.0F, 30.0F);
+        return shootAtPosition(target.getEyePosition(1), false);
+    }
+    public boolean shootAtPosition(Vec3 target) {
+        return shootAtPosition(target, true);
+    }
+    public boolean shootAtPosition(Vec3 target, boolean look) {
+        if (look) lookAt(EntityAnchorArgument.Anchor.FEET, target);
+
+        getNavigation().stop();
+
+        if (bulletsLeft <= 0 || fireCooldown > 0) { return false; }
+
+        shootSingleBulletAtPosition(getEyePosition(1), target);
+
+
+        rechargeCheck();
+        return true;
+    }
+
+    public void shootSingleBulletAt(Vec3 positionShoot, LivingEntity target) {
+        shootSingleBulletAtPosition(positionShoot, target.getEyePosition(1));
+    }
+
+    public void shootSingleBulletAtPosition(Vec3 positionShoot, Vec3 targetPosition) {
+        BadCompanyBulletEntity bullet = new BadCompanyBulletEntity(level(), getUser());
+        level().addFreshEntity(bullet);
+        bullet.absMoveTo(positionShoot.x, positionShoot.y, positionShoot.z);
+        bullet.shoot(targetPosition.x - positionShoot.x, targetPosition.y - positionShoot.y, targetPosition.z - positionShoot.z, 3.5F, 1.25F);
+        level().playSound(null, this.blockPosition(), getFireSound(), SoundSource.PLAYERS, getFireSoundVolume(), getFireSoundPitch());
+    }
+
+    public float getFireSoundPitch() {
+        Random random = new Random();
+        return random.nextFloat(1.7F - 1.5F) + 1.5F;
+    }
+
+
+    public SoundEvent getFireSound() { return ModSounds.TOMMY_FIRE_EVENT; }
+
+    public float getFireSoundVolume() { return 5.0F; }
+
 }
