@@ -154,13 +154,7 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
         }
         shootingTicks--;
 
-        if (chargeTicks > -1) {
-            chargeTicks--;
-            if (chargeTicks <= 0) {
-                bulletsLeft = getBulletsAmount();
-                chargeTicks = -1;
-            }
-        }
+
 
 
     }
@@ -242,9 +236,7 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
             shootSingleBulletAtPosition(getEyePosition(1), target);
         }
 
-        bulletsLeft--;
-        if (bulletsLeft <= 0) { chargeTicks = getRechargeTime(); }
-        fireCooldown = getFireCooldownMax();
+        rechargeCheck();
         return true;
     }
 
@@ -260,22 +252,37 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
         level().playSound(null, this.blockPosition(), getFireSound(), SoundSource.PLAYERS, getFireSoundVolume(), getFireSoundPitch());
     }
 
-    public SoundEvent getFireSound() { return ModSounds.TOMMY_FIRE_EVENT; }
-
-    public float getFireSoundVolume() { return 7.0F; }
-
-    public float getFireSoundPitch() {
-        Random random = new Random();
-        return random.nextFloat(1.7F - 1.5F) + 1.5F;
+    public SoundEvent getFireSound() {
+        if (getBundle()) { return ModSounds.BC_BUNDLE_SHOT_EVENT; }
+        return ModSounds.BC_SOLDIER_SHOT_EVENT;
     }
 
-    public int getRechargeTime() {
+    public float getFireSoundVolume() {
+        if (getBundle()) {
+            return 0.4F;
+        }
+        return 4.5F + (getRandom().nextFloat()*0.5F);
+    }
+
+    public int getFireCooldownMax() {
+        if (getBundle()) {
+            return 4;
+        }else {
+            return 2;
+        }
+    }
+
+    public float getFireSoundPitch() {
+        return 1f;
+        //Random random = new Random();
+        //return random.nextFloat(1.7F - 1.5F) + 1.5F;
+    }
+
+    protected int getRechargeTime() {
         return 50 + (getBundle() ? 50 : 0);
     }
 
-    public int getBulletsAmount() { return 12; }
-    private int chargeTicks = -1;
-    public int bulletsLeft = getBulletsAmount();
+
     public int shootingTicks = 0;
 
     @Override
@@ -287,5 +294,5 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
         return false;
     }
 
-    public boolean isRecharging() {return chargeTicks > 0;}
+
 }

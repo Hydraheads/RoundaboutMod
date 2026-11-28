@@ -166,10 +166,6 @@ public class BadCompanyBulletEntity extends AbstractArrow {
         ((IAbstractArrowAccess)this).roundabout$setLastState(this.level().getBlockState($$0.getBlockPos()));
         BlockState BSS = this.level().getBlockState($$0.getBlockPos());
         BSS.onProjectileHit(this.level(), BSS, $$0, this);
-        Vec3 $$1 = $$0.getLocation().subtract(this.getX(), this.getY(), this.getZ());
-        this.setDeltaMovement($$1);
-        Vec3 $$2 = $$1.normalize().scale(0.05F);
-        this.setPosRaw(this.getX() - $$2.x, this.getY() - $$2.y, this.getZ() - $$2.z);
         this.playSound(ModSounds.BULLET_PENTRATION_EVENT, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
         this.inGround = true;
         this.shakeTime = 7;
@@ -178,7 +174,7 @@ public class BadCompanyBulletEntity extends AbstractArrow {
         this.setSoundEvent(SoundEvents.ARROW_HIT);
         this.setShotFromCrossbow(false);
         ((IAbstractArrowAccess)this).roundabout$resetPiercedEntities();
-        discard();
+        this.discard();
     }
 
     @Override

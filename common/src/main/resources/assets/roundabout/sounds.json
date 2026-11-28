@@ -5124,6 +5124,21 @@
       "roundabout:silver_chariot_whiff_2"
     ]
   },
+  "bc_soldier_shot": {
+    "subtitle" : "sounds.roundabout.bc_soldier_shot",
+    "sounds": [
+      "roundabout:bc_shot1",
+      "roundabout:bc_shot2",
+      "roundabout:bc_shot3",
+      "roundabout:bc_shot4"
+    ]
+  },
+  "bc_bundle_shot": {
+    "subtitle" : "sounds.roundabout.bc_blunde_shot",
+    "sounds": [
+      "roundabout:bc_bundleshot"
+    ]
+  },
   "bc_parachute_open": {
     "subtitle" : "sounds.roundabout.bc_parachute_open",
     "sounds": [

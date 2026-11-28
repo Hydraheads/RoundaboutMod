@@ -1319,6 +1319,10 @@ public class ForgeSounds {
             register(ModSounds.BC_PARACHUTE_OPEN, ModSounds.BC_PARACHUTE_OPEN_ID);
     public static final RegistryObject<SoundEvent> BC_PARACHUTE_LOOP =
             register(ModSounds.BC_PARACHUTE_LOOP, ModSounds.BC_PARACHUTE_LOOP_ID);
+    public static final RegistryObject<SoundEvent> BC_SOLDIER_SHOT =
+            register(ModSounds.BC_SOLDIER_SHOT, ModSounds.BC_SOLDIER_SHOT_ID);
+    public static final RegistryObject<SoundEvent> BC_BUNDLE_SHOT =
+            register(ModSounds.BC_BUNDLE_SHOT, ModSounds.BC_BUNDLE_SHOT_ID);
 
     public static final RegistryObject<SoundEvent> PLANET_WAVES_SUMMON =
             register(ModSounds.PLANET_WAVES_SUMMON, ModSounds.PLANET_WAVES_SUMMON_ID);
