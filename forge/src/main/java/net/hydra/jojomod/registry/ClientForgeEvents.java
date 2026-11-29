@@ -81,6 +81,7 @@ public class ClientForgeEvents {
             ItemBlockRenderTypes.setRenderLayer(ForgeBlocks.GE_VINE.get(), RenderType.cutout());
 
             Sheets.addWoodType(ModBlocks.GINKGO_WOOD_TYPE);
+            TrailRenderer.init();
         });
 
     }
@@ -190,6 +191,7 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.STRAY_CAT.get(), StrayCatEntityRenderer::new);
         event.registerEntityRenderer(ForgeEntities.METALLICA_KNIFE.get(), MetallicaKnifeRenderer::new);
         event.registerEntityRenderer(ForgeEntities.RATT_DART.get(), RattDartRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.BAD_COMPANY_TANK_MISSEL_ENTITY.get(), BadCompanyTankMisselRenderer::new);
         event.registerEntityRenderer(ForgeEntities.POISON_LLAMA_SPIT.get(), PoisonLlamaSpitRenderer::new);
         event.registerEntityRenderer(ForgeEntities.THROWN_MATCH.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ForgeEntities.THROWN_WATER_BOTTLE.get(), ThrownItemRenderer::new);
@@ -411,6 +413,7 @@ public class ClientForgeEvents {
         event.registerLayerDefinition(ModEntityRendererClient.SILVER_CHARIOT_RAPIER_PLATFORM_LAYER, SilverChariotRapierPlatformModel::createBodyLayer);
         event.registerLayerDefinition(ModEntityRendererClient.KNIFE_LAYER, KnifeModel::createBodyLayer);
         event.registerLayerDefinition(ModEntityRendererClient.RATT_DART_LAYER, RattDartModel::getTexturedModelData);
+        event.registerLayerDefinition(ModEntityRendererClient.BAD_COMPANY_MISSEL_TANK_LAYER, RattDartModel::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.TUSK1_NAIL_MODEL, Tusk1NailModel::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.HARPOON_LAYER, HarpoonModel::createBodyLayer);
         event.registerLayerDefinition(ModEntityRendererClient.HAND_BLOCK_LAYER, HandRenderer::createHandLayer);
@@ -419,6 +422,7 @@ public class ClientForgeEvents {
         event.registerLayerDefinition(ModEntityRendererClient.BLADED_BOWLER_HAT_LAYER, BladedBowlerHatModel::createBodyLayer);
         event.registerLayerDefinition(ModEntityRendererClient.TUSK_HOLE_LAYER, TuskHoleModel::createBodyLayer);
         event.registerLayerDefinition(ModEntityRendererClient.ROUNDABOUT_BULLET_LAYER, RoundaboutBulletModel::createBodyLayer);
+        event.registerLayerDefinition(ModEntityRendererClient.BAD_COMPANY_BULLET_LAYER, RoundaboutBulletModel::createBodyLayer);
         event.registerLayerDefinition(ModEntityRendererClient.CROSSFIRE_LAYER, CrossfireHurricaneModel::createBodyLayer);
         event.registerLayerDefinition(ModEntityRendererClient.CROSSFIRE_FIRESTORM_LAYER, CrossfireFirestormModel::createBodyLayer);
         event.registerLayerDefinition(ModEntityRendererClient.LIFE_DETECTOR, LifeTrackerModel::createBodyLayer);
@@ -523,6 +527,8 @@ public class ClientForgeEvents {
         ModStrayModels.ratTailPart = new RatTailPart();
         ModStrayModels.ratHatPart = new RatHatPart();
         ModStrayModels.timHatPart = new TimHatPart();
+        ModStrayModels.magentaHatPart = new MagentaHatPart();
+        ModStrayModels.magentaClothPart = new MagentaClothPart();
         ModStrayModels.ratLeftLegPart = new RatLeftLegPart();
         ModStrayModels.ratRightLegPart = new RatRightLegPart();
         ModStrayModels.LegCloakPart = new LegCloakPart();
@@ -543,6 +549,7 @@ public class ClientForgeEvents {
         ModStrayModels.extraHairPart = new ExtraHairPart();
         ModStrayModels.oyecomovaHatPart = new OyecomovaHatPart();
         ModStrayModels.extraHairDecorationPart = new ExtraHairDecorationPart();
+        ModStrayModels.giornoHair = new GiornoHairPart();
 
         ModStrayModels.GERoots = new GERootsModel();
 
@@ -720,6 +727,13 @@ public class ClientForgeEvents {
         event.registerSpriteSet(ForgeParticles.PUZZLE_PARTICLE.get(), PuzzleParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.VITAL_ESSENCE.get(), VitalEssenceParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.GE_WAVE.get(), GEWaveParticle.Provider::new);
+        event.registerSpriteSet(ForgeParticles.GOLDEN_CLOUD.get(), GoldenCloudParticle.Provider::new);
+        event.registerSpriteSet(ForgeParticles.GOLDEN_CLOUD_SMALL_A.get(), GoldenCloudSmallParticle.Provider::new);
+        event.registerSpriteSet(ForgeParticles.GOLDEN_CLOUD_SMALL_B.get(), GoldenCloudSmallParticle.Provider::new);
+        event.registerSpriteSet(ForgeParticles.GOLDEN_CLOUD_SMALL_C.get(), GoldenCloudSmallParticle.Provider::new);
+        event.registerSpriteSet(ForgeParticles.GOLDEN_CLOUD_SMALL_D.get(), GoldenCloudSmallParticle.Provider::new);
+        event.registerSpriteSet(ForgeParticles.GE_SKIN_CRACK.get(), GESkinCrackParticle.Provider::new);
+        event.registerSpriteSet(ForgeParticles.REQUIEM_FLARE.get(), RequiemFlareParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.AUTUMN_LEAVES.get(), AutumnLeavesParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.GINKGO_LEAVES.get(), GinkgoLeavesParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.RAIN_BUBBLE.get(), RainBubbleParticle.Provider::new);

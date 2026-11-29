@@ -423,6 +423,8 @@ public class FabricItems {
     public static Item SPEEDWAGON_FOUNDATION_MASK = registerItem("speedwagon_foundation_mask", new MaskItem(new Item.Properties().stacksTo(1), new SpeedwagonFoundationVisage(null)));
     public static Item STRAIZO_VAMPIRE_MASK = registerItem("straizo_vampire_mask", new MaskItem(new Item.Properties().stacksTo(1), new StraizoVampireVisage(null)));
     public static Item JOTARO_MASK = registerItem("jotaro_mask", new MaskItem(new Item.Properties().stacksTo(1), new JotaroVisage(null)));
+    public static Item GIORNO_MASK = registerItem("giorno_mask", new MaskItem(new Item.Properties().stacksTo(1), new GiornoVisage(null)));
+    public static Item GIORNO_BOSS_MASK = registerItem("giorno_boss_mask", new MaskItem(new Item.Properties().stacksTo(1), new GiornoBossVisage(null)));
     public static Item DIAVOLO_MASK = registerItem("diavolo_mask", new MaskItem(new Item.Properties().stacksTo(1), new DiavoloVisage(null)));
     public static Item DOPPIO_MASK = registerItem("doppio_mask", new MaskItem(new Item.Properties().stacksTo(1), new DoppioVisage(null)));
     public static Item BOSS_MASK = registerItem("boss_mask", new MaskItem(new Item.Properties().stacksTo(1), new BossVisage(null)));
@@ -437,6 +439,7 @@ public class FabricItems {
     public static Item GYRO_MASK = registerItem("gyro_mask", new MaskItem(new Item.Properties().stacksTo(1), new GyroVisage(null)));
     public static Item SANDMAN_MASK = registerItem("sandman_mask", new MaskItem(new Item.Properties().stacksTo(1), new SandmanVisage(null)));
     public static Item TIM_MASK = registerItem("tim_mask", new MaskItem(new Item.Properties().stacksTo(1), new TimVisage(null)));
+    public static Item MAGENTA_MAGENTA_MASK = registerItem("magenta_magenta_mask", new MaskItem(new Item.Properties().stacksTo(1), new MagentaMagentaVisage(null)));
     public static Item SHADOW_DIO_MASK = registerItem("shadow_dio_mask", new MaskItem(new Item.Properties().stacksTo(1), new ShadowDIOVisage(null)));
     public static Item DIO_VAMPIRE_MASK = registerItem("dio_vampire_mask", new MaskItem(new Item.Properties().stacksTo(1), new DioVampireVisage(null)));
     public static Item AVDOL_MASK = registerItem("avdol_mask", new MaskItem(new Item.Properties().stacksTo(1), new AvdolVisage(null)));
@@ -706,6 +709,7 @@ public class FabricItems {
                         entries.accept(POCOLOCO_MASK);
                         entries.accept(OYECOMOVA_MASK);
                         entries.accept(TIM_MASK);
+                        entries.accept(MAGENTA_MAGENTA_MASK);
                         entries.accept(SHERIFF_MASK);
                         entries.accept(RINGO_MASK);
                         entries.accept(VALENTINE_MASK);
@@ -942,6 +946,8 @@ public class FabricItems {
                         entries.accept(STAND_DISC_GOLD_EXPERIENCE);
                         entries.accept(MAX_STAND_DISC_GOLD_EXPERIENCE);
                         entries.accept(CREATIVE_STAND_DISC_GER);
+                        entries.accept(GIORNO_MASK);
+                        entries.accept(GIORNO_BOSS_MASK);
                         entries.accept(STAND_DISC_20_CENTURY_BOY);
                         entries.accept(STAND_DISC_TUSK);
                         entries.accept(MAX_STAND_DISC_TUSK);
@@ -1264,6 +1270,8 @@ public class FabricItems {
         ModItems.SPEEDWAGON_FOUNDATION_MASK = SPEEDWAGON_FOUNDATION_MASK;
         ModItems.STRAIZO_VAMPIRE_MASK = STRAIZO_VAMPIRE_MASK;
         ModItems.JOTARO_MASK = JOTARO_MASK;
+        ModItems.GIORNO_MASK = GIORNO_MASK;
+        ModItems.GIORNO_BOSS_MASK = GIORNO_BOSS_MASK;
         ModItems.DIAVOLO_MASK = DIAVOLO_MASK;
         ModItems.DOPPIO_MASK = DOPPIO_MASK;
         ModItems.BOSS_MASK = BOSS_MASK;
@@ -1274,6 +1282,7 @@ public class FabricItems {
         ModItems.GYRO_MASK = GYRO_MASK;
         ModItems.SANDMAN_MASK = SANDMAN_MASK;
         ModItems.TIM_MASK = TIM_MASK;
+        ModItems.MAGENTA_MAGENTA_MASK = MAGENTA_MAGENTA_MASK;
         ModItems.OYECOMOVA_MASK = OYECOMOVA_MASK;
         ModItems.ABBACCHIO_MASK = ABBACCHIO_MASK;
         ModItems.SHADOW_DIO_MASK = SHADOW_DIO_MASK;

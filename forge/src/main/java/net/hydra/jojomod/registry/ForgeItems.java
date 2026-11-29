@@ -1105,6 +1105,10 @@ public class ForgeItems {
             () -> new MaskItem(new Item.Properties().stacksTo(1), new GhiaccioVisage(null))));
     public static final RegistryObject<Item> CIOCCOLATA_MASK = addToTab(ITEMS.register("cioccolata_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new CioccolataVisage(null))));
+    public static final RegistryObject<Item> GIORNO_MASK = addToWIPTab(ITEMS.register("giorno_mask",
+            () -> new MaskItem(new Item.Properties().stacksTo(1), new GiornoVisage(null))));
+    public static final RegistryObject<Item> GIORNO_BOSS_MASK = addToWIPTab(ITEMS.register("giorno_boss_mask",
+            () -> new MaskItem(new Item.Properties().stacksTo(1), new GiornoBossVisage(null))));
     public static final RegistryObject<Item> BOSS_MASK = addToTab(ITEMS.register("boss_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new BossVisage(null))));
     public static final RegistryObject<Item> DIAVOLO_MASK = addToTab(ITEMS.register("diavolo_mask",
@@ -1143,6 +1147,8 @@ public class ForgeItems {
             () -> new MaskItem(new Item.Properties().stacksTo(1), new OyecomovaVisage(null))));
     public static final RegistryObject<Item> TIM_MASK = addToTab(ITEMS.register("tim_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new TimVisage(null))));
+    public static final RegistryObject<Item> MAGENTA_MAGENTA_MASK = addToTab(ITEMS.register("magenta_magenta_mask",
+            () -> new MaskItem(new Item.Properties().stacksTo(1), new MagentaMagentaVisage(null))));
     public static final RegistryObject<Item> SHERIFF_MASK = addToTab(ITEMS.register("sheriff_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new SheriffVisage(null))));
     public static final RegistryObject<Item> RINGO_MASK = addToTab(ITEMS.register("ringo_mask",

@@ -751,6 +751,8 @@ public class ForgeEvents {
         ModItems.JOTARO_MASK = ForgeItems.JOTARO_MASK.get();
         ModItems.JOTARO_4_MASK = ForgeItems.JOTARO_4_MASK.get();
         ModItems.JOTARO_6_MASK = ForgeItems.JOTARO_6_MASK.get();
+        ModItems.GIORNO_MASK = ForgeItems.GIORNO_MASK.get();
+        ModItems.GIORNO_BOSS_MASK = ForgeItems.GIORNO_BOSS_MASK.get();
         ModItems.DIAVOLO_MASK = ForgeItems.DIAVOLO_MASK.get();
         ModItems.BOSS_MASK = ForgeItems.BOSS_MASK.get();
         ModItems.DOPPIO_MASK = ForgeItems.DOPPIO_MASK.get();
@@ -788,6 +790,7 @@ public class ForgeEvents {
         ModItems.DIEGO_MASK = ForgeItems.DIEGO_MASK.get();
         ModItems.DIEGO_2_MASK = ForgeItems.DIEGO_2_MASK.get();
         ModItems.TIM_MASK = ForgeItems.TIM_MASK.get();
+        ModItems.MAGENTA_MAGENTA_MASK = ForgeItems.MAGENTA_MAGENTA_MASK.get();
         ModItems.OYECOMOVA_MASK = ForgeItems.OYECOMOVA_MASK.get();
         ModItems.ABBACCHIO_MASK = ForgeItems.ABBACCHIO_MASK.get();
         ModItems.SHERIFF_MASK = ForgeItems.SHERIFF_MASK.get();
@@ -954,6 +957,13 @@ public class ForgeEvents {
         ModParticles.PUZZLE_PARTICLE = ForgeParticles.PUZZLE_PARTICLE.get();
         ModParticles.VITAL_ESSENCE = ForgeParticles.VITAL_ESSENCE.get();
         ModParticles.GE_WAVE = ForgeParticles.GE_WAVE.get();
+        ModParticles.GOLDEN_CLOUD = ForgeParticles.GOLDEN_CLOUD.get();
+        ModParticles.GOLDEN_CLOUD_SMALL_A = ForgeParticles.GOLDEN_CLOUD_SMALL_A.get();
+        ModParticles.GOLDEN_CLOUD_SMALL_B = ForgeParticles.GOLDEN_CLOUD_SMALL_B.get();
+        ModParticles.GOLDEN_CLOUD_SMALL_C = ForgeParticles.GOLDEN_CLOUD_SMALL_C.get();
+        ModParticles.GOLDEN_CLOUD_SMALL_D = ForgeParticles.GOLDEN_CLOUD_SMALL_D.get();
+        ModParticles.GE_SKIN_CRACK = ForgeParticles.GE_SKIN_CRACK.get();
+        ModParticles.REQUIEM_FLARE = ForgeParticles.REQUIEM_FLARE.get();
         ModParticles.AUTUMN_LEAVES = ForgeParticles.AUTUMN_LEAVES.get();
         ModParticles.GINKGO_LEAVES = ForgeParticles.GINKGO_LEAVES.get();
         ModParticles.RAIN_BUBBLE = ForgeParticles.RAIN_BUBBLE.get();
@@ -1109,6 +1119,7 @@ public class ForgeEvents {
         ModEntities.STEP_RULE = ForgeEntities.STEP_RULE.get();
         ModEntities.METALLICA_KNIFE = ForgeEntities.METALLICA_KNIFE.get();
         ModEntities.RATT_DART = ForgeEntities.RATT_DART.get();
+        ModEntities.BAD_COMPANY_TANK_MISSEL_ENTITY = ForgeEntities.BAD_COMPANY_TANK_MISSEL_ENTITY.get();
         ModEntities.POISON_LLAMA_SPIT = ForgeEntities.POISON_LLAMA_SPIT.get();
         ModEntities.THROWN_MATCH = ForgeEntities.THROWN_MATCH.get();
         ModEntities.STRAY_CAT_AIRBUBBLE = ForgeEntities.STRAY_CAT_AIRBUBBLE.get();

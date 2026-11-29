@@ -1594,6 +1594,10 @@ public class ModSounds {
     public static final ResourceLocation SILVER_CHARIOT_RAPIER_SLASH_ID = new ResourceLocation(Roundabout.MOD_ID+":"+SILVER_CHARIOT_RAPIER_SLASH);
     public static SoundEvent SILVER_CHARIOT_RAPIER_SLASH_EVENT = SoundEvent.createVariableRangeEvent(SILVER_CHARIOT_RAPIER_SLASH_ID);
 
+    public static final String SILVER_CHARIOT_RAPIER_SLASH_ENTITY_HIT = "silver_chariot_rapier_slash_entity_hit";
+    public static final ResourceLocation SILVER_CHARIOT_RAPIER_SLASH_ENTITY_HIT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+SILVER_CHARIOT_RAPIER_SLASH_ENTITY_HIT);
+    public static SoundEvent SILVER_CHARIOT_RAPIER_SLASH_ENTITY_HIT_EVENT = SoundEvent.createVariableRangeEvent(SILVER_CHARIOT_RAPIER_SLASH_ENTITY_HIT_ID);
+
     public static final String SILVER_CHARIOT_OFFHAND_WEAPON_HIT = "silver_chariot_offhand_weapon_hit";
     public static final ResourceLocation SILVER_CHARIOT_OFFHAND_WEAPON_HIT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+SILVER_CHARIOT_OFFHAND_WEAPON_HIT);
     public static SoundEvent SILVER_CHARIOT_OFFHAND_WEAPON_HIT_EVENT = SoundEvent.createVariableRangeEvent(SILVER_CHARIOT_OFFHAND_WEAPON_HIT_ID);
@@ -1665,6 +1669,14 @@ public class ModSounds {
     public static final String SILVER_CHARIOT_REBOUND = "silver_chariot_rebound";
     public static final ResourceLocation SILVER_CHARIOT_REBOUND_ID = new ResourceLocation(Roundabout.MOD_ID+":"+SILVER_CHARIOT_REBOUND);
     public static SoundEvent SILVER_CHARIOT_REBOUND_EVENT = SoundEvent.createVariableRangeEvent(SILVER_CHARIOT_REBOUND_ID);
+
+    public static final String SILVER_CHARIOT_WHIFF_1 = "silver_chariot_whiff_1";
+    public static final ResourceLocation SILVER_CHARIOT_WHIFF_1_ID = new ResourceLocation(Roundabout.MOD_ID+":"+SILVER_CHARIOT_WHIFF_1);
+    public static SoundEvent SILVER_CHARIOT_WHIFF_1_EVENT = SoundEvent.createVariableRangeEvent(SILVER_CHARIOT_WHIFF_1_ID);
+
+    public static final String SILVER_CHARIOT_WHIFF_2 = "silver_chariot_whiff_2";
+    public static final ResourceLocation SILVER_CHARIOT_WHIFF_2_ID = new ResourceLocation(Roundabout.MOD_ID+":"+SILVER_CHARIOT_WHIFF_2);
+    public static SoundEvent SILVER_CHARIOT_WHIFF_2_EVENT = SoundEvent.createVariableRangeEvent(SILVER_CHARIOT_WHIFF_2_ID);
 
     public static final String RATT_SUMMON = "ratt_summon";
     public static final ResourceLocation RATT_SUMMON_ID = new ResourceLocation(Roundabout.MOD_ID+":"+RATT_SUMMON);
@@ -1988,6 +2000,12 @@ public class ModSounds {
     public static final String BC_UI_SELECT = "bc_ui_select";
     public static final ResourceLocation BC_UI_SELECT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+BC_UI_SELECT);
     public static SoundEvent BC_UI_SELECT_EVENT = SoundEvent.createVariableRangeEvent(BC_UI_SELECT_ID);
+    public static final String BC_SOLDIER_SHOT = "bc_soldier_shot";
+    public static final ResourceLocation BC_SOLDIER_SHOT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+BC_SOLDIER_SHOT);
+    public static SoundEvent BC_SOLDIER_SHOT_EVENT = SoundEvent.createVariableRangeEvent(BC_SOLDIER_SHOT_ID);
+    public static final String BC_BUNDLE_SHOT = "bc_bundle_shot";
+    public static final ResourceLocation BC_BUNDLE_SHOT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+BC_BUNDLE_SHOT);
+    public static SoundEvent BC_BUNDLE_SHOT_EVENT = SoundEvent.createVariableRangeEvent(BC_BUNDLE_SHOT_ID);
 
     public static final String BC_SUMMON = "bc_summon";
     public static final ResourceLocation BC_SUMMON_ID = new ResourceLocation(Roundabout.MOD_ID+":"+BC_SUMMON);
@@ -2259,6 +2277,18 @@ public class ModSounds {
     public static final String GER_MUDA_RUSH = "requiem_muda";
     public static final ResourceLocation GER_MUDA_RUSH_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GER_MUDA_RUSH);
     public static SoundEvent GER_MUDA_RUSH_EVENT = SoundEvent.createVariableRangeEvent(GER_MUDA_RUSH_ID);
+    public static final String GOLD_EXPERIENCE_PIZZA_RUSH = "pizza_rush";
+    public static final ResourceLocation GOLD_EXPERIENCE_PIZZA_RUSH_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GOLD_EXPERIENCE_PIZZA_RUSH);
+    public static SoundEvent GOLD_EXPERIENCE_PIZZA_RUSH_EVENT = SoundEvent.createVariableRangeEvent(GOLD_EXPERIENCE_PIZZA_RUSH_ID);
+    public static final String GOLD_EXPERIENCE_PIZZA = "pizza";
+    public static final ResourceLocation GOLD_EXPERIENCE_PIZZA_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GOLD_EXPERIENCE_PIZZA);
+    public static SoundEvent GOLD_EXPERIENCE_PIZZA_EVENT = SoundEvent.createVariableRangeEvent(GOLD_EXPERIENCE_PIZZA_ID);
+    public static final String GOLD_EXPERIENCE_PS2_RUSH = "ge_ps2_muda_rush";
+    public static final ResourceLocation GOLD_EXPERIENCE_PS2_RUSH_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GOLD_EXPERIENCE_PS2_RUSH);
+    public static SoundEvent GOLD_EXPERIENCE_PS2_RUSH_EVENT = SoundEvent.createVariableRangeEvent(GOLD_EXPERIENCE_PS2_RUSH_ID);
+    public static final String GOLD_EXPERIENCE_PS2 = "ge_ps2_muda";
+    public static final ResourceLocation GOLD_EXPERIENCE_PS2_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GOLD_EXPERIENCE_PS2);
+    public static SoundEvent GOLD_EXPERIENCE_PS2_EVENT = SoundEvent.createVariableRangeEvent(GOLD_EXPERIENCE_PS2_ID);
 
     public static final String GE_REQUIEM_ARROW = "ge_requiem_obtain";
     public static final ResourceLocation GE_REQUIEM_ARROW_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GE_REQUIEM_ARROW);

@@ -241,6 +241,7 @@ public class MainUtil {
     public static final Map<String, Integer> SHA_CUSTOM_BLOCK_HEAT = new HashMap<>();
     public static final Map<String, Integer> SHA_CUSTOM_ENTITY_HEAT = new HashMap<>();
 
+    public static final Set<Block> SILVER_CHARIOT_RAPIER_SLASH_BREAKABLE_BLOCKS = new HashSet<>();
     public static final Map<Block, Block> SILVER_CHARIOT_BLOCK_TO_SLAB = new HashMap<>();
     public static final Set<Block> SILVER_CHARIOT_STATUE_MATERIAL_BLOCKS = new HashSet<>();
 
@@ -251,10 +252,10 @@ public class MainUtil {
     public static final Map<Item, EntityType<?>> KING_NOTHING_ENTITY_FORM_PREDICT = new HashMap<>();
     public static final Map<Block, Block> KING_NOTHING_BLOCK_SNIFF_OVERRIDES = new HashMap<>();
     public static final Map<EntityType<?>, EntityType<?>> KING_NOTHING_ENTITY_SNIFF_OVERRIDES = new HashMap<>();
-    public static final Map<Block, Set<Block>> KING_NOTHING_BLOCK_GROUPS = new HashMap<>();
-    public static final Map<Block, Block> KING_NOTHING_BLOCK_KEYS = new HashMap<>();
-    public static final Map<EntityType<?>, Set<EntityType<?>>> KING_NOTHING_ENTITY_GROUPS = new HashMap<>();
-    public static final Map<EntityType<?>, EntityType<?>> KING_NOTHING_ENTITY_KEYS = new HashMap<>();
+    public static final Map<String, Set<Block>> KING_NOTHING_BLOCK_GROUPS = new HashMap<>();
+    public static final Map<Block, String> KING_NOTHING_BLOCK_KEYS = new HashMap<>();
+    public static final Map<String, Set<EntityType<?>>> KING_NOTHING_ENTITY_GROUPS = new HashMap<>();
+    public static final Map<EntityType<?>, String> KING_NOTHING_ENTITY_KEYS = new HashMap<>();
 
     public static final Map<Item, EntityType> GOLD_EXPERIENCE_DNA_DROPS = new HashMap<>();
     public static final Map<Item, Float> GOLD_EXPERIENCE_TRANSFORM_RATE = new HashMap<>();
@@ -873,7 +874,8 @@ public class MainUtil {
     public static double getWorthyOdds(Mob mob) {
         if ((isBossMob(mob)
                 && !ClientNetworking.getAppropriateConfig().generalStandUserMobSettings.bossMobsCanNaturallyHaveStands)
-                || mob instanceof JojoNPC || mob instanceof StrayCatEntity || mob instanceof FallenMob || mob instanceof CloneEntity || isMobStandUserBlacklisted(mob)) {
+                || mob instanceof JojoNPC || mob instanceof StrayCatEntity || mob instanceof FallenMob || mob instanceof CloneEntity || isMobStandUserBlacklisted(mob)
+                || mob instanceof GELifeform) {
             return 0;
         }
         return ClientNetworking.getAppropriateConfig().generalStandUserMobSettings.worthyMobOdds;
@@ -898,7 +900,7 @@ public class MainUtil {
         if ((isBossMob(mob)
                 && !ClientNetworking.getAppropriateConfig().generalStandUserMobSettings.bossMobsCanNaturallyHaveStands)
                 || mob instanceof JojoNPC || mob instanceof StrayCatEntity || mob instanceof FallenMob || mob instanceof CloneEntity || mob instanceof ZombieAesthetician
-                || isMobStandUserBlacklisted(mob)) {
+                || isMobStandUserBlacklisted(mob) || mob instanceof GELifeform) {
             return 0;
         } else if (mob instanceof AbstractVillager) {
             return ClientNetworking.getAppropriateConfig().generalStandUserMobSettings.standUserVillagerOdds;
@@ -1940,7 +1942,7 @@ public class MainUtil {
     public static boolean canCauseRejection(Entity ent) {
         if (ent instanceof Mob ME) {
             if (!(ME instanceof WitherBoss) && !(ME instanceof EnderDragon) && !(ME instanceof Warden)) {
-                if (((StandUser) ME).roundabout$getStandDisc().isEmpty() && !(ent instanceof StrayCatEntity)) {
+                if (((StandUser) ME).roundabout$getStandDisc().isEmpty() && !(ent instanceof StrayCatEntity) && !(ent instanceof GELifeform)) {
                     return true;
                 }
             }
@@ -1955,7 +1957,7 @@ public class MainUtil {
 
     public static boolean canGrantStand(Entity ent) {
         if (ent instanceof Mob ME) {
-            if (!(ME instanceof StandEntity) && !(ME instanceof StrayCatEntity) && !(ME instanceof FallenMob)) {
+            if (!(ME instanceof StandEntity) && !(ME instanceof StrayCatEntity) && !(ME instanceof FallenMob) && !(ME instanceof GELifeform)) {
                 if (((StandUser) ME).roundabout$getStandDisc().isEmpty()) {
                     return ((IMob) ME).roundabout$isWorthy();
                 }
@@ -3034,6 +3036,7 @@ public class MainUtil {
                 || value.equals(ModEffects.CAPTURING_LOVE) || value.equals(ModEffects.MELTING)
                 || value.equals(ModEffects.MOLD)
                 || value.equals(ModEffects.STITCHED)
+                || value.equals(ModEffects.HAZE_VIRUS)
                 || value.equals(ModEffects.INFINITE_SPIN)
                 || value.equals(ModEffects.RECONSTRUCTION);
     }

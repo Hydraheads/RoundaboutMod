@@ -9,6 +9,7 @@ import net.hydra.jojomod.client.SilverChariotAfterimageState;
 import net.hydra.jojomod.client.gui.PowerInventoryMenu;
 import net.hydra.jojomod.client.models.layers.ModEntityRendererClient;
 import net.hydra.jojomod.client.models.stand.SilverChariotModel;
+import net.hydra.jojomod.client.models.stand.SilverChariotPharaohModel;
 import net.hydra.jojomod.client.models.stand.StandModel;
 import net.hydra.jojomod.entity.stand.SilverChariotEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
@@ -63,6 +64,14 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
                         this
                 )
         );
+    }
+
+    public static float unarmouredOscillationSpeed() {
+        return ConfigManager.getClientConfig().silverChariotSettings.silverChariotUnarmouredBaseOscillationSpeed * ConfigManager.getClientConfig().silverChariotSettings.silverChariotUnarmouredOscillationSpeedMultiplier * 0.01F;
+    }
+
+    public static float afterimageOscillationSpeed() {
+        return ConfigManager.getClientConfig().silverChariotSettings.silverChariotAfterimageBaseOscillationSpeed * ConfigManager.getClientConfig().silverChariotSettings.silverChariotAfterimageOscillationSpeedMultiplier * 0.01F;
     }
 
     public static ResourceLocation getSkin(byte bt) {
@@ -178,11 +187,19 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
             this.model.stand.visible = !(!renderAfterimagesInFirstPerson
                     && mobEntity.getUser() == minecraft.player
                     && minecraft.options.getCameraType().isFirstPerson());
+            if (model instanceof SilverChariotModel<SilverChariotEntity> scm) {
+                scm.resetSkipDraw();
+            } else if (model instanceof SilverChariotPharaohModel<SilverChariotEntity> scpm) {
+                scpm.resetSkipDraw();
+            }
             this.renderAfterimages(mobEntity, entityYaw, partialTicks, matrixStack, vertexConsumerProvider, packedLight, alpha);
             this.model.stand.visible = isStandVisible;
+            /*
             this.model.head.visible = !(mobEntity.isRemoteControlled()
                     && mobEntity.getUser() == minecraft.player
                     && minecraft.options.getCameraType().isFirstPerson());
+
+             */
         }
         // this.model.setAlpha(1f);
         // this.model.getHead().visible = true;
@@ -243,18 +260,16 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
 
             // float trailAlpha = alpha * (1.0F - (float) index / total);
 
-            // float time = (mobEntity.tickCount + g) * 0.1F + index * 0.5F;
+            float time = (mobEntity.tickCount + g) * unarmouredOscillationSpeed() + index * afterimageOscillationSpeed();
 
-            /*
             float t = time + index * 0.5F;
             float minAlpha = 0.35F;
             float maxAlpha = 0.85F;
             float alphaRange = maxAlpha - minAlpha;
             float afterimageAlpha = minAlpha +
                     (Mth.sin(t) + 1.0F) / 2.0F * alphaRange;
-            */
 
-            this.model.renderToBuffer(matrixStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, alpha);
+            this.model.renderToBuffer(matrixStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, -afterimageAlpha);
             matrixStack.popPose();
             index++;
             /*
@@ -289,9 +304,9 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
 
         Vec3 nextPos = states.get(posIndex + 1).getPos();
 
-        float speedFactor = ConfigManager.getClientConfig().silverChariotSettings.silverChariotAfterimageSpeed;
+        float speed = ConfigManager.getClientConfig().silverChariotSettings.silverChariotAfterimageBaseSpeed * ConfigManager.getClientConfig().silverChariotSettings.silverChariotAfterimageSpeedMultiplier * 0.01F;
 
-        float progress = speedFactor * (
+        float progress = speed * (
                 mobEntity.getAfterImageTicks() + pt
         ) / (float) SilverChariotEntity.AFTERIMAGE_TICK_INTERVAL;
 
