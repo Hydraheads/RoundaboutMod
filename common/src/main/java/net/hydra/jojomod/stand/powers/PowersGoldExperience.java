@@ -115,7 +115,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
     // move bytes found in other moves
     public static final byte ITEM_IMBUE = 62;
 
-
+    private boolean appliedResolveBypass = false;
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
@@ -643,6 +643,19 @@ public class PowersGoldExperience extends BlockGrabPreset {
             resolveRenderTicks--;
         }
         if (!this.self.level().isClientSide()) {
+            // ger resolve bypass
+            if (!(this instanceof PowersGER)) {
+                boolean bypass = hasResolveBypass();
+                if (bypass && !appliedResolveBypass) {
+                    appliedResolveBypass = true;
+                    if (resolvePoints < getNeededResolvePoints()) {
+                        resolvePoints = getNeededResolvePoints();
+                        saveDiscAndSync();
+                    }
+                } else if (!bypass) {
+                    appliedResolveBypass = false;
+                }
+            }
             Iterator<SourceProgress> resolveIt = resolveProgress.values().iterator();
             while (resolveIt.hasNext()) {
                 SourceProgress progress = resolveIt.next();
@@ -2265,16 +2278,19 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     @Override public boolean shouldStandArrowShake() { return isPossibleToRequiem() && canUseRequiem(); }
 
+    private boolean hasResolveBypass() {
+        ItemStack goldDisc = ((StandUser) this.self).roundabout$getStandDisc();
+        boolean isCreative = this.self instanceof Player player && player.isCreative();
+        return isCreative || (!goldDisc.isEmpty() && goldDisc.getItem() instanceof MaxStandDiscItem);
+    }
+
     public boolean canUseRequiem() {
         return canExecuteMoveWithLevel(getMaxLevel());
     }
+
     public boolean isPossibleToRequiem() {
-        ItemStack goldDisc = ((StandUser) this.self).roundabout$getStandDisc();
-        boolean bypass = ((Player)this.self).isCreative() || (!goldDisc.isEmpty() && goldDisc.getItem() instanceof MaxStandDiscItem);
-        if (bypass) {
-            resolvePoints = getNeededResolvePoints();
-        }
-        return (resolvePoints >= getNeededResolvePoints() || bypass) && ((StandUser)self).roundabout$getActive();
+        return (resolvePoints >= getNeededResolvePoints() || hasResolveBypass())
+                && ((StandUser) self).roundabout$getActive();
     }
 
     protected float resolvePoints = 0F;
