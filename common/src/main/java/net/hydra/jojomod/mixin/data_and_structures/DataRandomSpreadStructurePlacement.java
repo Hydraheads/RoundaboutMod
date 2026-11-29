@@ -45,6 +45,16 @@ public abstract class DataRandomSpreadStructurePlacement extends StructurePlacem
             }
             return;
         }
+        //Zombie horse spacing interception
+        if (this.salt() == 99271344){
+            Config conf = ClientNetworking.getAppropriateConfig();
+            if (conf != null && conf.worldgenSettings != null){
+                if (conf.worldgenSettings.zombieHorseSpacing > conf.worldgenSettings.zombieHorseSeparationMakeSmallerThanSpacing){
+                    cir.setReturnValue(conf.worldgenSettings.zombieHorseSpacing);
+                }
+            }
+            return;
+        }
     }
 
     @Inject(method = "separation", at = @At(value = "HEAD"), cancellable = true)
@@ -65,6 +75,16 @@ public abstract class DataRandomSpreadStructurePlacement extends StructurePlacem
             if (conf != null && conf.worldgenSettings != null){
                 if (conf.worldgenSettings.meteoriteSpacing > conf.worldgenSettings.meteoriteSeparationMakeSmallerThanSpacing){
                     cir.setReturnValue(conf.worldgenSettings.meteoriteSeparationMakeSmallerThanSpacing);
+                }
+            }
+            return;
+        }
+        //Zombie horse spacing interception
+        if (this.salt() == 99271344){
+            Config conf = ClientNetworking.getAppropriateConfig();
+            if (conf != null && conf.worldgenSettings != null){
+                if (conf.worldgenSettings.zombieHorseSpacing > conf.worldgenSettings.zombieHorseSeparationMakeSmallerThanSpacing){
+                    cir.setReturnValue(conf.worldgenSettings.zombieHorseSeparationMakeSmallerThanSpacing);
                 }
             }
             return;
@@ -91,6 +111,17 @@ public abstract class DataRandomSpreadStructurePlacement extends StructurePlacem
                 if (conf.worldgenSettings.meteoriteSpacing > conf.worldgenSettings.meteoriteSeparationMakeSmallerThanSpacing){
                     cir.setReturnValue(roundabout$getPotentialStructureChunk2(loong, i1, i2,
                             conf.worldgenSettings.meteoriteSpacing, conf.worldgenSettings.meteoriteSeparationMakeSmallerThanSpacing));
+                }
+            }
+            return;
+        }
+        //Zombie horse spacing interception
+        if (this.salt() == 99271344){
+            Config conf = ClientNetworking.getAppropriateConfig();
+            if (conf != null && conf.worldgenSettings != null){
+                if (conf.worldgenSettings.zombieHorseSpacing > conf.worldgenSettings.zombieHorseSeparationMakeSmallerThanSpacing){
+                    cir.setReturnValue(roundabout$getPotentialStructureChunk2(loong, i1, i2,
+                            conf.worldgenSettings.zombieHorseSpacing, conf.worldgenSettings.zombieHorseSeparationMakeSmallerThanSpacing));
                 }
             }
             return;

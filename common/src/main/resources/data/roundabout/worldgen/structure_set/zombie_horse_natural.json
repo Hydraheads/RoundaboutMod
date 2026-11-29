@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "roundabout:zombie_horse_natural",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 14,
+    "separation": 12,
+    "salt": 99271344
+  }
+}
