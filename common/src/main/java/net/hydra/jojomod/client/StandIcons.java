@@ -319,6 +319,10 @@ public class StandIcons {
             "textures/gui/icons/catch_the_rainbow/full_dodge.png");
     public static final ResourceLocation CATCH_THE_RAINBOW_BARRIER = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/catch_the_rainbow/barrier.png");
+    public static final ResourceLocation CATCH_THE_RAINBOW_BARRIER_FOLLOW = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/catch_the_rainbow/barrier_follow.png");
+    public static final ResourceLocation CATCH_THE_RAINBOW_BARRIER_DELETE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/catch_the_rainbow/barrier_delete.png");
     public static final ResourceLocation CATCH_THE_RAINBOW_PASSIVES = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/catch_the_rainbow/passives.png");
     public static final ResourceLocation CATCH_THE_RAINBOW_LIFE_CLUTCH = new ResourceLocation(Roundabout.MOD_ID,

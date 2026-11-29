@@ -233,7 +233,13 @@ public class PowersCatchTheRainbow extends NewDashPreset {
         if (isHoldingSneak()) {
             setSkillIcon(context, x, y, 1, StandIcons.CATCH_THE_RAINBOW_RAIN_MEND, PowerIndex.SKILL_1_SNEAK);
         }else {
-            setSkillIcon(context, x, y, 1, StandIcons.CATCH_THE_RAINBOW_BARRIER, PowerIndex.SKILL_1);
+            if (this.barrierState == 0) {
+                setSkillIcon(context, x, y, 1, StandIcons.CATCH_THE_RAINBOW_BARRIER, PowerIndex.SKILL_1);
+            } else if (this.barrierState == 1) {
+                setSkillIcon(context, x, y, 1, StandIcons.CATCH_THE_RAINBOW_BARRIER_FOLLOW, PowerIndex.SKILL_1);
+            } else if (this.barrierState == 2) {
+                setSkillIcon(context, x, y, 1, StandIcons.CATCH_THE_RAINBOW_BARRIER_DELETE, PowerIndex.SKILL_1);
+            }
         }
         setSkillIcon(context, x, y, 2, StandIcons.CATCH_THE_RAINBOW_CHOKE, PowerIndex.SKILL_2);
         setSkillIcon(context, x, y, 4, StandIcons.CATCH_THE_RAINBOW_FULL_DODGE, PowerIndex.SKILL_4);
@@ -328,7 +334,10 @@ public class PowersCatchTheRainbow extends NewDashPreset {
     DEATH_TIMER = 58,
     DODGE_TICKS = 59,
     FULL_DODGE = 60,
-    STUN_TICKS = 61;
+    STUN_TICKS = 61,
+    BARRIER_PLACE = 62,
+    BARRIER_FOLLOW = 63,
+    BARRIER_DELETE = 64;
 
     @Override
     public void powerActivate(PowerContext context){
@@ -388,8 +397,14 @@ public class PowersCatchTheRainbow extends NewDashPreset {
         if (move == RAINMEND) {
             useRainMend();
         }
-        if (move== POWER_1) {
-            barrier();
+        else if (move== BARRIER_PLACE) {
+            barrierPlace();
+        }
+        else if (move == BARRIER_FOLLOW) {
+            barrierFollow();
+        }
+        else if (move == BARRIER_DELETE) {
+            barrierDelete();
         }
         else if (move == DROPDOWN) {
             dropDown();
@@ -427,6 +442,7 @@ public class PowersCatchTheRainbow extends NewDashPreset {
             case STUN_TICKS -> {
                 stunTicks = data;
             }
+            case BARRIER_PLACE, BARRIER_FOLLOW, BARRIER_DELETE -> barrierState = data;
         }
         super.updatePowerInt(activePower,data);
     }
@@ -573,6 +589,13 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
                 this.updatePowerInt(STUN_TICKS, stunTicks);
                 S2CPacketUtil.sendIntPowerDataPacket((Player) this.self, PowersCatchTheRainbow.STUN_TICKS, stunTicks);
+
+                this.updatePowerInt(BARRIER_PLACE, barrierState);
+                S2CPacketUtil.sendIntPowerDataPacket((Player) this.self, PowersCatchTheRainbow.BARRIER_PLACE, barrierState);
+                this.updatePowerInt(BARRIER_FOLLOW, barrierState);
+                S2CPacketUtil.sendIntPowerDataPacket((Player) this.self, PowersCatchTheRainbow.BARRIER_FOLLOW, barrierState);
+                this.updatePowerInt(BARRIER_DELETE, barrierState);
+                S2CPacketUtil.sendIntPowerDataPacket((Player) this.self, PowersCatchTheRainbow.BARRIER_DELETE, barrierState);
 
                 if(Off_hand_entity == null){
                     HasOffHand = true;
@@ -729,16 +752,30 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
     //barrier
 
+    // 0 = doesn't exist, 1 = ranged, 2 = attached
+    public int barrierState = 0;
+    public int barrierCooldownDiff = 0;
+
     private void barrierClient(){
         if (!this.onCooldown(PowerIndex.SKILL_1) && isInRain() && ctrDodgeTicks == 0) {
-            this.tryPower(POWER_1, true);
-            tryPowerPacket(POWER_1);
+            if (barrierState == 0) {
+                this.tryPower(BARRIER_PLACE, true);
+                tryPowerPacket(BARRIER_PLACE);
+            }
+            if (barrierState == 1) {
+                this.tryPower(BARRIER_FOLLOW, true);
+                tryPowerPacket(BARRIER_FOLLOW);
+            }
+            if (barrierState == 2) {
+                this.tryPower(BARRIER_DELETE, true);
+                tryPowerPacket(BARRIER_DELETE);
+            }
         }
     }
 
-    private void barrier(){
+    private void barrierPlace(){
         if (!this.self.level().isClientSide()) {
-            this.setCooldown(PowerIndex.SKILL_1, (ClientNetworking.getAppropriateConfig().catchTheRainbowSettings.catchTheRainbowBarrierCooldown));
+            barrierState = 1;
             CTRbarrierEntity barrier = ModEntities.CTR_BARRIER.create(this.self.level());
 
             if (barrier != null) {
@@ -750,6 +787,16 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
             playSoundIfPossible(self.level(), null, self.blockPosition(), ModSounds.CTR_BARRIER_EVENT,
                     SoundSource.PLAYERS, 1F, 1F);
+        }
+    }
+    private void barrierFollow(){
+        if (!this.self.level().isClientSide()) {
+            barrierState = 2;
+        }
+    }
+    private void barrierDelete() {
+        if (!this.self.level().isClientSide()) {
+            barrierState = 0;
         }
     }
 
