@@ -751,6 +751,8 @@ public class ForgeEvents {
         ModItems.JOTARO_MASK = ForgeItems.JOTARO_MASK.get();
         ModItems.JOTARO_4_MASK = ForgeItems.JOTARO_4_MASK.get();
         ModItems.JOTARO_6_MASK = ForgeItems.JOTARO_6_MASK.get();
+        ModItems.GIORNO_MASK = ForgeItems.GIORNO_MASK.get();
+        ModItems.GIORNO_BOSS_MASK = ForgeItems.GIORNO_BOSS_MASK.get();
         ModItems.DIAVOLO_MASK = ForgeItems.DIAVOLO_MASK.get();
         ModItems.BOSS_MASK = ForgeItems.BOSS_MASK.get();
         ModItems.DOPPIO_MASK = ForgeItems.DOPPIO_MASK.get();
