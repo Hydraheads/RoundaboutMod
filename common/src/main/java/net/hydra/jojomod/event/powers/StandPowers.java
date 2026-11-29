@@ -1044,7 +1044,10 @@ public class StandPowers extends AbilityScapeBasis {
             return SoundIndex.TIME_CHARGE_SOUND_GROUP;
         } else if (soundChoice >= TIME_STOP_NOISE && soundChoice <= TIME_STOP_ENDING_NOISE_2) {
             return SoundIndex.TIME_SOUND_GROUP;
-        } else if (soundChoice == SoundIndex.BARRAGE_CHARGE_SOUND) {
+
+        } else if (soundChoice == SoundIndex.BARRAGE_CHARGE_SOUND ||
+                (soundChoice >= SoundIndex.BARRAGE_CRY_SOUND && soundChoice <= SoundIndex.BARRAGE_CRY_SOUND_7)
+        ) {
             return SoundIndex.BARRAGE_SOUND_GROUP;
         } else if (soundChoice <= SoundIndex.REVOLVER_RELOAD) {
             return SoundIndex.ITEM_GROUP;
