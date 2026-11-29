@@ -117,6 +117,7 @@ public class ModStrayModels {
     public static ExtraHairPart extraHairPart;
     public static OyecomovaHatPart oyecomovaHatPart;
     public static ExtraHairDecorationPart extraHairDecorationPart;
+    public static GiornoHairPart giornoHair;
 
     public static GERootsModel GERoots;
 

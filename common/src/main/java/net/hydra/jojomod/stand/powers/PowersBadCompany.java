@@ -1,9 +1,11 @@
 package net.hydra.jojomod.stand.powers;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.client.StandIndicatorsRenderer;
 import net.hydra.jojomod.client.hud.StandHudRender;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.badCompanyTroops.*;
@@ -22,6 +24,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
@@ -139,6 +142,22 @@ public class PowersBadCompany extends NewDashPreset {
         //setSkillIcon(context, x, y, 4, StandIcons.BAD_COMPANY_PILOT_MODE_EXIT, PowerIndex.NO_CD);
 
         super.renderIcons(context, x, y);
+    }
+
+    public boolean shouldRenderIconEntity(LivingEntity LE) {
+        if (LE instanceof BCTroop Troop && Troop.isRechargingClient()) {
+            if (this.getSelf() instanceof Player && this.getSelf().distanceToSqr(LE) <= 1024) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void renderIconEntity(LivingEntity LE, PoseStack matrixStack, MultiBufferSource bufferSource) {
+        Minecraft mc = Minecraft.getInstance();
+
+        StandIndicatorsRenderer.renderSimpleIconOnTop(LE, matrixStack, bufferSource, mc.getEntityRenderDispatcher(),
+                0.325F, 0.25f, StandIcons.BAD_COMPANY_AMMUNITION);
     }
 
     @Override
@@ -451,10 +470,7 @@ public class PowersBadCompany extends NewDashPreset {
     private void sendTroopsShootSignal(Vec3 pos){
         initActiveTroops();
         for (BCTroop T : activeTroops) {
-            if (T instanceof BCSoldier Soldier) {
-                Soldier.shootAtPosition(pos);
-            }
-            //T.setCurrentTactic(tactic.id);
+            T.shootAtPosition(pos);
         }
     }
 

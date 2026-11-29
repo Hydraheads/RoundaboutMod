@@ -28,7 +28,7 @@ public class BadCompanyBulletEntityRenderer extends EntityRenderer<BadCompanyBul
 
     public BadCompanyBulletEntityRenderer(EntityRendererProvider.Context $$0) {
         super($$0);
-        this.model = new RoundaboutBulletModel<>($$0.bakeLayer(ModEntityRendererClient.ROUNDABOUT_BULLET_LAYER));
+        this.model = new RoundaboutBulletModel<>($$0.bakeLayer(ModEntityRendererClient.BAD_COMPANY_BULLET_LAYER));
     }
 
     @Override

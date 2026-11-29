@@ -488,6 +488,10 @@ public class VisagePartLayer<T extends LivingEntity, A extends HumanoidModel<T>>
                             renderPolpoNose(poseStack, bufferSource, packedLight, entity, xx, yy, zz, partialTicks,
                                     r, g, b);
                         }
+                        if (vd.rendersGiornoHair() && !isBodyFrozen && !MainUtil.isWearingEitherStoneMask(entity) && !hideExtraPartsWithSuit) {
+                            renderGiornoHair(poseStack, bufferSource, packedLight, entity, xx, yy, zz, partialTicks,
+                                    path, r, g, b);
+                        }
                     }
                 }
 
@@ -1604,5 +1608,14 @@ public class VisagePartLayer<T extends LivingEntity, A extends HumanoidModel<T>>
         ModStrayModels.oyecomovaHatPart.render(entity, partialTicks, poseStack, bufferSource, packedLight,
                 r, g, b, 1, path);
         ClientUtil.popPoseAndCooperate(poseStack,49);
+    }
+    public void  renderGiornoHair(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, T entity,
+                                     float xx, float yy, float zz, float partialTicks, String path,
+                                     float r, float g, float b) {
+        ClientUtil.pushPoseAndCooperate(poseStack,48);
+        getParentModel().head.translateAndRotate(poseStack);
+        ModStrayModels.giornoHair.render(entity, partialTicks, poseStack, bufferSource, packedLight,
+                r, g, b, 1, "giorno");
+        ClientUtil.popPoseAndCooperate(poseStack,48);
     }
 }
