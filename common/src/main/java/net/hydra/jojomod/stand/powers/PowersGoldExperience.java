@@ -10,6 +10,7 @@ import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.hud.StandHudRender;
+import net.hydra.jojomod.client.models.stand.renderers.GoldExperienceRenderer;
 import net.hydra.jojomod.entity.*;
 import net.hydra.jojomod.entity.gold_experience.*;
 import net.hydra.jojomod.entity.projectile.*;
@@ -2756,58 +2757,62 @@ public class PowersGoldExperience extends BlockGrabPreset {
         };
     }
 
+    private float getStandScale(StandEntity stand) {
+        float scale = 1.0F;
+        if (stand instanceof FollowingStandEntity fe && fe.getSizePercent() > 0.0F) {
+            scale = 0.5F + (fe.getSizePercent() * 0.5F);
+        }
+        if (stand.isBaby()) {
+            scale *= (0.50F / 0.87F);
+        }
+        return scale;
+    }
+
     private void spawnRequiemCrackStage(StandEntity stand, int stage) {
         Level level = this.self.level();
+        float scale = getStandScale(stand);
         GESkinCrackParticleOptions shellShard = new GESkinCrackParticleOptions(stand.getSkin());
 
-        Vec3 forward = Vec3.directionFromRotation(0.0F, stand.getYRot()).scale(0.28);
+        Vec3 forward = Vec3.directionFromRotation(0.0F, stand.getYRot()).scale(0.28 * scale);
         double chestX = stand.getX() + forward.x;
-        double chestY = stand.getY() + stand.getBbHeight() * 0.62;
+        double chestY = stand.getY() + stand.getBbHeight() * 0.6 * scale;
         double chestZ = stand.getZ() + forward.z;
 
         switch (stage) {
-            case 1 -> {
-                // crack chest
-                sendParticlesIfPossible(level, shellShard, chestX, chestY, chestZ,
-                        6, 0.06, 0.06, 0.06, 0.04);
-            }
-            case 2 -> {
-                // crack chest
-                sendParticlesIfPossible(level, shellShard, chestX, chestY, chestZ,
-                        16, 0.14, 0.16, 0.14, 0.08);
-            }
-            case 3 -> {
-                // crack chest
-                sendParticlesIfPossible(level, shellShard, chestX, chestY, chestZ,
-                        32, 0.24, 0.30, 0.24, 0.14);
-            }
+            // it spawns cracks. what else do you want?
+            case 1 -> sendParticlesIfPossible(level, shellShard, chestX, chestY, chestZ,
+                    6, 0.06 * scale, 0.06 * scale, 0.06 * scale, 0.04 * scale);
+            case 2 -> sendParticlesIfPossible(level, shellShard, chestX, chestY, chestZ,
+                    16, 0.14 * scale, 0.16 * scale, 0.14 * scale, 0.08 * scale);
+            case 3 -> sendParticlesIfPossible(level, shellShard, chestX, chestY, chestZ,
+                    32, 0.24 * scale, 0.30 * scale, 0.24 * scale, 0.14 * scale);
             case 4 -> {
-                // ge exploed
                 double bodyX = stand.getX();
-                double bodyY = stand.getY() + stand.getBbHeight() * 0.5;
+                double bodyY = stand.getY() + stand.getBbHeight() * 0.5 * scale;
                 double bodyZ = stand.getZ();
-                double spreadXZ = stand.getBbWidth() * 0.65;
-                double spreadY = stand.getBbHeight() * 0.45;
+                double spreadXZ = stand.getBbWidth() * 0.65 * scale;
+                double spreadY = stand.getBbHeight() * 0.45 * scale;
 
                 sendParticlesIfPossible(level, shellShard, bodyX, bodyY, bodyZ,
-                        75, spreadXZ, spreadY, spreadXZ, 0.26);
+                        90, spreadXZ, spreadY, spreadXZ, 0.26 * scale);
             }
         }
     }
 
     private void spawnRequiemFlare(StandEntity stand, double sideFraction, double heightFraction) {
         Level level = this.self.level();
+        float scale = getStandScale(stand);
         Vec3 look = Vec3.directionFromRotation(0.0F, stand.getYRot());
         Vec3 right = new Vec3(-look.z, 0.0, look.x);
 
-        double forward = 0.28;
-        double side = stand.getBbWidth() * sideFraction;
+        double forward = 0.28 * scale;
+        double side = stand.getBbWidth() * sideFraction * scale;
         double x = stand.getX() + look.x * forward + right.x * side;
-        double y = stand.getY() + stand.getBbHeight() * heightFraction;
+        double y = stand.getY() + stand.getBbHeight() * heightFraction * scale;
         double z = stand.getZ() + look.z * forward + right.z * side;
 
         sendParticlesIfPossible(level, ModParticles.REQUIEM_FLARE, x, y, z,
-                0, 0.0, 0.002, 0.0, 1.0);
+                0, 0.0, 0.002 * scale, 0.0, 1.0);
     }
 
     // requiem animation end
