@@ -292,7 +292,7 @@ public class SeperatedArmEntity extends StandEntity {
                             } else {
                                 chokeTimer--;
                             }
-                            ((LivingEntity) grabbedEntity).addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 2), grabbedEntity);
+                            ((LivingEntity) grabbedEntity).addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 1), grabbedEntity);
                         } else {
                             grabbedEntity = null;
                         }

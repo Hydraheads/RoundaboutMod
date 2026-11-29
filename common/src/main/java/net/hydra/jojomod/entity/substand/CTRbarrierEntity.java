@@ -9,6 +9,7 @@ import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.entity.projectile.*;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.ModParticles;
+import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandUser;
@@ -24,6 +25,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Fireball;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -57,19 +59,33 @@ public class CTRbarrierEntity extends StandEntity {
         }
     }
 
+    private void remove() {
+        if (User != null && ((StandUser) User).roundabout$getStandPowers() instanceof PowersCatchTheRainbow PCR) {
+            PCR.barrierCooldownDiff = 160 - lifespan;
+            PCR.barrierState = 0;
+            PCR.setCooldown(PowerIndex.SKILL_1,
+                    (ClientNetworking.getAppropriateConfig().catchTheRainbowSettings.catchTheRainbowBarrierCooldown) - PCR.barrierCooldownDiff);
+        }
+        this.discard();
+    }
+
     @Override
     public void tick() {
         if (!this.level().isClientSide()) {
             if (User == null
                     || !(((StandUser) User).roundabout$getStandPowers() instanceof PowersCatchTheRainbow PCR)
                     || !User.isAlive()) {
-                this.discard();
+                this.remove();
+            } else if (PCR.barrierState == 0) {
+                this.remove();
+            } else if (PCR.barrierState == 2) {
+                this.setPos(User.getX(), User.getY() - 5, User.getZ());
             }
 
             if (lifespan != 0) {
                 lifespan --;
             }else{
-                this.discard();
+                this.remove();
             }
 
             AABB wallBox = this.getBoundingBox();
@@ -88,8 +104,16 @@ public class CTRbarrierEntity extends StandEntity {
                         }
                     } else if (mob instanceof LivingEntity && mob != User){
                         if (isInRain(mob)) {
-                            MainUtil.makeBleed(mob, 1, 80, User);
-                            mob.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.SHARP_RAINDROP), 2);
+                            if (!(mob instanceof Player pl && pl.isCreative())) {
+                                MainUtil.makeBleed(mob, 1, 80, User);
+                                if (((StandUser) User).roundabout$getStandPowers() instanceof PowersCatchTheRainbow PCR) {
+                                    if (PCR.barrierState == 1) {
+                                        mob.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.SHARP_RAINDROP), 2);
+                                    } else if (PCR.barrierState == 2) {
+                                        mob.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.SHARP_RAINDROP), 1);
+                                    }
+                                }
+                            }
                         }
                     }
                 }

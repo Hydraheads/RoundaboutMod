@@ -155,9 +155,13 @@ public class PowersBadCompany extends NewDashPreset {
 
     public void renderIconEntity(LivingEntity LE, PoseStack matrixStack, MultiBufferSource bufferSource) {
         Minecraft mc = Minecraft.getInstance();
-
-        StandIndicatorsRenderer.renderSimpleIconOnTop(LE, matrixStack, bufferSource, mc.getEntityRenderDispatcher(),
-                0.325F, 0.25f, StandIcons.BAD_COMPANY_AMMUNITION);
+        if (LE instanceof BCSoldier) {
+            StandIndicatorsRenderer.renderSimpleIconOnTop(LE, matrixStack, bufferSource, mc.getEntityRenderDispatcher(),
+                    0.725F, 0.5f, StandIcons.BAD_COMPANY_AMMUNITION);
+        }else {
+            StandIndicatorsRenderer.renderSimpleIconOnTop(LE, matrixStack, bufferSource, mc.getEntityRenderDispatcher(),
+                    0.045F, 0.15f, StandIcons.BAD_COMPANY_AMMUNITION);
+        }
     }
 
     @Override
