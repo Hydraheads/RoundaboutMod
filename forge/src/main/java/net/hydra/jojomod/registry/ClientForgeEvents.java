@@ -81,6 +81,7 @@ public class ClientForgeEvents {
             ItemBlockRenderTypes.setRenderLayer(ForgeBlocks.GE_VINE.get(), RenderType.cutout());
 
             Sheets.addWoodType(ModBlocks.GINKGO_WOOD_TYPE);
+            TrailRenderer.init();
         });
 
     }

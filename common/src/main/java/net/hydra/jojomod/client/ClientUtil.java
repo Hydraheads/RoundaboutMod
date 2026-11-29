@@ -197,6 +197,7 @@ public class ClientUtil {
             }
         }
         ClientEffectUtil.updateTerrainFragments();
+        ClientEffectUtil.updateLingeringTrails();
         if (bitesTheDustTicker > -1){
             bitesTheDustTicker++;
             if (bitesTheDustTicker > 8){

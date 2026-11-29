@@ -3,10 +3,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.block.*;
-import net.hydra.jojomod.client.BombPlantedItemEntityRenderer;
-import net.hydra.jojomod.client.DNACreationRenderer;
-import net.hydra.jojomod.client.FakeItemEntityRenderer;
-import net.hydra.jojomod.client.ModStrayModels;
+import net.hydra.jojomod.client.*;
 import net.hydra.jojomod.client.models.*;
 import net.hydra.jojomod.client.models.badCompanyTroops.*;
 import net.hydra.jojomod.client.models.badCompanyTroops.renderers.*;
@@ -269,6 +266,7 @@ public class FabricEntityClient {
         EntityRendererRegistry.register(FabricEntities.METALLICA_KNIFE, KnifeRenderer::new);
 
         EntityRendererRegistry.register(FabricEntities.BONE_PROJECTILE, BoneProjectileRenderer::new);
+        TrailRenderer.init();
 
         /*Models*/
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.WOLF_LAYER, TerrierEntityModel::createBodyLayerTerrier);
