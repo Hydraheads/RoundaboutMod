@@ -1017,6 +1017,14 @@ public class FabricEntities {
                         EntityType.Builder.<BadCompanyBulletEntity>of(BadCompanyBulletEntity::new, MobCategory.MISC).
                                 sized(0.25f, 0.25f).clientTrackingRange(16).build(Roundabout.MOD_ID+":bad_company_bullet_entity")
                 );
+    public static final EntityType<BadCompanyTankMisselEntity> BAD_COMPANY_TANK_MISSEL_ENTITY =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "bad_company_tank_missel"),
+                    EntityType.Builder.<BadCompanyTankMisselEntity>of(BadCompanyTankMisselEntity::new, MobCategory.MISC).
+                            sized(0.5f, 0.5f).clientTrackingRange(10).build(Roundabout.MOD_ID+":bad_company_tank_missel")
+            );
+
         public static final EntityType<KnifeEntity> THROWN_KNIFE =
                 Registry.register(
                         BuiltInRegistries.ENTITY_TYPE,
@@ -1100,6 +1108,7 @@ public class FabricEntities {
                         EntityType.Builder.<RattDartEntity>of(RattDartEntity::new, MobCategory.MISC).
                                 sized(0.5f, 0.5f).clientTrackingRange(10).build(Roundabout.MOD_ID+":ratt_dart")
                 );
+
 
     public static final EntityType<PoisonLlamaSpit> POISON_LLAMA_SPIT =
             Registry.register(
@@ -1659,6 +1668,7 @@ public class FabricEntities {
                 ModEntities.BLADED_BOWLER_HAT = BLADED_BOWLER_HAT;
                 ModEntities.ROUNDABOUT_BULLET_ENTITY = ROUNDABOUT_BULLET_ENTITY;
                 ModEntities.BAD_COMPANY_BULLET_ENTITY = BAD_COMPANY_BULLET_ENTITY;
+                ModEntities.BAD_COMPANY_TANK_MISSEL_ENTITY = BAD_COMPANY_TANK_MISSEL_ENTITY;
                 ModEntities.THROWN_KNIFE = THROWN_KNIFE;
                 ModEntities.PH_CAPSULE = PH_CAPSULE;
                 ModEntities.CTR_BARRIER = CTR_BARRIER;
