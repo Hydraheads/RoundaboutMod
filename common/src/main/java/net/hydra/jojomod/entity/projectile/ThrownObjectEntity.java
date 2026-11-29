@@ -3,6 +3,7 @@ package net.hydra.jojomod.entity.projectile;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.access.ISuperThrownAbstractArrow;
+import net.hydra.jojomod.access.ITrailedEntity;
 import net.hydra.jojomod.block.*;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.entity.BlockWallEntity;
@@ -24,6 +25,7 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersGoldExperience;
 import net.hydra.jojomod.util.HeatUtil;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.TrailData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -65,17 +67,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ThrownObjectEntity extends ThrowableItemProjectile {
-   public boolean places;
+public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrailedEntity {
+    public boolean places;
 
     private static final EntityDataAccessor<Boolean> ROUNDABOUT$SUPER_THROWN = SynchedEntityData.defineId(ThrownObjectEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Byte> ROUNDABOUT$STYLE = SynchedEntityData.defineId(ThrownObjectEntity.class, EntityDataSerializers.BYTE);
 
-    private final List<Vec3> trailPoints = new ArrayList<>();
-    private static final int MAX_TRAIL_POINTS = 16;
-
-    public List<Vec3> getTrailPoints() {
-        return this.trailPoints;
+    private final TrailData trailData = new TrailData(16, 16);
+    @Override
+    public TrailData roundabout$getTrailData() {
+        return this.trailData;
+    }
+    @Override
+    public boolean roundabout$shouldRecordTrail() {
+        return this.getStyle() == GERTHROW;
+    }
+    @Override
+    public Vec3 roundabout$getTrailPosition(Entity self) {
+        double yOffset = (this.getItem().getItem() instanceof BlockItem) ? 0.5 : 0.15;
+        return self.position().add(0, yOffset, 0);
     }
 
     private int superThrowTicks = -1;
@@ -155,17 +165,6 @@ public class ThrownObjectEntity extends ThrowableItemProjectile {
                         }
                     }
                 }
-            }
-        }
-        if (this.level().isClientSide() && this.getStyle() == GERTHROW) {
-            if (!this.isRemoved()) {
-                double yOffset = (this.getItem().getItem() instanceof BlockItem) ? 0.5 : 0.15;
-                this.trailPoints.add(this.position().add(0, yOffset, 0));
-                if (this.trailPoints.size() > MAX_TRAIL_POINTS) {
-                    this.trailPoints.remove(0);
-                }
-            } else {
-                this.trailPoints.clear();
             }
         }
     }

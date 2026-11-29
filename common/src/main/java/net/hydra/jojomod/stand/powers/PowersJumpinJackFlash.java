@@ -1029,7 +1029,13 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
     }
 
     private void spawnSpit(LivingEntity shooter, JJFSpitEntity spit) {
-        if (shooter.level().addFreshEntity(spit) && shooter instanceof StandUser user
+        if (!shooter.level().addFreshEntity(spit)) return;
+        if (shooter instanceof Player player && !player.onGround() && player instanceof ZeroGravityAccess access
+                && access.jjf$getZeroGravityState().isZeroGravity() && !access.jjf$getZeroGravityState().isSuctioned()) {
+            ZeroGravitySystem.applyRecoilImpulse(player, player.getLookAngle().scale(-1.0D), 0.25D);
+            player.hurtMarked = true;
+        }
+        if (shooter instanceof StandUser user
                 && user.roundabout$getStand() instanceof JumpinJackFlashEntity stand) {
             stand.playSpitAnimation();
         }

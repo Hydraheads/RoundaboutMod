@@ -67,17 +67,6 @@ public class BadCompanyBulletEntity extends AbstractArrow {
 
     }
 
-
-    public void applyEffect(LivingEntity target) {
-        if (!MainUtil.isBossMob(target) && !(target instanceof RoadRollerEntity)) {
-            if (MainUtil.getMobBleed(target)) {
-
-                //MainUtil.makeBleed(target,0,60,getOwner());
-
-            }
-        }
-    }
-
     private float getBulletDamage() {
         return 0.1f;
     }
@@ -127,10 +116,10 @@ public class BadCompanyBulletEntity extends AbstractArrow {
 
 
             if (livingEntity instanceof Player) {
-                damage = (float) (damage * (ClientNetworking.getAppropriateConfig().itemSettings.gunDamageOnPlayers * 0.01));
+                //damage = (float) (damage * (ClientNetworking.getAppropriateConfig().itemSettings.gunDamageOnPlayers * 0.01));
                 damage *= 0.85F;
             } else {
-                damage = (float) (damage * (ClientNetworking.getAppropriateConfig().itemSettings.gunDamageOnMobs * 0.01));
+                //damage = (float) (damage * (ClientNetworking.getAppropriateConfig().itemSettings.gunDamageOnMobs * 0.01));
 
             }
 
@@ -166,10 +155,6 @@ public class BadCompanyBulletEntity extends AbstractArrow {
         ((IAbstractArrowAccess)this).roundabout$setLastState(this.level().getBlockState($$0.getBlockPos()));
         BlockState BSS = this.level().getBlockState($$0.getBlockPos());
         BSS.onProjectileHit(this.level(), BSS, $$0, this);
-        Vec3 $$1 = $$0.getLocation().subtract(this.getX(), this.getY(), this.getZ());
-        this.setDeltaMovement($$1);
-        Vec3 $$2 = $$1.normalize().scale(0.05F);
-        this.setPosRaw(this.getX() - $$2.x, this.getY() - $$2.y, this.getZ() - $$2.z);
         this.playSound(ModSounds.BULLET_PENTRATION_EVENT, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
         this.inGround = true;
         this.shakeTime = 7;
@@ -178,7 +163,7 @@ public class BadCompanyBulletEntity extends AbstractArrow {
         this.setSoundEvent(SoundEvents.ARROW_HIT);
         this.setShotFromCrossbow(false);
         ((IAbstractArrowAccess)this).roundabout$resetPiercedEntities();
-        discard();
+        this.discard();
     }
 
     @Override
@@ -194,9 +179,13 @@ public class BadCompanyBulletEntity extends AbstractArrow {
 
         if (getOwner() == null) {
             discard();
-        }else if (!(((StandUser)getOwner()).roundabout$getStandPowers() instanceof PowersBadCompany) || MainUtil.cheapDistanceTo2(this.getX(), this.getZ(), getOwner().getX(), getOwner().getZ()) > BCTroop.getMaximumRangeBullets()) {
+        }else if (!(((StandUser)getOwner()).roundabout$getStandPowers() instanceof PowersBadCompany)
+                || MainUtil.cheapDistanceTo2(this.getX(), this.getZ(), getOwner().getX(), getOwner().getZ()) > BCTroop.getMaximumRangeBullets()
+                || (!((StandUser)getOwner()).roundabout$getActive())) {
             discard();
         }
+
+        if (isRemoved()) { return; }
 
         ticksSinceCreation++;
 

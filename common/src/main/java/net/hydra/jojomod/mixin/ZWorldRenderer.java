@@ -174,6 +174,8 @@ public class ZWorldRenderer {
             return;
         }
 
+        net.hydra.jojomod.client.JJFFieldRenderer.render(mc, camera, poseStack, partialTick);
+
         if (ClientUtil.getPlayer() != null
                 && ((StandUser) ClientUtil.getPlayer()).roundabout$getStandPowers() instanceof PowersD4C pd4) {
             if (pd4.isInSelectionMode) {

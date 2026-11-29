@@ -649,6 +649,10 @@ public class FabricSounds {
         addSound(ModSounds.GER_BARRAGE_HIT_ID, ModSounds.GER_BARRAGE_HIT_EVENT);
         addSound(ModSounds.GER_BARRAGE_WINDUP_ID, ModSounds.GER_BARRAGE_WINDUP_EVENT);
         addSound(ModSounds.GER_MUDA_RUSH_ID, ModSounds.GER_MUDA_RUSH_EVENT);
+        addSound(ModSounds.GOLD_EXPERIENCE_PIZZA_RUSH_ID, ModSounds.GOLD_EXPERIENCE_PIZZA_RUSH_EVENT);
+        addSound(ModSounds.GOLD_EXPERIENCE_PIZZA_ID, ModSounds.GOLD_EXPERIENCE_PIZZA_EVENT);
+        addSound(ModSounds.GOLD_EXPERIENCE_PS2_RUSH_ID, ModSounds.GOLD_EXPERIENCE_PS2_RUSH_EVENT);
+        addSound(ModSounds.GOLD_EXPERIENCE_PS2_ID, ModSounds.GOLD_EXPERIENCE_PS2_EVENT);
 
         addSound(ModSounds.GE_REQUIEM_ARROW_ID, ModSounds.GE_REQUIEM_ARROW_EVENT);
 
@@ -678,6 +682,8 @@ public class FabricSounds {
         addSound(ModSounds.BC_TANK_SUMMON_ID, ModSounds.BC_TANK_SUMMON_EVENT);
         addSound(ModSounds.BC_PARACHUTE_OPEN_ID, ModSounds.BC_PARACHUTE_OPEN_EVENT);
         addSound(ModSounds.BC_PARACHUTE_LOOP_ID, ModSounds.BC_PARACHUTE_LOOP_EVENT);
+        addSound(ModSounds.BC_SOLDIER_SHOT_ID, ModSounds.BC_SOLDIER_SHOT_EVENT);
+        addSound(ModSounds.BC_BUNDLE_SHOT_ID, ModSounds.BC_BUNDLE_SHOT_EVENT);
 
         addSound(ModSounds.DIO_HOHO_ID, ModSounds.DIO_HOHO_EVENT);
         addSound(ModSounds.DIO_HOHO_2_ID, ModSounds.DIO_HOHO_2_EVENT);

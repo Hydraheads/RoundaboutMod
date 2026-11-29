@@ -2509,7 +2509,13 @@ public class PowersTusk extends NewDashPreset {
     }
     public void buttonInputShoot(boolean keyIsDown, Options options) {
         if (keyIsDown && this.getActivePower() != PowersTusk.FLATTEN) {
-            if (this.getAct() == 1 && (this.canSummonStandAsEntity() || !canExecuteMoveWithLevel(1) )) {
+            boolean level1 = false;
+            if (this.getSelf() instanceof Player P) {
+                if ( ((IPlayerEntity)P).roundabout$getStandLevel() == (byte) 1 && !P.isCreative()) {
+                    level1 = true;
+                }
+            }
+            if (this.getAct() == 1 && (getStandEntity(this.getSelf()) != null || level1  )) {
                 if (this.hasNail() && this.nailFireDelay == 0 ) {
 
                     int delay = 4;

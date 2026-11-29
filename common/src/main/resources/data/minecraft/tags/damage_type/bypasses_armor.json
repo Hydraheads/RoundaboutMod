@@ -30,6 +30,8 @@
     "roundabout:infinite_spin",
     "roundabout:brain_dead",
     "roundabout:armthrow",
-    "roundabout:air_pressure"
+    "roundabout:air_pressure",
+    "roundabout:bad_company_bullet"
+
   ]
 }

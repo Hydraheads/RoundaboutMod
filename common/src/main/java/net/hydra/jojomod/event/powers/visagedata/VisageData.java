@@ -184,7 +184,7 @@ public class VisageData {
         return false;
     }
     public boolean rendersNorisukeHair() { return false; }
-
+    public boolean rendersGiornoHair(){return false;}
     public boolean rendersExtraHair() {return false;}
     public boolean rendersExtraHairDetails() {return false;}
     public boolean rendersOyecomovaHat() {return false;}

@@ -18,6 +18,7 @@ import net.hydra.jojomod.entity.TickableSoundInstances.RoadRollerAmbientSound;
 import net.hydra.jojomod.entity.TickableSoundInstances.RoadRollerExplosionSound;
 import net.hydra.jojomod.entity.TickableSoundInstances.RoadRollerMixingSound;
 import net.hydra.jojomod.entity.TimeSkipSnapshot;
+import net.hydra.jojomod.entity.badCompanyTroops.BCTroop;
 import net.hydra.jojomod.entity.pathfinding.AnubisPossessorEntity;
 import net.hydra.jojomod.entity.projectile.*;
 import net.hydra.jojomod.entity.stand.BlackSabbathEntity;
@@ -196,6 +197,7 @@ public class ClientUtil {
             }
         }
         ClientEffectUtil.updateTerrainFragments();
+        ClientEffectUtil.updateLingeringTrails();
         if (bitesTheDustTicker > -1){
             bitesTheDustTicker++;
             if (bitesTheDustTicker > 8){
@@ -1394,6 +1396,13 @@ public class ClientUtil {
             }
         } else if (context == PacketDataIndex.S2C_HALLUCINATION_INDICATOR) {
             HallucinationIndicatorRenderer.update(data, data2);
+        } else if (context == PacketDataIndex.S2C_BAD_COMPANY_RELOAD) {
+            if (((StandUser)player).roundabout$getStandPowers() instanceof PowersBadCompany BC) {
+                Entity target = player.level().getEntity(data);
+                if (target instanceof BCTroop Troop) {
+                    Troop.setRechargingClient(data2 == 1);
+                }
+            }
         }
     }
 

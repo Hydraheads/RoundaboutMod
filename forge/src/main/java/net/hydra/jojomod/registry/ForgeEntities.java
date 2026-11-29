@@ -932,6 +932,12 @@ public class ForgeEntities {
                             clientTrackingRange(10).
                             build(new ResourceLocation(Roundabout.MOD_ID, "ratt_dart").toString())
             );
+    public static final RegistryObject<EntityType<BadCompanyTankMisselEntity>> BAD_COMPANY_TANK_MISSEL_ENTITY =
+            ENTITY_TYPES.register("bad_company_tank_missel", () ->
+                    EntityType.Builder.<BadCompanyTankMisselEntity>of(BadCompanyTankMisselEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).
+                            clientTrackingRange(10).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "bad_company_tank_missel").toString())
+            );
     public static final RegistryObject<EntityType<PoisonLlamaSpit>> POISON_LLAMA_SPIT =
             ENTITY_TYPES.register("poison_llama_spit", () ->
                     EntityType.Builder.<PoisonLlamaSpit>of(PoisonLlamaSpit::new, MobCategory.MISC).

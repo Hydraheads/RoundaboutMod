@@ -1308,7 +1308,6 @@ public class PowersMagiciansRed extends NewPunchingStand {
     public static final byte FIRESTORM = 106;
     public static final byte CRY_3_NOISE = 107;
     public static final byte BIND_CHARGE_NOISE = 108;
-
     @Override
     public boolean canLightFurnace(){
         return true;
