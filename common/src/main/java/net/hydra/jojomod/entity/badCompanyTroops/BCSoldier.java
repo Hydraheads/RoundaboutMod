@@ -241,7 +241,7 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
 
     public float getFireSoundVolume() {
         if (getBundle()) {
-            return 0.4F;
+            return 0.2F;
         }
         return 4.5F + (getRandom().nextFloat()*0.5F);
     }
