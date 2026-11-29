@@ -44,23 +44,13 @@ public class BCTank extends BCTroop{
 
     @Override
     public void setupAnimationStates() {
-        //super.setupAnimationStates();
-        if (this.getUser() != null) {
 
-        }
+
     }
 
     @Override
     public void tick() {
         super.tick();
 
-        /*float pitch = this.getXRot();
-        float yaw = this.getYRot();
-
-        this.setXRot(pitch);
-        this.setYRot(yaw);
-        this.setYBodyRot(yaw);
-        this.xRotO = pitch;
-        this.yRotO = yaw;*/
     }
 }

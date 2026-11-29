@@ -470,10 +470,7 @@ public class PowersBadCompany extends NewDashPreset {
     private void sendTroopsShootSignal(Vec3 pos){
         initActiveTroops();
         for (BCTroop T : activeTroops) {
-            if (T instanceof BCSoldier Soldier) {
-                Soldier.shootAtPosition(pos);
-            }
-            //T.setCurrentTactic(tactic.id);
+            T.shootAtPosition(pos);
         }
     }
 
