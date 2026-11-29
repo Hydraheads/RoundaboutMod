@@ -449,6 +449,10 @@ public class PowersGoldExperience extends BlockGrabPreset {
     // for sounds
     protected static final byte BARRAGE_NOISE = 20;
     private static final byte LAST_HIT_NOISE = 21;
+    private static final byte BARRAGE_NOISE_PIZZA = 22;
+    private static final byte LAST_HIT_NOISE_PIZZA = 23;
+    private static final byte BARRAGE_NOISE_PS2 = 24;
+    private static final byte LAST_HIT_NOISE_PS2 = 25;
 
     // basic stand registry stuff
     public PowersGoldExperience(LivingEntity self) {super(self);}
@@ -4304,9 +4308,13 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     @Override
     public Byte getLastHitSound(){
-
         double rand = Math.random();
         byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+        if (skn == GoldExperienceEntity.PS2) {
+            return LAST_HIT_NOISE_PS2;
+        } else if (skn == GoldExperienceEntity.YELLOW_EVENT){
+            return LAST_HIT_NOISE_PIZZA;
+        }
         return LAST_HIT_NOISE;
     }
 
@@ -4320,6 +4328,14 @@ public class PowersGoldExperience extends BlockGrabPreset {
             return ModSounds.GOLD_EXPERIENCE_MUDA_RUSH_EVENT;
         } else if (soundChoice == LAST_HIT_NOISE) {
             return ModSounds.GOLD_EXPERIENCE_MUDA_EVENT;
+        } else if (soundChoice == BARRAGE_NOISE_PS2) {
+            return ModSounds.GOLD_EXPERIENCE_PS2_RUSH_EVENT;
+        } else if (soundChoice == LAST_HIT_NOISE_PS2) {
+            return ModSounds.GOLD_EXPERIENCE_PS2_EVENT;
+        } else if (soundChoice == BARRAGE_NOISE_PIZZA) {
+            return ModSounds.GOLD_EXPERIENCE_PIZZA_RUSH_EVENT;
+        } else if (soundChoice == LAST_HIT_NOISE_PIZZA) {
+            return ModSounds.GOLD_EXPERIENCE_PIZZA_EVENT;
         }
         return super.getSoundFromByte(soundChoice);
     }
@@ -4364,6 +4380,11 @@ public class PowersGoldExperience extends BlockGrabPreset {
     public byte chooseBarrageSound(){
         double rand = Math.random();
         byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+        if (skn == GoldExperienceEntity.PS2) {
+            return BARRAGE_NOISE_PS2;
+        } else if (skn == GoldExperienceEntity.YELLOW_EVENT){
+            return BARRAGE_NOISE_PIZZA;
+        }
         return BARRAGE_NOISE;
     }
 
@@ -4405,7 +4426,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     @Override
     public byte getSoundCancelingGroupByte(byte soundChoice) {
-        if (soundChoice == BARRAGE_NOISE) {
+        if (soundChoice == BARRAGE_NOISE || soundChoice == BARRAGE_NOISE_PIZZA || soundChoice == BARRAGE_NOISE_PS2) {
             return SoundIndex.BARRAGE_SOUND_GROUP;
         } else if (soundChoice == SoundIndex.ALT_CHARGE_SOUND_1) {
             return SoundIndex.BARRAGE_SOUND_GROUP;
@@ -4450,6 +4471,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
             case GoldExperienceEntity.CATERPILLAR -> {
                 return Component.translatable("skins.roundabout.gold_experience.caterpillar");
             }
+            case GoldExperienceEntity.YELLOW_EVENT -> {
+                return Component.translatable("skins.roundabout.gold_experience.yellow_event");
+            }
             default -> {
                 return Component.translatable("skins.roundabout.gold_experience.base");
             }
@@ -4476,6 +4500,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
             }
             if (Level > 4 || bypass) {
                 l.add(GoldExperienceEntity.DIAMOND);
+                l.add(GoldExperienceEntity.YELLOW_EVENT);
             }
             if (Level > 5 || bypass) {
                 l.add(GoldExperienceEntity.CATERPILLAR);
