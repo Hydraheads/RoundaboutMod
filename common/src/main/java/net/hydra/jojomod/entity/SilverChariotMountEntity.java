@@ -192,11 +192,13 @@ public class SilverChariotMountEntity extends LivingEntity {
             xRotO = getXRot();
         }
 
+        Vec3 velocity = getDeltaMovement();
         if (isVehicle() && isHovering() && getHoverTicks() > 0) {
-            Vec3 velocity = getDeltaMovement();
 
-            setDeltaMovement(velocity.x * getSelfCarryHoverVelocityModifierX(), getSelfCarryHoverVerticalVelocity(), velocity.z * getSelfCarryHoverVelocityModifierZ());
+            setDeltaMovement(velocity.x, getSelfCarryHoverVerticalVelocity(), velocity.z);
             hasImpulse = true;
+        } else if (isVehicle() && !isHovering()) {
+            setDeltaMovement(velocity.x, velocity.y, velocity.z);
         }
 
         super.travel($$0);
@@ -238,7 +240,7 @@ public class SilverChariotMountEntity extends LivingEntity {
             $$4 *= 0.25F;
         }
 
-        return new Vec3($$2, 0D, $$4);
+        return new Vec3($$2 * getSelfCarryHoverVelocityModifierX(), 0D, $$4 * getSelfCarryHoverVelocityModifierZ());
 
         // return new Vec3((double) $$2, $$3, (double) $$4);
     }

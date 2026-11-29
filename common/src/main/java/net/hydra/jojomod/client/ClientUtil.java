@@ -1424,7 +1424,9 @@ public class ClientUtil {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null) {
             if (((StandUser) player).roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PSC.isPiloting()) {
-                return false;
+                if (ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotControlModeEntityRendering) {
+                    return false;
+                }
             }
         }
         return true;
