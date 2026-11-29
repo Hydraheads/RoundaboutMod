@@ -653,7 +653,7 @@ public class FabricEntities {
     public static final EntityType<ManhattanTransferEntity> MANHATTAN_TRANSFER =
             Registry.register(
                     BuiltInRegistries.ENTITY_TYPE,
-                    Roundabout.location("manhattan_transfer"),
+                    new ResourceLocation("manhattan_transfer"),
                     EntityType.Builder.of(ManhattanTransferEntity::new, MobCategory.MISC).
                             sized(0.70f, 0.60f).clientTrackingRange(32).build(Roundabout.MOD_ID+":manhattan_transfer")
             );
