@@ -1,14 +1,20 @@
 package net.hydra.jojomod.entity.badCompanyTroops;
 
+import net.hydra.jojomod.entity.projectile.BadCompanyBulletEntity;
+import net.hydra.jojomod.entity.projectile.BadCompanyTankMisselEntity;
 import net.hydra.jojomod.entity.stand.MultipleTypeStand;
+import net.hydra.jojomod.sound.ModSounds;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 public class BCTank extends BCTroop{
     public BCTank(EntityType<? extends BCTroop> entityType, Level world) {
@@ -52,5 +58,35 @@ public class BCTank extends BCTroop{
     public void tick() {
         super.tick();
 
+    }
+
+    public void shootSingleBulletAtPosition(Vec3 positionShoot, Vec3 targetPosition) {
+        BadCompanyTankMisselEntity bullet = new BadCompanyTankMisselEntity(level(), getUser());
+        level().addFreshEntity(bullet);
+        bullet.absMoveTo(positionShoot.x, positionShoot.y, positionShoot.z);
+        bullet.shoot(targetPosition.x - positionShoot.x, targetPosition.y - positionShoot.y, targetPosition.z - positionShoot.z, 3.5F, 1.25F);
+        level().playSound(null, this.blockPosition(), getFireSound(), SoundSource.PLAYERS, getFireSoundVolume(), getFireSoundPitch());
+    }
+
+    public SoundEvent getFireSound() {
+        return ModSounds.BC_BUNDLE_SHOT_EVENT;
+    }
+
+    public float getFireSoundVolume() {
+
+        return 1.2F;
+    }
+
+    public int getFireCooldownMax() {
+        return 6;
+    }
+
+    public float getFireSoundPitch() {
+        return 1f;
+
+    }
+
+    protected int getRechargeTime() {
+        return 70;
     }
 }

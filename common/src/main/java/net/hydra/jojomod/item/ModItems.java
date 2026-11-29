@@ -343,6 +343,8 @@ public class ModItems {
 
     public static Item ZOMBIE_HORSE_MURAL;
 
+    public static Item STEEL_BALL;
+
     public static Item ULTRAVIOLET_BLASTER;
     public static Item FLESH_BUCKET;
     public static Item CHERRIES;

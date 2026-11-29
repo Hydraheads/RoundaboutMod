@@ -1860,24 +1860,4 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                 "instruction.roundabout.passive", StandIcons.POLPO_LIGHTER_TUTORIAL,4,level,bypass));
         return $$1;
     }
-    @Override
-    public boolean isWip(){
-        return true;
-    }
-    @Override
-    public Component ifWipListDevStatus(){
-        return Component.translatable(  "roundabout.dev_status.active").withStyle(ChatFormatting.LIGHT_PURPLE);
-    }
-    @Override
-    public Component ifWipListDev(){
-        return Component.literal(  "14Kacper").withStyle(ChatFormatting.DARK_PURPLE);
-    }
-   /* @Override
-    public Component ifWipListDevStatus(){
-        return Component.translatable(  "roundabout.dev_status.dropped").withStyle(ChatFormatting.DARK_RED);
-    }
-    @Override
-    public Component ifWipListDev(){
-        return Component.literal(  "H-I-A-T-U-S").withStyle(ChatFormatting.DARK_RED);
-    }*/
 }

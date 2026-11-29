@@ -1273,6 +1273,13 @@ public class StandIcons {
 
     // gold experience icons end
 
+    // spin icons start
+
+    public static final ResourceLocation SPIN_PLACEHOLDER = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/placeholder.png");
+
+    // spin icons end
+
     public static final ResourceLocation EMPEROR_SPEED_UP = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/emperor/emperor_speed_up.png");
     public static final ResourceLocation EMPEROR_SPEED_DOWN = new ResourceLocation(Roundabout.MOD_ID,

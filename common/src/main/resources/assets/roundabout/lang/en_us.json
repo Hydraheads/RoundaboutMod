@@ -144,6 +144,8 @@
   "item.roundabout.piranha": "Raw Piranha",
   "item.roundabout.cooked_piranha": "Cooked Piranha",
 
+  "item.roundabout.steel_ball": "Steel Ball",
+
   "item.roundabout.zombie_horse_thread": "Zombie Horse's Thread",
   "item.roundabout.zombie_horse_mural_item": "Zombie Horse Mural",
   "item.roundabout.zombie_horse_painting_item": "Zombie Horse Painting",
@@ -2978,6 +2980,9 @@
   "ability.roundabout.gold_experience_requiem.desc": "Fill up your resolve bar by performing various tasks in order to evolve your stand to a temporary higher form. It's abilities are unknown even to you, the user.",
   "ability.roundabout.gold_experience_ground_barrage": "Ground Barrage",
   "ability.roundabout.gold_experience_ground_barrage.desc": "Barrage the ground in order to make thorns that travel forward.",
+
+  "ability.roundabout.spin_placeholder": "I don't actually like the SBR opening",
+  "ability.roundabout.spin_placeholder.desc": "The chorus is fine, but the verses are kinda mid.",
 
   "ability.roundabout.emperor_shoot": "Shoot",
   "ability.roundabout.emperor_shoot.desc": "Shoot a bullet from the emperor.",
