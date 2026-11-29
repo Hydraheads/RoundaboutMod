@@ -7,6 +7,7 @@ import net.hydra.jojomod.event.powers.visagedata.voicedata.VoiceData;
 import net.hydra.jojomod.item.ModItems;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 public class GiornoVisage extends VisageData {
@@ -36,6 +37,10 @@ public class GiornoVisage extends VisageData {
     @Override
     public Vector3f scale(){
         return new Vector3f(0.8F, 0.8F, 0.8F);
+    }
+    @Override
+    public Vec3 sizeModifier(){
+        return new Vec3(0.85,0.85,0.85);
     }
 
     @Override
