@@ -3036,6 +3036,7 @@ public class MainUtil {
                 || value.equals(ModEffects.CAPTURING_LOVE) || value.equals(ModEffects.MELTING)
                 || value.equals(ModEffects.MOLD)
                 || value.equals(ModEffects.STITCHED)
+                || value.equals(ModEffects.HAZE_VIRUS)
                 || value.equals(ModEffects.INFINITE_SPIN)
                 || value.equals(ModEffects.RECONSTRUCTION);
     }
