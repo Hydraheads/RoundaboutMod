@@ -183,14 +183,16 @@ public class Powers20thCenturyBoy extends NewDashPreset {
     }
 
     /** wip stuffz **/
+    /* The stand is finished!
     public boolean isWip(){return true;}
+
     public Component ifWipListDevStatus(){
         return Component.translatable(  "roundabout.dev_status.active").withStyle(ChatFormatting.DARK_PURPLE);
     }
     public Component ifWipListDev(){
         return Component.literal(  "Waiter").withStyle(ChatFormatting.WHITE);
     }
-
+    /*
     @Override
     public boolean isStandEnabled() {return ClientNetworking.getAppropriateConfig().centuryBoySettings.enableCenturyBoy;}
 
