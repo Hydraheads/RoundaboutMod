@@ -2280,9 +2280,8 @@ public class PowersGoldExperience extends BlockGrabPreset {
     @Override public boolean shouldStandArrowShake() { return isPossibleToRequiem() && canUseRequiem(); }
 
     private boolean hasResolveBypass() {
-        ItemStack goldDisc = ((StandUser) this.self).roundabout$getStandDisc();
         boolean isCreative = this.self instanceof Player player && player.isCreative();
-        return isCreative || (!goldDisc.isEmpty() && goldDisc.getItem() instanceof MaxStandDiscItem);
+        return isCreative;
     }
 
     public boolean canUseRequiem() {
