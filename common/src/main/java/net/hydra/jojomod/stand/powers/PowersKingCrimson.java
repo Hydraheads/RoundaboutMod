@@ -3151,6 +3151,7 @@ public class PowersKingCrimson extends BlockGrabPreset {
         if (hasHandsOut())
             return;
         setActivePower(PowerIndex.POWER_3);
+        this.poseStand(OffsetIndex.ATTACK);
         setAttackTimeDuring(0);
         setCooldown(PowerIndex.SKILL_3, 140);
         animateStand(KingCrimsonEntity.BLOOD_SPLASH_WINDUP);
