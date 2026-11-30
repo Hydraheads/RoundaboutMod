@@ -131,7 +131,6 @@ public class PowersTusk extends NewDashPreset {
         SHOCKWAVE_SOUND = 3,
         CHARGE_SOUND_2 = 4;
 
-
     public static final int flattenTime = 40;
     private int flattenCameraTicks = 0;
     public int getFlattenCameraTicks() {
@@ -182,11 +181,11 @@ public class PowersTusk extends NewDashPreset {
 
     @Override
     public boolean canSummonStandAsEntity() {
-        return ( !(this.getSelf() instanceof Player) || canExecuteMoveWithLevel(2) )
+        return  (!(this.getSelf() instanceof Player) || canExecuteMoveWithLevel(2))
                 && this.getActivePower() != PowersTusk.DEATH_NAIL
                 && this.getActivePower() != PowersTusk.DEATH_PUNCH
                 && this.getActivePower() != PowersTusk.WALL_BREAK
-                && !(this.deathShot != null && !this.deathShot.isRemoved());
+                && (this.deathShot == null || this.deathShot.isRemoved()) ;
     }
 
     @Override
@@ -382,7 +381,6 @@ public class PowersTusk extends NewDashPreset {
         }
         return super.isAttackIneptVisually(activeP, slot);
     }
-
 
 
     @Override
@@ -681,7 +679,6 @@ public class PowersTusk extends NewDashPreset {
                 }
             }
         }
-
     }
 
     private void tickHoles(Player P) {
@@ -689,11 +686,11 @@ public class PowersTusk extends NewDashPreset {
         Entity getPilotEntity = this.self.level().getEntity(id);
         if (isPacketPlayer()) {
 
-            if (getPilotEntity instanceof LivingEntity LE) {
+            if (getPilotEntity instanceof TuskHoleEntity THE) {
 
-                if (LE.isRemoved() || !LE.isAlive() ||
-                        MainUtil.cheapDistanceTo2(LE.getX(), LE.getZ(), P.getX(), P.getZ())
-                                > getMaxPilotRange()) {
+                if (THE.isRemoved() || !THE.isAlive() ||
+                        MainUtil.cheapDistanceTo2(THE.getX(), THE.getZ(), P.getX(), P.getZ())
+                                > getMaxPilotRange() || THE.isVortex()  ) {
                     IPlayerEntity ipe = ((IPlayerEntity) P);
                     ipe.roundabout$setIsControlling(0);
                     tryIntToServerPacket(PacketDataIndex.INT_UPDATE_PILOT, 0);
@@ -1227,9 +1224,11 @@ public class PowersTusk extends NewDashPreset {
                 if (this.getAct() == 1) {
                     clientLaunch();
                     return;
+                } else if (this.getAct() == 3 && this.canWarpHoles()) {
+                    clientWarpHoles();
                 } else if (this.getAct() == 4) {
                     clientReverse();
-                }else if (canDash()) {
+                } else if (canDash()) {
                     dash();
                 }
             }
@@ -1613,6 +1612,7 @@ public class PowersTusk extends NewDashPreset {
             this.mode = MELEE;
         }
         setPowerNone();
+        tryPowerPacket(PowerIndex.NONE);
     }
 
     public boolean renderDrill() {
@@ -2530,7 +2530,7 @@ public class PowersTusk extends NewDashPreset {
                     }
                 }
 
-            } else if (nailFireDelay == 0 && hasNail() && canSummonStandAsEntity()) {
+            } else if (nailFireDelay == 0 && hasNail() && canSummonStandAsEntity() && this.getStandEntity(this.getSelf()) != null ) {
                 if (this.getAct() < 4) {
                     tryPower(CHARGE_NAIL);
                     tryPowerPacket(CHARGE_NAIL);
@@ -2631,6 +2631,7 @@ public class PowersTusk extends NewDashPreset {
                 yRot = MainUtil.getLookAtEntityYaw(this.getSelf(),M.getTarget());
             }
             tuskNailEntity.shootFromRotation(this.getSelf(), xRot, yRot, -0.5F, force, accuracy);
+            tuskNailEntity.setDeltaMovement(tuskNailEntity.getDeltaMovement().add(this.getSelf().getDeltaMovement()));
             Vec3 firingPos = this.getSelf().getPosition(0).add(new Vec3(0,this.getSelf().getEyeHeight()*0.75F,0));
             if (toes) {
                 firingPos = this.getSelf().getPosition(0).add(0, 0.2, 0);
@@ -2923,6 +2924,11 @@ public class PowersTusk extends NewDashPreset {
         if (activePower == PowersTusk.ADVANCE && activeMove != activePower) {
             stopSoundsIfNearby(PowersTusk.ADVANCE,20,false);
         }
+    /*    Roundabout.LOGGER.info(activePower + " | " + activeMove);
+        if (activePower == PowersTusk.ADVANCE_BARRAGE && activeMove != PowersTusk.ADVANCE_BARRAGE) {
+            Roundabout.LOGGER.info("huh??");
+            stopSoundsIfNearby(SoundIndex.BARRAGE_CHARGE_SOUND, 20,false);
+        } */
 
         super.setActivePower(activeMove);
     }
