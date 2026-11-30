@@ -1,13 +1,11 @@
 package net.hydra.jojomod.entity.stand;
 
-import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.*;
 import net.hydra.jojomod.client.ClientNetworking;
+import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.entity.projectile.*;
 import net.hydra.jojomod.entity.substand.LifeTrackerEntity;
-import net.hydra.jojomod.event.index.OffsetIndex;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
-import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.sound.ModSounds;
@@ -26,21 +24,16 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.animal.*;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.*;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.*;
 import net.minecraft.world.phys.*;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.*;
 import net.hydra.jojomod.stand.powers.PowersManhattanTransfer;
 
 import java.util.ArrayList;
@@ -107,8 +100,8 @@ public class ManhattanTransferEntity extends StandEntity {
         if (this.getUserData(this.getUser()) != null && this.getUser() != null) {
             if (this.getUserData(this.getUser()).roundabout$getStandPowers() instanceof PowersManhattanTransfer PM) {
                 if (this.level().isClientSide) {
-                    Options key = Minecraft.getInstance().options;
-                    if (key.keyDown.isDown() || key.keyRight.isDown() || key.keyUp.isDown() || key.keyLeft.isDown()) {
+                    if (ClientUtil.getKeyUpIsDown() || ClientUtil.getKeyDownIsDown() ||
+                            ClientUtil.getKeyLeftIsDown() || ClientUtil.getKeyRightIsDown()) {
                         if (PM.XtraSpdTick > 7) {
                             return 0.30F;
                         } else if (PM.XtraSpdTick > 4) {
@@ -784,19 +777,18 @@ public class ManhattanTransferEntity extends StandEntity {
         }
 
         if (this.level().isClientSide) {
-            Options options = Minecraft.getInstance().options;
             if (this.getUserData(this.getUser()) != null) {
                 if (this.getUserData(this.getUser()).roundabout$getStandPowers() instanceof PowersManhattanTransfer PM) {
                     if (PM.isPiloting()) {
-                        if (options.keyJump.isDown() || options.keyShift.isDown()) {
-                            if (options.keyJump.isDown()) {
+                        if (ClientUtil.getKeyJumpIsDown() || ClientUtil.getKeyShiftIsDown()) {
+                            if (ClientUtil.getKeyJumpIsDown()) {
                                 heighHattanPilotNoMov = -45 * autoMoveBoost;
                             }
-                            if (options.keyShift.isDown()) {
+                            if (ClientUtil.getKeyShiftIsDown()) {
                                 heighHattanPilotNoMov = 45 * autoMoveBoost;
                             }
                         }
-                        if (!options.keyJump.isDown() && !options.keyShift.isDown()) {
+                        if (!ClientUtil.getKeyJumpIsDown() && !ClientUtil.getKeyShiftIsDown()) {
                             heighHattanPilotNoMov = 0;
                         }
                     }
@@ -806,13 +798,12 @@ public class ManhattanTransferEntity extends StandEntity {
 
         if (this.getUser() != null && this.getUser() instanceof Player && ((StandUser) this.getUser()).roundabout$getStandPowers() instanceof PowersManhattanTransfer PM) {
             if (PM.isClient()) {
-                Options options = Minecraft.getInstance().options;
-                Player player = Minecraft.getInstance().player;
+                Player player = ClientUtil.getPlayer();
                 if (PM.isPiloting() && player.is(this.getUser())) {
-                    boolean a = options.keyUp.isDown();
-                    boolean b = options.keyDown.isDown();
-                    boolean c = options.keyLeft.isDown();
-                    boolean d = options.keyRight.isDown();
+                    boolean a = ClientUtil.getKeyUpIsDown();
+                    boolean b = ClientUtil.getKeyDownIsDown();
+                    boolean c = ClientUtil.getKeyLeftIsDown();
+                    boolean d = ClientUtil.getKeyRightIsDown();
 
                     if(!(a || b || c || d)){
                         PM.syncHattanInput((byte)-1);
