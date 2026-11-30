@@ -6,8 +6,7 @@ import net.hydra.jojomod.entity.badCompanyTroops.*;
 import net.hydra.jojomod.entity.gold_experience.*;
 import net.hydra.jojomod.entity.mobs.*;
 import net.hydra.jojomod.entity.corpses.*;
-import net.hydra.jojomod.entity.npcs.Aesthetician;
-import net.hydra.jojomod.entity.npcs.ZombieAesthetician;
+import net.hydra.jojomod.entity.npcs.*;
 import net.hydra.jojomod.entity.objects.*;
 import net.hydra.jojomod.entity.paintings.*;
 import net.hydra.jojomod.entity.pathfinding.AnubisPossessorEntity;
@@ -212,8 +211,11 @@ public class ModEntities {
     public static EntityType<MonaLisaPainting> MONA_LISA_PAINTING;
     public static EntityType<BirthOfVenusPainting> BIRTH_OF_VENUS_PAINTING;
     public static EntityType<ZombieHorsePainting> ZOMBIE_HORSE_PAINTING;
+    public static EntityType<NautilusShellPainting> NAUTILUS_SHELL_PAINTING;
 
     public static EntityType<ZombieHorseMural> ZOMBIE_HORSE_MURAL;
+
+    public static EntityType<SpinMaster> SPIN_MASTER;
 
     public static EntityType<DIONPC> DIO;
     public static EntityType<AvdolNPC> AVDOL;
