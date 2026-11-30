@@ -8,5 +8,7 @@ public interface IFireworkRocketAccess {
 
     void setIsHattanProj(boolean hattanProj);
 
+    void setBonusDamage(float hattanProj);
+
     void setIsShotFromCrossbow(boolean isCrossbowF);
 }

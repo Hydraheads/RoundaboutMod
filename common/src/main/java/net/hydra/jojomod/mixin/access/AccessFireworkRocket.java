@@ -6,6 +6,7 @@ import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersManhattanTransfer;
+import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
@@ -35,6 +36,13 @@ public abstract class AccessFireworkRocket implements IFireworkRocketAccess {
     @Override
     public void setIsHattanProj(boolean proj) {
         isHat = proj;
+    }
+
+    float bonusDamage = 0f;
+
+    @Override
+    public void setBonusDamage(float proj) {
+        bonusDamage = proj;
     }
 
     @Inject(method = "onHitEntity", at = @At(value = "HEAD"),cancellable = true)
@@ -67,6 +75,9 @@ public abstract class AccessFireworkRocket implements IFireworkRocketAccess {
                         ME.hasItem = true;
                         ME.changeMovementState();
                         ME.fireworkLifeTicks = this.life;
+                        ME.success = true;
+                        ME.fireTicksPrj = fwork.getRemainingFireTicks();
+                        ME.standDamageDistance = (float) MainUtil.cheapDistanceTo(ME.getUser().getX(), ME.getUser().getY(), ME.getUser().getZ(), ME.getX(), ME.getY(), ME.getZ());
                         fwork.discard();
                     }
                 }
@@ -78,7 +89,11 @@ public abstract class AccessFireworkRocket implements IFireworkRocketAccess {
                 $$4.setOwner(ME.getUser());
                 $$4.shootFromRotation(ME, ME.shootRotationXHattan, ME.shootRotationYHattan, 0.0F, 1.4F, 0.0F);
                 ((IFireworkRocketAccess) $$4).roundabout$SetFireworkRemainingLifeTicks(this.roundabout$GetFireworkRemainingLifeTicks());
-                ((IFireworkRocketAccess) $$4).setIsHattanProj(true);
+                float standDamageDistance = (float) MainUtil.cheapDistanceTo(ME.getUser().getX(), ME.getUser().getY(), ME.getUser().getZ(), ME.getX(), ME.getY(), ME.getZ());
+                if(standDamageDistance > 5) {
+                    ((IFireworkRocketAccess) $$4).setBonusDamage(standDamageDistance / 12);
+                    ((IFireworkRocketAccess) $$4).setIsHattanProj(true);
+                }
                 ME.level().addFreshEntity($$4);
             }
             fwork.discard();
@@ -94,7 +109,9 @@ public abstract class AccessFireworkRocket implements IFireworkRocketAccess {
         Entity Hattan = ((EntityHitResult) $$0).getEntity();
         FireworkRocketEntity fwork = (FireworkRocketEntity) (Object) (this);
         if(isHat){
-            Hattan.hurt(ModDamageTypes.of(fwork.level(), ModDamageTypes.STAND, fwork, fwork.getOwner()), 2);
+            float balanceDamage = Hattan instanceof Player || MainUtil.isBossMob(Hattan)? bonusDamage / 2f : bonusDamage / 1.5f;
+            System.out.println(balanceDamage);
+            Hattan.hurt(ModDamageTypes.of(fwork.level(), ModDamageTypes.STAND, fwork, fwork.getOwner()), Math.min(balanceDamage, 8));
         }
     }
     @Override
