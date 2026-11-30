@@ -148,7 +148,7 @@ public class PowersWhiteAlbum extends NewDashPreset {
         }
 
         if (MainUtil.isStandDamage(sauce)){
-            damage*=2F;
+            damage*=4F;
         }
         if (sauce.is(ModDamageTypes.BULLET) || sauce.getDirectEntity() instanceof Projectile ||
                 sauce.getEntity() instanceof Blaze){
