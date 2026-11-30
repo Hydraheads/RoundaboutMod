@@ -46,6 +46,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -381,7 +382,11 @@ public class Powers20thCenturyBoy extends NewDashPreset {
             }
         }
 
-        self.dismountTo(self.getX(), self.getY(), self.getZ());
+        if (self.isPassenger()) {
+            Vec3 vec = self.getVehicle().getDismountLocationForPassenger(self);
+            self.stopRiding();
+            self.dismountTo(vec.x, vec.y, vec.z);
+        }
         ((ILivingEntityAccess) self).roundabout$setSharedFlag(7, false);
 
         invincibleState = invincible;
