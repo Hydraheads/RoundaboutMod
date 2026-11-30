@@ -231,10 +231,10 @@ public class PowersGoldExperience extends BlockGrabPreset {
     GENERAL_1, GENERAL_2, GENERAL_4 are all for guard versions of moves
      */
 
-    private final int getDNACooldown() {
+    protected int getDNACooldown() {
         return geConfig().goldExperienceCooldownDNA;
     };
-    private final int getAnimalCreationCooldown() {
+    protected int getAnimalCreationCooldown() {
         int cooldown = geConfig().goldExperienceCooldownAnimal;
 
         if(animalType == AnimalTypes.SNAKE.id || animalType == AnimalTypes.PIRAHNA.id || animalType == AnimalTypes.BAT.id) {
@@ -245,28 +245,28 @@ public class PowersGoldExperience extends BlockGrabPreset {
         }
         return cooldown;
     };
-    private final int getHealCooldown() {
+    protected int getHealCooldown() {
         return geConfig().goldExperienceCooldownHeal;
     };
-    private final int getLifeSensorCooldown() {
+    protected int getLifeSensorCooldown() {
         return geConfig().goldExperienceCooldownLifeSensor;
     };
-    private final int getItemImbueCooldown() {
+    protected int getItemImbueCooldown() {
         return geConfig().goldExperienceCooldownItemImbue;
     };
-    private final int getLifePunchCooldown() {
+    protected int getLifePunchCooldown() {
         return geConfig().goldExperienceCooldownLifePunch;
     };
-    private final int getVineCooldown() {
+    protected int getVineCooldown() {
         return geConfig().goldExperienceCooldownVine;
     };
-    private final int getTreeCooldown() {
+    protected int getTreeCooldown() {
         return geConfig().goldExperienceCooldownTree;
     };
-    private final int getBrambleCooldown() {
+    protected int getBrambleCooldown() {
         return geConfig().goldExperienceCooldownBramble;
     };
-    private final int getBushCooldown() {
+    protected int getBushCooldown() {
         return geConfig().goldExperienceCooldownBush;
     };
 
@@ -388,7 +388,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     // for lifeforms
     /**For mob ai, change the animalType before trypower to set what kind of plunder it has*/
-    private byte animalType = AnimalTypes.FROG.id;
+    protected byte animalType = AnimalTypes.FROG.id;
     @Nullable
     public static EntityType<?> getAnimalEntityType(byte animalId) {
         if (animalId == AnimalTypes.BAT.id) return ModEntities.GE_BAT;
@@ -2280,9 +2280,8 @@ public class PowersGoldExperience extends BlockGrabPreset {
     @Override public boolean shouldStandArrowShake() { return isPossibleToRequiem() && canUseRequiem(); }
 
     private boolean hasResolveBypass() {
-        ItemStack goldDisc = ((StandUser) this.self).roundabout$getStandDisc();
         boolean isCreative = this.self instanceof Player player && player.isCreative();
-        return isCreative || (!goldDisc.isEmpty() && goldDisc.getItem() instanceof MaxStandDiscItem);
+        return isCreative;
     }
 
     public boolean canUseRequiem() {
