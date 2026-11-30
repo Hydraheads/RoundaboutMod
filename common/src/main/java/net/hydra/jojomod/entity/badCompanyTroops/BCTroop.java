@@ -1,16 +1,14 @@
 package net.hydra.jojomod.entity.badCompanyTroops;
 
-import net.hydra.jojomod.entity.corpses.FallenMob;
+import net.hydra.jojomod.entity.goals.badCompanyGoals.ReturnToLeaderGoal;
+import net.hydra.jojomod.entity.goals.badCompanyGoals.UserHurtTargetGoal;
 import net.hydra.jojomod.entity.projectile.BadCompanyBulletEntity;
 import net.hydra.jojomod.entity.stand.MultipleTypeStand;
-import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.index.BadCompanyTactics;
 import net.hydra.jojomod.event.index.PacketDataIndex;
-import net.hydra.jojomod.event.index.Tactics;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersBadCompany;
-import net.hydra.jojomod.stand.powers.PowersSurvivor;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -20,11 +18,13 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
+
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.raid.Raider;
@@ -98,6 +98,13 @@ public class BCTroop extends MultipleTypeStand {
     }
     public boolean isDisplay = false;
 
+    @Override
+    protected void registerGoals() {
+        super.registerGoals();
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new ReturnToLeaderGoal(this, 1));
+        goalSelector.addGoal(2, new UserHurtTargetGoal(this));
+    }
     public void tick() {
         super.tick();
         if (!isDisplay && ((getCurrentTactic() == BadCompanyTactics.RETURN.id) && distanceTo(getUser()) < 1.8

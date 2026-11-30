@@ -197,6 +197,7 @@ public class ClientUtil {
             }
         }
         ClientEffectUtil.updateTerrainFragments();
+        ClientEffectUtil.updateLingeringTrails();
         if (bitesTheDustTicker > -1){
             bitesTheDustTicker++;
             if (bitesTheDustTicker > 8){
@@ -1432,7 +1433,9 @@ public class ClientUtil {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null) {
             if (((StandUser) player).roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PSC.isPiloting()) {
-                return false;
+                if (ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotControlModeEntityRendering) {
+                    return false;
+                }
             }
         }
         return true;

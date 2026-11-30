@@ -10,6 +10,7 @@ import net.hydra.jojomod.entity.mobs.*;
 import net.hydra.jojomod.entity.gold_experience.*;
 import net.hydra.jojomod.entity.corpses.*;
 import net.hydra.jojomod.entity.npcs.Aesthetician;
+import net.hydra.jojomod.entity.npcs.SpinMaster;
 import net.hydra.jojomod.entity.npcs.ZombieAesthetician;
 import net.hydra.jojomod.entity.objects.*;
 import net.hydra.jojomod.entity.paintings.*;
@@ -653,7 +654,7 @@ public class FabricEntities {
     public static final EntityType<ManhattanTransferEntity> MANHATTAN_TRANSFER =
             Registry.register(
                     BuiltInRegistries.ENTITY_TYPE,
-                    Roundabout.location("manhattan_transfer"),
+                    new ResourceLocation("manhattan_transfer"),
                     EntityType.Builder.of(ManhattanTransferEntity::new, MobCategory.MISC).
                             sized(0.70f, 0.60f).clientTrackingRange(32).build(Roundabout.MOD_ID+":manhattan_transfer")
             );
@@ -1017,6 +1018,14 @@ public class FabricEntities {
                         EntityType.Builder.<BadCompanyBulletEntity>of(BadCompanyBulletEntity::new, MobCategory.MISC).
                                 sized(0.25f, 0.25f).clientTrackingRange(16).build(Roundabout.MOD_ID+":bad_company_bullet_entity")
                 );
+    public static final EntityType<BadCompanyTankMisselEntity> BAD_COMPANY_TANK_MISSEL_ENTITY =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "bad_company_tank_missel"),
+                    EntityType.Builder.<BadCompanyTankMisselEntity>of(BadCompanyTankMisselEntity::new, MobCategory.MISC).
+                            sized(0.5f, 0.5f).clientTrackingRange(10).build(Roundabout.MOD_ID+":bad_company_tank_missel")
+            );
+
         public static final EntityType<KnifeEntity> THROWN_KNIFE =
                 Registry.register(
                         BuiltInRegistries.ENTITY_TYPE,
@@ -1100,6 +1109,7 @@ public class FabricEntities {
                         EntityType.Builder.<RattDartEntity>of(RattDartEntity::new, MobCategory.MISC).
                                 sized(0.5f, 0.5f).clientTrackingRange(10).build(Roundabout.MOD_ID+":ratt_dart")
                 );
+
 
     public static final EntityType<PoisonLlamaSpit> POISON_LLAMA_SPIT =
             Registry.register(
@@ -1436,6 +1446,13 @@ public class FabricEntities {
                             sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).
                             clientTrackingRange(10).build(Roundabout.MOD_ID+":zombie_horse_painting")
             );
+    public static final EntityType<SpinMaster> SPIN_MASTER =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "spin_master"),
+                    EntityType.Builder.<SpinMaster>of(SpinMaster::new, MobCategory.MISC).
+                            sized(0.6F, 1.95F).clientTrackingRange(10).build(Roundabout.MOD_ID+":spin_master")
+            );
     public static final EntityType<ZombieHorseMural> ZOMBIE_HORSE_MURAL =
             Registry.register(
                     BuiltInRegistries.ENTITY_TYPE,
@@ -1659,6 +1676,7 @@ public class FabricEntities {
                 ModEntities.BLADED_BOWLER_HAT = BLADED_BOWLER_HAT;
                 ModEntities.ROUNDABOUT_BULLET_ENTITY = ROUNDABOUT_BULLET_ENTITY;
                 ModEntities.BAD_COMPANY_BULLET_ENTITY = BAD_COMPANY_BULLET_ENTITY;
+                ModEntities.BAD_COMPANY_TANK_MISSEL_ENTITY = BAD_COMPANY_TANK_MISSEL_ENTITY;
                 ModEntities.THROWN_KNIFE = THROWN_KNIFE;
                 ModEntities.PH_CAPSULE = PH_CAPSULE;
                 ModEntities.CTR_BARRIER = CTR_BARRIER;
@@ -1779,6 +1797,8 @@ public class FabricEntities {
                 ModEntities.BIRTH_OF_VENUS_PAINTING = VENUS_PAINTING;
                 ModEntities.ZOMBIE_HORSE_PAINTING = ZOMBIE_HORSE_PAINTING;
 
+                ModEntities.SPIN_MASTER = SPIN_MASTER;
+
                 ModEntities.ZOMBIE_HORSE_MURAL = ZOMBIE_HORSE_MURAL;
 
                 ModEntities.METALLICA_KNIFE = METALLICA_KNIFE;
@@ -1808,6 +1828,7 @@ public class FabricEntities {
                 FabricDefaultAttributeRegistry.register(JOSUKE_PART_EIGHT, JosukePartEightNPC.createAttributes());
                 FabricDefaultAttributeRegistry.register(AYA, AyaNPC.createAttributes());
                 FabricDefaultAttributeRegistry.register(AESTHETICIAN, Aesthetician.createAttributes());
+                FabricDefaultAttributeRegistry.register(SPIN_MASTER, SpinMaster.createAttributes());
                 FabricDefaultAttributeRegistry.register(RINGO, RingoNPC.createAttributes());
                 FabricDefaultAttributeRegistry.register(HATO, HatoNPC.createAttributes());
                 FabricDefaultAttributeRegistry.register(SHIZUKA, ShizukaNPC.createAttributes());

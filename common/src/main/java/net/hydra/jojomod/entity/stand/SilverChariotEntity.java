@@ -333,20 +333,25 @@ public class SilverChariotEntity extends FollowingStandEntity {
         boolean selfCarryMode = this.isSelfCarryModeActive();
 
         if (this.getUser() != null) {
+            if (animationState != BARRAGE) {
+                this.scHideRapiers.startIfStopped(this.tickCount);
+            } else {
+                this.scHideRapiers.stop();
+            }
             if (animationState == BARRAGE) {
                 if (isRightHanded) {
                     this.scRightBarrage.startIfStopped(this.tickCount);
                 } else {
                     this.scLeftBarrage.startIfStopped(this.tickCount);
                 }
-                this.scHideRapiers.stop();
+                // this.scHideRapiers.stop();
             } else {
                 if (isRightHanded) {
                     this.scRightBarrage.stop();
                 } else {
                     this.scLeftBarrage.stop();
                 }
-                this.scHideRapiers.startIfStopped(this.tickCount);
+                // this.scHideRapiers.startIfStopped(this.tickCount);
             }
             if (animationState == MINING_BARRAGE) {
                 if (isRightHanded) {

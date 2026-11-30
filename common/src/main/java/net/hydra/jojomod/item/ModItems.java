@@ -245,6 +245,8 @@ public class ModItems {
     public static Item BLANK_MASK;
     public static Item RAT_MASK;
     public static Item MODIFICATION_MASK;
+    public static Item GIORNO_MASK;
+    public static Item GIORNO_BOSS_MASK;
     public static Item DIAVOLO_MASK;
     public static Item DOPPIO_MASK;
     public static Item KHAN_MASK;
@@ -341,6 +343,8 @@ public class ModItems {
 
     public static Item ZOMBIE_HORSE_MURAL;
 
+    public static Item STEEL_BALL;
+
     public static Item ULTRAVIOLET_BLASTER;
     public static Item FLESH_BUCKET;
     public static Item CHERRIES;
@@ -400,13 +404,15 @@ public class ModItems {
         addToVisageStore(POLNAREFF_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(BLACK_POLNAREFF_MASK,page, characterCostExp, characterCostEmerald);
 
-        page++; // 20 / 25
+        page++; // 22 / 25
         addToVisageStore(JOTARO_4_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(AYA_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(KIRA_PART_FOUR_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(KIRASAKU_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(KOSAKU_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(HAYATO_KAWAJIRI_MASK,page, characterCostExp, characterCostEmerald);
+        addToVisageStore(GIORNO_MASK,page, characterCostExp, characterCostEmerald);
+        addToVisageStore(GIORNO_BOSS_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(POLPO_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(MISTA_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(ABBACCHIO_MASK,page, characterCostExp, characterCostEmerald);

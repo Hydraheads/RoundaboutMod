@@ -3,18 +3,27 @@ package net.hydra.jojomod.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.hydra.jojomod.access.ITrailedEntity;
+import net.hydra.jojomod.entity.ModEntities;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 
 public class TrailRenderer {
-    // in order to use this, you'll need to keep track of the projectile's position and send it with the renderer. look
-    // at RoundaboutBulletEntityRenderer and RoundaboutBulletEntity for examples
+    // in order to use this, you'll need to implement ITrailEntity in your projectile and override the trail data.
+    // To render them, just call renderEntityTrail.
+    // Look at RoundaboutBulletEntityRenderer and RoundaboutBulletEntity for examples.
+    // don't forget to add new settings to init, found right below this
     public record Settings(
             // the end and start were swapped and i am NOT figuring out all the math to fix this.
             float length,
@@ -47,6 +56,69 @@ public class TrailRenderer {
                 new Vector3f(0.86F, 0.28F, 0.48F), new Vector3f(0.88F, 0.3F, 0.5F),
                 0.4f, 0.7f
         );
+    }
+
+    public static void init() {
+        registerEntityTrail(ModEntities.ROUNDABOUT_BULLET_ENTITY, Settings.BULLETS);
+        registerEntityTrail(ModEntities.RATT_DART, Settings.RATT);
+        registerEntityTrail(ModEntities.THROWN_OBJECT, Settings.BULLETS);
+    }
+
+    // a whole bunch of stuff to let trails be detached from the projectile, thus letting them linger
+    // you most likely don't need to do anything with these, just ignore.
+    private static final Map<EntityType<?>, Function<Entity, Settings>> ENTITY_TRAILS = new HashMap<>();
+
+    public static <T extends Entity> void registerEntityTrail(EntityType<T> type, Settings settings) {
+        ENTITY_TRAILS.put(type, entity -> settings);
+    }
+
+    @SuppressWarnings("unchecked")
+    public static <T extends Entity> void registerEntityTrail(EntityType<T> type, Function<T, Settings> provider) {
+        ENTITY_TRAILS.put(type, entity -> provider.apply((T) entity));
+    }
+
+    public static Settings getSettingsFor(Entity entity) {
+        Function<Entity, Settings> provider = ENTITY_TRAILS.get(entity.getType());
+        return provider != null ? provider.apply(entity) : Settings.DEFAULT;
+    }
+
+    public static void renderEntityTrail(
+            Entity entity,
+            PoseStack poseStack,
+            MultiBufferSource bufferSource,
+            int packedLight,
+            float partialTicks
+    ) {
+        if (!(entity instanceof ITrailedEntity trailed)) return;
+        List<Vec3> points = trailed.roundabout$getTrailData().getPoints();
+        if (points.size() < 2) return;
+
+        poseStack.pushPose();
+        drawTrailRaw(
+                entity.getPosition(partialTicks),
+                points,
+                poseStack.last(),
+                packedLight,
+                partialTicks,
+                getSettingsFor(entity),
+                bufferSource
+        );
+        poseStack.popPose();
+    }
+
+    public static class LingeringTrail {
+        public final List<Vec3> points;
+        public final Settings settings;
+        public final int packedLight;
+        public int age = 0;
+        public final int maxAge;
+
+        public LingeringTrail(List<Vec3> points, Settings settings, int packedLight, int maxAge) {
+            this.points = points;
+            this.settings = settings;
+            this.packedLight = packedLight;
+            this.maxAge = maxAge;
+        }
     }
 
     public static void drawTrailRaw(

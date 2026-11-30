@@ -585,6 +585,7 @@ public class SilverChariotSwordProjectile extends AbstractArrow implements Unbur
         if (getMovementTicks() > 0) {
             this.setDeltaMovement(delta);
         }
+        tickRotateFromVelocity();
 
         /*
         boolean client = this.level().isClientSide();

@@ -701,11 +701,11 @@ public abstract class ConfigManager {
                 }
             }
         }
-        if (getAdvancedConfig().naturalStandUserMobPoolv12 != null)
+        if (getAdvancedConfig().naturalStandUserMobPoolv13 != null)
         {
             ModItems.STAND_ARROW_POOL_FOR_MOBS.clear();
 
-            for (String disc : getAdvancedConfig().naturalStandUserMobPoolv12)
+            for (String disc : getAdvancedConfig().naturalStandUserMobPoolv13)
             {
                 String[] split = disc.split(":");
 
@@ -726,7 +726,7 @@ public abstract class ConfigManager {
                 }
             }
         }
-        if (getAdvancedConfig().humanoidOnlyStandUserMobPoolv3 != null)
+        if (getAdvancedConfig().humanoidOnlyStandUserMobPoolv4 != null)
         {
             ModItems.STAND_ARROW_POOL_FOR_HUMANOID_MOBS.clear();
 
@@ -734,7 +734,7 @@ public abstract class ConfigManager {
                 ModItems.STAND_ARROW_POOL_FOR_HUMANOID_MOBS.addAll(ModItems.STAND_ARROW_POOL_FOR_MOBS);
             }
 
-            for (String disc : getAdvancedConfig().humanoidOnlyStandUserMobPoolv3)
+            for (String disc : getAdvancedConfig().humanoidOnlyStandUserMobPoolv4)
             {
                 String[] split = disc.split(":");
 
@@ -757,11 +757,11 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().standArrowSecondaryPoolv9 != null)
+        if (getAdvancedConfig().standArrowSecondaryPoolv11 != null)
         {
             ModItems.STAND_ARROW_SECONDARY_STAND_POOL.clear();
 
-            for (String disc : getAdvancedConfig().standArrowSecondaryPoolv9)
+            for (String disc : getAdvancedConfig().standArrowSecondaryPoolv11)
             {
                 String[] split = disc.split(":");
 
