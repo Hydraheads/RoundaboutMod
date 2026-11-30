@@ -105,7 +105,9 @@ public class FancyLighterItem extends BlockItem {
                 setIsNotLit($$2, true);
             } else {
                 setIsNotLit($$2, false);
-                blackSabbathGetsMad($$0, $$1, $$2);
+                if(!($$1.isSpectator() || $$1.isSpectator())) {
+                    blackSabbathGetsMad($$0, $$1, $$2);
+                }
             }
         }
     }
@@ -164,9 +166,9 @@ public class FancyLighterItem extends BlockItem {
 
     public float getCurrentPredicateValue(Level level, ItemStack stack) {
 
-    if(level != null) {
+        if(level != null) {
             return getIsLit(stack) ? 0.2f : 0.0f;
         }
-          return  0.0f;
+        return  0.0f;
     }
 }

@@ -23,7 +23,6 @@ import net.hydra.jojomod.entity.pathfinding.AnubisPossessorEntity;
 import net.hydra.jojomod.entity.projectile.*;
 import net.hydra.jojomod.entity.stand.BlackSabbathEntity;
 import net.hydra.jojomod.entity.stand.FollowingStandEntity;
-import net.hydra.jojomod.entity.stand.StarPlatinumEntity;
 import net.hydra.jojomod.entity.substand.LifeTrackerEntity;
 import net.hydra.jojomod.entity.substand.MoldSporesEntity;
 import net.hydra.jojomod.entity.substand.SeperatedArmEntity;
@@ -3188,6 +3187,25 @@ public class ClientUtil {
             this.spinZ = spinZ;
             this.packedLight = packedLight;
         }
+    }
+
+    public static boolean getKeyUpIsDown(){
+        return Minecraft.getInstance().options.keyUp.isDown();
+    }
+    public static boolean getKeyDownIsDown(){
+        return Minecraft.getInstance().options.keyDown.isDown();
+    }
+    public static boolean getKeyLeftIsDown(){
+        return Minecraft.getInstance().options.keyLeft.isDown();
+    }
+    public static boolean getKeyRightIsDown(){
+        return Minecraft.getInstance().options.keyRight.isDown();
+    }
+    public static boolean getKeyShiftIsDown(){
+        return Minecraft.getInstance().options.keyShift.isDown();
+    }
+    public static boolean getKeyJumpIsDown(){
+        return Minecraft.getInstance().options.keyJump.isDown();
     }
 
     public static final List<RTZBlockFragment> rtzBlockFragments = new ArrayList<>();
