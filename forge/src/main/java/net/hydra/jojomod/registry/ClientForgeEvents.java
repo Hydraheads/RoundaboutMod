@@ -17,6 +17,7 @@ import net.hydra.jojomod.client.models.minions.head_parts.*;
 import net.hydra.jojomod.client.models.minions.renderers.*;
 import net.hydra.jojomod.client.models.mobs.*;
 import net.hydra.jojomod.client.models.mobs.renderers.*;
+import net.hydra.jojomod.client.models.npcs.renderers.SpinMasterRenderer;
 import net.hydra.jojomod.client.models.paintings.*;
 import net.hydra.jojomod.client.models.projectile.*;
 import net.hydra.jojomod.client.models.projectile.renderers.*;
@@ -49,6 +50,7 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.entity.BoatRenderer;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.level.FoliageColor;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
@@ -292,6 +294,8 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.BIRTH_OF_VENUS_PAINTING.get(), VenusPaintingRenderer::new);
         event.registerEntityRenderer(ForgeEntities.ZOMBIE_HORSE_MURAL.get(), ZombieHorseMuralRenderer::new);
         event.registerEntityRenderer(ForgeEntities.ZOMBIE_HORSE_PAINTING.get(), ZombieHorsePaintingRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.NAUTILUS_SHELL_PAINTING.get(), NautilusShellPaintingRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.SPIN_MASTER.get(), SpinMasterRenderer::new);
         event.registerBlockEntityRenderer(ForgeBlocks.CHESS_PIECE_BLOCK_ENTITY.get(), ChessPieceRenderer::new);
         event.registerBlockEntityRenderer(ForgeBlocks.STAND_FIRE_BLOCK_ENTITY.get(), StandFireRenderer::new);
         event.registerBlockEntityRenderer(ForgeBlocks.MIRROR_BLOCK_ENTITY.get(), MirrorBlockEntityRenderer::new);
@@ -764,5 +768,12 @@ public class ClientForgeEvents {
             return path.equals("hallucinatory_acid") || path.equals("hallucinatory_acid_wall")
                     ? new HallucinationAcidBakedModel(model) : model;
         });
+    }
+
+    @SubscribeEvent
+    public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
+        event.register(
+                (stack, tintIndex) -> tintIndex == 0 ? ((DyeableLeatherItem) stack.getItem()).getColor(stack) : -1,
+                ForgeItems.STEEL_BALL.get());
     }
 }

@@ -3760,7 +3760,7 @@ public class PowersKillerQueen extends NewPunchingStand {
 
             if (canItemPlantBomb(stack)) {
 
-                if (!hasHandsOut() && !(stack.getItem() instanceof StandArrowItem) && (
+                if (!hasHandsOut() && !(stack.getItem() instanceof WorthyArrowItem) && !(stack.getItem() instanceof StandArrowItem) && (
                         stack.getItem() instanceof ArrowItem
                                 || stack.getItem() instanceof SpectralArrowItem
                                 || stack.getItem() instanceof SniperAmmoItem

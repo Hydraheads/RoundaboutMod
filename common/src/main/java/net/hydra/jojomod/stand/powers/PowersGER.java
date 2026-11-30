@@ -13,10 +13,7 @@ import net.hydra.jojomod.entity.stand.GoldExperienceRequiemEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.SavedSecond;
-import net.hydra.jojomod.event.index.OffsetIndex;
-import net.hydra.jojomod.event.index.PowerIndex;
-import net.hydra.jojomod.event.index.PowerTypes;
-import net.hydra.jojomod.event.index.SoundIndex;
+import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
@@ -28,6 +25,7 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.presets.TWAndSPSharedPowers;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.config.ConfigManager;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -66,6 +64,8 @@ public class PowersGER extends PowersGoldExperience {
         }
         return ModEntities.GOLD_EXPERIENCE_REQUIEM.create(this.getSelf().level());
     }
+
+    private static final byte RTZ_SHORT = 40;
 
     public boolean canUseRequiem() {
         return false;
@@ -136,7 +136,7 @@ public class PowersGER extends PowersGoldExperience {
 
     @Override
     public boolean replaceHudActively() {
-        return hasNormalGEDisc();
+        return hasNormalGEDisc() && geConfig().maxRequiemTime != -1;
     }
 
     public void goBackToGE(){
@@ -254,6 +254,9 @@ public class PowersGER extends PowersGoldExperience {
                         selfPitch
                 );
             }
+            if (this.self instanceof ServerPlayer pl && !ConfigManager.getClientConfig().goldExperienceSettings.showRTZSkyboxUser) {
+                S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), RTZ_SHORT);
+            }
             return true;
         }
 
@@ -280,6 +283,48 @@ public class PowersGER extends PowersGoldExperience {
     // infinite death end
 
     // Buffs
+
+    //cooldowns
+
+    private int cooldownReduction = 5 * 20;
+    protected int getDNACooldown() {
+        return geConfig().goldExperienceCooldownDNA - cooldownReduction;
+    };
+    protected int getAnimalCreationCooldown() {
+        int cooldown = geConfig().goldExperienceCooldownAnimal;
+
+        if(animalType == AnimalTypes.SNAKE.id || animalType == AnimalTypes.PIRAHNA.id || animalType == AnimalTypes.BAT.id) {
+            cooldown += 200;
+        }
+        if(animalType == AnimalTypes.FROG.id || animalType == AnimalTypes.BEE.id) {
+            cooldown += 100;
+        }
+        return cooldown - cooldownReduction;
+    };
+    protected int getHealCooldown() {
+        return geConfig().goldExperienceCooldownHeal - cooldownReduction;
+    };
+    protected int getLifeSensorCooldown() {
+        return geConfig().goldExperienceCooldownLifeSensor - cooldownReduction;
+    };
+    protected int getItemImbueCooldown() {
+        return geConfig().goldExperienceCooldownItemImbue - cooldownReduction;
+    };
+    protected int getLifePunchCooldown() {
+        return geConfig().goldExperienceCooldownLifePunch - cooldownReduction;
+    };
+    protected int getVineCooldown() {
+        return geConfig().goldExperienceCooldownVine;
+    };
+    protected int getTreeCooldown() {
+        return geConfig().goldExperienceCooldownTree - cooldownReduction;
+    };
+    protected int getBrambleCooldown() {
+        return geConfig().goldExperienceCooldownBramble - cooldownReduction;
+    };
+    protected int getBushCooldown() {
+        return geConfig().goldExperienceCooldownBush - cooldownReduction;
+    };
 
     // for life punch
 
@@ -453,6 +498,9 @@ public class PowersGER extends PowersGoldExperience {
     public SoundEvent getSoundFromByte(byte soundChoice) {
         if (soundChoice == BARRAGE_NOISE) {
             return ModSounds.GER_MUDA_RUSH_EVENT;
+        }
+        if (soundChoice == RTZ_SHORT) {
+            return ModSounds.RTZ_SHORT_EVENT;
         }
         return super.getSoundFromByte(soundChoice);
     }

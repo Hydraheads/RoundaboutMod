@@ -40,12 +40,11 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -182,14 +181,16 @@ public class Powers20thCenturyBoy extends NewDashPreset {
     }
 
     /** wip stuffz **/
+    /* The stand is finished!
     public boolean isWip(){return true;}
+
     public Component ifWipListDevStatus(){
         return Component.translatable(  "roundabout.dev_status.active").withStyle(ChatFormatting.DARK_PURPLE);
     }
     public Component ifWipListDev(){
         return Component.literal(  "Waiter").withStyle(ChatFormatting.WHITE);
     }
-
+    /*
     @Override
     public boolean isStandEnabled() {return ClientNetworking.getAppropriateConfig().centuryBoySettings.enableCenturyBoy;}
 
@@ -381,7 +382,11 @@ public class Powers20thCenturyBoy extends NewDashPreset {
             }
         }
 
-        self.dismountTo(self.getX(), self.getY(), self.getZ());
+        if (self.isPassenger()) {
+            Vec3 vec = self.getVehicle().getDismountLocationForPassenger(self);
+            self.stopRiding();
+            self.dismountTo(vec.x, vec.y, vec.z);
+        }
         ((ILivingEntityAccess) self).roundabout$setSharedFlag(7, false);
 
         invincibleState = invincible;
@@ -749,6 +754,20 @@ public class Powers20thCenturyBoy extends NewDashPreset {
             staticMode = 0;
         }
 
+        /*
+        if (self instanceof AbstractSkeleton SK && SK.level() != null && SK.getTarget() == null) {
+            if (SK.level().canSeeSky(SK.blockPosition()) && SK.level().isDay() && SK.isOnFire()
+                    && SK.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
+                if (!invincibleState) {
+                    setInvincibleState(true, true);
+                }
+            }else {
+                if (invincibleState) {
+                    setInvincibleState(false, true);
+                }
+            }
+        }
+        */
 
         if (deflectTicks > 0) deflectTicks--;
 

@@ -7,6 +7,7 @@ import net.hydra.jojomod.entity.gold_experience.*;
 import net.hydra.jojomod.entity.mobs.*;
 import net.hydra.jojomod.entity.corpses.*;
 import net.hydra.jojomod.entity.npcs.Aesthetician;
+import net.hydra.jojomod.entity.npcs.SpinMaster;
 import net.hydra.jojomod.entity.npcs.ZombieAesthetician;
 import net.hydra.jojomod.entity.objects.*;
 import net.hydra.jojomod.entity.paintings.*;
@@ -340,10 +341,20 @@ public class ForgeEntities {
                     EntityType.Builder.of(ZombieHorsePainting::new, MobCategory.MISC).sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).clientTrackingRange(10).
                             build(new ResourceLocation(Roundabout.MOD_ID, "zombie_horse_painting").toString())
             );
+    public static final RegistryObject<EntityType<NautilusShellPainting>> NAUTILUS_SHELL_PAINTING =
+            ENTITY_TYPES.register("nautilus_shell_painting", () ->
+                    EntityType.Builder.of(NautilusShellPainting::new, MobCategory.MISC).sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).clientTrackingRange(10).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "nautilus_shell_painting").toString())
+            );
+    public static final RegistryObject<EntityType<SpinMaster>> SPIN_MASTER =
+            ENTITY_TYPES.register("spin_master", () ->
+                    EntityType.Builder.of(SpinMaster::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(10).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "spin_master").toString())
+            );
     public static final RegistryObject<EntityType<ZombieHorseMural>> ZOMBIE_HORSE_MURAL =
             ENTITY_TYPES.register("zombie_horse_mural", () ->
                     EntityType.Builder.of(ZombieHorseMural::new, MobCategory.MISC).sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).clientTrackingRange(10).
-                            build(new ResourceLocation(Roundabout.MOD_ID, "zombei_horse_mural").toString())
+                            build(new ResourceLocation(Roundabout.MOD_ID, "zombie_horse_mural").toString())
             );
 
     public static final RegistryObject<EntityType<TheWorldEntity>> THE_WORLD =

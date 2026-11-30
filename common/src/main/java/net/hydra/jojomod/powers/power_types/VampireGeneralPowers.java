@@ -252,7 +252,7 @@ public class VampireGeneralPowers extends PunchingGeneralPowers {
                         || sauce.is(ModDamageTypes.STAND_BRAWL)) && sauce.getDirectEntity() instanceof LivingEntity LE2
                         && !hasMR)){
                     if (!HeatUtil.isLegsFrozen(LE)) {
-                        HeatUtil.addHeat(LE, -5 + (-1*getFreezeLevel()));
+                        HeatUtil.addHeat(LE, -2 + (-1*getFreezeLevel()));
                     }
                 } else if (sauce.is(ModDamageTypes.STAND_RUSH) && sauce.getDirectEntity() instanceof LivingEntity LE2
                 && !hasMR){

@@ -2289,6 +2289,9 @@ public class ModSounds {
     public static final String GOLD_EXPERIENCE_PS2 = "ge_ps2_muda";
     public static final ResourceLocation GOLD_EXPERIENCE_PS2_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GOLD_EXPERIENCE_PS2);
     public static SoundEvent GOLD_EXPERIENCE_PS2_EVENT = SoundEvent.createVariableRangeEvent(GOLD_EXPERIENCE_PS2_ID);
+    public static final String RTZ_SHORT = "rtz_short";
+    public static final ResourceLocation RTZ_SHORT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+RTZ_SHORT);
+    public static SoundEvent RTZ_SHORT_EVENT = SoundEvent.createVariableRangeEvent(RTZ_SHORT_ID);
 
     public static final String GE_REQUIEM_ARROW = "ge_requiem_obtain";
     public static final ResourceLocation GE_REQUIEM_ARROW_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GE_REQUIEM_ARROW);

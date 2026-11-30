@@ -359,12 +359,62 @@ public class SilverChariotModel<T extends SilverChariotEntity> extends StandMode
 		left_arm.skipDraw = false;
 	}
 
+	public void rightSwordOn() {
+		this.right_sword.visible = true;
+	}
+
+	public void rightSwordOff() {
+		this.right_sword.visible = false;
+	}
+
+	public void leftSwordOn() {
+		this.left_sword.visible = true;
+	}
+
+	public void leftSwordOff() {
+		this.left_sword.visible = false;
+	}
+
+	public void rightBladeOn() {
+		this.right_blade.visible = true;
+	}
+
+	public void rightBladeOff() {
+		this.right_blade.visible = false;
+	}
+
+	public void leftBladeOn() {
+		this.left_blade.visible = true;
+	}
+
+	public void leftBladeOff() {
+		this.left_blade.visible = false;
+	}
+
+	public void bamOn() {
+		this.BAM.visible = true;
+	}
+
+	public void bamOff() {
+		this.BAM.visible = false;
+	}
+
+	public ModelPart getRightArm() {
+		return this.right_arm;
+	}
+
+	public ModelPart getLeftArm() {
+		return this.left_arm;
+	}
+
 	PowersSilverChariot powers = new PowersSilverChariot(null);
 
 	@Override
 	public void setupAnim(T pEntity, float pLimbSwing, float pLimbSwingAmount, float pAgeInTicks, float pNetHeadYaw, float pHeadPitch) {
 		Minecraft minecraft = Minecraft.getInstance();
 		super.setupAnim(pEntity, pLimbSwing, pLimbSwingAmount, pAgeInTicks, pNetHeadYaw, pHeadPitch);
+		controlHeadYaw = pNetHeadYaw;
+		controlHeadPitch = pHeadPitch;
 		defaultModifiers(pEntity);
 		float windupLength = 1/((float) powers.getBarrageWindup() / 20f);
 		float partial = 1.4f;
@@ -380,6 +430,8 @@ public class SilverChariotModel<T extends SilverChariotEntity> extends StandMode
 				&& pEntity.getUser() == minecraft.player
 				&& minecraft.options.getCameraType().isFirstPerson());
 		*/
+
+		/*
 		if ((pEntity.isRemoteControlled()
 				&& pEntity.getUser() == minecraft.player
 				&& minecraft.options.getCameraType().isFirstPerson())) {
@@ -387,8 +439,10 @@ public class SilverChariotModel<T extends SilverChariotEntity> extends StandMode
 		} else {
 			resetSkipDraw();
 		}
+		*/
 
 		// if (!pEntity.isPart5Skin()) {
+		/*
 		if (pEntity.isRightHanded()) {
 			this.right_sword.visible = true;
 			this.left_sword.visible = false;
@@ -409,6 +463,7 @@ public class SilverChariotModel<T extends SilverChariotEntity> extends StandMode
 			this.right_blade.visible = false;
 			this.left_blade.visible = false;
 		}
+		*/
 
 		/*
 		if (((StandUser) pEntity.getUser()).roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PSC.onCooldown(PowersSilverChariot.SKILL_SILVER_CHARIOT_SWORD_SHOOT_INDEX)) {
@@ -504,6 +559,18 @@ public class SilverChariotModel<T extends SilverChariotEntity> extends StandMode
 	}
 
 	@Override
+	public void rotateStand(T mobEntity, ModelPart stand, float tickDelta) {
+		if (!mobEntity.isRemoteControlled()) {
+			super.rotateStand(mobEntity, stand, tickDelta);
+			return;
+		}
+		mobEntity.setStandRotationX(0.0F);
+		mobEntity.setStandRotationY(0.0F);
+		mobEntity.setStandRotationZ(0.0F);
+		setStandRotations(0.0F, 0.0F, 0.0F);
+	}
+
+	@Override
 	public void rotateHead(T entity, ModelPart head, float tickDelta) {
 		// super.rotateHead(entity, head, tickDelta);
 		if (!entity.isRemoteControlled()) {
@@ -525,17 +592,5 @@ public class SilverChariotModel<T extends SilverChariotEntity> extends StandMode
 		entity.setBodyRotationX(0.0F);
 		entity.setBodyRotationY(0.0F);
 		setBodyRotations(0.0F, 0.0F);
-	}
-
-	@Override
-	public void rotateStand(T mobEntity, ModelPart stand, float tickDelta) {
-		if (!mobEntity.isRemoteControlled()) {
-			super.rotateStand(mobEntity, stand, tickDelta);
-			return;
-		}
-		mobEntity.setStandRotationX(0.0F);
-		mobEntity.setStandRotationY(0.0F);
-		mobEntity.setStandRotationZ(0.0F);
-		setStandRotations(0.0F, 0.0F, 0.0F);
 	}
 }
