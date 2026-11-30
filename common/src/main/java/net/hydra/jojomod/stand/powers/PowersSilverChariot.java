@@ -162,31 +162,31 @@ public class PowersSilverChariot extends NewPunchingStand {
             RAPIER_SPIN_KNOCKBACK = 1.4F;
 
     public final static double
-            SELF_THROW_MAGNITUDE_MODIFIER_X = 1.00D,
-            SELF_THROW_MAGNITUDE_MODIFIER_Y = 1.00D,
-            SELF_THROW_MAGNITUDE_MODIFIER_Z = 1.00D;
+            SELF_THROW_MAGNITUDE_MODIFIER_X = 1.4D,
+            SELF_THROW_MAGNITUDE_MODIFIER_Y = 1.25D,
+            SELF_THROW_MAGNITUDE_MODIFIER_Z = 1.4D;
 
     public final static int
             RAPIER_SPIN_TICKS_BETWEEN_DAMAGE = 5;
 
     public static int getArmouredUpdateAttackPunchTime() {
-        // return ARMOURED_UPDATE_ATTACK_PUNCH_TIME;
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotPunchUpdateArmoured;
+        return ARMOURED_UPDATE_ATTACK_PUNCH_TIME;
+        // return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotPunchUpdateArmoured;
     }
 
     public static int getArmouredUpdateAttackLastPunchTime() {
-        // return ARMOURED_UPDATE_ATTACK_LAST_PUNCH_TIME;
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotLastPunchUpdateArmoured;
+        return ARMOURED_UPDATE_ATTACK_LAST_PUNCH_TIME;
+        // return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotLastPunchUpdateArmoured;
     }
 
     public static int getUnarmouredUpdateAttackPunchTime() {
-        // return UNARMOURED_UPDATE_ATTACK_PUNCH_TIME;
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotPunchUpdateUnarmoured;
+        return UNARMOURED_UPDATE_ATTACK_PUNCH_TIME;
+        // return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotPunchUpdateUnarmoured;
     }
 
     public static int getUnarmouredUpdateAttackLastPunchTime() {
-        // return UNARMOURED_UPDATE_ATTACK_LAST_PUNCH_TIME;
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotLastPunchUpdateUnarmoured;
+        return UNARMOURED_UPDATE_ATTACK_LAST_PUNCH_TIME;
+        // return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotLastPunchUpdateUnarmoured;
     }
 
     public static float getArmouredPunchCooldown() {
@@ -230,13 +230,13 @@ public class PowersSilverChariot extends NewPunchingStand {
     }
 
     public static float getArmouredBarrageDurationTimeModifier() {
-        // return ARMOURED_BARRAGE_DURATION_TIME_MODIFIER;
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotDurationArmouredModifierBarrage;
+        return ARMOURED_BARRAGE_DURATION_TIME_MODIFIER;
+        // return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotDurationArmouredModifierBarrage;
     }
 
     public static float getUnarmouredBarrageDurationTimeModifier() {
-        // return UNARMOURED_BARRAGE_DURATION_TIME_MODIFIER;
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotDurationUnarmouredModifierBarrage;
+        return UNARMOURED_BARRAGE_DURATION_TIME_MODIFIER;
+        // return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotDurationUnarmouredModifierBarrage;
     }
 
     public static float getBarrageDamageModifier() {
@@ -250,8 +250,8 @@ public class PowersSilverChariot extends NewPunchingStand {
     }
 
     public static float getSneakAttackDamageModifier() {
-        // return SNEAK_ATTACK_DAMAGE_MODIFIER;
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotSneakAttackDamageModifier;
+        return SNEAK_ATTACK_DAMAGE_MODIFIER;
+        // return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotSneakAttackDamageModifier;
     }
 
     public static double getSelfThrowMagnitudeModifierX() {
@@ -2847,17 +2847,17 @@ public class PowersSilverChariot extends NewPunchingStand {
 
     @Override
     public float getBarrageDamageMob() {
-        return 20F * 0.75F;
+        return 20F * getBarrageDamageModifier();
     }
 
     @Override
     public float getBarrageDamagePlayer() {
-        return 9F * 0.75F;
+        return 9F * getBarrageDamageModifier();
     }
 
     @Override
     public float getBarrageHitStrength(Entity entity) {
-        float str = super.getBarrageHitStrength(entity) * getBarrageDamageModifier();
+        float str = super.getBarrageHitStrength(entity);
         if (str > 0.005F) {
             if (this.getReducedDamage(entity)) {
                 str *= levelupDamageMod(this.getAttackMultOnPlayers() * 0.01F);
@@ -3042,7 +3042,7 @@ public class PowersSilverChariot extends NewPunchingStand {
         if (isRegainingArmourFromDesummon()) {
             return;
         }
-        if (getSelfCarryMode()) {
+        if (getSelfCarryMode() || isUsableMountEntity(mountEntity)) {
             return;
         }
         /*
@@ -3254,7 +3254,6 @@ public class PowersSilverChariot extends NewPunchingStand {
             return;
         }
         if (this.getActivePower() == SILVER_CHARIOT_SELF_GRAB || this.getActivePower() == SILVER_CHARIOT_THROW_USER) {
-
             return;
         }
         if (isPiloting()) {
