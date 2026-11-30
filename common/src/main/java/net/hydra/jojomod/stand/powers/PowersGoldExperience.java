@@ -4450,6 +4450,8 @@ public class PowersGoldExperience extends BlockGrabPreset {
             return SoundIndex.BARRAGE_SOUND_GROUP;
         } else if (soundChoice == SoundIndex.ALT_CHARGE_SOUND_1) {
             return SoundIndex.BARRAGE_SOUND_GROUP;
+        } else if (soundChoice == IMPALE_NOISE) {
+            return SoundIndex.BARRAGE_SOUND_GROUP;
         }
         return super.getSoundCancelingGroupByte(soundChoice);
     }
