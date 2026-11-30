@@ -1851,7 +1851,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
         $$1.add(drawSingleGUIIcon(context, 18, leftPos + 39, topPos + 99, 0, "ability.roundabout.black_sabbath_target_selection_tutorial",
                 "instruction.roundabout.press_skill", StandIcons.POLPO_SELECTING_TARGET_MODE,2,level,bypass));
         $$1.add(drawSingleGUIIcon(context, 18, leftPos + 39, topPos + 118, 0, "ability.roundabout.black_sabbath_target_selection_tutorial_2",
-                "instruction.roundabout.passive", StandIcons.POLPO_SELECTING_TARGET_CONFIRM,2,level,bypass));
+                "instruction.roundabout.press_skills", StandIcons.POLPO_SELECTING_TARGET_CONFIRM,2,level,bypass));
         $$1.add(drawSingleGUIIcon(context, 18, leftPos + 58, topPos + 80, 0, "ability.roundabout.dodge",
                 "instruction.roundabout.press_skill", StandIcons.DODGE,3,level,bypass));
         $$1.add(drawSingleGUIIcon(context, 18, leftPos + 58, topPos + 99, 0, "ability.roundabout.black_sabbath_biting_finger",
