@@ -10,6 +10,7 @@ import net.hydra.jojomod.entity.mobs.*;
 import net.hydra.jojomod.entity.gold_experience.*;
 import net.hydra.jojomod.entity.corpses.*;
 import net.hydra.jojomod.entity.npcs.Aesthetician;
+import net.hydra.jojomod.entity.npcs.SpinMaster;
 import net.hydra.jojomod.entity.npcs.ZombieAesthetician;
 import net.hydra.jojomod.entity.objects.*;
 import net.hydra.jojomod.entity.paintings.*;
@@ -1445,6 +1446,13 @@ public class FabricEntities {
                             sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).
                             clientTrackingRange(10).build(Roundabout.MOD_ID+":zombie_horse_painting")
             );
+    public static final EntityType<SpinMaster> SPIN_MASTER =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "spin_master"),
+                    EntityType.Builder.<SpinMaster>of(SpinMaster::new, MobCategory.MISC).
+                            sized(0.6F, 1.95F).clientTrackingRange(10).build(Roundabout.MOD_ID+":spin_master")
+            );
     public static final EntityType<ZombieHorseMural> ZOMBIE_HORSE_MURAL =
             Registry.register(
                     BuiltInRegistries.ENTITY_TYPE,
@@ -1789,6 +1797,8 @@ public class FabricEntities {
                 ModEntities.BIRTH_OF_VENUS_PAINTING = VENUS_PAINTING;
                 ModEntities.ZOMBIE_HORSE_PAINTING = ZOMBIE_HORSE_PAINTING;
 
+                ModEntities.SPIN_MASTER = SPIN_MASTER;
+
                 ModEntities.ZOMBIE_HORSE_MURAL = ZOMBIE_HORSE_MURAL;
 
                 ModEntities.METALLICA_KNIFE = METALLICA_KNIFE;
@@ -1818,6 +1828,7 @@ public class FabricEntities {
                 FabricDefaultAttributeRegistry.register(JOSUKE_PART_EIGHT, JosukePartEightNPC.createAttributes());
                 FabricDefaultAttributeRegistry.register(AYA, AyaNPC.createAttributes());
                 FabricDefaultAttributeRegistry.register(AESTHETICIAN, Aesthetician.createAttributes());
+                FabricDefaultAttributeRegistry.register(SPIN_MASTER, SpinMaster.createAttributes());
                 FabricDefaultAttributeRegistry.register(RINGO, RingoNPC.createAttributes());
                 FabricDefaultAttributeRegistry.register(HATO, HatoNPC.createAttributes());
                 FabricDefaultAttributeRegistry.register(SHIZUKA, ShizukaNPC.createAttributes());

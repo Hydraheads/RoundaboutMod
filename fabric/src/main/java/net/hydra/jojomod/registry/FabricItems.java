@@ -933,6 +933,7 @@ public class FabricItems {
                         entries.accept(STAND_DISC_SURVIVOR);
                         entries.accept(STAND_DISC_HEY_YA);
                         entries.accept(STAND_DISC_MANDOM);
+                        entries.accept(STAND_DISC_20_CENTURY_BOY);
                         entries.accept(STAND_DISC_CALIFORNIA_KING_BED);
                         entries.accept(STAND_DISC_LYIN_EYES);
 
@@ -953,7 +954,6 @@ public class FabricItems {
                         entries.accept(GIORNO_MASK);
                         entries.accept(GIORNO_BOSS_MASK);
                         entries.accept(STEEL_BALL);
-                        entries.accept(STAND_DISC_20_CENTURY_BOY);
                         entries.accept(STAND_DISC_TUSK);
                         entries.accept(MAX_STAND_DISC_TUSK);
                         entries.accept(CHAMOMILE_SEEDS);

@@ -14,21 +14,4 @@ public class SteelBallItem extends Item {
     public SteelBallItem(Properties properties) {
         super(properties);
     }
-
-    @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
-        SpinUser spinUser = (SpinUser) player;
-
-        if (spinUser.roundabout$hasSpin()) {
-            return InteractionResultHolder.fail(stack);
-        }
-
-        if (!level.isClientSide()) {
-            spinUser.roundabout$setHasSpin(true);
-            PowerTypes.setPowerType(player, (byte) PowerTypes.SPIN.ordinal());
-        }
-
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
-    }
 }
