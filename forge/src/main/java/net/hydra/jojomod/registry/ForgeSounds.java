@@ -1217,6 +1217,8 @@ public class ForgeSounds {
             register(ModSounds.GOLD_EXPERIENCE_PS2_RUSH, ModSounds.GOLD_EXPERIENCE_PS2_RUSH_ID);
     public static final RegistryObject<SoundEvent> GOLD_EXPERIENCE_PS2 =
             register(ModSounds.GOLD_EXPERIENCE_PS2, ModSounds.GOLD_EXPERIENCE_PS2_ID);
+    public static final RegistryObject<SoundEvent> RTZ_SHORT =
+            register(ModSounds.RTZ_SHORT, ModSounds.RTZ_SHORT_ID);
 
     public static final RegistryObject<SoundEvent> GE_REQUIEM_ARROW =
             register(ModSounds.GE_REQUIEM_ARROW, ModSounds.GE_REQUIEM_ARROW_ID);
