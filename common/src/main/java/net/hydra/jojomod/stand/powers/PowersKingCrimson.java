@@ -3203,7 +3203,6 @@ public class PowersKingCrimson extends BlockGrabPreset {
                     if (canExecuteMoveWithLevel(getHologramLevel())) {
                         ClientUtil.sendControlData();
                         tryPowerPacket(PowerIndex.POWER_4_SNEAK);
-
                     }
                 }
             }
