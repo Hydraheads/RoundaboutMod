@@ -1446,6 +1446,14 @@ public class FabricEntities {
                             sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).
                             clientTrackingRange(10).build(Roundabout.MOD_ID+":zombie_horse_painting")
             );
+    public static final EntityType<NautilusShellPainting> NAUTILUS_SHELL_PAINTING =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "nautilus_shell_painting"),
+                    EntityType.Builder.<NautilusShellPainting>of(NautilusShellPainting::new, MobCategory.MISC).
+                            sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).
+                            clientTrackingRange(10).build(Roundabout.MOD_ID+":nautilus_shell_painting")
+            );
     public static final EntityType<SpinMaster> SPIN_MASTER =
             Registry.register(
                     BuiltInRegistries.ENTITY_TYPE,
@@ -1796,6 +1804,7 @@ public class FabricEntities {
                 ModEntities.MONA_LISA_PAINTING = MONA_LISA_PAINTING;
                 ModEntities.BIRTH_OF_VENUS_PAINTING = VENUS_PAINTING;
                 ModEntities.ZOMBIE_HORSE_PAINTING = ZOMBIE_HORSE_PAINTING;
+        ModEntities.NAUTILUS_SHELL_PAINTING = NAUTILUS_SHELL_PAINTING;
 
                 ModEntities.SPIN_MASTER = SPIN_MASTER;
 
