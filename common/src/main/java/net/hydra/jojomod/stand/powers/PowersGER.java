@@ -13,10 +13,7 @@ import net.hydra.jojomod.entity.stand.GoldExperienceRequiemEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.SavedSecond;
-import net.hydra.jojomod.event.index.OffsetIndex;
-import net.hydra.jojomod.event.index.PowerIndex;
-import net.hydra.jojomod.event.index.PowerTypes;
-import net.hydra.jojomod.event.index.SoundIndex;
+import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
@@ -280,6 +277,48 @@ public class PowersGER extends PowersGoldExperience {
     // infinite death end
 
     // Buffs
+
+    //cooldowns
+
+    private int cooldownReduction = 5 * 20;
+    protected int getDNACooldown() {
+        return geConfig().goldExperienceCooldownDNA - cooldownReduction;
+    };
+    protected int getAnimalCreationCooldown() {
+        int cooldown = geConfig().goldExperienceCooldownAnimal;
+
+        if(animalType == AnimalTypes.SNAKE.id || animalType == AnimalTypes.PIRAHNA.id || animalType == AnimalTypes.BAT.id) {
+            cooldown += 200;
+        }
+        if(animalType == AnimalTypes.FROG.id || animalType == AnimalTypes.BEE.id) {
+            cooldown += 100;
+        }
+        return cooldown - cooldownReduction;
+    };
+    protected int getHealCooldown() {
+        return geConfig().goldExperienceCooldownHeal - cooldownReduction;
+    };
+    protected int getLifeSensorCooldown() {
+        return geConfig().goldExperienceCooldownLifeSensor - cooldownReduction;
+    };
+    protected int getItemImbueCooldown() {
+        return geConfig().goldExperienceCooldownItemImbue - cooldownReduction;
+    };
+    protected int getLifePunchCooldown() {
+        return geConfig().goldExperienceCooldownLifePunch - cooldownReduction;
+    };
+    protected int getVineCooldown() {
+        return geConfig().goldExperienceCooldownVine;
+    };
+    protected int getTreeCooldown() {
+        return geConfig().goldExperienceCooldownTree - cooldownReduction;
+    };
+    protected int getBrambleCooldown() {
+        return geConfig().goldExperienceCooldownBramble - cooldownReduction;
+    };
+    protected int getBushCooldown() {
+        return geConfig().goldExperienceCooldownBush - cooldownReduction;
+    };
 
     // for life punch
 
