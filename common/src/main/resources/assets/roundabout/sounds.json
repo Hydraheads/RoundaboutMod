@@ -650,6 +650,12 @@
       "roundabout:ge_ps2_muda_3"
     ]
   },
+  "rtz_short": {
+    "subtitle": "sounds.roundabout.return_to_zero",
+    "sounds": [
+      "roundabout:rtz_short"
+    ]
+  },
   "summon_king_crimson": {
     "subtitle": "sounds.roundabout.summon_king_crimson",
     "sounds": [

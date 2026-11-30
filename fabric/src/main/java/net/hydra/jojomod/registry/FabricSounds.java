@@ -653,6 +653,7 @@ public class FabricSounds {
         addSound(ModSounds.GOLD_EXPERIENCE_PIZZA_ID, ModSounds.GOLD_EXPERIENCE_PIZZA_EVENT);
         addSound(ModSounds.GOLD_EXPERIENCE_PS2_RUSH_ID, ModSounds.GOLD_EXPERIENCE_PS2_RUSH_EVENT);
         addSound(ModSounds.GOLD_EXPERIENCE_PS2_ID, ModSounds.GOLD_EXPERIENCE_PS2_EVENT);
+        addSound(ModSounds.RTZ_SHORT_ID, ModSounds.RTZ_SHORT_EVENT);
 
         addSound(ModSounds.GE_REQUIEM_ARROW_ID, ModSounds.GE_REQUIEM_ARROW_EVENT);
 
