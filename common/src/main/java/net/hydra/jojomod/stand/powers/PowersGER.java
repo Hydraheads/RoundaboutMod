@@ -136,7 +136,7 @@ public class PowersGER extends PowersGoldExperience {
 
     @Override
     public boolean replaceHudActively() {
-        return hasNormalGEDisc();
+        return hasNormalGEDisc() && geConfig().maxRequiemTime != -1;
     }
 
     public void goBackToGE(){
