@@ -180,6 +180,9 @@ public class PowersBadCompany extends NewDashPreset {
             case SKILL_3_NORMAL, SKILL_3_GUARD, SKILL_3_CROUCH, SKILL_3_CROUCH_GUARD -> {
                 dash();
             }
+            case SKILL_4_NORMAL -> {
+                openBadCompanyDefense();
+            }
         }
     }
 
@@ -232,6 +235,7 @@ public class PowersBadCompany extends NewDashPreset {
 
     private void openTroopSelector() { ClientUtil.openTroopSelectionScreen(); }
     private void openTroopTactics() { ClientUtil.openTroopTacticsScreen(); }
+    private void openBadCompanyDefense() { ClientUtil.openBadCompanyDefenseScreen(); }
 
     public void returnTroops() { tryPowerPacket(PowerIndex.POWER_1_SNEAK); }
 

@@ -5,6 +5,7 @@ import net.hydra.jojomod.access.IFatePlayer;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.block.*;
 import net.hydra.jojomod.client.ClientNetworking;
+import net.hydra.jojomod.entity.corpses.FallenMob;
 import net.hydra.jojomod.entity.projectile.RoadRollerEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.index.PowerTypes;
@@ -150,7 +151,7 @@ public class FancyLighterItem extends BlockItem {
                                             });
                                             if (lvent != null && !lvent.isEmpty()) {
                                                 for (LivingEntity value : lvent) {
-                                                    if (value.hasLineOfSight($$0)) {
+                                                    if (value.hasLineOfSight($$0) && !(value instanceof FallenMob)) {
                                                         if (!(value instanceof StandEntity || value instanceof RoadRollerEntity || value.is(pbs.self))) {
                                                                 pbs.selectTargetSecond(value);
                                                         }

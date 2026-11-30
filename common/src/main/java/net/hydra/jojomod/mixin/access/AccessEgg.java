@@ -7,6 +7,7 @@ import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.mixin.time_stop.TimeStopProjectile;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersManhattanTransfer;
+import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
@@ -65,6 +66,9 @@ public abstract class AccessEgg extends ThrowableItemProjectile implements IProj
                             }
                             ME.hasItem = true;
                             ME.changeMovementState();
+                            ME.success = true;
+                            ME.fireTicksPrj = this.getRemainingFireTicks();
+                            ME.standDamageDistance = (float) MainUtil.cheapDistanceTo(ME.getUser().getX(), ME.getUser().getY(), ME.getUser().getZ(), ME.getX(), ME.getY(), ME.getZ());
                             this.discard();
                         }
                     }
@@ -91,7 +95,6 @@ public abstract class AccessEgg extends ThrowableItemProjectile implements IProj
 
             ThrownEgg thrownEgg = (ThrownEgg) (Object) (this);
             if(((IProjectileAccess)thrownEgg).roundabout$getManhattanProjectile() && this.getOwner() instanceof Chicken){
-                System.out.println("aa");
                 ci.cancel();
                 super.onHit($$0);
                 thrownEgg.discard();

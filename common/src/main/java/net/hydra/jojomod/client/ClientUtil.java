@@ -1915,6 +1915,7 @@ public class ClientUtil {
     }
     public static void openTroopSelectionScreen(){Minecraft.getInstance().setScreen(new TroopSelectScreen());}
     public static void openTroopTacticsScreen(){Minecraft.getInstance().setScreen(new TroopTacticsScreen());}
+    public static void openBadCompanyDefenseScreen(){Minecraft.getInstance().setScreen(new BadCompanyDefenseScreen());}
 
     //Diver Down UI start
     public static void openWorkbenchSelect() {Minecraft.getInstance().setScreen(new DiverDownWorkbenchSelect());}

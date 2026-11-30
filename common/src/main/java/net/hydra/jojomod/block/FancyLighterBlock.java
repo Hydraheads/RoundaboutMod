@@ -3,12 +3,14 @@ package net.hydra.jojomod.block;
 import net.hydra.jojomod.access.CancelDataDrivenDropLimits;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientNetworking;
+import net.hydra.jojomod.entity.corpses.FallenMob;
 import net.hydra.jojomod.entity.projectile.RoadRollerEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.FancyLighterItem;
 import net.hydra.jojomod.mixin.items.FancyLighterItemEntity;
+import net.hydra.jojomod.mixin.justice.JusticeCreeper;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersBlackSabbath;
 import net.minecraft.core.BlockPos;
@@ -187,7 +189,7 @@ public class FancyLighterBlock extends BaseEntityBlock {
                 if (ownerEntity instanceof ServerPlayer spl) {
 
                     boolean userPowers = ownerEntity instanceof Player p && ((IPlayerEntity)p).roundabout$getPower() == PowerTypes.STAND.ordinal();
-                    if (stepper.getUUID() != fbe.getOwner()) {
+                    if (stepper.getUUID() != fbe.getOwner() && !(stepper instanceof FallenMob)) {
                         if(userPowers) {
                             if (bs.tickDown2 <= -9) {
                                 if (!((StandUser) se).roundabout$getActive()) {
@@ -286,22 +288,24 @@ public class FancyLighterBlock extends BaseEntityBlock {
     @SuppressWarnings("deprecation")
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (!level.isClientSide()) {
-                if(level instanceof ServerLevel sl){
+        if(!(entity instanceof FallenMob || entity instanceof RoadRollerEntity)) {
+            if (!level.isClientSide()) {
+                if (level instanceof ServerLevel sl) {
                     List<? extends Entity> entsIn = level.getEntities((Entity) null, state.getShape(level, pos).bounds().move(pos));
                     if (!entsIn.isEmpty() && !entsIn.get(0).isIgnoringBlockTriggers()) {
                         stepped(sl, pos, state, entsIn.get(0));
                     }
                 }
-        }
-        if(!level.isClientSide()) {
-            FancyLighterBlockEntity fbe = (FancyLighterBlockEntity) level.getBlockEntity(pos);
-            ItemStack it = fbe.getStoredStack();
-            if (it.getItem() instanceof FancyLighterItem FIT) {
-                if(FIT.getCurrentPredicateValue(level, it) > 0) {
-                    FIT.setIsNotLit(it, false);
-                    level.setBlock(pos, (BlockState) state.setValue(LIT, true), 2);
-                    level.playSound(null, pos.getX(), pos.getY(), pos.getZ(), ModSounds.TURNING_ON_LIGHTER_EVENT, SoundSource.PLAYERS, 1F, (float) (0.96F + Math.random() * 0.08f));
+            }
+            if (!level.isClientSide()) {
+                FancyLighterBlockEntity fbe = (FancyLighterBlockEntity) level.getBlockEntity(pos);
+                ItemStack it = fbe.getStoredStack();
+                if (it.getItem() instanceof FancyLighterItem FIT) {
+                    if (FIT.getCurrentPredicateValue(level, it) > 0) {
+                        FIT.setIsNotLit(it, false);
+                        level.setBlock(pos, (BlockState) state.setValue(LIT, true), 2);
+                        level.playSound(null, pos.getX(), pos.getY(), pos.getZ(), ModSounds.TURNING_ON_LIGHTER_EVENT, SoundSource.PLAYERS, 1F, (float) (0.96F + Math.random() * 0.08f));
+                    }
                 }
             }
         }
