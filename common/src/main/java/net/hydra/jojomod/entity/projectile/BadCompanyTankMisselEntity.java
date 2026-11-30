@@ -9,6 +9,7 @@ import net.hydra.jojomod.entity.badCompanyTroops.BCTroop;
 import net.hydra.jojomod.entity.stand.RattEntity;
 import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModParticles;
+import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
@@ -23,6 +24,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -127,6 +129,30 @@ public class BadCompanyTankMisselEntity extends AbstractArrow {
     @Override
     protected void onHitBlock(BlockHitResult $$0) {
         if (!this.level().isClientSide()) {
+            Vec3 pos = getPosition(1);
+
+            if (level() instanceof ServerLevel sl) {
+                for (ServerPlayer playerInList :
+                        sl.getServer().getPlayerList().getPlayers()) {
+
+                    if (PowerTypes.isInADifferentExistenceNoTE(this, playerInList)) {
+                        continue;
+                    }
+
+                    double range = 120.0D;
+
+                    if (playerInList.distanceToSqr(pos.x, pos.y, pos.z) > range * range) {
+                        continue;
+                    }
+
+                    sl.sendParticles(
+                            playerInList, ModParticles.KILLER_QUEEN_EXPLOSION, false,
+                            pos.x, pos.y, pos.z, 1, 0, 0, 0, 1.0f
+                    );
+                }
+            }
+
+
             /*if (getBlockBreak() && getOwner() instanceof Player pl && MainUtil.getIsGamemodeApproriateForGrief(pl) && MainUtil.canPlaceOnClaim(pl,$$0)) {
                 BlockState BSS = this.level().getBlockState($$0.getBlockPos());
                 if (MainUtil.isDestructible(level(),$$0.getBlockPos(), BSS) && !MainUtil.isBlockDestructionBlacklisted(BSS)){
@@ -204,6 +230,29 @@ public class BadCompanyTankMisselEntity extends AbstractArrow {
     @Override
     protected void onHitEntity(EntityHitResult $$0) {
         Entity $$1 = $$0.getEntity();
+
+
+        if (level() instanceof ServerLevel sl) {
+            Vec3 pos = getPosition(1);
+            for (ServerPlayer playerInList :
+                    sl.getServer().getPlayerList().getPlayers()) {
+
+                if (PowerTypes.isInADifferentExistenceNoTE(this, playerInList)) {
+                    continue;
+                }
+
+                double range = 120.0D;
+
+                if (playerInList.distanceToSqr(pos.x, pos.y, pos.z) > range * range) {
+                    continue;
+                }
+
+                sl.sendParticles(
+                        playerInList, ModParticles.KILLER_QUEEN_EXPLOSION, false,
+                        pos.x, pos.y, pos.z, 1, 0, 0, 0, 1.0f
+                );
+            }
+        }
 
         if ($$1.equals(this.getOwner())) {return;}
 

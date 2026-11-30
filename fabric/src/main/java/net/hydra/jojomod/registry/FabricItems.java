@@ -862,6 +862,7 @@ public class FabricItems {
                         entries.accept(ModBlocks.GLASS_DOOR);
                         entries.accept(ModBlocks.CEILING_LIGHT);
                         entries.accept(ModBlocks.WALL_LANTERN);
+                        entries.accept(FANCY_LIGHTER);
                         entries.accept(ModBlocks.MIRROR);
                         entries.accept(ModBlocks.BARBED_WIRE);
                         entries.accept(PAINTING_VAN_GOUGH);
@@ -927,6 +928,7 @@ public class FabricItems {
                         entries.accept(MAX_STAND_DISC_WALKING_HEART);
                         entries.accept(STAND_DISC_CINDERELLA);
                         entries.accept(STAND_DISC_ACHTUNG);
+                        entries.accept(STAND_DISC_BLACK_SABBATH);
                         entries.accept(STAND_DISC_MANHATTAN_TRANSFER);
                         entries.accept(STAND_DISC_SURVIVOR);
                         entries.accept(STAND_DISC_HEY_YA);
@@ -967,8 +969,6 @@ public class FabricItems {
                         entries.accept(MAX_STAND_DISC_EMPEROR);
                         entries.accept(STAND_DISC_PLANET_WAVES);
                         entries.accept(MAX_STAND_DISC_PLANET_WAVES);
-                        entries.accept(STAND_DISC_BLACK_SABBATH);
-                        entries.accept(FANCY_LIGHTER);
                         entries.accept(STAND_DISC_OASIS);
                         entries.accept(MAX_STAND_DISC_OASIS);
                         entries.accept(STAND_DISC_PEARL_JAM);

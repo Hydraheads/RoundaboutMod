@@ -175,6 +175,99 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
         float afterimageAlpha = minAlpha +
                 (Mth.sin(time) + 1.0F) / 2.0F * alphaRange;
 
+        /*
+		if (pEntity.isRightHanded()) {
+			this.right_sword.visible = true;
+			this.left_sword.visible = false;
+		} else {
+			this.right_sword.visible = false;
+			// this.left_sword.visible = true;
+			if (pEntity.isPart5Skin() && pEntity.getAnimation() == SilverChariotEntity.SC_OFFHAND_WEAPON_SWIPE) {
+				this.left_sword.visible = false;
+			} else {
+				this.left_sword.visible = true;
+			}
+		}
+
+		if (pEntity.getHasRapier()) {
+			this.right_blade.visible = true;
+			this.left_blade.visible = true;
+		} else {
+			this.right_blade.visible = false;
+			this.left_blade.visible = false;
+		}
+		*/
+
+        if (model instanceof SilverChariotModel<SilverChariotEntity> scm) {
+            if ((mobEntity.isRemoteControlled()
+                    && mobEntity.getUser() == minecraft.player
+                    && minecraft.options.getCameraType().isFirstPerson())) {
+                scm.renderArmsOnlyForUserInFirstPersonControlMode();
+            } else {
+                scm.resetSkipDraw();
+            }
+
+            if (mobEntity.getAnimation() == StandEntity.MINING_BARRAGE) {
+                scm.bamOff();
+            } else {
+                scm.bamOn();
+            }
+
+            if (mobEntity.isRightHanded()) {
+                scm.rightSwordOn();
+                scm.leftSwordOff();
+            } else {
+                scm.rightSwordOff();
+                if (mobEntity.isPart5Skin() && mobEntity.getAnimation() == SilverChariotEntity.SC_OFFHAND_WEAPON_SWIPE) {
+                    scm.leftSwordOff();
+                } else {
+                    scm.leftSwordOn();
+                }
+            }
+
+            if (mobEntity.getHasRapier()) {
+                scm.rightBladeOn();
+                scm.leftBladeOn();
+            } else {
+                scm.rightBladeOff();
+                scm.leftBladeOff();
+            }
+        } else if (model instanceof SilverChariotPharaohModel<SilverChariotEntity> scpm) {
+            if ((mobEntity.isRemoteControlled()
+                    && mobEntity.getUser() == minecraft.player
+                    && minecraft.options.getCameraType().isFirstPerson())) {
+                scpm.renderArmsOnlyForUserInFirstPersonControlMode();
+            } else {
+                scpm.resetSkipDraw();
+            }
+
+            if (mobEntity.getAnimation() == StandEntity.MINING_BARRAGE) {
+                scpm.bamOff();
+            } else {
+                scpm.bamOn();
+            }
+
+            if (mobEntity.isRightHanded()) {
+                scpm.rightSwordOn();
+                scpm.leftSwordOff();
+            } else {
+                scpm.rightSwordOff();
+                if (mobEntity.isPart5Skin() && mobEntity.getAnimation() == SilverChariotEntity.SC_OFFHAND_WEAPON_SWIPE) {
+                    scpm.leftSwordOff();
+                } else {
+                    scpm.leftSwordOn();
+                }
+            }
+
+            if (mobEntity.getHasRapier()) {
+                scpm.rightBladeOn();
+                scpm.leftBladeOn();
+            } else {
+                scpm.rightBladeOff();
+                scpm.leftBladeOff();
+            }
+        }
+
         super.render(mobEntity, entityYaw, partialTicks, matrixStack, vertexConsumerProvider, packedLight);
         ItemStack offhandItem = mobEntity.getSilverChariotOffhandItem();
         // float alpha = ConfigManager.getClientConfig().silverChariotSettings.silverChariotAfterimageOpacity;
