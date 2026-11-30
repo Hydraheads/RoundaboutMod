@@ -909,6 +909,10 @@ public class StandIcons {
             "textures/gui/icons/manhattan_transfer/manhattan_damage_boost.png");
     public static final ResourceLocation MANHATTAN_DODGE = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/manhattan_transfer/manhattan_dash.png");
+    public static final ResourceLocation CURSOR_FOLLOWING_OFF = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/manhattan_transfer/cursor_following_off.png");
+    public static final ResourceLocation CURSOR_FOLLOWING_ON = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/manhattan_transfer/cursor_following_on.png");
 
     public static final ResourceLocation BITE_FINGERS_POLPO = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/black_sabbath/finger_bite_polpo.png");

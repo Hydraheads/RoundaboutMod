@@ -4332,9 +4332,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
         byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
         if (skn == GoldExperienceEntity.PS2) {
             return LAST_HIT_NOISE_PS2;
-        } else if (skn == GoldExperienceEntity.YELLOW_EVENT){
+        } /*else if (skn == GoldExperienceEntity.YELLOW_EVENT){
             return LAST_HIT_NOISE_PIZZA;
-        }
+        }*/
         return LAST_HIT_NOISE;
     }
 
@@ -4402,9 +4402,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
         byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
         if (skn == GoldExperienceEntity.PS2) {
             return BARRAGE_NOISE_PS2;
-        } else if (skn == GoldExperienceEntity.YELLOW_EVENT){
+        } /*else if (skn == GoldExperienceEntity.YELLOW_EVENT){
             return BARRAGE_NOISE_PIZZA;
-        }
+        }*/
         return BARRAGE_NOISE;
     }
 
@@ -4450,6 +4450,8 @@ public class PowersGoldExperience extends BlockGrabPreset {
             return SoundIndex.BARRAGE_SOUND_GROUP;
         } else if (soundChoice == SoundIndex.ALT_CHARGE_SOUND_1) {
             return SoundIndex.BARRAGE_SOUND_GROUP;
+        } else if (soundChoice == IMPALE_NOISE) {
+            return SoundIndex.BARRAGE_SOUND_GROUP;
         }
         return super.getSoundCancelingGroupByte(soundChoice);
     }
@@ -4491,9 +4493,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
             case GoldExperienceEntity.CATERPILLAR -> {
                 return Component.translatable("skins.roundabout.gold_experience.caterpillar");
             }
-            case GoldExperienceEntity.YELLOW_EVENT -> {
+            /*case GoldExperienceEntity.YELLOW_EVENT -> {
                 return Component.translatable("skins.roundabout.gold_experience.yellow_event");
-            }
+            }*/
             default -> {
                 return Component.translatable("skins.roundabout.gold_experience.base");
             }
@@ -4520,7 +4522,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
             }
             if (Level > 4 || bypass) {
                 l.add(GoldExperienceEntity.DIAMOND);
-                l.add(GoldExperienceEntity.YELLOW_EVENT);
+                //l.add(GoldExperienceEntity.YELLOW_EVENT);
             }
             if (Level > 5 || bypass) {
                 l.add(GoldExperienceEntity.CATERPILLAR);

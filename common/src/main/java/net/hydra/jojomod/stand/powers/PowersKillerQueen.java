@@ -668,8 +668,7 @@ public class PowersKillerQueen extends NewPunchingStand {
         GREY = 22,
         SAMURAI = 23,
         SPIRIT = 24,
-        BETA = 25,
-        WEAKNESS = 26;
+        BETA = 25;
 
     @Override
     public List<Byte> getSkinList() {
@@ -702,7 +701,6 @@ public class PowersKillerQueen extends NewPunchingStand {
             if (Level > 3 || bypass){
                 l.add(CRACKED);
                 l.add(DEADLY);
-                l.add(WEAKNESS);
                 l.add(CREEPER);
                 l.add(GREY);
             }
@@ -3760,7 +3758,7 @@ public class PowersKillerQueen extends NewPunchingStand {
 
             if (canItemPlantBomb(stack)) {
 
-                if (!hasHandsOut() && !(stack.getItem() instanceof StandArrowItem) && (
+                if (!hasHandsOut() && !(stack.getItem() instanceof WorthyArrowItem) && !(stack.getItem() instanceof StandArrowItem) && (
                         stack.getItem() instanceof ArrowItem
                                 || stack.getItem() instanceof SpectralArrowItem
                                 || stack.getItem() instanceof SniperAmmoItem
@@ -5145,7 +5143,6 @@ public class PowersKillerQueen extends NewPunchingStand {
             case KillerQueenEntity.SAMURAI -> {return Component.translatable("skins.roundabout.killer_queen.samurai");}
             case KillerQueenEntity.SPIRIT -> {return Component.translatable("skins.roundabout.killer_queen.spirit");}
             case KillerQueenEntity.BETA -> {return Component.translatable("skins.roundabout.killer_queen.beta");}
-            case KillerQueenEntity.WEAKNESS -> {return Component.translatable("skins.roundabout.killer_queen.weakness");}
         }
         return Component.translatable("skins.roundabout.killer_queen.anime");
     }

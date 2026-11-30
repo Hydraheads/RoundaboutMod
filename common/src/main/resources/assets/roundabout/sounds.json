@@ -620,21 +620,6 @@
       "roundabout:requiem_muda"
     ]
   },
-  "pizza": {
-    "subtitle": "sounds.roundabout.pizza",
-    "sounds": [
-      "roundabout:pizza_1",
-      "roundabout:pizza_2"
-    ]
-  },
-  "pizza_rush": {
-    "subtitle": "sounds.roundabout.pizza",
-    "sounds": [
-      "roundabout:pizza_rush_1",
-      "roundabout:pizza_rush_2",
-      "roundabout:pizza_rush_3"
-    ]
-  },
   "ge_ps2_muda_rush": {
     "subtitle": "sounds.roundabout.the_world_muda",
     "sounds": [
@@ -648,6 +633,12 @@
       "roundabout:ge_ps2_muda_1",
       "roundabout:ge_ps2_muda_2",
       "roundabout:ge_ps2_muda_3"
+    ]
+  },
+  "rtz_short": {
+    "subtitle": "sounds.roundabout.return_to_zero",
+    "sounds": [
+      "roundabout:rtz_short"
     ]
   },
   "summon_king_crimson": {

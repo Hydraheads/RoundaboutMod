@@ -3,11 +3,15 @@ package net.hydra.jojomod.block;
 import net.hydra.jojomod.access.CancelDataDrivenDropLimits;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientNetworking;
+import net.hydra.jojomod.entity.corpses.FallenMob;
 import net.hydra.jojomod.entity.projectile.RoadRollerEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.FancyLighterItem;
+import net.hydra.jojomod.mixin.items.FancyLighterItemEntity;
+import net.hydra.jojomod.mixin.justice.JusticeCreeper;
+import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersBlackSabbath;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,9 +19,11 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -36,8 +42,8 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -60,13 +66,23 @@ public class FancyLighterBlock extends BaseEntityBlock {
     protected static final VoxelShape SHAPEA = Block.box(7.5, 0.0, 7.0, 8.5, 5.0, 9.0);
     protected static final VoxelShape SHAPEB = Block.box(7.0, 0.0, 7.5, 9.0, 5.0, 8.5);
 
-    @Nullable
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext $$0) {
-        Level level = $$0.getLevel();
-        ItemStack stack = $$0.getItemInHand();
-        return this.defaultBlockState()
-                .setValue(FACING, $$0.getHorizontalDirection()).setValue(LIT, hasLitNeighbor(level, stack));
+    @Nullable
+    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
+        Level level = blockPlaceContext.getLevel();
+        BlockState blockState = blockPlaceContext.getLevel().getBlockState(blockPlaceContext.getClickedPos());
+        if (blockState.is(this)) {
+            BlockEntity bent = level.getBlockEntity(blockPlaceContext.getClickedPos());
+            if(bent instanceof FancyLighterBlockEntity FE && FE.getStoredStack().getItem() instanceof FancyLighterItem FI) {
+                boolean i = FI.getCurrentPredicateValue(level, FE.getStoredStack()) <= 0;
+                return (BlockState) blockState.setValue(LIT, i);
+            }
+        } else {
+            ItemStack stack = blockPlaceContext.getItemInHand();
+            return this.defaultBlockState()
+                    .setValue(FACING, blockPlaceContext.getHorizontalDirection()).setValue(LIT, hasLitNeighbor(level, stack));
+        }
+        return super.getStateForPlacement(blockPlaceContext);
     }
 
     @Override
@@ -111,7 +127,6 @@ public class FancyLighterBlock extends BaseEntityBlock {
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> $$0) {
         $$0.add(FACING);
         $$0.add(LIT);
-        super.createBlockStateDefinition($$0);
     }
     @SuppressWarnings("deprecation")
     @Override
@@ -131,14 +146,33 @@ public class FancyLighterBlock extends BaseEntityBlock {
         return true; // Ensures custom occlusion shape is used (if applicable)
     }
 
+    @Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+            FancyLighterBlockEntity fbe = (FancyLighterBlockEntity) level.getBlockEntity(pos);
+            boolean i = state.getValue(LIT);
+        if (!level.isClientSide()) {
+            if(fbe != null) {
+                ItemStack it = fbe.getStoredStack();
+                if (it.getItem() instanceof FancyLighterItem FIT) {
+                    FIT.lirOrUnlit(level, player, it);
+                    level.setBlock(pos, (BlockState) state.setValue(LIT, !i), 2);
+                    level.playSound(null, pos.getX(), pos.getY(), pos.getZ(), ModSounds.TURNING_ON_LIGHTER_EVENT, SoundSource.PLAYERS, 1F, (float) (0.96F + Math.random() * 0.08f));
+                    return InteractionResult.SUCCESS;
+                }
+            }
+            }
+        return InteractionResult.sidedSuccess(level.isClientSide());
+    }
+
 
     public void stepped(ServerLevel $$0, BlockPos $$1, BlockState $$2, Entity stepper) {
         FancyLighterBlockEntity fbe = (FancyLighterBlockEntity) $$0.getBlockEntity($$1);
         Entity ownerEntity = null;
+        ItemStack it = fbe.getStoredStack();
         if(fbe == null){
             return;
         }
-        ItemStack it = fbe.getStoredStack();
+
         if(it.getItem() instanceof FancyLighterItem FIT) {
             if (fbe.getOwner() != null) {
                 CompoundTag tag = it.getTag();
@@ -149,12 +183,13 @@ public class FancyLighterBlock extends BaseEntityBlock {
                     return;
                 }
                 ownerEntity = $$0.getEntity(tag.getUUID("StuffOther"));
-            if ($$2.getValue(LIT) &&
-                    ownerEntity != null && !stepper.is(ownerEntity)
+            if (ownerEntity != null && !stepper.is(ownerEntity) && !(stepper instanceof Player P && (P.isCreative() || P.isSpectator()))
                     && ownerEntity instanceof StandUser se && se.roundabout$getStandPowers() instanceof PowersBlackSabbath bs) {
+
                 if (ownerEntity instanceof ServerPlayer spl) {
+
                     boolean userPowers = ownerEntity instanceof Player p && ((IPlayerEntity)p).roundabout$getPower() == PowerTypes.STAND.ordinal();
-                    if (stepper.getUUID() != fbe.getOwner()) {
+                    if (stepper.getUUID() != fbe.getOwner() && !(stepper instanceof FallenMob)) {
                         if(userPowers) {
                             if (bs.tickDown2 <= -9) {
                                 if (!((StandUser) se).roundabout$getActive()) {
@@ -200,6 +235,8 @@ public class FancyLighterBlock extends BaseEntityBlock {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+       // System.out.println(state.getValue(LIT));
+
         Direction dir = state.getValue(FACING);
 
         double baseY = 0.38;
@@ -244,35 +281,37 @@ public class FancyLighterBlock extends BaseEntityBlock {
         }
     }
 
+    protected boolean hasNeighborSignal(Level level, BlockPos blockPos, BlockState blockState) {
+        return level.hasSignal(blockPos.below(), Direction.DOWN);
+    }
+
     @SuppressWarnings("deprecation")
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (!level.isClientSide()) {
-            if(state.getValue(LIT)) {
-                if(level instanceof ServerLevel sl){
+        if(!(entity instanceof FallenMob || entity instanceof RoadRollerEntity)) {
+            if (!level.isClientSide()) {
+                if (level instanceof ServerLevel sl) {
                     List<? extends Entity> entsIn = level.getEntities((Entity) null, state.getShape(level, pos).bounds().move(pos));
                     if (!entsIn.isEmpty() && !entsIn.get(0).isIgnoringBlockTriggers()) {
                         stepped(sl, pos, state, entsIn.get(0));
                     }
                 }
             }
+            if (!level.isClientSide()) {
+                FancyLighterBlockEntity fbe = (FancyLighterBlockEntity) level.getBlockEntity(pos);
+                ItemStack it = fbe.getStoredStack();
+                if (it.getItem() instanceof FancyLighterItem FIT) {
+                    if (FIT.getCurrentPredicateValue(level, it) > 0) {
+                        FIT.setIsNotLit(it, false);
+                        level.setBlock(pos, (BlockState) state.setValue(LIT, true), 2);
+                        level.playSound(null, pos.getX(), pos.getY(), pos.getZ(), ModSounds.TURNING_ON_LIGHTER_EVENT, SoundSource.PLAYERS, 1F, (float) (0.96F + Math.random() * 0.08f));
+                    }
+                }
+            }
         }
     }
 
-    @Override
-    public InteractionResult use(BlockState $$0, Level $$1, BlockPos $$2, Player $$3, InteractionHand $$4, BlockHitResult $$5) {
-            if ($$1.getBlockEntity($$2) instanceof FancyLighterBlockEntity FE) {
-                if(!$$1.isClientSide()) {
-                    System.out.println(FE.getOwner());
-                }
-                return InteractionResult.sidedSuccess($$1.isClientSide);
-            } else {
-                return InteractionResult.PASS;
-            }
-    }
-
     public boolean hasLitNeighbor(Level level, ItemStack stack) {
-
         if(stack.getItem() instanceof FancyLighterItem FI){
             if(FI.getCurrentPredicateValue(level, stack) > 0.1){
                 return  false;

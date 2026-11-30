@@ -831,6 +831,7 @@ public class ForgeEvents {
         ModItems.ZOMBIE_HORSE_THREAD = ForgeItems.ZOMBIE_HORSE_THREAD.get();
         ModItems.ZOMBIE_HORSE_MURAL = ForgeItems.ZOMBIE_HORSE_MURAL.get();
         ModItems.PAINTING_ZOMBIE_HORSE = ForgeItems.PAINTING_ZOMBIE_HORSE.get();
+        ModItems.PAINTING_NAUTILUS_SHELL = ForgeItems.PAINTING_NAUTILUS_SHELL.get();
         ModItems.STEEL_BALL = ForgeItems.STEEL_BALL.get();
         ModItems.FOG_BLOCK_ITEMS = ForgeCreativeTab.FOG_GROUP.get();
 
@@ -881,6 +882,9 @@ public class ForgeEvents {
         ModParticles.GOLD_PUNCH_IMPACT_A = ForgeParticles.GOLD_PUNCH_IMPACT_A.get();
         ModParticles.GOLD_PUNCH_IMPACT_B = ForgeParticles.GOLD_PUNCH_IMPACT_B.get();
         ModParticles.GOLD_PUNCH_IMPACT_C = ForgeParticles.GOLD_PUNCH_IMPACT_C.get();
+        ModParticles.REQUIEM_PUNCH_IMPACT_A = ForgeParticles.REQUIEM_PUNCH_IMPACT_A.get();
+        ModParticles.REQUIEM_PUNCH_IMPACT_B = ForgeParticles.REQUIEM_PUNCH_IMPACT_B.get();
+        ModParticles.REQUIEM_PUNCH_IMPACT_C = ForgeParticles.REQUIEM_PUNCH_IMPACT_C.get();
         ModParticles.DISC_STEAL_HIT = ForgeParticles.DISC_STEAL_HIT.get();
         ModParticles.PUNCH_MISS = ForgeParticles.PUNCH_MISS.get();
         ModParticles.BUBBLE_TRAIL = ForgeParticles.BUBBLE_TRAIL.get();
@@ -1017,6 +1021,7 @@ public class ForgeEvents {
         ModEntities.BIRTH_OF_VENUS_PAINTING = ForgeEntities.BIRTH_OF_VENUS_PAINTING.get();
         ModEntities.ZOMBIE_HORSE_MURAL = ForgeEntities.ZOMBIE_HORSE_MURAL.get();
         ModEntities.ZOMBIE_HORSE_PAINTING = ForgeEntities.ZOMBIE_HORSE_PAINTING.get();
+        ModEntities.NAUTILUS_SHELL_PAINTING = ForgeEntities.NAUTILUS_SHELL_PAINTING.get();
         ModEntities.SPIN_MASTER = ForgeEntities.SPIN_MASTER.get();
         ModEntities.THE_WORLD = ForgeEntities.THE_WORLD.get();
         ModEntities.THE_WORLD_ULTIMATE = ForgeEntities.THE_WORLD_ULTIMATE.get();

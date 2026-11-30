@@ -1093,6 +1093,7 @@ public abstract class ZLevelRenderer implements ILevelRenderer {
             RPostShaderRegistry.InverseProjectionMatrix.invert();
         }
         if (ClientUtil.isUnderRTZ() && !ClientUtil.rtzSkyboxOnlyUser && ClientUtil.rtzTicks >= 4 && ClientUtil.rtzTicks < ClientUtil.RTZ_DURATION - 4) {
+            //look at TimeStopBlockEntityRenderDispatcher for block entities
             ci.cancel();
         }
     }

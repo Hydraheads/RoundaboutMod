@@ -38,6 +38,8 @@ public class SpinGeneralPowers extends GeneralPowers {
         return new Vector2i(78,222);
     }
 
+    // level traacker here maybe? idk
+
     // icons
     @Override
     public void drawOtherGUIElements(Font font, GuiGraphics context, float delta, int mouseX, int mouseY, int i, int j, ResourceLocation rl){

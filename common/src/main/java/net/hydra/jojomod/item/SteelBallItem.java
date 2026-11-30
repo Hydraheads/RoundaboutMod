@@ -1,17 +1,22 @@
 package net.hydra.jojomod.item;
 
-import net.hydra.jojomod.event.index.PowerTypes;
-import net.hydra.jojomod.event.powers.SpinUser;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 
-public class SteelBallItem extends Item {
+public class SteelBallItem extends Item implements DyeableLeatherItem {
+    public static final int DEFAULT_COLOR = 0x52B748;
 
     public SteelBallItem(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public int getColor(ItemStack stack) {
+        CompoundTag displayTag = stack.getTagElement(TAG_DISPLAY);
+        return displayTag != null && displayTag.contains(TAG_COLOR, 99)
+                ? displayTag.getInt(TAG_COLOR)
+                : DEFAULT_COLOR;
     }
 }

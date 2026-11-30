@@ -8,6 +8,7 @@ import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.entity.ModEntities;
+import net.hydra.jojomod.entity.corpses.FallenMob;
 import net.hydra.jojomod.entity.projectile.RoadRollerEntity;
 import net.hydra.jojomod.entity.stand.*;
 import net.hydra.jojomod.event.AbilityIconInstance;
@@ -110,7 +111,7 @@ public class PowersBlackSabbath extends NewDashPreset {
             for (LivingEntity value : fogControlledEntities2) {
                 if (value != null) {
                     if(!isClient()) {
-                        if (value.isRemoved() || !value.isAlive() || value.isDeadOrDying() || value instanceof Player P && (P.isSpectator() || P.isCreative())) {
+                        if (value.isRemoved() || !value.isAlive() || value.isDeadOrDying() || value instanceof Player P && (P.isSpectator() || P.isCreative()) || value.is(this.getSelf()) || value instanceof StandEntity) {
                             if (this.getStandEntity(self) instanceof BlackSabbathEntity BE) {
                                 BE.setMeleeInteractionTicks(-1);
                                 if (MainUtil.cheapDistanceTo(BE.getX(), BE.getY(), BE.getZ(), value.getX(), value.getY(), value.getZ()) < 10) {
@@ -615,7 +616,7 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
     }
     @Override
     public void tickMobAI(LivingEntity attackTarget){
-        if(attackTarget != null){
+        if(attackTarget != null && !attackTarget.is(self) && !(attackTarget instanceof FallenMob)){
             if(!blackSabbathTargets.contains(attackTarget)) {
                 if (blackSabbathTargets.isEmpty()) {
                     this.blackSabbathTargets.add(attackTarget);
@@ -1375,7 +1376,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
     public boolean highlightsEntity(Entity entity,Player player){
           if(self != null) {
               if(moveMode == 2 || moveMode == 3 && this.blackSabbathTargets.contains(entity)) {
-                  Entity TE = MainUtil.getTargetEntity(self, 100, 10);
+                  Entity TE = getTarget();
                   if(TE != null && TE.is(entity)) {
                       if (!(TE instanceof StandEntity) && !TE.isInvisible() && TE instanceof LivingEntity && !(TE instanceof RoadRollerEntity)) {
                           if (TE instanceof Player p && (p.isCreative() || p.isSpectator())) {
@@ -1531,7 +1532,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
     private Entity getTarget() {
         Entity target = MainUtil.getTargetEntity(this.getSelf(),100,10);
         if (target instanceof LivingEntity LE) {
-            if (LE.isInvisible() || LE instanceof RoadRollerEntity || LE.isDeadOrDying() || LE.isRemoved() || !LE.isAlive() || LE instanceof StandEntity || LE instanceof Player p && (p.isCreative() || p.isSpectator())) {
+            if (LE.isInvisible() || LE instanceof RoadRollerEntity || LE.isDeadOrDying() || LE.isRemoved() || !LE.isAlive() || LE instanceof StandEntity || LE instanceof Player p && (p.isCreative() || p.isSpectator()) || LE instanceof FallenMob) {
                 return null;
             }
         }
@@ -1851,7 +1852,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
         $$1.add(drawSingleGUIIcon(context, 18, leftPos + 39, topPos + 99, 0, "ability.roundabout.black_sabbath_target_selection_tutorial",
                 "instruction.roundabout.press_skill", StandIcons.POLPO_SELECTING_TARGET_MODE,2,level,bypass));
         $$1.add(drawSingleGUIIcon(context, 18, leftPos + 39, topPos + 118, 0, "ability.roundabout.black_sabbath_target_selection_tutorial_2",
-                "instruction.roundabout.passive", StandIcons.POLPO_SELECTING_TARGET_CONFIRM,2,level,bypass));
+                "instruction.roundabout.press_skill", StandIcons.POLPO_SELECTING_TARGET_CONFIRM,2,level,bypass));
         $$1.add(drawSingleGUIIcon(context, 18, leftPos + 58, topPos + 80, 0, "ability.roundabout.dodge",
                 "instruction.roundabout.press_skill", StandIcons.DODGE,3,level,bypass));
         $$1.add(drawSingleGUIIcon(context, 18, leftPos + 58, topPos + 99, 0, "ability.roundabout.black_sabbath_biting_finger",

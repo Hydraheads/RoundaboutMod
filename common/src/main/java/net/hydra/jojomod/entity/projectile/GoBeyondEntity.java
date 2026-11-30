@@ -2,6 +2,7 @@ package net.hydra.jojomod.entity.projectile;
 
 import net.hydra.jojomod.access.NoHitboxRendering;
 import net.hydra.jojomod.entity.ModEntities;
+import net.hydra.jojomod.entity.stand.ManhattanTransferEntity;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandUser;
@@ -56,8 +57,13 @@ public class GoBeyondEntity extends SoftAndWetBubbleEntity implements NoHitboxRe
     protected void onHitEntity(EntityHitResult $$0) {
         if (!this.level().isClientSide()) {
             Entity ent = getChasing();
+            if($$0.getEntity() instanceof ManhattanTransferEntity ME && ME.getBsGrabbed() == 0){
+                if(ME.getUser() != null) {
+                    ent = ME.getUser();
+                }
+            }
             if (ticksUntilDamage <= 0) {
-                if (ent != null && $$0.getEntity().is(ent)) {
+                if (ent != null && ($$0.getEntity().is(ent) || $$0.getEntity() instanceof ManhattanTransferEntity ME && ME.getUser() != null && ent.is(ME.getUser()))) {
                     if (this.getOwner() instanceof LivingEntity LE && ((StandUser) LE).roundabout$getStandPowers() instanceof PowersSoftAndWet PW) {
                         if (ent.hurt(ModDamageTypes.of(ent.level(), ModDamageTypes.GO_BEYOND, this.getOwner()),
                                 PW.getGoBeyondStrength(ent))) {

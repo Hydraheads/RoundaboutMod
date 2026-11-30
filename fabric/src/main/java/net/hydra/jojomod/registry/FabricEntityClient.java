@@ -252,6 +252,7 @@ public class FabricEntityClient {
         EntityRendererRegistry.register(FabricEntities.VENUS_PAINTING, VenusPaintingRenderer::new);
         EntityRendererRegistry.register(FabricEntities.MONA_LISA_PAINTING, MonaLisaPaintingRenderer::new);
         EntityRendererRegistry.register(FabricEntities.ZOMBIE_HORSE_PAINTING, ZombieHorsePaintingRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.NAUTILUS_SHELL_PAINTING, NautilusShellPaintingRenderer::new);
         EntityRendererRegistry.register(FabricEntities.ZOMBIE_HORSE_MURAL, ZombieHorseMuralRenderer::new);
         EntityRendererRegistry.register(FabricEntities.SPIN_MASTER, SpinMasterRenderer::new);
         EntityRendererRegistry.register(FabricEntities.ROAD_ROLLER_ENTITY, RoadRollerEntityRenderer::new);

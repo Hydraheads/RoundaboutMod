@@ -25,6 +25,7 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.presets.TWAndSPSharedPowers;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.config.ConfigManager;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -63,6 +64,8 @@ public class PowersGER extends PowersGoldExperience {
         }
         return ModEntities.GOLD_EXPERIENCE_REQUIEM.create(this.getSelf().level());
     }
+
+    private static final byte RTZ_SHORT = 40;
 
     public boolean canUseRequiem() {
         return false;
@@ -133,7 +136,7 @@ public class PowersGER extends PowersGoldExperience {
 
     @Override
     public boolean replaceHudActively() {
-        return hasNormalGEDisc();
+        return hasNormalGEDisc() && geConfig().maxRequiemTime != -1;
     }
 
     public void goBackToGE(){
@@ -250,6 +253,9 @@ public class PowersGER extends PowersGoldExperience {
                         selfYaw,
                         selfPitch
                 );
+            }
+            if (this.self instanceof ServerPlayer pl && !ConfigManager.getClientConfig().goldExperienceSettings.showRTZSkyboxUser) {
+                S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), RTZ_SHORT);
             }
             return true;
         }
@@ -492,6 +498,9 @@ public class PowersGER extends PowersGoldExperience {
     public SoundEvent getSoundFromByte(byte soundChoice) {
         if (soundChoice == BARRAGE_NOISE) {
             return ModSounds.GER_MUDA_RUSH_EVENT;
+        }
+        if (soundChoice == RTZ_SHORT) {
+            return ModSounds.RTZ_SHORT_EVENT;
         }
         return super.getSoundFromByte(soundChoice);
     }
