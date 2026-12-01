@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import net.hydra.jojomod.access.ITrailedEntity;
 import net.hydra.jojomod.event.TerrainFragments;
 import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.util.config.ConfigManager;
@@ -306,6 +307,7 @@ public class ClientEffectUtil {
     }
 
     public static void detachTrail(Entity entity, List<Vec3> points, int maxAge) {
+        if (entity instanceof ITrailedEntity trailed && !trailed.roundabout$shouldRecordTrail()) return;
         if (points == null || points.size() < 2 || maxAge <= 0) return;
         int light = LevelRenderer.getLightColor(entity.level(), entity.blockPosition());
         TrailRenderer.Settings settings = TrailRenderer.getSettingsFor(entity);
