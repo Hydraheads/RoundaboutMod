@@ -680,10 +680,14 @@ public class PowersPurpleHaze extends NewPunchingStand {
                 }else this.tryPowerPacket(PowerIndex.POWER_1_SNEAK);
             }
             case SKILL_2_NORMAL, SKILL_2_GUARD -> {
-                this.tryPowerPacket(PowerIndex.POWER_2);
+                if(activePower != PowerIndex.BARRAGE && activePower != PowerIndex.BARRAGE_2) {
+                    this.tryPowerPacket(PowerIndex.POWER_2);
+                }
             }
             case SKILL_2_CROUCH,SKILL_2_CROUCH_GUARD -> {
-                this.tryPowerPacket(PowerIndex.POWER_2_SNEAK);
+                if(activePower != PowerIndex.BARRAGE && activePower != PowerIndex.BARRAGE_2) {
+                    this.tryPowerPacket(PowerIndex.POWER_2_SNEAK);
+                }
             }
             case SKILL_3_NORMAL -> {
                 tryToDashClient();

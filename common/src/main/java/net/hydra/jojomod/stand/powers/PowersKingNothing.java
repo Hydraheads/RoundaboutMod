@@ -107,6 +107,8 @@ public class PowersKingNothing extends NewDashPreset {
 
     // tags
     public static final String
+            ACTIVE_SLOT_TAG = "activeSlot",
+            MEMORY_SLOT_TAG = "memorySlot",
             MEMORIZED_BLOCK_TAG = "memorizedBlock",
             MEMORIZED_ENTITY_TYPE_TAG = "memorizedEntityType",
             MEMORIZED_UUID_TAG = "memorizedUUID";
@@ -133,17 +135,15 @@ public class PowersKingNothing extends NewDashPreset {
 
     private boolean foundItemYet = false;
 
+    public int activeSlot = 0;
+    public final List<MemorizedScentSlot> memorizedScentSlots = new ArrayList<>();
+
     // idk what this is exactly but its used in the phase grab stuff
     public Vec3 moveVec = Vec3.ZERO;
 
     // memorized scent cloud stuff
     TrackingCloudEntity trackingCloud = null;
     private boolean isTrackingMemorizedScent = false;
-
-    // memorized scents
-    private Block memorizedBlock = null;
-    private EntityType<?> memorizedEntityType = null;
-    private UUID memorizedPlayer = null;
 
     private Item trackedItem = null;
 
@@ -265,53 +265,70 @@ public class PowersKingNothing extends NewDashPreset {
     @Override
     public void addAdditionalSaveData(CompoundTag $$0) {
         super.addAdditionalSaveData($$0);
-        if (memorizedBlock != null) {
-            $$0.putString(MEMORIZED_BLOCK_TAG, BuiltInRegistries.BLOCK.getKey(memorizedBlock).toString());
+        for (int i = 0; i < 5; i++) {
+            CompoundTag tag = new CompoundTag();
+            MemorizedScentSlot slot = memorizedScentSlots.get(i);
+            if (slot.getBlock() != null) {
+                tag.putString(MEMORIZED_BLOCK_TAG, BuiltInRegistries.BLOCK.getKey(slot.getBlock()).toString());
+            }
+            else {
+                tag.remove(MEMORIZED_BLOCK_TAG);
+            }
+            if (slot.getEntityType() != null) {
+                tag.putString(MEMORIZED_ENTITY_TYPE_TAG,
+                        BuiltInRegistries.ENTITY_TYPE.getKey(slot.getEntityType()).toString());
+            }
+            else {
+                tag.remove(MEMORIZED_ENTITY_TYPE_TAG);
+            }
+            if (slot.getPlayer() != null) {
+                tag.putUUID(MEMORIZED_UUID_TAG, slot.getPlayer());
+            }
+            else {
+                tag.remove(MEMORIZED_UUID_TAG);
+            }
+            $$0.put(MEMORY_SLOT_TAG + i, tag);
         }
-        else {
-            $$0.remove(MEMORIZED_BLOCK_TAG);
-        }
-        if (memorizedEntityType != null) {
-            $$0.putString(MEMORIZED_ENTITY_TYPE_TAG,
-                    BuiltInRegistries.ENTITY_TYPE.getKey(memorizedEntityType).toString());
-        }
-        else {
-            $$0.remove(MEMORIZED_ENTITY_TYPE_TAG);
-        }
-        if (memorizedPlayer != null) {
-            $$0.putUUID(MEMORIZED_UUID_TAG, memorizedPlayer);
-        }
-        else {
-            $$0.remove(MEMORIZED_UUID_TAG);
-        }
+        $$0.putInt(ACTIVE_SLOT_TAG, activeSlot);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag $$0) {
         super.readAdditionalSaveData($$0);
-        if ($$0.contains(MEMORIZED_BLOCK_TAG)) {
-            memorizedBlock = BuiltInRegistries.BLOCK.get(new ResourceLocation($$0.getString(MEMORIZED_BLOCK_TAG)));
-            memorizedEntityType = null;
-            memorizedPlayer = null;
+        int startingPos = 0;
+        if ($$0.contains(MEMORIZED_BLOCK_TAG) || $$0.contains(MEMORIZED_ENTITY_TYPE_TAG) || $$0.contains(
+                MEMORIZED_UUID_TAG)) {
+            CompoundTag tag = new CompoundTag();
+            if ($$0.contains(MEMORIZED_BLOCK_TAG)) {
+                tag.putString(MEMORIZED_BLOCK_TAG, $$0.getString(MEMORIZED_BLOCK_TAG));
+            }
+            else if ($$0.contains(MEMORIZED_ENTITY_TYPE_TAG)) {
+                tag.putString(MEMORIZED_ENTITY_TYPE_TAG, $$0.getString(MEMORIZED_ENTITY_TYPE_TAG));
+            }
+            else if ($$0.contains(MEMORIZED_UUID_TAG)) {
+                tag.putUUID(MEMORIZED_UUID_TAG, $$0.getUUID(MEMORIZED_UUID_TAG));
+            }
+            memorizedScentSlots.add(0, new MemorizedScentSlot(tag));
+            $$0.remove(MEMORIZED_BLOCK_TAG);
+            $$0.remove(MEMORIZED_ENTITY_TYPE_TAG);
+            $$0.remove(MEMORIZED_UUID_TAG);
+            activeSlot = 0;
+            startingPos = 1;
         }
-        else if ($$0.contains(MEMORIZED_ENTITY_TYPE_TAG)) {
-            memorizedEntityType =
-                    BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation($$0.getString(MEMORIZED_ENTITY_TYPE_TAG)));
-            memorizedBlock = null;
-            memorizedPlayer = null;
+        for (int i = startingPos; i < 5; i++) {
+            if ($$0.contains(MEMORY_SLOT_TAG + i)) {
+                memorizedScentSlots.add(i, new MemorizedScentSlot($$0.getCompound(MEMORY_SLOT_TAG + i)));
+            }
+            else {
+                memorizedScentSlots.add(i, new MemorizedScentSlot());
+            }
         }
-        else if ($$0.contains(MEMORIZED_UUID_TAG)) {
-            memorizedPlayer = $$0.getUUID(MEMORIZED_UUID_TAG);
-            memorizedEntityType = null;
-            memorizedBlock = null;
+        if ($$0.contains(ACTIVE_SLOT_TAG)) {
+            activeSlot = $$0.getInt(ACTIVE_SLOT_TAG);
         }
         else {
-            resetMemorizedScentData();
+            activeSlot = 0;
         }
-    }
-
-    private void resetMemorizedScentData() {
-        this.memorizedBlock = Blocks.IRON_ORE;
     }
 
     @Override
@@ -329,18 +346,19 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public ItemStack getMemorizedScentIcon() {
-        if (memorizedBlock != null) {
-            return memorizedBlock.asItem().getDefaultInstance();
+        MemorizedScentSlot slot = getActiveSlot();
+        if (slot.getBlock() != null) {
+            return slot.getBlock().asItem().getDefaultInstance();
         }
-        else if (memorizedEntityType != null) {
-            if (memorizedEntityType.equals(ModEntities.STRAY_CAT)) {
+        else if (slot.getEntityType() != null) {
+            if (slot.getEntityType().equals(ModEntities.STRAY_CAT)) {
                 return ModItems.STRAY_CAT_ANIME.getDefaultInstance();
             }
-            SpawnEggItem egg = Objects.requireNonNullElse(SpawnEggItem.byId(memorizedEntityType),
+            SpawnEggItem egg = Objects.requireNonNullElse(SpawnEggItem.byId(slot.getEntityType()),
                     SpawnEggItem.byId(EntityType.ZOMBIE));
             return egg.getDefaultInstance();
         }
-        else if (memorizedPlayer != null) {
+        else if (slot.getPlayer() != null) {
             return new ItemStack(Items.PLAYER_HEAD, 1);
         }
         return ItemStack.EMPTY;
@@ -1262,6 +1280,7 @@ public class PowersKingNothing extends NewDashPreset {
 
     @Override
     public void powerActivate(PowerContext context) {
+        super.powerActivate(context);
         if ((context == PowerContext.SKILL_1_NORMAL || context == PowerContext.SKILL_1_CROUCH)) {
             if (getActivePower() == PowerIndex.POWER_2_SNEAK && getStandEntity(getSelf()) != null) {
                 tryPhaseDropItem();
@@ -1281,7 +1300,6 @@ public class PowersKingNothing extends NewDashPreset {
             case SKILL_1_CROUCH -> tryItemTrack();
             case SKILL_2_NORMAL -> phaseGrabClient();
             case SKILL_2_CROUCH -> phaseItemClient();
-            case SKILL_3_NORMAL -> dash();
             case SKILL_3_CROUCH -> this.tryFormPredict();
             case SKILL_4_NORMAL, SKILL_4_CROUCH -> this.tryMemorize();
         }
@@ -2190,33 +2208,27 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public void setMemorizedScent(Block memorizedBlock) {
-        this.memorizedBlock = memorizedBlock;
-        this.memorizedEntityType = null;
-        this.memorizedPlayer = null;
+        getActiveSlot().setMemorizedBlock(memorizedBlock);
         saveDiscAndSync();
     }
 
     public void setMemorizedScent(LivingEntity entity) {
+        MemorizedScentSlot slot = getActiveSlot();
         if (entity instanceof Player PE) {
-            this.memorizedPlayer = PE.getUUID();
-            this.memorizedEntityType = null;
+            slot.setMemorizedPlayer(PE.getUUID());
         }
         else if (entity instanceof CloneEntity CE && CE.getPlayerUUID().isPresent()) {
-            this.memorizedPlayer = CE.getPlayerUUID().get();
-            this.memorizedEntityType = null;
+            slot.setMemorizedPlayer(CE.getPlayerUUID().get());
         }
         else {
-            this.memorizedEntityType = MainUtil.KING_NOTHING_ENTITY_SNIFF_OVERRIDES.getOrDefault(entity.getType(), entity.getType());
-            this.memorizedPlayer = null;
+            slot.setMemorizedEntityType(
+                    MainUtil.KING_NOTHING_ENTITY_SNIFF_OVERRIDES.getOrDefault(entity.getType(), entity.getType()));
         }
-        this.memorizedBlock = null;
         saveDiscAndSync();
     }
 
     public void setMemorizedScent(EntityType<?> entityType) {
-        this.memorizedEntityType = entityType;
-        this.memorizedBlock = null;
-        this.memorizedPlayer = null;
+        getActiveSlot().setMemorizedEntityType(entityType);
         if (getSelf() instanceof Player PE && isClient()) {
             Entity tity = entityType.create(this.getSelf().level());
             if (tity != null) {
@@ -2227,10 +2239,11 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public byte getMemorizedScentType() {
-        if (memorizedPlayer != null) {
+        MemorizedScentSlot slot = getActiveSlot();
+        if (slot.getPlayer() != null) {
             return TrackingCloudEntity.PLAYER;
         }
-        else if (memorizedEntityType != null) {
+        else if (slot.getEntityType() != null) {
             return TrackingCloudEntity.MOB;
         }
         return TrackingCloudEntity.BLOCK;
@@ -2248,32 +2261,28 @@ public class PowersKingNothing extends NewDashPreset {
         };
     }
 
-    public Block getMemorizedBlock() {
-        return memorizedBlock;
-    }
-
     public boolean isMemorizedBlockOre() {
-        return memorizedBlock != null && MainUtil.confirmIsOre(memorizedBlock.defaultBlockState());
+        return getActiveSlot().getBlock() != null && MainUtil.confirmIsOre(getActiveSlot().getBlock().defaultBlockState());
     }
 
-    public EntityType<?> getMemorizedEntityType() {
-        return memorizedEntityType;
+    public MemorizedScentSlot getActiveSlot() {
+        return memorizedScentSlots.get(activeSlot);
     }
 
     public UUID getMemorizedPlayer() {
-        return memorizedPlayer;
+        return getActiveSlot().getPlayer();
     }
 
     public boolean isInBlockGroup(Block block) {
-        return block.equals(memorizedBlock) || MainUtil.KING_NOTHING_BLOCK_KEYS.containsKey(block)
+        return block.equals(getActiveSlot().getBlock()) || MainUtil.KING_NOTHING_BLOCK_KEYS.containsKey(block)
                 && MainUtil.KING_NOTHING_BLOCK_GROUPS.get(
-                        MainUtil.KING_NOTHING_BLOCK_KEYS.get(block)).contains(memorizedBlock);
+                        MainUtil.KING_NOTHING_BLOCK_KEYS.get(block)).contains(getActiveSlot().getBlock());
     }
 
     public boolean isInEntityGroup(EntityType<?> entityType) {
-        return entityType.equals(memorizedEntityType) ||(MainUtil.KING_NOTHING_ENTITY_KEYS.containsKey(entityType)
+        return entityType.equals(getActiveSlot().getEntityType()) ||(MainUtil.KING_NOTHING_ENTITY_KEYS.containsKey(entityType)
                 && MainUtil.KING_NOTHING_ENTITY_GROUPS.get(
-                        MainUtil.KING_NOTHING_ENTITY_KEYS.get(entityType)).contains(memorizedEntityType));
+                        MainUtil.KING_NOTHING_ENTITY_KEYS.get(entityType)).contains(getActiveSlot().getEntityType()));
     }
 
     @Override
@@ -2299,4 +2308,72 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public record HighlightBlockPos(BlockPos pos, boolean highlightThroughWalls) {}
+
+    public static class MemorizedScentSlot {
+        private Block memorizedBlock = null;
+        private EntityType<?> memorizedEntityType = null;
+        private UUID memorizedPlayer = null;
+
+        public MemorizedScentSlot() {
+            resetMemorizedScentData();
+        }
+
+        public MemorizedScentSlot(CompoundTag tag) {
+            if (tag.contains(MEMORIZED_BLOCK_TAG)) {
+                memorizedBlock = BuiltInRegistries.BLOCK.get(new ResourceLocation(tag.getString(MEMORIZED_BLOCK_TAG)));
+                memorizedEntityType = null;
+                memorizedPlayer = null;
+            }
+            else if (tag.contains(MEMORIZED_ENTITY_TYPE_TAG)) {
+                memorizedEntityType =
+                        BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(tag.getString(MEMORIZED_ENTITY_TYPE_TAG)));
+                memorizedBlock = null;
+                memorizedPlayer = null;
+            }
+            else if (tag.contains(MEMORIZED_UUID_TAG)) {
+                memorizedPlayer = tag.getUUID(MEMORIZED_UUID_TAG);
+                memorizedEntityType = null;
+                memorizedBlock = null;
+            }
+            else {
+                resetMemorizedScentData();
+            }
+        }
+
+        private void resetMemorizedScentData() {
+            memorizedBlock = Blocks.IRON_ORE;
+            memorizedEntityType = null;
+            memorizedPlayer = null;
+        }
+
+        public Block getBlock() {
+            return memorizedBlock;
+        }
+
+        public void setMemorizedBlock(Block block) {
+            memorizedBlock = block;
+            memorizedEntityType = null;
+            memorizedPlayer = null;
+        }
+
+        public EntityType<?> getEntityType() {
+            return memorizedEntityType;
+        }
+
+        public void setMemorizedEntityType(EntityType<?> entityType) {
+            memorizedEntityType = entityType;
+            memorizedBlock = null;
+            memorizedPlayer = null;
+        }
+
+        public UUID getPlayer() {
+            return memorizedPlayer;
+        }
+
+        public void setMemorizedPlayer(UUID player) {
+            memorizedPlayer = player;
+            memorizedBlock = null;
+            memorizedEntityType = null;
+        }
+    }
 }
