@@ -4665,13 +4665,13 @@ public class PowersGoldExperience extends BlockGrabPreset {
                 setSkillIcon(context, x, y, 4, StandIcons.LOCKED, PowerIndex.NO_CD, true);
             }
         } else if (isGuarding()){
-            if (canExecuteMoveWithLevel(getBrambleLevel())) {
+            if (canExecuteMoveWithLevel(getBushLevel())) {
                 setSkillIcon(context, x, y, 4, StandIcons.GOLD_EXPERIENCE_BRAMBLE_TRAP, PowerIndex.GENERAL_4);
             } else {
                 setSkillIcon(context, x, y, 4, StandIcons.LOCKED, PowerIndex.NO_CD, true);
             }
         } else {
-            if (canExecuteMoveWithLevel(getBushLevel())) {
+            if (canExecuteMoveWithLevel(getBrambleLevel())) {
                 setSkillIcon(context, x, y, 4, StandIcons.GOLD_EXPERIENCE_BRAMBLES, PowerIndex.SKILL_4);
             } else {
                 setSkillIcon(context, x, y, 4, StandIcons.LOCKED, PowerIndex.NO_CD, true);
@@ -4735,7 +4735,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                 "instruction.roundabout.press_skill_block", StandIcons.GOLD_EXPERIENCE_BRAMBLE_TRAP, 4, level, bypas));
         $$1.add(drawSingleGUIIcon(context, 18, leftPos + 134, topPos + 99, getBrambleLevel(), "ability.roundabout.gold_experience_requiem",
                 "instruction.roundabout.stand_arrow", StandIcons.GOLD_EXPERIENCE_REQUIEM, 4, level, bypas));
-        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 134, topPos + 118, getBrambleLevel(), "ability.roundabout.mining",
+        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 134, topPos + 118, 0, "ability.roundabout.mining",
                 "instruction.roundabout.hold_attack", StandIcons.GOLD_EXPERIENCE_MINING, 4, level, bypas));
         return $$1;
     }
