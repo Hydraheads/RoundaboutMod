@@ -44,6 +44,8 @@ public class BadCompanyDefenseScreen extends Screen {
 
     private final List<TroopSelect> selectionButtons = Lists.newArrayList();
     private final List<ActionButton> actionButtons = Lists.newArrayList();
+    private final List<PositionLocation> positions = Lists.newArrayList();
+    private PositionLocation selectedPosition = null;
     private final int CANVAS_SIZE = 320;
 
     private final byte
@@ -69,39 +71,45 @@ public class BadCompanyDefenseScreen extends Screen {
         lastChangedConfig = -1;
 
         int offsetButton = 22;
-        int centerX = this.width / 2;
+        int centerX = this.width / 2 + 30;
         int centerY = this.height / 2;
 
-        //selectionButtons.add(new TroopSelect(EMPTY, centerX, centerY-85,Component.translatable("roundabout.troop_formation.remove")));
-        selectionButtons.add(new TroopSelect(INFANTRYMEN, centerX+30, centerY+40,Component.translatable("roundabout.troop_formation.infantrymen")));
-        selectionButtons.add(new TroopSelect(INFANTRY_BUNDLE, centerX+30+offsetButton, centerY+40,Component.translatable("roundabout.troop_formation.infantry_bundle")));
-        selectionButtons.add(new TroopSelect(TANK, centerX+30, centerY+40+offsetButton,Component.translatable("roundabout.troop_formation.tank")));
-        selectionButtons.add(new TroopSelect(PLANE, centerX+30+offsetButton, centerY+40+offsetButton,Component.translatable("roundabout.troop_formation.plane")));
+        int XBase = 40;
 
-        actionButtons.add(new ActionButton(SAVE, centerX+30+offsetButton, centerY-30,Component.translatable("roundabout.troop_formation.save")) {
+        //selectionButtons.add(new TroopSelect(EMPTY, centerX, centerY-85,Component.translatable("roundabout.troop_formation.remove")));
+        selectionButtons.add(new TroopSelect(INFANTRYMEN, centerX+XBase, centerY+40,Component.translatable("roundabout.troop_formation.infantrymen")));
+        selectionButtons.add(new TroopSelect(INFANTRY_BUNDLE, centerX+XBase+offsetButton, centerY+40,Component.translatable("roundabout.troop_formation.infantry_bundle")));
+        selectionButtons.add(new TroopSelect(TANK, centerX+XBase, centerY+40+offsetButton,Component.translatable("roundabout.troop_formation.tank")));
+        selectionButtons.add(new TroopSelect(PLANE, centerX+XBase+offsetButton, centerY+40+offsetButton,Component.translatable("roundabout.troop_formation.plane")));
+
+        actionButtons.add(new ActionButton(SAVE, centerX+XBase+offsetButton, centerY-18,Component.translatable("roundabout.troop_formation.save")) {
             @Override
             public void onPressed() {
                 // TODO: save current formation
             }
         });
-        actionButtons.add(new ActionButton(LOAD, centerX+30+offsetButton, centerY-30-offsetButton,Component.translatable("roundabout.troop_formation.load")) {
+        actionButtons.add(new ActionButton(LOAD, centerX+XBase+offsetButton, centerY-18-offsetButton,Component.translatable("roundabout.troop_formation.save")) {
             @Override
             public void onPressed() {
                 // TODO: load saved formation
             }
         });
-        actionButtons.add(new ActionButton(ACTIVATE, centerX+30+offsetButton, centerY+40-offsetButton-2,Component.translatable("roundabout.troop_formation.load")) {
+        actionButtons.add(new ActionButton(ACTIVATE, centerX+XBase+offsetButton, centerY+40-offsetButton-4,Component.translatable("roundabout.troop_formation.activate")) {
             @Override
             public void onPressed() {
                 // TODO: command troops to enter formation
             }
         });
-        actionButtons.add(new ActionButton(CLEAR, centerX+30+offsetButton, centerY-30-offsetButton-22,Component.translatable("roundabout.troop_formation.load")) {
+        actionButtons.add(new ActionButton(CLEAR, centerX+XBase+offsetButton, centerY-30-offsetButton-26,Component.translatable("roundabout.troop_formation.clear")) {
             @Override
             public void onPressed() {
                 // TODO: Clear formation
             }
         });
+
+        int MapCenterX = centerX - 50;
+        int MapCenterY = centerY;
+        positions.add(new PositionLocation(PositionLocation.RED, MapCenterX-10, MapCenterY-9));
 
     }
 
@@ -110,6 +118,9 @@ public class BadCompanyDefenseScreen extends Screen {
         if ($$2 == 0) {
             selectCurrentHoveredTroop(false);
         }else {
+            if (selectedPosition != null ){
+                selectedPosition.setValue(EMPTY);
+            }
             //this.exitDefenseScreen();
         }
 
@@ -130,7 +141,7 @@ public class BadCompanyDefenseScreen extends Screen {
         guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, k- 52, l - 71- 40, 0.0f, 236.0f, 105, 20, CANVAS_SIZE, CANVAS_SIZE);
         guiGraphics.pose().popPose();
         super.render(guiGraphics, i, j, f);
-        guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, k - 94 - 50, l-85, 0.0f, 0.0f, 187, 170, CANVAS_SIZE, CANVAS_SIZE);
+        guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, k - 94 - 50 + 30, l-85, 0.0f, 0.0f, 187, 170, CANVAS_SIZE, CANVAS_SIZE);
 
         Component str = Component.translatable("roundabout.bad_company.formation_edit");
 
@@ -151,6 +162,12 @@ public class BadCompanyDefenseScreen extends Screen {
             slot.render(guiGraphics, i, j, f);
             if (slot.isHoveredOrFocused()) {
                 currentlyActionHovered = slot.context;
+            }
+        }
+        for (PositionLocation slot : positions) {
+            slot.render(guiGraphics, i, j, f);
+            if (slot.isHoveredOrFocused()) {
+                selectedPosition = slot;
             }
         }
 
@@ -174,6 +191,10 @@ public class BadCompanyDefenseScreen extends Screen {
                 //PBC.selectedTroop(currentlyHovered);
                 lastChangedConfig = currentlyHovered;
             }*/
+        }else if (currentlyActionHovered != -1) {
+
+        }else if (selectedPosition != null && currentlySelected != -1){
+            selectedPosition.setValue(currentlySelected);
         }
     }
 
@@ -218,6 +239,67 @@ public class BadCompanyDefenseScreen extends Screen {
         protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
             this.defaultButtonNarrationText(narrationElementOutput);
         }
+    }
+    public class PositionLocation extends AbstractWidget {
+        public int context = EMPTY;
+        public static final int
+                PINK = 0,
+                YELLOW = 1,
+                BLUE = 2,
+                GREEN = 3,
+                RED = 4;
+
+        private int color = 0;
+        public int xoff;
+        public int yoff;
+        private boolean isSelected;
+
+        public PositionLocation(int color, int xoff, int yoff) {
+            super(xoff, yoff, 19, 18, Component.empty());
+            this.color = color;
+            this.xoff = xoff;
+            this.yoff = yoff;
+        }
+
+        @Override
+        protected void renderWidget(GuiGraphics guiGraphics, int i, int i1, float v) {
+            renderSlot(guiGraphics);
+            renderIcon(guiGraphics);
+        }
+
+        public void setSelected(boolean bl) {
+            this.isSelected = bl;
+        }
+
+        private void renderSlot(GuiGraphics guiGraphics) {
+            //guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX(), this.getY(), isHoveredOrFocused() ? 116 : 96, 176, 20, 20, CANVAS_SIZE, CANVAS_SIZE);
+            if (color == RED) {
+                if (isHoveredOrFocused()) {
+                    guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX()-1, this.getY()-3, 160, 174, 21, 24, CANVAS_SIZE, CANVAS_SIZE);
+                }
+            }
+        }
+
+        private void renderIcon(GuiGraphics guiGraphics) {
+            if (context == EMPTY) {return;}
+
+            int iconX = 0;
+            int iconY = 145;
+
+            if (context == INFANTRYMEN) { iconX = 177; }
+            else if (context == INFANTRY_BUNDLE) { iconX = 200; }
+            else if (context == TANK) { iconX = 223; }
+            else if (context == PLANE) { iconX = 246; }
+
+            guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX()-1, this.getY(), iconX, iconY, 21, 18, CANVAS_SIZE, CANVAS_SIZE);
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
+            this.defaultButtonNarrationText(narrationElementOutput);
+        }
+
+        public void setValue(int value) { context = value; }
     }
 
     public class ActionButton extends AbstractWidget {
@@ -266,6 +348,7 @@ public class BadCompanyDefenseScreen extends Screen {
 
         }
     }
+
 
     public boolean roundabout$sameKeyOne(KeyMapping key1){
         return (key1.isDown() || (key1.same(this.minecraft.options.keyLoadHotbarActivator) && this.minecraft.options.keyLoadHotbarActivator.isDown())
