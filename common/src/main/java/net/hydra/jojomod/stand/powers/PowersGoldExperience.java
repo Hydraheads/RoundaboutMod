@@ -254,6 +254,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
     protected int getItemImbueCooldown() {
         return geConfig().goldExperienceCooldownItemImbue;
     };
+    protected int getLifePunchBonemealCooldown() {
+        return geConfig().goldExperienceCooldownLifePunchBonemeal;
+    };
     protected int getLifePunchCooldown() {
         return geConfig().goldExperienceCooldownLifePunch;
     };
@@ -3895,9 +3898,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
                     playSoundIfPossible(self.level(), null, this.self.blockPosition(), sound, SoundSource.PLAYERS, 0.95F, 1.1F);
                 }
                 if (this.getSelf() instanceof Player serverPlayer && !this.getSelf().level().isClientSide()) {
-                    S2CPacketUtil.sendCooldownSyncPacket((ServerPlayer) serverPlayer, PowerIndex.GENERAL_3, getLifePunchCooldown() + 200);
+                    S2CPacketUtil.sendCooldownSyncPacket((ServerPlayer) serverPlayer, PowerIndex.GENERAL_3, getLifePunchCooldown());
                 }
-                this.setCooldown(PowerIndex.GENERAL_3, getLifePunchCooldown() + 200);
+                this.setCooldown(PowerIndex.GENERAL_3, getLifePunchCooldown());
                 return;
             }
             // all of this is for the block version of life punch
@@ -4043,9 +4046,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
             }
 
             if (this.getSelf() instanceof Player serverPlayer && !this.getSelf().level().isClientSide()) {
-                S2CPacketUtil.sendCooldownSyncPacket((ServerPlayer) serverPlayer, PowerIndex.GENERAL_3, getLifePunchCooldown());
+                S2CPacketUtil.sendCooldownSyncPacket((ServerPlayer) serverPlayer, PowerIndex.GENERAL_3, getLifePunchBonemealCooldown());
             }
-            this.setCooldown(PowerIndex.GENERAL_3, getLifePunchCooldown());
+            this.setCooldown(PowerIndex.GENERAL_3, getLifePunchBonemealCooldown());
         }
     }
 

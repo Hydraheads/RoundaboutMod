@@ -5007,6 +5007,8 @@
   "config.roundabout.goldExperienceCooldownItemImbue.desc": "The cooldown of Item Imbue.",
   "config.roundabout.goldExperienceCooldownLifePunch.name": "Life Punch Cooldown",
   "config.roundabout.goldExperienceCooldownLifePunch.desc": "The cooldown of Life Punch.",
+  "config.roundabout.goldExperienceCooldownLifePunchBonemeal.name": "Life Punch Bonemeal Cooldown",
+  "config.roundabout.goldExperienceCooldownLifePunchBonemeal.desc": "The cooldown of Life Punch when acting as bonemeal.",
   "config.roundabout.goldExperienceCooldownVine.name": "Vine Creation Cooldown",
   "config.roundabout.goldExperienceCooldownVine.desc": "The cooldown of Vine Creation.",
   "config.roundabout.goldExperienceCooldownTree.name": "Tree Creation Cooldown",
