@@ -1346,8 +1346,8 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
         return false;
     }
     public boolean isTouchingTarget(LivingEntity lent){
-        AABB abba = this.getBoundingBox().expandTowards(0.2, 8, 0.2);
-        AABB abba2 = this.getBoundingBox().expandTowards(0.2, 0.2, 0.2);
+        AABB abba = this.getBoundingBox().expandTowards(0.5, 8, 0.5);
+        AABB abba2 = this.getBoundingBox().expandTowards(0.5, 0.3, 0.5);
         AABB aBBa = (lent instanceof Allay || lent instanceof Vex) ? abba2 : abba;
             List<LivingEntity> lvent = this.level().getEntitiesOfClass(LivingEntity.class, aBBa, (livingEntity) -> {
                 return true;
@@ -1355,6 +1355,8 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
 
             if (lvent.contains(lent)) {
                 if (this.getY() <= lent.getY() && hasLineOfSight(lent)) {
+                    return true;
+                } else if(this.getY() == lent.getY()){
                     return true;
                 }
             }
