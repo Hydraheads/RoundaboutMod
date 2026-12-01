@@ -1168,7 +1168,11 @@ public class ClientUtil {
                 else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.KnAddItemContainer.value)) {
                     BlockPos pos = (BlockPos) vargs[0];
                     BlockPos pos2 = (BlockPos) vargs[1];
+                    boolean highlightThroughWalls = (boolean) vargs[2];
                     if (((StandUser) player).roundabout$getStandPowers() instanceof PowersKingNothing pkn) {
+                        if (pos.equals(pos2)) {
+                            pkn.addItemBlockPos(pos, highlightThroughWalls);
+                        }
                         pkn.addItemBlockPos(pos, pos2);
                     }
                 }
@@ -2756,6 +2760,24 @@ public class ClientUtil {
                 pl.roundabout$getItemAnimation().startIfStopped(cameraEnt.tickCount);
                 ModStrayModels.ANUBIS.renderFirstPerson(stack,source,light,play,cameraEnt.tickCount + $$4);
 
+            } else if (item instanceof SteelBallItem && PowersGoldExperience.getDisguisedDisplayStack(play.getUseItem()).isEmpty()) {
+                stack.pushPose();
+
+                FirstPersonArmsModel.player = play;
+                FirstPersonArmsSlimModel.player = play;
+
+                pl.roundabout$getItemAnimationActive().stop();
+                pl.roundabout$getItemAnimation().startIfStopped(cameraEnt.tickCount);
+
+                if (slimBoolean) {
+                    ModStrayModels.FirstPersonArmsSlimModel.render(cameraEnt, cameraEnt.tickCount + $$4, stack, source, light);
+                } else {
+                    ModStrayModels.FirstPersonArmsModel.render(cameraEnt, cameraEnt.tickCount + $$4, stack, source, light);
+                }
+
+                ModStrayModels.FirstPersonSteelBallModel.render(cameraEnt, cameraEnt.tickCount+$$4, stack, source, light);
+
+                stack.popPose();
             } else {
                 pl.roundabout$getItemAnimation().stop();
                 pl.roundabout$getItemAnimationActive().stop();

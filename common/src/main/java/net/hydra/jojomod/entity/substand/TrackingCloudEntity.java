@@ -120,20 +120,24 @@ public class TrackingCloudEntity extends StandEntity {
                     }
                 }
                 otherPosHasThing = pos2 != null;
-                if (!PKN.highlightBPosses.contains(pos) || (pos2 != null && !PKN.highlightBPosses.contains(pos2))) {
-                    PKN.highlightBPosses.add(pos);
+                BlockPos finalPos = pos2;
+                if (PKN.highlightBPosses.stream().noneMatch(highlightBlockPos -> highlightBlockPos.pos().equals(pos))
+                        || (pos2 != null && PKN.highlightBPosses.stream().noneMatch(highlightBlockPos -> highlightBlockPos.pos().equals(
+                        finalPos)))) {
+                    PKN.highlightBPosses.add(new PowersKingNothing.HighlightBlockPos(pos, PKN.isMemorizedBlockOre()));
                     if (pos2 != null) {
-                        PKN.highlightBPosses.add(pos2);
+                        PKN.highlightBPosses.add(new PowersKingNothing.HighlightBlockPos(pos, false));
+                        S2CPacketUtil.knAddItemContainer(PE, pos, pos2);
                     }
-                    S2CPacketUtil.knAddItemContainer(PE, pos, pos2 == null ? pos : pos2);
+                    else S2CPacketUtil.knAddItemContainer(PE, pos, PKN.isMemorizedBlockOre());
                 }
             }
             if (!level().isClientSide) {
-                Set<BlockPos> removed = new HashSet<>();
-                for (BlockPos bpos : PKN.highlightBPosses) {
-                    if ((posHasThing && bpos.equals(pos)) || (otherPosHasThing && bpos.equals(pos2))) continue;
+                Set<PowersKingNothing.HighlightBlockPos> removed = new HashSet<>();
+                for (PowersKingNothing.HighlightBlockPos bpos : PKN.highlightBPosses) {
+                    if ((posHasThing && bpos.pos().equals(pos)) || (otherPosHasThing && bpos.pos().equals(pos2))) continue;
                     removed.add(bpos);
-                    S2CPacketUtil.knRemoveItemContainer(PE, bpos);
+                    S2CPacketUtil.knRemoveItemContainer(PE, bpos.pos());
                 }
                 PKN.highlightBPosses.removeAll(removed);
             }
@@ -223,7 +227,8 @@ public class TrackingCloudEntity extends StandEntity {
                     BlockPos closest = null;
                     Vec3 closestPos = null;
                     float closestDist = Float.MAX_VALUE;
-                    AABB $$0 = getBoundingBox().inflate(
+                    AABB $$0 = getBoundingBox().inflate(PKN.isMemorizedBlockOre() ?
+                            ClientNetworking.getAppropriateConfig().kingNothingSettings.oreTrackingRange :
                             ClientNetworking.getAppropriateConfig().kingNothingSettings.blockTrackingRange);
                     Iterable<BlockPos> posList =
                             BlockPos.betweenClosed(Mth.floor($$0.minX), Mth.floor($$0.minY), Mth.floor($$0.minZ),

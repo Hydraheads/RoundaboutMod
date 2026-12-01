@@ -34,7 +34,7 @@ public class GoldExperienceRequiemDeimosModel<T extends GoldExperienceRequiemEnt
     private final ModelPart right_arm;
     private final ModelPart upper_right_arm;
     private final ModelPart lower_right_arm;
-    private final ModelPart left_arm;
+    public final ModelPart left_arm;
     private final ModelPart upper_left_arm;
     private final ModelPart lower_left_arm;
     private final ModelPart lower_chest;

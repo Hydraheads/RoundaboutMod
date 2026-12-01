@@ -47,6 +47,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 public class PowersGER extends PowersGoldExperience {
+    private static final byte GO_BACK_TO_GE = 100;
+
     public PowersGER(LivingEntity self) {
         super(self);
     }
@@ -135,8 +137,27 @@ public class PowersGER extends PowersGoldExperience {
     }
 
     @Override
+    public boolean setPowerOther(int move, int lastMove) {
+        if (move == GO_BACK_TO_GE) {
+            if (!this.self.level().isClientSide() && hasNormalGEDisc()) {
+                boolean hadStandOut = ((StandUser) self).roundabout$getStand() != null;
+                goBackToGE();
+                if (hadStandOut) {
+                    ((StandUser) self).roundabout$summonStand(self.level(), true, true);
+                }
+            }
+            return true;
+        }
+        return super.setPowerOther(move, lastMove);
+    }
+
+    @Override
     public boolean replaceHudActively() {
         return hasNormalGEDisc() && geConfig().maxRequiemTime != -1;
+    }
+
+    public void goBackToGEClient() {
+        tryPowerPacket(GO_BACK_TO_GE);
     }
 
     public void goBackToGE(){

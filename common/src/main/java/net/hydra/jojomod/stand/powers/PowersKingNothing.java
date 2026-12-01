@@ -128,7 +128,7 @@ public class PowersKingNothing extends NewDashPreset {
 
     // item tracking sets
     public final Set<Entity> highlightEntities = new HashSet<>();
-    public final Set<BlockPos> highlightBPosses = new HashSet<>();
+    public final Set<HighlightBlockPos> highlightBPosses = new HashSet<>();
     public final Set<Pair<BlockPos, BlockPos>> highlightBPosPairs = new HashSet<>();
 
     private boolean foundItemYet = false;
@@ -474,8 +474,10 @@ public class PowersKingNothing extends NewDashPreset {
         Font renderer = Minecraft.getInstance().font;
         Component special4Key = KeyInputRegistry.abilityFourKey.getTranslatedKeyMessage();
         special4Key = fixKey(special4Key);
-        //true? false? it doesn't matter, for this text will render below the item no matter what i try :(
-        context.drawString(renderer, special4Key, x - 1, y + 11, 0xffffff, true);
+        context.pose().pushPose();
+        context.pose().translate(0f, 0f, 200f);
+        context.drawString(renderer, special4Key, x - 1, y + 11, 0xffffff, false);
+        context.pose().popPose();
         RenderSystem.enableBlend();
         if ((cd != null && (cd.time >= 0)) || isAttackIneptVisually(PowerIndex.SKILL_4, 4)) {
             context.setColor(0.62f, 0.62f, 0.62f, 0.8f);
@@ -531,11 +533,18 @@ public class PowersKingNothing extends NewDashPreset {
         }
     }
 
+    public void addItemBlockPos(BlockPos pos, boolean highlightThroughWalls) {
+        if (isClient()
+                && ConfigManager.getClientConfig().kingNothingSettings.highlightInItemTrack) {
+            this.highlightBPosses.add(new HighlightBlockPos(pos, highlightThroughWalls));
+        }
+    }
+
     public void addItemBlockPos(BlockPos pos1, BlockPos pos2) {
         if (isClient()
                 && ConfigManager.getClientConfig().kingNothingSettings.highlightInItemTrack) {
-            this.highlightBPosses.add(pos1);
-            this.highlightBPosses.add(pos2);
+            this.highlightBPosses.add(new HighlightBlockPos(pos1, false));
+            this.highlightBPosses.add(new HighlightBlockPos(pos2, false));
             if (!pos1.equals(pos2)) {
                 this.highlightBPosPairs.add(new Pair<>(pos1, pos2));
             }
@@ -545,7 +554,9 @@ public class PowersKingNothing extends NewDashPreset {
     public void removeItemBlockPos(BlockPos pos) {
         if (isClient()
                 && ConfigManager.getClientConfig().kingNothingSettings.highlightInItemTrack) {
-            this.highlightBPosses.remove(pos);
+            this.highlightBPosses.remove(new HighlightBlockPos(pos, true));
+            // can never be too sure
+            this.highlightBPosses.remove(new HighlightBlockPos(pos, false));
             highlightBPosPairs.removeIf(pair -> pair.getA().equals(pos) || pair.getB().equals(pos));
         }
     }
@@ -678,7 +689,8 @@ public class PowersKingNothing extends NewDashPreset {
                         hasTarget = !list.isEmpty();
                     }
                     case TrackingCloudEntity.BLOCK -> {
-                        AABB $$0 = getSelf().getBoundingBox().inflate(
+                        AABB $$0 = getSelf().getBoundingBox().inflate(isMemorizedBlockOre() ?
+                                ClientNetworking.getAppropriateConfig().kingNothingSettings.oreTrackingRange :
                                 ClientNetworking.getAppropriateConfig().kingNothingSettings.blockTrackingRange);
                         Iterable<BlockPos> posList =
                                 BlockPos.betweenClosed(Mth.floor($$0.minX), Mth.floor($$0.minY), Mth.floor($$0.minZ),
@@ -779,12 +791,15 @@ public class PowersKingNothing extends NewDashPreset {
                         }
                     }
                 }
+                BlockPos pos2 = otherChestPos;
                 if (chestHasItem) {
                     foundTem = true;
-                    if (!this.highlightBPosses.contains(pos) || (otherChestPos != null && this.highlightBPosses.contains(otherChestPos))) {
-                        this.highlightBPosses.add(pos);
+                    if (this.highlightBPosses.stream().noneMatch(hBPos -> hBPos.pos().equals(pos)) || (
+                            otherChestPos != null && this.highlightBPosses.stream().noneMatch(hBPos -> hBPos.pos().equals(
+                                    pos2)))) {
+                        this.highlightBPosses.add(new HighlightBlockPos(pos, false));
                         if (otherChestPos != null) {
-                            this.highlightBPosses.add(otherChestPos);
+                            this.highlightBPosses.add(new HighlightBlockPos(pos2, false));
                         }
                         S2CPacketUtil.knAddItemContainer(((Player) getSelf()), pos, otherChestPos != null ? otherChestPos : pos);
                     }
@@ -811,24 +826,24 @@ public class PowersKingNothing extends NewDashPreset {
                     }
                 }
                 else {
-                    if (this.highlightBPosses.contains(pos)) {
-                        this.highlightBPosses.remove(pos);
+                    if (this.highlightBPosses.stream().anyMatch(hBPos -> hBPos.pos().equals(pos))) {
+                        this.highlightBPosses.remove(new HighlightBlockPos(pos, false));
                         S2CPacketUtil.knRemoveItemContainer(((Player) getSelf()), pos);
                     }
-                    if (otherChestPos != null) {
-                        if (this.highlightBPosses.contains(otherChestPos)) {
-                            this.highlightBPosses.remove(otherChestPos);
+                    if (pos2 != null) {
+                        if (this.highlightBPosses.stream().anyMatch(hBPos -> hBPos.pos().equals(pos2))) {
+                            this.highlightBPosses.remove(new HighlightBlockPos(pos2, false));
                             S2CPacketUtil.knRemoveItemContainer(((Player) getSelf()), otherChestPos);
                         }
                     }
                 }
             }
-            for (BlockPos pos : highlightBPosses) {
-                if (!locatedChests.contains(pos)) {
-                    S2CPacketUtil.knRemoveItemContainer(((Player) getSelf()), pos);
+            for (HighlightBlockPos hBPos : highlightBPosses) {
+                if (!locatedChests.contains(hBPos.pos())) {
+                    S2CPacketUtil.knRemoveItemContainer(((Player) getSelf()), hBPos.pos());
                 }
             }
-            highlightBPosses.removeIf(pos -> !locatedChests.contains(pos));
+            highlightBPosses.removeIf(pos -> !locatedChests.contains(pos.pos()));
         }
         return foundTem;
     }
@@ -994,7 +1009,8 @@ public class PowersKingNothing extends NewDashPreset {
                                     ModGamerules.ROUNDABOUT_STAND_REDSTONE_INTERFERENCE) && !isHoldingItem) {
                                 Block blk = state.getBlock();
                                 if (((blk instanceof LeverBlock) || (blk instanceof ButtonBlock)
-                                        || (blk instanceof DoorBlock) || (blk instanceof TrapDoorBlock)
+                                        || (blk instanceof DoorBlock && !blk.equals(Blocks.IRON_DOOR))
+                                        || (blk instanceof TrapDoorBlock && !blk.equals(Blocks.IRON_TRAPDOOR))
                                         || (blk instanceof FenceGateBlock)) && this.getSelf() instanceof Player PE) {
                                     blk.use(state, PE.level(), bpos, PE, PE.getUsedItemHand(), blockHit);
                                     ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.NONE, true);
@@ -2213,6 +2229,10 @@ public class PowersKingNothing extends NewDashPreset {
         return memorizedBlock;
     }
 
+    public boolean isMemorizedBlockOre() {
+        return MainUtil.confirmIsOre(memorizedBlock.defaultBlockState());
+    }
+
     public EntityType<?> getMemorizedEntityType() {
         return memorizedEntityType;
     }
@@ -2254,4 +2274,6 @@ public class PowersKingNothing extends NewDashPreset {
     // percent other = the percent of particles that will be color 2
     public record VisualData(int color1, int color2, int highlightColor, float percentOther) {
     }
+
+    public record HighlightBlockPos(BlockPos pos, boolean highlightThroughWalls) {}
 }

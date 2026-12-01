@@ -11,6 +11,7 @@ import net.hydra.jojomod.block.DiverLimbBlockEntity;
 import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.client.*;
 import net.hydra.jojomod.entity.ModEntities;
+import net.hydra.jojomod.entity.gold_experience.GELifeform;
 import net.hydra.jojomod.entity.projectile.BoneProjectileEntity;
 import net.hydra.jojomod.entity.stand.*;
 import net.hydra.jojomod.entity.substand.DiverKickEntity;
@@ -3478,7 +3479,8 @@ public class PowersDiverDown extends NewPunchingStand {
             if (target.equals(this.self)
                     || target instanceof StandEntity
                     || !target.isAlive()
-                    || target.isDeadOrDying()) {
+                    || target.isDeadOrDying()
+                    || target instanceof GELifeform) {
                 continue;
             }
             victims.add(target);
