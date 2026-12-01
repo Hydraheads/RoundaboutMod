@@ -994,7 +994,8 @@ public class PowersKingNothing extends NewDashPreset {
                                     ModGamerules.ROUNDABOUT_STAND_REDSTONE_INTERFERENCE) && !isHoldingItem) {
                                 Block blk = state.getBlock();
                                 if (((blk instanceof LeverBlock) || (blk instanceof ButtonBlock)
-                                        || (blk instanceof DoorBlock) || (blk instanceof TrapDoorBlock)
+                                        || (blk instanceof DoorBlock && !blk.equals(Blocks.IRON_DOOR))
+                                        || (blk instanceof TrapDoorBlock && !blk.equals(Blocks.IRON_TRAPDOOR))
                                         || (blk instanceof FenceGateBlock)) && this.getSelf() instanceof Player PE) {
                                     blk.use(state, PE.level(), bpos, PE, PE.getUsedItemHand(), blockHit);
                                     ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.NONE, true);
