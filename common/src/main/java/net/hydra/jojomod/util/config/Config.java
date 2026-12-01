@@ -1052,6 +1052,8 @@ public class Config implements Cloneable {
         public Boolean enableCenturyBoy;
         @BooleanOption(group = "inherit", value = false)
         public Boolean CBHasDurability;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean CBCancelsOnHurt;
         @IntOption(group = "inherit", value = 100, min = 1, max = 100000)
         public Integer CBDurability;
         @BooleanOption(group = "inherit", value = false)
