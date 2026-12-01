@@ -300,7 +300,7 @@ public abstract class InputEvents implements IInputEvents {
                     ci.setReturnValue(false);
                 return;
             }
-            if (itemStack.getItem() != null && itemStack.getItem() instanceof FirearmItem && ((FirearmItem) itemStack.getItem()).interceptAttack(itemStack, player) && !player.getCooldowns().isOnCooldown(itemStack.getItem())) {
+            if (itemStack.getItem() != null && itemStack.getItem() instanceof SteelBallItem steelBall && steelBall.interceptAttack(itemStack, player) && !player.getCooldowns().isOnCooldown(itemStack.getItem())) {
                 ci.setReturnValue(false);
                 C2SPacketUtil.gunShot();
                 return;
@@ -315,7 +315,7 @@ public abstract class InputEvents implements IInputEvents {
             } else if ((PowerTypes.hasStandActive(player) && standComp.roundabout$getStandPowers().interceptAttack())
                     || (PowerTypes.hasPowerActive(player) && (((IPowersPlayer)player).rdbt$getPowers().interceptAttack()))
             || (((IFatePlayer)player).rdbt$getFatePowers().interceptAttack())
-            || (player.getUseItem().getItem() instanceof FirearmItem) ) {
+            || (player.getUseItem().getItem() instanceof FirearmItem || player.getUseItem().getItem() instanceof SteelBallItem)) {
                 if (this.hitResult != null) {
                     boolean $$1 = false;
                     if (isMining) {
@@ -641,9 +641,9 @@ public abstract class InputEvents implements IInputEvents {
             boolean fireArmCancel = false;
             StandUser standComp = ((StandUser) player);
             ItemStack fireArm = null;
-            if (player.getMainHandItem().getItem() instanceof FirearmItem) {
+            if (player.getMainHandItem().getItem() instanceof FirearmItem || player.getMainHandItem().getItem() instanceof SteelBallItem) {
                 fireArm = player.getMainHandItem();
-            } else if (player.getOffhandItem().getItem() instanceof FirearmItem) {
+            } else if (player.getOffhandItem().getItem() instanceof FirearmItem || player.getOffhandItem().getItem() instanceof SteelBallItem) {
                 fireArm = player.getOffhandItem();
             }
 
@@ -1580,7 +1580,7 @@ public abstract class InputEvents implements IInputEvents {
                     }
 
                 if (!player.hasEffect(ModEffects.IMPRINTING)) {
-                    if (!(player.getUseItem().getItem() instanceof FirearmItem)) {
+                    if (!(player.getUseItem().getItem() instanceof FirearmItem) && !(player.getUseItem().getItem() instanceof SteelBallItem)) {
                         if (((!isMining && !roundabout$activeMining) ||
                                 (powers.hasHandsOut() && !isMining && standComp.roundabout$getActivePower() != PowerIndex.MINING))
                                 && standComp.roundabout$getInterruptCD()) {
@@ -1590,7 +1590,7 @@ public abstract class InputEvents implements IInputEvents {
                         }
                     }
 
-                    if (!(player.getUseItem().getItem() instanceof FirearmItem)) {
+                    if (!(player.getUseItem().getItem() instanceof FirearmItem) && !(player.getUseItem().getItem() instanceof SteelBallItem)) {
                         if (!isMining && standComp.roundabout$isGuardInput() && !standComp.roundabout$isBarraging()) {
                             if (rdbt$isInitialized(player)) {
                                 powers.preCheckButtonInputBarrage(this.options.keyAttack.isDown(), this.options);
@@ -1603,7 +1603,7 @@ public abstract class InputEvents implements IInputEvents {
 
             if (!player.hasEffect(ModEffects.IMPRINTING)) {
                 if (!((TimeStop) player.level()).CanTimeStopEntity(player)) {
-                    if (!(player.getUseItem().getItem() instanceof FirearmItem)) {
+                    if (!(player.getUseItem().getItem() instanceof FirearmItem) && !(player.getUseItem().getItem() instanceof SteelBallItem)) {
                         if (!isMining && !roundabout$activeMining && generalPowers.getInterruptCD()) {
                             if (rdbt$isInitialized(player)) {
                                 if (!generalPowers.isBarraging() && !((StandUser) player).roundabout$isDazed()) {
@@ -1612,7 +1612,7 @@ public abstract class InputEvents implements IInputEvents {
                                 }
                             }
                         }
-                        if (!(player.getUseItem().getItem() instanceof FirearmItem)) {
+                        if (!(player.getUseItem().getItem() instanceof FirearmItem) && !(player.getUseItem().getItem() instanceof SteelBallItem)) {
                             if (!isMining && standComp.roundabout$isGuardInput() && !generalPowers.isBarraging()) {
                                 if (rdbt$isInitialized(player)) {
                                     generalPowers.preCheckButtonInputBarrage(this.options.keyAttack.isDown(), this.options);

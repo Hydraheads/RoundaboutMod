@@ -1004,6 +1004,13 @@ public class FabricEntities {
                         EntityType.Builder.<BladedBowlerHatEntity>of(BladedBowlerHatEntity::new, MobCategory.MISC).
                                 sized(0.5f, 0.5f).clientTrackingRange(16).build(Roundabout.MOD_ID+":bladed_bowler_hat")
                 );
+    public static final EntityType<SteelBallEntity> STEEL_BALL_PROJECTILE =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "steel_ball_projectile"),
+                    EntityType.Builder.<SteelBallEntity>of(SteelBallEntity::new, MobCategory.MISC).
+                            sized(0.5f, 0.5f).clientTrackingRange(16).build(Roundabout.MOD_ID+":steel_ball_projectile")
+            );
         public static final EntityType<RoundaboutBulletEntity> ROUNDABOUT_BULLET_ENTITY =
                 Registry.register(
                         BuiltInRegistries.ENTITY_TYPE,
@@ -1682,6 +1689,7 @@ public class FabricEntities {
                 ModEntities.SILVER_CHARIOT_PHARAOH =  SILVER_CHARIOT_PHARAOH;
                 ModEntities.THROWN_HARPOON = THROWN_HARPOON;
                 ModEntities.BLADED_BOWLER_HAT = BLADED_BOWLER_HAT;
+        ModEntities.STEEL_BALL_PROJECTILE = STEEL_BALL_PROJECTILE;
                 ModEntities.ROUNDABOUT_BULLET_ENTITY = ROUNDABOUT_BULLET_ENTITY;
                 ModEntities.BAD_COMPANY_BULLET_ENTITY = BAD_COMPANY_BULLET_ENTITY;
                 ModEntities.BAD_COMPANY_TANK_MISSEL_ENTITY = BAD_COMPANY_TANK_MISSEL_ENTITY;

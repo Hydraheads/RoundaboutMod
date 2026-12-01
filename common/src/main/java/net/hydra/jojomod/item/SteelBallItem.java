@@ -1,10 +1,13 @@
 package net.hydra.jojomod.item;
 
-import net.hydra.jojomod.access.IPowersPlayer;
-import net.hydra.jojomod.event.index.PowerIndex;
+import net.hydra.jojomod.client.ClientNetworking;
+import net.hydra.jojomod.entity.projectile.SteelBallEntity;
 import net.hydra.jojomod.event.index.PowerTypes;
-import net.hydra.jojomod.event.powers.SpinUser;
+import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.event.powers.TimeStop;
+import net.hydra.jojomod.sound.ModSounds;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
@@ -38,6 +41,41 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
         }
         player.startUsingItem(hand);
         return InteractionResultHolder.consume(itemStack);
+    }
+
+    public boolean interceptAttack(ItemStack itemStack, Player player) {
+        if (player != null && player.getUseItem() != null) {
+            if (player.getUseItem() == itemStack) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void throwSteelBall(Level level, Player player, InteractionHand hand) {
+        if (!level.isClientSide && player.getCooldowns().isOnCooldown(this)) return;
+        if (ClientNetworking.getAppropriateConfig().timeStopSettings.timestopCancelsGuns &&
+                ((TimeStop) player.level()).inTimeStopRange(player)) {
+            return;
+        }
+
+        ItemStack itemStack = player.getItemInHand(hand);
+        if (!(itemStack.getItem() instanceof SteelBallItem) || PowerTypes.getPowerType(player) != PowerTypes.SPIN.ordinal()) {
+            return;
+        }
+
+        player.getCooldowns().addCooldown(this, 10);
+
+        if (!level.isClientSide) {
+            SteelBallEntity steelBall = new SteelBallEntity(level, player, itemStack);
+            steelBall.isThrown = true;
+            steelBall.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.2F, 0.5F);
+
+            level.addFreshEntity(steelBall);
+            level.playSound(null, player.blockPosition(), ModSounds.HARPOON_THROW_EVENT, SoundSource.PLAYERS, 1.0F, 1.0F);
+
+            itemStack.shrink(1);
+        }
     }
 
     @Override

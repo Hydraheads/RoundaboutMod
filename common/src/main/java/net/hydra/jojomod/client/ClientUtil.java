@@ -2766,13 +2766,8 @@ public class ClientUtil {
                 FirstPersonArmsModel.player = play;
                 FirstPersonArmsSlimModel.player = play;
 
-                if (play.getCooldowns().isOnCooldown(play.getUseItem().getItem())) {
-                    pl.roundabout$getItemAnimationActive().startIfStopped(cameraEnt.tickCount);
-                    pl.roundabout$getItemAnimation().stop();
-                } else {
-                    pl.roundabout$getItemAnimationActive().stop();
-                    pl.roundabout$getItemAnimation().startIfStopped(cameraEnt.tickCount);
-                }
+                pl.roundabout$getItemAnimationActive().stop();
+                pl.roundabout$getItemAnimation().startIfStopped(cameraEnt.tickCount);
 
                 if (slimBoolean) {
                     ModStrayModels.FirstPersonArmsSlimModel.render(cameraEnt, cameraEnt.tickCount + $$4, stack, source, light);
