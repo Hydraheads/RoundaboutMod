@@ -1733,7 +1733,7 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     private void damageHeld(ItemStack held, StandEntity stand, LivingEntity self) {
-        if (held.isDamageableItem()) {
+        if (held.isDamageableItem() && !(self instanceof Player PE && PE.isCreative())) {
             if (held.hurt(1, stand.level().getRandom(), ((ServerPlayer) getSelf()))) {
                 stand.setHeldItem(ItemStack.EMPTY);
                 playSoundIfPossible(self.level(), null, self.blockPosition(), SoundEvents.ITEM_BREAK,
