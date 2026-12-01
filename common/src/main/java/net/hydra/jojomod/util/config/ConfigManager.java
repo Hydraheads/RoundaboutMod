@@ -281,9 +281,9 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().kingNothingBlockSniffBlacklist != null) {
+        if (getAdvancedConfig().kingNothingBlockSniffBlacklistV2 != null) {
             MainUtil.kingNothingBlockSniffBlacklist.clear();
-            MainUtil.kingNothingBlockSniffBlacklist.addAll(getAdvancedConfig().kingNothingBlockSniffBlacklist);
+            MainUtil.kingNothingBlockSniffBlacklist.addAll(getAdvancedConfig().kingNothingBlockSniffBlacklistV2);
         }
 
         if (getAdvancedConfig().kingNothingMobSniffBlacklistv2 != null) {

@@ -2203,7 +2203,7 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     private boolean isMemorizableBlock(Block block) {
-        return !(block.asItem().equals(Items.AIR)) && !(block instanceof FogBlock) && block.defaultDestroyTime() >= 0
+        return !(block.asItem().equals(Items.AIR)) && !(block instanceof FogBlock)
                 && !MainUtil.isBlockSniffBlacklisted(block);
     }
 

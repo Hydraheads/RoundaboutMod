@@ -771,10 +771,9 @@ public class AdvancedConfig implements Cloneable {
             )
     );
 
-    public Set<String> kingNothingBlockSniffBlacklist = new HashSet<>(
+    public Set<String> kingNothingBlockSniffBlacklistV2 = new HashSet<>(
             Arrays.asList(
-                    "minecraft:barrier",
-                    "minecraft:bedrock"
+                    "minecraft:barrier"
             )
     );
 
