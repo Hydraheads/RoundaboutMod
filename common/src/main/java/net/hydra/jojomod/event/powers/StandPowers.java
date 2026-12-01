@@ -38,6 +38,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
@@ -115,6 +116,9 @@ public class StandPowers extends AbilityScapeBasis {
     /**If you are not currently supposed to be able to activate your stand, override for sealing reasons*/
     public boolean canSummonStand(){
         return false;
+    }
+    public boolean canDesummonStand(){
+        return true;
     }
 
 
@@ -2233,6 +2237,14 @@ public class StandPowers extends AbilityScapeBasis {
                         }
                     }
                 }
+            }
+        }
+
+        /**If this causes problem tell me -14Kacper */
+        MobEffectInstance ME = this.getSelf().getEffect(MobEffects.NIGHT_VISION);
+        if (ME != null && ME.isInfiniteDuration() && ME.getAmplifier() == 20) {
+            if(!((StandUser) this.getSelf()).roundabout$getActive()) {
+                this.getSelf().removeEffect(MobEffects.NIGHT_VISION);
             }
         }
 

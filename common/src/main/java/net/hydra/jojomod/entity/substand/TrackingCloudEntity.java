@@ -44,7 +44,8 @@ public class TrackingCloudEntity extends StandEntity {
             PLAYER = 0,
             MOB = 1,
             BLOCK = 2;
-    Entity targetEntity = null;
+    private Vec3 targetPos = this.getPosition(1);
+    private Entity targetEntity = null;
     BlockPos targetBPos = null;
     private boolean hasTarget = false;
 
@@ -87,59 +88,78 @@ public class TrackingCloudEntity extends StandEntity {
             PKN.highlightEntities.clear();
             boolean posHasThing = false;
             boolean otherPosHasThing = false;
-            BlockPos pos = blockPosition();
-            BlockPos pos2 = null;
-            BlockState state = level().getBlockState(pos);
-            if (PKN.isInBlockGroup(state.getBlock()) && PKN.isTrackingMemorizedScent()) {
-                posHasThing = true;
-                if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
-                    if (state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) {
-                        pos2 = pos.below();
+            AABB $$0 = getBoundingBox();
+            Iterable<BlockPos> posList =
+                    BlockPos.betweenClosed(Mth.floor($$0.minX), Mth.floor($$0.minY), Mth.floor($$0.minZ),
+                            Mth.floor($$0.maxX), Mth.floor($$0.maxY), Mth.floor($$0.maxZ));
+            for (BlockPos itPos : posList) {
+                BlockPos pos = new BlockPos(itPos);
+                BlockPos pos2 = null;
+                BlockState state = level().getBlockState(pos);
+                if (PKN.isInBlockGroup(state.getBlock()) && PKN.isTrackingMemorizedScent()) {
+                    posHasThing = true;
+                    if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
+                        if (state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) {
+                            pos2 = pos.below();
+                        }
+                        else {
+                            pos2 = pos.above();
+                        }
                     }
-                    else {
-                        pos2 = pos.above();
+                    else if (state.hasProperty(BlockStateProperties.CHEST_TYPE)
+                            && state.getValue(BlockStateProperties.CHEST_TYPE) != ChestType.SINGLE) {
+                        boolean isLeft = state.getValue(ChestBlock.TYPE) == ChestType.LEFT;
+                        switch (state.getValue(ChestBlock.FACING)) {
+                            case NORTH -> pos2 = isLeft ? pos.east() : pos.west();
+                            case SOUTH -> pos2 = isLeft ? pos.west() : pos.east();
+                            case WEST -> pos2 = isLeft ? pos.north() : pos.south();
+                            case EAST -> pos2 = isLeft ? pos.south() : pos.north();
+                        }
+                    }
+                    else if (state.hasProperty(BlockStateProperties.BED_PART)) {
+                        boolean isBottom = state.getValue(BlockStateProperties.BED_PART) == BedPart.FOOT;
+                        switch (Objects.requireNonNull(BedBlock.getBedOrientation(level(), pos))) {
+                            case WEST -> pos2 = isBottom ? pos.west() : pos.east();
+                            case EAST -> pos2 = isBottom ? pos.east() : pos.west();
+                            case NORTH -> pos2 = isBottom ? pos.north() : pos.south();
+                            case SOUTH -> pos2 = isBottom ? pos.south() : pos.north();
+                        }
+                    }
+                    otherPosHasThing = pos2 != null;
+                    BlockPos finalPos = pos2;
+                    if (PKN.highlightBPosses.stream().noneMatch(
+                            highlightBlockPos -> highlightBlockPos.pos().equals(pos))
+                            || (pos2 != null && PKN.highlightBPosses.stream().noneMatch(
+                            highlightBlockPos -> highlightBlockPos.pos().equals(
+                                    finalPos)))) {
+                        PKN.highlightBPosses.add(
+                                new PowersKingNothing.HighlightBlockPos(pos, PKN.isMemorizedBlockOre()));
+                        if (pos2 != null) {
+                            PKN.highlightBPosses.add(new PowersKingNothing.HighlightBlockPos(pos, false));
+                            S2CPacketUtil.knAddItemContainer(PE, pos, pos2);
+                        }
+                        else {
+                            S2CPacketUtil.knAddItemContainer(PE, pos, PKN.isMemorizedBlockOre());
+                        }
                     }
                 }
-                else if (state.hasProperty(BlockStateProperties.CHEST_TYPE)
-                        && state.getValue(BlockStateProperties.CHEST_TYPE) != ChestType.SINGLE) {
-                    boolean isLeft = state.getValue(ChestBlock.TYPE) == ChestType.LEFT;
-                    switch (state.getValue(ChestBlock.FACING)) {
-                        case NORTH -> pos2 = isLeft ? pos.east() : pos.west();
-                        case SOUTH -> pos2 = isLeft ? pos.west() : pos.east();
-                        case WEST -> pos2 = isLeft ? pos.north() : pos.south();
-                        case EAST -> pos2 = isLeft ? pos.south() : pos.north();
+                if (!level().isClientSide) {
+                    for (PowersKingNothing.HighlightBlockPos bpos : PKN.highlightBPosses) {
+                        if ((posHasThing && bpos.pos().equals(pos)) || (otherPosHasThing && bpos.pos().equals(pos2))) {
+                            continue;
+                        }
+                        S2CPacketUtil.knRemoveItemContainer(PE, bpos.pos());
                     }
+                    boolean finalPosHasThing = posHasThing;
+                    boolean finalOtherPosHasThing = otherPosHasThing;
+                    BlockPos finalPos1 = pos2;
+                    PKN.highlightBPosses.removeIf(highlightBlockPos -> (!(finalPosHasThing
+                            && highlightBlockPos.pos().equals(pos)) && !(finalOtherPosHasThing
+                            && highlightBlockPos.pos().equals(finalPos1))));
                 }
-                else if (state.hasProperty(BlockStateProperties.BED_PART)) {
-                    boolean isBottom = state.getValue(BlockStateProperties.BED_PART) == BedPart.FOOT;
-                    switch (Objects.requireNonNull(BedBlock.getBedOrientation(level(), pos))) {
-                        case WEST -> pos2 = isBottom ? pos.west() : pos.east();
-                        case EAST -> pos2 = isBottom ? pos.east() : pos.west();
-                        case NORTH -> pos2 = isBottom ? pos.north() : pos.south();
-                        case SOUTH -> pos2 = isBottom ? pos.south() : pos.north();
-                    }
+                if (posHasThing) {
+                    break;
                 }
-                otherPosHasThing = pos2 != null;
-                BlockPos finalPos = pos2;
-                if (PKN.highlightBPosses.stream().noneMatch(highlightBlockPos -> highlightBlockPos.pos().equals(pos))
-                        || (pos2 != null && PKN.highlightBPosses.stream().noneMatch(highlightBlockPos -> highlightBlockPos.pos().equals(
-                        finalPos)))) {
-                    PKN.highlightBPosses.add(new PowersKingNothing.HighlightBlockPos(pos, PKN.isMemorizedBlockOre()));
-                    if (pos2 != null) {
-                        PKN.highlightBPosses.add(new PowersKingNothing.HighlightBlockPos(pos, false));
-                        S2CPacketUtil.knAddItemContainer(PE, pos, pos2);
-                    }
-                    else S2CPacketUtil.knAddItemContainer(PE, pos, PKN.isMemorizedBlockOre());
-                }
-            }
-            if (!level().isClientSide) {
-                Set<PowersKingNothing.HighlightBlockPos> removed = new HashSet<>();
-                for (PowersKingNothing.HighlightBlockPos bpos : PKN.highlightBPosses) {
-                    if ((posHasThing && bpos.pos().equals(pos)) || (otherPosHasThing && bpos.pos().equals(pos2))) continue;
-                    removed.add(bpos);
-                    S2CPacketUtil.knRemoveItemContainer(PE, bpos.pos());
-                }
-                PKN.highlightBPosses.removeAll(removed);
             }
         }
         if (tickCount % 2 == 1) {
@@ -173,7 +193,7 @@ public class TrackingCloudEntity extends StandEntity {
                         player = PKC.activeClone;
                     }
                     else if (PowerTypes.isInADifferentExistence(player, this) || distanceTo(player)
-                            > ClientNetworking.getAppropriateConfig().kingNothingSettings.playerTrackingRange) {
+                            > PKN.getTrackingRange()) {
                         hasTarget = false;
                         break;
                     }
@@ -191,7 +211,7 @@ public class TrackingCloudEntity extends StandEntity {
                     Entity closest = null;
                     float closestDist = Float.MAX_VALUE;
                     List<Entity> list = this.level().getEntities(this, this.getBoundingBox().inflate(
-                                    ClientNetworking.getAppropriateConfig().kingNothingSettings.mobTrackingRange),
+                                    PKN.getTrackingRange()),
                             entity -> PKN.isInEntityGroup(entity.getType()));
                     for (Entity ent : list) {
                         if (ent == null || ((LivingEntity) ent).isDeadOrDying() || PowerTypes.isInADifferentExistence(
@@ -227,9 +247,7 @@ public class TrackingCloudEntity extends StandEntity {
                     BlockPos closest = null;
                     Vec3 closestPos = null;
                     float closestDist = Float.MAX_VALUE;
-                    AABB $$0 = getBoundingBox().inflate(PKN.isMemorizedBlockOre() ?
-                            ClientNetworking.getAppropriateConfig().kingNothingSettings.oreTrackingRange :
-                            ClientNetworking.getAppropriateConfig().kingNothingSettings.blockTrackingRange);
+                    AABB $$0 = getBoundingBox().inflate(PKN.getTrackingRange());
                     Iterable<BlockPos> posList =
                             BlockPos.betweenClosed(Mth.floor($$0.minX), Mth.floor($$0.minY), Mth.floor($$0.minZ),
                                     Mth.floor($$0.maxX), Mth.floor($$0.maxY), Mth.floor($$0.maxZ));
@@ -260,12 +278,13 @@ public class TrackingCloudEntity extends StandEntity {
             }
 
             if (targetPos != null) {
+                this.targetPos = targetPos;
                 Vec3 vector = new Vec3(
                         (targetPos.x() - this.getX()),
                         (targetPos.y() - this.getY()),
                         (targetPos.z() - this.getZ())
                 ).normalize().scale(SPEED * 0.75);
-                if (vector.length() > 1.0E-1) {
+                if (vector.length() > 1.0E-2) {
                     this.setDeltaMovement(vector);
                 }
                 else {
@@ -285,5 +304,9 @@ public class TrackingCloudEntity extends StandEntity {
 
     public boolean isInBlock() {
         return level().getBlockState(blockPosition()).isCollisionShapeFullBlock(level(), blockPosition());
+    }
+
+    public Vec3 getTargetPos() {
+        return targetPos;
     }
 }

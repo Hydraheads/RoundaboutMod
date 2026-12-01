@@ -677,6 +677,8 @@ public class ClientToServerPackets {
                     InteractionHand hand = sender.getUsedItemHand();
                     if (itemStack.getItem() instanceof FirearmItem) {
                         ((FirearmItem) itemStack.getItem()).fireBullet(level, sender, hand);
+                    } else if (itemStack.getItem() instanceof SteelBallItem steelBall) {
+                        steelBall.throwSteelBall(level, sender, hand);
                     }
                 }
                 if (message.equals(MESSAGES.WhitesnakeDisguise.value)) {

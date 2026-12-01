@@ -476,8 +476,7 @@ public class PowersKingNothing extends NewDashPreset {
         special4Key = fixKey(special4Key);
         context.pose().pushPose();
         context.pose().translate(0f, 0f, 200f);
-        //true? false? it doesn't matter, for this text will render below the item no matter what i try :(
-        context.drawString(renderer, special4Key, x - 1, y + 11, 0xffffff, true);
+        context.drawString(renderer, special4Key, x - 1, y + 11, 0xffffff, false);
         context.pose().popPose();
         RenderSystem.enableBlend();
         if ((cd != null && (cd.time >= 0)) || isAttackIneptVisually(PowerIndex.SKILL_4, 4)) {
@@ -659,12 +658,25 @@ public class PowersKingNothing extends NewDashPreset {
 
     public void tickMemorizedScentTrack() {
         if (isTrackingMemorizedScent) {
-            if ((trackingCloud != null && (trackingCloud.isRemoved() || trackingCloud.distanceTo(getSelf()) > 64))) {
+            if ((trackingCloud != null && (trackingCloud.isRemoved()
+                    || trackingCloud.getTargetPos().distanceTo(getSelf().getBoundingBox().getCenter())
+                    > 64))) {
                 if (trackingCloud != null && !trackingCloud.isRemoved()) {
                     trackingCloud.discard();
                 }
+                if (!isClient()) {
+                    for (Entity ent : highlightEntities) {
+                        S2CPacketUtil.sendGenericIntToClientPacket((Player) getSelf(),
+                                PacketDataIndex.S2C_KN_REMOVE_HIGHLIGHT_ENTITY, ent.getId());
+                    }
+                    highlightEntities.clear();
+                    for (HighlightBlockPos bhBPos : highlightBPosses) {
+                        S2CPacketUtil.knRemoveItemContainer((Player) getSelf(), bhBPos.pos());
+                    }
+                    highlightBPosses.clear();
+                    highlightEntities.clear();
+                }
                 trackingCloud = null;
-                highlightEntities.clear();
             }
             if (trackingCloud == null && getSelf().tickCount % 5 == 1) {
                 boolean hasTarget = false;
@@ -679,20 +691,18 @@ public class PowersKingNothing extends NewDashPreset {
                                 && PKC.timeEraseActive && PKC.activeClone != null) {
                             player = PKC.activeClone;
                         }
-                        hasTarget = player == null || PowerTypes.isInADifferentExistence(player, this.getSelf()) || player.distanceTo(getSelf()) > ClientNetworking.getAppropriateConfig().kingNothingSettings.playerTrackingRange;
+                        hasTarget = player == null || PowerTypes.isInADifferentExistence(player, this.getSelf()) ||
+                                player.distanceTo(getSelf()) > getTrackingRange();
                     }
                     case TrackingCloudEntity.MOB -> {
                         List<Entity> list = this.getSelf().level().getEntities(this.getSelf(),
-                                this.getSelf().getBoundingBox().inflate(
-                                        ClientNetworking.getAppropriateConfig().kingNothingSettings.mobTrackingRange),
+                                this.getSelf().getBoundingBox().inflate(getTrackingRange()),
                                 entity -> isInEntityGroup(entity.getType()) && entity instanceof LivingEntity LE
-                                                && !LE.isDeadOrDying());
+                                                && !LE.isDeadOrDying() && !PowerTypes.isInADifferentExistence(getSelf(), LE));
                         hasTarget = !list.isEmpty();
                     }
                     case TrackingCloudEntity.BLOCK -> {
-                        AABB $$0 = getSelf().getBoundingBox().inflate(isMemorizedBlockOre() ?
-                                ClientNetworking.getAppropriateConfig().kingNothingSettings.oreTrackingRange :
-                                ClientNetworking.getAppropriateConfig().kingNothingSettings.blockTrackingRange);
+                        AABB $$0 = getSelf().getBoundingBox().inflate(getTrackingRange());
                         Iterable<BlockPos> posList =
                                 BlockPos.betweenClosed(Mth.floor($$0.minX), Mth.floor($$0.minY), Mth.floor($$0.minZ),
                                         Mth.floor($$0.maxX), Mth.floor($$0.maxY), Mth.floor($$0.maxZ));
@@ -2226,12 +2236,24 @@ public class PowersKingNothing extends NewDashPreset {
         return TrackingCloudEntity.BLOCK;
     }
 
+    public float getTrackingRange() {
+        return switch (getMemorizedScentType()) {
+            case TrackingCloudEntity.PLAYER -> ClientNetworking.getAppropriateConfig().kingNothingSettings.playerTrackingRange;
+            case TrackingCloudEntity.MOB -> ClientNetworking.getAppropriateConfig().kingNothingSettings.mobTrackingRange;
+            case TrackingCloudEntity.BLOCK -> {
+                if (isMemorizedBlockOre()) yield ClientNetworking.getAppropriateConfig().kingNothingSettings.blockTrackingRange;
+                else yield ClientNetworking.getAppropriateConfig().kingNothingSettings.oreTrackingRange;
+            }
+            default -> throw new IllegalStateException("Unexpected value: " + getMemorizedScentType());
+        };
+    }
+
     public Block getMemorizedBlock() {
         return memorizedBlock;
     }
 
     public boolean isMemorizedBlockOre() {
-        return MainUtil.confirmIsOre(memorizedBlock.defaultBlockState());
+        return memorizedBlock != null && MainUtil.confirmIsOre(memorizedBlock.defaultBlockState());
     }
 
     public EntityType<?> getMemorizedEntityType() {
