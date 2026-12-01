@@ -2655,8 +2655,8 @@
   "ability.roundabout.tusk_act_change": "Act Change",
   "ability.roundabout.tusk_act_change.desc": "Swap between acts.",
 
-  "ability.roundabout.kn_smell_track": "Track Scent (TODO)",
-  "ability.roundabout.kn_smell_track.desc": "Send out King Nothing to track the scent of the Block, Mob, or Player you currently have memorized.",
+  "ability.roundabout.kn_smell_track": "Track Scent",
+  "ability.roundabout.kn_smell_track.desc": "Send out King Nothing to track the scent of the Block, Mob, or Player you currently have memorized. Memorized ores are tracked at a lower range but will be highlighted through walls, letting you reach them easier.",
   "ability.roundabout.kn_track_item": "Track Item",
   "ability.roundabout.kn_track_item.desc": "King Nothing smells your held item and detects other Players or Chests which have that item.",
   "ability.roundabout.kn_phase_item": "Phase Item",

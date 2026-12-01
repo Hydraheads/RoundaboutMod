@@ -474,8 +474,11 @@ public class PowersKingNothing extends NewDashPreset {
         Font renderer = Minecraft.getInstance().font;
         Component special4Key = KeyInputRegistry.abilityFourKey.getTranslatedKeyMessage();
         special4Key = fixKey(special4Key);
+        context.pose().pushPose();
+        context.pose().translate(0f, 0f, 200f);
         //true? false? it doesn't matter, for this text will render below the item no matter what i try :(
         context.drawString(renderer, special4Key, x - 1, y + 11, 0xffffff, true);
+        context.pose().popPose();
         RenderSystem.enableBlend();
         if ((cd != null && (cd.time >= 0)) || isAttackIneptVisually(PowerIndex.SKILL_4, 4)) {
             context.setColor(0.62f, 0.62f, 0.62f, 0.8f);
