@@ -720,7 +720,7 @@ public class FabricItems {
                         entries.accept(AVDUL_MASK);
                         entries.accept(BLACKMORE_MASK);
                         entries.accept(JOSUKE_PART_EIGHT_MASK);
-                        entries.accept(YASUHO_HIROSE_MASK);
+
                         entries.accept(KIRA_PART_EIGHT_MASK);
                         entries.accept(DAIYA_MASK);
                         entries.accept(DAIYA_2_MASK);
@@ -948,6 +948,7 @@ public class FabricItems {
                     .icon(() -> new ItemStack(AJA)).displayItems((displayContext, entries) -> {
                         //Add all items from the Jojo mod tab here
                     	//entries.accept(ModBlocks.CHESSBOARD_BLOCK);
+                        entries.accept(YASUHO_HIROSE_MASK);
                         entries.accept(FALCON_SPAWN_EGG);
                         entries.accept(STAND_DISC_D4C);
                         entries.accept(MAX_STAND_DISC_D4C);
