@@ -712,7 +712,7 @@ public class ManhattanTransferEntity extends StandEntity {
                             if (standDistance < Math.max(0.8f, standDistance / 3) || getCursorSTOPticks() >= 1) {
                                 MT.syncHattanStatusCursor(PowersManhattanTransfer.TRUE_HATTAN);
                                 if(getCursorSTOPticks() < 1) {
-                                    setCursorSTOPticks(12);
+                                    setCursorSTOPticks(10);
                                 }
                             } else {
                                 MT.syncHattanStatusCursor(PowersManhattanTransfer.FALSE_HATTAN);
