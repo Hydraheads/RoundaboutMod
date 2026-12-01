@@ -226,6 +226,7 @@ public class FabricEntityClient {
         EntityRendererRegistry.register(FabricEntities.GUCCIO, VisageBasisRenderer::new);
         EntityRendererRegistry.register(FabricEntities.RINGO, VisageBasisRenderer::new);
         EntityRendererRegistry.register(FabricEntities.HATO, VisageBasisRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.NORISUKE, VisageBasisRenderer::new);
         EntityRendererRegistry.register(FabricEntities.SHIZUKA, VisageBasisRenderer::new);
         EntityRendererRegistry.register(FabricEntities.CHAKA, VisageBasisRenderer::new);
         EntityRendererRegistry.register(FabricEntities.STEVE_NPC, PlayerNPCRenderer::new);

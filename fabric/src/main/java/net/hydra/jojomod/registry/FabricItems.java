@@ -725,6 +725,7 @@ public class FabricItems {
                         entries.accept(DAIYA_MASK);
                         entries.accept(DAIYA_2_MASK);
                         entries.accept(HATO_MASK);
+                        entries.accept(NORISUKE_MASK);
                         entries.accept(LAEM_MASK);
                         entries.accept(SHIZUKA_MASK);
                         entries.accept(RAT_MASK);
@@ -1005,7 +1006,6 @@ public class FabricItems {
                         entries.accept(HALLUCINATORY_ACID_WALL);
                         entries.accept(ModBlocks.GAMBLING_TABLE);
                         entries.accept(ModBlocks.MAGICIANS_STATUE_BLOCK);
-                        entries.accept(NORISUKE_MASK);
 
                         entries.accept(ZOMBIE_HORSE_THREAD);
                         entries.accept(ZOMBIE_HORSE_MURAL);

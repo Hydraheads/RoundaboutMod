@@ -234,6 +234,13 @@ public class FabricEntities {
                         EntityType.Builder.of(HatoNPC::new, MobCategory.MISC).
                                 sized(0.6f, 1.8f).clientTrackingRange(10).build(Roundabout.MOD_ID+":jojo_npc_hato")
                 );
+    public static final EntityType<NorisukeNPC> NORISUKE =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "jojo_npc_norisuke"),
+                    EntityType.Builder.of(NorisukeNPC::new, MobCategory.MISC).
+                            sized(0.6f, 1.8f).clientTrackingRange(10).build(Roundabout.MOD_ID+":jojo_npc_norisuke")
+            );
         public static final EntityType<ShizukaNPC> SHIZUKA =
                 Registry.register(
                         BuiltInRegistries.ENTITY_TYPE,
@@ -1796,6 +1803,7 @@ public class FabricEntities {
                 ModEntities.GUCCIO = GUCCIO;
                 ModEntities.RINGO = RINGO;
                 ModEntities.HATO = HATO;
+                ModEntities.NORISUKE = NORISUKE;
                 ModEntities.SHIZUKA = SHIZUKA;
                 ModEntities.CHAKA = CHAKA;
                 ModEntities.STEVE_NPC = STEVE_NPC;
@@ -1848,6 +1856,7 @@ public class FabricEntities {
                 FabricDefaultAttributeRegistry.register(SPIN_MASTER, SpinMaster.createAttributes());
                 FabricDefaultAttributeRegistry.register(RINGO, RingoNPC.createAttributes());
                 FabricDefaultAttributeRegistry.register(HATO, HatoNPC.createAttributes());
+                FabricDefaultAttributeRegistry.register(NORISUKE, NorisukeNPC.createAttributes());
                 FabricDefaultAttributeRegistry.register(SHIZUKA, ShizukaNPC.createAttributes());
                 FabricDefaultAttributeRegistry.register(CHAKA, ChakaNPC.createAttributes());
                 FabricDefaultAttributeRegistry.register(POCOLOCO, PocolocoNPC.createAttributes());
