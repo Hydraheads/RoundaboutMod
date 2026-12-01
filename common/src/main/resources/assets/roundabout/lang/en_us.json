@@ -2984,7 +2984,7 @@
   "ability.roundabout.gold_experience_double_punch": "Double Punch",
   "ability.roundabout.gold_experience_double_punch.desc": "Throw out a 1-2 punch. This does as much damage as the last hit in a punch string, but deals more knockback.",
   "ability.roundabout.gold_experience_requiem": "Gold Experience Requiem",
-  "ability.roundabout.gold_experience_requiem.desc": "Fill up your resolve bar by performing various tasks in order to evolve your stand to a temporary higher form. It's abilities are unknown even to you, the user.",
+  "ability.roundabout.gold_experience_requiem.desc": "Fill up your resolve bar by performing various tasks in order to evolve your stand to a temporary higher form. Repeating the same task has a limit per day. It's abilities are unknown even to you, the user.",
   "ability.roundabout.gold_experience_ground_barrage": "Ground Barrage",
   "ability.roundabout.gold_experience_ground_barrage.desc": "Barrage the ground in order to make thorns that travel forward.",
 
@@ -3116,7 +3116,6 @@
   "leveling.roundabout.levelup.memory": "Stand Development: New Memory Slot!",
   "leveling.roundabout.levelup.memory_and_ability": "Stand Development: New Ability and Memory Slot!",
   "leveling.roundabout.levelup.max.memory": "Max Development: New Memory Slot!",
-  "leveling.roundabout.requiem_activated": "This is... requiem",
   "leveling.roundabout.requiem_failed": "You're still not worthy...",
 
   "leveling.roundabout.levelup.vampire": "You Became Stronger, Skill Point Unlocked!",
