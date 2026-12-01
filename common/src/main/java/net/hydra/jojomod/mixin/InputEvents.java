@@ -300,7 +300,7 @@ public abstract class InputEvents implements IInputEvents {
                     ci.setReturnValue(false);
                 return;
             }
-            if (itemStack.getItem() != null && itemStack.getItem() instanceof SteelBallItem steelBall && steelBall.interceptAttack(itemStack, player) && !player.getCooldowns().isOnCooldown(itemStack.getItem())) {
+            if (itemStack.getItem() != null && (itemStack.getItem() instanceof SteelBallItem steelBall && steelBall.interceptAttack(itemStack, player)) && !player.getCooldowns().isOnCooldown(itemStack.getItem())) {
                 ci.setReturnValue(false);
                 C2SPacketUtil.gunShot();
                 return;
