@@ -35,6 +35,7 @@ public class BadCompanyDefenseScreen extends Screen {
     public boolean isPauseScreen() { return false;}
 
     public int currentlyHovered;
+    public int currentlyActionHovered;
     public int lastChangedConfig = -1;
     private int firstMouseX;
     private int firstMouseY;
@@ -42,13 +43,20 @@ public class BadCompanyDefenseScreen extends Screen {
     public boolean zHeld;
 
     private final List<TroopSelect> selectionButtons = Lists.newArrayList();
+    private final List<ActionButton> actionButtons = Lists.newArrayList();
+    private final int CANVAS_SIZE = 320;
 
     private final byte
             EMPTY = 0,
             INFANTRYMEN = 1,
             INFANTRY_BUNDLE = 2,
             TANK = 3,
-            PLANE =4;
+            PLANE =4,
+
+            SAVE = 0,
+            LOAD = 1,
+            ACTIVATE = 2,
+            CLEAR = 3;
 
     private byte currentlySelected = EMPTY;
 
@@ -69,9 +77,33 @@ public class BadCompanyDefenseScreen extends Screen {
         selectionButtons.add(new TroopSelect(INFANTRY_BUNDLE, centerX+30+offsetButton, centerY+40,Component.translatable("roundabout.troop_formation.infantry_bundle")));
         selectionButtons.add(new TroopSelect(TANK, centerX+30, centerY+40+offsetButton,Component.translatable("roundabout.troop_formation.tank")));
         selectionButtons.add(new TroopSelect(PLANE, centerX+30+offsetButton, centerY+40+offsetButton,Component.translatable("roundabout.troop_formation.plane")));
+
+        actionButtons.add(new ActionButton(SAVE, centerX+30+offsetButton, centerY-30,Component.translatable("roundabout.troop_formation.save")) {
+            @Override
+            public void onPressed() {
+                // TODO: save current formation
+            }
+        });
+        actionButtons.add(new ActionButton(LOAD, centerX+30+offsetButton, centerY-30-offsetButton,Component.translatable("roundabout.troop_formation.load")) {
+            @Override
+            public void onPressed() {
+                // TODO: load saved formation
+            }
+        });
+        actionButtons.add(new ActionButton(ACTIVATE, centerX+30+offsetButton, centerY+40-offsetButton-2,Component.translatable("roundabout.troop_formation.load")) {
+            @Override
+            public void onPressed() {
+                // TODO: command troops to enter formation
+            }
+        });
+        actionButtons.add(new ActionButton(CLEAR, centerX+30+offsetButton, centerY-30-offsetButton-22,Component.translatable("roundabout.troop_formation.load")) {
+            @Override
+            public void onPressed() {
+                // TODO: Clear formation
+            }
+        });
+
     }
-
-
 
     @Override
     public boolean mouseReleased(double $$0, double $$1, int $$2) {
@@ -95,26 +127,34 @@ public class BadCompanyDefenseScreen extends Screen {
         RenderSystem.enableBlend();
         int k = this.width / 2;
         int l = this.height / 2;
-        guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, k- 52, l - 71- 40, 0.0f, 236.0f, 105, 20, 256, 256);
+        guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, k- 52, l - 71- 40, 0.0f, 236.0f, 105, 20, CANVAS_SIZE, CANVAS_SIZE);
         guiGraphics.pose().popPose();
         super.render(guiGraphics, i, j, f);
-        guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, k - 94 - 50, l-85, 0.0f, 0.0f, 187, 170, 256, 256);
+        guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, k - 94 - 50, l-85, 0.0f, 0.0f, 187, 170, CANVAS_SIZE, CANVAS_SIZE);
 
         Component str = Component.translatable("roundabout.bad_company.formation_edit");
 
         guiGraphics.drawCenteredString(this.font, str , k, l - 104, -1);
 
         int lastState = currentlyHovered;
+        int lastActionState = currentlyActionHovered;
 
         currentlyHovered = -1;
+        currentlyActionHovered = -1;
         for (TroopSelect slot : selectionButtons) {
             slot.render(guiGraphics, i, j, f);
             if (slot.isHoveredOrFocused()) {
                 currentlyHovered = slot.context;
             }
         }
+        for (ActionButton slot : actionButtons) {
+            slot.render(guiGraphics, i, j, f);
+            if (slot.isHoveredOrFocused()) {
+                currentlyActionHovered = slot.context;
+            }
+        }
 
-        if (currentlyHovered != -1 && lastState != currentlyHovered) {
+        if ((currentlyHovered != -1 && lastState != currentlyHovered) || (currentlyActionHovered != -1 && lastActionState != currentlyActionHovered)) {
             SoundManager soundmanager = Minecraft.getInstance().getSoundManager();
             soundmanager.play(SimpleSoundInstance.forUI(ModSounds.BC_UI_SELECT_EVENT, (float) (0.95 + (Math.random() * 0.1F))));
         }
@@ -122,7 +162,7 @@ public class BadCompanyDefenseScreen extends Screen {
         if (currentlySelected != 0) {
             int iconX = i + 4;
             int iconY = j + 4;
-            guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, iconX, iconY, 112 + currentlySelected * 16, 224, 16, 16, 256, 256);
+            guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, iconX, iconY, 112 + currentlySelected * 16, 224, 16, 16, CANVAS_SIZE, CANVAS_SIZE);
         }
 
     }
@@ -166,17 +206,64 @@ public class BadCompanyDefenseScreen extends Screen {
 
 
         private void renderSlot(GuiGraphics guiGraphics) {
-            guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX(), this.getY(), isHoveredOrFocused() ? 116 : 96, 176, 20, 20, 256, 256);
+            guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX(), this.getY(), isHoveredOrFocused() ? 116 : 96, 176, 20, 20, CANVAS_SIZE, CANVAS_SIZE);
         }
 
         private void renderIcon(GuiGraphics guiGraphics) {
-            guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX()+2, this.getY()+2, 112 + context*16, 224, 16, 16, 256, 256);
+            guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX()+2, this.getY()+2, 112 + context*16, 224, 16, 16, CANVAS_SIZE, CANVAS_SIZE);
         }
 
 
         @Override
         protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
             this.defaultButtonNarrationText(narrationElementOutput);
+        }
+    }
+
+    public class ActionButton extends AbstractWidget {
+        public int context = EMPTY;
+        public int xoff;
+        public int yoff;
+        private boolean isSelected;
+        final Component name;
+
+        public ActionButton(int context, int xoff, int yoff, Component name) {
+            super(xoff, yoff, 20, 20, name);
+            this.context = context;
+            this.xoff = xoff;
+            this.yoff = yoff;
+            this.name = name;
+        }
+
+        public Component getName() {return name; }
+
+        @Override
+        protected void renderWidget(GuiGraphics guiGraphics, int i, int i1, float v) {
+            renderSlot(guiGraphics);
+            renderIcon(guiGraphics);
+        }
+
+        public void setSelected(boolean bl) {
+            this.isSelected = bl;
+        }
+
+
+        private void renderSlot(GuiGraphics guiGraphics) {
+            guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX(), this.getY(), isHoveredOrFocused() ? 116 : 96, 176, 20, 20, CANVAS_SIZE, CANVAS_SIZE);
+        }
+
+        private void renderIcon(GuiGraphics guiGraphics) {
+            guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX()+2, this.getY()+2, 112 + context*16, 208, 16, 16, CANVAS_SIZE, CANVAS_SIZE);
+        }
+
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
+            this.defaultButtonNarrationText(narrationElementOutput);
+        }
+
+        public void onPressed() {
+
         }
     }
 
