@@ -3799,6 +3799,9 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             return;
         }
         if (!forced && roundabout$getActive()
+                && PowerTypes.hasStandActivelyEquipped(rdbt$this())
+                && !roundabout$getStandPowers().canDesummonStand()) return;
+        if (!forced && roundabout$getActive()
                 && roundabout$getStandPowers() instanceof PowersWhitesnake powers
                 && powers.tryRetreatBeforeUnsummon()) return;
         boolean active;

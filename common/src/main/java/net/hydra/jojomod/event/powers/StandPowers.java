@@ -116,6 +116,9 @@ public class StandPowers extends AbilityScapeBasis {
     public boolean canSummonStand(){
         return false;
     }
+    public boolean canDesummonStand(){
+        return true;
+    }
 
 
 

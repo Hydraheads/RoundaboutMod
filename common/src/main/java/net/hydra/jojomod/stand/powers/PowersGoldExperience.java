@@ -855,6 +855,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
      */
     @Override
     public void powerActivate(PowerContext context) {
+        if (this.activePower == REQUIEM) {
+            return;
+        }
         switch (context) {
             case SKILL_1_NORMAL -> {
                 if(canDNACreate()) {
@@ -1125,6 +1128,19 @@ public class PowersGoldExperience extends BlockGrabPreset {
             return false;
         }
         return super.buttonInputGuard(keyIsDown, options);
+    }
+
+    @Override
+    public boolean shouldReset(byte activeP) {
+        if (activeP == REQUIEM) {
+            return false;
+        }
+        return super.shouldReset(activeP);
+    }
+
+    @Override
+    public boolean canDesummonStand() {
+        return this.activePower != REQUIEM;
     }
 
     // item interactions (lifeform creation) start
