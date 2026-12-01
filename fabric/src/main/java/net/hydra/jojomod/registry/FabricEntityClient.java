@@ -494,6 +494,8 @@ public class FabricEntityClient {
         ModStrayModels.BackpackPart = new BackpackPart();
         ModStrayModels.AvdolHairPart = new AvdolHairPart();
         ModStrayModels.JosukeDecalsPart = new JosukeDecalsPart();
+        ModStrayModels.SkirtPart = new SkirtPart();
+        ModStrayModels.YasuhoHairPart = new YasuhoHairPart();
         ModStrayModels.TasselHatPart = new TasselHatPart();
         ModStrayModels.ratTailPart = new RatTailPart();
         ModStrayModels.ratLeftLegPart = new RatLeftLegPart();

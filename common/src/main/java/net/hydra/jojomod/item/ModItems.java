@@ -314,6 +314,7 @@ public class ModItems {
     public static Item DAIYA_MASK;
     public static Item DAIYA_2_MASK;
     public static Item LAEM_MASK;
+    public static Item YASUHO_HIROSE_MASK;
     public static Item CIOCCOLATA_MASK;
     public static Item INTERDIMENSIONAL_KEY;
 
@@ -431,7 +432,7 @@ public class ModItems {
         addToVisageStore(ANAKISS_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(GUCCIO_MASK,page, characterCostExp, characterCostEmerald);
 
-        page++; // 17 / 25
+        page++; // 18 / 25
         addToVisageStore(JOHNNY_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(GYRO_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(LUCY_MASK,page, characterCostExp, characterCostEmerald);
@@ -452,6 +453,7 @@ public class ModItems {
 
         page++;
         addToVisageStore(JOSUKE_PART_EIGHT_MASK,page, characterCostExp, characterCostEmerald);
+        addToVisageStore(YASUHO_HIROSE_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(DAIYA_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(DAIYA_2_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(HATO_MASK,page, characterCostExp, characterCostEmerald);

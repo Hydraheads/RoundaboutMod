@@ -776,6 +776,7 @@ public class ForgeEvents {
         ModItems.ENYA_OVA_MASK = ForgeItems.ENYA_OVA_MASK.get();
         ModItems.VALENTINE_MASK = ForgeItems.VALENTINE_MASK.get();
         ModItems.JOSUKE_PART_EIGHT_MASK = ForgeItems.JOSUKE_PART_EIGHT_MASK.get();
+        ModItems.YASUHO_HIROSE_MASK = ForgeItems.YASUHO_HIROSE_MASK.get();
         ModItems.MISTA_MASK = ForgeItems.MISTA_MASK.get();
         ModItems.FUGO_MASK = ForgeItems.FUGO_MASK.get();
         ModItems.FUGO_FEEDBACK_MASK = ForgeItems.FUGO_FEEDBACK_MASK.get();
