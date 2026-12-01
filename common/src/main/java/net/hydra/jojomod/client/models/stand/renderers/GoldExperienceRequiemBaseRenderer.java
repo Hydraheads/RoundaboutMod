@@ -28,7 +28,7 @@ public class GoldExperienceRequiemBaseRenderer extends StandRenderer<GoldExperie
 
     public GoldExperienceRequiemBaseRenderer(EntityRendererProvider.Context context, StandModel<GoldExperienceRequiemEntity> entityModel, float f) {
         super(context, entityModel, f);
-        //this.addLayer(new GoldExperienceLifePunchLayer(this));
+        this.addLayer(new GoldExperienceLifePunchLayer<>(this));
     }
 
     public static ResourceLocation getSkin(byte bt) {
