@@ -211,10 +211,10 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().kingNothingBlockGroupsV4 != null) {
+        if (getAdvancedConfig().kingNothingBlockGroupsV5 != null) {
             MainUtil.KING_NOTHING_BLOCK_GROUPS.clear();
             MainUtil.KING_NOTHING_BLOCK_KEYS.clear();
-            for (String entry : getAdvancedConfig().kingNothingBlockGroupsV4) {
+            for (String entry : getAdvancedConfig().kingNothingBlockGroupsV5) {
                 try {
                     String[] split = entry.split(":");
                     if (split.length != 3) {
@@ -291,9 +291,9 @@ public abstract class ConfigManager {
             MainUtil.kingNothingMobSniffBlacklist.addAll(getAdvancedConfig().kingNothingMobSniffBlacklistv2);
         }
 
-        if (getAdvancedConfig().kingNothingBlockSniffOverridesV3 != null) {
+        if (getAdvancedConfig().kingNothingBlockSniffOverridesV4 != null) {
             MainUtil.KING_NOTHING_BLOCK_SNIFF_OVERRIDES.clear();
-            for (String entry : getAdvancedConfig().kingNothingBlockSniffOverridesV3) {
+            for (String entry : getAdvancedConfig().kingNothingBlockSniffOverridesV4) {
                 try {
                     String[] split = entry.split(":");
 
