@@ -39,7 +39,9 @@ public class YasuhoHiroseVisage extends VisageData {
         return "yasuho_hirose";
     }
 
-    public boolean rendersSmallBreast() {return true;}
+    public boolean rendersBreast(){
+        return true;
+    }
     public boolean rendersSkirt() {return true;}
     public boolean rendersYasuhoHair() {return true;}
 }

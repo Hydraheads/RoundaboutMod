@@ -73,7 +73,7 @@ public class SkirtPart extends PsuedoHierarchicalModel {
 
 
     public ResourceLocation getTextureLocation(String path){
-        return new ResourceLocation(Roundabout.MOD_ID, "textures/entity/visage/player_skirt/"+path+".png");
+        return new ResourceLocation(Roundabout.MOD_ID, "textures/entity/visage/player_skirts/"+path+".png");
     }
 
     public void render(Entity context, PoseStack poseStack, MultiBufferSource bufferSource, int light, String path) {
