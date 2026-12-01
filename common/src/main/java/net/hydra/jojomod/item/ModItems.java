@@ -453,7 +453,7 @@ public class ModItems {
 
         page++;
         addToVisageStore(JOSUKE_PART_EIGHT_MASK,page, characterCostExp, characterCostEmerald);
-        addToVisageStore(YASUHO_HIROSE_MASK,page, characterCostExp, characterCostEmerald);
+        //addToVisageStore(YASUHO_HIROSE_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(DAIYA_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(DAIYA_2_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(HATO_MASK,page, characterCostExp, characterCostEmerald);

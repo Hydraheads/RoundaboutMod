@@ -1170,7 +1170,7 @@ public class ForgeItems {
             () -> new MaskItem(new Item.Properties().stacksTo(1), new LaemVisage(null))));
     public static final RegistryObject<Item> JOSUKE_PART_EIGHT_MASK = addToTab(ITEMS.register("josuke_part_eight_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new JosukePartEightVisage(null))));
-    public static final RegistryObject<Item> YASUHO_HIROSE_MASK = addToTab(ITEMS.register("yasuho_hirose_mask",
+    public static final RegistryObject<Item> YASUHO_HIROSE_MASK = addToWIPTab(ITEMS.register("yasuho_hirose_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new YasuhoHiroseVisage(null))));
     public static final RegistryObject<Item> KIRA_PART_EIGHT_MASK = addToTab(ITEMS.register(
             "kira_part_eight_mask", () -> new MaskItem(new Item.Properties().stacksTo(1), new KiraPartEightVisage(null))));
