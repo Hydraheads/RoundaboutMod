@@ -17,10 +17,7 @@ import net.hydra.jojomod.client.models.layers.animations.TuskAnimations;
 import net.hydra.jojomod.client.models.layers.anubis.AnubisLayer;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.StandUser;
-import net.hydra.jojomod.item.BerettaPistolItem;
-import net.hydra.jojomod.item.ColtRevolverItem;
-import net.hydra.jojomod.item.SnubnoseRevolverItem;
-import net.hydra.jojomod.item.TommyGunItem;
+import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.stand.powers.Powers20thCenturyBoy;
 import net.hydra.jojomod.stand.powers.PowersMandom;
 import net.hydra.jojomod.stand.powers.PowersTusk;
@@ -168,6 +165,12 @@ public class FirstPersonArmsModel<T extends Entity> extends PsuedoHierarchicalMo
                     this.animate(ipe.roundabout$getItemAnimation(), Poses.SNUBNOSE_AIM_LEFT.ad, partialTicks, 1f);
                     this.animate(ipe.roundabout$getItemAnimationActive(), Poses.SNUBNOSE_RECOIL_LEFT.ad, partialTicks, 1f);
                 }
+            } else if (player.getUseItem().getItem() instanceof SteelBallItem) {
+                if (mainHandRight) {
+                    this.animate(ipe.roundabout$getItemAnimation(), Poses.STEEL_BALL_AIM.ad, partialTicks, 1f);
+                } else {
+                    this.animate(ipe.roundabout$getItemAnimation(), Poses.STEEL_BALL_AIM_LEFT.ad, partialTicks, 1f);
+                }
             }
             EntityRenderDispatcher $$7 = Minecraft.getInstance().getEntityRenderDispatcher();
             EntityRenderer<? super T> P = $$7.getRenderer(player);
@@ -231,6 +234,10 @@ public class FirstPersonArmsModel<T extends Entity> extends PsuedoHierarchicalMo
                     }
                     consumer = bufferSource.getBuffer(tl);
 
+                }
+                if (player.getUseItem().getItem() instanceof SteelBallItem) {
+                    renderRight = mainHandRight;
+                    renderLeft = !mainHandRight;
                 }
 
 

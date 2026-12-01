@@ -572,9 +572,11 @@ public class FabricEntityClient {
         ModStrayModels.COLT_REVOLVER_MODEL = new ColtRevolverModel();
         ModStrayModels.JACKAL_RIFLE_MODEL = new JackalRifleModel();
         ModStrayModels.BERETTA_PISTOL_MODEL = new BerettaPistolModel();
+        ModStrayModels.STEEL_BALL_MODEL = new SteelBallModel();
         ModStrayModels.FirstPersonSnubnoseModel = new FirstPersonSnubnoseModel();
         ModStrayModels.FirstPersonTommyGunModel = new FirstPersonTommyGunModel();
         ModStrayModels.FirstPersonColtRevolverModel = new FirstPersonColtRevolverModel();
         ModStrayModels.FirstPersonBerettaPistolModel = new FirstPersonBerettaPistolModel();
+        ModStrayModels.FirstPersonSteelBallModel = new FirstPersonSteelBallModel();
     }
 }

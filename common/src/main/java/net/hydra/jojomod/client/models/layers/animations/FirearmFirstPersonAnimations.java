@@ -350,4 +350,22 @@ public class FirearmFirstPersonAnimations {
                     new Keyframe(0.25F, KeyframeAnimations.posVec(-4.0F, 30.0F, -14.0F), AnimationChannel.Interpolations.LINEAR)
             ))
             .build();
+
+    public static final AnimationDefinition steel_ball_aim = AnimationDefinition.Builder.withLength(0.125F).looping()
+            .addAnimation("right_arm", new AnimationChannel(AnimationChannel.Targets.ROTATION,
+                    new Keyframe(0.0F, KeyframeAnimations.degreeVec(342.4998F, -15.0001F, -332.4996F), AnimationChannel.Interpolations.LINEAR)
+            ))
+            .addAnimation("right_arm", new AnimationChannel(AnimationChannel.Targets.POSITION,
+                    new Keyframe(0.0F, KeyframeAnimations.posVec(0.0F, -8.0F, 12.0F), AnimationChannel.Interpolations.LINEAR)
+            ))
+            .build();
+
+    public static final AnimationDefinition steel_ball_model_aim = AnimationDefinition.Builder.withLength(0.0F).looping()
+            .addAnimation("steel_ball", new AnimationChannel(AnimationChannel.Targets.ROTATION,
+                    new Keyframe(0.0F, KeyframeAnimations.degreeVec(-0.2476F, -2.5F, -180.0278F), AnimationChannel.Interpolations.LINEAR)
+            ))
+            .addAnimation("steel_ball", new AnimationChannel(AnimationChannel.Targets.POSITION,
+                    new Keyframe(0.0F, KeyframeAnimations.posVec(5.0F, 23.75F, -12F), AnimationChannel.Interpolations.LINEAR)
+            ))
+            .build();
 }

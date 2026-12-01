@@ -51,6 +51,11 @@ public enum Poses {
     BERETTA_MODEL_AIM_LEFT((byte) 41, FirearmFirstPersonAnimations.beretta_model_aim_left),
     BERETTA_MODEL_RECOIL_LEFT((byte) 42, FirearmFirstPersonAnimations.beretta_model_recoil_left),
 
+    STEEL_BALL_AIM((byte) 44, FirearmFirstPersonAnimations.steel_ball_aim),
+    STEEL_BALL_AIM_LEFT((byte) 45, FirearmFirstPersonAnimations.steel_ball_aim),
+    STEEL_BALL_MODEL_AIM((byte) 46, FirearmFirstPersonAnimations.steel_ball_model_aim),
+    STEEL_BALL_MODEL_AIM_LEFT((byte) 47, FirearmFirstPersonAnimations.steel_ball_model_aim),
+
     COWER((byte) 35, PoseAnimations.Cower),
 
     UNCOWER((byte) 36, PoseAnimations.Uncower),
@@ -143,6 +148,14 @@ public enum Poses {
             return BERETTA_MODEL_AIM_LEFT;
         } if (bt== BERETTA_MODEL_RECOIL_LEFT.id) {
             return BERETTA_MODEL_RECOIL_LEFT;
+        } if (bt== STEEL_BALL_MODEL_AIM.id) {
+            return STEEL_BALL_MODEL_AIM;
+        } if (bt== STEEL_BALL_MODEL_AIM_LEFT.id) {
+            return STEEL_BALL_MODEL_AIM_LEFT;
+        } if (bt== STEEL_BALL_AIM.id) {
+            return STEEL_BALL_AIM;
+        } if (bt== STEEL_BALL_AIM_LEFT.id) {
+            return STEEL_BALL_AIM_LEFT;
         } if (bt== COWER.id) {
             return COWER;
         } if (bt== UNCOWER.id) {
