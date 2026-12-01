@@ -1052,6 +1052,8 @@ public class Config implements Cloneable {
         public Boolean enableCenturyBoy;
         @BooleanOption(group = "inherit", value = false)
         public Boolean CBHasDurability;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean CBCancelsOnHurt;
         @IntOption(group = "inherit", value = 100, min = 1, max = 100000)
         public Integer CBDurability;
         @BooleanOption(group = "inherit", value = false)
@@ -1274,6 +1276,8 @@ public class Config implements Cloneable {
         public Float mobTrackingRange;
         @FloatOption(group = "inherit", value = 32F)
         public Float blockTrackingRange;
+        @FloatOption(group = "inherit", value = 16F)
+        public Float oreTrackingRange;
         @FloatOption(group = "inherit", value = 64F, min = -1F)
         public Float playerTrackingRange;
         @IntOption(group = "inherit", value = 2, min = 1)
@@ -1286,7 +1290,7 @@ public class Config implements Cloneable {
         public Boolean kingNothingDynamicPhaseAttackCd;
         @IntOption(group = "inherit", value = 70, min = 0, max = 72000)
         public Integer kingNothingPhaseMineCd;
-        @IntOption(group = "inherit", value = 70, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 30, min = 0, max = 72000)
         public Integer kingNothingPhasePlaceCd;
     }
 
@@ -1347,8 +1351,10 @@ public class Config implements Cloneable {
         public Integer goldExperienceCooldownLifeSensor;
         @IntOption(group = "inherit", value = 600, min = 0, max = 72000)
         public Integer goldExperienceCooldownItemImbue;
-        @IntOption(group = "inherit", value = 400, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 600, min = 0, max = 72000)
         public Integer goldExperienceCooldownLifePunch;
+        @IntOption(group = "inherit", value = 400, min = 0, max = 72000)
+        public Integer goldExperienceCooldownLifePunchBonemeal;
         @IntOption(group = "inherit", value = 60, min = 0, max = 72000)
         public Integer goldExperienceCooldownVine;
         @IntOption(group = "inherit", value = 300, min = 0, max = 72000)

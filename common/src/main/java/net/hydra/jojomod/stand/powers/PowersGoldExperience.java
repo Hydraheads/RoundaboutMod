@@ -254,6 +254,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
     protected int getItemImbueCooldown() {
         return geConfig().goldExperienceCooldownItemImbue;
     };
+    protected int getLifePunchBonemealCooldown() {
+        return geConfig().goldExperienceCooldownLifePunchBonemeal;
+    };
     protected int getLifePunchCooldown() {
         return geConfig().goldExperienceCooldownLifePunch;
     };
@@ -852,6 +855,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
      */
     @Override
     public void powerActivate(PowerContext context) {
+        if (this.activePower == REQUIEM) {
+            return;
+        }
         switch (context) {
             case SKILL_1_NORMAL -> {
                 if(canDNACreate()) {
@@ -1122,6 +1128,19 @@ public class PowersGoldExperience extends BlockGrabPreset {
             return false;
         }
         return super.buttonInputGuard(keyIsDown, options);
+    }
+
+    @Override
+    public boolean shouldReset(byte activeP) {
+        if (activeP == REQUIEM) {
+            return false;
+        }
+        return super.shouldReset(activeP);
+    }
+
+    @Override
+    public boolean canDesummonStand() {
+        return this.activePower != REQUIEM;
     }
 
     // item interactions (lifeform creation) start
@@ -3895,9 +3914,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
                     playSoundIfPossible(self.level(), null, this.self.blockPosition(), sound, SoundSource.PLAYERS, 0.95F, 1.1F);
                 }
                 if (this.getSelf() instanceof Player serverPlayer && !this.getSelf().level().isClientSide()) {
-                    S2CPacketUtil.sendCooldownSyncPacket((ServerPlayer) serverPlayer, PowerIndex.GENERAL_3, getLifePunchCooldown() + 200);
+                    S2CPacketUtil.sendCooldownSyncPacket((ServerPlayer) serverPlayer, PowerIndex.GENERAL_3, getLifePunchCooldown());
                 }
-                this.setCooldown(PowerIndex.GENERAL_3, getLifePunchCooldown() + 200);
+                this.setCooldown(PowerIndex.GENERAL_3, getLifePunchCooldown());
                 return;
             }
             // all of this is for the block version of life punch
@@ -4043,9 +4062,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
             }
 
             if (this.getSelf() instanceof Player serverPlayer && !this.getSelf().level().isClientSide()) {
-                S2CPacketUtil.sendCooldownSyncPacket((ServerPlayer) serverPlayer, PowerIndex.GENERAL_3, getLifePunchCooldown());
+                S2CPacketUtil.sendCooldownSyncPacket((ServerPlayer) serverPlayer, PowerIndex.GENERAL_3, getLifePunchBonemealCooldown());
             }
-            this.setCooldown(PowerIndex.GENERAL_3, getLifePunchCooldown());
+            this.setCooldown(PowerIndex.GENERAL_3, getLifePunchBonemealCooldown());
         }
     }
 
@@ -4662,13 +4681,13 @@ public class PowersGoldExperience extends BlockGrabPreset {
                 setSkillIcon(context, x, y, 4, StandIcons.LOCKED, PowerIndex.NO_CD, true);
             }
         } else if (isGuarding()){
-            if (canExecuteMoveWithLevel(getBrambleLevel())) {
+            if (canExecuteMoveWithLevel(getBushLevel())) {
                 setSkillIcon(context, x, y, 4, StandIcons.GOLD_EXPERIENCE_BRAMBLE_TRAP, PowerIndex.GENERAL_4);
             } else {
                 setSkillIcon(context, x, y, 4, StandIcons.LOCKED, PowerIndex.NO_CD, true);
             }
         } else {
-            if (canExecuteMoveWithLevel(getBushLevel())) {
+            if (canExecuteMoveWithLevel(getBrambleLevel())) {
                 setSkillIcon(context, x, y, 4, StandIcons.GOLD_EXPERIENCE_BRAMBLES, PowerIndex.SKILL_4);
             } else {
                 setSkillIcon(context, x, y, 4, StandIcons.LOCKED, PowerIndex.NO_CD, true);
@@ -4732,7 +4751,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                 "instruction.roundabout.press_skill_block", StandIcons.GOLD_EXPERIENCE_BRAMBLE_TRAP, 4, level, bypas));
         $$1.add(drawSingleGUIIcon(context, 18, leftPos + 134, topPos + 99, getBrambleLevel(), "ability.roundabout.gold_experience_requiem",
                 "instruction.roundabout.stand_arrow", StandIcons.GOLD_EXPERIENCE_REQUIEM, 4, level, bypas));
-        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 134, topPos + 118, getBrambleLevel(), "ability.roundabout.mining",
+        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 134, topPos + 118, 0, "ability.roundabout.mining",
                 "instruction.roundabout.hold_attack", StandIcons.GOLD_EXPERIENCE_MINING, 4, level, bypas));
         return $$1;
     }

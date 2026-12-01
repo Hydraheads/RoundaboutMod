@@ -85,7 +85,7 @@ public class GEThornEntity extends Entity {
                     Vec3 prevVelocity = target.getDeltaMovement();
                     float damage = 0.4F; // it was 1.2F
                     if (caster != null && ((StandUser) caster).roundabout$getStandPowers() instanceof PowersGoldExperience gePowers) {
-                        damage = gePowers.getBrambleDamage(actualVictim);
+                        damage = gePowers.getThornDamage(actualVictim);
                     }
                     if (target.hurt(ModDamageTypes.of(target.level(), ModDamageTypes.BRAMBLE, caster != null ? caster : this), damage)) {
                         target.setDeltaMovement(prevVelocity);

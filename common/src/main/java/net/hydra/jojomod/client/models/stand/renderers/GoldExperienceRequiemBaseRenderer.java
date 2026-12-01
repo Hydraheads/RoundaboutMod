@@ -28,7 +28,7 @@ public class GoldExperienceRequiemBaseRenderer extends StandRenderer<GoldExperie
 
     public GoldExperienceRequiemBaseRenderer(EntityRendererProvider.Context context, StandModel<GoldExperienceRequiemEntity> entityModel, float f) {
         super(context, entityModel, f);
-        //this.addLayer(new GoldExperienceLifePunchLayer(this));
+        this.addLayer(new GoldExperienceLifePunchLayer<>(this));
     }
 
     public static ResourceLocation getSkin(byte bt) {
@@ -82,7 +82,11 @@ public class GoldExperienceRequiemBaseRenderer extends StandRenderer<GoldExperie
     @Nullable
     @Override
     protected RenderType getRenderType(GoldExperienceRequiemEntity entity, boolean showBody, boolean translucent, boolean showOutline) {
-        return super.getRenderType(entity, showBody, true, showOutline);
+        ResourceLocation texture = this.getTextureLocation(entity);
+        if (translucent || showBody) {
+            return RenderType.entityTranslucent(texture);
+        }
+        return showOutline ? RenderType.outline(texture) : null;
     }
 
     @Override
