@@ -111,6 +111,15 @@ public class Powers20thCenturyBoy extends NewDashPreset {
         setInvincibleState(false, true);
     }
 
+    @Override
+    public boolean interceptSuccessfulDamageDealtEvent(DamageSource $$0, float $$1, LivingEntity target){
+        if (!self.level().isClientSide()) {
+            if (ClientNetworking.getAppropriateConfig().centuryBoySettings.CBCancelsOnHurt) {
+                setInvincibleState(false, false);
+            }
+        }
+        return false;
+    }
 
     @Override
     public void addAdditionalSaveData(CompoundTag $$0) {
@@ -338,6 +347,7 @@ public class Powers20thCenturyBoy extends NewDashPreset {
         if (!this.invincibleState){
             setCooldownCheck();
         }
+        invincibleState = !invincibleState;
     }
 
     @Override
