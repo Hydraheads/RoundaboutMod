@@ -871,6 +871,23 @@ public class Powers20thCenturyBoy extends NewDashPreset {
     }
 
     @Override
+    public boolean canHitPose(byte old, byte to){
+        if (invincibleState) {
+            return to == Poses.NONE.id;
+        }
+        return true;
+    }
+
+    @Override
+    public void onPoseEmoteSwitch(byte from, byte to){
+        if (!self.level().isClientSide()){
+            if (to != Poses.NONE.id){
+                setInvincibleState(false);
+            }
+        }
+    }
+
+    @Override
     public void tickStandRejection(MobEffectInstance effect) {
         this.invincibleState = true;
         mode = 1;
