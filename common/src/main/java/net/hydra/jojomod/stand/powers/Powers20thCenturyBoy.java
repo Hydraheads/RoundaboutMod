@@ -398,6 +398,7 @@ public class Powers20thCenturyBoy extends NewDashPreset {
             self.dismountTo(vec.x, vec.y, vec.z);
         }
         ((ILivingEntityAccess) self).roundabout$setSharedFlag(7, false);
+        ((ILivingEntityAccess) self).roundabout$setSharedFlag(4, false);
 
         invincibleState = invincible;
         if (invincible) {
