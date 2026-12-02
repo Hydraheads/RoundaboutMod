@@ -1868,7 +1868,6 @@ public class PowersKingNothing extends NewDashPreset {
         if (isStandHere()) {
             Entity targEnt = MainUtil.getTargetEntity(this.getSelf(), SMELL_RANGE, 0);
             if (targEnt instanceof LivingEntity) {
-                this.getStandUserSelf().roundabout$tryPower(PowerIndex.POWER_4_BONUS, true);
                 tryPowerPacket(PowerIndex.POWER_4_BONUS);
                 return;
             }
@@ -2221,14 +2220,17 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public boolean memorizeEntity() {
-        Entity ent = MainUtil.getTargetEntity(this.getSelf(), SMELL_RANGE, 0);
-        if (ent instanceof LivingEntity LE && !MainUtil.isMobSniffBlacklisted(ent.getType())) {
-            setMemorizedScent(LE);
-            if (this.getSelf() instanceof ServerPlayer pl) {
-                S2CPacketUtil.sendPlaySoundPacket(pl, this.getSelf().getId(), SNIFF);
-            }
-            if (this.getSelf() instanceof Player PE) {
-                PE.displayClientMessage(LE.getName().copy().withStyle(ChatFormatting.DARK_PURPLE), true);
+        if (!getSelf().level().isClientSide()) {
+            Entity ent = MainUtil.getTargetEntity(this.getSelf(), SMELL_RANGE, 0);
+            if (ent instanceof LivingEntity LE && !MainUtil.isMobSniffBlacklisted(ent.getType())) {
+                setMemorizedScent(LE);
+                if (this.getSelf() instanceof ServerPlayer pl) {
+                    S2CPacketUtil.sendPlaySoundPacket(pl, this.getSelf().getId(), SNIFF);
+                }
+                if (this.getSelf() instanceof Player PE) {
+                    S2CPacketUtil.sendGenericIntToClientPacket(PE, PacketDataIndex.S2C_KN_SYNC_SMELL_ENTITY, ent.getId());
+                    PE.displayClientMessage(LE.getName().copy().withStyle(ChatFormatting.DARK_PURPLE), true);
+                }
             }
         }
         return true;
