@@ -30,6 +30,7 @@ import net.hydra.jojomod.entity.substand.SeperatedLegsEntity;
 import net.hydra.jojomod.entity.visages.CloneEntity;
 import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModParticles;
+import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.VampireData;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.visagedata.VisageData;
@@ -1200,7 +1201,29 @@ public class ClientUtil {
                             sYaw, sPitch, eYaw, ePitch
                     );
                 }
-
+                else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.UpdateSpinData.value)) {
+                    SpinData sdata = ((IPlayerEntity) player).rdbt$getSpinData();
+                    sdata.spinLearningStage = (int) vargs[0];
+                    sdata.uniqueItemsThrown = (int) vargs[1];
+                    sdata.uniqueItemsNeeded = (int) vargs[2];
+                    sdata.doctorExp = (int) vargs[3];
+                    sdata.doctorLevel = (byte) vargs[4];
+                    sdata.technicianEXP = (int) vargs[5];
+                    sdata.technicianLevel = (byte) vargs[6];
+                    sdata.knightExp = (int) vargs[7];
+                    sdata.knightLevel = (byte) vargs[8];
+                    sdata.thrownUniqueItems.clear();
+                    String rawItems = (String) vargs[9];
+                    if (rawItems != null && !rawItems.isEmpty()) {
+                        for (String entry : rawItems.split(",")) {
+                            ResourceLocation id = ResourceLocation.tryParse(entry);
+                            if (id != null) {
+                                sdata.thrownUniqueItems.add(id);
+                            }
+                        }
+                    }
+                    sdata.activePath = (byte) vargs[10];
+                }
                 // theoretical deregister dynamic worlds packet
                 // String name = buf.readUtf();
                 //        ResourceKey<Level> LEVEL_KEY = ResourceKey.create(Registries.DIMENSION, Roundabout.location(name));
@@ -1373,6 +1396,10 @@ public class ClientUtil {
             if (((StandUser) player).roundabout$getStandPowers() instanceof PowersTusk PT) {
                 Roundabout.LOGGER.info(""+player.level().getEntity(data));
                 PT.deathTarget = player.level().getEntity(data);
+            }
+        } else if (context == PacketDataIndex.S2C_KN_SYNC_SMELL_ENTITY) {
+            if (((StandUser) player).roundabout$getStandPowers() instanceof PowersKingNothing kn) {
+                kn.setMemorizedScent(((LivingEntity) player.level().getEntity(data)));
             }
         }
     }

@@ -3123,6 +3123,11 @@
 
   "leveling.roundabout.levelup.vampire": "You Became Stronger, Skill Point Unlocked!",
 
+  "leveling.roundabout.spin_select_path": "Select A Path",
+  "leveling.roundabout.spin_path_active": "Actively Progressing",
+  "leveling.roundabout.spin_path_click": "Click To Progress",
+  "leveling.roundabout.spin_path_level": "Level %s / %s",
+
   "leveling.roundabout.max_levelup.vampire": "Greatest High, Final Skill Point Unlocked!",
 
   "gamerule.roundaboutStandGriefing": "Stand Griefing",
@@ -3394,6 +3399,8 @@
   "skins.roundabout.d4c.chocolate": "Chocolate",
   "skins.roundabout.d4c.melon": "Melon",
   "skins.roundabout.d4c.portal": "Portal",
+  "skins.roundabout.d4c.dripstone": "Dripstone",
+  "skins.roundabout.d4c.freezing": "Deep Freeze",
 
   "skins.roundabout.walking_heart.base": "Manga",
   "skins.roundabout.walking_heart.model": "Model",
@@ -4171,6 +4178,10 @@
   "text.roundabout.vampire.coffin_cant_sleep": "You can sleep only at day or during thunderstorms",
   "text.roundabout.vampire.coffin_too_far": "You may not rest now; the coffin is too far away",
   "text.roundabout.vampire.coffin_obstructed": "This coffin is obstructed",
+
+  "text.roundabout.spin.path.technician": "Technician Path",
+  "text.roundabout.spin.path.doctor": "Doctor Path",
+  "text.roundabout.spin.path.knight": "Knight Path",
 
   "text.roundabout.planet_waves.meteor_tracking_message": "Meteor Tracking On",
   "text.roundabout.planet_waves.meteor_tracking_message_off": "Meteor Tracking Off",
@@ -5038,6 +5049,8 @@
   "config.roundabout.maxRequiemTime.desc": "How long requiem lasts, in seconds. The default is 60 seconds (1 minute). If you set it to -1, Requiem's duration becomes permanent",
   "config.roundabout.showRTZSkyboxUser.name": "Show RTZ Skybox For User",
   "config.roundabout.showRTZSkyboxUser.desc": "Shows you the Return To Zero skybox if you get hit as the GER user.",
+  "config.roundabout.enableInfiniteDeath.name": "Enable Infinite Death",
+  "config.roundabout.enableInfiniteDeath.desc": "Turn GER infinite death on or off. If off, infinite death won't happen.",
 
   "config.roundabout.disablePHazeOverlayAnimation.name": "Disable Haze Overlay Animation",
   "config.roundabout.disablePHazeOverlayAnimation.desc": "Disables the idle animation of the haze in first person.",

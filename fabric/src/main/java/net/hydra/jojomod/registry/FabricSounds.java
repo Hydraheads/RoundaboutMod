@@ -654,8 +654,9 @@ public class FabricSounds {
         addSound(ModSounds.GOLD_EXPERIENCE_PS2_RUSH_ID, ModSounds.GOLD_EXPERIENCE_PS2_RUSH_EVENT);
         addSound(ModSounds.GOLD_EXPERIENCE_PS2_ID, ModSounds.GOLD_EXPERIENCE_PS2_EVENT);
         addSound(ModSounds.RTZ_SHORT_ID, ModSounds.RTZ_SHORT_EVENT);
-
         addSound(ModSounds.GE_REQUIEM_ARROW_ID, ModSounds.GE_REQUIEM_ARROW_EVENT);
+
+        addSound(ModSounds.SPIN_ITEM_THROW_ID, ModSounds.SPIN_ITEM_THROW_EVENT);
 
         addSound(ModSounds.SUMMON_GREEN_DAY_ID, ModSounds.SUMMON_GREEN_DAY_EVENT);
         addSound(ModSounds.SUMMON_WALKING_ID, ModSounds.SUMMON_WALKING_EVENT);

@@ -18,6 +18,7 @@ import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.platform.Services;
 import net.hydra.jojomod.stand.powers.PowersBlackSabbath;
 import net.hydra.jojomod.stand.powers.PowersDiverDown;
+import net.hydra.jojomod.stand.powers.PowersGER;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.core.BlockPos;
@@ -156,6 +157,19 @@ public abstract class PlayerEntityServer extends Player implements IPlayerEntity
                 ((StandUser) this).roundabout$sealStand(1300);
 
                 if (!roundabout$gerScenarioStarted) {
+                    if (this.roundabout$gerLoopDeathVec != null && this.getServer() != null) {
+                        ServerLevel targetLevel = this.getServer().getLevel(this.roundabout$gerLoopDeathDim);
+                        if (targetLevel != null) {
+                            ((ServerPlayer) (Object) this).teleportTo(
+                                    targetLevel,
+                                    this.roundabout$gerLoopDeathVec.x,
+                                    this.roundabout$gerLoopDeathVec.y,
+                                    this.roundabout$gerLoopDeathVec.z,
+                                    this.getYRot(),
+                                    this.getXRot()
+                            );
+                        }
+                    }
                     roundabout$gerScenarioStarted = true;
                     roundabout$gerScenarioTicks = 0;
                     roundabout$startGerDeathScenario(10 - loops);
@@ -258,19 +272,6 @@ public abstract class PlayerEntityServer extends Player implements IPlayerEntity
                 this.getInventory().clearContent();
 
                 this.roundabout$copySavedGerSpawnFrom((IPlayerEntityServer) $$0);
-                if (this.roundabout$gerLoopDeathVec != null && this.getServer() != null) {
-                    ServerLevel targetLevel = this.getServer().getLevel(this.roundabout$gerLoopDeathDim);
-                    if (targetLevel != null) {
-                        ((ServerPlayer) (Object) this).teleportTo(
-                                targetLevel,
-                                this.roundabout$gerLoopDeathVec.x,
-                                this.roundabout$gerLoopDeathVec.y,
-                                this.roundabout$gerLoopDeathVec.z,
-                                this.getYRot(),
-                                this.getXRot()
-                        );
-                    }
-                }
             } else if (!$$1 && savedInv != null) {
                 this.getInventory().load(savedInv);
                 ipe.rdbt$setGerSavedInventory(null);
@@ -343,6 +344,15 @@ public abstract class PlayerEntityServer extends Player implements IPlayerEntity
                 this.roundabout$gerLoopDeathVec = null;
             }
         }
+    }
+
+    @Inject(method = "die", at = @At("TAIL"))
+    private void roundabout$onServerPlayerDie2(DamageSource source, CallbackInfo ci) {
+        ServerPlayer victim = (ServerPlayer) (Object) this;
+        if (source.getEntity() instanceof Player killer) {
+            ((StandUser) killer).roundabout$getStandPowers().onKilledEntity(victim.serverLevel(), victim);
+        }
+        PowersGER.tryTriggerInfiniteDeath(victim, source);
     }
 
     @Unique
@@ -671,10 +681,24 @@ public abstract class PlayerEntityServer extends Player implements IPlayerEntity
 
     @Override
     @Unique
+    public ResourceKey<Level> roundabout$getGerLoopDeathDim() {
+        return this.roundabout$gerLoopDeathDim;
+    }
+
+    @Override
+    @Unique
+    @Nullable
+    public Vec3 roundabout$getGerLoopDeathVec() {
+        return this.roundabout$gerLoopDeathVec;
+    }
+
+    @Override
+    @Unique
     public void roundabout$copySavedGerSpawnFrom(IPlayerEntityServer oldPlayer) {
-        if (oldPlayer instanceof PlayerEntityServer oldPes && oldPes.roundabout$gerLoopDeathVec != null) {
-            this.roundabout$gerLoopDeathDim = oldPes.roundabout$gerLoopDeathDim;
-            this.roundabout$gerLoopDeathVec = oldPes.roundabout$gerLoopDeathVec;
+        Vec3 savedVec = oldPlayer.roundabout$getGerLoopDeathVec();
+        if (savedVec != null) {
+            this.roundabout$gerLoopDeathDim = oldPlayer.roundabout$getGerLoopDeathDim();
+            this.roundabout$gerLoopDeathVec = savedVec;
         }
     }
 }

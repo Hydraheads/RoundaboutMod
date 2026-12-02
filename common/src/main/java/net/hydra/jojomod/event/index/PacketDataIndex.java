@@ -82,6 +82,7 @@ public class PacketDataIndex {
     public static final byte SINGLE_STAND_TRIGGER = 52;
     public static final byte SINGLE_STAND_TRIGGER_2 = 53;
     public static final byte EXIT_GER_CUTSCENE = 55;
+    public static final byte QUERY_SPIN_UPDATE = 56;
 
     /**Byte packets*/
     public static final byte BYTE_CHANGE_MORPH = 6;
@@ -147,6 +148,7 @@ public class PacketDataIndex {
     public static final byte S2C_KN_SYNC_FORM_PREDICT_ENTITY = 37;
     public static final byte S2C_TUSK_DEATH_TARGET_SYNC = 38;
     public static final byte S2C_BAD_COMPANY_RELOAD = 39;
+    public static final byte S2C_KN_SYNC_SMELL_ENTITY = 40;
 
 
     /**S2C BUNDLE packets*/

@@ -245,6 +245,17 @@ public class RoundaboutCom {
                         .then(Commands.argument("radius",IntegerArgumentType.integer())
                             .executes(context -> RoundaboutCommands.roundaboutFogTrapRange(context.getSource(), context.getSource().getPlayerOrException() ,IntegerArgumentType.getInteger(context,"radius")))
                 ));
+        dispatcher.register(Commands.literal("roundaboutSpinSkipItemThrow")
+                .requires(source -> source.hasPermission(2))
+                .executes(context -> RoundaboutCommands.roundaboutSpinSkipItemThrow(
+                        context.getSource(),
+                        ImmutableList.of(context.getSource().getEntityOrException())))
+                .then(Commands.argument("targets", EntityArgument.entities())
+                        .executes(context -> RoundaboutCommands.roundaboutSpinSkipItemThrow(
+                                context.getSource(),
+                                EntityArgument.getEntities(context, "targets")))
+                )
+        );
     }
 
 }
