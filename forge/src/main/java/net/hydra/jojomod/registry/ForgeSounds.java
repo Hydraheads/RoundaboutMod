@@ -778,6 +778,12 @@ public class ForgeSounds {
             register(ModSounds.KING_NOTHING_PHASE, ModSounds.KING_NOTHING_PHASE_ID);
     public static final RegistryObject<SoundEvent> KING_NOTHING_DESUMMON_EVENT =
             register(ModSounds.KING_NOTHING_DESUMMON, ModSounds.KING_NOTHING_DESUMMON_ID);
+    public static final RegistryObject<SoundEvent> KING_NOTHING_SNIFF_EVENT =
+            register(ModSounds.KING_NOTHING_SNIFF, ModSounds.KING_NOTHING_SNIFF_ID);
+    public static final RegistryObject<SoundEvent> KING_NOTHING_DETECT_EVENT =
+            register(ModSounds.KING_NOTHING_DETECT, ModSounds.KING_NOTHING_DETECT_ID);
+    public static final RegistryObject<SoundEvent> KING_NOTHING_FAIL_EVENT =
+            register(ModSounds.KING_NOTHING_FAIL, ModSounds.KING_NOTHING_FAIL_ID);
 
     public static final RegistryObject<SoundEvent> RATT_SUMMON_EVENT =
             register(ModSounds.RATT_SUMMON, ModSounds.RATT_SUMMON_ID);

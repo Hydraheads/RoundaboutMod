@@ -104,7 +104,8 @@ public class PowersKingNothing extends NewDashPreset {
             DISINTEGRATE = 32,
             PHASE = 33,
             FOUND_ITEM = 34,
-            SNIFF = 35;
+            SNIFF = 35,
+            LOST_ITEM = 36;
 
     // tags
     public static final String
@@ -250,7 +251,10 @@ public class PowersKingNothing extends NewDashPreset {
                 return ModSounds.KING_NOTHING_PHASE_EVENT;
             }
             case FOUND_ITEM -> {
-                return SoundEvents.EXPERIENCE_ORB_PICKUP;
+                return ModSounds.KING_NOTHING_DETECT_EVENT;
+            }
+            case LOST_ITEM -> {
+                return ModSounds.KING_NOTHING_FAIL_EVENT;
             }
             case SNIFF -> {
                 // this will only be kept for the sniffer skin, bc yk
@@ -258,7 +262,7 @@ public class PowersKingNothing extends NewDashPreset {
                 return switch (standSkin) {
                     case WARDEN -> SoundEvents.WARDEN_SNIFF;
                     case SNIFFER -> SoundEvents.SNIFFER_SEARCHING;
-                    default -> SoundEvents.SNIFFER_SEARCHING;
+                    default -> ModSounds.KING_NOTHING_SNIFF_EVENT;
                 };
             }
         }
@@ -654,7 +658,6 @@ public class PowersKingNothing extends NewDashPreset {
             foundTem = itemTrackBlock(checkRangeChest, level) || foundTem;
             if (foundTem && !foundItemYet) {
                 foundItemYet = true;
-                // FIND BETTER SOUND
                 if (this.self instanceof ServerPlayer pl) {
                     S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), FOUND_ITEM);
                 }
@@ -682,7 +685,10 @@ public class PowersKingNothing extends NewDashPreset {
         if (isTrackingMemorizedScent) {
             if ((trackingCloud != null && (trackingCloud.isRemoved()
                     || trackingCloud.getTargetPos().distanceTo(getSelf().getBoundingBox().getCenter())
-                    > getTrackingRange() * 1.3f))) {
+                    > getTrackingRange()))) {
+                if (this.getSelf() instanceof ServerPlayer pl) {
+                    S2CPacketUtil.sendPlaySoundPacket(pl, this.getSelf().getId(), PowersKingNothing.LOST_ITEM);
+                }
                 if (trackingCloud != null && !trackingCloud.isRemoved()) {
                     trackingCloud.discard();
                 }
@@ -744,18 +750,6 @@ public class PowersKingNothing extends NewDashPreset {
                         this.getSelf().level().addFreshEntity(tc);
                         this.trackingCloud = tc;
                     }
-                }
-            }
-            if (getSelf().isAlive() && !getSelf().isRemoved() && trackingCloud != null && spawnsParticlesThisTick()) {
-                VisualData pdata = getVisualInfo();
-                for (int i = 0; i < 4; i++) {
-                    int color = getParticleColor(pdata);
-                    MainUtil.sendParticlesIfPossible(getSelf(), getSelf().level(),
-                            ColorParticleOptions.fromPackedColor(ModParticles.PUZZLE_PARTICLE, color),
-                            trackingCloud.getX(), trackingCloud.getY(), trackingCloud.getZ(), 1,
-                            trackingCloud.isInBlock() ? 0.35 : 0.3,
-                            trackingCloud.isInBlock() ? 0.35 : 0.3,
-                            trackingCloud.isInBlock() ? 0.35 : 0.3, 0.01);
                 }
             }
         }

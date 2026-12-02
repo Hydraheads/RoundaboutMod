@@ -4,10 +4,13 @@ import net.hydra.jojomod.entity.KingCrimsonCloneEntity;
 import net.hydra.jojomod.entity.LifePunchCloneEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.entity.visages.CloneEntity;
+import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.particles.ColorParticleOptions;
 import net.hydra.jojomod.stand.powers.PowersKingCrimson;
 import net.hydra.jojomod.stand.powers.PowersKingNothing;
+import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -63,6 +66,9 @@ public class TrackingCloudEntity extends StandEntity {
         if (getUser() == null || !getUser().isAlive() || !(getUserData(
                 getUser()).roundabout$getStandPowers() instanceof PowersKingNothing PKN)) {
             this.discard();
+            if (this.getUser() instanceof ServerPlayer pl) {
+                S2CPacketUtil.sendPlaySoundPacket(pl, this.getUser().getId(), PowersKingNothing.LOST_ITEM);
+            }
             return;
         }
         if (PKN.getMemorizedScentType() == MOB || PKN.getMemorizedScentType() == PLAYER) {
@@ -167,6 +173,18 @@ public class TrackingCloudEntity extends StandEntity {
             this.discard();
             return;
         }
+        if (PKN.spawnsParticlesThisTick()) {
+            PowersKingNothing.VisualData pdata = PKN.getVisualInfo();
+            for (int i = 0; i < 4; i++) {
+                int color = PKN.getParticleColor(pdata);
+                MainUtil.sendParticlesIfPossible(this, level(),
+                        ColorParticleOptions.fromPackedColor(ModParticles.PUZZLE_PARTICLE, color),
+                        this.getX(), this.getY(), this.getZ(), 1,
+                        this.isInBlock() ? 0.35 : 0.3,
+                        this.isInBlock() ? 0.35 : 0.3,
+                        this.isInBlock() ? 0.35 : 0.3, 0.01);
+            }
+        }
         super.tick();
     }
 
@@ -198,7 +216,6 @@ public class TrackingCloudEntity extends StandEntity {
                     targetPos = player.getBoundingBox().getCenter();
                     targetEntity = player;
                     if (!targetEntity.equals(oldTargetEnt)) {
-                        // FIND BETTER SOUND
                         if (this.getUser() instanceof ServerPlayer pl) {
                             S2CPacketUtil.sendPlaySoundPacket(pl, this.getUser().getId(), PowersKingNothing.FOUND_ITEM);
                         }
@@ -232,7 +249,6 @@ public class TrackingCloudEntity extends StandEntity {
                         targetPos = closest.getBoundingBox().getCenter();
                         targetEntity = closest;
                         if (!targetEntity.equals(oldTargetEnt)) {
-                            // FIND BETTER SOUND
                             if (this.getUser() instanceof ServerPlayer pl) {
                                 S2CPacketUtil.sendPlaySoundPacket(pl, this.getUser().getId(),
                                         PowersKingNothing.FOUND_ITEM);
@@ -283,7 +299,6 @@ public class TrackingCloudEntity extends StandEntity {
                             targetBPos = closest;
                         }
                         if (!targetBPos.equals(oldTargetBPos)) {
-                            // FIND BETTER SOUND
                             if (this.getUser() instanceof ServerPlayer pl) {
                                 S2CPacketUtil.sendPlaySoundPacket(pl, this.getUser().getId(),
                                         PowersKingNothing.FOUND_ITEM);
