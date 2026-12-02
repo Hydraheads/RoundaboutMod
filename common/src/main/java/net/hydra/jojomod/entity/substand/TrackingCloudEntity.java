@@ -93,6 +93,7 @@ public class TrackingCloudEntity extends StandEntity {
                     BlockPos.betweenClosed(Mth.floor($$0.minX), Mth.floor($$0.minY), Mth.floor($$0.minZ),
                             Mth.floor($$0.maxX), Mth.floor($$0.maxY), Mth.floor($$0.maxZ));
             for (BlockPos itPos : posList) {
+                if (level().isClientSide()) continue;
                 BlockPos pos = new BlockPos(itPos);
                 BlockPos pos2 = null;
                 BlockState state = level().getBlockState(pos);
@@ -135,7 +136,7 @@ public class TrackingCloudEntity extends StandEntity {
                         PKN.highlightBPosses.add(
                                 new PowersKingNothing.HighlightBlockPos(pos, PKN.isMemorizedBlockOre()));
                         if (pos2 != null) {
-                            PKN.highlightBPosses.add(new PowersKingNothing.HighlightBlockPos(pos, false));
+                            PKN.highlightBPosses.add(new PowersKingNothing.HighlightBlockPos(pos2, false));
                             S2CPacketUtil.knAddItemContainer(PE, pos, pos2);
                         }
                         else {
