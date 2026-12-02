@@ -1,6 +1,5 @@
 package net.hydra.jojomod.entity.substand;
 
-import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.entity.KingCrimsonCloneEntity;
 import net.hydra.jojomod.entity.LifePunchCloneEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
@@ -31,10 +30,8 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 public class TrackingCloudEntity extends StandEntity {
 
