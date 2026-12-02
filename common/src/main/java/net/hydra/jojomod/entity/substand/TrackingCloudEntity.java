@@ -216,7 +216,7 @@ public class TrackingCloudEntity extends StandEntity {
                             entity -> PKN.isInEntityGroup(entity.getType()));
                     for (Entity ent : list) {
                         if (ent == null || ((LivingEntity) ent).isDeadOrDying() || PowerTypes.isInADifferentExistence(
-                                this, ent)) {
+                                this, ent) || ent.distanceTo(getUser()) > PKN.getTrackingRange()) {
                             continue;
                         }
                         float potentialBest = this.distanceTo(ent);
@@ -253,7 +253,10 @@ public class TrackingCloudEntity extends StandEntity {
                             BlockPos.betweenClosed(Mth.floor($$0.minX), Mth.floor($$0.minY), Mth.floor($$0.minZ),
                                     Mth.floor($$0.maxX), Mth.floor($$0.maxY), Mth.floor($$0.maxZ));
                     for (BlockPos pos : posList) {
-                        if (!PKN.isInBlockGroup(level().getBlockState(pos).getBlock())) continue;
+                        if (!PKN.isInBlockGroup(level().getBlockState(pos).getBlock())
+                                || pos.getCenter().distanceTo(getUser().getPosition(1f)) > PKN.getTrackingRange()) {
+                            continue;
+                        }
                         if (distanceToSqr(pos.getCenter()) < closestDist) {
                             closestPos = pos.getCenter();
                             closest = new BlockPos(pos);
