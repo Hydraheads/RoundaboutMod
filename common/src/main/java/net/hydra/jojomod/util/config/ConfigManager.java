@@ -211,10 +211,10 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().kingNothingBlockGroupsV5 != null) {
+        if (getAdvancedConfig().kingNothingBlockGroupsV6 != null) {
             MainUtil.KING_NOTHING_BLOCK_GROUPS.clear();
             MainUtil.KING_NOTHING_BLOCK_KEYS.clear();
-            for (String entry : getAdvancedConfig().kingNothingBlockGroupsV5) {
+            for (String entry : getAdvancedConfig().kingNothingBlockGroupsV6) {
                 try {
                     String[] split = entry.split(":");
                     if (split.length != 3) {
@@ -281,9 +281,9 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().kingNothingBlockSniffBlacklistV2 != null) {
+        if (getAdvancedConfig().kingNothingBlockSniffBlacklistV3 != null) {
             MainUtil.kingNothingBlockSniffBlacklist.clear();
-            MainUtil.kingNothingBlockSniffBlacklist.addAll(getAdvancedConfig().kingNothingBlockSniffBlacklistV2);
+            MainUtil.kingNothingBlockSniffBlacklist.addAll(getAdvancedConfig().kingNothingBlockSniffBlacklistV3);
         }
 
         if (getAdvancedConfig().kingNothingMobSniffBlacklistv2 != null) {
@@ -291,9 +291,9 @@ public abstract class ConfigManager {
             MainUtil.kingNothingMobSniffBlacklist.addAll(getAdvancedConfig().kingNothingMobSniffBlacklistv2);
         }
 
-        if (getAdvancedConfig().kingNothingBlockSniffOverridesV4 != null) {
+        if (getAdvancedConfig().kingNothingBlockSniffOverridesV5 != null) {
             MainUtil.KING_NOTHING_BLOCK_SNIFF_OVERRIDES.clear();
-            for (String entry : getAdvancedConfig().kingNothingBlockSniffOverridesV4) {
+            for (String entry : getAdvancedConfig().kingNothingBlockSniffOverridesV5) {
                 try {
                     String[] split = entry.split(":");
 
