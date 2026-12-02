@@ -261,7 +261,7 @@ public class TrackingCloudEntity extends StandEntity {
                             BlockPos.betweenClosed(Mth.floor($$0.minX), Mth.floor($$0.minY), Mth.floor($$0.minZ),
                                     Mth.floor($$0.maxX), Mth.floor($$0.maxY), Mth.floor($$0.maxZ));
                     for (BlockPos pos : posList) {
-                        if (pos.getCenter().distanceTo(getUser().getPosition(1f)) > range
+                        if (pos.getCenter().distanceTo(getUser().getPosition(1f)) > PKN.getTrackingRange()
                                 || !PKN.isInBlockGroup(level().getBlockState(pos).getBlock())) {
                             continue;
                         }

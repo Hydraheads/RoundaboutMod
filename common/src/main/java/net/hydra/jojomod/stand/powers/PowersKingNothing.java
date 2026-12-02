@@ -255,14 +255,11 @@ public class PowersKingNothing extends NewDashPreset {
             case SNIFF -> {
                 // this will only be kept for the sniffer skin, bc yk
                 // sniffer
-                switch (standSkin) {
-                    case WARDEN -> {
-                        return SoundEvents.WARDEN_SNIFF;
-                    }
-                    default -> {
-                        return SoundEvents.SNIFFER_SEARCHING;
-                    }
-                }
+                return switch (standSkin) {
+                    case WARDEN -> SoundEvents.WARDEN_SNIFF;
+                    case SNIFFER -> SoundEvents.SNIFFER_SEARCHING;
+                    default -> SoundEvents.SNIFFER_SEARCHING;
+                };
             }
         }
         return super.getSoundFromByte(soundChoice);
