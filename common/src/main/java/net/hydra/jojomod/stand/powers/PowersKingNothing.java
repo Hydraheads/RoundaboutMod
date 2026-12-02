@@ -104,7 +104,8 @@ public class PowersKingNothing extends NewDashPreset {
     public static final byte
             DISINTEGRATE = 32,
             PHASE = 33,
-            FOUND_ITEM = 34;
+            FOUND_ITEM = 34,
+            SNIFF = 35;
 
     // tags
     public static final String
@@ -250,6 +251,11 @@ public class PowersKingNothing extends NewDashPreset {
             }
             case FOUND_ITEM -> {
                 return SoundEvents.EXPERIENCE_ORB_PICKUP;
+            }
+            case SNIFF -> {
+                // this will only be kept for the sniffer skin, bc yk
+                // sniffer
+                return SoundEvents.SNIFFER_SEARCHING;
             }
         }
         return super.getSoundFromByte(soundChoice);
@@ -1312,9 +1318,6 @@ public class PowersKingNothing extends NewDashPreset {
         if (move == PowerIndex.POWER_4) {
             memorizeBlock(blockPos);
         }
-        else if (move == PowerIndex.RANGED_BARRAGE) {
-            // setTrackedBlockPos(blockPos);
-        }
         return super.tryBlockPosPower(move, forced, blockPos);
     }
 
@@ -2055,7 +2058,9 @@ public class PowersKingNothing extends NewDashPreset {
                 stack = PowersGoldExperience.getDisguisedDisplayStack(stack);
             }
             Item held = stack.getItem();
+            boolean memorized = false;
             Block potentialBlock = getBlockFormPrediction(held);
+            EntityType<?> potentialEntity = getEntityFormPrediction(held);
             if (potentialBlock != null) {
                 this.setMemorizedScent(potentialBlock);
                 if (getSelf() instanceof Player PE) {
@@ -2063,24 +2068,27 @@ public class PowersKingNothing extends NewDashPreset {
                     S2CPacketUtil.sendGenericIntToClientPacket(PE, PacketDataIndex.S2C_KN_SYNC_FORM_PREDICT_BLOCK, id);
                     PE.displayClientMessage(potentialBlock.getName().withStyle(ChatFormatting.DARK_PURPLE), true);
                 }
-                return true;
+                memorized = true;
             }
-            EntityType<?> potentialEntity = getEntityFormPrediction(held);
-            if (potentialEntity != null) {
+            else if (potentialEntity != null) {
                 this.setMemorizedScent(potentialEntity);
                 if (getSelf() instanceof Player PE) {
                     int id = BuiltInRegistries.ENTITY_TYPE.getId(potentialEntity);
                     S2CPacketUtil.sendGenericIntToClientPacket(PE, PacketDataIndex.S2C_KN_SYNC_FORM_PREDICT_ENTITY, id);
                 }
-                return true;
+                memorized = true;
             }
-            if (stack.getItem() instanceof BlockItem BI && isMemorizableBlock(BI.getBlock())) {
+            else if (stack.getItem() instanceof BlockItem BI && isMemorizableBlock(BI.getBlock())) {
                 this.setMemorizedScent(BI.getBlock());
                 if (getSelf() instanceof Player PE) {
                     int id = BuiltInRegistries.BLOCK.getId(BI.getBlock());
                     S2CPacketUtil.sendGenericIntToClientPacket(PE, PacketDataIndex.S2C_KN_SYNC_FORM_PREDICT_BLOCK, id);
                     PE.displayClientMessage(BI.getBlock().getName().withStyle(ChatFormatting.DARK_PURPLE), true);
                 }
+                memorized = true;
+            }
+            if (memorized && this.getSelf() instanceof ServerPlayer pl) {
+                S2CPacketUtil.sendPlaySoundPacket(pl, this.getSelf().getId(), SNIFF);
             }
         }
         return true;
@@ -2177,6 +2185,9 @@ public class PowersKingNothing extends NewDashPreset {
         Block block = this.getSelf().level().getBlockState(blockPos).getBlock();
         block = MainUtil.KING_NOTHING_BLOCK_SNIFF_OVERRIDES.getOrDefault(block, block);
         if (isMemorizableBlock(block)) {
+            if (this.getSelf() instanceof ServerPlayer pl) {
+                S2CPacketUtil.sendPlaySoundPacket(pl, this.getSelf().getId(), SNIFF);
+            }
             if (getSelf() instanceof Player PE) {
                 PE.displayClientMessage(block.getName().withStyle(ChatFormatting.DARK_PURPLE), true);
             }
@@ -2213,6 +2224,9 @@ public class PowersKingNothing extends NewDashPreset {
         Entity ent = MainUtil.getTargetEntity(this.getSelf(), SMELL_RANGE, 0);
         if (ent instanceof LivingEntity LE && !MainUtil.isMobSniffBlacklisted(ent.getType())) {
             setMemorizedScent(LE);
+            if (this.getSelf() instanceof ServerPlayer pl) {
+                S2CPacketUtil.sendPlaySoundPacket(pl, this.getSelf().getId(), SNIFF);
+            }
             if (this.getSelf() instanceof Player PE) {
                 PE.displayClientMessage(LE.getName().copy().withStyle(ChatFormatting.DARK_PURPLE), true);
             }
