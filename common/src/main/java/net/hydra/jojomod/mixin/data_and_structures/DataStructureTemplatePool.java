@@ -37,8 +37,6 @@ public class DataStructureTemplatePool {
                     second = conf.worldgenSettings.meteoriteWeight;
                 } else if (str != null && str.contains("roundabout:cinderella")) {
                     second = conf.worldgenSettings.cinderellaWeight;
-                } else if (str != null && str.contains("roundabout:zombie_horse_natural")) {
-                    second = conf.worldgenSettings.zombieHorseWeight;
                 }
 
                 if (second > 0) {

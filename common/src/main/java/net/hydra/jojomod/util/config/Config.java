@@ -242,12 +242,6 @@ public class Config implements Cloneable {
         public Integer meteoriteSeparationMakeSmallerThanSpacing;
         @IntOption(group = "inherit", value = 1, min = 0, max = 150)
         public Integer meteoriteWeight;
-        @IntOption(group = "inherit", value = 14, min = 0, max = 4096)
-        public Integer zombieHorseSpacing;
-        @IntOption(group = "inherit", value = 12, min = 0, max = 4096)
-        public Integer zombieHorseSeparationMakeSmallerThanSpacing;
-        @IntOption(group = "inherit", value = 1, min = 0, max = 150)
-        public Integer zombieHorseWeight;
         @BooleanOption(group = "inherit", value = true)
         public Boolean modifyStructureWeights;
     }
