@@ -23,7 +23,6 @@ import net.hydra.jojomod.entity.pathfinding.AnubisPossessorEntity;
 import net.hydra.jojomod.entity.projectile.*;
 import net.hydra.jojomod.entity.stand.BlackSabbathEntity;
 import net.hydra.jojomod.entity.stand.FollowingStandEntity;
-import net.hydra.jojomod.entity.stand.StarPlatinumEntity;
 import net.hydra.jojomod.entity.substand.LifeTrackerEntity;
 import net.hydra.jojomod.entity.substand.MoldSporesEntity;
 import net.hydra.jojomod.entity.substand.SeperatedArmEntity;
@@ -31,6 +30,7 @@ import net.hydra.jojomod.entity.substand.SeperatedLegsEntity;
 import net.hydra.jojomod.entity.visages.CloneEntity;
 import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModParticles;
+import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.VampireData;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.visagedata.VisageData;
@@ -1169,7 +1169,11 @@ public class ClientUtil {
                 else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.KnAddItemContainer.value)) {
                     BlockPos pos = (BlockPos) vargs[0];
                     BlockPos pos2 = (BlockPos) vargs[1];
+                    boolean highlightThroughWalls = (boolean) vargs[2];
                     if (((StandUser) player).roundabout$getStandPowers() instanceof PowersKingNothing pkn) {
+                        if (pos.equals(pos2)) {
+                            pkn.addItemBlockPos(pos, highlightThroughWalls);
+                        }
                         pkn.addItemBlockPos(pos, pos2);
                     }
                 }
@@ -1197,7 +1201,29 @@ public class ClientUtil {
                             sYaw, sPitch, eYaw, ePitch
                     );
                 }
-
+                else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.UpdateSpinData.value)) {
+                    SpinData sdata = ((IPlayerEntity) player).rdbt$getSpinData();
+                    sdata.spinLearningStage = (int) vargs[0];
+                    sdata.uniqueItemsThrown = (int) vargs[1];
+                    sdata.uniqueItemsNeeded = (int) vargs[2];
+                    sdata.doctorExp = (int) vargs[3];
+                    sdata.doctorLevel = (byte) vargs[4];
+                    sdata.technicianEXP = (int) vargs[5];
+                    sdata.technicianLevel = (byte) vargs[6];
+                    sdata.knightExp = (int) vargs[7];
+                    sdata.knightLevel = (byte) vargs[8];
+                    sdata.thrownUniqueItems.clear();
+                    String rawItems = (String) vargs[9];
+                    if (rawItems != null && !rawItems.isEmpty()) {
+                        for (String entry : rawItems.split(",")) {
+                            ResourceLocation id = ResourceLocation.tryParse(entry);
+                            if (id != null) {
+                                sdata.thrownUniqueItems.add(id);
+                            }
+                        }
+                    }
+                    sdata.activePath = (byte) vargs[10];
+                }
                 // theoretical deregister dynamic worlds packet
                 // String name = buf.readUtf();
                 //        ResourceKey<Level> LEVEL_KEY = ResourceKey.create(Registries.DIMENSION, Roundabout.location(name));
@@ -1370,6 +1396,10 @@ public class ClientUtil {
             if (((StandUser) player).roundabout$getStandPowers() instanceof PowersTusk PT) {
                 Roundabout.LOGGER.info(""+player.level().getEntity(data));
                 PT.deathTarget = player.level().getEntity(data);
+            }
+        } else if (context == PacketDataIndex.S2C_KN_SYNC_SMELL_ENTITY) {
+            if (((StandUser) player).roundabout$getStandPowers() instanceof PowersKingNothing kn) {
+                kn.setMemorizedScent(((LivingEntity) player.level().getEntity(data)));
             }
         }
     }
@@ -1916,6 +1946,7 @@ public class ClientUtil {
     }
     public static void openTroopSelectionScreen(){Minecraft.getInstance().setScreen(new TroopSelectScreen());}
     public static void openTroopTacticsScreen(){Minecraft.getInstance().setScreen(new TroopTacticsScreen());}
+    public static void openBadCompanyDefenseScreen(){Minecraft.getInstance().setScreen(new BadCompanyDefenseScreen());}
 
     //Diver Down UI start
     public static void openWorkbenchSelect() {Minecraft.getInstance().setScreen(new DiverDownWorkbenchSelect());}
@@ -2756,6 +2787,24 @@ public class ClientUtil {
                 pl.roundabout$getItemAnimation().startIfStopped(cameraEnt.tickCount);
                 ModStrayModels.ANUBIS.renderFirstPerson(stack,source,light,play,cameraEnt.tickCount + $$4);
 
+            } else if (item instanceof SteelBallItem && PowersGoldExperience.getDisguisedDisplayStack(play.getUseItem()).isEmpty()) {
+                stack.pushPose();
+
+                FirstPersonArmsModel.player = play;
+                FirstPersonArmsSlimModel.player = play;
+
+                pl.roundabout$getItemAnimationActive().stop();
+                pl.roundabout$getItemAnimation().startIfStopped(cameraEnt.tickCount);
+
+                if (slimBoolean) {
+                    ModStrayModels.FirstPersonArmsSlimModel.render(cameraEnt, cameraEnt.tickCount + $$4, stack, source, light);
+                } else {
+                    ModStrayModels.FirstPersonArmsModel.render(cameraEnt, cameraEnt.tickCount + $$4, stack, source, light);
+                }
+
+                ModStrayModels.FirstPersonSteelBallModel.render(cameraEnt, cameraEnt.tickCount+$$4, stack, source, light);
+
+                stack.popPose();
             } else {
                 pl.roundabout$getItemAnimation().stop();
                 pl.roundabout$getItemAnimationActive().stop();
@@ -3188,6 +3237,25 @@ public class ClientUtil {
             this.spinZ = spinZ;
             this.packedLight = packedLight;
         }
+    }
+
+    public static boolean getKeyUpIsDown(){
+        return Minecraft.getInstance().options.keyUp.isDown();
+    }
+    public static boolean getKeyDownIsDown(){
+        return Minecraft.getInstance().options.keyDown.isDown();
+    }
+    public static boolean getKeyLeftIsDown(){
+        return Minecraft.getInstance().options.keyLeft.isDown();
+    }
+    public static boolean getKeyRightIsDown(){
+        return Minecraft.getInstance().options.keyRight.isDown();
+    }
+    public static boolean getKeyShiftIsDown(){
+        return Minecraft.getInstance().options.keyShift.isDown();
+    }
+    public static boolean getKeyJumpIsDown(){
+        return Minecraft.getInstance().options.keyJump.isDown();
     }
 
     public static final List<RTZBlockFragment> rtzBlockFragments = new ArrayList<>();

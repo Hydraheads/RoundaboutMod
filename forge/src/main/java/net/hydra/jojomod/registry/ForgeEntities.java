@@ -167,6 +167,12 @@ public class ForgeEntities {
                             clientTrackingRange(10).
                             build(new ResourceLocation(Roundabout.MOD_ID, "jojo_npc_hato").toString())
             );
+    public static final RegistryObject<EntityType<NorisukeNPC>> NORISUKE =
+            ENTITY_TYPES.register("jojo_npc_norisuke", () ->
+                    EntityType.Builder.of(NorisukeNPC::new, MobCategory.MISC).sized(0.6f, 1.8f).
+                            clientTrackingRange(10).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "jojo_npc_norisuke").toString())
+            );
     public static final RegistryObject<EntityType<ShizukaNPC>> SHIZUKA =
             ENTITY_TYPES.register("jojo_npc_shizuka", () ->
                     EntityType.Builder.of(ShizukaNPC::new, MobCategory.MISC).sized(0.6f, 1.8f).
@@ -966,6 +972,18 @@ public class ForgeEntities {
                     EntityType.Builder.<BladedBowlerHatEntity>of(BladedBowlerHatEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).
                             clientTrackingRange(16).
                             build(new ResourceLocation(Roundabout.MOD_ID, "bladed_bowler_hat").toString())
+            );
+    public static final RegistryObject<EntityType<SteelBallEntity>> STEEL_BALL_PROJECTILE =
+            ENTITY_TYPES.register("steel_ball_projectile", () ->
+                    EntityType.Builder.<SteelBallEntity>of(SteelBallEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).
+                            clientTrackingRange(16).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "steel_ball_projectile").toString())
+            );
+    public static final RegistryObject<EntityType<SpinThrownItemEntity>> SPIN_THROWN_ITEM =
+            ENTITY_TYPES.register("spin_thrown_item", () ->
+                    EntityType.Builder.<SpinThrownItemEntity>of(SpinThrownItemEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).
+                            clientTrackingRange(16).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "spin_thrown_item").toString())
             );
     public static final RegistryObject<EntityType<RoundaboutBulletEntity>> ROUNDABOUT_BULLET_ENTITY =
             ENTITY_TYPES.register("roundabout_bullet_entity", () ->

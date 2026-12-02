@@ -620,21 +620,6 @@
       "roundabout:requiem_muda"
     ]
   },
-  "pizza": {
-    "subtitle": "sounds.roundabout.pizza",
-    "sounds": [
-      "roundabout:pizza_1",
-      "roundabout:pizza_2"
-    ]
-  },
-  "pizza_rush": {
-    "subtitle": "sounds.roundabout.pizza",
-    "sounds": [
-      "roundabout:pizza_rush_1",
-      "roundabout:pizza_rush_2",
-      "roundabout:pizza_rush_3"
-    ]
-  },
   "ge_ps2_muda_rush": {
     "subtitle": "sounds.roundabout.the_world_muda",
     "sounds": [
@@ -3737,6 +3722,13 @@
     "subtitle": "sounds.roundabout.vampire_dive",
     "sounds": [
       "roundabout:vampire_dive"
+    ]
+  },
+  "spin_item_throw": {
+    "subtitle": "sounds.roundabout.harpoon_throw",
+    "sounds": [
+      "roundabout:spin_item_throw1",
+      "roundabout:spin_item_throw2"
     ]
   },
   "timestop_the_world": {

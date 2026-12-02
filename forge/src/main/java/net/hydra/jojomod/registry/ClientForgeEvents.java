@@ -182,6 +182,8 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.SC_MOUNT.get(), NoRenderer::new);
         event.registerEntityRenderer(ForgeEntities.THROWN_HARPOON.get(), HarpoonRenderer::new);
         event.registerEntityRenderer(ForgeEntities.BLADED_BOWLER_HAT.get(), BladedBowlerHatRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.STEEL_BALL_PROJECTILE.get(), SteelBallRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.SPIN_THROWN_ITEM.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ForgeEntities.ROUNDABOUT_BULLET_ENTITY.get(), RoundaboutBulletEntityRenderer::new);
         event.registerEntityRenderer(ForgeEntities.BAD_COMPANY_BULLET_ENTITY.get(), BadCompanyBulletEntityRenderer::new);
         event.registerEntityRenderer(ForgeEntities.THROWN_KNIFE.get(), KnifeRenderer::new);
@@ -262,6 +264,7 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.VALENTINE.get(), VisageBasisRenderer::new);
         event.registerEntityRenderer(ForgeEntities.RINGO.get(), VisageBasisRenderer::new);
         event.registerEntityRenderer(ForgeEntities.HATO.get(), VisageBasisRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.NORISUKE.get(), VisageBasisRenderer::new);
         event.registerEntityRenderer(ForgeEntities.POCOLOCO.get(), VisageBasisRenderer::new);
         event.registerEntityRenderer(ForgeEntities.GUCCIO.get(), VisageBasisRenderer::new);
         event.registerEntityRenderer(ForgeEntities.SHIZUKA.get(), VisageBasisRenderer::new);
@@ -527,6 +530,8 @@ public class ClientForgeEvents {
         ModStrayModels.SchoolHatPart = new SchoolHatPart();
         ModStrayModels.AvdolHairPart = new AvdolHairPart();
         ModStrayModels.JosukeDecalsPart = new JosukeDecalsPart();
+        ModStrayModels.SkirtPart = new SkirtPart();
+        ModStrayModels.YasuhoHairPart = new YasuhoHairPart();
         ModStrayModels.TasselHatPart = new TasselHatPart();
         ModStrayModels.ratTailPart = new RatTailPart();
         ModStrayModels.ratHatPart = new RatHatPart();
@@ -604,10 +609,12 @@ public class ClientForgeEvents {
         ModStrayModels.COLT_REVOLVER_MODEL = new ColtRevolverModel();
         ModStrayModels.JACKAL_RIFLE_MODEL = new JackalRifleModel();
         ModStrayModels.BERETTA_PISTOL_MODEL = new BerettaPistolModel();
+        ModStrayModels.STEEL_BALL_MODEL = new SteelBallModel();
         ModStrayModels.FirstPersonSnubnoseModel = new FirstPersonSnubnoseModel();
         ModStrayModels.FirstPersonTommyGunModel = new FirstPersonTommyGunModel();
         ModStrayModels.FirstPersonColtRevolverModel = new FirstPersonColtRevolverModel();
         ModStrayModels.FirstPersonBerettaPistolModel = new FirstPersonBerettaPistolModel();
+        ModStrayModels.FirstPersonSteelBallModel = new FirstPersonSteelBallModel();
         //BlockEntityRenderers.register(ModBlocks.STAND_FIRE_BLOCK_ENTITY, StandFireRenderer::new);
     }
     @SubscribeEvent

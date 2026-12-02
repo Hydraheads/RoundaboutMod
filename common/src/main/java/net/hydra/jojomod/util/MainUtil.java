@@ -4101,6 +4101,10 @@ public class MainUtil {
             if (PowerTypes.getPlaneOfExisting(player) == 13) {
                 PowerTypes.setPlaneOfExisting(player, (byte) 0);
             }
+        } else if (context == PacketDataIndex.QUERY_SPIN_UPDATE) {
+            if (player != null) {
+                S2CPacketUtil.beamSpinData(player);
+            }
         }
     }
 

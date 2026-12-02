@@ -101,6 +101,7 @@ public class CenturyBoyLayer<T extends LivingEntity, A extends HumanoidModel<T>>
                         set all the offsets and everything, and then use the model to render it properly**/
                         /// body
                         ClientUtil.pushPoseAndCooperate(poseStack, 26);
+                        poseStack.scale(1F,1F,1.1F);
 
                         boolean isHurt = entity.hurtTime > 0;
                         float r = isHurt ? 1.0F : 1.0F;
@@ -137,18 +138,13 @@ public class CenturyBoyLayer<T extends LivingEntity, A extends HumanoidModel<T>>
                             ClientUtil.popPoseAndCooperate(poseStack, 26);
                             /// head
                             ClientUtil.pushPoseAndCooperate(poseStack, 26);
+                            poseStack.scale(1F,1F,1.1F);
                             if (entity.isBaby()) {
                                 poseStack.scale(0.6F, 0.6F, 0.6F);
                                 poseStack.translate(0.3, 1, -0.3);
                             }
 
                             getParentModel().head.translateAndRotate(poseStack);
-
-                            if (entity instanceof  IPlayerEntity IPL && IPL.roundabout$getMaskSlot().getItem() instanceof
-                                    MaskItem MI) {
-                                poseStack.scale(1F,1F,1.1F);
-                            }
-
                             poseStack.translate(0, -0.1, 0.52);
 
                             ModStrayModels.CENTURY_BOY.renderHead(entity, partialTicks, poseStack, bufferSource,

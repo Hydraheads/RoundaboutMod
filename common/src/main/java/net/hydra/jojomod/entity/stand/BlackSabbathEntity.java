@@ -1346,8 +1346,8 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
         return false;
     }
     public boolean isTouchingTarget(LivingEntity lent){
-        AABB abba = this.getBoundingBox().expandTowards(0.2, 8, 0.2);
-        AABB abba2 = this.getBoundingBox().expandTowards(0.2, 0.2, 0.2);
+        AABB abba = this.getBoundingBox().expandTowards(0.5, 8, 0.5);
+        AABB abba2 = this.getBoundingBox().expandTowards(0.5, 0.3, 0.5);
         AABB aBBa = (lent instanceof Allay || lent instanceof Vex) ? abba2 : abba;
             List<LivingEntity> lvent = this.level().getEntitiesOfClass(LivingEntity.class, aBBa, (livingEntity) -> {
                 return true;
@@ -1355,6 +1355,8 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
 
             if (lvent.contains(lent)) {
                 if (this.getY() <= lent.getY() && hasLineOfSight(lent)) {
+                    return true;
+                } else if(this.getY() == lent.getY()){
                     return true;
                 }
             }
@@ -2164,10 +2166,10 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
         boolean flag2 = i.getItem() instanceof StandArrowItem && !(i.getDamageValue() >= i.getMaxDamage()) || i.getItem() instanceof WorthyArrowItem && this.getUser() instanceof Player p && p.isCreative();
         boolean flag2visual = i.getItem() instanceof StandArrowItem || i.getItem() instanceof WorthyArrowItem && this.getUser() instanceof Player p && p.isCreative();
         boolean flag3 = i.getItem() instanceof ArmorItem || i.getItem() instanceof ElytraItem;
-        boolean flag4 = i.getItem() instanceof PotionItem || i.getItem().getFoodProperties() != null || i.getItem() instanceof MilkBucketItem || le instanceof Animal a && a.isFood(i);
+        boolean flag4 = i.getItem() instanceof PotionItem || i.getItem().getFoodProperties() != null || i.getItem() instanceof MilkBucketItem || le instanceof Animal a && a.isFood(i) || le instanceof Villager && WANTED_ITEMS.contains(i);
         boolean flag5 = (i.getItem() instanceof ShearsItem || i.getItem() instanceof ScissorItem) && le instanceof Sheep sheep && !sheep.isBaby();
 
-        boolean allYouCanEat = le instanceof Player p && i.getItem().getFoodProperties() != null && p.canEat(i.getItem().getFoodProperties().canAlwaysEat()) || le instanceof Animal a && a.isFood(i) || le instanceof Villager || i.getItem() instanceof MilkBucketItem;
+        boolean allYouCanEat = le instanceof Player p && i.getItem().getFoodProperties() != null && p.canEat(i.getItem().getFoodProperties().canAlwaysEat()) || le instanceof Animal a && a.isFood(i) || le instanceof Villager v && WANTED_ITEMS.contains(i) || i.getItem() instanceof MilkBucketItem;
         if(!level().isClientSide && this.getUser() != null){
             setSlider(slideTicks);
         }
@@ -2355,8 +2357,8 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
                                 }
                             }
                         }
-                        if (i.getItem().getFoodProperties() != null || i.getItem() instanceof MilkBucketItem || le instanceof Animal a && a.isFood(i)) {
-                            if (i.getItem() instanceof MilkBucketItem || (e instanceof Player && i.isEdible() || e instanceof Animal a && a.isFood(i) || e instanceof Villager)) {
+                        if (i.getItem().getFoodProperties() != null || i.getItem() instanceof MilkBucketItem || le instanceof Animal a && a.isFood(i) || le instanceof Villager v && WANTED_ITEMS.contains(i)) {
+                            if (i.getItem() instanceof MilkBucketItem || (e instanceof Player && i.isEdible() || e instanceof Animal a && a.isFood(i) || e instanceof Villager v && WANTED_ITEMS.contains(i))) {
                                 if ((meleeInteractionTicks == 140 || meleeInteractionTicks == 110 || meleeInteractionTicks == 85 || meleeInteractionTicks == 70 && i.getItem() instanceof NewLocacacaItem) && allYouCanEat) {
                                     if(i.getItem() instanceof MilkBucketItem){
                                         this.level().playSound((Player) null, this, SoundEvents.GENERIC_DRINK, SoundSource.HOSTILE, 2.0F, 1F);
@@ -2386,7 +2388,7 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
                                         }
                                     } else {
                                         if (e instanceof Player p) {
-                                            if (p.canEat(i.getItem().getFoodProperties().canAlwaysEat())) {
+                                            if (i.getItem().getFoodProperties() != null && p.canEat(i.getItem().getFoodProperties().canAlwaysEat())) {
                                                 if (!this.level().isClientSide()) {
                                                     i.finishUsingItem(this.level(), p);
                                                     if(i.getItem() instanceof LocacacaItem || i.getItem() instanceof NewLocacacaItem){
@@ -2396,10 +2398,12 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
                                             }
                                         } else if (e instanceof Animal an) {
                                             if (an.getHealth() < an.getMaxHealth()) {
-                                                if(i.getItem().getFoodProperties().getNutrition() == 0 && an.isFood(i)){
+                                                if(i.getItem().getFoodProperties() != null && i.getItem().getFoodProperties().getNutrition() == 0 && an.isFood(i)){
                                                     an.heal((float) 4);
                                                 } else if (an.isFood(i)){
-                                                    an.heal((float) i.getItem().getFoodProperties().getNutrition());
+                                                    if (i.getItem().getFoodProperties() != null) {
+                                                        an.heal((float) i.getItem().getFoodProperties().getNutrition());
+                                                    }
                                                 }
                                             } else if (an.canFallInLove() && !an.isBaby()) {
                                                 if (this.getUser() instanceof Player P) {

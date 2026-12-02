@@ -47,6 +47,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 public class PowersGER extends PowersGoldExperience {
+    private static final byte GO_BACK_TO_GE = 100;
+
     public PowersGER(LivingEntity self) {
         super(self);
     }
@@ -135,8 +137,27 @@ public class PowersGER extends PowersGoldExperience {
     }
 
     @Override
+    public boolean setPowerOther(int move, int lastMove) {
+        if (move == GO_BACK_TO_GE) {
+            if (!this.self.level().isClientSide() && hasNormalGEDisc()) {
+                boolean hadStandOut = ((StandUser) self).roundabout$getStand() != null;
+                goBackToGE();
+                if (hadStandOut) {
+                    ((StandUser) self).roundabout$summonStand(self.level(), true, true);
+                }
+            }
+            return true;
+        }
+        return super.setPowerOther(move, lastMove);
+    }
+
+    @Override
     public boolean replaceHudActively() {
         return hasNormalGEDisc() && geConfig().maxRequiemTime != -1;
+    }
+
+    public void goBackToGEClient() {
+        tryPowerPacket(GO_BACK_TO_GE);
     }
 
     public void goBackToGE(){
@@ -265,19 +286,15 @@ public class PowersGER extends PowersGoldExperience {
 
     // infinite death start
 
-    @Override
-    public boolean onKilledEntity(ServerLevel $$0, LivingEntity victim) {
-        if ( victim.getLastDamageSource() != null &&  victim.getLastDamageSource().is(ModDamageTypes.GER_STAND)) {
-            if (victim instanceof ServerPlayer serverPlayer) {
-                // look at PlayerEntityServer for how the death loop is handled
-                IPlayerEntity ipe = (IPlayerEntity) serverPlayer;
-                if (ipe.rdbt$getGerDeathLoops() <= 0) {
-                    ipe.rdbt$setGerDeathLoops(10);
-                    ((IPlayerEntityServer) serverPlayer).roundabout$setTemporaryGerSpawn(serverPlayer.blockPosition());
-                }
+    public static void tryTriggerInfiniteDeath(ServerPlayer serverPlayer, DamageSource source) {
+        if (source != null && source.is(ModDamageTypes.GER_STAND) && ClientNetworking.getAppropriateConfig().goldExperienceSettings.enableInfiniteDeath) {
+            // look at PlayerEntityServer for how the death loop is handled
+            IPlayerEntity ipe = (IPlayerEntity) serverPlayer;
+            if (ipe.rdbt$getGerDeathLoops() <= 0) {
+                ipe.rdbt$setGerDeathLoops(10);
+                ((IPlayerEntityServer) serverPlayer).roundabout$setTemporaryGerSpawn(serverPlayer.blockPosition());
             }
         }
-        return super.onKilledEntity($$0, victim);
     }
 
     // infinite death end

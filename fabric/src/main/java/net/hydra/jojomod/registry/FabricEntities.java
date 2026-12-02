@@ -234,6 +234,13 @@ public class FabricEntities {
                         EntityType.Builder.of(HatoNPC::new, MobCategory.MISC).
                                 sized(0.6f, 1.8f).clientTrackingRange(10).build(Roundabout.MOD_ID+":jojo_npc_hato")
                 );
+    public static final EntityType<NorisukeNPC> NORISUKE =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "jojo_npc_norisuke"),
+                    EntityType.Builder.of(NorisukeNPC::new, MobCategory.MISC).
+                            sized(0.6f, 1.8f).clientTrackingRange(10).build(Roundabout.MOD_ID+":jojo_npc_norisuke")
+            );
         public static final EntityType<ShizukaNPC> SHIZUKA =
                 Registry.register(
                         BuiltInRegistries.ENTITY_TYPE,
@@ -1004,6 +1011,20 @@ public class FabricEntities {
                         EntityType.Builder.<BladedBowlerHatEntity>of(BladedBowlerHatEntity::new, MobCategory.MISC).
                                 sized(0.5f, 0.5f).clientTrackingRange(16).build(Roundabout.MOD_ID+":bladed_bowler_hat")
                 );
+    public static final EntityType<SteelBallEntity> STEEL_BALL_PROJECTILE =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "steel_ball_projectile"),
+                    EntityType.Builder.<SteelBallEntity>of(SteelBallEntity::new, MobCategory.MISC).
+                            sized(0.5f, 0.5f).clientTrackingRange(16).build(Roundabout.MOD_ID+":steel_ball_projectile")
+            );
+    public static final EntityType<SpinThrownItemEntity> SPIN_THROWN_ITEM =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "spin_thrown_item"),
+                    EntityType.Builder.<SpinThrownItemEntity>of(SpinThrownItemEntity::new, MobCategory.MISC).
+                            sized(0.5f, 0.5f).clientTrackingRange(16).build(Roundabout.MOD_ID+":spin_thrown_item")
+            );
         public static final EntityType<RoundaboutBulletEntity> ROUNDABOUT_BULLET_ENTITY =
                 Registry.register(
                         BuiltInRegistries.ENTITY_TYPE,
@@ -1682,6 +1703,8 @@ public class FabricEntities {
                 ModEntities.SILVER_CHARIOT_PHARAOH =  SILVER_CHARIOT_PHARAOH;
                 ModEntities.THROWN_HARPOON = THROWN_HARPOON;
                 ModEntities.BLADED_BOWLER_HAT = BLADED_BOWLER_HAT;
+        ModEntities.STEEL_BALL_PROJECTILE = STEEL_BALL_PROJECTILE;
+        ModEntities.SPIN_THROWN_ITEM = SPIN_THROWN_ITEM;
                 ModEntities.ROUNDABOUT_BULLET_ENTITY = ROUNDABOUT_BULLET_ENTITY;
                 ModEntities.BAD_COMPANY_BULLET_ENTITY = BAD_COMPANY_BULLET_ENTITY;
                 ModEntities.BAD_COMPANY_TANK_MISSEL_ENTITY = BAD_COMPANY_TANK_MISSEL_ENTITY;
@@ -1788,6 +1811,7 @@ public class FabricEntities {
                 ModEntities.GUCCIO = GUCCIO;
                 ModEntities.RINGO = RINGO;
                 ModEntities.HATO = HATO;
+                ModEntities.NORISUKE = NORISUKE;
                 ModEntities.SHIZUKA = SHIZUKA;
                 ModEntities.CHAKA = CHAKA;
                 ModEntities.STEVE_NPC = STEVE_NPC;
@@ -1840,6 +1864,7 @@ public class FabricEntities {
                 FabricDefaultAttributeRegistry.register(SPIN_MASTER, SpinMaster.createAttributes());
                 FabricDefaultAttributeRegistry.register(RINGO, RingoNPC.createAttributes());
                 FabricDefaultAttributeRegistry.register(HATO, HatoNPC.createAttributes());
+                FabricDefaultAttributeRegistry.register(NORISUKE, NorisukeNPC.createAttributes());
                 FabricDefaultAttributeRegistry.register(SHIZUKA, ShizukaNPC.createAttributes());
                 FabricDefaultAttributeRegistry.register(CHAKA, ChakaNPC.createAttributes());
                 FabricDefaultAttributeRegistry.register(POCOLOCO, PocolocoNPC.createAttributes());

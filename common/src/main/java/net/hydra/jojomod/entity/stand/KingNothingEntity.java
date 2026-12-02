@@ -238,6 +238,8 @@ public class KingNothingEntity extends FollowingStandEntity {
                                     && !($$2.getBlock() instanceof FenceBlock)
                                     && !($$2.getBlock() instanceof FenceGateBlock)
                                     && !($$2.getBlock() instanceof SlabBlock)
+                                    && !($$2.getBlock() instanceof DoorBlock)
+                                    && !($$2.getBlock() instanceof TrapDoorBlock)
                                     && !($$2.getBlock() instanceof AnvilBlock) && !($$2.getBlock() instanceof BellBlock)
                                     && !($$2.getBlock() instanceof RodBlock) && $$2.isSuffocating(this.level(), $$1x)
                                     && Shapes.joinIsNotEmpty(

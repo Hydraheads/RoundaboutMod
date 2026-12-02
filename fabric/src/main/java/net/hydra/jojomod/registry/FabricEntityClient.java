@@ -155,6 +155,8 @@ public class FabricEntityClient {
         EntityRendererRegistry.register(FabricEntities.STEP_RULE, StepRuleRenderer::new);
 
         EntityRendererRegistry.register(FabricEntities.BLADED_BOWLER_HAT, BladedBowlerHatRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.STEEL_BALL_PROJECTILE, SteelBallRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.SPIN_THROWN_ITEM, ThrownItemRenderer::new);
         EntityRendererRegistry.register(FabricEntities.ROUNDABOUT_BULLET_ENTITY, RoundaboutBulletEntityRenderer::new);
         EntityRendererRegistry.register(FabricEntities.BAD_COMPANY_BULLET_ENTITY, BadCompanyBulletEntityRenderer::new);
         EntityRendererRegistry.register(FabricEntities.BAD_COMPANY_TANK_MISSEL_ENTITY, BadCompanyTankMisselRenderer::new);
@@ -225,6 +227,7 @@ public class FabricEntityClient {
         EntityRendererRegistry.register(FabricEntities.GUCCIO, VisageBasisRenderer::new);
         EntityRendererRegistry.register(FabricEntities.RINGO, VisageBasisRenderer::new);
         EntityRendererRegistry.register(FabricEntities.HATO, VisageBasisRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.NORISUKE, VisageBasisRenderer::new);
         EntityRendererRegistry.register(FabricEntities.SHIZUKA, VisageBasisRenderer::new);
         EntityRendererRegistry.register(FabricEntities.CHAKA, VisageBasisRenderer::new);
         EntityRendererRegistry.register(FabricEntities.STEVE_NPC, PlayerNPCRenderer::new);
@@ -266,7 +269,7 @@ public class FabricEntityClient {
         EntityRendererRegistry.register(FabricEntities.GINKGO_BOAT, context -> new GinkgoBoatRenderer(context, false));
         EntityRendererRegistry.register(FabricEntities.GINKGO_CHEST_BOAT, context -> new GinkgoBoatRenderer(context, true));
 
-        EntityRendererRegistry.register(FabricEntities.METALLICA_KNIFE, KnifeRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.METALLICA_KNIFE, MetallicaKnifeRenderer::new);
 
         EntityRendererRegistry.register(FabricEntities.BONE_PROJECTILE, BoneProjectileRenderer::new);
         TrailRenderer.init();
@@ -493,6 +496,8 @@ public class FabricEntityClient {
         ModStrayModels.BackpackPart = new BackpackPart();
         ModStrayModels.AvdolHairPart = new AvdolHairPart();
         ModStrayModels.JosukeDecalsPart = new JosukeDecalsPart();
+        ModStrayModels.SkirtPart = new SkirtPart();
+        ModStrayModels.YasuhoHairPart = new YasuhoHairPart();
         ModStrayModels.TasselHatPart = new TasselHatPart();
         ModStrayModels.ratTailPart = new RatTailPart();
         ModStrayModels.ratLeftLegPart = new RatLeftLegPart();
@@ -572,9 +577,11 @@ public class FabricEntityClient {
         ModStrayModels.COLT_REVOLVER_MODEL = new ColtRevolverModel();
         ModStrayModels.JACKAL_RIFLE_MODEL = new JackalRifleModel();
         ModStrayModels.BERETTA_PISTOL_MODEL = new BerettaPistolModel();
+        ModStrayModels.STEEL_BALL_MODEL = new SteelBallModel();
         ModStrayModels.FirstPersonSnubnoseModel = new FirstPersonSnubnoseModel();
         ModStrayModels.FirstPersonTommyGunModel = new FirstPersonTommyGunModel();
         ModStrayModels.FirstPersonColtRevolverModel = new FirstPersonColtRevolverModel();
         ModStrayModels.FirstPersonBerettaPistolModel = new FirstPersonBerettaPistolModel();
+        ModStrayModels.FirstPersonSteelBallModel = new FirstPersonSteelBallModel();
     }
 }

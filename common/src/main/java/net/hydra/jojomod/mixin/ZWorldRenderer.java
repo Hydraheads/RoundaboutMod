@@ -23,6 +23,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.FishingHook;
 import org.joml.Matrix4f;
 import org.joml.Vector3d;
+import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -34,6 +35,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 import oshi.util.tuples.Pair;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -254,32 +257,48 @@ public class ZWorldRenderer {
         if (ClientUtil.getPlayer() != null
                 && ((StandUser) ClientUtil.getPlayer()).roundabout$getStandPowers() instanceof PowersKingNothing pkn) {
             if (pkn.isTrackingItem() || pkn.isTrackingMemorizedScent()) {
-                int color = pkn.getVisualInfo().highlightColor();
+                int hexColor = pkn.getVisualInfo().highlightColor();
                 Set<BlockPos> alreadyRendered = new HashSet<>();
+                Vector3f color = new Vector3f(((hexColor >> 16) & 0xFF) / 255.0F, ((hexColor >> 8) & 0xFF) / 255.0F,
+                        (hexColor & 0xFF) / 255.0F);
                 for (Pair<BlockPos, BlockPos> posPair : pkn.highlightBPosPairs) {
                     ClientEffectUtil.renderPurpleBox(poseStack,
                             mc.renderBuffers().bufferSource(),
                             camera,
                             posPair.getA(),
                             posPair.getB(),
-                         ((color >> 16) & 0xFF) / 255.0F,
-                         ((color >> 8) & 0xFF) / 255.0F,
-                         (color & 0xFF) / 255.0F,
+                            color.x,
+                            color.y,
+                            color.z,
                          1.0f);
                     alreadyRendered.add(posPair.getA());
                     alreadyRendered.add(posPair.getB());
                 }
-                for (BlockPos pos : pkn.highlightBPosses) {
-                    if (alreadyRendered.contains(pos)) continue;
-                    ClientEffectUtil.renderPurpleBox(poseStack,
-                            mc.renderBuffers().bufferSource(),
-                            camera,
-                            pos,
-                            pos,
-                            ((color >> 16) & 0xFF) / 255.0F,
-                            ((color >> 8) & 0xFF) / 255.0F,
-                            (color & 0xFF) / 255.0F,
-                            1.0f);
+                for (PowersKingNothing.HighlightBlockPos pos : pkn.highlightBPosses) {
+                    if (alreadyRendered.contains(pos.pos())) continue;
+                    if (pos.highlightThroughWalls()) {
+                        ClientEffectUtil.highlightBlocksThroughWalls(
+                                poseStack,
+                                mc.renderBuffers().bufferSource(),
+                                camera,
+                                Collections.singletonList(pos.pos()),
+                                color.x, // R
+                                color.y, // G
+                                color.z, // B (makes diver down's green/teal color for highlighting)
+                                1.0F // A
+                        );
+                    }
+                    else {
+                        ClientEffectUtil.renderPurpleBox(poseStack,
+                                mc.renderBuffers().bufferSource(),
+                                camera,
+                                pos.pos(),
+                                pos.pos(),
+                                color.x,
+                                color.y,
+                                color.z,
+                                1.0f);
+                    }
                 }
             }
         }

@@ -682,7 +682,7 @@ public class AdvancedConfig implements Cloneable {
             )
     );
 
-    public Set<String> kingNothingBlockGroupsV4 = new HashSet<>(
+    public Set<String> kingNothingBlockGroupsV6 = new HashSet<>(
             Arrays.asList(
                     "iron_ore:minecraft:iron_ore",
                     "iron_ore:minecraft:deepslate_iron_ore",
@@ -771,10 +771,11 @@ public class AdvancedConfig implements Cloneable {
             )
     );
 
-    public Set<String> kingNothingBlockSniffBlacklist = new HashSet<>(
+    public Set<String> kingNothingBlockSniffBlacklistV3 = new HashSet<>(
             Arrays.asList(
                     "minecraft:barrier",
-                    "minecraft:bedrock"
+                    "minecraft:piston",
+                    "minecraft:sticky_piston"
             )
     );
 
@@ -785,7 +786,7 @@ public class AdvancedConfig implements Cloneable {
             )
     );
 
-    public Set<String> kingNothingBlockSniffOverridesV3 = new HashSet<>(
+    public Set<String> kingNothingBlockSniffOverridesV5 = new HashSet<>(
             Arrays.asList(
                     "minecraft:bamboo_sapling:minecraft:bamboo",
                     "minecraft:attached_melon_stem:minecraft:melon_stem",

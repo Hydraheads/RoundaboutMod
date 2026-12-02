@@ -3543,6 +3543,8 @@ public class PowersD4C extends NewPunchingStand {
             case D4CEntity.INVERSE -> "inverse";
             case D4CEntity.MELON -> "melon";
             case D4CEntity.PORTAL -> "portal";
+            case D4CEntity.DRIPSTONE -> "dripstone";
+            case D4CEntity.FREEZING -> "freezing";
             default -> "base";
         };
     }
@@ -3562,8 +3564,10 @@ public class PowersD4C extends NewPunchingStand {
                 $$1.add(D4CEntity.PORTAL);
                 $$1.add(D4CEntity.BLACK_WHITE);
                 $$1.add(D4CEntity.REVERSE);
-            } if (Level > 3 || bypass){
                 $$1.add(D4CEntity.CHOCOLATE);
+            } if (Level > 3 || bypass){
+                $$1.add(D4CEntity.DRIPSTONE);
+                $$1.add(D4CEntity.FREEZING);
                 $$1.add(D4CEntity.DEPARTURE);
                 $$1.add(D4CEntity.PROMO);
             } if (Level > 4 || bypass){

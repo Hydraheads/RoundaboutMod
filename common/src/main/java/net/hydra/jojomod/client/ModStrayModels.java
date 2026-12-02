@@ -30,6 +30,7 @@ public class ModStrayModels {
     public static FirstPersonColtRevolverModel FirstPersonColtRevolverModel;
     public static FirstPersonJackalRifleModel FirstPersonJackalRifleModel;
     public static FirstPersonBerettaPistolModel FirstPersonBerettaPistolModel;
+    public static FirstPersonSteelBallModel FirstPersonSteelBallModel;
     public static HeyYaModel HEY_YA;
     public static CenturyBoyModel CENTURY_BOY;
     public static CatchTheRainbowModel CATCH_THE_RAINBOW;
@@ -88,6 +89,8 @@ public class ModStrayModels {
     public static AvdolHairPart AvdolHairPart;
     public static JohngalliaHairPart JohngalliaHairPart;
     public static JosukeDecalsPart JosukeDecalsPart;
+    public static SkirtPart SkirtPart;
+    public static YasuhoHairPart YasuhoHairPart;
     public static TasselHatPart TasselHatPart;
     public static RatHatPart ratHatPart;
     public static TimHatPart timHatPart;
@@ -174,4 +177,5 @@ public class ModStrayModels {
     public static ColtRevolverModel COLT_REVOLVER_MODEL;
     public static JackalRifleModel JACKAL_RIFLE_MODEL;
     public static BerettaPistolModel BERETTA_PISTOL_MODEL;
+    public static SteelBallModel STEEL_BALL_MODEL;
 }

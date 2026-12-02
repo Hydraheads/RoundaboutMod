@@ -196,6 +196,7 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
     public boolean isHattan = false;
     public boolean isKillerQueen = false;
     public float manhattanDamage = 0.0F;
+    public float manhattanStandDamage = 0.0F;
 
     @Override
     public void onHitEntity(EntityHitResult result) {
@@ -292,7 +293,6 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
                 }
             } else {
                 boolean didDamage = livingEntity.hurt(ModDamageTypes.of(level(), getDamageType(), this, this.getOwner()), damageManhattan);
-
                 if (didDamage) {
                     applyEffect(livingEntity);
                     PowersGoldExperience.applyTreeImbueOnProjectileHit(this, livingEntity);
@@ -350,18 +350,10 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
 
     protected void doPostHurtXtraDamage(LivingEntity target) {
         /*Bonus stand damage for Manhattan Transfer*/
-        float mult = this.getAmmoType() == TOMMY_GUN ? 0.1F : 1F;
-        float amount = 0;
-        float finalDamage = 0;
-        if(target instanceof Player || MainUtil.isBossMob(target)){
-            amount = (1 + manhattanDamage / 8)*0.7F;
-            if (this.getAmmoType() == SNIPER){amount+=0.5F;}
-        } else {
-            amount = 1 + manhattanDamage / 5;
-        }
-        finalDamage = amount <= 4 ? amount : 4;
-
-        target.hurt(ModDamageTypes.of(level(), ModDamageTypes.STAND, this, this.getOwner()), finalDamage * mult);
+        float balanceDamage = target instanceof Player || MainUtil.isBossMob(target) || this.getAmmoType() == TOMMY_GUN ? manhattanStandDamage / 1.75f : manhattanStandDamage / 1.5f;
+        float mult = this.getAmmoType() == TOMMY_GUN ? 0.25F : 1F;
+        System.out.println(Math.min(balanceDamage, 8) * mult);
+        target.hurt(ModDamageTypes.of(level(), ModDamageTypes.STAND, this, this.getOwner()), Math.min(balanceDamage, 8) * mult);
     }
 
     @Override
