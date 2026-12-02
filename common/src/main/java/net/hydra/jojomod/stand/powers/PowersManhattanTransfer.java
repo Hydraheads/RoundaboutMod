@@ -159,6 +159,10 @@ public class PowersManhattanTransfer extends NewDashPreset {
     @Override
     public void onStandSummon(boolean desummon) {
         if(desummon){
+            switchCursorModeClient();
+            if(visionModeClient){
+                switchVisionClient();
+            }
             if(this.getStandEntity(this.getSelf()) instanceof ManhattanTransferEntity ME){
                 ME.isDesummoning = true;
             }
@@ -369,7 +373,9 @@ public class PowersManhattanTransfer extends NewDashPreset {
             }
             else{
                 visionModeClient = false;
-                PE.displayClientMessage(Component.translatable("text.roundabout.manhattan_transfer.wind_vision_off").withStyle(ChatFormatting.DARK_AQUA), true);
+                if(this.getStandEntity(self) != null && this.getStandEntity(self).forceDespawnSet) {
+                    PE.displayClientMessage(Component.translatable("text.roundabout.manhattan_transfer.wind_vision_off").withStyle(ChatFormatting.DARK_AQUA), true);
+                }
             }
         }
     }
@@ -521,6 +527,12 @@ public class PowersManhattanTransfer extends NewDashPreset {
             } else {
                 ME.setDodgeRainTicks(0);
                 ((StandUser) ME).roundabout$getStandPowers().stopSoundsIfNearby(SoundIndex.ITEM_GROUP, 100, false);
+            }
+
+            if(!this.hasStandActive(self) || this.getStandEntity(self) == null || this.getStandEntity(self) != null && this.getStandEntity(self).forceDespawnSet){
+                syncHattanStatusCursor(PowersManhattanTransfer.FALSE_HATTAN);
+                currentHattanStatusCursor = PowersManhattanTransfer.FALSE_HATTAN;
+                cursorMode = false;
             }
 
             if (!hasStandActive(this.getSelf())) {

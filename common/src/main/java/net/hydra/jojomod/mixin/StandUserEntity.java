@@ -1698,7 +1698,9 @@ public abstract class StandUserEntity extends Entity implements StandUser {
 
         if(this.roundabout$getGrabberSabbath() != 0){
             Entity ent = this.level().getEntity(roundabout$getGrabberSabbath());
-           // this.roundabout$setDazed((byte)40);
+            if(!MainUtil.isBossMob(rdbt$this()) && rdbt$this() instanceof Mob mob){
+                mob.setNoAi(true);
+            }
             if(ent == null){
                 this.roundabout$setGrabberSabbath(0);
             } else if(ent instanceof LivingEntity lent) {
@@ -1709,7 +1711,9 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 }
             }
         } else {
-           // this.roundabout$setDazed((byte)0);
+            if(rdbt$this() instanceof Mob mob){
+                mob.setNoAi(false);
+            }
         }
 
         // if (StandID > -1) {

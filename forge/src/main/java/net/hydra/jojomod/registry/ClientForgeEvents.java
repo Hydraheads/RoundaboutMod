@@ -263,6 +263,7 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.VALENTINE.get(), VisageBasisRenderer::new);
         event.registerEntityRenderer(ForgeEntities.RINGO.get(), VisageBasisRenderer::new);
         event.registerEntityRenderer(ForgeEntities.HATO.get(), VisageBasisRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.NORISUKE.get(), VisageBasisRenderer::new);
         event.registerEntityRenderer(ForgeEntities.POCOLOCO.get(), VisageBasisRenderer::new);
         event.registerEntityRenderer(ForgeEntities.GUCCIO.get(), VisageBasisRenderer::new);
         event.registerEntityRenderer(ForgeEntities.SHIZUKA.get(), VisageBasisRenderer::new);
@@ -528,6 +529,8 @@ public class ClientForgeEvents {
         ModStrayModels.SchoolHatPart = new SchoolHatPart();
         ModStrayModels.AvdolHairPart = new AvdolHairPart();
         ModStrayModels.JosukeDecalsPart = new JosukeDecalsPart();
+        ModStrayModels.SkirtPart = new SkirtPart();
+        ModStrayModels.YasuhoHairPart = new YasuhoHairPart();
         ModStrayModels.TasselHatPart = new TasselHatPart();
         ModStrayModels.ratTailPart = new RatTailPart();
         ModStrayModels.ratHatPart = new RatHatPart();

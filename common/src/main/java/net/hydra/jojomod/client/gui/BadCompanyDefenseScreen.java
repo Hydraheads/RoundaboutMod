@@ -35,12 +35,32 @@ public class BadCompanyDefenseScreen extends Screen {
     public boolean isPauseScreen() { return false;}
 
     public int currentlyHovered;
+    public int currentlyActionHovered;
     public int lastChangedConfig = -1;
     private int firstMouseX;
     private int firstMouseY;
     private boolean setFirstMousePos;
     public boolean zHeld;
-    private final List<SwitchSelect> slots = Lists.newArrayList();
+
+    private final List<TroopSelect> selectionButtons = Lists.newArrayList();
+    private final List<ActionButton> actionButtons = Lists.newArrayList();
+    private final List<PositionLocation> positions = Lists.newArrayList();
+    private PositionLocation selectedPosition = null;
+    private final int CANVAS_SIZE = 320;
+
+    private final byte
+            EMPTY = 0,
+            INFANTRYMEN = 1,
+            INFANTRY_BUNDLE = 2,
+            TANK = 3,
+            PLANE =4,
+
+            SAVE = 0,
+            LOAD = 1,
+            ACTIVATE = 2,
+            CLEAR = 3;
+
+    private byte currentlySelected = EMPTY;
 
     @Override
     protected void init() {
@@ -50,32 +70,58 @@ public class BadCompanyDefenseScreen extends Screen {
         currentlyHovered = -1;
         lastChangedConfig = -1;
 
-        int offsetCenter = 20;
-        int centerX = this.width / 2-12;
-        int centerY = this.height / 2-12;
-        int Yoffset = -6;
+        int offsetButton = 22;
+        int centerX = this.width / 2 + 30;
+        int centerY = this.height / 2;
 
-        /*this.slots.add(new SwitchSelect(TROOP, centerX-offsetCenter, centerY-offsetCenter + Yoffset,
-                Component.translatable("roundabout.troop_select.troop")));
-        this.slots.add(new SwitchSelect(BUNDLE, centerX+offsetCenter, centerY-offsetCenter + Yoffset,
-                Component.translatable("roundabout.troop_select.bundle")));
-        this.slots.add(new SwitchSelect(HELICOPTER, centerX-offsetCenter-12, centerY+offsetCenter + Yoffset-6,
-                Component.translatable("roundabout.troop_select.helicopter")));
-        this.slots.add(new SwitchSelect(TANK, centerX+offsetCenter+12, centerY+offsetCenter + Yoffset-6,
-                Component.translatable("roundabout.troop_select.tank")));
-        this.slots.add(new SwitchSelect(MINE, centerX, centerY+offsetCenter + Yoffset+12,
-                Component.translatable("roundabout.troop_select.mine")));*/
+        int XBase = 40;
+
+        //selectionButtons.add(new TroopSelect(EMPTY, centerX, centerY-85,Component.translatable("roundabout.troop_formation.remove")));
+        selectionButtons.add(new TroopSelect(INFANTRYMEN, centerX+XBase, centerY+40,Component.translatable("roundabout.troop_formation.infantrymen")));
+        selectionButtons.add(new TroopSelect(INFANTRY_BUNDLE, centerX+XBase+offsetButton, centerY+40,Component.translatable("roundabout.troop_formation.infantry_bundle")));
+        selectionButtons.add(new TroopSelect(TANK, centerX+XBase, centerY+40+offsetButton,Component.translatable("roundabout.troop_formation.tank")));
+        selectionButtons.add(new TroopSelect(PLANE, centerX+XBase+offsetButton, centerY+40+offsetButton,Component.translatable("roundabout.troop_formation.plane")));
+
+        actionButtons.add(new ActionButton(SAVE, centerX+XBase+offsetButton, centerY-18,Component.translatable("roundabout.troop_formation.save")) {
+            @Override
+            public void onPressed() {
+                // TODO: save current formation
+            }
+        });
+        actionButtons.add(new ActionButton(LOAD, centerX+XBase+offsetButton, centerY-18-offsetButton,Component.translatable("roundabout.troop_formation.save")) {
+            @Override
+            public void onPressed() {
+                // TODO: load saved formation
+            }
+        });
+        actionButtons.add(new ActionButton(ACTIVATE, centerX+XBase+offsetButton, centerY+40-offsetButton-4,Component.translatable("roundabout.troop_formation.activate")) {
+            @Override
+            public void onPressed() {
+                // TODO: command troops to enter formation
+            }
+        });
+        actionButtons.add(new ActionButton(CLEAR, centerX+XBase+offsetButton, centerY-30-offsetButton-26,Component.translatable("roundabout.troop_formation.clear")) {
+            @Override
+            public void onPressed() {
+                // TODO: Clear formation
+            }
+        });
+
+        int MapCenterX = centerX - 50;
+        int MapCenterY = centerY;
+        positions.add(new PositionLocation(PositionLocation.RED, MapCenterX-10, MapCenterY-9));
 
     }
-
-
 
     @Override
     public boolean mouseReleased(double $$0, double $$1, int $$2) {
         if ($$2 == 0) {
             selectCurrentHoveredTroop(false);
         }else {
-            this.exitDefenseScreen();
+            if (selectedPosition != null ){
+                selectedPosition.setValue(EMPTY);
+            }
+            //this.exitDefenseScreen();
         }
 
         return super.mouseReleased($$0, $$1, $$2);
@@ -92,59 +138,75 @@ public class BadCompanyDefenseScreen extends Screen {
         RenderSystem.enableBlend();
         int k = this.width / 2;
         int l = this.height / 2;
-        guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, k- 52, l - 71- 60, 0.0f, 236.0f, 105, 20, 256, 256);
+        guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, k- 52, l - 71- 40, 0.0f, 236.0f, 105, 20, CANVAS_SIZE, CANVAS_SIZE);
         guiGraphics.pose().popPose();
         super.render(guiGraphics, i, j, f);
-        guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, k - 94, l-85, 0.0f, 0.0f, 187, 170, 256, 256);
+        guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, k - 94 - 50 + 30, l-85, 0.0f, 0.0f, 187, 170, CANVAS_SIZE, CANVAS_SIZE);
 
+        Component str = Component.translatable("roundabout.bad_company.formation_edit");
 
-        Component str = Component.translatable("roundabout.bad_company.troop_select");
-
-        guiGraphics.drawCenteredString(this.font, str , this.width / 2, l - 60, -1);
+        guiGraphics.drawCenteredString(this.font, str , k, l - 104, -1);
 
         int lastState = currentlyHovered;
+        int lastActionState = currentlyActionHovered;
 
         currentlyHovered = -1;
-        /*(for (SwitchSelect slot : slots) {
+        currentlyActionHovered = -1;
+        for (TroopSelect slot : selectionButtons) {
             slot.render(guiGraphics, i, j, f);
             if (slot.isHoveredOrFocused()) {
                 currentlyHovered = slot.context;
             }
-        }*/
+        }
+        for (ActionButton slot : actionButtons) {
+            slot.render(guiGraphics, i, j, f);
+            if (slot.isHoveredOrFocused()) {
+                currentlyActionHovered = slot.context;
+            }
+        }
+        for (PositionLocation slot : positions) {
+            slot.render(guiGraphics, i, j, f);
+            if (slot.isHoveredOrFocused()) {
+                selectedPosition = slot;
+            }
+        }
 
-        if (currentlyHovered != -1 && lastState != currentlyHovered) {
+        if ((currentlyHovered != -1 && lastState != currentlyHovered) || (currentlyActionHovered != -1 && lastActionState != currentlyActionHovered)) {
             SoundManager soundmanager = Minecraft.getInstance().getSoundManager();
             soundmanager.play(SimpleSoundInstance.forUI(ModSounds.BC_UI_SELECT_EVENT, (float) (0.95 + (Math.random() * 0.1F))));
         }
-        if (this.currentlyHovered != -1) {
-            Component text = slots.get(currentlyHovered).name;
 
-            guiGraphics.drawCenteredString(this.font, text, this.width / 2, this.height / 2 - 31 + 90, -1);
+        if (currentlySelected != 0) {
+            int iconX = i + 4;
+            int iconY = j + 4;
+            guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, iconX, iconY, 112 + currentlySelected * 16, 224, 16, 16, CANVAS_SIZE, CANVAS_SIZE);
         }
 
     }
 
     private void selectCurrentHoveredTroop(boolean safeSelect) {
         if (currentlyHovered != -1) {
-            if (safeSelect && lastChangedConfig == currentlyHovered) {
-                return;
-            }
-            if (Minecraft.getInstance().player != null && ((StandUser)Minecraft.getInstance().player).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
-                PBC.selectedTroop(currentlyHovered);
+            currentlySelected = (byte) currentlyHovered;
+            /*if (Minecraft.getInstance().player != null && ((StandUser)Minecraft.getInstance().player).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
+                //PBC.selectedTroop(currentlyHovered);
                 lastChangedConfig = currentlyHovered;
-            }
+            }*/
+        }else if (currentlyActionHovered != -1) {
+
+        }else if (selectedPosition != null && currentlySelected != -1){
+            selectedPosition.setValue(currentlySelected);
         }
     }
 
-    public class SwitchSelect extends AbstractWidget {
-        public int context;
+    public class TroopSelect extends AbstractWidget {
+        public int context = EMPTY;
         public int xoff;
         public int yoff;
         private boolean isSelected;
         final Component name;
 
-        public SwitchSelect(int context, int xoff, int yoff, Component name) {
-            super(xoff, yoff, 24, 24, name);
+        public TroopSelect(int context, int xoff, int yoff, Component name) {
+            super(xoff, yoff, 20, 20, name);
             this.context = context;
             this.xoff = xoff;
             this.yoff = yoff;
@@ -165,18 +227,128 @@ public class BadCompanyDefenseScreen extends Screen {
 
 
         private void renderSlot(GuiGraphics guiGraphics) {
-            guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX(), this.getY(), isHoveredOrFocused() ? 24 : 0, 0, 24, 24, 192, 192);
+            guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX(), this.getY(), isHoveredOrFocused() ? 116 : 96, 176, 20, 20, CANVAS_SIZE, CANVAS_SIZE);
         }
 
         private void renderIcon(GuiGraphics guiGraphics) {
-            guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX()+3, this.getY()+3, context*18, 24, 18, 18, 192, 192);
+            guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX()+2, this.getY()+2, 112 + context*16, 224, 16, 16, CANVAS_SIZE, CANVAS_SIZE);
         }
+
 
         @Override
         protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
             this.defaultButtonNarrationText(narrationElementOutput);
         }
     }
+    public class PositionLocation extends AbstractWidget {
+        public int context = EMPTY;
+        public static final int
+                PINK = 0,
+                YELLOW = 1,
+                BLUE = 2,
+                GREEN = 3,
+                RED = 4;
+
+        private int color = 0;
+        public int xoff;
+        public int yoff;
+        private boolean isSelected;
+
+        public PositionLocation(int color, int xoff, int yoff) {
+            super(xoff, yoff, 19, 18, Component.empty());
+            this.color = color;
+            this.xoff = xoff;
+            this.yoff = yoff;
+        }
+
+        @Override
+        protected void renderWidget(GuiGraphics guiGraphics, int i, int i1, float v) {
+            renderSlot(guiGraphics);
+            renderIcon(guiGraphics);
+        }
+
+        public void setSelected(boolean bl) {
+            this.isSelected = bl;
+        }
+
+        private void renderSlot(GuiGraphics guiGraphics) {
+            //guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX(), this.getY(), isHoveredOrFocused() ? 116 : 96, 176, 20, 20, CANVAS_SIZE, CANVAS_SIZE);
+            if (color == RED) {
+                if (isHoveredOrFocused()) {
+                    guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX()-1, this.getY()-3, 160, 174, 21, 24, CANVAS_SIZE, CANVAS_SIZE);
+                }
+            }
+        }
+
+        private void renderIcon(GuiGraphics guiGraphics) {
+            if (context == EMPTY) {return;}
+
+            int iconX = 0;
+            int iconY = 145;
+
+            if (context == INFANTRYMEN) { iconX = 177; }
+            else if (context == INFANTRY_BUNDLE) { iconX = 200; }
+            else if (context == TANK) { iconX = 223; }
+            else if (context == PLANE) { iconX = 246; }
+
+            guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX()-1, this.getY(), iconX, iconY, 21, 18, CANVAS_SIZE, CANVAS_SIZE);
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
+            this.defaultButtonNarrationText(narrationElementOutput);
+        }
+
+        public void setValue(int value) { context = value; }
+    }
+
+    public class ActionButton extends AbstractWidget {
+        public int context = EMPTY;
+        public int xoff;
+        public int yoff;
+        private boolean isSelected;
+        final Component name;
+
+        public ActionButton(int context, int xoff, int yoff, Component name) {
+            super(xoff, yoff, 20, 20, name);
+            this.context = context;
+            this.xoff = xoff;
+            this.yoff = yoff;
+            this.name = name;
+        }
+
+        public Component getName() {return name; }
+
+        @Override
+        protected void renderWidget(GuiGraphics guiGraphics, int i, int i1, float v) {
+            renderSlot(guiGraphics);
+            renderIcon(guiGraphics);
+        }
+
+        public void setSelected(boolean bl) {
+            this.isSelected = bl;
+        }
+
+
+        private void renderSlot(GuiGraphics guiGraphics) {
+            guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX(), this.getY(), isHoveredOrFocused() ? 116 : 96, 176, 20, 20, CANVAS_SIZE, CANVAS_SIZE);
+        }
+
+        private void renderIcon(GuiGraphics guiGraphics) {
+            guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX()+2, this.getY()+2, 112 + context*16, 208, 16, 16, CANVAS_SIZE, CANVAS_SIZE);
+        }
+
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
+            this.defaultButtonNarrationText(narrationElementOutput);
+        }
+
+        public void onPressed() {
+
+        }
+    }
+
 
     public boolean roundabout$sameKeyOne(KeyMapping key1){
         return (key1.isDown() || (key1.same(this.minecraft.options.keyLoadHotbarActivator) && this.minecraft.options.keyLoadHotbarActivator.isDown())

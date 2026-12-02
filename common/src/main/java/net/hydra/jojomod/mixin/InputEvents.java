@@ -300,7 +300,12 @@ public abstract class InputEvents implements IInputEvents {
                     ci.setReturnValue(false);
                 return;
             }
-            if (itemStack.getItem() != null && itemStack.getItem() instanceof SteelBallItem steelBall && steelBall.interceptAttack(itemStack, player) && !player.getCooldowns().isOnCooldown(itemStack.getItem())) {
+            if (itemStack.getItem() != null && itemStack.getItem() instanceof FirearmItem && ((FirearmItem) itemStack.getItem()).interceptAttack(itemStack, player) && !player.getCooldowns().isOnCooldown(itemStack.getItem())) {
+                ci.setReturnValue(false);
+                C2SPacketUtil.gunShot();
+                return;
+            }
+            if (itemStack.getItem() != null && (itemStack.getItem() instanceof SteelBallItem steelBall && steelBall.interceptAttack(itemStack, player)) && !player.getCooldowns().isOnCooldown(itemStack.getItem())) {
                 ci.setReturnValue(false);
                 C2SPacketUtil.gunShot();
                 return;
@@ -309,7 +314,7 @@ public abstract class InputEvents implements IInputEvents {
 
             boolean isMining = (standComp.roundabout$getActivePower() == PowerIndex.MINING);
             if (standComp.roundabout$isDazed() || ((TimeStop) player.level()).CanTimeStopEntity(player) ||
-                    player.hasEffect(ModEffects.IMPRINTING)) {
+                    player.hasEffect(ModEffects.IMPRINTING) || ((StandUser)player).roundabout$getGrabberSabbath() != 0) {
                 ci.setReturnValue(true);
                 return;
             } else if ((PowerTypes.hasStandActive(player) && standComp.roundabout$getStandPowers().interceptAttack())
@@ -575,7 +580,7 @@ public abstract class InputEvents implements IInputEvents {
                 }
 
                 isMining = (standComp.roundabout$getActivePower() == PowerIndex.MINING);
-                if (standComp.roundabout$isDazed() || ((TimeStop)player.level()).CanTimeStopEntity(player)) {
+                if (standComp.roundabout$isDazed() || ((TimeStop)player.level()).CanTimeStopEntity(player) || ((StandUser)player).roundabout$getGrabberSabbath() != 0) {
                     if (!$$0){
                         this.missTime = 0;
                     }
@@ -902,7 +907,7 @@ public abstract class InputEvents implements IInputEvents {
                 return;
             }
 
-            if (standComp.roundabout$isDazed() || ((TimeStop)player.level()).CanTimeStopEntity(player)) {
+            if (standComp.roundabout$isDazed() || ((TimeStop)player.level()).CanTimeStopEntity(player) || standComp.roundabout$getGrabberSabbath() != 0) {
                 ci.cancel();
                 return;
             } else if (PowerTypes.hasStandActive(this.player)) {
@@ -1054,7 +1059,7 @@ public abstract class InputEvents implements IInputEvents {
             return;
         }
 
-        if (standComp.roundabout$isDazed() || ((TimeStop)player.level()).CanTimeStopEntity(player)) {
+        if (standComp.roundabout$isDazed() || ((TimeStop)player.level()).CanTimeStopEntity(player) || standComp.roundabout$getGrabberSabbath() != 0) {
             return;
         } else if (PowerTypes.hasStandActive(this.player)) {
             if (standComp.roundabout$isGuardInput() || standComp.roundabout$isBarraging() || standComp.roundabout$isClashing() || standComp.roundabout$getStandPowers().cancelItemUse()) {

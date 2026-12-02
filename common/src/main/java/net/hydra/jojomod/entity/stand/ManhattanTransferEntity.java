@@ -690,6 +690,16 @@ public class ManhattanTransferEntity extends StandEntity {
     private void setShootRotationX(float shootX){shootRotationXHattan = shootX;}
     private void setShootRotationY(float shootY){shootRotationYHattan = shootY;}
 
+    private int cursorSTOPticks = 0;
+
+    public int getCursorSTOPticks(){
+        return cursorSTOPticks;
+    }
+
+    public void setCursorSTOPticks(int i){
+        cursorSTOPticks = i;
+    }
+
     public void cursorTick(LivingEntity lent){
         if(lent != null){
             Vec3 rots = this.getRotationsCursor(lent);
@@ -699,8 +709,11 @@ public class ManhattanTransferEntity extends StandEntity {
 
                     if(this.getUser() != null && ((StandUser)this.getUser()).roundabout$getStandPowers() instanceof PowersManhattanTransfer MT) {
                         if(MT.isClient()) {
-                            if (standDistance < Math.max(0.8f, standDistance / 3)) {
+                            if (standDistance < Math.max(0.8f, standDistance / 3) || getCursorSTOPticks() >= 1) {
                                 MT.syncHattanStatusCursor(PowersManhattanTransfer.TRUE_HATTAN);
+                                if(getCursorSTOPticks() < 1) {
+                                    setCursorSTOPticks(10);
+                                }
                             } else {
                                 MT.syncHattanStatusCursor(PowersManhattanTransfer.FALSE_HATTAN);
                             }
@@ -760,14 +773,20 @@ public class ManhattanTransferEntity extends StandEntity {
             stopsManhattanAnimationsWhenHeldItem = false;
         }
 
+        System.out.println(cursorSTOPticks);
+
         if (this.getUser() != null && this.getUserData(this.getUser()).roundabout$getStandPowers() instanceof PowersManhattanTransfer PM) {
             if(PM.cursorMode){
                 if(!PM.isPiloting()) {
                     setFloatingDirection((byte)1);
                     cursorTick(this.getUser());
                 }
+                if(getCursorSTOPticks() > 0){
+                    cursorSTOPticks--;
+                }
             } else {
                 PM.syncHattanStatusCursor(PowersManhattanTransfer.FALSE_HATTAN);
+                setCursorSTOPticks(0);
             }
         }
 

@@ -150,6 +150,7 @@ public class ForgeEvents {
         event.put(ForgeEntities.ZOMBIE_AESTHETICIAN.get(), ZombieAesthetician.createAttributes().build());
         event.put(ForgeEntities.RINGO.get(), RingoNPC.createAttributes().build());
         event.put(ForgeEntities.HATO.get(), HatoNPC.createAttributes().build());
+        event.put(ForgeEntities.NORISUKE.get(), NorisukeNPC.createAttributes().build());
         event.put(ForgeEntities.SHIZUKA.get(), ShizukaNPC.createAttributes().build());
         event.put(ForgeEntities.CHAKA.get(), ChakaNPC.createAttributes().build());
         event.put(ForgeEntities.POCOLOCO.get(), PocolocoNPC.createAttributes().build());
@@ -776,6 +777,7 @@ public class ForgeEvents {
         ModItems.ENYA_OVA_MASK = ForgeItems.ENYA_OVA_MASK.get();
         ModItems.VALENTINE_MASK = ForgeItems.VALENTINE_MASK.get();
         ModItems.JOSUKE_PART_EIGHT_MASK = ForgeItems.JOSUKE_PART_EIGHT_MASK.get();
+        ModItems.YASUHO_HIROSE_MASK = ForgeItems.YASUHO_HIROSE_MASK.get();
         ModItems.MISTA_MASK = ForgeItems.MISTA_MASK.get();
         ModItems.FUGO_MASK = ForgeItems.FUGO_MASK.get();
         ModItems.FUGO_FEEDBACK_MASK = ForgeItems.FUGO_FEEDBACK_MASK.get();
@@ -1218,6 +1220,7 @@ public class ForgeEvents {
         ModEntities.GUCCIO = ForgeEntities.GUCCIO.get();
         ModEntities.RINGO = ForgeEntities.RINGO.get();
         ModEntities.HATO = ForgeEntities.HATO.get();
+        ModEntities.NORISUKE = ForgeEntities.NORISUKE.get();
         ModEntities.SHIZUKA = ForgeEntities.SHIZUKA.get();
         ModEntities.CHAKA = ForgeEntities.CHAKA.get();
         ModEntities.VALENTINE = ForgeEntities.VALENTINE.get();

@@ -419,6 +419,9 @@
   "item.roundabout.diavolo_mask": "Diavolo Visage",
   "item.roundabout.diavolo_mask.desc": "Diavolo",
   "item.roundabout.diavolo_mask.tag": "Diavolo",
+  "item.roundabout.yasuho_hirose_mask": "Yasuho Visage",
+  "item.roundabout.yasuho_hirose_mask.desc": "Yasuho Hirose",
+  "item.roundabout.yasuho_hirose_mask.tag": "Yasuho Hirose",
   "item.roundabout.steven_mask": "Steven Visage",
   "item.roundabout.steven_mask.desc": "Steven Steel",
   "item.roundabout.steven_mask.tag": "Steven",
@@ -3391,6 +3394,8 @@
   "skins.roundabout.d4c.chocolate": "Chocolate",
   "skins.roundabout.d4c.melon": "Melon",
   "skins.roundabout.d4c.portal": "Portal",
+  "skins.roundabout.d4c.dripstone": "Dripstone",
+  "skins.roundabout.d4c.freezing": "Deep Freeze",
 
   "skins.roundabout.walking_heart.base": "Manga",
   "skins.roundabout.walking_heart.model": "Model",
@@ -3819,6 +3824,7 @@
   "roundabout.troop_tactics.helicopter": "Select helicopter.",
   "roundabout.troop_tactics.missile": "Shoot missile!",
   "roundabout.troop_tactics.soldier": "Select soldier.",
+  "roundabout.bad_company.formation_edit": "Formation Editor",
 
   "skins.roundabout.green_day.part_five_green_day": "Part 5",
   "skins.roundabout.green_day.red_day": "Red Day",

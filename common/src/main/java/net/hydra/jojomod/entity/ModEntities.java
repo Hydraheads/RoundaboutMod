@@ -230,6 +230,7 @@ public class ModEntities {
     public static EntityType<GuccioNPC> GUCCIO;
     public static EntityType<RingoNPC> RINGO;
     public static EntityType<HatoNPC> HATO;
+    public static EntityType<NorisukeNPC> NORISUKE;
     public static EntityType<ShizukaNPC> SHIZUKA;
     public static EntityType<ChakaNPC> CHAKA;
     public static EntityType<PlayerSteveNPC> STEVE_NPC;
