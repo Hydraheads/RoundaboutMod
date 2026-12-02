@@ -43,6 +43,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -135,7 +136,7 @@ public class PowersKingNothing extends NewDashPreset {
 
     private boolean foundItemYet = false;
 
-    public int activeSlot = 0;
+    public int activeSlot;
     public final List<MemorizedScentSlot> memorizedScentSlots = new ArrayList<>();
 
     // idk what this is exactly but its used in the phase grab stuff
@@ -1301,7 +1302,8 @@ public class PowersKingNothing extends NewDashPreset {
             case SKILL_2_NORMAL -> phaseGrabClient();
             case SKILL_2_CROUCH -> phaseItemClient();
             case SKILL_3_CROUCH -> this.tryFormPredict();
-            case SKILL_4_NORMAL, SKILL_4_CROUCH -> this.tryMemorize();
+            case SKILL_4_NORMAL -> this.tryMemorize();
+            case SKILL_4_CROUCH -> trySwitchMemorySlot();
         }
     }
 
@@ -1356,6 +1358,9 @@ public class PowersKingNothing extends NewDashPreset {
             }
             case PowerIndex.POWER_4_BONUS -> {
                 return this.memorizeEntity();
+            }
+            case PowerIndex.POWER_4_SNEAK -> {
+                return this.switchMemorySlot();
             }
         }
         return super.setPowerOther(move, lastMove);
@@ -1875,6 +1880,19 @@ public class PowersKingNothing extends NewDashPreset {
                 tryBlockPosPowerPacket(PowerIndex.POWER_4, pos);
             }
         }
+    }
+
+    public void trySwitchMemorySlot() {
+        getStandUserSelf().roundabout$tryPower(PowerIndex.POWER_4_SNEAK, true);
+        tryPowerPacket(PowerIndex.POWER_4_SNEAK);
+    }
+
+    public boolean switchMemorySlot() {
+        activeSlot = ++activeSlot % 5;
+        if (getSelf() instanceof Player PE && !getSelf().level().isClientSide()) {
+            PE.displayClientMessage(Component.literal("Slot " + (activeSlot + 1)).withStyle(ChatFormatting.DARK_PURPLE), true);
+        }
+        return true;
     }
 
     public boolean phaseDropItem(boolean doInteractions) {
