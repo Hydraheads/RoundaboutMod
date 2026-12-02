@@ -5040,6 +5040,8 @@
   "config.roundabout.maxRequiemTime.desc": "How long requiem lasts, in seconds. The default is 60 seconds (1 minute). If you set it to -1, Requiem's duration becomes permanent",
   "config.roundabout.showRTZSkyboxUser.name": "Show RTZ Skybox For User",
   "config.roundabout.showRTZSkyboxUser.desc": "Shows you the Return To Zero skybox if you get hit as the GER user.",
+  "config.roundabout.enableInfiniteDeath.name": "Enable Infinite Death",
+  "config.roundabout.enableInfiniteDeath.desc": "Turn GER infinite death on or off. If off, infinite death won't happen.",
 
   "config.roundabout.disablePHazeOverlayAnimation.name": "Disable Haze Overlay Animation",
   "config.roundabout.disablePHazeOverlayAnimation.desc": "Disables the idle animation of the haze in first person.",

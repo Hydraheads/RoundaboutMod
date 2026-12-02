@@ -1379,6 +1379,8 @@ public class Config implements Cloneable {
         public Integer resolveInterval;
         @IntOption(group = "inherit", value = 60, min = -1, max = 72000)
         public Integer maxRequiemTime;
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean enableInfiniteDeath;
     }
     public static class KingCrimsonSettings {
         @BooleanOption(group = "inherit", value = true)
