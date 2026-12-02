@@ -45,6 +45,7 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -547,6 +548,10 @@ public class Powers20thCenturyBoy extends NewDashPreset {
                         return true;
                     }
 
+                    if (source.getDirectEntity() instanceof Projectile PJ && (PJ.getOwner() == self || PJ.getOwner() == null)) {
+                        return true;
+                    }
+
                     BlockPos playerPos = self.getOnPos();
 
                     int range = (amount < 10) ? 2 : (amount <= 20) ? 3 : (amount > 20) ? 4 : 2;
@@ -588,6 +593,10 @@ public class Powers20thCenturyBoy extends NewDashPreset {
                 } else if (PCB.staticMode == 1) {
                     if (!ClientNetworking.getAppropriateConfig().centuryBoySettings.buffedGroundStance) {
                         if (MainUtil.CenturyBoyReactionBacklistDamage(source)) {
+                            return true;
+                        }
+
+                        if (source.getDirectEntity() instanceof Projectile PJ && (PJ.getOwner() == self || PJ.getOwner() == null)) {
                             return true;
                         }
                     }
