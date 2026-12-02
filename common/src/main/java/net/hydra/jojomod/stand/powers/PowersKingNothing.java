@@ -678,7 +678,7 @@ public class PowersKingNothing extends NewDashPreset {
         if (isTrackingMemorizedScent) {
             if ((trackingCloud != null && (trackingCloud.isRemoved()
                     || trackingCloud.getTargetPos().distanceTo(getSelf().getBoundingBox().getCenter())
-                    > 64))) {
+                    > getTrackingRange() * 1.3f))) {
                 if (trackingCloud != null && !trackingCloud.isRemoved()) {
                     trackingCloud.discard();
                 }
