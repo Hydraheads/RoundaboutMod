@@ -43,7 +43,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -113,7 +112,8 @@ public class PowersKingNothing extends NewDashPreset {
             MEMORY_SLOT_TAG = "memorySlot",
             MEMORIZED_BLOCK_TAG = "memorizedBlock",
             MEMORIZED_ENTITY_TYPE_TAG = "memorizedEntityType",
-            MEMORIZED_UUID_TAG = "memorizedUUID";
+            MEMORIZED_UUID_TAG = "memorizedUUID",
+            MEMORIZED_PLAYER_NAME_TAG = "memorizedPlayerName";
 
     public static final Map<Byte, VisualData> VISUAL_INFO = new HashMap<>();
     private static final float SMELL_RANGE = 5f;
@@ -288,11 +288,13 @@ public class PowersKingNothing extends NewDashPreset {
             else {
                 tag.remove(MEMORIZED_ENTITY_TYPE_TAG);
             }
-            if (slot.getPlayer() != null) {
+            if (slot.getPlayer() != null && slot.getPlayerName() != null) {
                 tag.putUUID(MEMORIZED_UUID_TAG, slot.getPlayer());
+                tag.putString(MEMORIZED_PLAYER_NAME_TAG, slot.getPlayerName());
             }
             else {
                 tag.remove(MEMORIZED_UUID_TAG);
+                tag.remove(MEMORIZED_PLAYER_NAME_TAG);
             }
             $$0.put(MEMORY_SLOT_TAG + i, tag);
         }
@@ -302,26 +304,13 @@ public class PowersKingNothing extends NewDashPreset {
     @Override
     public void readAdditionalSaveData(CompoundTag $$0) {
         super.readAdditionalSaveData($$0);
-        int startingPos = 0;
         if ($$0.contains(MEMORIZED_BLOCK_TAG) || $$0.contains(MEMORIZED_ENTITY_TYPE_TAG) || $$0.contains(
                 MEMORIZED_UUID_TAG)) {
-            CompoundTag tag = new CompoundTag();
-            if ($$0.contains(MEMORIZED_BLOCK_TAG)) {
-                tag.putString(MEMORIZED_BLOCK_TAG, $$0.getString(MEMORIZED_BLOCK_TAG));
-            }
-            else if ($$0.contains(MEMORIZED_ENTITY_TYPE_TAG)) {
-                tag.putString(MEMORIZED_ENTITY_TYPE_TAG, $$0.getString(MEMORIZED_ENTITY_TYPE_TAG));
-            }
-            else if ($$0.contains(MEMORIZED_UUID_TAG)) {
-                tag.putUUID(MEMORIZED_UUID_TAG, $$0.getUUID(MEMORIZED_UUID_TAG));
-            }
-            memorizedScentSlots.add(0, new MemorizedScentSlot(tag));
             $$0.remove(MEMORIZED_BLOCK_TAG);
             $$0.remove(MEMORIZED_ENTITY_TYPE_TAG);
             $$0.remove(MEMORIZED_UUID_TAG);
-            activeSlot = 0;
-            startingPos = 1;
         }
+        int startingPos = 0;
         for (int i = startingPos; i < 5; i++) {
             if ($$0.contains(MEMORY_SLOT_TAG + i)) {
                 memorizedScentSlots.add(i, new MemorizedScentSlot($$0.getCompound(MEMORY_SLOT_TAG + i)));
@@ -366,7 +355,11 @@ public class PowersKingNothing extends NewDashPreset {
             return egg.getDefaultInstance();
         }
         else if (slot.getPlayer() != null) {
-            return new ItemStack(Items.PLAYER_HEAD, 1);
+            CompoundTag tag = new CompoundTag();
+            tag.putString(PlayerHeadItem.TAG_SKULL_OWNER, slot.getPlayerName());
+            ItemStack stack = Items.PLAYER_HEAD.getDefaultInstance();
+            stack.setTag(tag);
+            return stack;
         }
         return ItemStack.EMPTY;
     }
@@ -1868,7 +1861,6 @@ public class PowersKingNothing extends NewDashPreset {
         if (isStandHere()) {
             Entity targEnt = MainUtil.getTargetEntity(this.getSelf(), SMELL_RANGE, 0);
             if (targEnt instanceof LivingEntity) {
-                this.getStandUserSelf().roundabout$tryPower(PowerIndex.POWER_4_BONUS, true);
                 tryPowerPacket(PowerIndex.POWER_4_BONUS);
                 return;
             }
@@ -2221,14 +2213,17 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public boolean memorizeEntity() {
-        Entity ent = MainUtil.getTargetEntity(this.getSelf(), SMELL_RANGE, 0);
-        if (ent instanceof LivingEntity LE && !MainUtil.isMobSniffBlacklisted(ent.getType())) {
-            setMemorizedScent(LE);
-            if (this.getSelf() instanceof ServerPlayer pl) {
-                S2CPacketUtil.sendPlaySoundPacket(pl, this.getSelf().getId(), SNIFF);
-            }
-            if (this.getSelf() instanceof Player PE) {
-                PE.displayClientMessage(LE.getName().copy().withStyle(ChatFormatting.DARK_PURPLE), true);
+        if (!getSelf().level().isClientSide()) {
+            Entity ent = MainUtil.getTargetEntity(this.getSelf(), SMELL_RANGE, 0);
+            if (ent instanceof LivingEntity LE && !MainUtil.isMobSniffBlacklisted(ent.getType())) {
+                setMemorizedScent(LE);
+                if (this.getSelf() instanceof ServerPlayer pl) {
+                    S2CPacketUtil.sendPlaySoundPacket(pl, this.getSelf().getId(), SNIFF);
+                }
+                if (this.getSelf() instanceof Player PE) {
+                    S2CPacketUtil.sendGenericIntToClientPacket(PE, PacketDataIndex.S2C_KN_SYNC_SMELL_ENTITY, ent.getId());
+                    PE.displayClientMessage(LE.getName().copy().withStyle(ChatFormatting.DARK_PURPLE), true);
+                }
             }
         }
         return true;
@@ -2247,10 +2242,10 @@ public class PowersKingNothing extends NewDashPreset {
     public void setMemorizedScent(LivingEntity entity) {
         MemorizedScentSlot slot = getActiveSlot();
         if (entity instanceof Player PE) {
-            slot.setMemorizedPlayer(PE.getUUID());
+            slot.setMemorizedPlayer(PE.getUUID(), PE.getGameProfile().getName());
         }
         else if (entity instanceof CloneEntity CE && CE.getPlayerUUID().isPresent()) {
-            slot.setMemorizedPlayer(CE.getPlayerUUID().get());
+            slot.setMemorizedPlayer(CE.getPlayerUUID().get(), CE.getPlayer().getGameProfile().getName());
         }
         else {
             slot.setMemorizedEntityType(
@@ -2345,6 +2340,7 @@ public class PowersKingNothing extends NewDashPreset {
         private Block memorizedBlock = null;
         private EntityType<?> memorizedEntityType = null;
         private UUID memorizedPlayer = null;
+        private String memorizedPlayerName = null;
 
         public MemorizedScentSlot() {
             resetMemorizedScentData();
@@ -2355,15 +2351,18 @@ public class PowersKingNothing extends NewDashPreset {
                 memorizedBlock = BuiltInRegistries.BLOCK.get(new ResourceLocation(tag.getString(MEMORIZED_BLOCK_TAG)));
                 memorizedEntityType = null;
                 memorizedPlayer = null;
+                memorizedPlayerName = null;
             }
             else if (tag.contains(MEMORIZED_ENTITY_TYPE_TAG)) {
                 memorizedEntityType =
                         BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(tag.getString(MEMORIZED_ENTITY_TYPE_TAG)));
                 memorizedBlock = null;
                 memorizedPlayer = null;
+                memorizedPlayerName = null;
             }
-            else if (tag.contains(MEMORIZED_UUID_TAG)) {
+            else if (tag.contains(MEMORIZED_UUID_TAG) && tag.contains(MEMORIZED_PLAYER_NAME_TAG)) {
                 memorizedPlayer = tag.getUUID(MEMORIZED_UUID_TAG);
+                memorizedPlayerName = tag.getString(MEMORIZED_PLAYER_NAME_TAG);
                 memorizedEntityType = null;
                 memorizedBlock = null;
             }
@@ -2376,6 +2375,7 @@ public class PowersKingNothing extends NewDashPreset {
             memorizedBlock = Blocks.IRON_ORE;
             memorizedEntityType = null;
             memorizedPlayer = null;
+            memorizedPlayerName = null;
         }
 
         public Block getBlock() {
@@ -2386,6 +2386,7 @@ public class PowersKingNothing extends NewDashPreset {
             memorizedBlock = block;
             memorizedEntityType = null;
             memorizedPlayer = null;
+            memorizedPlayerName = null;
         }
 
         public EntityType<?> getEntityType() {
@@ -2396,14 +2397,20 @@ public class PowersKingNothing extends NewDashPreset {
             memorizedEntityType = entityType;
             memorizedBlock = null;
             memorizedPlayer = null;
+            memorizedPlayerName = null;
         }
 
         public UUID getPlayer() {
             return memorizedPlayer;
         }
 
-        public void setMemorizedPlayer(UUID player) {
+        public String getPlayerName() {
+            return memorizedPlayerName;
+        }
+
+        public void setMemorizedPlayer(UUID player, String playerName) {
             memorizedPlayer = player;
+            memorizedPlayerName = playerName;
             memorizedBlock = null;
             memorizedEntityType = null;
         }

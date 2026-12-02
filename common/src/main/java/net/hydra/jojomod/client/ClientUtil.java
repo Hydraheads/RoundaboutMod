@@ -1386,6 +1386,10 @@ public class ClientUtil {
                 Roundabout.LOGGER.info(""+player.level().getEntity(data));
                 PT.deathTarget = player.level().getEntity(data);
             }
+        } else if (context == PacketDataIndex.S2C_KN_SYNC_SMELL_ENTITY) {
+            if (((StandUser) player).roundabout$getStandPowers() instanceof PowersKingNothing kn) {
+                kn.setMemorizedScent(((LivingEntity) player.level().getEntity(data)));
+            }
         }
     }
     public static void handleDoubleIntPacketS2C(Player player, int data, int data2, byte context) {
