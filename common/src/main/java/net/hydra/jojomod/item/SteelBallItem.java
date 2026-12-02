@@ -1,5 +1,6 @@
 package net.hydra.jojomod.item;
 
+import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.entity.projectile.SteelBallEntity;
 import net.hydra.jojomod.event.index.PowerTypes;
@@ -33,10 +34,15 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
                 : DEFAULT_COLOR;
     }
 
+    private boolean canUseSteelBall(Player player) {
+        return PowerTypes.getPowerType(player) == PowerTypes.SPIN.ordinal()
+                && ((IPlayerEntity) player).rdbt$getSpinData().canLearnPaths();
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
-        if (!(itemStack.getItem() instanceof SteelBallItem) || PowerTypes.getPowerType(player) != PowerTypes.SPIN.ordinal()) {
+        if (!(itemStack.getItem() instanceof SteelBallItem) || !canUseSteelBall(player)) {
             return InteractionResultHolder.fail(itemStack);
         }
         player.startUsingItem(hand);
@@ -60,7 +66,7 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
         }
 
         ItemStack itemStack = player.getItemInHand(hand);
-        if (!(itemStack.getItem() instanceof SteelBallItem) || PowerTypes.getPowerType(player) != PowerTypes.SPIN.ordinal()) {
+        if (!(itemStack.getItem() instanceof SteelBallItem) || !canUseSteelBall(player)) {
             return;
         }
 

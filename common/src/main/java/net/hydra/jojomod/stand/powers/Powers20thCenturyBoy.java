@@ -8,6 +8,7 @@ import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.hud.StandHudRender;
 import net.hydra.jojomod.client.models.layers.animations.CenturyBoyAnimations;
+import net.hydra.jojomod.entity.stand.KillerQueenEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.ModGamerules;
 import net.hydra.jojomod.event.index.Poses;
@@ -44,6 +45,7 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -234,6 +236,12 @@ public class Powers20thCenturyBoy extends NewDashPreset {
         CLIENT_SYNC = 100;
     @Override
     public List<Byte> getSkinList() {
+        if (invincibleState) {
+            List<Byte> l = Lists.newArrayList();
+            l.add(standSkin);
+            return l;
+        }
+
         return Arrays.asList(
                 MANGA,
                 BEDROCK,
@@ -398,6 +406,7 @@ public class Powers20thCenturyBoy extends NewDashPreset {
             self.dismountTo(vec.x, vec.y, vec.z);
         }
         ((ILivingEntityAccess) self).roundabout$setSharedFlag(7, false);
+        ((ILivingEntityAccess) self).roundabout$setSharedFlag(4, false);
 
         invincibleState = invincible;
         if (invincible) {
@@ -539,6 +548,10 @@ public class Powers20thCenturyBoy extends NewDashPreset {
                         return true;
                     }
 
+                    if (source.getDirectEntity() instanceof Projectile PJ && (PJ.getOwner() == self || PJ.getOwner() == null)) {
+                        return true;
+                    }
+
                     BlockPos playerPos = self.getOnPos();
 
                     int range = (amount < 10) ? 2 : (amount <= 20) ? 3 : (amount > 20) ? 4 : 2;
@@ -580,6 +593,10 @@ public class Powers20thCenturyBoy extends NewDashPreset {
                 } else if (PCB.staticMode == 1) {
                     if (!ClientNetworking.getAppropriateConfig().centuryBoySettings.buffedGroundStance) {
                         if (MainUtil.CenturyBoyReactionBacklistDamage(source)) {
+                            return true;
+                        }
+
+                        if (source.getDirectEntity() instanceof Projectile PJ && (PJ.getOwner() == self || PJ.getOwner() == null)) {
                             return true;
                         }
                     }
@@ -867,6 +884,23 @@ public class Powers20thCenturyBoy extends NewDashPreset {
     @Override
     public boolean disableMobAiAttack() {
         return invincibleState;
+    }
+
+    @Override
+    public boolean canHitPose(byte old, byte to){
+        if (invincibleState) {
+            return to == Poses.NONE.id;
+        }
+        return true;
+    }
+
+    @Override
+    public void onPoseEmoteSwitch(byte from, byte to){
+        if (!self.level().isClientSide()){
+            if (to != Poses.NONE.id){
+                setInvincibleState(false);
+            }
+        }
     }
 
     @Override

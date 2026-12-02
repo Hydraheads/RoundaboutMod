@@ -1,9 +1,11 @@
 package net.hydra.jojomod.entity.projectile;
 
+import net.hydra.jojomod.access.IPowersPlayer;
 import net.hydra.jojomod.access.ISuperThrownAbstractArrow;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.item.SteelBallItem;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.core.Direction;
@@ -210,6 +212,10 @@ public class SteelBallEntity extends AbstractArrow {
         if (target.hurt(source, damage)) {
             if (target.getType() == EntityType.ENDERMAN) {
                 return;
+            }
+            if (!this.level().isClientSide && owner instanceof Player player
+                    && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spinPowers) {
+                spinPowers.addSpinExp(5);
             }
             if (target instanceof LivingEntity livingTarget) {
                 this.doPostHurtEffects(livingTarget);

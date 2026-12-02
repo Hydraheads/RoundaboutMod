@@ -1763,6 +1763,11 @@ public class StandPowers extends AbilityScapeBasis {
         //playBarrageGuardSound();
     }
 
+
+    public boolean canHitPose(byte from, byte to){
+        return true;
+    }
+
     public void onPoseEmoteSwitch(byte from, byte to){
     }
 
