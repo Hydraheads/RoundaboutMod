@@ -2388,7 +2388,7 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
                                         }
                                     } else {
                                         if (e instanceof Player p) {
-                                            if (p.canEat(i.getItem().getFoodProperties().canAlwaysEat())) {
+                                            if (i.getItem().getFoodProperties() != null && p.canEat(i.getItem().getFoodProperties().canAlwaysEat())) {
                                                 if (!this.level().isClientSide()) {
                                                     i.finishUsingItem(this.level(), p);
                                                     if(i.getItem() instanceof LocacacaItem || i.getItem() instanceof NewLocacacaItem){
@@ -2398,10 +2398,12 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
                                             }
                                         } else if (e instanceof Animal an) {
                                             if (an.getHealth() < an.getMaxHealth()) {
-                                                if(i.getItem().getFoodProperties().getNutrition() == 0 && an.isFood(i)){
+                                                if(i.getItem().getFoodProperties() != null && i.getItem().getFoodProperties().getNutrition() == 0 && an.isFood(i)){
                                                     an.heal((float) 4);
                                                 } else if (an.isFood(i)){
-                                                    an.heal((float) i.getItem().getFoodProperties().getNutrition());
+                                                    if (i.getItem().getFoodProperties() != null) {
+                                                        an.heal((float) i.getItem().getFoodProperties().getNutrition());
+                                                    }
                                                 }
                                             } else if (an.canFallInLove() && !an.isBaby()) {
                                                 if (this.getUser() instanceof Player P) {
