@@ -1,6 +1,7 @@
 package net.hydra.jojomod.util;
 
 import net.hydra.jojomod.access.IPlayerEntity;
+import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.VampireData;
 import net.hydra.jojomod.networking.ServerToClientPackets;
 import net.hydra.jojomod.util.config.ConfigManager;
@@ -563,6 +564,23 @@ public class S2CPacketUtil {
                     startPos.x, startPos.y, startPos.z,
                     endPos.x, endPos.y, endPos.z,
                     startYaw, startPitch, endYaw, endPitch
+            );
+        }
+    }
+    public static void beamSpinData(Player player) {
+        if (player instanceof ServerPlayer SP) {
+            SpinData data = ((IPlayerEntity) player).rdbt$getSpinData();
+            ModMessageEvents.sendToPlayer(SP,
+                    ServerToClientPackets.S2CPackets.MESSAGES.UpdateSpinData.value,
+                    data.spinLearningStage,
+                    data.uniqueItemsThrown,
+                    data.uniqueItemsNeeded,
+                    data.doctorExp,
+                    data.doctorLevel,
+                    data.technicianEXP,
+                    data.technicianLevel,
+                    data.knightExp,
+                    data.knightLevel
             );
         }
     }

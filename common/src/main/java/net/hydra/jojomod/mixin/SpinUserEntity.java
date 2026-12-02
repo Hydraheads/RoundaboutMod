@@ -1,7 +1,10 @@
 package net.hydra.jojomod.mixin;
 
+import net.hydra.jojomod.access.IPlayerEntity;
+import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.SpinUser;
+import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -9,6 +12,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -56,8 +60,20 @@ public abstract class SpinUserEntity extends Entity implements SpinUser {
         if (this.entityData.hasItem(ROUNDABOUT$HAS_SPIN)) {
             this.entityData.set(ROUNDABOUT$HAS_SPIN, hasSpin);
         }
-        if (!hasSpin && !this.level().isClientSide()) {
-            PowerTypes.fixPowers(rdbt$this());
+        if (!this.level().isClientSide()) {
+            if (!hasSpin) {
+                PowerTypes.fixPowers(rdbt$this());
+                if (rdbt$this() instanceof Player player) {
+                    ((IPlayerEntity) player).rdbt$setSpinData(new SpinData(this.level()));
+                    S2CPacketUtil.beamSpinData(player);
+                }
+            } else if (rdbt$this() instanceof Player player) {
+                SpinData sdata = ((IPlayerEntity) player).rdbt$getSpinData();
+                if (sdata.spinLearningStage < 0) {
+                    sdata.spinLearningStage = 0;
+                }
+                S2CPacketUtil.beamSpinData(player);
+            }
         }
     }
 

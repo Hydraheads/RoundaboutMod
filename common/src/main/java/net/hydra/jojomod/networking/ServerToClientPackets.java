@@ -71,7 +71,8 @@ public class ServerToClientPackets {
             SyncKqInflaton("sync_kq_inflation"),
             KnAddItemContainer("kn_add_item_container"),
             KnRemoveItemContainer("kn_remove_item_container"),
-            StartRTZ("start_rtz");
+            StartRTZ("start_rtz"),
+            UpdateSpinData("update_spin_data");
 
 
 

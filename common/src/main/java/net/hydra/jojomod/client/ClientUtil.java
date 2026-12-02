@@ -30,6 +30,7 @@ import net.hydra.jojomod.entity.substand.SeperatedLegsEntity;
 import net.hydra.jojomod.entity.visages.CloneEntity;
 import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModParticles;
+import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.VampireData;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.visagedata.VisageData;
@@ -1200,7 +1201,18 @@ public class ClientUtil {
                             sYaw, sPitch, eYaw, ePitch
                     );
                 }
-
+                else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.UpdateSpinData.value)) {
+                    SpinData sdata = ((IPlayerEntity) player).rdbt$getSpinData();
+                    sdata.spinLearningStage = (int) vargs[0];
+                    sdata.uniqueItemsThrown = (int) vargs[1];
+                    sdata.uniqueItemsNeeded = (int) vargs[2];
+                    sdata.doctorExp = (int) vargs[3];
+                    sdata.doctorLevel = (byte) vargs[4];
+                    sdata.technicianEXP = (int) vargs[5];
+                    sdata.technicianLevel = (byte) vargs[6];
+                    sdata.knightExp = (int) vargs[7];
+                    sdata.knightLevel = (byte) vargs[8];
+                }
                 // theoretical deregister dynamic worlds packet
                 // String name = buf.readUtf();
                 //        ResourceKey<Level> LEVEL_KEY = ResourceKey.create(Registries.DIMENSION, Roundabout.location(name));

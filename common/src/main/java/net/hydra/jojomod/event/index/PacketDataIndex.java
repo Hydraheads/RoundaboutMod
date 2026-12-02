@@ -82,6 +82,7 @@ public class PacketDataIndex {
     public static final byte SINGLE_STAND_TRIGGER = 52;
     public static final byte SINGLE_STAND_TRIGGER_2 = 53;
     public static final byte EXIT_GER_CUTSCENE = 55;
+    public static final byte QUERY_SPIN_UPDATE = 56;
 
     /**Byte packets*/
     public static final byte BYTE_CHANGE_MORPH = 6;

@@ -18,12 +18,10 @@ import net.hydra.jojomod.entity.stand.SilverChariotEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModParticles;
+import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.VampireData;
 import net.hydra.jojomod.event.index.*;
-import net.hydra.jojomod.event.powers.ModDamageTypes;
-import net.hydra.jojomod.event.powers.StandPowers;
-import net.hydra.jojomod.event.powers.StandUser;
-import net.hydra.jojomod.event.powers.TimeStop;
+import net.hydra.jojomod.event.powers.*;
 import net.hydra.jojomod.fates.powers.ZombieFate;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.powers.GeneralPowers;
@@ -1381,6 +1379,8 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
     }
     @Unique
     public VampireData rdbt$vampireData = new VampireData(level());
+    @Unique
+    public SpinData rdbt$spinData = new SpinData(level());
 
     @ModifyVariable(method = "addAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V", at = @At(value = "TAIL"),
             ordinal = 0, argsOnly = true)
@@ -1451,6 +1451,17 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
             vampire.putByte("freezeLevel", rdbt$vampireData.freezeLevel);
             $$0.put("roundaboutVampire", vampire);
         }
+        CompoundTag spin = $$0.getCompound("roundaboutSpin");
+        spin.putInt("spinLearningStage", rdbt$spinData.spinLearningStage);
+        spin.putInt("uniqueItemsThrown", rdbt$spinData.uniqueItemsThrown);
+        spin.putInt("uniqueItemsNeeded", rdbt$spinData.uniqueItemsNeeded);
+        spin.putInt("doctorExp", rdbt$spinData.doctorExp);
+        spin.putByte("doctorLevel", rdbt$spinData.doctorLevel);
+        spin.putInt("technicianEXP", rdbt$spinData.technicianEXP);
+        spin.putByte("technicianLevel", rdbt$spinData.technicianLevel);
+        spin.putInt("knightExp", rdbt$spinData.knightExp);
+        spin.putByte("knightLevel", rdbt$spinData.knightLevel);
+        $$0.put("roundaboutSpin", spin);
 
         return $$0;
     }
@@ -1462,6 +1473,14 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
     @Override
     public void rdbt$setVampireData(VampireData vdata){
         rdbt$vampireData = vdata;
+    }
+        @Override
+    public SpinData rdbt$getSpinData() {
+        return rdbt$spinData;
+    }
+    @Override
+    public void rdbt$setSpinData(SpinData sdata) {
+        rdbt$spinData = sdata;
     }
     @Inject(method = "readAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V", at = @At(value = "TAIL"))
     public void roundabout$readAdditionalSaveData(CompoundTag $$0, CallbackInfo ci){
@@ -1607,6 +1626,34 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
             if (vampire.contains("freezeLevel")) {
                 rdbt$vampireData.freezeLevel = vampire.getByte("freezeLevel");
             }
+        }
+        CompoundTag spin = $$0.getCompound("roundaboutSpin");
+        if (spin.contains("spinLearningStage")) {
+            rdbt$spinData.spinLearningStage = spin.getInt("spinLearningStage");
+        }
+        if (spin.contains("uniqueItemsThrown")) {
+            rdbt$spinData.uniqueItemsThrown = spin.getInt("uniqueItemsThrown");
+        }
+        if (spin.contains("uniqueItemsNeeded")) {
+            rdbt$spinData.uniqueItemsNeeded = spin.getInt("uniqueItemsNeeded");
+        }
+        if (spin.contains("doctorExp")) {
+            rdbt$spinData.doctorExp = spin.getInt("doctorExp");
+        }
+        if (spin.contains("doctorLevel")) {
+            rdbt$spinData.doctorLevel = spin.getByte("doctorLevel");
+        }
+        if (spin.contains("technicianEXP")) {
+            rdbt$spinData.technicianEXP = spin.getInt("technicianEXP");
+        }
+        if (spin.contains("technicianLevel")) {
+            rdbt$spinData.technicianLevel = spin.getByte("technicianLevel");
+        }
+        if (spin.contains("knightExp")) {
+            rdbt$spinData.knightExp = spin.getInt("knightExp");
+        }
+        if (spin.contains("knightLevel")) {
+            rdbt$spinData.knightLevel = spin.getByte("knightLevel");
         }
 
         PowerTypes.initializeStandPower(this);
@@ -1938,6 +1985,12 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
                 if (rdbt$getVampireData().vampireLevel == -1){
                     rdbt$getVampireData().vampireLevel = 0;
                     C2SPacketUtil.trySingleBytePacket(PacketDataIndex.QUERY_VAMPIRE_UPDATE);
+                }
+            }
+            if (((SpinUser) this).roundabout$hasSpin() && ClientUtil.isPlayer(this)) {
+                if (rdbt$getSpinData().spinLearningStage == -1) {
+                    rdbt$getSpinData().spinLearningStage = 0;
+                    C2SPacketUtil.trySingleBytePacket(PacketDataIndex.QUERY_SPIN_UPDATE);
                 }
             }
 
