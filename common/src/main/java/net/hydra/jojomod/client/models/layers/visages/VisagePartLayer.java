@@ -252,6 +252,11 @@ public class VisagePartLayer<T extends LivingEntity, A extends HumanoidModel<T>>
                                hasCTRactive = false;
                            }
                         }
+
+                        boolean isCrouching = false;
+                        if (entity instanceof Player PL) {
+                            isCrouching = PL.isCrouching();
+                        }
                         /*
                         VisageRenderContext renderContext = new VisageRenderContext(entity, partialTicks);
 
@@ -464,8 +469,12 @@ public class VisagePartLayer<T extends LivingEntity, A extends HumanoidModel<T>>
                             renderSteelBallsPart(poseStack, bufferSource, packedLight, entity, xx, yy, zz, partialTicks, path,
                                     r, g, b);
                         }
-                        if (vd.rendersSkirt() && !isBodyFrozen && !hideExtraPartsWithSuit) {
+                        if (vd.rendersSkirt() && !isBodyFrozen && !hideExtraPartsWithSuit && !isCrouching) {
                             renderSkirtPart(poseStack, bufferSource, packedLight, entity, xx, yy, zz, partialTicks, path,
+                                    r, g, b);
+                        }
+                        if (vd.rendersSkirt() && !isBodyFrozen && !hideExtraPartsWithSuit && isCrouching) {
+                            renderSkirtCrouchingPart(poseStack, bufferSource, packedLight, entity, xx, yy, zz, partialTicks, path,
                                     r, g, b);
                         }
                         if (vd.rendersAvdolHairPart() && !isBodyFrozen && !isHoldingBowlerHat
@@ -991,6 +1000,15 @@ public class VisagePartLayer<T extends LivingEntity, A extends HumanoidModel<T>>
         ClientUtil.pushPoseAndCooperate(poseStack,42);
         getParentModel().body.translateAndRotate(poseStack);
         ModStrayModels.SkirtPart.render(entity, partialTicks, poseStack, bufferSource, packedLight,
+                r, g, b, 1, path);
+        ClientUtil.popPoseAndCooperate(poseStack,42);
+    }
+    public void renderSkirtCrouchingPart(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, T entity, float xx, float yy, float zz, float partialTicks, String path,
+                                float r, float g, float b) {
+
+        ClientUtil.pushPoseAndCooperate(poseStack,42);
+        getParentModel().body.translateAndRotate(poseStack);
+        ModStrayModels.SkirtCrouchingPart.render(entity, partialTicks, poseStack, bufferSource, packedLight,
                 r, g, b, 1, path);
         ClientUtil.popPoseAndCooperate(poseStack,42);
     }
