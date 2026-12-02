@@ -2254,8 +2254,8 @@ public class PowersKingNothing extends NewDashPreset {
             case TrackingCloudEntity.PLAYER -> ClientNetworking.getAppropriateConfig().kingNothingSettings.playerTrackingRange;
             case TrackingCloudEntity.MOB -> ClientNetworking.getAppropriateConfig().kingNothingSettings.mobTrackingRange;
             case TrackingCloudEntity.BLOCK -> {
-                if (isMemorizedBlockOre()) yield ClientNetworking.getAppropriateConfig().kingNothingSettings.blockTrackingRange;
-                else yield ClientNetworking.getAppropriateConfig().kingNothingSettings.oreTrackingRange;
+                if (isMemorizedBlockOre()) yield ClientNetworking.getAppropriateConfig().kingNothingSettings.oreTrackingRange;
+                else yield ClientNetworking.getAppropriateConfig().kingNothingSettings.blockTrackingRange;
             }
             default -> throw new IllegalStateException("Unexpected value: " + getMemorizedScentType());
         };
