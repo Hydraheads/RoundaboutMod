@@ -1,14 +1,25 @@
 package net.hydra.jojomod.event;
 
 
+import net.hydra.jojomod.sound.ModSounds;
+import net.hydra.jojomod.util.S2CPacketUtil;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+
+import java.util.HashSet;
+import java.util.Set;
 
 public class SpinData {
 
     public int spinLearningStage = -1;
     public int uniqueItemsThrown = 0;
     public int uniqueItemsNeeded = 10;
+    public final Set<ResourceLocation> thrownUniqueItems = new HashSet<>();
 
     public int doctorExp = 0;
     public byte doctorLevel = 0;
@@ -19,7 +30,6 @@ public class SpinData {
     public int knightExp = 0;
     public byte knightLevel = 0;
     public static byte knightMaxLevel = 6;
-
 
     public void setDoctorLevel(int level){
         doctorLevel = (byte) Mth.clamp(level,0,doctorMaxLevel);
@@ -49,6 +59,18 @@ public class SpinData {
 
     public boolean canLearnPaths() {
         return spinLearningStage >= 1;
+    }
+
+    public boolean recordThrownItem(Item item) {
+        if (!isItemTrialStage() || item == null || item == Items.AIR) {
+            return false;
+        }
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+        if (!thrownUniqueItems.add(id)) {
+            return false;
+        }
+        addUniqueItemThrown();
+        return true;
     }
 
     public boolean addUniqueItemThrown() {

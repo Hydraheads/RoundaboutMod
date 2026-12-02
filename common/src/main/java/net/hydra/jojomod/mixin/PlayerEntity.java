@@ -32,12 +32,16 @@ import net.hydra.jojomod.util.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Rotations;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -1461,6 +1465,13 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
         spin.putByte("technicianLevel", rdbt$spinData.technicianLevel);
         spin.putInt("knightExp", rdbt$spinData.knightExp);
         spin.putByte("knightLevel", rdbt$spinData.knightLevel);
+        ListTag thrownItemsTag = new ListTag();
+        for (ResourceLocation id : rdbt$spinData.thrownUniqueItems) {
+            if (id != null) {
+                thrownItemsTag.add(StringTag.valueOf(id.toString()));
+            }
+        }
+        spin.put("thrownUniqueItems", thrownItemsTag);
         $$0.put("roundaboutSpin", spin);
 
         return $$0;
@@ -1654,6 +1665,16 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
         }
         if (spin.contains("knightLevel")) {
             rdbt$spinData.knightLevel = spin.getByte("knightLevel");
+        }
+        if (spin.contains("thrownUniqueItems", Tag.TAG_LIST)) {
+            rdbt$spinData.thrownUniqueItems.clear();
+            ListTag thrownItemsTag = spin.getList("thrownUniqueItems", Tag.TAG_STRING);
+            for (int i = 0; i < thrownItemsTag.size(); i++) {
+                ResourceLocation id = ResourceLocation.tryParse(thrownItemsTag.getString(i));
+                if (id != null) {
+                    rdbt$spinData.thrownUniqueItems.add(id);
+                }
+            }
         }
 
         PowerTypes.initializeStandPower(this);

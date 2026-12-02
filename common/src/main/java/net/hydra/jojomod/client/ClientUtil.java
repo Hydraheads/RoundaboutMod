@@ -1212,6 +1212,16 @@ public class ClientUtil {
                     sdata.technicianLevel = (byte) vargs[6];
                     sdata.knightExp = (int) vargs[7];
                     sdata.knightLevel = (byte) vargs[8];
+                    sdata.thrownUniqueItems.clear();
+                    String rawItems = (String) vargs[9];
+                    if (rawItems != null && !rawItems.isEmpty()) {
+                        for (String entry : rawItems.split(",")) {
+                            ResourceLocation id = ResourceLocation.tryParse(entry);
+                            if (id != null) {
+                                sdata.thrownUniqueItems.add(id);
+                            }
+                        }
+                    }
                 }
                 // theoretical deregister dynamic worlds packet
                 // String name = buf.readUtf();

@@ -2,10 +2,12 @@ package net.hydra.jojomod.powers.power_types;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
+import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.entity.DNACreationEntity;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.event.AbilityIconInstance;
+import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.powers.GeneralPowers;
@@ -13,6 +15,7 @@ import net.hydra.jojomod.powers.power_types.spin.SpinThrowRegistry;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -105,10 +108,20 @@ public class SpinGeneralPowers extends GeneralPowers {
             return false;
         }
 
+        Item thrownItem = heldItem.getItem();
         if (SpinThrowRegistry.spawnThrownItem(this.self, heldItem)) {
-            this.setCooldown(PowerIndex.SKILL_2, 20);
             this.self.swing(InteractionHand.MAIN_HAND, true);
             playSoundIfPossible(this.self.level(), this.getSelf(), ModSounds.SPIN_ITEM_THROW_EVENT, SoundSource.PLAYERS, 0.9F, 1F);
+
+            if (this.self instanceof Player player) {
+                SpinData spinData = ((IPlayerEntity) player).rdbt$getSpinData();
+                if (spinData.recordThrownItem(thrownItem)) {
+                    if (spinData.canLearnPaths()) {
+                        playSoundIfPossible(this.self.level(), this.getSelf(), ModSounds.LEVELUP_EVENT, SoundSource.PLAYERS, 1.0F, 1.0F);
+                    }
+                    S2CPacketUtil.beamSpinData(player);
+                }
+            }
 
             if (!(this.self instanceof Player player && player.isCreative())) {
                 heldItem.shrink(1);
