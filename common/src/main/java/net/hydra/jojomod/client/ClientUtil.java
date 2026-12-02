@@ -1222,6 +1222,7 @@ public class ClientUtil {
                             }
                         }
                     }
+                    sdata.activePath = (byte) vargs[10];
                 }
                 // theoretical deregister dynamic worlds packet
                 // String name = buf.readUtf();

@@ -1472,6 +1472,7 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
             }
         }
         spin.put("thrownUniqueItems", thrownItemsTag);
+        spin.putByte("activePath", rdbt$spinData.activePath);
         $$0.put("roundaboutSpin", spin);
 
         return $$0;
@@ -1675,6 +1676,9 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
                     rdbt$spinData.thrownUniqueItems.add(id);
                 }
             }
+        }
+        if (spin.contains("activePath")) {
+            rdbt$spinData.activePath = spin.getByte("activePath");
         }
 
         PowerTypes.initializeStandPower(this);

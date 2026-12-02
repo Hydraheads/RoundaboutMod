@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.client.gui.PowerInventoryScreen;
 import net.hydra.jojomod.entity.DNACreationEntity;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.event.AbilityIconInstance;
@@ -16,12 +17,15 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -31,11 +35,32 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector2i;
 
 import java.util.List;
+import java.util.Optional;
 
 public class SpinGeneralPowers extends GeneralPowers {
     // move bytes
     private static final byte
-            ITEM_THROW = 53;
+            ITEM_THROW = 53,
+            SELECT_DOCTOR = 54,
+            SELECT_TECHNICIAN = 55,
+            SELECT_KNIGHT = 56;
+
+    // for paths icons
+    // TODO: replace this with a calculation like stand/vamp levels or something
+    public static final int EXP_PER_SPIN_LEVEL = 100;
+
+    private static final int PATH_START_X = 80;
+    private static final int PATH_Y = 40;
+    private static final int PATH_SIZE = 20;
+    private static final int PATH_STEP_X = 22;
+    private static final int PATH_STATUS_Y = 64;
+
+    private static final int DOCTOR_U = 0;
+    private static final int TECH_U = 22;
+    private static final int KNIGHT_U = 44;
+    private static final int PATH_V_EMPTY = 0;
+    private static final int PATH_V_FILL = 21;
+    private static final int PATH_V_MAX = 42;
 
     // setup stuff
     public SpinGeneralPowers(LivingEntity self) {
@@ -87,8 +112,45 @@ public class SpinGeneralPowers extends GeneralPowers {
         if (move == ITEM_THROW) {
             return executeItemThrow();
         }
+        if (move == SELECT_DOCTOR) {
+            return executeSelectPath(SpinData.PATH_DOCTOR);
+        }
+        if (move == SELECT_TECHNICIAN) {
+            return executeSelectPath(SpinData.PATH_TECHNICIAN);
+        }
+        if (move == SELECT_KNIGHT) {
+            return executeSelectPath(SpinData.PATH_KNIGHT);
+        }
         return super.setPowerOther(move, lastMove);
     }
+
+    // path selection start
+
+    private boolean executeSelectPath(byte path) {
+        if (this.self.level().isClientSide()) {
+            return false;
+        }
+        if (this.self instanceof Player player) {
+            SpinData spinData = ((IPlayerEntity) player).rdbt$getSpinData();
+            if (spinData.selectPath(path)) {
+                playSoundIfPossible(this.self.level(), this.getSelf(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.8F, 1.0F);
+                S2CPacketUtil.beamSpinData(player);
+                this.setPowerNone();
+                return true;
+            }
+        }
+        this.setPowerNone();
+        return false;
+    }
+
+    public SpinData getSpinData() {
+        if (self instanceof Player player) {
+            return ((IPlayerEntity) player).rdbt$getSpinData();
+        }
+        return new SpinData(self.level());
+    }
+
+    // path selection end
 
     // item throw start
 
@@ -144,16 +206,116 @@ public class SpinGeneralPowers extends GeneralPowers {
     // icons start
 
     @Override
-    public void drawOtherGUIElements(Font font, GuiGraphics context, float delta, int mouseX, int mouseY, int i, int j, ResourceLocation rl){
-        /*ItemStack disc = ((StandUser)self).roundabout$getStandDisc();
-        if (disc != null && !disc.isEmpty()) {
-            RenderSystem.enableBlend();
-            context.renderItem(disc, i +82, j +40);
-            if (isSurelyHovering(i +82, j +40,16,16,mouseX,mouseY)){
-                context.renderTooltip(font,disc,mouseX,mouseY);
+    public void drawOtherGUIElements(Font font, GuiGraphics context, float delta, int mouseX, int mouseY, int i, int j, ResourceLocation rl) {
+        SpinData sdata = getSpinData();
+
+        if (!sdata.canLearnPaths()) {
+            return;
+        }
+
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        ResourceLocation tex = PowerInventoryScreen.POWER_INVENTORY_LOCATION_2;
+
+        drawSpinPathSquare(context, tex, mouseX, mouseY,
+                i + PATH_START_X, j + PATH_Y, DOCTOR_U,
+                sdata.activePath == SpinData.PATH_DOCTOR,
+                "text.roundabout.spin.path.doctor",
+                sdata.doctorExp, sdata.doctorLevel, SpinData.doctorMaxLevel);
+
+        drawSpinPathSquare(context, tex, mouseX, mouseY,
+                i + PATH_START_X + PATH_STEP_X, j + PATH_Y, TECH_U,
+                sdata.activePath == SpinData.PATH_TECHNICIAN,
+                "text.roundabout.spin.path.technician",
+                sdata.technicianEXP, sdata.technicianLevel, SpinData.technicianMaxLevel);
+
+        drawSpinPathSquare(context, tex, mouseX, mouseY,
+                i + PATH_START_X + (PATH_STEP_X * 2), j + PATH_Y, KNIGHT_U,
+                sdata.activePath == SpinData.PATH_KNIGHT,
+                "text.roundabout.spin.path.knight",
+                sdata.knightExp, sdata.knightLevel, SpinData.knightMaxLevel);
+
+        if (sdata.activePath == SpinData.PATH_NONE) {
+            Component prompt = Component.translatable("leveling.roundabout.spin_select_path");
+            context.drawString(font, prompt, i + PATH_START_X, j + PATH_STATUS_Y, 10170412, false);
+            return;
+        }
+
+        String activeKey = switch (sdata.activePath) {
+            case SpinData.PATH_DOCTOR -> "text.roundabout.spin.path.doctor";
+            case SpinData.PATH_TECHNICIAN -> "text.roundabout.spin.path.technician";
+            case SpinData.PATH_KNIGHT -> "text.roundabout.spin.path.knight";
+            default -> "";
+        };
+
+        Component display = Component.translatable(activeKey).withStyle(ChatFormatting.DARK_GREEN);
+
+        context.drawString(font, display, i + PATH_START_X, j + PATH_STATUS_Y, 4210752, false);
+    }
+
+    private void drawSpinPathSquare(GuiGraphics context, ResourceLocation rl, int mouseX, int mouseY,
+                                    int x, int y, int u, boolean selected,
+                                    String nameKey, int exp, byte level, byte maxLevel) {
+        if (level >= maxLevel) {
+            context.blit(rl, x, y, u, PATH_V_MAX, PATH_SIZE, PATH_SIZE);
+        } else {
+            // base color
+            context.blit(rl, x, y, u, PATH_V_EMPTY, PATH_SIZE, PATH_SIZE);
+
+            // exp fill up thingy
+            int blt = (int) Math.floor(((double) PATH_SIZE / EXP_PER_SPIN_LEVEL) * exp);
+            blt = Mth.clamp(blt, 0, PATH_SIZE);
+            int blt2 = PATH_SIZE - blt;
+            if (blt > 0) {
+                int fillV = (exp >= EXP_PER_SPIN_LEVEL ? PATH_V_MAX : PATH_V_FILL) + blt2;
+                context.blit(rl, x, y + blt2, u, fillV, PATH_SIZE, blt);
             }
-        }*/
-        // eventually, put the path selector here. for yuhamon this is used to display what stand you have atm
+        }
+
+        // change the selected color here
+        if (selected) {
+            context.renderOutline(x - 1, y - 1, PATH_SIZE + 2, PATH_SIZE + 2, 0xFFFFD700);
+        }
+
+        if (isSurelyHovering(x, y, PATH_SIZE, PATH_SIZE, mouseX, mouseY)) {
+            List<Component> compList = Lists.newArrayList();
+            compList.add(Component.translatable(nameKey).withStyle(ChatFormatting.BOLD, selected ? ChatFormatting.GOLD : ChatFormatting.WHITE));
+            compList.add(Component.translatable("leveling.roundabout.spin_path_level", level, maxLevel).withStyle(ChatFormatting.GRAY));
+            if (level < maxLevel) {
+                compList.add(Component.literal("EXP: " + exp + " / " + EXP_PER_SPIN_LEVEL).withStyle(ChatFormatting.AQUA));
+            }
+            if (selected) {
+                compList.add(Component.translatable("leveling.roundabout.spin_path_active").withStyle(ChatFormatting.GREEN));
+            } else {
+                compList.add(Component.translatable("leveling.roundabout.spin_path_click").withStyle(ChatFormatting.YELLOW));
+            }
+            context.renderTooltip(Minecraft.getInstance().font, compList, Optional.empty(), mouseX, mouseY);
+        }
+    }
+
+    @Override
+    public void handleCustomGUIClick(int i, int j, double mouseX, double mouseY) {
+        if (self.level().isClientSide()) {
+            SpinData sdata = getSpinData();
+            if (!sdata.canLearnPaths()) {
+                return;
+            }
+
+            if (isSurelyHovering(i + PATH_START_X, j + PATH_Y, PATH_SIZE, PATH_SIZE, mouseX, mouseY)) {
+                if (sdata.selectPath(SpinData.PATH_DOCTOR)) {
+                    tryPowerPacket(SELECT_DOCTOR);
+                }
+            }
+            if (isSurelyHovering(i + PATH_START_X + PATH_STEP_X, j + PATH_Y, PATH_SIZE, PATH_SIZE, mouseX, mouseY)) {
+                if (sdata.selectPath(SpinData.PATH_TECHNICIAN)) {
+                    tryPowerPacket(SELECT_TECHNICIAN);
+                }
+            }
+            if (isSurelyHovering(i + PATH_START_X + (PATH_STEP_X * 2), j + PATH_Y, PATH_SIZE, PATH_SIZE, mouseX, mouseY)) {
+                if (sdata.selectPath(SpinData.PATH_KNIGHT)) {
+                    tryPowerPacket(SELECT_KNIGHT);
+                }
+            }
+        }
     }
 
     /*

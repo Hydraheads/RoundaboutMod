@@ -63,6 +63,8 @@ public class PowerInventoryScreen
             "textures/gui/power_inventory.png");
     public static final ResourceLocation POWER_INVENTORY_GEAR_LOCATION = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/stand_user_settings.png");
+    public static final ResourceLocation POWER_INVENTORY_LOCATION_2 = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/power_inventory_2.png");
 
     private static final ResourceLocation RECIPE_BUTTON_LOCATION = new ResourceLocation("textures/gui/recipe_button.png");
     private float xMouse;
@@ -1116,6 +1118,8 @@ public class PowerInventoryScreen
                             }
                         }
                     }
+                    GeneralPowers gp = ((IPowersPlayer) pl).rdbt$getPowers();
+                    gp.handleCustomGUIClick(i, j, mouseX, mouseY);
                 }
                 slot++;
             }

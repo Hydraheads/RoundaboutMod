@@ -591,7 +591,8 @@ public class S2CPacketUtil {
                     data.technicianLevel,
                     data.knightExp,
                     data.knightLevel,
-                    String.join(",", itemIds)
+                    String.join(",", itemIds),
+                    data.activePath
             );
         }
     }
