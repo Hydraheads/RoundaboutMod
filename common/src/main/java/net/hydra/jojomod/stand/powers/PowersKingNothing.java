@@ -1871,7 +1871,6 @@ public class PowersKingNothing extends NewDashPreset {
                     new ClipContext(vec3d, vec3d3, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, this.getSelf()));
             if (blockHit.getType() == HitResult.Type.BLOCK) {
                 BlockPos pos = blockHit.getBlockPos();
-                getStandUserSelf().roundabout$tryBlockPosPower(PowerIndex.POWER_4, true, pos);
                 tryBlockPosPowerPacket(PowerIndex.POWER_4, pos);
             }
         }
@@ -2174,16 +2173,20 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     private void memorizeBlock(BlockPos blockPos) {
-        Block block = this.getSelf().level().getBlockState(blockPos).getBlock();
-        block = MainUtil.KING_NOTHING_BLOCK_SNIFF_OVERRIDES.getOrDefault(block, block);
-        if (isMemorizableBlock(block)) {
-            if (this.getSelf() instanceof ServerPlayer pl) {
-                S2CPacketUtil.sendPlaySoundPacket(pl, this.getSelf().getId(), SNIFF);
+        if (!isClient()) {
+            Block block = this.getSelf().level().getBlockState(blockPos).getBlock();
+            block = MainUtil.KING_NOTHING_BLOCK_SNIFF_OVERRIDES.getOrDefault(block, block);
+            if (isMemorizableBlock(block)) {
+                if (this.getSelf() instanceof ServerPlayer pl) {
+                    S2CPacketUtil.sendPlaySoundPacket(pl, this.getSelf().getId(), SNIFF);
+                }
+                if (getSelf() instanceof Player PE) {
+                    S2CPacketUtil.sendGenericIntToClientPacket(PE, PacketDataIndex.S2C_KN_SYNC_FORM_PREDICT_BLOCK,
+                            BuiltInRegistries.BLOCK.getId(block));
+                    PE.displayClientMessage(block.getName().withStyle(ChatFormatting.DARK_PURPLE), true);
+                }
+                setMemorizedScent(block);
             }
-            if (getSelf() instanceof Player PE) {
-                PE.displayClientMessage(block.getName().withStyle(ChatFormatting.DARK_PURPLE), true);
-            }
-            setMemorizedScent(block);
         }
     }
 
