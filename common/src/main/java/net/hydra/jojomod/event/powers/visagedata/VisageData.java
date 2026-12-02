@@ -192,5 +192,7 @@ public class VisageData {
     public boolean rendersMagentaHat() {return false;}
 
     public boolean rendersSkirt() {return false;}
-    public boolean rendersYasuhoHair() {return false;}
+    public boolean rendersYasuhoBreastPart(){
+        return false;
+    }
 }
