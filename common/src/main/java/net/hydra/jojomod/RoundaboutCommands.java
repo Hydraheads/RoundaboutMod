@@ -3,15 +3,18 @@ package net.hydra.jojomod;
 import net.hydra.jojomod.access.IFatePlayer;
 import net.hydra.jojomod.access.IMob;
 import net.hydra.jojomod.access.IPlayerEntity;
+import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.VampireData;
 import net.hydra.jojomod.event.index.FateTypes;
 import net.hydra.jojomod.event.index.PacketDataIndex;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.index.PowerTypes;
+import net.hydra.jojomod.event.powers.SpinUser;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.fates.powers.AbilityScapeBasis;
 import net.hydra.jojomod.fates.powers.ZombieFate;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.stand.powers.PowersJustice;
 import net.hydra.jojomod.stand.powers.PowersTheWorld;
 import net.hydra.jojomod.item.MaxStandDiscItem;
@@ -504,6 +507,26 @@ public class RoundaboutCommands {
             source.sendSuccess(() -> Component.translatable(  "commands.roundabout.heal.single", ((Entity)targets.iterator().next()).getDisplayName()), true);
         } else {
             source.sendSuccess(() -> Component.translatable(  "commands.roundabout.heal.multiple", targets.size()), true);
+        }
+        return targets.size();
+    }
+    public static int roundaboutSpinSkipItemThrow(CommandSourceStack source, Collection<? extends Entity> targets) {
+        for (Entity entity : targets) {
+            if (entity instanceof LivingEntity le && ((SpinUser) le).roundabout$hasSpin()) {
+                if (le instanceof Player player) {
+                    SpinData sdata = ((IPlayerEntity) player).rdbt$getSpinData();
+                    sdata.uniqueItemsThrown = sdata.uniqueItemsNeeded;
+                    if (sdata.spinLearningStage < 1) {
+                        sdata.spinLearningStage = 1;
+                    }
+                    S2CPacketUtil.beamSpinData(player);
+                }
+            }
+        }
+        if (targets.size() == 1) {
+            source.sendSuccess(() -> Component.translatable("commands.roundabout.levelup_specific.single", targets.iterator().next().getDisplayName()), true);
+        } else {
+            source.sendSuccess(() -> Component.translatable("commands.roundabout.levelup_specific.multiple", targets.size()), true);
         }
         return targets.size();
     }
