@@ -3,6 +3,7 @@ package net.hydra.jojomod.powers.power_types;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.hydra.jojomod.access.IPlayerEntity;
+import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.gui.PowerInventoryScreen;
 import net.hydra.jojomod.entity.DNACreationEntity;
@@ -46,9 +47,6 @@ public class SpinGeneralPowers extends GeneralPowers {
             SELECT_KNIGHT = 56;
 
     // for paths icons
-    // TODO: replace this with a calculation like stand/vamp levels or something
-    public static final int EXP_PER_SPIN_LEVEL = 100;
-
     private static final int PATH_START_X = 80;
     private static final int PATH_Y = 40;
     private static final int PATH_SIZE = 20;
@@ -203,6 +201,73 @@ public class SpinGeneralPowers extends GeneralPowers {
 
     // item throw end
 
+    // levels start
+
+    public float getLevelMultiplier() {
+        //TODO: switch out the stand config for a spin config
+        return 1;
+        //return (float) (ClientNetworking.getAppropriateConfig().standLevelingSettings.standExperienceNeededForLevelupMultiplier * 0.01);
+    }
+
+    public int getExpForLevelUp(int currentLevel) {
+        int amt;
+        if (currentLevel <= 1) {
+            amt = 100;
+        } else {
+            amt = (100 + ((currentLevel - 1) * 35));
+        }
+        //amt = (int) (amt * getLevelMultiplier());
+        return amt;
+    }
+
+    public void addSpinExp(int amt) {
+        if (!self.level().isClientSide() && self instanceof Player pl && amt > 0) {
+            SpinData sdata = getSpinData();
+            boolean leveledUp = false;
+
+            if (sdata.activePath == SpinData.PATH_DOCTOR && sdata.doctorLevel < SpinData.doctorMaxLevel) {
+                sdata.doctorExp += amt;
+                while (sdata.doctorLevel < SpinData.doctorMaxLevel && sdata.doctorExp >= getExpForLevelUp(sdata.doctorLevel)) {
+                    sdata.doctorExp -= getExpForLevelUp(sdata.doctorLevel);
+                    sdata.doctorLevel += 1;
+                    leveledUp = true;
+                }
+                if (sdata.doctorLevel >= SpinData.doctorMaxLevel) {
+                    sdata.doctorExp = 0;
+                }
+            } else if (sdata.activePath == SpinData.PATH_TECHNICIAN && sdata.technicianLevel < SpinData.technicianMaxLevel) {
+                sdata.technicianEXP += amt;
+                while (sdata.technicianLevel < SpinData.technicianMaxLevel && sdata.technicianEXP >= getExpForLevelUp(sdata.technicianLevel)) {
+                    sdata.technicianEXP -= getExpForLevelUp(sdata.technicianLevel);
+                    sdata.technicianLevel += 1;
+                    leveledUp = true;
+                }
+                if (sdata.technicianLevel >= SpinData.technicianMaxLevel) {
+                    sdata.technicianEXP = 0;
+                }
+            } else if (sdata.activePath == SpinData.PATH_KNIGHT && sdata.knightLevel < SpinData.knightMaxLevel) {
+                sdata.knightExp += amt;
+                while (sdata.knightLevel < SpinData.knightMaxLevel && sdata.knightExp >= getExpForLevelUp(sdata.knightLevel)) {
+                    sdata.knightExp -= getExpForLevelUp(sdata.knightLevel);
+                    sdata.knightLevel += 1;
+                    leveledUp = true;
+                }
+                if (sdata.knightLevel >= SpinData.knightMaxLevel) {
+                    sdata.knightExp = 0;
+                }
+            } else {
+                return;
+            }
+
+            if (leveledUp) {
+                playSoundIfPossible(this.self.level(), this.getSelf(), ModSounds.LEVELUP_EVENT, SoundSource.PLAYERS, 1.0F, 1.0F);
+            }
+            S2CPacketUtil.beamSpinData(pl);
+        }
+    }
+
+    // levels end
+
     // icons start
 
     @Override
@@ -255,6 +320,7 @@ public class SpinGeneralPowers extends GeneralPowers {
     private void drawSpinPathSquare(GuiGraphics context, ResourceLocation rl, int mouseX, int mouseY,
                                     int x, int y, int u, boolean selected,
                                     String nameKey, int exp, byte level, byte maxLevel) {
+        int maxExp = getExpForLevelUp(level);
         if (level >= maxLevel) {
             context.blit(rl, x, y, u, PATH_V_MAX, PATH_SIZE, PATH_SIZE);
         } else {
@@ -262,11 +328,11 @@ public class SpinGeneralPowers extends GeneralPowers {
             context.blit(rl, x, y, u, PATH_V_EMPTY, PATH_SIZE, PATH_SIZE);
 
             // exp fill up thingy
-            int blt = (int) Math.floor(((double) PATH_SIZE / EXP_PER_SPIN_LEVEL) * exp);
+            int blt = (int) Math.floor(((double) PATH_SIZE / maxExp) * exp);
             blt = Mth.clamp(blt, 0, PATH_SIZE);
             int blt2 = PATH_SIZE - blt;
             if (blt > 0) {
-                int fillV = (exp >= EXP_PER_SPIN_LEVEL ? PATH_V_MAX : PATH_V_FILL) + blt2;
+                int fillV = (exp >= maxExp ? PATH_V_MAX : PATH_V_FILL) + blt2;
                 context.blit(rl, x, y + blt2, u, fillV, PATH_SIZE, blt);
             }
         }
@@ -281,7 +347,7 @@ public class SpinGeneralPowers extends GeneralPowers {
             compList.add(Component.translatable(nameKey).withStyle(ChatFormatting.BOLD, selected ? ChatFormatting.GOLD : ChatFormatting.WHITE));
             compList.add(Component.translatable("leveling.roundabout.spin_path_level", level, maxLevel).withStyle(ChatFormatting.GRAY));
             if (level < maxLevel) {
-                compList.add(Component.literal("EXP: " + exp + " / " + EXP_PER_SPIN_LEVEL).withStyle(ChatFormatting.AQUA));
+                compList.add(Component.literal("EXP: " + exp + " / " + maxExp).withStyle(ChatFormatting.AQUA));
             }
             if (selected) {
                 compList.add(Component.translatable("leveling.roundabout.spin_path_active").withStyle(ChatFormatting.GREEN));
