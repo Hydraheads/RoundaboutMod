@@ -254,7 +254,7 @@ public class TrackingCloudEntity extends StandEntity {
                     boolean hasGoodTarget = false;
                     if (targetBPos != null && PKN.isInBlockGroup(level().getBlockState(targetBPos).getBlock())) {
                         hasGoodTarget = true;
-                        range = (float) targetBPos.getCenter().distanceTo(getUser().getPosition(1f));
+                        range = (float) targetBPos.getCenter().distanceTo(getPosition(1f));
                     }
                     BlockPos closest = null;
                     Vec3 closestPos = null;
