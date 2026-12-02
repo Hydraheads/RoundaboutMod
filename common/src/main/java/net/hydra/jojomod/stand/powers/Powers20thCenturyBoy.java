@@ -8,6 +8,7 @@ import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.hud.StandHudRender;
 import net.hydra.jojomod.client.models.layers.animations.CenturyBoyAnimations;
+import net.hydra.jojomod.entity.stand.KillerQueenEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.ModGamerules;
 import net.hydra.jojomod.event.index.Poses;
@@ -234,6 +235,12 @@ public class Powers20thCenturyBoy extends NewDashPreset {
         CLIENT_SYNC = 100;
     @Override
     public List<Byte> getSkinList() {
+        if (invincibleState) {
+            List<Byte> l = Lists.newArrayList();
+            l.add(standSkin);
+            return l;
+        }
+
         return Arrays.asList(
                 MANGA,
                 BEDROCK,
