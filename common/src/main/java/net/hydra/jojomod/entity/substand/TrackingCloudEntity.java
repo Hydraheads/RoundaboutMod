@@ -250,15 +250,21 @@ public class TrackingCloudEntity extends StandEntity {
                         targetBPos = blockPosition();
                         break;
                     }
+                    float range = PKN.getTrackingRange();
+                    boolean hasGoodTarget = false;
+                    if (targetBPos != null && PKN.isInBlockGroup(level().getBlockState(targetBPos).getBlock())) {
+                        hasGoodTarget = true;
+                        range = (float) targetBPos.getCenter().distanceTo(getUser().getPosition(1f));
+                    }
                     BlockPos closest = null;
                     Vec3 closestPos = null;
                     float closestDist = Float.MAX_VALUE;
-                    AABB $$0 = getBoundingBox().inflate(PKN.getTrackingRange());
+                    AABB $$0 = getBoundingBox().inflate(range);
                     Iterable<BlockPos> posList =
                             BlockPos.betweenClosed(Mth.floor($$0.minX), Mth.floor($$0.minY), Mth.floor($$0.minZ),
                                     Mth.floor($$0.maxX), Mth.floor($$0.maxY), Mth.floor($$0.maxZ));
                     for (BlockPos pos : posList) {
-                        if (pos.getCenter().distanceTo(getUser().getPosition(1f)) > PKN.getTrackingRange()
+                        if (pos.getCenter().distanceTo(getUser().getPosition(1f)) > range
                                 || !PKN.isInBlockGroup(level().getBlockState(pos).getBlock())) {
                             continue;
                         }
@@ -268,12 +274,17 @@ public class TrackingCloudEntity extends StandEntity {
                             closestDist = (float) distanceToSqr(pos.getCenter());
                         }
                     }
-                    if (closestPos == null) {
+                    if (closestPos == null && !hasGoodTarget) {
                         hasTarget = false;
                     }
                     else {
-                        targetPos = closestPos;
-                        targetBPos = closest;
+                        if (closest == null) {
+                            targetPos = targetBPos.getCenter();
+                        }
+                        else {
+                            targetPos = closestPos;
+                            targetBPos = closest;
+                        }
                         if (!targetBPos.equals(oldTargetBPos)) {
                             // FIND BETTER SOUND
                             if (this.getUser() instanceof ServerPlayer pl) {
