@@ -1450,6 +1450,15 @@ public class ModSounds {
     public static final String KING_NOTHING_DESUMMON = "king_nothing_desummon";
     public static final ResourceLocation KING_NOTHING_DESUMMON_ID = Roundabout.location(KING_NOTHING_DESUMMON);
     public static SoundEvent KING_NOTHING_DESUMMON_EVENT = SoundEvent.createVariableRangeEvent(KING_NOTHING_DESUMMON_ID);
+    public static final String KING_NOTHING_SNIFF = "king_nothing_sniff";
+    public static final ResourceLocation KING_NOTHING_SNIFF_ID = Roundabout.location(KING_NOTHING_SNIFF);
+    public static SoundEvent KING_NOTHING_SNIFF_EVENT = SoundEvent.createVariableRangeEvent(KING_NOTHING_SNIFF_ID);
+    public static final String KING_NOTHING_DETECT = "king_nothing_detect";
+    public static final ResourceLocation KING_NOTHING_DETECT_ID = Roundabout.location(KING_NOTHING_DETECT);
+    public static SoundEvent KING_NOTHING_DETECT_EVENT = SoundEvent.createVariableRangeEvent(KING_NOTHING_DETECT_ID);
+    public static final String KING_NOTHING_FAIL = "king_nothing_fail";
+    public static final ResourceLocation KING_NOTHING_FAIL_ID = Roundabout.location(KING_NOTHING_FAIL);
+    public static SoundEvent KING_NOTHING_FAIL_EVENT = SoundEvent.createVariableRangeEvent(KING_NOTHING_FAIL_ID);
 
 
     public static final String PLANET_WAVES_SUMMON = "planet_waves_summon";

@@ -8,6 +8,7 @@ import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.hud.StandHudRender;
 import net.hydra.jojomod.client.models.layers.animations.CenturyBoyAnimations;
+import net.hydra.jojomod.entity.stand.KillerQueenEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.ModGamerules;
 import net.hydra.jojomod.event.index.Poses;
@@ -44,6 +45,7 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -234,6 +236,12 @@ public class Powers20thCenturyBoy extends NewDashPreset {
         CLIENT_SYNC = 100;
     @Override
     public List<Byte> getSkinList() {
+        if (invincibleState) {
+            List<Byte> l = Lists.newArrayList();
+            l.add(standSkin);
+            return l;
+        }
+
         return Arrays.asList(
                 MANGA,
                 BEDROCK,
@@ -481,6 +489,20 @@ public class Powers20thCenturyBoy extends NewDashPreset {
     private static final Map<BlockPos, Integer> BLOCK_DMG_MAP = new HashMap<>();
     private static final Map<UUID, Long> GROUND_STANCE_COOLDOWN = new HashMap<>();
 
+    public boolean isUnblockable(DamageSource source){
+        if (source.is(DamageTypes.FELL_OUT_OF_WORLD) ||
+                source.is(DamageTypes.WITHER) ||
+                source.is(DamageTypes.DRAGON_BREATH) ||
+                source.is(ModDamageTypes.GO_BEYOND) ||
+                source.is(DamageTypes.GENERIC_KILL) ||
+                source.is(ModDamageTypes.INFINITE_SPIN) ||
+                source.is(ModDamageTypes.BRAIN_DEAD)
+
+        ) {
+            return true;
+        }
+        return false;
+    }
     @SuppressWarnings("deprecation")
     @Override
     public boolean interceptIncomingHarm(DamageSource source, float amount) {
@@ -519,14 +541,7 @@ public class Powers20thCenturyBoy extends NewDashPreset {
 
             if (user.roundabout$getStandPowers() instanceof Powers20thCenturyBoy PCB) {
 
-                if (source.is(DamageTypes.FELL_OUT_OF_WORLD) ||
-                        source.is(DamageTypes.WITHER) ||
-                        source.is(DamageTypes.DRAGON_BREATH) ||
-                        source.is(ModDamageTypes.GO_BEYOND) ||
-                        source.is(DamageTypes.GENERIC_KILL) ||
-                        source.is(ModDamageTypes.INFINITE_SPIN) ||
-                        source.is(ModDamageTypes.BRAIN_DEAD)
-
+                if (isUnblockable(source)
                 ) {
                     return false;
                 }
@@ -537,6 +552,10 @@ public class Powers20thCenturyBoy extends NewDashPreset {
 
                     if (!level.getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_REDSTONE_INTERFERENCE)) {
                         deflect();
+                        return true;
+                    }
+
+                    if (source.getDirectEntity() instanceof Projectile PJ && (PJ.getOwner() == self || PJ.getOwner() == null)) {
                         return true;
                     }
 
@@ -583,6 +602,10 @@ public class Powers20thCenturyBoy extends NewDashPreset {
                         if (MainUtil.CenturyBoyReactionBacklistDamage(source)) {
                             return true;
                         }
+
+                        if (source.getDirectEntity() instanceof Projectile PJ && (PJ.getOwner() == self || PJ.getOwner() == null)) {
+                            return true;
+                        }
                     }
 
                     self.hurtMarked = true;
@@ -620,7 +643,11 @@ public class Powers20thCenturyBoy extends NewDashPreset {
                         int crackId = immut.hashCode();
 
                         if (newDmg >= 10) {
-                            level.destroyBlock(immut, true);
+                            boolean shouldMineWithMode =!state.requiresCorrectToolForDrops();
+                            boolean canMineWithTool = ClientNetworking.getAppropriateConfig().centuryBoySettings.minesWithBestTool
+                                    && MainUtil.canMineWithAnyInventoryTool(self,state);
+
+                            level.destroyBlock(immut, shouldMineWithMode || canMineWithTool);
                             BLOCK_DMG_MAP.remove(immut);
                             level.destroyBlockProgress(crackId, immut, -1);
                             GROUND_STANCE_COOLDOWN.put(playerUUID, currentTime);
@@ -868,6 +895,23 @@ public class Powers20thCenturyBoy extends NewDashPreset {
     @Override
     public boolean disableMobAiAttack() {
         return invincibleState;
+    }
+
+    @Override
+    public boolean canHitPose(byte old, byte to){
+        if (invincibleState) {
+            return to == Poses.NONE.id;
+        }
+        return true;
+    }
+
+    @Override
+    public void onPoseEmoteSwitch(byte from, byte to){
+        if (!self.level().isClientSide()){
+            if (to != Poses.NONE.id){
+                setInvincibleState(false);
+            }
+        }
     }
 
     @Override

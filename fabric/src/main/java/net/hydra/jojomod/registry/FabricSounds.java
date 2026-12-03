@@ -309,6 +309,9 @@ public class FabricSounds {
         addSound(ModSounds.KING_NOTHING_SUMMON_ID, ModSounds.KING_NOTHING_SUMMON_EVENT);
         addSound(ModSounds.KING_NOTHING_PHASE_ID, ModSounds.KING_NOTHING_PHASE_EVENT);
         addSound(ModSounds.KING_NOTHING_DESUMMON_ID, ModSounds.KING_NOTHING_DESUMMON_EVENT);
+        addSound(ModSounds.KING_NOTHING_SNIFF_ID, ModSounds.KING_NOTHING_SNIFF_EVENT);
+        addSound(ModSounds.KING_NOTHING_DETECT_ID, ModSounds.KING_NOTHING_DETECT_EVENT);
+        addSound(ModSounds.KING_NOTHING_FAIL_ID, ModSounds.KING_NOTHING_FAIL_EVENT);
 
         addSound(ModSounds.MANHATTAN_SUMMON_ID, ModSounds.MANHATTAN_SUMMON_EVENT);
         addSound(ModSounds.MANHATTAN_DODGING_ID, ModSounds.MANHATTAN_DODGING_EVENT);

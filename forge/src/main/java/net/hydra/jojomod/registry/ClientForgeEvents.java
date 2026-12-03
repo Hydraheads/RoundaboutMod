@@ -531,7 +531,8 @@ public class ClientForgeEvents {
         ModStrayModels.AvdolHairPart = new AvdolHairPart();
         ModStrayModels.JosukeDecalsPart = new JosukeDecalsPart();
         ModStrayModels.SkirtPart = new SkirtPart();
-        ModStrayModels.YasuhoHairPart = new YasuhoHairPart();
+        ModStrayModels.SkirtCrouchingPart = new SkirtCrouchingPart();
+        ModStrayModels.YasuhoBreastPart = new YasuhoBreastPart();
         ModStrayModels.TasselHatPart = new TasselHatPart();
         ModStrayModels.ratTailPart = new RatTailPart();
         ModStrayModels.ratHatPart = new RatHatPart();

@@ -854,7 +854,7 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
                 }
 
 
-                if (ClientNetworking.getAppropriateConfig().blackSabbathSettings.selectionModeUsesNightVision) {
+                if (ClientNetworking.getAppropriateConfig().miscellaneousSettings.vampireUsesPotionEffectForNightVision) {
                     if (moveMode == 2) {
                         if (!this.getSelf().hasEffect(MobEffects.NIGHT_VISION)) {
                             this.getSelf().addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, -1, 20, false, false), null);

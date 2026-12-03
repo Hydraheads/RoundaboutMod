@@ -833,6 +833,24 @@
       "roundabout:king_nothing_desummon"
     ]
   },
+  "king_nothing_detect": {
+    "subtitle": "sounds.roundabout.king_nothing_detect",
+    "sounds": [
+      "roundabout:king_nothing_detect"
+    ]
+  },
+  "king_nothing_fail": {
+    "subtitle": "sounds.roundabout.king_nothing_fail",
+    "sounds": [
+      "roundabout:king_nothing_fail"
+    ]
+  },
+  "king_nothing_sniff": {
+    "subtitle": "sounds.roundabout.king_nothing_sniff",
+    "sounds": [
+      "roundabout:king_nothing_sniff"
+    ]
+  },
   "ice_blast_charge": {
     "subtitle": "sounds.roundabout.ice_blast_charge",
     "sounds": [

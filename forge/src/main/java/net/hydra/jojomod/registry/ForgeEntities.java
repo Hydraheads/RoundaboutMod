@@ -700,8 +700,8 @@ public class ForgeEntities {
             );
     public static final RegistryObject<EntityType<TrackingCloudEntity>> TRACKING_CLOUD =
             ENTITY_TYPES.register("tracking_cloud",
-                    () -> EntityType.Builder.of(TrackingCloudEntity::new, MobCategory.MISC).sized(0.5f,
-                            0.5f).clientTrackingRange(14).build(Roundabout.location("tracking_cloud").toString())
+                    () -> EntityType.Builder.of(TrackingCloudEntity::new, MobCategory.MISC).sized(0.1f,
+                            0.1f).clientTrackingRange(14).build(Roundabout.location("tracking_cloud").toString())
             );
     public static final RegistryObject<EntityType<TuskEntity>> TUSK_A1 =
             ENTITY_TYPES.register("tusk_a1", () ->

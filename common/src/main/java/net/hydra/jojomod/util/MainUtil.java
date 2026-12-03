@@ -3887,6 +3887,38 @@ public class MainUtil {
         }
     }
 
+    public static void checkInternalNightVision(Entity entity){
+        if (entity.level().isClientSide()){
+            return;
+        }
+        if (ClientNetworking.getAppropriateConfig().miscellaneousSettings.vampireUsesPotionEffectForNightVision) {
+            if (entity instanceof LivingEntity LE) {
+                StandEntity stand = ((StandUser) LE).roundabout$getStandPowers().getStandEntity(LE);
+                if (
+                        FateTypes.canSeeInTheDark(LE)
+                                ||
+                                (((StandUser) entity).
+                                        roundabout$getStandPowers() instanceof PowersBlackSabbath PBS
+                                && PBS.moveMode == 2)
+                                ||
+                                (Objects.nonNull(stand) && stand instanceof StarPlatinumEntity SE && LE instanceof ServerPlayer PE && SE.getScoping() &&
+                                        SE.level().dimensionTypeId() == LE.level().dimensionTypeId())
+                ) {
+                    if (!LE.hasEffect(MobEffects.NIGHT_VISION)) {
+                        LE.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, -1, 20, false, false), null);
+                    }
+                } else {
+                    MobEffectInstance ME = LE.getEffect(MobEffects.NIGHT_VISION);
+                    if (ME != null && ME.isInfiniteDuration() && ME.getAmplifier() == 20) {
+                        if (!((StandUser) LE).roundabout$getActive()) {
+                            LE.removeEffect(MobEffects.NIGHT_VISION);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     /**
      * A generalized packet for sending bytes to the server. Context is what to do
      * with the data byte
@@ -3952,7 +3984,7 @@ public class MainUtil {
             if (player != null && ((StandUser) player).roundabout$getStand() instanceof StarPlatinumEntity SE) {
                 SE.setScoping(true);
                 if (ClientNetworking
-                        .getAppropriateConfig().starPlatinumSettings.starPlatinumScopeUsesPotionEffectForNightVision) {
+                        .getAppropriateConfig().miscellaneousSettings.vampireUsesPotionEffectForNightVision) {
                     player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 1000000, 21, false, false), null);
                 }
             }
@@ -3960,7 +3992,7 @@ public class MainUtil {
             if (player != null && ((StandUser) player).roundabout$getStand() instanceof StarPlatinumEntity SE) {
                 SE.setScoping(false);
                 if (ClientNetworking
-                        .getAppropriateConfig().starPlatinumSettings.starPlatinumScopeUsesPotionEffectForNightVision) {
+                        .getAppropriateConfig().miscellaneousSettings.vampireUsesPotionEffectForNightVision) {
                     MobEffectInstance ME = player.getEffect(MobEffects.NIGHT_VISION);
                     if (ME != null && ME.getDuration() >= 100000 && ME.getDuration() >= 100000
                             && ME.getAmplifier() > 20) {

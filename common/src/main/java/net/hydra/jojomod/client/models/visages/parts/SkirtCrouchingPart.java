@@ -16,47 +16,47 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
-public class YasuhoHairPart extends PsuedoHierarchicalModel {
+public class SkirtCrouchingPart extends PsuedoHierarchicalModel {
     // This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
-   private final ModelPart hat;
+   private final ModelPart body;
     private final ModelPart Root;
 
-    public YasuhoHairPart() {
+    public SkirtCrouchingPart() {
         super(RenderType::entityTranslucent);
 
         this.Root = createBodyLayer().bakeRoot();
-        this.hat = Root.getChild("hair");
+        this.body = Root.getChild("skirt");
     }
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
 
-        PartDefinition hair = partdefinition.addOrReplaceChild("hair", CubeListBuilder.create(), PartPose.offset(1.0F, -0.15F, 0.0F));
+        PartDefinition skirt = partdefinition.addOrReplaceChild("skirt", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 22.65F, 0.2F, 0.032f, 0f, 0f));
 
-        PartDefinition hair_r1 = hair.addOrReplaceChild("hair_r1", CubeListBuilder.create().texOffs(8, 0).addBox(-2.0F, -2.0F, -1.0F, 4.0F, 5.0F, 0.0F, new CubeDeformation(0.0F))
-                .texOffs(8, 10).addBox(-10.0F, -2.0F, -1.0F, 4.0F, 5.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(3.0F, 3.0F, 4.75F, 0.2618F, 0.0F, 0.0F));
+        PartDefinition cube_r1 = skirt.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(0, 6).addBox(-4.0F, -2.0F, -1.0F, 8.0F, 4.0F, 2.0F, new CubeDeformation(0.26F)), PartPose.offsetAndRotation(0.0F, -12.25F, 1.85F, 0.3491F, 0.0F, 0.0F));
 
-        PartDefinition hairclip_r1 = hair.addOrReplaceChild("hairclip_r1", CubeListBuilder.create().texOffs(16, 0).addBox(-1.0F, -2.0F, -1.0F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.05F))
-                .texOffs(16, 12).addBox(-9.0F, -2.0F, -1.0F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.05F)), PartPose.offsetAndRotation(3.0F, 1.25F, 3.75F, 0.2618F, 0.0F, 0.0F));
+        PartDefinition cube_r2 = skirt.addOrReplaceChild("cube_r2", CubeListBuilder.create().texOffs(20, 8).addBox(-1.0F, -2.0F, -2.5F, 2.0F, 4.0F, 4.0F, new CubeDeformation(0.26F)), PartPose.offsetAndRotation(-3.85F, -12.25F, 0.5F, 0.0F, 0.0F, 0.3491F));
 
-        PartDefinition hair_r2 = hair.addOrReplaceChild("hair_r2", CubeListBuilder.create().texOffs(8, 5).addBox(-2.0F, -2.0F, -1.0F, 4.0F, 5.0F, 0.0F, new CubeDeformation(0.0F))
-                .texOffs(0, 10).addBox(-6.5F, -2.0F, -1.0F, 4.0F, 5.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(1.25F, 0.3571F, 6.2406F, 0.3927F, 0.0F, 0.0F));
+        PartDefinition cube_r3 = skirt.addOrReplaceChild("cube_r3", CubeListBuilder.create().texOffs(20, 0).addBox(-1.0F, -2.0F, -1.5F, 2.0F, 4.0F, 4.0F, new CubeDeformation(0.26F)), PartPose.offsetAndRotation(3.85F, -12.25F, -0.5F, 0.0F, 0.0F, -0.3491F));
 
-        PartDefinition hairclip_r2 = hair.addOrReplaceChild("hairclip_r2", CubeListBuilder.create().texOffs(16, 4).addBox(-1.0F, -2.0F, -1.0F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.05F))
-                .texOffs(16, 8).addBox(-5.5F, -2.0F, -1.0F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.05F)), PartPose.offsetAndRotation(1.25F, -0.9426F, 4.7019F, 0.3927F, 0.0F, 0.0F));
+        PartDefinition cube_r4 = skirt.addOrReplaceChild("cube_r4", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -2.0F, -1.0F, 8.0F, 4.0F, 2.0F, new CubeDeformation(0.26F)), PartPose.offsetAndRotation(0.0F, -12.25F, -1.85F, -0.3491F, 0.0F, 0.0F));
 
-        PartDefinition hair_r3 = hair.addOrReplaceChild("hair_r3", CubeListBuilder.create().texOffs(0, 0).addBox(-2.0F, -2.0F, -1.0F, 4.0F, 5.0F, 0.0F, new CubeDeformation(0.0F))
-                .texOffs(0, 5).addBox(-10.0F, -2.0F, -1.0F, 4.0F, 5.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(3.0F, 3.1619F, -2.4484F, -0.3054F, 0.0F, 0.0F));
+        PartDefinition layer = skirt.addOrReplaceChild("layer", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
 
-        PartDefinition hairclip_r3 = hair.addOrReplaceChild("hairclip_r3", CubeListBuilder.create().texOffs(0, 15).addBox(-1.0F, -2.0F, -1.0F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.05F))
-                .texOffs(8, 15).addBox(-9.0F, -2.0F, -1.0F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.05F)), PartPose.offsetAndRotation(3.0F, 1.1921F, -2.8759F, -0.3054F, 0.0F, 0.0F));
+        PartDefinition cube_r5 = layer.addOrReplaceChild("cube_r5", CubeListBuilder.create().texOffs(0, 24).addBox(-1.0F, -2.0F, -1.5F, 2.0F, 4.0F, 4.0F, new CubeDeformation(0.35F)), PartPose.offsetAndRotation(3.85F, -12.25F, -0.5F, 0.0F, 0.0F, -0.3491F));
+
+        PartDefinition cube_r6 = layer.addOrReplaceChild("cube_r6", CubeListBuilder.create().texOffs(0, 18).addBox(-4.0F, -2.0F, -1.0F, 8.0F, 4.0F, 2.0F, new CubeDeformation(0.35F)), PartPose.offsetAndRotation(0.0F, -12.25F, -1.85F, -0.3491F, 0.0F, 0.0F));
+
+        PartDefinition cube_r7 = layer.addOrReplaceChild("cube_r7", CubeListBuilder.create().texOffs(20, 16).addBox(-1.0F, -2.0F, -2.5F, 2.0F, 4.0F, 4.0F, new CubeDeformation(0.35F)), PartPose.offsetAndRotation(-3.85F, -12.25F, 0.5F, 0.0F, 0.0F, 0.3491F));
+
+        PartDefinition cube_r8 = layer.addOrReplaceChild("cube_r8", CubeListBuilder.create().texOffs(0, 12).addBox(-4.0F, -2.0F, -1.0F, 8.0F, 4.0F, 2.0F, new CubeDeformation(0.35F)), PartPose.offsetAndRotation(0.0F, -12.25F, 1.85F, 0.3491F, 0.0F, 0.0F));
 
         return LayerDefinition.create(meshdefinition, 32, 32);
     }
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        hat.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+        body.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
     }
 
     @Override
@@ -73,7 +73,7 @@ public class YasuhoHairPart extends PsuedoHierarchicalModel {
 
 
     public ResourceLocation getTextureLocation(String path){
-        return new ResourceLocation(Roundabout.MOD_ID, "textures/entity/visage/player_hair/"+path+".png");
+        return new ResourceLocation(Roundabout.MOD_ID, "textures/entity/visage/player_skirts/"+path+".png");
     }
 
     public void render(Entity context, PoseStack poseStack, MultiBufferSource bufferSource, int light, String path) {
