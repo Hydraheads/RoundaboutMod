@@ -3,6 +3,7 @@ package net.hydra.jojomod.fates.powers;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.access.IAccessKeyMapping;
 import net.hydra.jojomod.access.IGravityEntity;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientNetworking;
@@ -34,10 +35,12 @@ import net.hydra.jojomod.util.C2SPacketUtil;
 import net.hydra.jojomod.util.HeatUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.config.ConfigManager;
 import net.hydra.jojomod.util.gravity.GravityAPI;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.hydra.jojomod.event.powers.whitesnake.disc.DiscItemData;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.Font;
@@ -58,6 +61,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
@@ -1016,6 +1020,7 @@ public class AbilityScapeBasis {
 
     public static final int squareHeight = 24;
     public static final int squareWidth = 24;
+    private static final int keyBindsSheetCanvas = 256;
     public void setSkillIcon(GuiGraphics context, int x, int y, int slot, ResourceLocation rl, byte CDI, boolean locked){
         RenderSystem.enableBlend();
         context.setColor(1f, 1f, 1f, 1f);
@@ -1026,6 +1031,8 @@ public class AbilityScapeBasis {
         x += slot * 25;
         y-=1;
 
+        int buttonType = -1;
+
         if (locked){
             RenderSystem.enableBlend();
             context.blit(StandIcons.LOCKED_SQUARE_ICON,x-3,y-3,0, 0, squareWidth, squareHeight, squareWidth, squareHeight);
@@ -1034,33 +1041,61 @@ public class AbilityScapeBasis {
             context.blit(getIconYes(slot),x-3,y-3,0, 0, squareWidth, squareHeight, squareWidth, squareHeight);
 
             Font renderer = Minecraft.getInstance().font;
-            Component specialKey = null;
-            if (slot >= 1 &&  slot <= 4) {
-                if (slot == 4) {
-                /*Component special4Key = KeyInputRegistry.abilityFourKey.getTranslatedKeyMessage();
-                special4Key = fixKey(special4Key);
-                context.drawString(renderer, special4Key,x + 14+1,y+20-1,0xffffff,true); */
-                    specialKey = KeyInputRegistry.abilityFourKey.getTranslatedKeyMessage();
-                } else if (slot == 3) {
-                /*Component special3Key = KeyInputRegistry.abilityThreeKey.getTranslatedKeyMessage();
-                special3Key = fixKey(special3Key);
-                context.drawString(renderer, special3Key,x + 14+1,y+20-1,0xffffff,true);*/
-                    specialKey = KeyInputRegistry.abilityThreeKey.getTranslatedKeyMessage();
-                } else if (slot == 2) {
-                /*Component special2Key = KeyInputRegistry.abilityTwoKey.getTranslatedKeyMessage();
-                special2Key = fixKey(special2Key);
-                context.drawString(renderer, special2Key,x + 14+1,y+20-1,0xffffff,true);(*/
-                    specialKey = KeyInputRegistry.abilityTwoKey.getTranslatedKeyMessage();
-                } else if (slot == 1) {
-                /*Component special1Key = KeyInputRegistry.abilityOneKey.getTranslatedKeyMessage();
-                special1Key = fixKey(special1Key);
-                context.drawString(renderer, special1Key,x + 14+1,y+20-1,0xffffff,true);*/
-                    specialKey = KeyInputRegistry.abilityOneKey.getTranslatedKeyMessage();
-                }
-                specialKey = fixKey(specialKey);
-                context.drawString(renderer, specialKey, x + 14 + 1, y + 20 - 1, 0x000000, true);
-                context.drawString(renderer, specialKey, x + 14 + 1, y + 20 - 2, 0xffffff, true);
+            KeyMapping key = null;
+
+            switch (slot) {
+                case 4 -> { key = KeyInputRegistry.abilityFourKey; }
+                case 3 -> { key = KeyInputRegistry.abilityThreeKey; }
+                case 2 -> { key = KeyInputRegistry.abilityTwoKey; }
+                case 1 -> { key = KeyInputRegistry.abilityOneKey; }
             }
+
+
+            if (key != null) {
+                Component specialKey = key.getTranslatedKeyMessage();
+                specialKey = fixKey(specialKey);
+                if (ConfigManager.getClientConfig().useOldKeybindIndicator) {
+                    context.drawString(renderer, specialKey, x-1, y+11, 0xffffff, true);
+                } else {
+                    /// TODO: check InputConstants for each keybind and give it the proper icon :>
+                    int keyValue = ((IAccessKeyMapping)key).roundabout$getKeyMapKey();
+                    if (keyValue == 0) { buttonType = 2; } // left click
+                    else if (keyValue == 2) { buttonType = 3; } // middle click
+                    else if (keyValue == 1) { buttonType = 4; } // right click
+                    else if (keyValue >= 3 && keyValue <= 12) {
+                        buttonType = 7 + (keyValue - 3); // mouse buttons icons
+                    }
+                    else if (keyValue >= 290 && keyValue <= 314) {
+                        buttonType = 20 + (keyValue - 290); // f1 - f25 keys
+                    }
+                    else if (keyValue == 264) { buttonType = 34;} // down
+                    else if (keyValue == 263) { buttonType = 35;} // left
+                    else if (keyValue == 262) { buttonType = 33;} // right
+                    else if (keyValue == 265) { buttonType = 32;} // up
+                    else if (keyValue == 340) { buttonType = 45;} // left shift
+                    else if (keyValue == 344) { buttonType = 46;} // right shift
+                    else if (keyValue == 342 || keyValue == 346) { buttonType = 47;} // left and right alt
+                    else if (keyValue == 341 || keyValue == 345) { buttonType = 48;} // left and right control
+                    else if (keyValue == 280) { buttonType = 49;} // CAPSLOCK
+                    else if (keyValue == 32) { buttonType = 50; } // space
+                    else if (keyValue == 268) { buttonType = 51; } // last train home
+                    else if (keyValue == 269) { buttonType = 52; } // the END
+                    else if (keyValue == 266) { buttonType = 53; } // page up
+                    else if (keyValue == 267) { buttonType = 54; } // page down
+                    else if (keyValue == 260) { buttonType = 55; } // insert good joke here
+                    else if (keyValue == 259) { buttonType = 56; } // backspace
+                    else {
+                        Roundabout.LOGGER.info("Key Number: " + keyValue);
+
+                        buttonType = specialKey.getString().length() > 1 ? 1 : 0;
+                        int textX = x + squareWidth / 2 + ConfigManager.getClientConfig().abilityKeybindIconHudX;
+
+                        context.drawCenteredString(renderer, specialKey, textX, ConfigManager.getClientConfig().abilityKeybindIconHudY + 8, 0x000000);
+                        context.drawCenteredString(renderer, specialKey, textX, ConfigManager.getClientConfig().abilityKeybindIconHudY + 7, 0xffffff);
+                    }
+                }
+            }
+
         }
 
 
@@ -1095,11 +1130,21 @@ public class AbilityScapeBasis {
 
             }
             context.setColor(1f, 1f, 1f, 0.9f);
-            context.blit(StandIcons.KEY_BUTTON, x - 3 + 14, y + 14+4, 12, 0, 12, 12, 32, 32);
+            if (!ConfigManager.getClientConfig().useOldKeybindIndicator && buttonType != -1) {
+                int extra = buttonType % 16;
+                int offsetX = ((buttonType - extra) / 16) * 46;
+
+                context.blit(StandIcons.KEY_BUTTON, x+ConfigManager.getClientConfig().abilityKeybindIconHudX, y + ConfigManager.getClientConfig().abilityKeybindIconHudY, 23 + offsetX, 16*extra, 23, 16, keyBindsSheetCanvas, keyBindsSheetCanvas);
+            }
         } else {
             RenderSystem.enableBlend();
             context.blit(rl, x, y, 0, 0, 18, 18, 18, 18);
-            context.blit(StandIcons.KEY_BUTTON, x - 3 + 14, y + 14+4, 0, 0, 12, 12, 32, 32);
+            if (!ConfigManager.getClientConfig().useOldKeybindIndicator && buttonType != -1) {
+                int extra = buttonType % 16;
+                int offsetX = ((buttonType - extra) / 16) * 46;
+
+                context.blit(StandIcons.KEY_BUTTON, x+ConfigManager.getClientConfig().abilityKeybindIconHudX, y + 17, offsetX, 16*extra, 23, 16, keyBindsSheetCanvas, keyBindsSheetCanvas);
+            }
         }
     }
 
