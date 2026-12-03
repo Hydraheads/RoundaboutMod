@@ -1190,6 +1190,7 @@ public class ModBlocks {
                     .mapColor(MapColor.WOOD)
                     .strength(1.0F)
                     .noOcclusion()
+                    .noCollission()
                     .ignitedByLava(),
             GINKGO_WOOD_TYPE
     );
@@ -1199,6 +1200,7 @@ public class ModBlocks {
                     .mapColor(MapColor.WOOD)
                     .strength(1.0F)
                     .noOcclusion()
+                    .noCollission()
                     .ignitedByLava(),
             GINKGO_WOOD_TYPE
     );
@@ -1208,6 +1210,7 @@ public class ModBlocks {
                     .mapColor(MapColor.WOOD)
                     .strength(1.0F)
                     .noOcclusion()
+                    .noCollission()
                     .sound(SoundType.HANGING_SIGN)
                     .ignitedByLava(),
             GINKGO_WOOD_TYPE
@@ -1219,6 +1222,7 @@ public class ModBlocks {
                     .strength(1.0F)
                     .sound(SoundType.HANGING_SIGN)
                     .noOcclusion()
+                    .noCollission()
                     .ignitedByLava(),
             GINKGO_WOOD_TYPE
     );
