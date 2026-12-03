@@ -120,6 +120,7 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
             SynchedEntityData.defineId(BlackSabbathEntity.class, EntityDataSerializers.INT);
     public BlackSabbathEntity(EntityType<? extends Mob> entityType, Level world) {
         super(entityType, world);
+        this.setMaxUpStep(2.0F);
         this.setPathfindingMalus(BlockPathTypes.BLOCKED, -1.0F);
     }
 
