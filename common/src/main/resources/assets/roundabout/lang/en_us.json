@@ -819,6 +819,8 @@
   "entity.roundabout.ge_snake": "Snake",
   "entity.roundabout.ge_piranha": "Piranha",
   "entity.roundabout.ge_butterfly": "Butterfly",
+  "entity.roundabout.ge_bramble": "Bramble",
+  "entity.roundabout.dna_creation_spawner": "Growing Lifeform",
 
   "entity.roundabout.sheer_heart_attack": "Sheer Heart Attack",
   "entity.roundabout.totem_of_doom": "Totem Of Doom",
@@ -1011,6 +1013,7 @@
   "entity.roundabout.ginkgo_boat": "Ginkgo Boat",
   "entity.roundabout.ginkgo_chest_boat": "Ginkgo Boat with Chest",
   "block.roundabout.ginkgo_fallen_leaves": "Ginkgo Fallen Leaves",
+  "block.roundabout.ge_bush": "Bramble Bush",
 
   "itemgroup.jojo": "Roundabout",
   "itemgroup.jojo_discs": "Stand Discs",
