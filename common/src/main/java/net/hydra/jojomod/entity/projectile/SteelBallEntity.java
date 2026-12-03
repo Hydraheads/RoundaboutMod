@@ -76,6 +76,9 @@ public class SteelBallEntity extends AbstractArrow {
     private static final int MAX_DOWNWARD_DEPTH = 32;
     private static final ItemStack IRON_TIER_REFERENCE = new ItemStack(Items.IRON_PICKAXE);
     private static final ItemStack WOOD_SPEED_REFERENCE = new ItemStack(Items.WOODEN_PICKAXE);
+    private static final int WALL_CHARGE_TICKS = 40;
+    private static final int WALL_BALL_COUNT = 8;
+    private int wallChargeTicks = 0;
 
     private BlockPos anchoredBlockPos = null;
     private Direction anchoredFace = Direction.UP;
@@ -451,6 +454,7 @@ public class SteelBallEntity extends AbstractArrow {
         Direction face = getAnchoredFace();
         BlockState state = this.level().getBlockState(this.anchoredBlockPos);
 
+        // drilling
         if (face == Direction.UP && (state.isAir() || state.canBeReplaced())) {
             clearBreakProgress();
             this.breakProgressTicks = 0;
@@ -487,7 +491,8 @@ public class SteelBallEntity extends AbstractArrow {
                 processGroundDrilling(this.anchoredBlockPos, state, owner);
             }
         } else {
-            // TODO: wall logic to come later
+            // for wall throw thing
+            processWallShotgun(this.anchoredBlockPos, state, face, owner);
         }
     }
 
@@ -548,6 +553,76 @@ public class SteelBallEntity extends AbstractArrow {
             return MainUtil.canPlaceOnClaim(player, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
         }
         return true;
+    }
+
+    private void processWallShotgun(BlockPos pos, BlockState state, Direction face, Entity owner) {
+        if (state.isAir() || state.canBeReplaced()) {
+            retractTechnicianBall();
+            return;
+        }
+
+        this.wallChargeTicks++;
+        Vec3 outNormal = Vec3.atLowerCornerOf(face.getNormal());
+
+        if (this.tickCount % 4 == 0) {
+            this.level().gameEvent(this, GameEvent.HIT_GROUND, pos);
+        }
+
+        if (this.level() instanceof ServerLevel serverLevel) {
+            Vec3 sprayPos = this.position().add(outNormal.scale(0.15D));
+            sendParticlesIfPossible(this, this.level(),
+                    new BlockParticleOption(ParticleTypes.BLOCK, state),
+                    sprayPos.x, sprayPos.y, sprayPos.z,
+                    5, 0.15D, 0.15D, 0.15D, 0.18D
+            );
+        }
+
+        int stage = Mth.clamp((int) ((this.wallChargeTicks / (float) WALL_CHARGE_TICKS) * 7.0F), 0, 6);
+        if (stage != this.lastBreakStage) {
+            this.level().destroyBlockProgress(this.getId(), pos, stage);
+            this.lastBreakStage = stage;
+        }
+
+        if (this.wallChargeTicks >= WALL_CHARGE_TICKS) {
+            clearBreakProgress();
+            fireWallShotgunBlast(pos, state, outNormal, owner);
+            retractTechnicianBall();
+        }
+    }
+
+    // TAKE THIS STROHEIM!!!!! WALL BLAST!!!!!
+    private void fireWallShotgunBlast(BlockPos pos, BlockState state, Vec3 outNormal, Entity owner) {
+        Vec3 spawnOrigin = this.position().add(outNormal.scale(0.3D));
+
+        for (int i = 0; i < WALL_BALL_COUNT; i++) {
+            CarvedBallEntity miniBall = new CarvedBallEntity(this.level(), owner, state);
+            miniBall.setPos(spawnOrigin.x, spawnOrigin.y, spawnOrigin.z);
+
+            double spreadX = (this.random.nextDouble() - 0.5D) * 0.55D;
+            double spreadY = (this.random.nextDouble() - 0.5D) * 0.55D;
+            double spreadZ = (this.random.nextDouble() - 0.5D) * 0.55D;
+            Vec3 shotDir = outNormal.add(spreadX, spreadY, spreadZ).normalize();
+
+            float speed = 1.15F + (this.random.nextFloat() * 0.45F);
+            miniBall.setDeltaMovement(shotDir.scale(speed));
+            this.level().addFreshEntity(miniBall);
+        }
+
+        this.level().playSound(null, pos, state.getSoundType().getBreakSound(), SoundSource.BLOCKS, 1.4F, 0.9F);
+        this.level().gameEvent(this, GameEvent.EXPLODE, pos);
+
+        if (this.level() instanceof ServerLevel serverLevel) {
+            sendParticlesIfPossible(this, this.level(),
+                    new BlockParticleOption(ParticleTypes.BLOCK, state),
+                    spawnOrigin.x, spawnOrigin.y, spawnOrigin.z,
+                    24, 0.25D, 0.25D, 0.25D, 0.25D
+            );
+            sendParticlesIfPossible(this, this.level(),
+                    ParticleTypes.POOF,
+                    spawnOrigin.x, spawnOrigin.y, spawnOrigin.z,
+                    10, 0.2D, 0.2D, 0.2D, 0.15D
+            );
+        }
     }
 
     private void triggerWeirdBlockInteraction(BlockPos pos, BlockState state) {
