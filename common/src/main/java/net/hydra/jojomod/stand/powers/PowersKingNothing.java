@@ -727,18 +727,21 @@ public class PowersKingNothing extends NewDashPreset {
                     }
                     case TrackingCloudEntity.MOB -> {
                         List<Entity> list = this.getSelf().level().getEntities(this.getSelf(),
-                                this.getSelf().getBoundingBox().inflate(getTrackingRange()),
-                                entity -> isInEntityGroup(entity.getType()) && entity instanceof LivingEntity LE
-                                                && !LE.isDeadOrDying() && !PowerTypes.isInADifferentExistence(getSelf(), LE));
+                                AABB.ofSize(getSelf().getBoundingBox().getCenter(), 0.1, 0.1, 0.1).inflate(
+                                        getTrackingRange()),
+                                entity -> entity.distanceTo(getSelf()) < getTrackingRange() && isInEntityGroup(
+                                        entity.getType()) && entity instanceof LivingEntity LE
+                                        && !LE.isDeadOrDying() && !PowerTypes.isInADifferentExistence(getSelf(), LE));
                         hasTarget = !list.isEmpty();
                     }
                     case TrackingCloudEntity.BLOCK -> {
-                        AABB $$0 = getSelf().getBoundingBox().inflate(getTrackingRange());
+                        AABB $$0 = AABB.ofSize(getSelf().getBoundingBox().getCenter(), 0.1, 0.1, 0.1).inflate(getTrackingRange());
                         Iterable<BlockPos> posList =
                                 BlockPos.betweenClosed(Mth.floor($$0.minX), Mth.floor($$0.minY), Mth.floor($$0.minZ),
                                         Mth.floor($$0.maxX), Mth.floor($$0.maxY), Mth.floor($$0.maxZ));
                         for (BlockPos pos : posList) {
-                            if (isInBlockGroup(getSelf().level().getBlockState(pos).getBlock())) {
+                            if (getSelf().getPosition(1).distanceTo(pos.getCenter()) < getTrackingRange()
+                                    && isInBlockGroup(getSelf().level().getBlockState(pos).getBlock())) {
                                 hasTarget = true;
                                 break;
                             }
