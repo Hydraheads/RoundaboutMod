@@ -489,9 +489,26 @@ public class Powers20thCenturyBoy extends NewDashPreset {
     private static final Map<BlockPos, Integer> BLOCK_DMG_MAP = new HashMap<>();
     private static final Map<UUID, Long> GROUND_STANCE_COOLDOWN = new HashMap<>();
 
+    public boolean isUnblockable(DamageSource source){
+        if (source.is(DamageTypes.FELL_OUT_OF_WORLD) ||
+                source.is(DamageTypes.WITHER) ||
+                source.is(DamageTypes.DRAGON_BREATH) ||
+                source.is(ModDamageTypes.GO_BEYOND) ||
+                source.is(DamageTypes.GENERIC_KILL) ||
+                source.is(ModDamageTypes.INFINITE_SPIN) ||
+                source.is(ModDamageTypes.BRAIN_DEAD)
+
+        ) {
+            return true;
+        }
+        return false;
+    }
     @SuppressWarnings("deprecation")
     @Override
     public boolean interceptIncomingHarm(DamageSource source, float amount) {
+        if (isUnblockable(source)) {
+            return false;
+        }
         if (invincibleState) {
             if (shouldAntiStall()) {
                 if (source.getEntity() instanceof Player || MainUtil.isBossMob(source.getEntity())) {
@@ -527,14 +544,7 @@ public class Powers20thCenturyBoy extends NewDashPreset {
 
             if (user.roundabout$getStandPowers() instanceof Powers20thCenturyBoy PCB) {
 
-                if (source.is(DamageTypes.FELL_OUT_OF_WORLD) ||
-                        source.is(DamageTypes.WITHER) ||
-                        source.is(DamageTypes.DRAGON_BREATH) ||
-                        source.is(ModDamageTypes.GO_BEYOND) ||
-                        source.is(DamageTypes.GENERIC_KILL) ||
-                        source.is(ModDamageTypes.INFINITE_SPIN) ||
-                        source.is(ModDamageTypes.BRAIN_DEAD)
-
+                if (isUnblockable(source)
                 ) {
                     return false;
                 }
