@@ -732,7 +732,7 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
         return super.isAttackIneptVisually(activeP, slot);
     }
     public double getBaseDistance(){
-        return 25D;
+        return 4D;
     }
     public boolean active = false;
     public boolean selecting = false;
@@ -1101,8 +1101,8 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             LivingEntity lent,
             double radius
     ) {
-        int attempts = 100;
-        double minDistance = 1D;
+        int attempts = 110;
+        double minDistance = ((lent.getBbWidth()*0.5F)+0.4F);
 
         /*Just to make sure it summons in the right place :)*/
 
