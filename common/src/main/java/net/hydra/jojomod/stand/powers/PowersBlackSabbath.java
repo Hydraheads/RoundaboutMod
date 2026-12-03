@@ -72,10 +72,7 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec2;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.*;
 import org.apache.logging.log4j.core.pattern.AbstractStyleNameConverter;
 import org.joml.Vector3f;
 
@@ -1164,7 +1161,11 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                                             candidate2.z - lent.getZ()
                                     );
                                     if (level.noCollision(lent, testBox2) && !blockState.is(Blocks.LAVA) && !blockState2.isAir() && checkIfBposIsInDark(candidate)) {
-                                        return candidate2;
+                                        if (hasLineOfSight(lent,new Vec3(
+                                                candidate2.x,candidate2.y+0.5F,candidate2.z)
+                                        )) {
+                                            return candidate2;
+                                        }
                                     }
                                 }
                             }
@@ -1175,6 +1176,20 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
         }
 
         return null;
+    }
+
+    public boolean hasLineOfSight(Entity $$0, Vec3 vec) {
+        if ($$0.level() != $$0.level()) {
+            return false;
+        } else {
+            Vec3 $$1 = new Vec3($$0.getX(), $$0.getEyeY(), $$0.getZ());
+            Vec3 $$2 = new Vec3(vec.x(), vec.y(), vec.z());
+            if ($$2.distanceTo($$1) > (double)128.0F) {
+                return false;
+            } else {
+                return $$0.level().clip(new ClipContext($$1, $$2, ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, $$0)).getType() == HitResult.Type.MISS;
+            }
+        }
     }
     private LivingEntity spawnTarget(){
         if(!this.blackSabbathTargets.isEmpty()){
