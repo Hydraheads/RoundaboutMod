@@ -102,7 +102,9 @@ public class Powers20thCenturyBoy extends NewDashPreset {
     @Override
     public void onStandSummon(boolean desummon) {
         super.onStandSummon(desummon);
-        setInvincibleState(false, true);
+        if (!self.level().isClientSide()) {
+            setInvincibleState(false, false);
+        }
         if (self instanceof Player) {
             this.getStandUserSelf().roundabout$setStandAnimation((byte) 0);
             this.getStandUserSelf().roundabout$getWornStandAnimation().stop();
@@ -112,7 +114,9 @@ public class Powers20thCenturyBoy extends NewDashPreset {
     @Override
     public void onStandSwitch() {
         super.onStandSwitch();
-        setInvincibleState(false, true);
+        if (!self.level().isClientSide()) {
+            setInvincibleState(false, true);
+        }
     }
 
     @Override
@@ -791,11 +795,12 @@ public class Powers20thCenturyBoy extends NewDashPreset {
 
     @Override
     public void tickPower() {
-        if (!hasStandActive(this.getSelf())){
+        if (!hasStandActive(this.getSelf()) && !self.level().isClientSide()){
             if (invincibleState){
                 setCooldownCheck();
                 //this.setCooldown(PowerIndex.SKILL_2, ConfigManager.getConfig().centuryBoySettings.invincibilityCooldown);
                 invincibleState = false;
+                saveDiscAndSync();
             }
             staticMode = 0;
         }
@@ -830,11 +835,15 @@ public class Powers20thCenturyBoy extends NewDashPreset {
             }
             if (currentDefenseTicks < 1){
                 if (ClientNetworking.getAppropriateConfig().centuryBoySettings.useOldStallSytem) {
-                    this.getSelf().hurt(ModDamageTypes.of(self.level(), ModDamageTypes.BRAIN_DEAD, this.self),
-                            self.getMaxHealth() + 4f);
+                    if (!self.level().isClientSide()) {
+                        this.getSelf().hurt(ModDamageTypes.of(self.level(), ModDamageTypes.BRAIN_DEAD, this.self),
+                                self.getMaxHealth() + 4f);
+                    }
                 } else {
-                    setCooldownCheck();
-                    setInvincibleState(false);
+                    if (!self.level().isClientSide()) {
+                        setCooldownCheck();
+                        setInvincibleState(false);
+                    }
                 }
             }
         }
@@ -924,6 +933,7 @@ public class Powers20thCenturyBoy extends NewDashPreset {
 
     @Override
     public void tickStandRejection(MobEffectInstance effect) {
+        if (!self.level().isClientSide()){
         this.invincibleState = true;
         mode = 1;
         staticMode = 1;
@@ -935,6 +945,7 @@ public class Powers20thCenturyBoy extends NewDashPreset {
             if (effect.getDuration() == 10) {
                 this.invincibleState = false;
             }
+        }
         }
     }
 
@@ -973,15 +984,6 @@ public class Powers20thCenturyBoy extends NewDashPreset {
             }
         }
         return anim;
-    }
-    public void setAnimation(byte b) {
-        if (this.getSelf() instanceof Player P && this.isClient()) {
-            ((IPlayerEntity) P).roundabout$SetPoseEmote(Poses.NONE.id);
-        }
-        this.getStandUserSelf().roundabout$setStandAnimation(b);
-        this.getStandUserSelf().roundabout$getWornStandAnimation().stop();
-        this.getStandUserSelf().roundabout$getWornStandAnimation().startIfStopped(this.getSelf().tickCount);
-
     }
 
     @Override
