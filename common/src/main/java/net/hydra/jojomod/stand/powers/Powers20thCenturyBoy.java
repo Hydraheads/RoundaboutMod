@@ -52,6 +52,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -100,7 +102,9 @@ public class Powers20thCenturyBoy extends NewDashPreset {
     @Override
     public void onStandSummon(boolean desummon) {
         super.onStandSummon(desummon);
-        setInvincibleState(false, true);
+        if (!self.level().isClientSide()) {
+            setInvincibleState(false, false);
+        }
         if (self instanceof Player) {
             this.getStandUserSelf().roundabout$setStandAnimation((byte) 0);
             this.getStandUserSelf().roundabout$getWornStandAnimation().stop();
@@ -110,7 +114,9 @@ public class Powers20thCenturyBoy extends NewDashPreset {
     @Override
     public void onStandSwitch() {
         super.onStandSwitch();
-        setInvincibleState(false, true);
+        if (!self.level().isClientSide()) {
+            setInvincibleState(false, true);
+        }
     }
 
     @Override
@@ -565,6 +571,7 @@ public class Powers20thCenturyBoy extends NewDashPreset {
                     BlockPos corner1 = playerPos.offset(-range, -range, -range);
                     BlockPos corner2 = playerPos.offset(range, range, range);
 
+                    Set<BlockPos> doorOtherParts = new HashSet<>();
                     for (BlockPos targetPos : BlockPos.betweenClosed(corner1, corner2)) {
                         BlockState state = level.getBlockState(targetPos);
                         Block block = state.getBlock();
@@ -579,15 +586,20 @@ public class Powers20thCenturyBoy extends NewDashPreset {
                             if (!level.getBlockTicks().hasScheduledTick(targetPos, block)) {
                                 level.gameEvent(self, GameEvent.PROJECTILE_LAND, self.position());
                             }
-                        } else if (((block instanceof LeverBlock) || (block instanceof ButtonBlock)
-                                || (block instanceof DoorBlock) || (block instanceof TrapDoorBlock)
-                                || (block instanceof FenceGateBlock))
+                        } else if (((block instanceof LeverBlock) || (block instanceof ButtonBlock))
                                             && this.getSelf() instanceof Player PE) {
                             BlockHitResult blockHit = new BlockHitResult(
                                     new Vec3(targetPos.getX(), targetPos.getY(), targetPos.getZ()), Direction.UP,
                                     targetPos, false);
-
                             block.use(state, this.getSelf().level(), targetPos, PE, PE.getUsedItemHand(), blockHit);
+                        } else if (((block instanceof DoorBlock && !doorOtherParts.contains(targetPos)) || (block instanceof TrapDoorBlock)
+                                || (block instanceof FenceGateBlock)) && getSelf() instanceof Player PE) {
+                            state = state.cycle(BlockStateProperties.OPEN);
+                            level.setBlock(targetPos, state, 10);
+                            level.gameEvent(PE, ((Boolean) state.getValue(BlockStateProperties.OPEN)) ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, targetPos);
+                            if (block instanceof DoorBlock) {
+                                doorOtherParts.add(state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER ? targetPos.above() : targetPos.below());
+                            }
                         } else if (block instanceof RedstoneLampBlock lamp) {
                             boolean lit = state.getValue(RedstoneLampBlock.LIT);
                             level.setBlock(targetPos, state.setValue(RedstoneLampBlock.LIT, !lit), 3);
@@ -783,11 +795,12 @@ public class Powers20thCenturyBoy extends NewDashPreset {
 
     @Override
     public void tickPower() {
-        if (!hasStandActive(this.getSelf())){
+        if (!hasStandActive(this.getSelf()) && !self.level().isClientSide()){
             if (invincibleState){
                 setCooldownCheck();
                 //this.setCooldown(PowerIndex.SKILL_2, ConfigManager.getConfig().centuryBoySettings.invincibilityCooldown);
                 invincibleState = false;
+                saveDiscAndSync();
             }
             staticMode = 0;
         }
@@ -822,15 +835,19 @@ public class Powers20thCenturyBoy extends NewDashPreset {
             }
             if (currentDefenseTicks < 1){
                 if (ClientNetworking.getAppropriateConfig().centuryBoySettings.useOldStallSytem) {
-                    this.getSelf().hurt(ModDamageTypes.of(self.level(), ModDamageTypes.BRAIN_DEAD, this.self),
-                            self.getMaxHealth() + 4f);
+                    if (!self.level().isClientSide()) {
+                        this.getSelf().hurt(ModDamageTypes.of(self.level(), ModDamageTypes.BRAIN_DEAD, this.self),
+                                self.getMaxHealth() + 4f);
+                    }
                 } else {
-                    setCooldownCheck();
-                    setInvincibleState(false);
+                    if (!self.level().isClientSide()) {
+                        setCooldownCheck();
+                        setInvincibleState(false);
+                    }
                 }
             }
         }
-        if (waitTicks < 0){
+        if (waitTicks <= 0){
             shouldDefenceTick = false;
         }
     }
@@ -916,6 +933,7 @@ public class Powers20thCenturyBoy extends NewDashPreset {
 
     @Override
     public void tickStandRejection(MobEffectInstance effect) {
+        if (!self.level().isClientSide()){
         this.invincibleState = true;
         mode = 1;
         staticMode = 1;
@@ -927,6 +945,7 @@ public class Powers20thCenturyBoy extends NewDashPreset {
             if (effect.getDuration() == 10) {
                 this.invincibleState = false;
             }
+        }
         }
     }
 
@@ -965,15 +984,6 @@ public class Powers20thCenturyBoy extends NewDashPreset {
             }
         }
         return anim;
-    }
-    public void setAnimation(byte b) {
-        if (this.getSelf() instanceof Player P && this.isClient()) {
-            ((IPlayerEntity) P).roundabout$SetPoseEmote(Poses.NONE.id);
-        }
-        this.getStandUserSelf().roundabout$setStandAnimation(b);
-        this.getStandUserSelf().roundabout$getWornStandAnimation().stop();
-        this.getStandUserSelf().roundabout$getWornStandAnimation().startIfStopped(this.getSelf().tickCount);
-
     }
 
     @Override

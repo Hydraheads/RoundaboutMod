@@ -8,10 +8,12 @@ import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.gui.PowerInventoryScreen;
 import net.hydra.jojomod.entity.DNACreationEntity;
 import net.hydra.jojomod.entity.ModEntities;
+import net.hydra.jojomod.entity.projectile.SteelBallEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.powers.GeneralPowers;
 import net.hydra.jojomod.powers.power_types.spin.SpinThrowRegistry;
 import net.hydra.jojomod.sound.ModSounds;
@@ -24,6 +26,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -32,11 +35,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector2i;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public class SpinGeneralPowers extends GeneralPowers {
     // move bytes
@@ -44,7 +49,11 @@ public class SpinGeneralPowers extends GeneralPowers {
             ITEM_THROW = 53,
             SELECT_DOCTOR = 54,
             SELECT_TECHNICIAN = 55,
-            SELECT_KNIGHT = 56;
+            SELECT_KNIGHT = 56,
+            TECHNICIAN_THROW = 57;
+
+    // for technician throw
+    private UUID activeTechBallUUID = null;
 
     // for paths icons
     private static final int PATH_START_X = 80;
@@ -93,6 +102,10 @@ public class SpinGeneralPowers extends GeneralPowers {
     @Override
     public void powerActivate(PowerContext context) {
         switch (context) {
+            // technician ball throw
+            case SKILL_1_NORMAL -> {
+                tryTechnicianThrow();
+            }
             // general item throw
             case SKILL_2_NORMAL -> {
                 tryItemThrow();
@@ -119,8 +132,84 @@ public class SpinGeneralPowers extends GeneralPowers {
         if (move == SELECT_KNIGHT) {
             return executeSelectPath(SpinData.PATH_KNIGHT);
         }
+        if (move == TECHNICIAN_THROW) {
+            return executeTechnicianThrow();
+        }
         return super.setPowerOther(move, lastMove);
     }
+
+    // technician mining move thing start
+
+    private void tryTechnicianThrow() {
+        ((StandUser) this.getSelf()).roundabout$tryPower(TECHNICIAN_THROW, true);
+        tryPowerPacket(TECHNICIAN_THROW);
+    }
+
+    private boolean executeTechnicianThrow() {
+        if (this.self.level().isClientSide()) {
+            return false;
+        }
+
+        if (this.self.level() instanceof ServerLevel serverLevel && activeTechBallUUID != null) {
+            if (serverLevel.getEntity(activeTechBallUUID) instanceof SteelBallEntity existingBall && existingBall.isAlive()) {
+                if (!existingBall.isRetracting()) {
+                    existingBall.retractTechnicianBall();
+                    playSoundIfPossible(this.self.level(), this.getSelf(), ModSounds.HARPOON_THROW_EVENT, SoundSource.PLAYERS, 0.8F, 1.35F);
+                }
+                this.setPowerNone();
+                return true;
+            }
+            activeTechBallUUID = null;
+        }
+
+        ItemStack ballStack = takeSteelBallFromInventory();
+        if (!ballStack.isEmpty()) {
+            SteelBallEntity steelBall = new SteelBallEntity(this.self.level(), this.self, ballStack);
+            steelBall.setTechnicianMode(true);
+            steelBall.isThrown = true;
+            steelBall.shootFromRotation(this.self, this.self.getXRot(), this.self.getYRot(), 0.0F, 1.35F, 0.25F);
+
+            this.self.level().addFreshEntity(steelBall);
+            this.activeTechBallUUID = steelBall.getUUID();
+            this.self.swing(InteractionHand.MAIN_HAND, true);
+            playSoundIfPossible(this.self.level(), this.getSelf(), ModSounds.HARPOON_THROW_EVENT, SoundSource.PLAYERS, 1.0F, 1.15F);
+
+            this.setPowerNone();
+            return true;
+        }
+
+        this.setPowerNone();
+        return false;
+    }
+
+    private ItemStack takeSteelBallFromInventory() {
+        if (this.getSelf() instanceof Player player) {
+            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                ItemStack invStack = player.getInventory().getItem(i);
+                if (invStack.is(ModItems.STEEL_BALL)) {
+                    ItemStack single = invStack.copyWithCount(1);
+                    invStack.shrink(1);
+                    return single;
+                }
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    // checks inventory for a steel ball
+    private boolean hasSteelBallInInventory() {
+        if ((this.getSelf()) instanceof Player PE) {
+            for (int i = 0; i < PE.getInventory().getContainerSize(); i++) {
+                ItemStack invStack = PE.getInventory().getItem(i);
+                if (invStack.is(ModItems.STEEL_BALL)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // technician mining move thing end
 
     // path selection start
 
@@ -390,14 +479,22 @@ public class SpinGeneralPowers extends GeneralPowers {
      */
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
-        // Ability 1 (Z)
-        setSkillIcon(context, x, y, 1, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_1);
-        // Ability 2 (X)
-        setSkillIcon(context, x, y, 2, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2);
-        // Ability 3 (C)
-        setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
-        // Ability 4 (V)
-        setSkillIcon(context, x, y, 4, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_4);
+        if(!((IPlayerEntity) this.self).rdbt$getSpinData().canLearnPaths()) {
+            // Ability 2 (X) (item throw
+            setSkillIcon(context, x, y, 2, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2);
+            // Ability 3 (C)
+            setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
+        }
+        else {
+            // Ability 1 (Z)
+            setSkillIcon(context, x, y, 1, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_1);
+            // Ability 2 (X)
+            setSkillIcon(context, x, y, 2, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2);
+            // Ability 3 (C)
+            setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
+            // Ability 4 (V)
+            setSkillIcon(context, x, y, 4, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_4);
+        }
     }
 
     @Override
