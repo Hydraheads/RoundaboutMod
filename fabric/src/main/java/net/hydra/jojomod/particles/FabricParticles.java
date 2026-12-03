@@ -102,6 +102,7 @@ public class FabricParticles {
     public static final SimpleParticleType TUSK_VORTEX = FabricParticleTypes.simple();
     public static final SimpleParticleType RAGING_LIGHT = FabricParticleTypes.simple();
     public static final SimpleParticleType ALLURING_LIGHT = FabricParticleTypes.simple();
+    public static final SimpleParticleType SLIPSTREAM = FabricParticleTypes.simple();
     public static final SimpleParticleType TUSK_HOLE = FabricParticleTypes.simple();
     public static final SimpleParticleType GOLDEN_SPIRAL = FabricParticleTypes.simple();
     public static final SimpleParticleType INFINITE_SPIN = FabricParticleTypes.simple();
@@ -231,6 +232,7 @@ public class FabricParticles {
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("mold"), MOLD);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("raging_light"), RAGING_LIGHT);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("alluring_light"), ALLURING_LIGHT);
+        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("slipstream"), SLIPSTREAM);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("tusk_hole"), TUSK_HOLE);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("golden_spiral"), GOLDEN_SPIRAL);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("infinite_spin"), INFINITE_SPIN);
@@ -385,6 +387,7 @@ public class FabricParticles {
         ModParticles.MOLD = MOLD;
         ModParticles.RAGING_LIGHT = RAGING_LIGHT;
         ModParticles.ALLURING_LIGHT = ALLURING_LIGHT;
+        ModParticles.SLIPSTREAM = SLIPSTREAM;
         ModParticles.TUSK_HOLE = TUSK_HOLE;
         ModParticles.GOLDEN_SPIRAL = GOLDEN_SPIRAL;
         ModParticles.INFINITE_SPIN = INFINITE_SPIN;

@@ -819,6 +819,8 @@
   "entity.roundabout.ge_snake": "Snake",
   "entity.roundabout.ge_piranha": "Piranha",
   "entity.roundabout.ge_butterfly": "Butterfly",
+  "entity.roundabout.ge_bramble": "Bramble",
+  "entity.roundabout.dna_creation_spawner": "Growing Lifeform",
 
   "entity.roundabout.sheer_heart_attack": "Sheer Heart Attack",
   "entity.roundabout.totem_of_doom": "Totem Of Doom",
@@ -1011,6 +1013,7 @@
   "entity.roundabout.ginkgo_boat": "Ginkgo Boat",
   "entity.roundabout.ginkgo_chest_boat": "Ginkgo Boat with Chest",
   "block.roundabout.ginkgo_fallen_leaves": "Ginkgo Fallen Leaves",
+  "block.roundabout.ge_bush": "Bramble Bush",
 
   "itemgroup.jojo": "Roundabout",
   "itemgroup.jojo_discs": "Stand Discs",
@@ -1893,12 +1896,12 @@
   "sounds.roundabout.kq_minesweeper_explosion": "[MINESWEEPER explosion]",
   "sounds.roundabout.killer_queen_impale":  "Impaled",
   "sounds.roundabout.kq_minesweeper_impale":  "[Impaled]",
-  "sounds.roundabout.bites_the_dust_detonate":  "Bites the dust Detonate",
-  "sounds.roundabout.bites_the_dust_planted":  "Bites the dust Planted",
-  "sounds.roundabout.kq_minesweeper_btd_plant":  "[Bites the dust Planted]",
-  "sounds.roundabout.kq_minesweeper_btd_detonate":  "[Bites the dust Detonate]",
-  "sounds.roundabout.kq_minesweeper_btd_noise":  "[Bites the dust noise...]",
-  "sounds.roundabout.bites_the_dust_noise":  "Bites the dust noise...",
+  "sounds.roundabout.bites_the_dust_detonate":  "Bites the Dust Detonate",
+  "sounds.roundabout.bites_the_dust_planted":  "Bites the Dust Planted",
+  "sounds.roundabout.kq_minesweeper_btd_plant":  "[Bites the Dust Planted]",
+  "sounds.roundabout.kq_minesweeper_btd_detonate":  "[Bites the Dust Detonate]",
+  "sounds.roundabout.kq_minesweeper_btd_noise":  "[Bites the Dust noise...]",
+  "sounds.roundabout.bites_the_dust_noise":  "Bites the Dust noise...",
   "sounds.roundabout.sha_kocchi_1": "Kocchi Wo Miro!",
   "sounds.roundabout.sha_alt_kocchi": "[Kocchi Wo Miro!]",
   "sounds.roundabout.sha_alt_cracked_kocchi": "[ occhi Wo... Mi...]",
@@ -1926,12 +1929,15 @@
   "sounds.roundabout.kq_samurai_sheathe": "Sword unsheathe",
   "sounds.roundabout.kq_samurai_sha": "Teapot release",
 
-  "sounds.roundabout.btd_normal_reset": "Bites the dust Combat",
-  "sounds.roundabout.btd_full_reset": "Bites the dust Day",
-  "sounds.roundabout.btd_arrow": "Bites the dust obtainment",
+  "sounds.roundabout.btd_normal_reset": "Bites the Dust Combat",
+  "sounds.roundabout.btd_full_reset": "Bites the Dust Day",
+  "sounds.roundabout.btd_arrow": "Bites the Dust obtainment",
 
   "sounds.roundabout.king_nothing_phase": "King Nothing Phases",
-  "sounds.roundabout.king_nothing_desummon": "Disintegrating Baby",
+  "sounds.roundabout.king_nothing_desummon": "King Nothing Disintegrates",
+  "sounds.roundabout.king_nothing_detect": "Scent Detected",
+  "sounds.roundabout.king_nothing_fail": "Scent Lost",
+  "sounds.roundabout.king_nothing_sniff": "King Nothing Sniffs",
 
   "sounds.roundabout.levelup": "Development Level Up!",
 
@@ -2136,7 +2142,7 @@
   "instruction.roundabout.stand_arrow": "Hold Interact With A Stand Arrow",
   "instruction.roundabout.shop_item": "Shop Item",
   "instruction.roundabout.use_item": "Item Interaction",
-  "instruction.roundabout.press_skill_btd_mode": "Press Skill %1$s when bites the dust is planted",
+  "instruction.roundabout.press_skill_btd_mode": "Press Skill %1$s when Bites the Dust is planted",
   "instruction.roundabout.press_skill_hole":"Press Skill %1$s Piloting a Tusk Hole",
   "instruction.roundabout.press_skill_steel":"Press Skill %1$s While Charging",
   "instruction.roundabout.press_skill_memory":"Press Skill %1$s While Selecting A Memory",
@@ -2657,6 +2663,11 @@
   "ability.roundabout.tusk_change_modes.desc": "Swap between Melee and Ranged modes. Your right click is unaffected by the stand.",
   "ability.roundabout.tusk_act_change": "Act Change",
   "ability.roundabout.tusk_act_change.desc": "Swap between acts.",
+  "ability.roundabout.tusk_destruction": "Block Destruction",
+  "ability.roundabout.tusk_destruction.desc": "Toggle Act 2 and 3 nails destroying blocks on contact",
+  "text.roundabout.tusk_destruction_on": "Block Destruction On",
+  "text.roundabout.tusk_destruction_off": "Block Destruction Off",
+
 
   "ability.roundabout.kn_smell_track": "Track Scent",
   "ability.roundabout.kn_smell_track.desc": "Send out King Nothing to track the scent of the Block, Mob, or Player you currently have memorized. Memorized ores are tracked at a lower range but will be highlighted through walls, letting you reach them easier.",
@@ -3261,6 +3272,7 @@
   "skins.roundabout.king_nothing.something": "Something",
   "skins.roundabout.king_nothing.ram": "Ram King",
   "skins.roundabout.king_nothing.christmas": "Xmas King",
+  "skins.roundabout.king_nothing.2x4": "2x4",
 
   "skins.roundabout.star_platinum.base": "Part 3",
   "skins.roundabout.star_platinum.manga": "Manga",
@@ -5815,7 +5827,7 @@
   "config.roundabout.getMiningTierWhiteAlbum.desc": "Tier 0 is the default, it does not replace tools for harvesting blocks. Tier 1 is wood tier, tier 2 is stone tier, tier 3 is iron tier, and tier 4 is diamond tier.",
 
 
-  "config.roundabout.vampireUsesPotionEffectForNightVision.name": "Vampire Uses NV Potion",
+  "config.roundabout.vampireUsesPotionEffectForNightVision.name": "Use NV Potion",
   "config.roundabout.vampireUsesPotionEffectForNightVision.desc": "If you have a mod like Bad Optimizations that deletes the vanilla code that scope uses to light things up, turn this on so it works regardless.",
 
   "config.roundabout.expPerVampLevelUp.name": "Blood Experience Per Level",
@@ -5946,6 +5958,9 @@
   "config.roundabout.useOldStallSytem.desc": "Sets if when the Anti Stall setting is enabled, it will use the old system which instead of kicking the player of stance, it will make them die of 'stopped thinking'",
   "config.roundabout.invincibilityCooldown.name": "Invincibility Cooldown",
   "config.roundabout.invincibilityCooldown.desc": "Sets the cooldown of the Invincibility skill",
+  "config.roundabout.minesWithBestTool.name": "Mines With Tool",
+  "config.roundabout.minesWithBestTool.desc": "If ground stance can drop blocks based on your highest mining level item instead of being a purely destructive force.",
+
 
   "config.roundabout.enableWhitesnake.name": "Enable Stand",
   "config.roundabout.enableWhitesnake.desc": "Turn the stand on or off. If off, the stand disc will not work or be in arrow/mob pools no matter what.",

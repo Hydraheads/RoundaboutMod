@@ -404,6 +404,11 @@ public class ForgeParticles {
             "alluring_light",
             () -> new SimpleParticleType(true)
     );
+    public static final RegistryObject<SimpleParticleType> SLIPSTREAM = PARTICLES.register(
+            "slipstream",
+            () -> new SimpleParticleType(true)
+    );
+
     public static final RegistryObject<SimpleParticleType> DUST_CRUMBLE = PARTICLES.register(
             "dust_crumble",
             () -> new SimpleParticleType(true)

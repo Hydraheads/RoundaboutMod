@@ -956,6 +956,11 @@ public class PowersGoldExperience extends BlockGrabPreset {
             }
             return false;
         }
+        if (!isClient()) {
+            if (move != LIFE_PUNCH) {
+                this.stopSoundsIfNearby(IMPALE_NOISE, 100, true);
+            }
+        }
         return super.setPowerOther(move, lastMove);
     }
 
@@ -4371,10 +4376,6 @@ public class PowersGoldExperience extends BlockGrabPreset {
             return ModSounds.GOLD_EXPERIENCE_PS2_RUSH_EVENT;
         } else if (soundChoice == LAST_HIT_NOISE_PS2) {
             return ModSounds.GOLD_EXPERIENCE_PS2_EVENT;
-        } else if (soundChoice == BARRAGE_NOISE_PIZZA) {
-            return ModSounds.GOLD_EXPERIENCE_PIZZA_RUSH_EVENT;
-        } else if (soundChoice == LAST_HIT_NOISE_PIZZA) {
-            return ModSounds.GOLD_EXPERIENCE_PIZZA_EVENT;
         }
         return super.getSoundFromByte(soundChoice);
     }
@@ -4470,7 +4471,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
         } else if (soundChoice == SoundIndex.ALT_CHARGE_SOUND_1) {
             return SoundIndex.BARRAGE_SOUND_GROUP;
         } else if (soundChoice == IMPALE_NOISE) {
-            return SoundIndex.BARRAGE_SOUND_GROUP;
+            return IMPALE_NOISE;
         }
         return super.getSoundCancelingGroupByte(soundChoice);
     }

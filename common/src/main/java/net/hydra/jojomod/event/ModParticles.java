@@ -97,8 +97,10 @@ public class ModParticles {
 
     public static ParticleType<ColorParticleOptions> MOLD_DUST;
     public static ParticleType<ColorParticleOptions> MOLD;
+
     public static SimpleParticleType RAGING_LIGHT; // anubis particles
     public static SimpleParticleType ALLURING_LIGHT;
+    public static SimpleParticleType SLIPSTREAM;
 
     public static SimpleParticleType MUD_RIPPLE;
     public static SimpleParticleType HYPNO_SWIRL;

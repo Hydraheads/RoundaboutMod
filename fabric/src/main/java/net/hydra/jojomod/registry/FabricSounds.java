@@ -309,6 +309,9 @@ public class FabricSounds {
         addSound(ModSounds.KING_NOTHING_SUMMON_ID, ModSounds.KING_NOTHING_SUMMON_EVENT);
         addSound(ModSounds.KING_NOTHING_PHASE_ID, ModSounds.KING_NOTHING_PHASE_EVENT);
         addSound(ModSounds.KING_NOTHING_DESUMMON_ID, ModSounds.KING_NOTHING_DESUMMON_EVENT);
+        addSound(ModSounds.KING_NOTHING_SNIFF_ID, ModSounds.KING_NOTHING_SNIFF_EVENT);
+        addSound(ModSounds.KING_NOTHING_DETECT_ID, ModSounds.KING_NOTHING_DETECT_EVENT);
+        addSound(ModSounds.KING_NOTHING_FAIL_ID, ModSounds.KING_NOTHING_FAIL_EVENT);
 
         addSound(ModSounds.MANHATTAN_SUMMON_ID, ModSounds.MANHATTAN_SUMMON_EVENT);
         addSound(ModSounds.MANHATTAN_DODGING_ID, ModSounds.MANHATTAN_DODGING_EVENT);
@@ -649,8 +652,6 @@ public class FabricSounds {
         addSound(ModSounds.GER_BARRAGE_HIT_ID, ModSounds.GER_BARRAGE_HIT_EVENT);
         addSound(ModSounds.GER_BARRAGE_WINDUP_ID, ModSounds.GER_BARRAGE_WINDUP_EVENT);
         addSound(ModSounds.GER_MUDA_RUSH_ID, ModSounds.GER_MUDA_RUSH_EVENT);
-        addSound(ModSounds.GOLD_EXPERIENCE_PIZZA_RUSH_ID, ModSounds.GOLD_EXPERIENCE_PIZZA_RUSH_EVENT);
-        addSound(ModSounds.GOLD_EXPERIENCE_PIZZA_ID, ModSounds.GOLD_EXPERIENCE_PIZZA_EVENT);
         addSound(ModSounds.GOLD_EXPERIENCE_PS2_RUSH_ID, ModSounds.GOLD_EXPERIENCE_PS2_RUSH_EVENT);
         addSound(ModSounds.GOLD_EXPERIENCE_PS2_ID, ModSounds.GOLD_EXPERIENCE_PS2_EVENT);
         addSound(ModSounds.RTZ_SHORT_ID, ModSounds.RTZ_SHORT_EVENT);

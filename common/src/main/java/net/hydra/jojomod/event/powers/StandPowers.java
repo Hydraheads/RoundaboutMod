@@ -2245,13 +2245,6 @@ public class StandPowers extends AbilityScapeBasis {
             }
         }
 
-        /**If this causes problem tell me -14Kacper */
-        MobEffectInstance ME = this.getSelf().getEffect(MobEffects.NIGHT_VISION);
-        if (ME != null && ME.isInfiniteDuration() && ME.getAmplifier() == 20) {
-            if(!((StandUser) this.getSelf()).roundabout$getActive()) {
-                this.getSelf().removeEffect(MobEffects.NIGHT_VISION);
-            }
-        }
 
         if (this.self instanceof Player PE && PE.isSpectator()) {
             ((StandUser) this.getSelf()).roundabout$setActive(false);

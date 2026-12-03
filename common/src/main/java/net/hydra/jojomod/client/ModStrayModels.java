@@ -90,6 +90,7 @@ public class ModStrayModels {
     public static JohngalliaHairPart JohngalliaHairPart;
     public static JosukeDecalsPart JosukeDecalsPart;
     public static SkirtPart SkirtPart;
+    public static SkirtCrouchingPart SkirtCrouchingPart;
     public static YasuhoBreastPart YasuhoBreastPart;
     public static TasselHatPart TasselHatPart;
     public static RatHatPart ratHatPart;
