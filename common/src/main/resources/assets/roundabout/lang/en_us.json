@@ -69,6 +69,8 @@
   "item.roundabout.stand_arrow": "Stand Arrow",
   "item.roundabout.stand_beetle_arrow": "Stand Arrow",
   "item.roundabout.worthy_arrow": "Worthiness Arrow",
+  "item.roundabout.stand_arrow_shard": "Stand Arrow Shard",
+  "item.roundabout.stand_arrow_shard.desc": "a fragment of it's power, and highly unreliable",
   "item.roundabout.luck_sword": "Luck Sword",
   "item.roundabout.luck_upgrade": "Smithing Template",
   "item.roundabout.scissors": "Scissors",
@@ -1014,6 +1016,7 @@
   "entity.roundabout.ginkgo_chest_boat": "Ginkgo Boat with Chest",
   "block.roundabout.ginkgo_fallen_leaves": "Ginkgo Fallen Leaves",
   "block.roundabout.ge_bush": "Bramble Bush",
+  "block.roundabout.divination_table": "Divination Table",
 
   "itemgroup.jojo": "Roundabout",
   "itemgroup.jojo_discs": "Stand Discs",

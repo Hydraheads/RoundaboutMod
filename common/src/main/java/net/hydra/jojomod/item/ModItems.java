@@ -28,6 +28,7 @@ public class ModItems {
     public static Item STAND_ARROW;
     public static Item STAND_BEETLE_ARROW;
     public static Item WORTHY_ARROW;
+    public static Item STAND_ARROW_SHARD;
     public static Item STAND_DISC_STAR_PLATINUM;
     public static Item MAX_STAND_DISC_STAR_PLATINUM;
     public static Item STAND_DISC_THE_WORLD;
@@ -168,6 +169,7 @@ public class ModItems {
     public static Item GINKGO_PRESSURE_PLATE;
     public static Item GINKGO_BUTTON;
     public static Item GINKGO_FALLEN_LEAVES;
+    public static Item DIVINATION_TABLE;
 
     public static Item CAT_REMAINS;
     public static Item OCELOT_REMAINS;
