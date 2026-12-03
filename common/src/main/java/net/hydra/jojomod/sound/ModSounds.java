@@ -2286,12 +2286,6 @@ public class ModSounds {
     public static final String GER_MUDA_RUSH = "requiem_muda";
     public static final ResourceLocation GER_MUDA_RUSH_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GER_MUDA_RUSH);
     public static SoundEvent GER_MUDA_RUSH_EVENT = SoundEvent.createVariableRangeEvent(GER_MUDA_RUSH_ID);
-    public static final String GOLD_EXPERIENCE_PIZZA_RUSH = "pizza_rush";
-    public static final ResourceLocation GOLD_EXPERIENCE_PIZZA_RUSH_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GOLD_EXPERIENCE_PIZZA_RUSH);
-    public static SoundEvent GOLD_EXPERIENCE_PIZZA_RUSH_EVENT = SoundEvent.createVariableRangeEvent(GOLD_EXPERIENCE_PIZZA_RUSH_ID);
-    public static final String GOLD_EXPERIENCE_PIZZA = "pizza";
-    public static final ResourceLocation GOLD_EXPERIENCE_PIZZA_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GOLD_EXPERIENCE_PIZZA);
-    public static SoundEvent GOLD_EXPERIENCE_PIZZA_EVENT = SoundEvent.createVariableRangeEvent(GOLD_EXPERIENCE_PIZZA_ID);
     public static final String GOLD_EXPERIENCE_PS2_RUSH = "ge_ps2_muda_rush";
     public static final ResourceLocation GOLD_EXPERIENCE_PS2_RUSH_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GOLD_EXPERIENCE_PS2_RUSH);
     public static SoundEvent GOLD_EXPERIENCE_PS2_RUSH_EVENT = SoundEvent.createVariableRangeEvent(GOLD_EXPERIENCE_PS2_RUSH_ID);
