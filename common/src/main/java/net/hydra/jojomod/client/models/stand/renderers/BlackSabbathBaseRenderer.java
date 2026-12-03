@@ -38,10 +38,12 @@ public class BlackSabbathBaseRenderer extends StandRenderer<BlackSabbathEntity> 
     private static final ResourceLocation COWBOY = new ResourceLocation(Roundabout.MOD_ID,"textures/stand/black_sabbath/western.png");
     private static final ResourceLocation CRIMSON = new ResourceLocation(Roundabout.MOD_ID,"textures/stand/black_sabbath/crimsoncrimson.png");
     private static final ResourceLocation FUNGUS = new ResourceLocation(Roundabout.MOD_ID,"textures/stand/black_sabbath/mushroom_skin.png");
+    private static final ResourceLocation SCULK = new ResourceLocation(Roundabout.MOD_ID,"textures/stand/black_sabbath/bs_sculk.png");
 
     public BlackSabbathBaseRenderer(EntityRendererProvider.Context context, StandModel<BlackSabbathEntity> entityModel, float f) {
         super(context, entityModel,f);
         this.addLayer(new BlackSabbathItemRenderer(this, context.getItemInHandRenderer()));
+        this.addLayer(new BlackSabbathSculkGlowingLayer<>(this));
     }
 
     @Override
@@ -121,6 +123,9 @@ public class BlackSabbathBaseRenderer extends StandRenderer<BlackSabbathEntity> 
         }
         if (BT == BlackSabbathEntity.FUNGUS) {
             return FUNGUS;
+        }
+        if (BT == BlackSabbathEntity.SCULK) {
+            return SCULK;
         }
         return ANIME;
     }
