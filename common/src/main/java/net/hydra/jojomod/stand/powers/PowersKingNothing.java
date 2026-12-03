@@ -2305,7 +2305,10 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public boolean isInBlockGroup(Block block) {
-        return block.equals(getActiveSlot().getBlock()) || MainUtil.KING_NOTHING_BLOCK_KEYS.containsKey(block)
+        return block.equals(getActiveSlot().getBlock())
+                || (getActiveSlot().getBlock() instanceof SignBlock SBA && block instanceof SignBlock SBB
+                && SignBlock.getWoodType(SBA).equals(SignBlock.getWoodType(SBB)))
+                || MainUtil.KING_NOTHING_BLOCK_KEYS.containsKey(block)
                 && MainUtil.KING_NOTHING_BLOCK_GROUPS.get(
                         MainUtil.KING_NOTHING_BLOCK_KEYS.get(block)).contains(getActiveSlot().getBlock());
     }
