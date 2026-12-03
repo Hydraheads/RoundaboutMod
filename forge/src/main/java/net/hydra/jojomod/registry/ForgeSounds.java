@@ -1685,6 +1685,8 @@ public class ForgeSounds {
             register(ModSounds.TORTURE_DANCE, ModSounds.TORTURE_DANCE_ID);
     public static final RegistryObject<SoundEvent> CHAKA_HFTF =
             register(ModSounds.CHAKA_HFTF, ModSounds.CHAKA_HFTF_ID);
+    public static final RegistryObject<SoundEvent> BUCCIARATI_PS2 =
+            register(ModSounds.BUCCIARATI_PS2, ModSounds.BUCCIARATI_PS2_ID);
     public static final RegistryObject<SoundEvent> WHITESNAKE_SUMMON =
             register(ModSounds.WHITESNAKE_SUMMON, ModSounds.WHITESNAKE_SUMMON_ID);
     public static final RegistryObject<SoundEvent> WHITESNAKE_PUNCH_HIT =

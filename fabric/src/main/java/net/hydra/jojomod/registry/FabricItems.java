@@ -537,6 +537,9 @@ public class FabricItems {
     public static Item MUSIC_DISC_CHAKA_HFTF = registerItem("music_disc_chaka_hftf",
             new RecordItem(1, ModSounds.CHAKA_HFTF_EVENT,
                     (new Item.Properties()).stacksTo(1).rarity(Rarity.RARE), 3720));
+    public static Item MUSIC_DISC_BUCCIARATI_PS2 = registerItem("music_disc_bucciarati_ps2",
+            new RecordItem(1, ModSounds.BUCCIARATI_PS2_EVENT,
+                    (new Item.Properties()).stacksTo(1).rarity(Rarity.RARE), 1680));
 
     public static final Item TERRIER_SPAWN_EGG = registerItem("terrier_spawn_egg", new SpawnEggItem(FabricEntities.TERRIER_DOG,
             0xc9c071, 0xfffded, new Item.Properties()));
@@ -660,6 +663,7 @@ public class FabricItems {
                         entries.accept(MUSIC_DISC_TORTURE_DANCE);
                         entries.accept(MUSIC_DISC_HALLELUJAH);
                         entries.accept(MUSIC_DISC_CHAKA_HFTF);
+                        entries.accept(MUSIC_DISC_BUCCIARATI_PS2);
 
                         entries.accept(ModBlocks.STEREO);
                         entries.accept(WORTHY_ARROW);
@@ -1356,6 +1360,7 @@ public class FabricItems {
         ModItems.MUSIC_DISC_TORTURE_DANCE = MUSIC_DISC_TORTURE_DANCE;
         ModItems.MUSIC_DISC_HALLELUJAH = MUSIC_DISC_HALLELUJAH;
         ModItems.MUSIC_DISC_CHAKA_HFTF = MUSIC_DISC_CHAKA_HFTF;
+        ModItems.MUSIC_DISC_BUCCIARATI_PS2 = MUSIC_DISC_BUCCIARATI_PS2;
         ModItems.FOG_BLOCK_ITEMS = FOG_BLOCK_ITEMS;
      //   ModItems.INTERDIMENSIONAL_KEY = INTERDIMENSIONAL_KEY;
         ModItems.FLESH_BUCKET = FLESH_BUCKET;

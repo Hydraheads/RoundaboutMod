@@ -6,6 +6,7 @@ import net.hydra.jojomod.event.powers.visagedata.*;
 import net.hydra.jojomod.event.powers.visagedata.aesthetician.*;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.item.paintings.*;
+import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.*;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -813,6 +814,9 @@ public class ForgeItems {
     public static final RegistryObject<Item> MUSIC_DISC_CHAKA_HFTF = addToTab(ITEMS.register("music_disc_chaka_hftf",
             () -> new RecordItem(1, ForgeSounds.CHAKA_HFTF,
                     (new Item.Properties()).stacksTo(1).rarity(Rarity.RARE), 3720)));
+    public static final RegistryObject<Item> MUSIC_DISC_BUCCIARATI_PS2 = addToTab(ITEMS.register("music_disc_bucciarati_ps2",
+            () -> new RecordItem(1, ForgeSounds.BUCCIARATI_PS2,
+                    (new Item.Properties()).stacksTo(1).rarity(Rarity.RARE), 1680)));
 
     public static final RegistryObject<BlockItem> FLESH_BLOCK = addToBuildingTab(ITEMS.register("flesh_block",
             () -> new FleshChunkItem(ForgeBlocks.FLESH_BLOCK.get(),
