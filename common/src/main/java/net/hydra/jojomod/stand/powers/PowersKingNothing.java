@@ -666,6 +666,9 @@ public class PowersKingNothing extends NewDashPreset {
         tickMemorizedScentTrack();
         // passive particles
         if ((!foundTem && isTrackingItem()) || (isTrackingMemorizedScent && trackingCloud == null)) {
+            if (foundItemYet && this.self instanceof ServerPlayer pl) {
+                S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), LOST_ITEM);
+            }
             foundItemYet = false;
             int particleInterval = ClientNetworking.getAppropriateConfig().kingNothingSettings.kingNothingParticleSpawnInterval;
             if (particleInterval <= 5 ? this.getSelf().tickCount % 5 == 0 : spawnsParticlesThisTick()) {
@@ -2302,7 +2305,10 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public boolean isInBlockGroup(Block block) {
-        return block.equals(getActiveSlot().getBlock()) || MainUtil.KING_NOTHING_BLOCK_KEYS.containsKey(block)
+        return block.equals(getActiveSlot().getBlock())
+                || (getActiveSlot().getBlock() instanceof SignBlock SBA && block instanceof SignBlock SBB
+                && SignBlock.getWoodType(SBA).equals(SignBlock.getWoodType(SBB)))
+                || MainUtil.KING_NOTHING_BLOCK_KEYS.containsKey(block)
                 && MainUtil.KING_NOTHING_BLOCK_GROUPS.get(
                         MainUtil.KING_NOTHING_BLOCK_KEYS.get(block)).contains(getActiveSlot().getBlock());
     }
