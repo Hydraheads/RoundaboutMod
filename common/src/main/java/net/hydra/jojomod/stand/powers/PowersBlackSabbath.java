@@ -72,10 +72,7 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec2;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.*;
 import org.apache.logging.log4j.core.pattern.AbstractStyleNameConverter;
 import org.joml.Vector3f;
 
@@ -731,6 +728,9 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
         }
         return super.isAttackIneptVisually(activeP, slot);
     }
+    public double getBaseDistance(){
+        return 4D;
+    }
     public boolean active = false;
     public boolean selecting = false;
     boolean shouldBSummonBot = false;
@@ -774,8 +774,8 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
             tickBeforeHunt--;
             if(tickBeforeHunt == 1){
                 if(!this.isClient() && this.spawnTarget() != null && this.self.level() instanceof ServerLevel sl){
-                    if(findBlackSabbathSpawnPosition(sl,spawnTarget(), 25D) != null) {
-                            createTheMightyHunterOfTheShadows((findBlackSabbathSpawnPosition(sl, spawnTarget(), 25D)));
+                    if(findBlackSabbathSpawnPosition(sl,spawnTarget(), getBaseDistance()) != null) {
+                            createTheMightyHunterOfTheShadows((findBlackSabbathSpawnPosition(sl, spawnTarget(), getBaseDistance())));
                     } else {
                         if(this.checkIfBposIsInDark(self.position())){
                             createTheMightyHunterOfTheShadows(self.position());
@@ -854,7 +854,7 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
                 }
 
 
-                if (ClientNetworking.getAppropriateConfig().blackSabbathSettings.selectionModeUsesNightVision) {
+                if (ClientNetworking.getAppropriateConfig().miscellaneousSettings.vampireUsesPotionEffectForNightVision) {
                     if (moveMode == 2) {
                         if (!this.getSelf().hasEffect(MobEffects.NIGHT_VISION)) {
                             this.getSelf().addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, -1, 20, false, false), null);
@@ -1012,7 +1012,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                                     ts = BE.targetSabbath();
                                 }
                                 if(!this.isClient() && this.self.level() instanceof ServerLevel sl) {
-                                    if(findBlackSabbathSpawnPosition(sl, ts, 25D) != null) {
+                                    if(findBlackSabbathSpawnPosition(sl, ts, getBaseDistance()) != null) {
                                         spawnTp(ts);
                                     }
                                 }
@@ -1063,7 +1063,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             if(this.getStandEntity(this.getSelf()) != null && this.getStandEntity(this.getSelf()) instanceof BlackSabbathEntity BE) {
                 BE.discard();
             }
-            createTheMightyHunterOfTheShadows((findBlackSabbathSpawnPosition(sl, le, 25D)));
+            createTheMightyHunterOfTheShadows((findBlackSabbathSpawnPosition(sl, le, getBaseDistance())));
         }
     }
 
@@ -1098,8 +1098,8 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             LivingEntity lent,
             double radius
     ) {
-        int attempts = 100;
-        double minDistance = 1D;
+        int attempts = 110;
+        double minDistance = ((lent.getBbWidth()*0.5F)+0.4F);
 
         /*Just to make sure it summons in the right place :)*/
 
@@ -1161,7 +1161,11 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                                             candidate2.z - lent.getZ()
                                     );
                                     if (level.noCollision(lent, testBox2) && !blockState.is(Blocks.LAVA) && !blockState2.isAir() && checkIfBposIsInDark(candidate)) {
-                                        return candidate2;
+                                        if (hasLineOfSight(lent,new Vec3(
+                                                candidate2.x,candidate2.y+0.5F,candidate2.z)
+                                        )) {
+                                            return candidate2;
+                                        }
                                     }
                                 }
                             }
@@ -1172,6 +1176,20 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
         }
 
         return null;
+    }
+
+    public boolean hasLineOfSight(Entity $$0, Vec3 vec) {
+        if ($$0.level() != $$0.level()) {
+            return false;
+        } else {
+            Vec3 $$1 = new Vec3($$0.getX(), $$0.getEyeY(), $$0.getZ());
+            Vec3 $$2 = new Vec3(vec.x(), vec.y(), vec.z());
+            if ($$2.distanceTo($$1) > (double)128.0F) {
+                return false;
+            } else {
+                return $$0.level().clip(new ClipContext($$1, $$2, ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, $$0)).getType() == HitResult.Type.MISS;
+            }
+        }
     }
     private LivingEntity spawnTarget(){
         if(!this.blackSabbathTargets.isEmpty()){

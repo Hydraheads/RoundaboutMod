@@ -184,6 +184,7 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.BLADED_BOWLER_HAT.get(), BladedBowlerHatRenderer::new);
         event.registerEntityRenderer(ForgeEntities.STEEL_BALL_PROJECTILE.get(), SteelBallRenderer::new);
         event.registerEntityRenderer(ForgeEntities.SPIN_THROWN_ITEM.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.CARVED_BALL.get(), CarvedBallRenderer::new);
         event.registerEntityRenderer(ForgeEntities.ROUNDABOUT_BULLET_ENTITY.get(), RoundaboutBulletEntityRenderer::new);
         event.registerEntityRenderer(ForgeEntities.BAD_COMPANY_BULLET_ENTITY.get(), BadCompanyBulletEntityRenderer::new);
         event.registerEntityRenderer(ForgeEntities.THROWN_KNIFE.get(), KnifeRenderer::new);
@@ -708,6 +709,7 @@ public class ClientForgeEvents {
         event.registerSpriteSet(ForgeParticles.MOLD_DUST.get(), MoldDustParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.RAGING_LIGHT.get(), AnubisLightParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.ALLURING_LIGHT.get(), AnubisLightParticle.Provider::new);
+        event.registerSpriteSet(ForgeParticles.SLIPSTREAM.get(), SlipstreamParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.HYPNO_SWIRL.get(), HypnoSwirlParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.TUSK_VORTEX.get(), TuskVortexParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.BABY_CRACKLE.get(), BabyCrackleParticle.Provider::new);

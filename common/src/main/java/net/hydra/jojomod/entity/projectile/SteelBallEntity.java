@@ -3,33 +3,50 @@ package net.hydra.jojomod.entity.projectile;
 import net.hydra.jojomod.access.IPowersPlayer;
 import net.hydra.jojomod.access.ISuperThrownAbstractArrow;
 import net.hydra.jojomod.entity.ModEntities;
+import net.hydra.jojomod.event.ModGamerules;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.item.SteelBallItem;
 import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.util.MainUtil;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.animal.Bee;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.*;
 
 import javax.annotation.Nullable;
+import java.util.List;
+
+import static net.hydra.jojomod.util.MainUtil.sendParticlesIfPossible;
 
 public class SteelBallEntity extends AbstractArrow {
     private static final EntityDataAccessor<Integer> DATA_COLOR =
@@ -43,6 +60,31 @@ public class SteelBallEntity extends AbstractArrow {
     private boolean dealtDamage;
     public boolean isThrown = false;
     public int clientSideReturnTickCount;
+
+    // for technician throw
+    private static final EntityDataAccessor<Byte> DATA_TECH_STATE =
+            SynchedEntityData.defineId(SteelBallEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Direction> DATA_ANCHORED_FACE =
+            SynchedEntityData.defineId(SteelBallEntity.class, EntityDataSerializers.DIRECTION);
+
+    private static final byte
+            TECH_NONE = 0,
+            TECH_FLYING = 1,
+            TECH_ANCHORED = 2,
+            TECH_RETRACTING = 3;
+
+    private static final int MAX_DOWNWARD_DEPTH = 32;
+    private static final ItemStack IRON_TIER_REFERENCE = new ItemStack(Items.IRON_PICKAXE);
+    private static final ItemStack WOOD_SPEED_REFERENCE = new ItemStack(Items.WOODEN_PICKAXE);
+    private static final int WALL_CHARGE_TICKS = 40;
+    private static final int WALL_BALL_COUNT = 8;
+    private int wallChargeTicks = 0;
+
+    private BlockPos anchoredBlockPos = null;
+    private Direction anchoredFace = Direction.UP;
+    private int breakProgressTicks = 0;
+    private int lastBreakStage = -1;
+    private int blocksMinedDown = 0;
 
     public SteelBallEntity(EntityType<? extends SteelBallEntity> type, Level level) {
         super(type, level);
@@ -69,10 +111,16 @@ public class SteelBallEntity extends AbstractArrow {
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(DATA_COLOR, SteelBallItem.DEFAULT_COLOR);
+        this.entityData.define(DATA_TECH_STATE, TECH_NONE);
+        this.entityData.define(DATA_ANCHORED_FACE, Direction.UP);
     }
 
     @Override
     public void tick() {
+        if (isTechnicianMode()) {
+            tickTechnicianBall();
+            return;
+        }
         Entity owner = this.getOwner();
         int returnSpeed = 2;
 
@@ -133,6 +181,29 @@ public class SteelBallEntity extends AbstractArrow {
 
     @Override
     protected void onHitBlock(BlockHitResult hitResult) {
+        if (isTechnicianMode()) {
+            if (isRetracting() || isTechAnchored()) {
+                return;
+            }
+            Direction hitFace = hitResult.getDirection();
+            this.anchoredBlockPos = hitResult.getBlockPos().immutable();
+            this.entityData.set(DATA_ANCHORED_FACE, hitFace);
+            this.entityData.set(DATA_TECH_STATE, TECH_ANCHORED);
+            this.setDeltaMovement(Vec3.ZERO);
+            this.setNoGravity(hitFace != Direction.UP);
+            this.inGround = false;
+            this.breakProgressTicks = 0;
+
+            Vec3 hitLoc = hitResult.getLocation();
+            Vec3 normalOffset = Vec3.atLowerCornerOf(hitFace.getNormal()).scale(0.05D);
+            this.setPos(hitLoc.x + normalOffset.x, hitLoc.y + normalOffset.y, hitLoc.z + normalOffset.z);
+
+            this.playSound(ModSounds.HARPOON_GROUND_EVENT, 1.4F, 0.85F);
+            if (!this.level().isClientSide) {
+                this.level().gameEvent(this, GameEvent.HIT_GROUND, this.blockPosition());
+            }
+            return;
+        }
         this.playSound(ModSounds.HARPOON_GROUND_EVENT, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
 
         if (bounceCount >= MAX_BOUNCES) {
@@ -183,11 +254,17 @@ public class SteelBallEntity extends AbstractArrow {
     @Nullable
     @Override
     protected EntityHitResult findHitEntity(Vec3 start, Vec3 end) {
+        if (isTechnicianMode()) {
+            return null;
+        }
         return this.dealtDamage ? null : super.findHitEntity(start, end);
     }
 
     @Override
     protected void onHitEntity(EntityHitResult hitResult) {
+        if (isTechnicianMode()) {
+            return;
+        }
         Entity target = hitResult.getEntity();
         Entity owner = this.getOwner();
 
@@ -246,6 +323,358 @@ public class SteelBallEntity extends AbstractArrow {
         return damage;
     }
 
+    // for technician throw start
+
+    public void setTechnicianMode(boolean enabled) {
+        this.entityData.set(DATA_TECH_STATE, enabled ? TECH_FLYING : TECH_NONE);
+        if (enabled) {
+            this.pickup = Pickup.DISALLOWED;
+        }
+    }
+
+    public boolean isTechnicianMode() {
+        return this.entityData.get(DATA_TECH_STATE) != TECH_NONE;
+    }
+
+    public boolean isTechAnchored() {
+        return this.entityData.get(DATA_TECH_STATE) == TECH_ANCHORED;
+    }
+
+    public boolean isRetracting() {
+        return this.entityData.get(DATA_TECH_STATE) == TECH_RETRACTING;
+    }
+
+    public void retractTechnicianBall() {
+        if (!isTechnicianMode() || isRetracting()) {
+            return;
+        }
+        clearBreakProgress();
+        this.anchoredBlockPos = null;
+        this.entityData.set(DATA_TECH_STATE, TECH_RETRACTING);
+        this.setNoGravity(true);
+        this.setNoPhysics(true);
+        this.inGround = false;
+    }
+
+    private void clearBreakProgress() {
+        if (!this.level().isClientSide && this.anchoredBlockPos != null && this.lastBreakStage >= 0) {
+            this.level().destroyBlockProgress(this.getId(), this.anchoredBlockPos, -1);
+            this.lastBreakStage = -1;
+        }
+    }
+
+    private void tickTechnicianBall() {
+        Entity owner = this.getOwner();
+
+        if (isRetracting()) {
+            this.setNoPhysics(true);
+            this.setNoGravity(true);
+            if (owner == null || !owner.isAlive()) {
+                if (!this.level().isClientSide) {
+                    this.spawnAtLocation(this.getPickupItem(), 0.1F);
+                    this.discard();
+                }
+                return;
+            }
+            Vec3 toOwner = owner.getEyePosition().subtract(this.position());
+            double dist = toOwner.length();
+            if (!this.level().isClientSide && dist < 1.6D) {
+                if (owner instanceof Player player) {
+                    if (!player.isCreative() && !player.getInventory().add(this.getPickupItem())) {
+                        player.drop(this.getPickupItem(), false);
+                    }
+                } else {
+                    this.spawnAtLocation(this.getPickupItem(), 0.1F);
+                }
+                this.discard();
+                return;
+            }
+            this.setDeltaMovement(toOwner.normalize().scale(1.35D));
+            this.setPos(this.getX() + this.getDeltaMovement().x, this.getY() + this.getDeltaMovement().y, this.getZ() + this.getDeltaMovement().z);
+            return;
+        }
+
+        if (!isTechAnchored()) {
+            Vec3 vel = this.getDeltaMovement();
+            this.setDeltaMovement(vel.x, vel.y - 0.025D, vel.z);
+            super.tick();
+            return;
+        }
+
+        this.xo = this.getX();
+        this.yo = this.getY();
+        this.zo = this.getZ();
+        this.tickCount++;
+
+        if (getAnchoredFace() == Direction.UP) {
+            this.setNoGravity(false);
+            double dx = 0.0D;
+            double dz = 0.0D;
+
+            if (this.anchoredBlockPos != null) {
+                double margin = (this.getBbWidth() * 0.5D) + 0.02D;
+                double minX = this.anchoredBlockPos.getX() + margin;
+                double maxX = this.anchoredBlockPos.getX() + 1.0D - margin;
+                double minZ = this.anchoredBlockPos.getZ() + margin;
+                double maxZ = this.anchoredBlockPos.getZ() + 1.0D - margin;
+
+                double targetX = Mth.clamp(this.getX(), minX, maxX);
+                double targetZ = Mth.clamp(this.getZ(), minZ, maxZ);
+                dx = Mth.clamp(targetX - this.getX(), -0.06D, 0.06D);
+                dz = Mth.clamp(targetZ - this.getZ(), -0.06D, 0.06D);
+            }
+
+            Vec3 vel = this.getDeltaMovement();
+            double vy = this.onGround() ? -0.04D : Math.max(vel.y - 0.04D, -1.5D);
+            this.setDeltaMovement(dx, vy, dz);
+            this.move(MoverType.SELF, this.getDeltaMovement());
+            if (this.onGround()) {
+                this.setDeltaMovement(Vec3.ZERO);
+            }
+        } else {
+            this.setNoGravity(true);
+            this.setDeltaMovement(Vec3.ZERO);
+        }
+
+        if (!this.level().isClientSide) {
+            if (owner == null || !owner.isAlive() || this.distanceToSqr(owner) > 4096.0D) {
+                retractTechnicianBall();
+                return;
+            }
+            tickTechnicianDrilling(owner);
+        }
+    }
+
+    private void tickTechnicianDrilling(Entity owner) {
+        if (this.anchoredBlockPos == null) {
+            retractTechnicianBall();
+            return;
+        }
+
+        Direction face = getAnchoredFace();
+        BlockState state = this.level().getBlockState(this.anchoredBlockPos);
+
+        // drilling
+        if (face == Direction.UP && (state.isAir() || state.canBeReplaced())) {
+            clearBreakProgress();
+            this.breakProgressTicks = 0;
+
+            if (!this.onGround()) {
+                return;
+            }
+
+            BlockPos belowPos = BlockPos.containing(this.getX(), this.getY() - 0.1D, this.getZ());
+            BlockState belowState = this.level().getBlockState(belowPos);
+            if (belowState.isAir() || belowState.canBeReplaced()) {
+                return;
+            }
+
+            if (this.blocksMinedDown >= MAX_DOWNWARD_DEPTH) {
+                retractTechnicianBall();
+                return;
+            }
+
+            this.anchoredBlockPos = belowPos.immutable();
+            this.blocksMinedDown++;
+            state = belowState;
+        }
+
+        emitSpinEffects(state);
+
+        if (this.tickCount % 12 == 0) {
+            triggerWeirdBlockInteraction(this.anchoredBlockPos, state);
+            state = this.level().getBlockState(this.anchoredBlockPos);
+        }
+
+        if (face == Direction.UP) {
+            if (this.onGround()) {
+                processGroundDrilling(this.anchoredBlockPos, state, owner);
+            }
+        } else {
+            // for wall throw thing
+            processWallShotgun(this.anchoredBlockPos, state, face, owner);
+        }
+    }
+
+    // this is what actually drills the block when thrown with spin Z
+    private void processGroundDrilling(BlockPos pos, BlockState state, Entity owner) {
+        if (state.isAir() || state.canBeReplaced()) {
+            return;
+        }
+
+        if (!canIronLevelBreak(pos, state, owner)) {
+            return;
+        }
+
+        float hardness = state.getDestroySpeed(this.level(), pos);
+        float speed = Math.max(1.0F, WOOD_SPEED_REFERENCE.getDestroySpeed(state));
+        int ticksNeeded = hardness <= 0.0F ? 1 : Math.max(1, Mth.ceil((hardness * 30.0F) / speed));
+        this.breakProgressTicks++;
+
+        int stage = Mth.clamp((int) ((this.breakProgressTicks / (float) ticksNeeded) * 10.0F), 0, 9);
+        if (stage != this.lastBreakStage) {
+            this.level().destroyBlockProgress(this.getId(), pos, stage);
+            this.lastBreakStage = stage;
+        }
+
+        if (this.breakProgressTicks >= ticksNeeded) {
+            clearBreakProgress();
+            this.breakProgressTicks = 0;
+            this.level().destroyBlock(pos, true, owner);
+            this.level().gameEvent(this, GameEvent.BLOCK_DESTROY, pos);
+        }
+    }
+
+    private void emitSpinEffects(BlockState state) {
+        if (this.level() instanceof ServerLevel serverLevel && this.tickCount % 2 == 0 && !state.isAir()) {
+            sendParticlesIfPossible(this, this.level(), new BlockParticleOption(ParticleTypes.BLOCK, state),
+                    this.getX(), this.getY() + 0.05D, this.getZ(),
+                    4, 0.18D, 0.08D, 0.18D, 0.12D);
+        }
+    }
+
+    private boolean canIronLevelBreak(BlockPos pos, BlockState state, Entity owner) {
+        float hardness = state.getDestroySpeed(this.level(), pos);
+        if (hardness < 0.0F || hardness > 10.0F) {
+            return false;
+        }
+        if (state.is(BlockTags.NEEDS_DIAMOND_TOOL)) {
+            return false;
+        }
+        if (state.requiresCorrectToolForDrops()
+                && !IRON_TIER_REFERENCE.isCorrectToolForDrops(state)
+                && (state.is(BlockTags.MINEABLE_WITH_PICKAXE) || state.is(BlockTags.MINEABLE_WITH_SHOVEL) || state.is(BlockTags.MINEABLE_WITH_AXE))) {
+            return false;
+        }
+        if (!this.level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)) {
+            return false;
+        }
+        if (owner instanceof Player player) {
+            return MainUtil.canPlaceOnClaim(player, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+        }
+        return true;
+    }
+
+    private void processWallShotgun(BlockPos pos, BlockState state, Direction face, Entity owner) {
+        if (state.isAir() || state.canBeReplaced()) {
+            retractTechnicianBall();
+            return;
+        }
+
+        this.wallChargeTicks++;
+        Vec3 outNormal = Vec3.atLowerCornerOf(face.getNormal());
+
+        if (this.tickCount % 4 == 0) {
+            this.level().gameEvent(this, GameEvent.HIT_GROUND, pos);
+        }
+
+        if (this.level() instanceof ServerLevel serverLevel) {
+            Vec3 sprayPos = this.position().add(outNormal.scale(0.15D));
+            sendParticlesIfPossible(this, this.level(),
+                    new BlockParticleOption(ParticleTypes.BLOCK, state),
+                    sprayPos.x, sprayPos.y, sprayPos.z,
+                    5, 0.15D, 0.15D, 0.15D, 0.18D
+            );
+        }
+
+        int stage = Mth.clamp((int) ((this.wallChargeTicks / (float) WALL_CHARGE_TICKS) * 7.0F), 0, 6);
+        if (stage != this.lastBreakStage) {
+            this.level().destroyBlockProgress(this.getId(), pos, stage);
+            this.lastBreakStage = stage;
+        }
+
+        if (this.wallChargeTicks >= WALL_CHARGE_TICKS) {
+            clearBreakProgress();
+            fireWallShotgunBlast(pos, state, outNormal, owner);
+            retractTechnicianBall();
+        }
+    }
+
+    // TAKE THIS STROHEIM!!!!! WALL BLAST!!!!!
+    private void fireWallShotgunBlast(BlockPos pos, BlockState state, Vec3 outNormal, Entity owner) {
+        Vec3 spawnOrigin = this.position().add(outNormal.scale(0.3D));
+
+        for (int i = 0; i < WALL_BALL_COUNT; i++) {
+            CarvedBallEntity miniBall = new CarvedBallEntity(this.level(), owner, state);
+            miniBall.setPos(spawnOrigin.x, spawnOrigin.y, spawnOrigin.z);
+
+            double spreadX = (this.random.nextDouble() - 0.5D) * 0.55D;
+            double spreadY = (this.random.nextDouble() - 0.5D) * 0.55D;
+            double spreadZ = (this.random.nextDouble() - 0.5D) * 0.55D;
+            Vec3 shotDir = outNormal.add(spreadX, spreadY, spreadZ).normalize();
+
+            float speed = 1.15F + (this.random.nextFloat() * 0.45F);
+            miniBall.setDeltaMovement(shotDir.scale(speed));
+            this.level().addFreshEntity(miniBall);
+        }
+
+        this.level().playSound(null, pos, state.getSoundType().getBreakSound(), SoundSource.BLOCKS, 1.4F, 0.9F);
+        this.level().gameEvent(this, GameEvent.EXPLODE, pos);
+
+        if (this.level() instanceof ServerLevel serverLevel) {
+            sendParticlesIfPossible(this, this.level(),
+                    new BlockParticleOption(ParticleTypes.BLOCK, state),
+                    spawnOrigin.x, spawnOrigin.y, spawnOrigin.z,
+                    24, 0.25D, 0.25D, 0.25D, 0.25D
+            );
+            sendParticlesIfPossible(this, this.level(),
+                    ParticleTypes.POOF,
+                    spawnOrigin.x, spawnOrigin.y, spawnOrigin.z,
+                    10, 0.2D, 0.2D, 0.2D, 0.15D
+            );
+        }
+    }
+
+    private void triggerWeirdBlockInteraction(BlockPos pos, BlockState state) {
+        Block block = state.getBlock();
+
+        if (block instanceof NoteBlock) {
+            int nextNote = (state.getValue(NoteBlock.NOTE) + 1) % 25;
+            this.level().setBlock(pos, state.setValue(NoteBlock.NOTE, nextNote), 3);
+            this.level().blockEvent(pos, block, 0, 0);
+            this.level().gameEvent(this, GameEvent.NOTE_BLOCK_PLAY, pos);
+        } else if (block instanceof BellBlock bell) {
+            bell.attemptToRing(this.level(), pos, this.anchoredFace);
+        } else if (block instanceof TntBlock) {
+            this.level().removeBlock(pos, false);
+            TntBlock.explode(this.level(), pos);
+        } else if (state.is(Blocks.WET_SPONGE)) {
+            this.level().setBlock(pos, Blocks.SPONGE.defaultBlockState(), 3);
+            this.level().playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.8F, 1.4F);
+        } else if (state.is(Blocks.ICE) || state.is(Blocks.PACKED_ICE)) {
+            this.level().setBlock(pos, Blocks.WATER.defaultBlockState(), 3);
+        } else if (block instanceof RedstoneLampBlock) {
+            this.level().setBlock(pos, state.cycle(RedstoneLampBlock.LIT), 3);
+        } else if (block instanceof LeverBlock) {
+            this.level().setBlock(pos, state.cycle(BlockStateProperties.POWERED), 3);
+            this.level().updateNeighborsAt(pos, block);
+        } else if (block instanceof TrapDoorBlock) {
+            this.level().setBlock(pos, state.cycle(BlockStateProperties.OPEN), 3);
+        } else if (block instanceof BeehiveBlock && this.level().getBlockEntity(pos) instanceof BeehiveBlockEntity) {
+            List<Bee> bees = this.level().getEntitiesOfClass(Bee.class, new AABB(pos).inflate(8.0D));
+            for (Bee bee : bees) {
+                bee.setRemainingPersistentAngerTime(400);
+            }
+        } else if (block instanceof WeatheringCopper) {
+            WeatheringCopper.getPrevious(state).ifPresent(scraped -> {
+                this.level().setBlock(pos, scraped, 3);
+                this.level().levelEvent(3005, pos, 0);
+            });
+        }
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        clearBreakProgress();
+        super.remove(reason);
+    }
+
+    public Direction getAnchoredFace() {
+        return this.entityData.get(DATA_ANCHORED_FACE);
+    }
+
+    // for technician throw end
+
     @Override
     protected ItemStack getPickupItem() {
         return this.steelBallItem.isEmpty() ? ItemStack.EMPTY : this.steelBallItem.copy();
@@ -253,11 +682,22 @@ public class SteelBallEntity extends AbstractArrow {
 
     @Override
     protected boolean tryPickup(Player player) {
+        if (isTechnicianMode()) {
+            return isRetracting() && this.ownedBy(player) && player.getInventory().add(this.getPickupItem());
+        }
         return super.tryPickup(player) || (this.isNoPhysics() && this.ownedBy(player) && player.getInventory().add(this.getPickupItem()));
     }
 
     @Override
     public void playerTouch(Player player) {
+        if (isTechnicianMode()) {
+            if (isRetracting() && this.ownedBy(player) && !this.level().isClientSide) {
+                if (player.getInventory().add(this.getPickupItem())) {
+                    this.discard();
+                }
+            }
+            return;
+        }
         if (this.ownedBy(player) || this.getOwner() == null) {
             super.playerTouch(player);
         }
