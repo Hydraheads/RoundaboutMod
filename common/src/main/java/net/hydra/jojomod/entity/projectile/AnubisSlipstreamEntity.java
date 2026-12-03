@@ -87,11 +87,13 @@ public class AnubisSlipstreamEntity extends Entity {
                 break;
             }
         }
-        if (this.tickCount % 2 == 1) {
-            BlockState blockState = this.level().getBlockState(blockPos);
-            if (!blockState.isAir()) {
-                ((ServerLevel) this.level()).sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, blockState), x, blockPos.getY() + 0.8, z,
-                        0, 0, 0, 0, 0);
+        if (this.tickCount % 5 == 0) {
+            if (level() instanceof ServerLevel sl) {
+                sl.sendParticles(ModParticles.SLIPSTREAM,
+                        this.getX(),
+                        this.getY() + 0.5F,
+                        this.getZ(),
+                        1, 1, 1, 1, 0.1F);
             }
         }
     }
