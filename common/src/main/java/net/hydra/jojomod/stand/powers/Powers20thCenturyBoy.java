@@ -506,9 +506,6 @@ public class Powers20thCenturyBoy extends NewDashPreset {
     @SuppressWarnings("deprecation")
     @Override
     public boolean interceptIncomingHarm(DamageSource source, float amount) {
-        if (isUnblockable(source)) {
-            return false;
-        }
         if (invincibleState) {
             if (shouldAntiStall()) {
                 if (source.getEntity() instanceof Player || MainUtil.isBossMob(source.getEntity())) {
