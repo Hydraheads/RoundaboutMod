@@ -2663,6 +2663,11 @@
   "ability.roundabout.tusk_change_modes.desc": "Swap between Melee and Ranged modes. Your right click is unaffected by the stand.",
   "ability.roundabout.tusk_act_change": "Act Change",
   "ability.roundabout.tusk_act_change.desc": "Swap between acts.",
+  "ability.roundabout.tusk_destruction": "Block Destruction",
+  "ability.roundabout.tusk_destruction.desc": "Toggle Act 2 and 3 nails destroying blocks on contact",
+  "text.roundabout.tusk_destruction_on": "Block Destruction On",
+  "text.roundabout.tusk_destruction_off": "Block Destruction Off",
+
 
   "ability.roundabout.kn_smell_track": "Track Scent",
   "ability.roundabout.kn_smell_track.desc": "Send out King Nothing to track the scent of the Block, Mob, or Player you currently have memorized. Memorized ores are tracked at a lower range but will be highlighted through walls, letting you reach them easier.",
