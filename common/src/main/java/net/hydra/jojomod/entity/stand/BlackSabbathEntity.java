@@ -1349,8 +1349,8 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
         return false;
     }
     public boolean isTouchingTarget(LivingEntity lent){
-        AABB abba = this.getBoundingBox().expandTowards(0.5, 8, 0.5);
-        AABB abba2 = this.getBoundingBox().expandTowards(0.5, 0.3, 0.5);
+        AABB abba = this.getBoundingBox().expandTowards(0.8, 8, 0.8);
+        AABB abba2 = this.getBoundingBox().expandTowards(0.8, 0.3, 0.8);
         AABB aBBa = (lent instanceof Allay || lent instanceof Vex) ? abba2 : abba;
             List<LivingEntity> lvent = this.level().getEntitiesOfClass(LivingEntity.class, aBBa, (livingEntity) -> {
                 return true;
@@ -1443,7 +1443,7 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
                     if (!getThrowable()) {
                         if (!isBlackSabbathUnderLight()) {
                             moveRandom();
-                            this.getNavigation().setSpeedModifier(0.85);
+                            this.getNavigation().setSpeedModifier(0.9);
                         }
                     }
                 } else {
@@ -1459,7 +1459,7 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
                                             pause = 100;
                                         }
                                         moveRandom();
-                                        this.getNavigation().setSpeedModifier(0.85);
+                                        this.getNavigation().setSpeedModifier(0.9);
                                     }
                                 } else {
                                     this.moveToTarget();
@@ -1472,7 +1472,7 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
             } else {
                 if(meleeInteractionTicks < 1) {
                     moveRandom();
-                    this.getNavigation().setSpeedModifier(0.85);
+                    this.getNavigation().setSpeedModifier(0.9);
                 }
             }
         } else {
@@ -1572,7 +1572,7 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
                                             }
                                             setSecondsOnFire(0);
                                         } else {
-                                            if (((this.getY() > ts.getY() && !hasLineOfSight(ts)) || ((ts instanceof Allay || ts instanceof Vex) && ts.getY() - this.getY() > 2) || ((ts instanceof Allay || ts instanceof Vex) && ts.getY() - this.getY() > 7.9)) || ts.distanceTo(this) > (1.5+(ts.getBbWidth()*0.5F))) {
+                                            if (((this.getY() > ts.getY() && !hasLineOfSight(ts)) || ((ts instanceof Allay || ts instanceof Vex) && ts.getY() - this.getY() > 2) || ((ts instanceof Allay || ts instanceof Vex) && ts.getY() - this.getY() > 7.9)) || ts.distanceTo(this) > (1.6+(ts.getBbWidth()*0.5F))) {
                                                 if(!level().isClientSide()) {
                                                 setUnrender(true);
                                             }
@@ -1600,12 +1600,12 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
                                     }
                                 }
                                 if (lungeTicks > 200) {
-                                    this.getNavigation().setSpeedModifier(0.95);
+                                    this.getNavigation().setSpeedModifier(0.9);
                                 } else if (lungeTicks > 185 && lungeTicks < 195) {
                                     if(!level().isClientSide()) {
                                         setUnrender(false);
                                     }
-                                    this.getNavigation().setSpeedModifier(2.55);
+                                    this.getNavigation().setSpeedModifier(3.55);
                                     if (ts != null && isTouchingTarget(ts) && !isUnderSunlight(ts)) {
                                         if (!isBlackSabbathUnderLight()) {
                                             if (!this.level().isClientSide() && ((StandUser) ts).roundabout$getStandPowers() instanceof PowersGER) {
