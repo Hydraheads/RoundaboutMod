@@ -2128,6 +2128,10 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
 
     private void swordHit(float damage, LivingEntity attacked, Entity attacker, ItemStack item){
         if(this.getUser() != null) {
+            int ench = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FIRE_ASPECT, item);
+            if (ench >= 1) {
+                attacked.setSecondsOnFire((ench) * 4);
+            }
             if(attacker instanceof Player){
                 attacked.hurt(ModDamageTypes.of(level(), DamageTypes.PLAYER_ATTACK, this.getUser()), damage + 1);
             } else {
@@ -2140,10 +2144,6 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
                     || item.getItem() instanceof ScissorItem || item.getItem() instanceof ShearsItem) {
                 if(item.getItem() instanceof GlaiveItem || item.getItem() instanceof SacrificialDaggerItem) {MainUtil.makeMobBleed(attacked);}
                 MainUtil.makeBleed(attacked, 0, 300, this.getUser());
-            }
-            int ench = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FIRE_ASPECT, item);
-            if (ench >= 1) {
-                attacked.setSecondsOnFire((ench) * 4);
             }
         }
     }

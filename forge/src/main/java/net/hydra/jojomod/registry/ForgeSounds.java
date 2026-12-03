@@ -1215,10 +1215,6 @@ public class ForgeSounds {
             register(ModSounds.GER_BARRAGE_WINDUP, ModSounds.GER_BARRAGE_WINDUP_ID);
     public static final RegistryObject<SoundEvent> GER_MUDA_RUSH =
             register(ModSounds.GER_MUDA_RUSH, ModSounds.GER_MUDA_RUSH_ID);
-    public static final RegistryObject<SoundEvent> GOLD_EXPERIENCE_PIZZA_RUSH =
-            register(ModSounds.GOLD_EXPERIENCE_PIZZA_RUSH, ModSounds.GOLD_EXPERIENCE_PIZZA_RUSH_ID);
-    public static final RegistryObject<SoundEvent> GOLD_EXPERIENCE_PIZZA =
-            register(ModSounds.GOLD_EXPERIENCE_PIZZA, ModSounds.GOLD_EXPERIENCE_PIZZA_ID);
     public static final RegistryObject<SoundEvent> GOLD_EXPERIENCE_PS2_RUSH =
             register(ModSounds.GOLD_EXPERIENCE_PS2_RUSH, ModSounds.GOLD_EXPERIENCE_PS2_RUSH_ID);
     public static final RegistryObject<SoundEvent> GOLD_EXPERIENCE_PS2 =
