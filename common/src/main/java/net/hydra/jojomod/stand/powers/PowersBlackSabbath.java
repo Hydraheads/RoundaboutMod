@@ -731,6 +731,9 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
         }
         return super.isAttackIneptVisually(activeP, slot);
     }
+    public double getBaseDistance(){
+        return 4D;
+    }
     public boolean active = false;
     public boolean selecting = false;
     boolean shouldBSummonBot = false;
@@ -774,8 +777,8 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
             tickBeforeHunt--;
             if(tickBeforeHunt == 1){
                 if(!this.isClient() && this.spawnTarget() != null && this.self.level() instanceof ServerLevel sl){
-                    if(findBlackSabbathSpawnPosition(sl,spawnTarget(), 25D) != null) {
-                            createTheMightyHunterOfTheShadows((findBlackSabbathSpawnPosition(sl, spawnTarget(), 25D)));
+                    if(findBlackSabbathSpawnPosition(sl,spawnTarget(), getBaseDistance()) != null) {
+                            createTheMightyHunterOfTheShadows((findBlackSabbathSpawnPosition(sl, spawnTarget(), getBaseDistance())));
                     } else {
                         if(this.checkIfBposIsInDark(self.position())){
                             createTheMightyHunterOfTheShadows(self.position());
@@ -1012,7 +1015,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                                     ts = BE.targetSabbath();
                                 }
                                 if(!this.isClient() && this.self.level() instanceof ServerLevel sl) {
-                                    if(findBlackSabbathSpawnPosition(sl, ts, 25D) != null) {
+                                    if(findBlackSabbathSpawnPosition(sl, ts, getBaseDistance()) != null) {
                                         spawnTp(ts);
                                     }
                                 }
@@ -1063,7 +1066,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             if(this.getStandEntity(this.getSelf()) != null && this.getStandEntity(this.getSelf()) instanceof BlackSabbathEntity BE) {
                 BE.discard();
             }
-            createTheMightyHunterOfTheShadows((findBlackSabbathSpawnPosition(sl, le, 25D)));
+            createTheMightyHunterOfTheShadows((findBlackSabbathSpawnPosition(sl, le, getBaseDistance())));
         }
     }
 
@@ -1098,8 +1101,8 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             LivingEntity lent,
             double radius
     ) {
-        int attempts = 100;
-        double minDistance = 1D;
+        int attempts = 110;
+        double minDistance = ((lent.getBbWidth()*0.5F)+0.4F);
 
         /*Just to make sure it summons in the right place :)*/
 
