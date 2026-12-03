@@ -81,6 +81,9 @@ public class StandIcons {
             new ResourceLocation(Roundabout.MOD_ID, "textures/environment/rtz_stars_e.png")
     };
 
+    public static final ResourceLocation KEY_BUTTON =  new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/keybutton.png");
+
     public static final ResourceLocation NONE = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/none.png");
     public static final ResourceLocation SQUARE_ICON_OG = new ResourceLocation(Roundabout.MOD_ID,

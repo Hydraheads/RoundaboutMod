@@ -1032,28 +1032,35 @@ public class AbilityScapeBasis {
         } else {
             RenderSystem.enableBlend();
             context.blit(getIconYes(slot),x-3,y-3,0, 0, squareWidth, squareHeight, squareWidth, squareHeight);
+
             Font renderer = Minecraft.getInstance().font;
-            if (slot==4){
-                Component special4Key = KeyInputRegistry.abilityFourKey.getTranslatedKeyMessage();
+            Component specialKey = null;
+            if (slot >= 1 &&  slot <= 4) {
+                if (slot == 4) {
+                /*Component special4Key = KeyInputRegistry.abilityFourKey.getTranslatedKeyMessage();
                 special4Key = fixKey(special4Key);
-                context.drawString(renderer, special4Key,x-1,y+11,0xffffff,true);
-            }
-            else if (slot==3){
-                Component special3Key = KeyInputRegistry.abilityThreeKey.getTranslatedKeyMessage();
+                context.drawString(renderer, special4Key,x + 14+1,y+20-1,0xffffff,true); */
+                    specialKey = KeyInputRegistry.abilityFourKey.getTranslatedKeyMessage();
+                } else if (slot == 3) {
+                /*Component special3Key = KeyInputRegistry.abilityThreeKey.getTranslatedKeyMessage();
                 special3Key = fixKey(special3Key);
-                context.drawString(renderer, special3Key,x-1,y+11,0xffffff,true);
-            }
-            else if (slot==2){
-                Component special2Key = KeyInputRegistry.abilityTwoKey.getTranslatedKeyMessage();
+                context.drawString(renderer, special3Key,x + 14+1,y+20-1,0xffffff,true);*/
+                    specialKey = KeyInputRegistry.abilityThreeKey.getTranslatedKeyMessage();
+                } else if (slot == 2) {
+                /*Component special2Key = KeyInputRegistry.abilityTwoKey.getTranslatedKeyMessage();
                 special2Key = fixKey(special2Key);
-                context.drawString(renderer, special2Key,x-1,y+11,0xffffff,true);
-            }
-            else if (slot==1){
-                Component special1Key = KeyInputRegistry.abilityOneKey.getTranslatedKeyMessage();
+                context.drawString(renderer, special2Key,x + 14+1,y+20-1,0xffffff,true);(*/
+                    specialKey = KeyInputRegistry.abilityTwoKey.getTranslatedKeyMessage();
+                } else if (slot == 1) {
+                /*Component special1Key = KeyInputRegistry.abilityOneKey.getTranslatedKeyMessage();
                 special1Key = fixKey(special1Key);
-                context.drawString(renderer, special1Key,x-1,y+11,0xffffff,true);
+                context.drawString(renderer, special1Key,x + 14+1,y+20-1,0xffffff,true);*/
+                    specialKey = KeyInputRegistry.abilityOneKey.getTranslatedKeyMessage();
+                }
+                specialKey = fixKey(specialKey);
+                context.drawString(renderer, specialKey, x + 14 + 1, y + 20 - 1, 0x000000, true);
+                context.drawString(renderer, specialKey, x + 14 + 1, y + 20 - 2, 0xffffff, true);
             }
-            Component special1Key = KeyInputRegistry.abilityOneKey.getTranslatedKeyMessage();
         }
 
 
@@ -1088,9 +1095,11 @@ public class AbilityScapeBasis {
 
             }
             context.setColor(1f, 1f, 1f, 0.9f);
+            context.blit(StandIcons.KEY_BUTTON, x - 3 + 14, y + 14+4, 12, 0, 12, 12, 32, 32);
         } else {
             RenderSystem.enableBlend();
             context.blit(rl, x, y, 0, 0, 18, 18, 18, 18);
+            context.blit(StandIcons.KEY_BUTTON, x - 3 + 14, y + 14+4, 0, 0, 12, 12, 32, 32);
         }
     }
 
@@ -1193,7 +1202,7 @@ public class AbilityScapeBasis {
     }
 
     public static Component fixKey(Component textIn){
-
+        if (textIn == null) {return textIn; }
         String X = textIn.getString();
         if (X.length() > 1){
             String[] split = X.split("\\s");
