@@ -546,7 +546,6 @@ public class PowersKingNothing extends NewDashPreset {
                 else if (keyValue == 260) { buttonType = 55; } // insert good joke here
                 else if (keyValue == 259) { buttonType = 56; } // backspace
                 else {
-                    Roundabout.LOGGER.info("Key Number: " + keyValue);
 
                     buttonType = specialKey.getString().length() > 1 ? 1 : 0;
                     int textX = x + squareWidth / 2 + ConfigManager.getClientConfig().abilityKeybindIconHudX;
