@@ -1020,7 +1020,7 @@ public class AbilityScapeBasis {
 
     public static final int squareHeight = 24;
     public static final int squareWidth = 24;
-    private static final int keyBindsSheetCanvas = 256;
+    public static final int keyBindsSheetCanvas = 256;
     public void setSkillIcon(GuiGraphics context, int x, int y, int slot, ResourceLocation rl, byte CDI, boolean locked){
         RenderSystem.enableBlend();
         context.setColor(1f, 1f, 1f, 1f);
