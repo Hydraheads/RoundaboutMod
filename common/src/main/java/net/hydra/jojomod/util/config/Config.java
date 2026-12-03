@@ -298,6 +298,8 @@ public class Config implements Cloneable {
         public Boolean hexTwoSealsPotions;
         @BooleanOption(group = "inherit", value = true)
         public Boolean meleeSwapPenalty;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean vampireUsesPotionEffectForNightVision;
     }
     public static class VampireSettings {
         @BooleanOption(group = "inherit", value = true)
@@ -306,8 +308,6 @@ public class Config implements Cloneable {
         public Boolean enableBloodVampirizing;
         @BooleanOption(group = "inherit", value = true)
         public Boolean enableZombification;
-        @BooleanOption(group = "inherit", value = false)
-        public Boolean vampireUsesPotionEffectForNightVision;
         @BooleanOption(group = "inherit", value = true)
         public Boolean vampireLeveling;
         @IntOption(group = "inherit", value = 13, min = 0, max = 72000)
@@ -1032,8 +1032,6 @@ public class Config implements Cloneable {
         public Boolean canOtherMobsLoadManhattanTransfer;
         @FloatOption(group = "inherit", value = 16F, min = 0F, max = 72000F)
         public Float manhattanAutoShootingRange;
-        @BooleanOption(group = "inherit", value = false)
-        public Boolean windVisionUsesNightVision;
     }
     public static class BlackSabbathSettings {
         @BooleanOption(group = "inherit", value = true)
@@ -1472,8 +1470,6 @@ public class Config implements Cloneable {
         public Integer miningSpeedMultiplierStarPlatinum;
         @IntOption(group = "inherit", value = 0, min = 0, max = 4)
         public Integer getMiningTierStarPlatinum;
-        @BooleanOption(group = "inherit", value = false)
-        public Boolean starPlatinumScopeUsesPotionEffectForNightVision;
         @IntOption(group = "inherit", value = 160, min = 0, max = 72000)
         public Integer guardianCooldown;
         @IntOption(group = "inherit", value = 100, min = 0, max = 72000)

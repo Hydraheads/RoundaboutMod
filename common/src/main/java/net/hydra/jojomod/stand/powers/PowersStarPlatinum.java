@@ -378,16 +378,6 @@ public class PowersStarPlatinum extends TWAndSPSharedPowers {
             if (((TimeStop) this.self.level()).inTimeStopRange(self)){
                 canFingerBleed = false;
             }
-            StandEntity stand = getStandEntity(this.self);
-            if (!(Objects.nonNull(stand) && stand instanceof StarPlatinumEntity SE && this.self instanceof ServerPlayer PE && SE.getScoping() &&
-                    SE.level().dimensionTypeId() == this.self.level().dimensionTypeId())) {
-                if (ClientNetworking.getAppropriateConfig().starPlatinumSettings.starPlatinumScopeUsesPotionEffectForNightVision) {
-                    MobEffectInstance ME = this.getSelf().getEffect(MobEffects.NIGHT_VISION);
-                    if (ME != null && ME.getDuration() >= 100000 && ME.getAmplifier() > 20) {
-                        this.getSelf().removeEffect(MobEffects.NIGHT_VISION);
-                    }
-                }
-            }
         }
         super.tickPower();
         if (this.self.isAlive() && !this.self.isRemoved()) {
@@ -906,7 +896,7 @@ public class PowersStarPlatinum extends TWAndSPSharedPowers {
                             S2CPacketUtil.sendCooldownSyncPacket(((ServerPlayer) this.getSelf()),
                                     PowerIndex.SKILL_EXTRA_2, cdr);
                             ((StarPlatinumEntity) stand).setScoping(false);
-                            if (ClientNetworking.getAppropriateConfig().starPlatinumSettings.starPlatinumScopeUsesPotionEffectForNightVision) {
+                            if (ClientNetworking.getAppropriateConfig().miscellaneousSettings.vampireUsesPotionEffectForNightVision) {
                                 MobEffectInstance ME = this.getSelf().getEffect(MobEffects.NIGHT_VISION);
                                 if (ME != null && ME.getDuration() >= 100000 && ME.getAmplifier() > 20) {
                                     this.getSelf().removeEffect(MobEffects.NIGHT_VISION);
