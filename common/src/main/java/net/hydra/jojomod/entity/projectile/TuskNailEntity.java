@@ -30,6 +30,7 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 
 import java.util.ArrayList;
@@ -214,7 +215,19 @@ public class TuskNailEntity extends AbstractArrow {
                     if (this.getExtra() == GOLDEN) {
                         radialExplosion(null);
                     }
+
+                    if (this.getOwner() != null && ((StandUser)this.getOwner()).roundabout$getUniqueStandModeToggle()) {
+                        BlockState blockState = this.level().getBlockState($$0.getBlockPos());
+                        if  (MainUtil.isDestructible(this.level(),$$0.getBlockPos(),blockState)) {
+                            this.level().destroyBlock($$0.getBlockPos(),false,this.getOwner());
+                            blockBreakParticles(blockState.getBlock(),
+                                    new Vec3($$0.getBlockPos().getX() + 0.5,
+                                            $$0.getBlockPos().getY() + 0.5,
+                                            $$0.getBlockPos().getZ() + 0.5));
+                        }
+                    }
                 }
+
             }
 
             if (this.getExtra() == WALL_BREAKER) {
@@ -252,7 +265,14 @@ public class TuskNailEntity extends AbstractArrow {
     @Override
     protected ItemStack getPickupItem() {return ItemStack.EMPTY;}
 
-
+    public void blockBreakParticles(Block block, Vec3 pos) {
+        if (!this.level().isClientSide()) {
+            ((ServerLevel) this.level()).sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,
+                            block.defaultBlockState()),
+                    pos.x, pos.y, pos.z,
+                    100, 0, 0, 0, 0.5);
+        }
+    }
 
     @Override
     protected void onHitEntity(EntityHitResult $$0) {

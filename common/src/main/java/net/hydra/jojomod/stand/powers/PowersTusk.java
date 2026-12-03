@@ -37,6 +37,7 @@ import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.hydra.jojomod.util.gravity.RotationUtil;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -124,7 +125,8 @@ public class PowersTusk extends NewDashPreset {
         WALL_BREAK_2 = 61,
         DEATH_NAIL = 58,
         DEATH_PUNCH = 59,
-        STRIPPING = 60;
+        STRIPPING = 60,
+        CHANGE_DESTRUCTION = 62;
 
     public static final byte
         MINING = 2,
@@ -147,6 +149,7 @@ public class PowersTusk extends NewDashPreset {
             case PowersTusk.CHARGE_SOUND_2 -> {return ModSounds.TUSK_2_CHARGE_EVENT;}
             case SoundIndex.BARRAGE_CRY_SOUND -> {return ModSounds.TUSK_ORA_RUSH_EVENT;}
             case PowersTusk.ADVANCE -> {return ModSounds.TUSK_ADVANCE_EVENT;}
+            case PowersTusk.ADVANCE_BARRAGE -> {return ModSounds.STAND_BARRAGE_WINDUP_EVENT;}
             case SoundIndex.SUMMON_SOUND -> {
                 return switch (this.getAct()) {
                     case 2 ->  ModSounds.TUSK_2_SUMMON_EVENT;
@@ -388,8 +391,11 @@ public class PowersTusk extends NewDashPreset {
 
         switch (move) {
 
+            case PowersTusk.CHANGE_DESTRUCTION -> {
+                this.getStandUserSelf().roundabout$setUniqueStandModeToggle(!this.getStandUserSelf().roundabout$getUniqueStandModeToggle());
+            }
             case PowersTusk.CHARGE_NAILS -> {
-                this.getSelf().level().playSound(null, this.getSelf().blockPosition(), ModSounds.TUSK_1_CHARGE_EVENT, SoundSource.PLAYERS, 1F, 0.8f + nailCharge * 0.15F);
+                this.getSelf().level().playSound(null, this.getSelf().blockPosition(), ModSounds.TUSK_1_CHARGE_EVENT, SoundSource.PLAYERS, 0.9F, 0.8f + nailCharge * 0.15F);
                 setAttackTimeDuring(0);
                 this.setActivePower(PowersTusk.CHARGE_NAILS);
                 this.nailCharge += 1;
@@ -600,7 +606,7 @@ public class PowersTusk extends NewDashPreset {
                 this.setAttackTime(0);
                 this.setAttackTimeMax(80);
                 if (!isClient()) {
-                    this.playBarrageChargeSound();
+                    playStandUserOnlySoundsIfNearby(PowersTusk.ADVANCE_BARRAGE,20,false,false);
                     this.animateStand(StandEntity.BARRAGE_CHARGE);
                 }
             }
@@ -1098,7 +1104,8 @@ public class PowersTusk extends NewDashPreset {
 
         $$1.add(drawSingleGUIIcon(context,18,leftPos+90,topPos+82, 5, "ability.roundabout.tusk_ball_bridge",
                 "instruction.roundabout.press_skill_steel", StandIcons.TUSK_BALL_BRIDGE,1,level,bypass));
-
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+90,topPos+101, 4, "ability.roundabout.tusk_destruction",
+                "instruction.roundabout.press_skill_crouch", StandIcons.THE_WORLD_IMPALE,2,level,bypass));
 
         $$1.add(drawSingleGUIIcon(context, 18, leftPos+111, topPos+82, 6, "ability.roundabout.tusk_focus",
                 "instruction.roundabout.press_attack", StandIcons.TUSK_FOCUS,3,level,bypass));
@@ -1139,6 +1146,8 @@ public class PowersTusk extends NewDashPreset {
 
         if (this.getAct() == 3 && this.isInHole()) {
             setSkillIcon(context,x,y,2,StandIcons.TUSK_GRASP,PowerIndex.SKILL_3);
+        } if (this.isHoldingSneak() && (this.getAct() == 2 || this.getAct() == 3) ) {
+            setSkillIcon(context,x,y,2, this.getStandUserSelf().roundabout$getUniqueStandModeToggle() ? StandIcons.THE_WORLD_IMPALE : StandIcons.THE_WORLD_GUARD ,PowerIndex.NO_CD);
         } else {
             ResourceLocation melee = StandIcons.TUSK_SLASH;
             ResourceLocation ranged = StandIcons.TUSK_SHOOT_1;
@@ -1210,6 +1219,8 @@ public class PowersTusk extends NewDashPreset {
             case SKILL_2_NORMAL, SKILL_2_CROUCH -> {
                 if (isInHole()) {
                     clientGrabEntity();
+                } else if (this.isHoldingSneak() && (this.getAct() == 2 || this.getAct() == 3) ) {
+                    clientChangeDestruction();
                 } else {
                     clientChangeModes();
                 }
@@ -1611,8 +1622,23 @@ public class PowersTusk extends NewDashPreset {
         } else {
             this.mode = MELEE;
         }
+        this.self.playSound(ModSounds.D4C_MENU_BLOCK_START_EVENT, 200F, 0.8F);
         setPowerNone();
         tryPowerPacket(PowerIndex.NONE);
+    }
+
+    public void clientChangeDestruction() {
+        boolean enabled = this.getStandUserSelf().roundabout$getUniqueStandModeToggle();
+        this.getStandUserSelf().roundabout$setUniqueStandModeToggle(!enabled);
+        this.tryPowerPacket(PowersTusk.CHANGE_DESTRUCTION);
+        if (this.getSelf() instanceof Player P) {
+            Component text = Component.translatable("text.roundabout.tusk_destruction_on").withStyle(ChatFormatting.AQUA);
+            if (enabled) {
+                text = Component.translatable("text.roundabout.tusk_destruction_off").withStyle(ChatFormatting.AQUA);
+            }
+            P.displayClientMessage(text,true);
+        }
+        this.self.playSound(ModSounds.D4C_MENU_BLOCK_START_EVENT, 200F, 0.8F);
     }
 
     public boolean renderDrill() {
@@ -2246,7 +2272,7 @@ public class PowersTusk extends NewDashPreset {
         if (this.getAttackTimeDuring() == 20) {
             this.playBarrageCrySound();
         } if (this.getAttackTimeDuring() > 20) {
-            this.stopSoundsIfNearby(SoundIndex.BARRAGE_CHARGE_SOUND,30,false);
+            this.stopSoundsIfNearby(PowersTusk.ADVANCE_BARRAGE,30,false);
 
             StandEntity stand = this.getStandEntity(this.getSelf());
             if (stand != null) {
@@ -2924,11 +2950,9 @@ public class PowersTusk extends NewDashPreset {
         if (activePower == PowersTusk.ADVANCE && activeMove != activePower) {
             stopSoundsIfNearby(PowersTusk.ADVANCE,20,false);
         }
-    /*    Roundabout.LOGGER.info(activePower + " | " + activeMove);
         if (activePower == PowersTusk.ADVANCE_BARRAGE && activeMove != PowersTusk.ADVANCE_BARRAGE) {
-            Roundabout.LOGGER.info("huh??");
-            stopSoundsIfNearby(SoundIndex.BARRAGE_CHARGE_SOUND, 20,false);
-        } */
+            stopSoundsIfNearby(PowersTusk.ADVANCE_BARRAGE, 20,false);
+        }
 
         super.setActivePower(activeMove);
     }
