@@ -1020,7 +1020,7 @@ public class AbilityScapeBasis {
 
     public static final int squareHeight = 24;
     public static final int squareWidth = 24;
-    private static final int keyBindsSheetCanvas = 256;
+    protected static final int keyBindsSheetCanvas = 256;
     public void setSkillIcon(GuiGraphics context, int x, int y, int slot, ResourceLocation rl, byte CDI, boolean locked){
         RenderSystem.enableBlend();
         context.setColor(1f, 1f, 1f, 1f);
@@ -1057,7 +1057,7 @@ public class AbilityScapeBasis {
                 if (ConfigManager.getClientConfig().useOldKeybindIndicator) {
                     context.drawString(renderer, specialKey, x-1, y+11, 0xffffff, true);
                 } else {
-                    /// TODO: check InputConstants for each keybind and give it the proper icon :>
+                    
                     int keyValue = ((IAccessKeyMapping)key).roundabout$getKeyMapKey();
                     if (keyValue == 0) { buttonType = 2; } // left click
                     else if (keyValue == 2) { buttonType = 3; } // middle click
