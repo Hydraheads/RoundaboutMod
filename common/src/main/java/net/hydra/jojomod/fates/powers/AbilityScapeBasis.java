@@ -1057,7 +1057,7 @@ public class AbilityScapeBasis {
                 if (ConfigManager.getClientConfig().useOldKeybindIndicator) {
                     context.drawString(renderer, specialKey, x-1, y+11, 0xffffff, true);
                 } else {
-                    
+
                     int keyValue = ((IAccessKeyMapping)key).roundabout$getKeyMapKey();
                     if (keyValue == 0) { buttonType = 2; } // left click
                     else if (keyValue == 2) { buttonType = 3; } // middle click
