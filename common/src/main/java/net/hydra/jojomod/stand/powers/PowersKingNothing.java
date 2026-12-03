@@ -752,7 +752,7 @@ public class PowersKingNothing extends NewDashPreset {
         if (isTrackingMemorizedScent) {
             if ((trackingCloud != null && (trackingCloud.isRemoved()
                     || trackingCloud.getTargetPos().distanceTo(getSelf().getBoundingBox().getCenter())
-                    > getTrackingRange()))) {
+                    > getTrackingRange() * 1.5))) {
                 if (this.getSelf() instanceof ServerPlayer pl) {
                     S2CPacketUtil.sendPlaySoundPacket(pl, this.getSelf().getId(), PowersKingNothing.LOST_ITEM);
                 }
