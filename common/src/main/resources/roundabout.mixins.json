@@ -358,6 +358,7 @@
     "access.AccessParticle",
     "access.AccessRenderSystem",
     "access.AccessViewArea",
+    "access.AccessKeyMapping",
     "access.MinecraftAccessor",
     "access.models.AccessCreeperModel",
     "access.models.AccessFoxModel",

@@ -66,6 +66,8 @@ public class ForgeItems {
             () -> new StandArrowItem(new Item.Properties().stacksTo(1).durability(5))));
     public static final RegistryObject<Item> STAND_BEETLE_ARROW = addToTab(ITEMS.register("stand_beetle_arrow",
             () -> new StandArrowItem(new Item.Properties().stacksTo(1).durability(5))));
+    public static final RegistryObject<Item> STAND_ARROW_SHARD = addToWIPTab(ITEMS.register("stand_arrow_shard",
+            () -> new StandArrowShardItem(new Item.Properties().stacksTo(1).durability(1))));
 
     public static final RegistryObject<BlockItem> EQUIPPABLE_STONE_MASK_ITEM = addToTab(ITEMS.register("stone_mask",
             () -> new StoneMaskBlockItem(ForgeBlocks.EQUIPPABLE_STONE_MASK_BLOCK.get(),
@@ -502,6 +504,10 @@ public class ForgeItems {
     public static final RegistryObject<BlockItem> GINKGO_FALLEN_LEAVES_ITEM =
             addToBuildingTab(ITEMS.register("ginkgo_fallen_leaves",
                     () -> new BlockItem(ForgeBlocks.GINKGO_FALLEN_LEAVES.get(),
+                            new Item.Properties())));
+    public static final RegistryObject<BlockItem> DIVNATION_TABLE_ITEM =
+            addToBuildingTab(ITEMS.register("divination_table",
+                    () -> new BlockItem(ForgeBlocks.DIVINATION_TABLE.get(),
                             new Item.Properties())));
     public static final RegistryObject<BlockItem> CULTIVATION_POT_ITEM = addToBuildingTab(ITEMS.register("cultivation_pot",
             () -> new BlockItem(ForgeBlocks.CULTIVATION_POT.get(),
@@ -1174,7 +1180,7 @@ public class ForgeItems {
             () -> new MaskItem(new Item.Properties().stacksTo(1), new LaemVisage(null))));
     public static final RegistryObject<Item> JOSUKE_PART_EIGHT_MASK = addToTab(ITEMS.register("josuke_part_eight_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new JosukePartEightVisage(null))));
-    public static final RegistryObject<Item> YASUHO_HIROSE_MASK = addToWIPTab(ITEMS.register("yasuho_hirose_mask",
+    public static final RegistryObject<Item> YASUHO_HIROSE_MASK = addToTab(ITEMS.register("yasuho_hirose_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new YasuhoHiroseVisage(null))));
     public static final RegistryObject<Item> KIRA_PART_EIGHT_MASK = addToTab(ITEMS.register(
             "kira_part_eight_mask", () -> new MaskItem(new Item.Properties().stacksTo(1), new KiraPartEightVisage(null))));

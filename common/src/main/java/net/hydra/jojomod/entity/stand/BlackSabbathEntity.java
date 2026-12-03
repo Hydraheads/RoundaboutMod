@@ -147,9 +147,10 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
             OCULUS = 20,
             CRIMSON = 21,
             SACTHOTH = 22,
-            COWBOY = 23,
-            BEACH = 24,
-            SANTA = 25;
+            SCULK = 23,
+            COWBOY = 24,
+            BEACH = 25,
+            SANTA = 26;
 
     public final AnimationState coat_open = new AnimationState();
     public final AnimationState chest_open = new AnimationState();

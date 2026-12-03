@@ -164,6 +164,7 @@ public class BadCompanyDefenseScreen extends Screen {
                 currentlyActionHovered = slot.context;
             }
         }
+        selectedPosition = null;
         for (PositionLocation slot : positions) {
             slot.render(guiGraphics, i, j, f);
             if (slot.isHoveredOrFocused()) {

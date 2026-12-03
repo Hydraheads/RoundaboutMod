@@ -470,6 +470,10 @@ public class ForgeBlocks {
             () -> GINKGO_BUTTON_PROPERTIES);
     public static final RegistryObject<Block> GINKGO_FALLEN_LEAVES = BLOCKS.register("ginkgo_fallen_leaves",
             () -> GINKGO_FALLEN_LEAVES_PROPERTIES);
+    public static final RegistryObject<Block> DIVINATION_TABLE = BLOCKS.register("divination_table",
+            () -> DIVINATION_TABLE_PROPERTIES);
+    public static final RegistryObject<BlockEntityType<DivinationTableBlockEntity>> DIVINATION_TABLE_BLOCK_ENTITY =
+            BLOCK_ENTITIES.register("divination_table", () -> BlockEntityType.Builder.of(DivinationTableBlockEntity::new, DIVINATION_TABLE.get()).build(null));
 
     public static final RegistryObject<BlockEntityType<OasisMudBlockEntity>> OASIS_MUD_BLOCK_ENTITY = BLOCK_ENTITIES.register("oasis_mud_block",
             () -> BlockEntityType.Builder.of(OasisMudBlockEntity::new, OASIS_MUD_BLOCK.get()).build(Util.fetchChoiceType(References.BLOCK_ENTITY, "oasis_mud_block")));
