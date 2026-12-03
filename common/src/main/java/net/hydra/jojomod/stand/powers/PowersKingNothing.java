@@ -3,6 +3,7 @@ package net.hydra.jojomod.stand.powers;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.access.IAccessKeyMapping;
 import net.hydra.jojomod.access.IBucketItem;
 import net.hydra.jojomod.access.IGravityEntity;
 import net.hydra.jojomod.block.FancyLighterBlock;
@@ -35,9 +36,11 @@ import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.config.ClientConfig;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -499,15 +502,61 @@ public class PowersKingNothing extends NewDashPreset {
         RenderSystem.enableBlend();
         context.blit(getIconYes(4), x - 3, y - 3, 0, 0, squareWidth, squareHeight, squareWidth, squareHeight);
 
+        int buttonType = -1;
         ItemStack block = getMemorizedScentIcon();
         RenderSystem.enableBlend();
         Font renderer = Minecraft.getInstance().font;
-        Component special4Key = KeyInputRegistry.abilityFourKey.getTranslatedKeyMessage();
-        special4Key = fixKey(special4Key);
-        context.pose().pushPose();
-        context.pose().translate(0f, 0f, 200f);
-        context.drawString(renderer, special4Key, x - 1, y + 11, 0xffffff, false);
-        context.pose().popPose();
+        KeyMapping key = KeyInputRegistry.abilityFourKey;
+
+
+        if (key != null) {
+            Component specialKey = key.getTranslatedKeyMessage();
+            specialKey = fixKey(specialKey);
+            if (ConfigManager.getClientConfig().useOldKeybindIndicator) {
+                context.pose().pushPose();
+                context.pose().translate(0f, 0f, 200f);
+                context.drawString(renderer, specialKey, x-1, y+11, 0xffffff, true);
+                context.pose().popPose();
+            } else {
+                /// TODO: check InputConstants for each keybind and give it the proper icon :>
+                int keyValue = ((IAccessKeyMapping)key).roundabout$getKeyMapKey();
+                if (keyValue == 0) { buttonType = 2; } // left click
+                else if (keyValue == 2) { buttonType = 3; } // middle click
+                else if (keyValue == 1) { buttonType = 4; } // right click
+                else if (keyValue >= 3 && keyValue <= 12) {
+                    buttonType = 7 + (keyValue - 3); // mouse buttons icons
+                }
+                else if (keyValue >= 290 && keyValue <= 314) {
+                    buttonType = 20 + (keyValue - 290); // f1 - f25 keys
+                }
+                else if (keyValue == 264) { buttonType = 34;} // down
+                else if (keyValue == 263) { buttonType = 35;} // left
+                else if (keyValue == 262) { buttonType = 33;} // right
+                else if (keyValue == 265) { buttonType = 32;} // up
+                else if (keyValue == 340) { buttonType = 45;} // left shift
+                else if (keyValue == 344) { buttonType = 46;} // right shift
+                else if (keyValue == 342 || keyValue == 346) { buttonType = 47;} // left and right alt
+                else if (keyValue == 341 || keyValue == 345) { buttonType = 48;} // left and right control
+                else if (keyValue == 280) { buttonType = 49;} // CAPSLOCK
+                else if (keyValue == 32) { buttonType = 50; } // space
+                else if (keyValue == 268) { buttonType = 51; } // last train home
+                else if (keyValue == 269) { buttonType = 52; } // the END
+                else if (keyValue == 266) { buttonType = 53; } // page up
+                else if (keyValue == 267) { buttonType = 54; } // page down
+                else if (keyValue == 260) { buttonType = 55; } // insert good joke here
+                else if (keyValue == 259) { buttonType = 56; } // backspace
+                else {
+                    Roundabout.LOGGER.info("Key Number: " + keyValue);
+
+                    buttonType = specialKey.getString().length() > 1 ? 1 : 0;
+                    int textX = x + squareWidth / 2 + ConfigManager.getClientConfig().abilityKeybindIconHudX;
+
+                    context.drawCenteredString(renderer, specialKey, textX, ConfigManager.getClientConfig().abilityKeybindIconHudY + 8, 0x000000);
+                    context.drawCenteredString(renderer, specialKey, textX, ConfigManager.getClientConfig().abilityKeybindIconHudY + 7, 0xffffff);
+                }
+            }
+        }
+
         RenderSystem.enableBlend();
         if ((cd != null && (cd.time >= 0)) || isAttackIneptVisually(PowerIndex.SKILL_4, 4)) {
             context.setColor(0.62f, 0.62f, 0.62f, 0.8f);
@@ -541,9 +590,21 @@ public class PowersKingNothing extends NewDashPreset {
 
             }
             context.setColor(1f, 1f, 1f, 0.9f);
+            if (!ConfigManager.getClientConfig().useOldKeybindIndicator && buttonType != -1) {
+                int extra = buttonType % 16;
+                int offsetX = ((buttonType - extra) / 16) * 46;
+
+                context.blit(StandIcons.KEY_BUTTON, x+ConfigManager.getClientConfig().abilityKeybindIconHudX, y + ConfigManager.getClientConfig().abilityKeybindIconHudY, 23 + offsetX, 16*extra, 23, 16, keyBindsSheetCanvas, keyBindsSheetCanvas);
+            }
         }
         else {
             context.renderItem(block, x + 1, y + 1);
+            if (!ConfigManager.getClientConfig().useOldKeybindIndicator && buttonType != -1) {
+                int extra = buttonType % 16;
+                int offsetX = ((buttonType - extra) / 16) * 46;
+
+                context.blit(StandIcons.KEY_BUTTON, x+ConfigManager.getClientConfig().abilityKeybindIconHudX, y + 17, offsetX, 16*extra, 23, 16, keyBindsSheetCanvas, keyBindsSheetCanvas);
+            }
         }
     }
 
