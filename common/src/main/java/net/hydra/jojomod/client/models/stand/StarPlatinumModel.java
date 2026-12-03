@@ -6,6 +6,7 @@ package net.hydra.jojomod.client.models.stand;
 
 import net.hydra.jojomod.client.models.stand.animations.StandAnimations;
 import net.hydra.jojomod.client.models.stand.animations.StarPlatinumAnimations;
+import net.hydra.jojomod.entity.stand.CaliforniaKingBedEntity;
 import net.hydra.jojomod.entity.stand.StarPlatinumEntity;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.TimeStop;
@@ -19,7 +20,10 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
+import org.jetbrains.annotations.Nullable;
 
 public class StarPlatinumModel<T extends StarPlatinumEntity> extends StandModel<T> {
 	ModelPart finger;
@@ -45,6 +49,10 @@ public class StarPlatinumModel<T extends StarPlatinumEntity> extends StandModel<
 				float tickDelta = mc.getDeltaFrameTime();
 				entity.fingerInterpolation = MainUtil.controlledLerp(tickDelta, entity.fingerInterpolation, entity.getFingerLength(), 1f);
 				finger.yScale = entity.fingerInterpolation;
+
+                if (entity.getFingerLength() > 1.1){
+                     finger.y+=1.4F;
+                }
 			}
 		}
 		super.defaultModifiers(entity);

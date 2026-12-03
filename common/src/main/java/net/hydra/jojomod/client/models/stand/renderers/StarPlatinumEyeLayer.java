@@ -36,6 +36,7 @@ public class StarPlatinumEyeLayer <T extends StarPlatinumEntity, M extends Stand
                     (!((StandUser)Minecraft.getInstance().player).roundabout$getStandDisc().isEmpty() ||
                     Minecraft.getInstance().player.isSpectator())){
                 VertexConsumer $$10 = $$1.getBuffer(this.renderType());
+                $$0.scale(1.001F,1.001F,1.001F);
                 this.getParentModel().renderToBuffer($$0, $$10, 15728640, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
             }
     }
