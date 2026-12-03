@@ -720,6 +720,7 @@ public class FabricItems {
                         entries.accept(AVDUL_MASK);
                         entries.accept(BLACKMORE_MASK);
                         entries.accept(JOSUKE_PART_EIGHT_MASK);
+                        entries.accept(YASUHO_HIROSE_MASK);
                         entries.accept(KIRA_PART_EIGHT_MASK);
                         entries.accept(DAIYA_MASK);
                         entries.accept(DAIYA_2_MASK);
@@ -980,7 +981,6 @@ public class FabricItems {
                         entries.accept(MAX_STAND_DISC_JJF);
                         entries.accept(STAND_DISC_CATCH_THE_RAINBOW);
 
-                        entries.accept(YASUHO_HIROSE_MASK);
                         entries.accept(STAND_DISC_SILVER_CHARIOT);
                         entries.accept(MAX_STAND_DISC_SILVER_CHARIOT);
                         entries.accept(STAND_DISC_WHITESNAKE);
