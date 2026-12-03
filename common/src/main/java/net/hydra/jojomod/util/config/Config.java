@@ -1068,6 +1068,8 @@ public class Config implements Cloneable {
         public Boolean useOldStallSytem;
         @IntOption(group = "inherit", min = 0, max = 10000000, value = 80)
         public Integer invincibilityCooldown;
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean minesWithBestTool;
     }
 
     public static class CaliforniaKingBedSettings {

@@ -5949,6 +5949,9 @@
   "config.roundabout.useOldStallSytem.desc": "Sets if when the Anti Stall setting is enabled, it will use the old system which instead of kicking the player of stance, it will make them die of 'stopped thinking'",
   "config.roundabout.invincibilityCooldown.name": "Invincibility Cooldown",
   "config.roundabout.invincibilityCooldown.desc": "Sets the cooldown of the Invincibility skill",
+  "config.roundabout.minesWithBestTool.name": "Mines With Tool",
+  "config.roundabout.minesWithBestTool.desc": "If ground stance can drop blocks based on your highest mining level item instead of being a purely destructive force.",
+
 
   "config.roundabout.enableWhitesnake.name": "Enable Stand",
   "config.roundabout.enableWhitesnake.desc": "Turn the stand on or off. If off, the stand disc will not work or be in arrow/mob pools no matter what.",

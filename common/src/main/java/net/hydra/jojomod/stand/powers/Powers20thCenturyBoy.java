@@ -643,7 +643,11 @@ public class Powers20thCenturyBoy extends NewDashPreset {
                         int crackId = immut.hashCode();
 
                         if (newDmg >= 10) {
-                            level.destroyBlock(immut, true);
+                            boolean shouldMineWithMode =!state.requiresCorrectToolForDrops();
+                            boolean canMineWithTool = ClientNetworking.getAppropriateConfig().centuryBoySettings.minesWithBestTool
+                                    && MainUtil.canMineWithAnyInventoryTool(self,state);
+
+                            level.destroyBlock(immut, shouldMineWithMode || canMineWithTool);
                             BLOCK_DMG_MAP.remove(immut);
                             level.destroyBlockProgress(crackId, immut, -1);
                             GROUND_STANCE_COOLDOWN.put(playerUUID, currentTime);
