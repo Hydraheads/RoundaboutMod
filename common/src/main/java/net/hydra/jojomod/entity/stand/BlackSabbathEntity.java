@@ -1867,7 +1867,7 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
     boolean isWalking = false;
     public void createShadowParticles() {
      if (this.getDeltaMovement().length() <= 0.075) {
-         if(this.tickCount % 3 == 0) {
+         if(this.tickCount % 6 == 0) {
              this.level().addParticle(
                      ModParticles.BLACK_SABBATH_IDLE_RIPPLE,
                      this.getX(),
