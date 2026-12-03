@@ -81,6 +81,12 @@ public class ClientConfig implements Cloneable {
     public Integer abilityIconHudX;
     @IntOption(group = "inherit", value = 5, min = 0, max = 72000)
     public Integer abilityIconHudY;
+    @BooleanOption(group = "inherit", value = true)
+    public Boolean useOldKeybindIndicator;
+    @IntOption(group = "inherit", value = -3, min = -16, max = 72000)
+    public Integer abilityKeybindIconHudX;
+    @IntOption(group = "inherit", value = 17, min = -16, max = 72000)
+    public Integer abilityKeybindIconHudY;
 
     @BooleanOption(group = "inherit", value = true)
     public Boolean enableBowlerHatRender;
