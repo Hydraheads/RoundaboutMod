@@ -940,6 +940,7 @@ public class ForgeEvents {
         ModParticles.MOLD = ForgeParticles.MOLD.get();
         ModParticles.RAGING_LIGHT = ForgeParticles.RAGING_LIGHT.get();
         ModParticles.ALLURING_LIGHT = ForgeParticles.ALLURING_LIGHT.get();
+        ModParticles.SLIPSTREAM = ForgeParticles.SLIPSTREAM.get();
         ModParticles.DUST_CRUMBLE = ForgeParticles.DUST_CRUMBLE.get();
         ModParticles.FIRE_CRUMBLE = ForgeParticles.FIRE_CRUMBLE.get();
         ModParticles.SOUL_FIRE_CRUMBLE = ForgeParticles.SOUL_FIRE_CRUMBLE.get();

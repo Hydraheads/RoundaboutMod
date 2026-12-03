@@ -52,6 +52,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -565,6 +567,7 @@ public class Powers20thCenturyBoy extends NewDashPreset {
                     BlockPos corner1 = playerPos.offset(-range, -range, -range);
                     BlockPos corner2 = playerPos.offset(range, range, range);
 
+                    Set<BlockPos> doorOtherParts = new HashSet<>();
                     for (BlockPos targetPos : BlockPos.betweenClosed(corner1, corner2)) {
                         BlockState state = level.getBlockState(targetPos);
                         Block block = state.getBlock();
@@ -579,15 +582,20 @@ public class Powers20thCenturyBoy extends NewDashPreset {
                             if (!level.getBlockTicks().hasScheduledTick(targetPos, block)) {
                                 level.gameEvent(self, GameEvent.PROJECTILE_LAND, self.position());
                             }
-                        } else if (((block instanceof LeverBlock) || (block instanceof ButtonBlock)
-                                || (block instanceof DoorBlock) || (block instanceof TrapDoorBlock)
-                                || (block instanceof FenceGateBlock))
+                        } else if (((block instanceof LeverBlock) || (block instanceof ButtonBlock))
                                             && this.getSelf() instanceof Player PE) {
                             BlockHitResult blockHit = new BlockHitResult(
                                     new Vec3(targetPos.getX(), targetPos.getY(), targetPos.getZ()), Direction.UP,
                                     targetPos, false);
-
                             block.use(state, this.getSelf().level(), targetPos, PE, PE.getUsedItemHand(), blockHit);
+                        } else if (((block instanceof DoorBlock && !doorOtherParts.contains(targetPos)) || (block instanceof TrapDoorBlock)
+                                || (block instanceof FenceGateBlock)) && getSelf() instanceof Player PE) {
+                            state = state.cycle(BlockStateProperties.OPEN);
+                            level.setBlock(targetPos, state, 10);
+                            level.gameEvent(PE, ((Boolean) state.getValue(BlockStateProperties.OPEN)) ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, targetPos);
+                            if (block instanceof DoorBlock) {
+                                doorOtherParts.add(state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER ? targetPos.above() : targetPos.below());
+                            }
                         } else if (block instanceof RedstoneLampBlock lamp) {
                             boolean lit = state.getValue(RedstoneLampBlock.LIT);
                             level.setBlock(targetPos, state.setValue(RedstoneLampBlock.LIT, !lit), 3);
