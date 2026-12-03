@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IAbstractArrowAccess;
+import net.hydra.jojomod.access.IProjectileAccess;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.sound.ModSounds;
@@ -243,12 +244,8 @@ public class IronBallEntity extends AbstractArrow {
 
     protected void bonusIronBallDamage(Entity hitent){
         /*Iron Ball and Manhattan Transfer bonus damage*/
-        DamageSource damageSource;
-        Entity entity2 = this.getOwner();
-        damageSource = ModDamageTypes.of(this.level(), ModDamageTypes.STAND, this, entity2);
-        float amount = MainUtil.isBossMob(hitent) || hitent instanceof Player ? 1 : 2;
-        hitent.hurt(damageSource, amount);
-        if(hitent.hurt(damageSource, amount)){}
+        float balanceDamage = hitent instanceof Player || MainUtil.isBossMob(hitent) ? ((IProjectileAccess)this).roundabout$getManhattanDamageModifier() / 2f : ((IProjectileAccess)this).roundabout$getManhattanDamageModifier() / 1.5f;;
+        hitent.hurt(ModDamageTypes.of(level(), ModDamageTypes.STAND, this, this.getOwner()), Math.min(balanceDamage, 6));
     }
 
 

@@ -1450,6 +1450,15 @@ public class ModSounds {
     public static final String KING_NOTHING_DESUMMON = "king_nothing_desummon";
     public static final ResourceLocation KING_NOTHING_DESUMMON_ID = Roundabout.location(KING_NOTHING_DESUMMON);
     public static SoundEvent KING_NOTHING_DESUMMON_EVENT = SoundEvent.createVariableRangeEvent(KING_NOTHING_DESUMMON_ID);
+    public static final String KING_NOTHING_SNIFF = "king_nothing_sniff";
+    public static final ResourceLocation KING_NOTHING_SNIFF_ID = Roundabout.location(KING_NOTHING_SNIFF);
+    public static SoundEvent KING_NOTHING_SNIFF_EVENT = SoundEvent.createVariableRangeEvent(KING_NOTHING_SNIFF_ID);
+    public static final String KING_NOTHING_DETECT = "king_nothing_detect";
+    public static final ResourceLocation KING_NOTHING_DETECT_ID = Roundabout.location(KING_NOTHING_DETECT);
+    public static SoundEvent KING_NOTHING_DETECT_EVENT = SoundEvent.createVariableRangeEvent(KING_NOTHING_DETECT_ID);
+    public static final String KING_NOTHING_FAIL = "king_nothing_fail";
+    public static final ResourceLocation KING_NOTHING_FAIL_ID = Roundabout.location(KING_NOTHING_FAIL);
+    public static SoundEvent KING_NOTHING_FAIL_EVENT = SoundEvent.createVariableRangeEvent(KING_NOTHING_FAIL_ID);
 
 
     public static final String PLANET_WAVES_SUMMON = "planet_waves_summon";
@@ -2289,6 +2298,13 @@ public class ModSounds {
     public static final String GOLD_EXPERIENCE_PS2 = "ge_ps2_muda";
     public static final ResourceLocation GOLD_EXPERIENCE_PS2_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GOLD_EXPERIENCE_PS2);
     public static SoundEvent GOLD_EXPERIENCE_PS2_EVENT = SoundEvent.createVariableRangeEvent(GOLD_EXPERIENCE_PS2_ID);
+    public static final String RTZ_SHORT = "rtz_short";
+    public static final ResourceLocation RTZ_SHORT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+RTZ_SHORT);
+    public static SoundEvent RTZ_SHORT_EVENT = SoundEvent.createVariableRangeEvent(RTZ_SHORT_ID);
+
+    public static final String SPIN_ITEM_THROW = "spin_item_throw";
+    public static final ResourceLocation SPIN_ITEM_THROW_ID = new ResourceLocation(Roundabout.MOD_ID+":"+SPIN_ITEM_THROW);
+    public static SoundEvent SPIN_ITEM_THROW_EVENT = SoundEvent.createVariableRangeEvent(SPIN_ITEM_THROW_ID);
 
     public static final String GE_REQUIEM_ARROW = "ge_requiem_obtain";
     public static final ResourceLocation GE_REQUIEM_ARROW_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GE_REQUIEM_ARROW);

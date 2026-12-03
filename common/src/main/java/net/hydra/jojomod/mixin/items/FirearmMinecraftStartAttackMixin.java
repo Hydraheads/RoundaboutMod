@@ -2,6 +2,7 @@ package net.hydra.jojomod.mixin.items;
 import net.hydra.jojomod.client.KeyInputRegistry;
 import net.hydra.jojomod.item.FirearmItem;
 import net.hydra.jojomod.item.SnubnoseRevolverItem;
+import net.hydra.jojomod.item.SteelBallItem;
 import net.hydra.jojomod.item.TommyGunItem;
 import net.hydra.jojomod.util.C2SPacketUtil;
 import net.minecraft.client.KeyMapping;
@@ -44,7 +45,8 @@ public abstract class FirearmMinecraftStartAttackMixin {
             ItemStack itemStack = player.getMainHandItem();
             ItemStack itemStack2 = player.getOffhandItem();
 
-            if ((this.player.isUsingItem() && itemStack.getItem() instanceof FirearmItem) || (this.player.isUsingItem() && itemStack2.getItem() instanceof FirearmItem)) {
+            if ((this.player.isUsingItem() && (itemStack.getItem() instanceof FirearmItem || itemStack.getItem() instanceof SteelBallItem))
+                    || (this.player.isUsingItem() && (itemStack2.getItem() instanceof FirearmItem || itemStack2.getItem() instanceof SteelBallItem))) {
                 while(this.options.keyAttack.consumeClick()) {
                     this.startAttack();
                     return;

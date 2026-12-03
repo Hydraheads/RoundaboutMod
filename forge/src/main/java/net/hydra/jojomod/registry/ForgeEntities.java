@@ -167,6 +167,12 @@ public class ForgeEntities {
                             clientTrackingRange(10).
                             build(new ResourceLocation(Roundabout.MOD_ID, "jojo_npc_hato").toString())
             );
+    public static final RegistryObject<EntityType<NorisukeNPC>> NORISUKE =
+            ENTITY_TYPES.register("jojo_npc_norisuke", () ->
+                    EntityType.Builder.of(NorisukeNPC::new, MobCategory.MISC).sized(0.6f, 1.8f).
+                            clientTrackingRange(10).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "jojo_npc_norisuke").toString())
+            );
     public static final RegistryObject<EntityType<ShizukaNPC>> SHIZUKA =
             ENTITY_TYPES.register("jojo_npc_shizuka", () ->
                     EntityType.Builder.of(ShizukaNPC::new, MobCategory.MISC).sized(0.6f, 1.8f).
@@ -340,6 +346,11 @@ public class ForgeEntities {
             ENTITY_TYPES.register("zombie_horse_painting", () ->
                     EntityType.Builder.of(ZombieHorsePainting::new, MobCategory.MISC).sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).clientTrackingRange(10).
                             build(new ResourceLocation(Roundabout.MOD_ID, "zombie_horse_painting").toString())
+            );
+    public static final RegistryObject<EntityType<NautilusShellPainting>> NAUTILUS_SHELL_PAINTING =
+            ENTITY_TYPES.register("nautilus_shell_painting", () ->
+                    EntityType.Builder.of(NautilusShellPainting::new, MobCategory.MISC).sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).clientTrackingRange(10).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "nautilus_shell_painting").toString())
             );
     public static final RegistryObject<EntityType<SpinMaster>> SPIN_MASTER =
             ENTITY_TYPES.register("spin_master", () ->
@@ -689,8 +700,8 @@ public class ForgeEntities {
             );
     public static final RegistryObject<EntityType<TrackingCloudEntity>> TRACKING_CLOUD =
             ENTITY_TYPES.register("tracking_cloud",
-                    () -> EntityType.Builder.of(TrackingCloudEntity::new, MobCategory.MISC).sized(0.5f,
-                            0.5f).clientTrackingRange(14).build(Roundabout.location("tracking_cloud").toString())
+                    () -> EntityType.Builder.of(TrackingCloudEntity::new, MobCategory.MISC).sized(0.1f,
+                            0.1f).clientTrackingRange(14).build(Roundabout.location("tracking_cloud").toString())
             );
     public static final RegistryObject<EntityType<TuskEntity>> TUSK_A1 =
             ENTITY_TYPES.register("tusk_a1", () ->
@@ -961,6 +972,18 @@ public class ForgeEntities {
                     EntityType.Builder.<BladedBowlerHatEntity>of(BladedBowlerHatEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).
                             clientTrackingRange(16).
                             build(new ResourceLocation(Roundabout.MOD_ID, "bladed_bowler_hat").toString())
+            );
+    public static final RegistryObject<EntityType<SteelBallEntity>> STEEL_BALL_PROJECTILE =
+            ENTITY_TYPES.register("steel_ball_projectile", () ->
+                    EntityType.Builder.<SteelBallEntity>of(SteelBallEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).
+                            clientTrackingRange(16).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "steel_ball_projectile").toString())
+            );
+    public static final RegistryObject<EntityType<SpinThrownItemEntity>> SPIN_THROWN_ITEM =
+            ENTITY_TYPES.register("spin_thrown_item", () ->
+                    EntityType.Builder.<SpinThrownItemEntity>of(SpinThrownItemEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).
+                            clientTrackingRange(16).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "spin_thrown_item").toString())
             );
     public static final RegistryObject<EntityType<RoundaboutBulletEntity>> ROUNDABOUT_BULLET_ENTITY =
             ENTITY_TYPES.register("roundabout_bullet_entity", () ->

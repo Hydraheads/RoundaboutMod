@@ -529,6 +529,9 @@ public class ForgeItems {
     public static final RegistryObject<Item> PAINTING_BIRTH_OF_VENUS = addToBuildingTab(ITEMS.register("painting_venus",
             () -> new BirthOfVenusPaintingItem(new Item.Properties().stacksTo(1))
     ));
+    public static final RegistryObject<Item> PAINTING_NAUTILUS_SHELL = addToWIPTab(ITEMS.register("nautilus_shell_painting",
+            () -> new NautilusShellPaintingItem(new Item.Properties().stacksTo(1))
+    ));
     public static final RegistryObject<BlockItem> GODDESS_STATUE_ITEM = addToBuildingTab(ITEMS.register("goddess_statue",
             () -> new BlockItem(ForgeBlocks.GODDESS_STATUE_BLOCK.get(),
                     new Item.Properties().stacksTo(1)
@@ -1123,8 +1126,6 @@ public class ForgeItems {
             "kirasaku_mask", () -> new MaskItem(new Item.Properties().stacksTo(1), new KirasakuVisage(null))));
     public static final RegistryObject<Item> HAYATO_KAWAJIRI_MASK = addToTab(ITEMS.register(
             "hayato_kawajiri_mask", () -> new MaskItem(new Item.Properties().stacksTo(1), new HayatoVisage(null))));
-    public static final RegistryObject<Item> KIRA_PART_EIGHT_MASK = addToTab(ITEMS.register(
-            "kira_part_eight_mask", () -> new MaskItem(new Item.Properties().stacksTo(1), new KiraPartEightVisage(null))));
     public static final RegistryObject<Item> JOHNGALLIA_MASK = addToTab(ITEMS.register("johngallia_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new JohngalliaVisage(null))));
     public static final RegistryObject<Item> JOHNNY_MASK = addToTab(ITEMS.register("johnny_mask",
@@ -1163,12 +1164,16 @@ public class ForgeItems {
             () -> new MaskItem(new Item.Properties().stacksTo(1), new Daiya2Visage(null))));
     public static final RegistryObject<Item> HATO_MASK = addToTab(ITEMS.register("hato_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new HatoVisage(null))));
-    public static final RegistryObject<Item> NORISUKE_MASK = addToWIPTab(ITEMS.register("norisuke_mask",
+    public static final RegistryObject<Item> NORISUKE_MASK = addToTab(ITEMS.register("norisuke_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new NorisukeVisage(null))));
     public static final RegistryObject<Item> LAEM_MASK = addToTab(ITEMS.register("laem_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new LaemVisage(null))));
     public static final RegistryObject<Item> JOSUKE_PART_EIGHT_MASK = addToTab(ITEMS.register("josuke_part_eight_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new JosukePartEightVisage(null))));
+    public static final RegistryObject<Item> YASUHO_HIROSE_MASK = addToWIPTab(ITEMS.register("yasuho_hirose_mask",
+            () -> new MaskItem(new Item.Properties().stacksTo(1), new YasuhoHiroseVisage(null))));
+    public static final RegistryObject<Item> KIRA_PART_EIGHT_MASK = addToTab(ITEMS.register(
+            "kira_part_eight_mask", () -> new MaskItem(new Item.Properties().stacksTo(1), new KiraPartEightVisage(null))));
     public static final RegistryObject<Item> AYA_MASK = addToTab(ITEMS.register("aya_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new AyaVisage(null))));
     public static final RegistryObject<Item> ANASUI_MASK = addToTab(ITEMS.register("anasui_mask",

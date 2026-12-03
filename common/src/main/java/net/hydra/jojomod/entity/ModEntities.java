@@ -136,6 +136,8 @@ public class ModEntities {
     public static EntityType<SilverChariotMountEntity> SC_MOUNT;
     public static EntityType<HarpoonEntity> THROWN_HARPOON;
     public static EntityType<BladedBowlerHatEntity> BLADED_BOWLER_HAT;
+    public static EntityType<SteelBallEntity> STEEL_BALL_PROJECTILE;
+    public static EntityType<SpinThrownItemEntity> SPIN_THROWN_ITEM;
     public static EntityType<RoundaboutBulletEntity> ROUNDABOUT_BULLET_ENTITY;
     public static EntityType<BadCompanyBulletEntity> BAD_COMPANY_BULLET_ENTITY;
     public static EntityType<BadCompanyTankMisselEntity> BAD_COMPANY_TANK_MISSEL_ENTITY;
@@ -211,6 +213,7 @@ public class ModEntities {
     public static EntityType<MonaLisaPainting> MONA_LISA_PAINTING;
     public static EntityType<BirthOfVenusPainting> BIRTH_OF_VENUS_PAINTING;
     public static EntityType<ZombieHorsePainting> ZOMBIE_HORSE_PAINTING;
+    public static EntityType<NautilusShellPainting> NAUTILUS_SHELL_PAINTING;
 
     public static EntityType<ZombieHorseMural> ZOMBIE_HORSE_MURAL;
 
@@ -228,6 +231,7 @@ public class ModEntities {
     public static EntityType<GuccioNPC> GUCCIO;
     public static EntityType<RingoNPC> RINGO;
     public static EntityType<HatoNPC> HATO;
+    public static EntityType<NorisukeNPC> NORISUKE;
     public static EntityType<ShizukaNPC> SHIZUKA;
     public static EntityType<ChakaNPC> CHAKA;
     public static EntityType<PlayerSteveNPC> STEVE_NPC;
@@ -266,6 +270,7 @@ public class ModEntities {
     public static final ResourceLocation COLT_REVOLVER_IN_HAND_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/item/colt_revolver.png");
     public static final ResourceLocation JACKAL_RIFLE_IN_HAND_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/item/jackal_rifle.png");
     public static final ResourceLocation BERETTA_PISTOL_IN_HAND_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/item/beretta_pistol.png");
+    public static final ResourceLocation STEEL_BALL_IN_HAND_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/item/steel_ball.png");
     public static final ResourceLocation BLADED_BOWLER_HAT_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/entity/projectile/bladed_bowler_hat.png");
     public static final ResourceLocation ROUNDABOUT_BULLET_ENTITY_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/entity/projectile/roundabout_bullet.png");
     public static final ResourceLocation KNIFE_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/entity/projectile/thrown_knife.png");

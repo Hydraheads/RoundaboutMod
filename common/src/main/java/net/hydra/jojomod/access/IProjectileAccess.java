@@ -19,4 +19,7 @@ public interface IProjectileAccess {
 
     boolean roundabout$getManhattanProjectile();
     void roundabout$setManhattanProjectile(boolean manhattanProjectile);
+
+    float roundabout$getManhattanDamageModifier();
+    void roundabout$setManhattanDamageModifier(float manhattanProjectile);
 }

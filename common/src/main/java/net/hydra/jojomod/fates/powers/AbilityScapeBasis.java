@@ -1374,7 +1374,7 @@ public class AbilityScapeBasis {
     }
     public boolean standOutLongEnough(LivingEntity User){
         StandEntity standent = this.getUserData(User).roundabout$getStand();
-        return (standent != null && standent.tickCount >= 11);
+        return (standent != null && standent.tickCount >= 17);
     }
     public boolean hasTangibleNerf(LivingEntity User, Entity target){
         boolean test = !standOutLongEnough(User) && ClientNetworking.getAppropriateConfig().miscellaneousSettings.meleeSwapPenalty

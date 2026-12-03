@@ -885,9 +885,9 @@ public class PowersMagiciansRed extends NewPunchingStand {
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.getSelf()));
         if (blockHit.getType() == HitResult.Type.BLOCK){
             grabBlock2 = blockHit.getBlockPos();
-            if (this.self.level().getBlockState(grabBlock2).is(Blocks.CAMPFIRE)){
+            if (this.self.level().getBlockState(grabBlock2).getBlock() instanceof CampfireBlock){
                 return blockHit.getBlockPos();
-            } else if (this.self.level().getBlockState(grabBlock2).is(Blocks.CANDLE)){
+            } else if (this.self.level().getBlockState(grabBlock2).getBlock() instanceof CandleBlock){
                 return blockHit.getBlockPos();
             } else if (this.self.level().getBlockState(grabBlock2).getBlock() instanceof FrozenBlock){
                 return blockHit.getBlockPos();
@@ -2841,7 +2841,7 @@ public class PowersMagiciansRed extends NewPunchingStand {
     public boolean setFire(){
         if (grabBlock != null){
             BlockState state = this.self.level().getBlockState(grabBlock);
-            if (state.is(Blocks.CAMPFIRE)) {
+            if (state.getBlock() instanceof CampfireBlock) {
                 if (!state.getValue(CampfireBlock.LIT) && this.getSelf().level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING) && !(this.self instanceof ServerPlayer SP && SP.gameMode.getGameModeForPlayer() == GameType.ADVENTURE)) {
                     this.getSelf().level().setBlockAndUpdate(grabBlock, state.setValue(CampfireBlock.LIT, true));
                 }

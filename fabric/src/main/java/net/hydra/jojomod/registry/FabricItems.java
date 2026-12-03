@@ -456,6 +456,7 @@ public class FabricItems {
     public static Item MISTA_MASK = registerItem("mista_mask", new MaskItem(new Item.Properties().stacksTo(1), new MistaVisage(null)));
     public static Item GHIACCIO_MASK = registerItem("ghiaccio_mask", new MaskItem(new Item.Properties().stacksTo(1), new GhiaccioVisage(null)));
     public static Item JOSUKE_PART_EIGHT_MASK = registerItem("josuke_part_eight_mask", new MaskItem(new Item.Properties().stacksTo(1), new JosukePartEightVisage(null)));
+    public static Item YASUHO_HIROSE_MASK = registerItem("yasuho_hirose_mask", new MaskItem(new Item.Properties().stacksTo(1), new YasuhoHiroseVisage(null)));
     public static Item KIRA_PART_EIGHT_MASK = registerItem("kira_part_eight_mask", new MaskItem(new Item.Properties().stacksTo(1), new KiraPartEightVisage(null)));
     public static Item GUCCIO_MASK = registerItem("guccio_mask", new MaskItem(new Item.Properties().stacksTo(1), new GuccioVisage(null)));
     public static Item ANASUI_MASK = registerItem("anasui_mask", new MaskItem(new Item.Properties().stacksTo(1), new AnasuiVisage(null)));
@@ -520,6 +521,7 @@ public class FabricItems {
     public static Item PAINTING_VAN_GOUGH = registerItem("painting_van_gough", new VanGoughPaintingItem(new Item.Properties().stacksTo(1)));
     public static Item PAINTING_MONA_LISA = registerItem("painting_mona_lisa", new MonaLisaPaintingItem(new Item.Properties().stacksTo(1)));
     public static Item PAINTING_ZOMBIE_HORSE = registerItem("zombie_horse_painting_item", new ZombieHorsePaintingItem(new Item.Properties().stacksTo(1)));
+    public static Item PAINTING_NAUTILUS_SHELL = registerItem("nautilus_shell_painting", new NautilusShellPaintingItem(new Item.Properties().stacksTo(1)));
 
     public static Item ZOMBIE_HORSE_MURAL = registerItem("zombie_horse_mural_item", new ZombieHorseMuralItem(new Item.Properties().stacksTo(1)));
     public static Item ZOMBIE_HORSE_THREAD = registerItem("zombie_horse_thread", new ZombieHorseThreadItem(new Item.Properties().stacksTo(1).durability(16)));
@@ -695,7 +697,6 @@ public class FabricItems {
                         entries.accept(KOSAKU_MASK);
                         entries.accept(KIRASAKU_MASK);
                         entries.accept(HAYATO_KAWAJIRI_MASK);
-                        entries.accept(KIRA_PART_EIGHT_MASK);
                         entries.accept(JOHNGALLIA_MASK);
                         entries.accept(ANASUI_MASK);
                         entries.accept(FEM_ANASUI_MASK);
@@ -719,9 +720,11 @@ public class FabricItems {
                         entries.accept(AVDUL_MASK);
                         entries.accept(BLACKMORE_MASK);
                         entries.accept(JOSUKE_PART_EIGHT_MASK);
+                        entries.accept(KIRA_PART_EIGHT_MASK);
                         entries.accept(DAIYA_MASK);
                         entries.accept(DAIYA_2_MASK);
                         entries.accept(HATO_MASK);
+                        entries.accept(NORISUKE_MASK);
                         entries.accept(LAEM_MASK);
                         entries.accept(SHIZUKA_MASK);
                         entries.accept(RAT_MASK);
@@ -954,6 +957,7 @@ public class FabricItems {
                         entries.accept(GIORNO_MASK);
                         entries.accept(GIORNO_BOSS_MASK);
                         entries.accept(STEEL_BALL);
+                        entries.accept(PAINTING_NAUTILUS_SHELL);
                         entries.accept(STAND_DISC_TUSK);
                         entries.accept(MAX_STAND_DISC_TUSK);
                         entries.accept(CHAMOMILE_SEEDS);
@@ -976,6 +980,7 @@ public class FabricItems {
                         entries.accept(MAX_STAND_DISC_JJF);
                         entries.accept(STAND_DISC_CATCH_THE_RAINBOW);
 
+                        entries.accept(YASUHO_HIROSE_MASK);
                         entries.accept(STAND_DISC_SILVER_CHARIOT);
                         entries.accept(MAX_STAND_DISC_SILVER_CHARIOT);
                         entries.accept(STAND_DISC_WHITESNAKE);
@@ -1001,7 +1006,6 @@ public class FabricItems {
                         entries.accept(HALLUCINATORY_ACID_WALL);
                         entries.accept(ModBlocks.GAMBLING_TABLE);
                         entries.accept(ModBlocks.MAGICIANS_STATUE_BLOCK);
-                        entries.accept(NORISUKE_MASK);
 
                         entries.accept(ZOMBIE_HORSE_THREAD);
                         entries.accept(ZOMBIE_HORSE_MURAL);
@@ -1310,6 +1314,7 @@ public class FabricItems {
         ModItems.DOT_HAN_MASK = DOT_HAN_MASK;
         ModItems.AVDUL_MASK = AVDUL_MASK;
         ModItems.JOSUKE_PART_EIGHT_MASK = JOSUKE_PART_EIGHT_MASK;
+        ModItems.YASUHO_HIROSE_MASK = YASUHO_HIROSE_MASK;
         ModItems.ANASUI_MASK = ANASUI_MASK;
         ModItems.FEM_ANASUI_MASK = FEM_ANASUI_MASK;
         ModItems.ANAKISS_MASK = ANAKISS_MASK;
@@ -1374,6 +1379,7 @@ public class FabricItems {
         ModItems.PAINTING_MONA_LISA = PAINTING_MONA_LISA;
         ModItems.PAINTING_BIRTH_OF_VENUS = PAINTING_BIRTH_OF_VENUS;
         ModItems.PAINTING_ZOMBIE_HORSE = PAINTING_ZOMBIE_HORSE;
+        ModItems.PAINTING_NAUTILUS_SHELL = PAINTING_NAUTILUS_SHELL;
 
         ModItems.STEEL_BALL = STEEL_BALL;
 

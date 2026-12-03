@@ -63,6 +63,8 @@ public class PowerInventoryScreen
             "textures/gui/power_inventory.png");
     public static final ResourceLocation POWER_INVENTORY_GEAR_LOCATION = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/stand_user_settings.png");
+    public static final ResourceLocation POWER_INVENTORY_LOCATION_2 = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/power_inventory_2.png");
 
     private static final ResourceLocation RECIPE_BUTTON_LOCATION = new ResourceLocation("textures/gui/recipe_button.png");
     private float xMouse;
@@ -612,6 +614,16 @@ public class PowerInventoryScreen
                             context.blit(POWER_INVENTORY_LOCATION, i + 100, j + 40, 236, 74, 19, 18);
                         }
                     }
+                    if (sp instanceof PowersGER PGER && PGER.hasNormalGEDisc()){
+                        if (isSurelyHovering(i + 100, j + 40, 19, 18, mouseX, mouseY)) {
+                            context.blit(POWER_INVENTORY_LOCATION, i + 100, j + 40, 158, 238, 19, 18);
+                            List<Component> compList = Lists.newArrayList();
+                            compList.add(Component.translatable("text.roundabout.ger_revert_to_gold_experience").withStyle(ChatFormatting.WHITE));
+                            context.renderTooltip(Minecraft.getInstance().font, compList, Optional.empty(), mouseX, mouseY);
+                        } else {
+                            context.blit(POWER_INVENTORY_LOCATION, i + 100, j + 40, 158, 219, 19, 18);
+                        }
+                    }
                 }
 
                 drawIcons(context,mouseX,mouseY);
@@ -1101,9 +1113,13 @@ public class PowerInventoryScreen
                                 ClientUtil.openNailScreen();
                             }else if (standUser.roundabout$getStandPowers() instanceof PowersKillerQueen PKQ) {
                                 PKQ.removeStrayCatClient();
+                            } else if (standUser.roundabout$getStandPowers() instanceof PowersGER PGER) {
+                                PGER.goBackToGEClient();
                             }
                         }
                     }
+                    GeneralPowers gp = ((IPowersPlayer) pl).rdbt$getPowers();
+                    gp.handleCustomGUIClick(i, j, mouseX, mouseY);
                 }
                 slot++;
             }

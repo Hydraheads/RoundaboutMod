@@ -2,6 +2,7 @@ package net.hydra.jojomod.entity.projectile;
 
 import net.hydra.jojomod.access.IAbstractArrowAccess;
 import net.hydra.jojomod.access.IPlayerEntity;
+import net.hydra.jojomod.access.IProjectileAccess;
 import net.hydra.jojomod.access.ISuperThrownAbstractArrow;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.corpses.FallenPhantom;
@@ -283,13 +284,15 @@ public class HarpoonEntity extends AbstractArrow {
             }
         }
 
-        protected void doBonusHattanDamage(Entity hit){
+        protected void doBonusHattanDamage(Entity entity){
             DamageSource damageSource;
-            Entity entity2 = this.getOwner();
-            damageSource = ModDamageTypes.of(this.level(), ModDamageTypes.STAND, this, entity2);
-            float amount = MainUtil.isBossMob(hit) || hit instanceof Player ? 1 : 2;
-            hit.hurt(damageSource, amount);
-            if(hit.hurt(damageSource, amount)){}
+            damageSource = ModDamageTypes.of(this.level(), ModDamageTypes.STAND, this, this.getOwner());
+            float balanceDamage = entity instanceof Player || MainUtil.isBossMob(entity) ? ((IProjectileAccess)this).roundabout$getManhattanDamageModifier() / 2F : ((IProjectileAccess)this).roundabout$getManhattanDamageModifier() / 1.5F;
+                if (entity instanceof Player || MainUtil.isBossMob(entity)) {
+                    entity.hurt(damageSource, Math.min(balanceDamage, 8));
+                } else {
+                    entity.hurt(damageSource, Math.min(balanceDamage, 8));
+                }
         }
 
         public float addSkyDamage(Entity target, float damage){

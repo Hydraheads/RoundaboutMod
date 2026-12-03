@@ -190,4 +190,9 @@ public class VisageData {
     public boolean rendersOyecomovaHat() {return false;}
     public boolean rendersMagentaCloth() {return false;}
     public boolean rendersMagentaHat() {return false;}
+
+    public boolean rendersSkirt() {return false;}
+    public boolean rendersYasuhoBreastPart(){
+        return false;
+    }
 }

@@ -273,6 +273,7 @@
   "item.roundabout.tusk_disc.desc": "Tusk",
   "text.roundabout.tusk_nail_color": "Change Nail Color",
   "text.roundabout.killer_queen_remove_stray_cat": "Remove Stray Cat",
+  "text.roundabout.ger_revert_to_gold_experience": "Return To Gold Experience",
   "text.roundabout.lying_eyes_accesibility": "Lying Eyes Accessibility",
   "item.roundabout.max_tusk_disc.desc": "Tusk",
   "item.roundabout.achtung_baby_disc.desc": "Achtung Baby",
@@ -418,6 +419,9 @@
   "item.roundabout.diavolo_mask": "Diavolo Visage",
   "item.roundabout.diavolo_mask.desc": "Diavolo",
   "item.roundabout.diavolo_mask.tag": "Diavolo",
+  "item.roundabout.yasuho_hirose_mask": "Yasuho Visage",
+  "item.roundabout.yasuho_hirose_mask.desc": "Yasuho Hirose",
+  "item.roundabout.yasuho_hirose_mask.tag": "Yasuho Hirose",
   "item.roundabout.steven_mask": "Steven Visage",
   "item.roundabout.steven_mask.desc": "Steven Steel",
   "item.roundabout.steven_mask.tag": "Steven",
@@ -686,6 +690,7 @@
   "item.roundabout.painting_van_gough": "Van Gogh's Self-Portrait",
   "item.roundabout.painting_mona_lisa": "Mona Lisa",
   "item.roundabout.painting_venus": "Birth of Venus",
+  "item.roundabout.nautilus_shell_painting": "Nautilus Shell",
 
   "entity.roundabout.stray_cat_bubble": "Air Bubble",
   "entity.roundabout.stray_cat_entity": "Stray Cat",
@@ -814,6 +819,8 @@
   "entity.roundabout.ge_snake": "Snake",
   "entity.roundabout.ge_piranha": "Piranha",
   "entity.roundabout.ge_butterfly": "Butterfly",
+  "entity.roundabout.ge_bramble": "Bramble",
+  "entity.roundabout.dna_creation_spawner": "Growing Lifeform",
 
   "entity.roundabout.sheer_heart_attack": "Sheer Heart Attack",
   "entity.roundabout.totem_of_doom": "Totem Of Doom",
@@ -840,6 +847,7 @@
   "entity.roundabout.painting_van_gough": "VG Painting",
   "entity.roundabout.painting_mona_lisa": "ML Painting",
   "entity.roundabout.painting_venus": "V Painting",
+  "entity.roundabout.nautilus_shell_painting": "N Painting",
   "entity.roundabout.road_roller_entity": "Road Roller",
   "entity.roundabout.anubis_possessor": "Anubis Possessor",
   "entity.roundabout.anubis_slipstream": "Anubis Slipstream",
@@ -1005,6 +1013,7 @@
   "entity.roundabout.ginkgo_boat": "Ginkgo Boat",
   "entity.roundabout.ginkgo_chest_boat": "Ginkgo Boat with Chest",
   "block.roundabout.ginkgo_fallen_leaves": "Ginkgo Fallen Leaves",
+  "block.roundabout.ge_bush": "Bramble Bush",
 
   "itemgroup.jojo": "Roundabout",
   "itemgroup.jojo_discs": "Stand Discs",
@@ -1836,7 +1845,6 @@
   "sounds.roundabout.star_platinum_ora_3":  "ORA",
   "sounds.roundabout.the_world_muda":  "MUDA",
   "sounds.roundabout.star_platinum_catch":  "Item caught",
-  "sounds.roundabout.pizza":  "PIZZA PASTA",
 
   "sounds.roundabout.hallelujah":  "Hallelujah",
   "sounds.roundabout.torture_dance":  "Torture Dance",
@@ -1888,12 +1896,12 @@
   "sounds.roundabout.kq_minesweeper_explosion": "[MINESWEEPER explosion]",
   "sounds.roundabout.killer_queen_impale":  "Impaled",
   "sounds.roundabout.kq_minesweeper_impale":  "[Impaled]",
-  "sounds.roundabout.bites_the_dust_detonate":  "Bites the dust Detonate",
-  "sounds.roundabout.bites_the_dust_planted":  "Bites the dust Planted",
-  "sounds.roundabout.kq_minesweeper_btd_plant":  "[Bites the dust Planted]",
-  "sounds.roundabout.kq_minesweeper_btd_detonate":  "[Bites the dust Detonate]",
-  "sounds.roundabout.kq_minesweeper_btd_noise":  "[Bites the dust noise...]",
-  "sounds.roundabout.bites_the_dust_noise":  "Bites the dust noise...",
+  "sounds.roundabout.bites_the_dust_detonate":  "Bites the Dust Detonate",
+  "sounds.roundabout.bites_the_dust_planted":  "Bites the Dust Planted",
+  "sounds.roundabout.kq_minesweeper_btd_plant":  "[Bites the Dust Planted]",
+  "sounds.roundabout.kq_minesweeper_btd_detonate":  "[Bites the Dust Detonate]",
+  "sounds.roundabout.kq_minesweeper_btd_noise":  "[Bites the Dust noise...]",
+  "sounds.roundabout.bites_the_dust_noise":  "Bites the Dust noise...",
   "sounds.roundabout.sha_kocchi_1": "Kocchi Wo Miro!",
   "sounds.roundabout.sha_alt_kocchi": "[Kocchi Wo Miro!]",
   "sounds.roundabout.sha_alt_cracked_kocchi": "[ occhi Wo... Mi...]",
@@ -1921,12 +1929,15 @@
   "sounds.roundabout.kq_samurai_sheathe": "Sword unsheathe",
   "sounds.roundabout.kq_samurai_sha": "Teapot release",
 
-  "sounds.roundabout.btd_normal_reset": "Bites the dust Combat",
-  "sounds.roundabout.btd_full_reset": "Bites the dust Day",
-  "sounds.roundabout.btd_arrow": "Bites the dust obtainment",
+  "sounds.roundabout.btd_normal_reset": "Bites the Dust Combat",
+  "sounds.roundabout.btd_full_reset": "Bites the Dust Day",
+  "sounds.roundabout.btd_arrow": "Bites the Dust obtainment",
 
   "sounds.roundabout.king_nothing_phase": "King Nothing Phases",
-  "sounds.roundabout.king_nothing_desummon": "Disintegrating Baby",
+  "sounds.roundabout.king_nothing_desummon": "King Nothing Disintegrates",
+  "sounds.roundabout.king_nothing_detect": "Scent Detected",
+  "sounds.roundabout.king_nothing_fail": "Scent Lost",
+  "sounds.roundabout.king_nothing_sniff": "King Nothing Sniffs",
 
   "sounds.roundabout.levelup": "Development Level Up!",
 
@@ -2131,7 +2142,7 @@
   "instruction.roundabout.stand_arrow": "Hold Interact With A Stand Arrow",
   "instruction.roundabout.shop_item": "Shop Item",
   "instruction.roundabout.use_item": "Item Interaction",
-  "instruction.roundabout.press_skill_btd_mode": "Press Skill %1$s when bites the dust is planted",
+  "instruction.roundabout.press_skill_btd_mode": "Press Skill %1$s when Bites the Dust is planted",
   "instruction.roundabout.press_skill_hole":"Press Skill %1$s Piloting a Tusk Hole",
   "instruction.roundabout.press_skill_steel":"Press Skill %1$s While Charging",
   "instruction.roundabout.press_skill_memory":"Press Skill %1$s While Selecting A Memory",
@@ -2653,8 +2664,8 @@
   "ability.roundabout.tusk_act_change": "Act Change",
   "ability.roundabout.tusk_act_change.desc": "Swap between acts.",
 
-  "ability.roundabout.kn_smell_track": "Track Scent (TODO)",
-  "ability.roundabout.kn_smell_track.desc": "Send out King Nothing to track the scent of the Block, Mob, or Player you currently have memorized.",
+  "ability.roundabout.kn_smell_track": "Track Scent",
+  "ability.roundabout.kn_smell_track.desc": "Send out King Nothing to track the scent of the Block, Mob, or Player you currently have memorized. Memorized ores are tracked at a lower range but will be highlighted through walls, letting you reach them easier.",
   "ability.roundabout.kn_track_item": "Track Item",
   "ability.roundabout.kn_track_item.desc": "King Nothing smells your held item and detects other Players or Chests which have that item.",
   "ability.roundabout.kn_phase_item": "Phase Item",
@@ -2886,22 +2897,22 @@
   "ability.roundabout.cursor_following": "Cursor Following Mode",
   "ability.roundabout.cursor_following.desc": "Your stand to follows your cursor. can be useful for quick repositioning and easier aiming. In this state you can't enter control mode unless it has a loaded projectile and shooting it will kick you out of said mode.",
 
-  "ability.roundabout.black_sabbath_premise": "How To Use",
-  "ability.roundabout.black_sabbath_premise.desc": "Black Sabbath is an automatic stand that can only exist in shadows, and some moves are only available when you are in the dark. When you find yourself in a dark place, you can open your bonus depot or start selecting enemies which Black Sabbath will hunt when those targets are in the dark.",
-  "ability.roundabout.black_sabbath_weakness": "Weakness",
-  "ability.roundabout.black_sabbath_weakness.desc": "Given the fact Black Sabbath can exist in dark places, he will become unable to operate when approaching light: if his storage is open or you are selecting a target, and you are in a light place, the move will be disabled; if Black Sabbath is hunting and is in light he will start burning, eventually he will die and your stand will get sealed!",
+  "ability.roundabout.black_sabbath_premise": "Shadow Being",
+  "ability.roundabout.black_sabbath_premise.desc": "Black Sabbath can only exist in darkness, disabling most of its skills in brightly lit areas.",
+  "ability.roundabout.black_sabbath_weakness": "Light Weakness",
+  "ability.roundabout.black_sabbath_weakness.desc": "Light damages Black Sabbath, interrupting its skills and slowing its movement. Black Sabbath avoids bright areas and crawls toward darkness when burned by light. Being killed by light seals Black Sabbath, temporarily preventing its use.",
   "ability.roundabout.black_sabbath_target_selection_tutorial": "Target Selection",
-  "ability.roundabout.black_sabbath_target_selection_tutorial.desc": "Summons Black Sabbath on your back and he will follow you, helping you to see better in the dark. In this mode you can select the targets which Black Sabbath will hunt down (see 'How to select and unselect targets?').",
-  "ability.roundabout.black_sabbath_target_selection_tutorial_2": "How to select and unselect targets?",
-  "ability.roundabout.black_sabbath_target_selection_tutorial_2.desc": "When in selection mode, left click on a mob will select them, if you do it on a selected target they will be removed from the list, pressing again this skill once some entities are selected will confirm the list and it will send the stand and if you are sneaking and you press this skill when having some targets selected cancels the whole list. If the list is confirmed, pressing this skill while looking at and entity will remove them from the list and if you do this while sneaking all targets will be removed from the list, thus ending the hunt.",
-  "ability.roundabout.black_sabbath_inventory": "Shadow's Depot",
-  "ability.roundabout.black_sabbath_inventory.desc": "Black Sabbath emerges from the shadows and opens his mouth. You have nine slots in which you can put any item as long as it's not a Shulker Box and the item put in the first one will determine what Black Sabbath does to it's target once they're grabbed (see 'Attack Slot Mechanics')",
-  "ability.roundabout.black_sabbath_biting_finger": "Finger Bite",
-  "ability.roundabout.black_sabbath_biting_finger.desc": "Bites our finger, damaging you. In exchange you get a Lighter.",
-  "ability.roundabout.black_sabbath_lighter_mechanics": "Fancy Lighter Mechanics",
-  "ability.roundabout.black_sabbath_lighter_mechanics.desc": "The lighter item can be lit or unlit by right clicking it and can also be placed as a block. If the placed lighter is lit, it will emit some light and all entities which will trample on it and their witnesses will get automatically targeted by your stand. Entities also get targeted along with their witnesses when a player lights an unlit lighter. A lighter can also be put off if the dropped item or the player touches water or rain.",
-  "ability.roundabout.black_sabbath_attack_slot_mechanics": "Attack Slot Mechanics",
-  "ability.roundabout.black_sabbath_attack_slot_mechanics.desc": "The first item in the stand's mouth will determine what the stand does when grabbing a soul: items such as Arrows, Knives and Tridents will make the stand strafe and shoot said item, if it holds a weapon such as a Sword it will stab the soul a couple of times, if it has Food or a Potion it will feed it to the soul, if it holds a Bell it will continuously ring it, if it holds a Horn it will toot. If it holds a Stand Arrow...",
+  "ability.roundabout.black_sabbath_target_selection_tutorial.desc": "Black Sabbath follows behind the user, helping them see in the dark. Viewing entities outlines them in red, and left-clicking selects them as Black Sabbath's targets. Left-clicking while crouching deselects the outlined target.",
+  "ability.roundabout.black_sabbath_target_selection_tutorial_2": "Stalk Targets",
+  "ability.roundabout.black_sabbath_target_selection_tutorial_2.desc": "Black Sabbath leaves the user and emerges from dark areas near its targets to fire stored projectiles or grab their souls. Entities whose souls are grabbed are immobilized and unable to use stands, but can still attack and use items. Can be used while looking at targets to deselect them, or while crouching to deselect all targets.",
+  "ability.roundabout.black_sabbath_inventory": "Dark Depot",
+  "ability.roundabout.black_sabbath_inventory.desc": "Black Sabbath emerges from the ground and opens its inventory, which contains 1 Attack Slot and 8 Storage Slots. The user can add or remove items, but unfilled Storage Slots automatically collect drops from mobs Black Sabbath kills.",
+  "ability.roundabout.black_sabbath_attack_slot_mechanics": "Attack Slot",
+  "ability.roundabout.black_sabbath_attack_slot_mechanics.desc": "Black Sabbath uses items placed in its leftmost inventory slot when stalking targets. Weapons, food, potions, Bells, Goat Horns, and Stand Arrows are used on grabbed targets, while throwable items and arrows cause Black Sabbath to strafe its target and attack from a distance.",
+  "ability.roundabout.black_sabbath_biting_finger": "Bite Finger",
+  "ability.roundabout.black_sabbath_biting_finger.desc": "The user bites their own finger, dealing self-damage in exchange for creating a Fancy Lighter.",
+  "ability.roundabout.black_sabbath_lighter_mechanics": "Fancy Lighter",
+  "ability.roundabout.black_sabbath_lighter_mechanics.desc": "Fancy Lighters are light source blocks that can be lit or extinguished while held. When lit by another player or trampled while placed, Black Sabbath automatically begins stalking all nearby witnesses. Contact with water, including rain, extinguishes held and dropped lighters.",
 
   "ability.roundabout.diver_phase_punch": "Phase Punch",
   "ability.roundabout.diver_phase_punch.desc": "Charge up a powerful blow! At maximum charge, your punches will go through multiple mobs, walls, and even through shields!",
@@ -2982,7 +2993,7 @@
   "ability.roundabout.gold_experience_double_punch": "Double Punch",
   "ability.roundabout.gold_experience_double_punch.desc": "Throw out a 1-2 punch. This does as much damage as the last hit in a punch string, but deals more knockback.",
   "ability.roundabout.gold_experience_requiem": "Gold Experience Requiem",
-  "ability.roundabout.gold_experience_requiem.desc": "Fill up your resolve bar by performing various tasks in order to evolve your stand to a temporary higher form. It's abilities are unknown even to you, the user.",
+  "ability.roundabout.gold_experience_requiem.desc": "Fill up your resolve bar by performing various tasks in order to evolve your stand to a temporary higher form. Repeating the same task has a limit per day. It's abilities are unknown even to you, the user.",
   "ability.roundabout.gold_experience_ground_barrage": "Ground Barrage",
   "ability.roundabout.gold_experience_ground_barrage.desc": "Barrage the ground in order to make thorns that travel forward.",
 
@@ -3114,10 +3125,14 @@
   "leveling.roundabout.levelup.memory": "Stand Development: New Memory Slot!",
   "leveling.roundabout.levelup.memory_and_ability": "Stand Development: New Ability and Memory Slot!",
   "leveling.roundabout.levelup.max.memory": "Max Development: New Memory Slot!",
-  "leveling.roundabout.requiem_activated": "This is... requiem",
   "leveling.roundabout.requiem_failed": "You're still not worthy...",
 
   "leveling.roundabout.levelup.vampire": "You Became Stronger, Skill Point Unlocked!",
+
+  "leveling.roundabout.spin_select_path": "Select A Path",
+  "leveling.roundabout.spin_path_active": "Actively Progressing",
+  "leveling.roundabout.spin_path_click": "Click To Progress",
+  "leveling.roundabout.spin_path_level": "Level %s / %s",
 
   "leveling.roundabout.max_levelup.vampire": "Greatest High, Final Skill Point Unlocked!",
 
@@ -3252,6 +3267,7 @@
   "skins.roundabout.king_nothing.something": "Something",
   "skins.roundabout.king_nothing.ram": "Ram King",
   "skins.roundabout.king_nothing.christmas": "Xmas King",
+  "skins.roundabout.king_nothing.2x4": "2x4",
 
   "skins.roundabout.star_platinum.base": "Part 3",
   "skins.roundabout.star_platinum.manga": "Manga",
@@ -3390,6 +3406,8 @@
   "skins.roundabout.d4c.chocolate": "Chocolate",
   "skins.roundabout.d4c.melon": "Melon",
   "skins.roundabout.d4c.portal": "Portal",
+  "skins.roundabout.d4c.dripstone": "Dripstone",
+  "skins.roundabout.d4c.freezing": "Deep Freeze",
 
   "skins.roundabout.walking_heart.base": "Manga",
   "skins.roundabout.walking_heart.model": "Model",
@@ -3818,6 +3836,7 @@
   "roundabout.troop_tactics.helicopter": "Select helicopter.",
   "roundabout.troop_tactics.missile": "Shoot missile!",
   "roundabout.troop_tactics.soldier": "Select soldier.",
+  "roundabout.bad_company.formation_edit": "Formation Editor",
 
   "skins.roundabout.green_day.part_five_green_day": "Part 5",
   "skins.roundabout.green_day.red_day": "Red Day",
@@ -4167,6 +4186,10 @@
   "text.roundabout.vampire.coffin_too_far": "You may not rest now; the coffin is too far away",
   "text.roundabout.vampire.coffin_obstructed": "This coffin is obstructed",
 
+  "text.roundabout.spin.path.technician": "Technician Path",
+  "text.roundabout.spin.path.doctor": "Doctor Path",
+  "text.roundabout.spin.path.knight": "Knight Path",
+
   "text.roundabout.planet_waves.meteor_tracking_message": "Meteor Tracking On",
   "text.roundabout.planet_waves.meteor_tracking_message_off": "Meteor Tracking Off",
 
@@ -4437,6 +4460,12 @@
   "config.roundabout.meteoriteSpacing.desc": "How far spaced these structures are.",
   "config.roundabout.meteoriteSeparationMakeSmallerThanSpacing.name": "Meteorite Separation",
   "config.roundabout.meteoriteSeparationMakeSmallerThanSpacing.desc": "Must be smaller than spacing, how separated these structures are.",
+  "config.roundabout.zombieHorseSpacing.name": "Zombie Horse Mural Spacing",
+  "config.roundabout.zombieHorseSpacing.desc": "How far spaced these structures are.",
+  "config.roundabout.zombieHorseSeparationMakeSmallerThanSpacing.name": "Zombie Horse Mural Separation",
+  "config.roundabout.zombieHorseSeparationMakeSmallerThanSpacing.desc": "Must be smaller than spacing, how separated these structures are.",
+  "config.roundabout.zombieHorseWeight.name": "Zombie Horse Mural Weight",
+  "config.roundabout.zombieHorseWeight.desc": "Adjust the weight to give it more priority over other modded structures.",
   "config.roundabout.modifyStructureWeights.name": "Modify Structure Weights",
   "config.roundabout.modifyStructureWeights.desc": "Whether or not to modify structure weights, there is an off chance that it will conflict with other mods. (unlikely)",
   "config.roundabout.hideGUI.name": "Hide Ability Icons",
@@ -5005,6 +5034,8 @@
   "config.roundabout.goldExperienceCooldownItemImbue.desc": "The cooldown of Item Imbue.",
   "config.roundabout.goldExperienceCooldownLifePunch.name": "Life Punch Cooldown",
   "config.roundabout.goldExperienceCooldownLifePunch.desc": "The cooldown of Life Punch.",
+  "config.roundabout.goldExperienceCooldownLifePunchBonemeal.name": "Life Punch Bonemeal Cooldown",
+  "config.roundabout.goldExperienceCooldownLifePunchBonemeal.desc": "The cooldown of Life Punch when acting as bonemeal.",
   "config.roundabout.goldExperienceCooldownVine.name": "Vine Creation Cooldown",
   "config.roundabout.goldExperienceCooldownVine.desc": "The cooldown of Vine Creation.",
   "config.roundabout.goldExperienceCooldownTree.name": "Tree Creation Cooldown",
@@ -5031,6 +5062,8 @@
   "config.roundabout.maxRequiemTime.desc": "How long requiem lasts, in seconds. The default is 60 seconds (1 minute). If you set it to -1, Requiem's duration becomes permanent",
   "config.roundabout.showRTZSkyboxUser.name": "Show RTZ Skybox For User",
   "config.roundabout.showRTZSkyboxUser.desc": "Shows you the Return To Zero skybox if you get hit as the GER user.",
+  "config.roundabout.enableInfiniteDeath.name": "Enable Infinite Death",
+  "config.roundabout.enableInfiniteDeath.desc": "Turn GER infinite death on or off. If off, infinite death won't happen.",
 
   "config.roundabout.disablePHazeOverlayAnimation.name": "Disable Haze Overlay Animation",
   "config.roundabout.disablePHazeOverlayAnimation.desc": "Disables the idle animation of the haze in first person.",
@@ -5789,7 +5822,7 @@
   "config.roundabout.getMiningTierWhiteAlbum.desc": "Tier 0 is the default, it does not replace tools for harvesting blocks. Tier 1 is wood tier, tier 2 is stone tier, tier 3 is iron tier, and tier 4 is diamond tier.",
 
 
-  "config.roundabout.vampireUsesPotionEffectForNightVision.name": "Vampire Uses NV Potion",
+  "config.roundabout.vampireUsesPotionEffectForNightVision.name": "Use NV Potion",
   "config.roundabout.vampireUsesPotionEffectForNightVision.desc": "If you have a mod like Bad Optimizations that deletes the vanilla code that scope uses to light things up, turn this on so it works regardless.",
 
   "config.roundabout.expPerVampLevelUp.name": "Blood Experience Per Level",
@@ -5896,6 +5929,10 @@
   "config.roundabout.disableBleedingAndBloodSplatters.name": "Disable Blood",
   "config.roundabout.disableBleedingAndBloodSplatters.desc": "If you are sensitive to blood, this setting might help.",
 
+
+  "config.roundabout.CBCancelsOnHurt.name": "Cancels on Hurt",
+  "config.roundabout.CBCancelsOnHurt.desc": "If you are making a modpack with spells or other abilities you can use mid 20cb, turn this on so hurting people deactivates your invincibility.",
+
   "config.roundabout.CBHasDurability.name": "Durability",
   "config.roundabout.CBHasDurability.desc": "Makes the stand have a block-like property, that means you can break their block and hit the user.",
   "config.roundabout.CBDurability.name": "Durability amount",
@@ -5916,6 +5953,9 @@
   "config.roundabout.useOldStallSytem.desc": "Sets if when the Anti Stall setting is enabled, it will use the old system which instead of kicking the player of stance, it will make them die of 'stopped thinking'",
   "config.roundabout.invincibilityCooldown.name": "Invincibility Cooldown",
   "config.roundabout.invincibilityCooldown.desc": "Sets the cooldown of the Invincibility skill",
+  "config.roundabout.minesWithBestTool.name": "Mines With Tool",
+  "config.roundabout.minesWithBestTool.desc": "If ground stance can drop blocks based on your highest mining level item instead of being a purely destructive force.",
+
 
   "config.roundabout.enableWhitesnake.name": "Enable Stand",
   "config.roundabout.enableWhitesnake.desc": "Turn the stand on or off. If off, the stand disc will not work or be in arrow/mob pools no matter what.",

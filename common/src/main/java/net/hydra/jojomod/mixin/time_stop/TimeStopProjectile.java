@@ -87,9 +87,9 @@ public abstract class TimeStopProjectile extends Entity implements IProjectileAc
     private void roundabout$onHitEntityHattanExtra(EntityHitResult $$0, CallbackInfo ci) {
         Entity entity = $$0.getEntity();
         Projectile PRJ = (Projectile) (Object) this;
-        float balanceDamage = entity instanceof Player || MainUtil.isBossMob(entity) ? 0.5F : 0.75F;
+        float balanceDamage = entity instanceof Player || MainUtil.isBossMob(entity) ? roundabout$getManhattanDamageModifier() / 2F : roundabout$getManhattanDamageModifier() / 1.5F;
         if(isManhattanProjectile && !(PRJ instanceof AbstractArrow)) {
-            entity.hurt(ModDamageTypes.of(level(), ModDamageTypes.STAND, this, PRJ.getOwner()), balanceDamage);
+            entity.hurt(ModDamageTypes.of(level(), ModDamageTypes.STAND, this, PRJ.getOwner()), Math.min(balanceDamage, 6));
         }
     }
 
@@ -153,6 +153,19 @@ public abstract class TimeStopProjectile extends Entity implements IProjectileAc
     }
 
     public boolean isManhattanProjectile;
+
+    @Unique
+    @Override
+    public float roundabout$getManhattanDamageModifier(){
+        return isManhattanDMGmod;
+    }
+    @Unique
+    @Override
+    public void roundabout$setManhattanDamageModifier(float manhattanProjectile){
+        isManhattanDMGmod = manhattanProjectile;
+    }
+
+    public float isManhattanDMGmod;
 
 
     /**Shadows, ignore

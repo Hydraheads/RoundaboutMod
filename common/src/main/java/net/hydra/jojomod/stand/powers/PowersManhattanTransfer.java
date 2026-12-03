@@ -78,20 +78,23 @@ public class PowersManhattanTransfer extends NewDashPreset {
          LOADED_HATTAN =85,
          LOAD_CHECK = 86,
         INPUT_C2S_SYNC = 87,
-        INPUT_C2S_SYNC_TWO = 88;
+        INPUT_C2S_SYNC_TWO = 88,
+        CURSOR_HATTAN_BOOLEAN =89,
+        TRUE_HATTAN = 90,
+        FALSE_HATTAN = 91;
 
     private byte currentHattanStatus = UNLOADED_HATTAN;
+    private byte currentHattanStatusCursor = FALSE_HATTAN;
 
     @Override
     public void updatePowerInt(byte activePower, int data) {
         switch (activePower) {
             case PowersManhattanTransfer.LOAD_CHECK-> {
                 this.currentHattanStatus = (byte)data;
-                if (data == LOADED_HATTAN) {
-                    //this.setPowerNone();
-                }
             }
-
+            case PowersManhattanTransfer.CURSOR_HATTAN_BOOLEAN -> {
+                this.currentHattanStatusCursor = (byte)data;
+            }
         }
         super.updatePowerInt(activePower,data);
     }
@@ -101,6 +104,14 @@ public class PowersManhattanTransfer extends NewDashPreset {
         this.updatePowerInt(PowersManhattanTransfer.LOAD_CHECK, status);
         if(this.getSelf() instanceof Player) {
             S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(), PowersManhattanTransfer.LOAD_CHECK, status);
+        }
+    }
+
+    public void syncHattanStatusCursor(byte status) {
+        this.currentHattanStatusCursor = status;
+        this.updatePowerInt(PowersManhattanTransfer.CURSOR_HATTAN_BOOLEAN, status);
+        if(this.getSelf() instanceof Player) {
+            S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(), PowersManhattanTransfer.CURSOR_HATTAN_BOOLEAN, status);
         }
     }
 
@@ -148,8 +159,17 @@ public class PowersManhattanTransfer extends NewDashPreset {
     @Override
     public void onStandSummon(boolean desummon) {
         if(desummon){
+            switchCursorModeClient();
+            if(visionModeClient){
+                switchVisionClient();
+            }
             if(this.getStandEntity(this.getSelf()) instanceof ManhattanTransferEntity ME){
                 ME.isDesummoning = true;
+            }
+            if(cursorMode) {
+                this.tryPower(PowerIndex.POWER_2_SNEAK, true);
+                tryPowerPacket(PowerIndex.POWER_2_SNEAK);
+                this.setCooldown(PowerIndex.SKILL_2_SNEAK, 15);
             }
         }
         super.onStandSummon(desummon);
@@ -184,10 +204,21 @@ public class PowersManhattanTransfer extends NewDashPreset {
             case SKILL_1_NORMAL, SKILL_1_CROUCH-> {
                     switchShooting();
             }
-                case SKILL_2_NORMAL, SKILL_2_CROUCH -> {
-                    if(!onCooldown(PowerIndex.SKILL_2) && !isAttackIneptVisually(PowerIndex.SKILL_2, 2)) {
+            case SKILL_2_NORMAL -> {
+                if(!cursorMode || cursorMode && currentHattanStatus == LOADED_HATTAN) {
+                    if (!onCooldown(PowerIndex.SKILL_2) && !isAttackIneptVisually(PowerIndex.SKILL_2, 2)) {
                         toggleControlModeClient();
                     }
+                }
+            }
+            case SKILL_2_CROUCH -> {
+                if(!isPiloting()) {
+                    if (!onCooldown(PowerIndex.SKILL_2_SNEAK) && !isAttackIneptVisually(PowerIndex.SKILL_2_SNEAK, 2)) {
+                        switchCursorModeClient();
+                    }
+                } else {
+                    toggleControlModeClient();
+                }
             }
             case SKILL_3_NORMAL, SKILL_3_CROUCH -> {
                 if(!isPiloting()) {
@@ -212,6 +243,9 @@ public class PowersManhattanTransfer extends NewDashPreset {
             }
             case PowerIndex.POWER_4 -> {
                 switchVision();
+            }
+            case PowerIndex.POWER_2_SNEAK -> {
+                switchControlMode();
             }
         }
             return super.setPowerOther(move, lastMove);
@@ -262,7 +296,10 @@ public class PowersManhattanTransfer extends NewDashPreset {
 
     @Override
     public boolean isAttackIneptVisually(byte activeP, int slot) {
-        if(slot == 3 && this.currentHattanStatus == LOADED_HATTAN && isPiloting()){
+        if(slot == 3 && (this.currentHattanStatus == LOADED_HATTAN || this.cursorMode)  && isPiloting()){
+            return  true;
+        }
+        if(slot == 2 && !isPiloting() && !isHoldingSneak() && cursorMode && currentHattanStatus != LOADED_HATTAN){
             return  true;
         }
         return super.isAttackIneptVisually(activeP, slot);
@@ -315,6 +352,13 @@ public class PowersManhattanTransfer extends NewDashPreset {
             this.setCooldown(PowerIndex.SKILL_4, 15);
         }
     }
+    public void switchCursorModeClient(){
+        if (!onCooldown(PowerIndex.SKILL_2_SNEAK) && !isAttackIneptVisually(PowerIndex.SKILL_2_SNEAK,2)) {
+            this.tryPower(PowerIndex.POWER_2_SNEAK, true);
+            tryPowerPacket(PowerIndex.POWER_2_SNEAK);
+            this.setCooldown(PowerIndex.SKILL_2_SNEAK, 15);
+        }
+    }
     @Override
     public void updateIntMove(int in) {
         super.updateIntMove(in);
@@ -329,7 +373,20 @@ public class PowersManhattanTransfer extends NewDashPreset {
             }
             else{
                 visionModeClient = false;
-                PE.displayClientMessage(Component.translatable("text.roundabout.manhattan_transfer.wind_vision_off").withStyle(ChatFormatting.DARK_AQUA), true);
+                if(this.getStandEntity(self) != null && this.getStandEntity(self).forceDespawnSet) {
+                    PE.displayClientMessage(Component.translatable("text.roundabout.manhattan_transfer.wind_vision_off").withStyle(ChatFormatting.DARK_AQUA), true);
+                }
+            }
+        }
+    }
+    public boolean cursorMode = false;
+    public void switchControlMode(){
+        if (this.self instanceof Player PE) {
+            if (!cursorMode) {
+                cursorMode = true;
+            }
+            else{
+                cursorMode = false;
             }
         }
     }
@@ -415,14 +472,18 @@ public class PowersManhattanTransfer extends NewDashPreset {
     public int visionTicks = -1;
 
     @Override
+    public boolean canScope(){
+        return isPiloting();
+    }
+    @Override
     public void tickPower() {
         super.tickPower();
         if (XtraSpdTick > 1) {
             XtraSpdTick--;
         }
-        if(this.isClient()){
-            if(this.isPiloting()) {
-                if(this.someTicks > 0){
+        if (this.isClient()) {
+            if (this.isPiloting()) {
+                if (this.someTicks > 0) {
                     someTicks--;
                 }
             } else {
@@ -430,9 +491,28 @@ public class PowersManhattanTransfer extends NewDashPreset {
             }
         }
 
+        if(this.getStandEntity(self) == null){
+            this.syncHattanStatusCursor(PowersManhattanTransfer.FALSE_HATTAN);
+        }
+
+        if(isPacketPlayer()) {
+
+            Minecraft mc = Minecraft.getInstance();
+
+            boolean holdingRightClick = mc.options.keyUse.isDown() && isPiloting();
+
+            if (holdingRightClick) {
+                scopeLevel = 1;
+            } else {
+                scopeLevel = 0;
+            }
+
+        }
         if (this.getStandEntity(this.getSelf()) instanceof ManhattanTransferEntity ME) {
             DimensionType t = ME.level().dimensionType();
             DimensionType T = this.self.level().dimensionType();
+
+            ME.stopsManhattanAnimationsWhenAFKingCursor = this.currentHattanStatusCursor == TRUE_HATTAN;
 
             if (t != T) {
                 ((StandUser)this.self).roundabout$setActive(false);
@@ -449,6 +529,12 @@ public class PowersManhattanTransfer extends NewDashPreset {
                 ((StandUser) ME).roundabout$getStandPowers().stopSoundsIfNearby(SoundIndex.ITEM_GROUP, 100, false);
             }
 
+            if(!this.hasStandActive(self) || this.getStandEntity(self) == null || this.getStandEntity(self) != null && this.getStandEntity(self).forceDespawnSet){
+                syncHattanStatusCursor(PowersManhattanTransfer.FALSE_HATTAN);
+                currentHattanStatusCursor = PowersManhattanTransfer.FALSE_HATTAN;
+                cursorMode = false;
+            }
+
             if (!hasStandActive(this.getSelf())) {
                 ME.hasItem = false;
                 ME.hasItemTwo = false;
@@ -457,8 +543,8 @@ public class PowersManhattanTransfer extends NewDashPreset {
             }
 
             if (this.isClient() || !this.isClient()) {
-                if (!isPiloting()) {
-                    if (this.currentHattanStatus == UNLOADED_HATTAN) {
+                if (!isPiloting() || cursorMode) {
+                    if (this.currentHattanStatus == UNLOADED_HATTAN && this.currentHattanStatusCursor == FALSE_HATTAN) {
                         if(!ME.isInWater() && !ME.isInLava()) {
                             if (ME.isInRain()) {
                                 ME.setDeltaMovement(ME.getHattanDirection().scale(0.010 * configSpeed() * extraSpeedEmergencyHattan()));
@@ -486,7 +572,7 @@ public class PowersManhattanTransfer extends NewDashPreset {
             }
 
             if(this.isClient()){
-                if (this.isPiloting()){
+                if (this.isPiloting() || this.cursorMode){
                     ME.isHattanPilotMode = true;
                 } else {
                     ME.isHattanPilotMode = false;
@@ -567,23 +653,6 @@ public class PowersManhattanTransfer extends NewDashPreset {
             this.self.stopUsingItem();
         }
 
-        if (ClientNetworking.getAppropriateConfig().manhattanTransferSettings.windVisionUsesNightVision) {
-            if ((isPiloting() || visionModeClient) && isActive()) {
-                if (!this.getSelf().hasEffect(MobEffects.NIGHT_VISION)) {
-                    this.getSelf().addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, -1, 20, false, false), null);
-                }
-            } else {
-                MobEffectInstance ME = this.getSelf().getEffect(MobEffects.NIGHT_VISION);
-                if (ME != null && ME.isInfiniteDuration() && ME.getAmplifier() == 20) {
-                    this.getSelf().removeEffect(MobEffects.NIGHT_VISION);
-                }
-            }
-        } else {
-            MobEffectInstance ME = this.getSelf().getEffect(MobEffects.NIGHT_VISION);
-            if (ME != null && ME.isInfiniteDuration() && ME.getAmplifier() == 20) {
-                this.getSelf().removeEffect(MobEffects.NIGHT_VISION);
-            }
-        }
 
         super.tickPower();
     }
@@ -654,7 +723,7 @@ public class PowersManhattanTransfer extends NewDashPreset {
         if (entity instanceof ManhattanTransferEntity ME) {
             LivingEntity ent = getPilotingStand();
             IEntityAndData entityAndData = ((IEntityAndData) ent);
-            if(this.isClient() && this.currentHattanStatus == UNLOADED_HATTAN){
+            if(this.isClient() && this.currentHattanStatus == UNLOADED_HATTAN && !cursorMode){
                 entity.xxa = kpi.leftImpulse;
                 entity.zza = kpi.forwardImpulse;
                 Vec3 delta = entity.getDeltaMovement();
@@ -750,9 +819,11 @@ public class PowersManhattanTransfer extends NewDashPreset {
                     }
                 }
             }else {
-                entity.setDeltaMovement(Vec3.ZERO);
-                entity.xxa = 0;
-                entity.zza = 0;
+                if(!cursorMode) {
+                    entity.setDeltaMovement(Vec3.ZERO);
+                    entity.xxa = 0;
+                    entity.zza = 0;
+                }
             }
         }
     }
@@ -882,15 +953,17 @@ public class PowersManhattanTransfer extends NewDashPreset {
                 "instruction.roundabout.press_skill", StandIcons.MANUAL_SHOOTING_OFF, 1, level, bypass));
         $$1.add(drawSingleGUIIcon(context, 18, leftPos + 20, topPos + 118, 0, "ability.roundabout.control_mode",
                 "instruction.roundabout.press_skill", StandIcons.CONTROL_MODE_ON, 2, level, bypass));
-        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 39, topPos + 80, 0, "ability.roundabout.dodge",
+        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 39, topPos + 80, 0, "ability.roundabout.manhattan_dodge",
+                "instruction.roundabout.press_skill",  StandIcons.MANHATTAN_DODGE, 3, level, bypass));
+        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 39, topPos + 99, 0, "ability.roundabout.dodge",
                 "instruction.roundabout.press_skill", StandIcons.DODGE, 3, level, bypass));
-        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 39, topPos + 99, 0, "ability.roundabout.wind_vision",
-                "instruction.roundabout.press_skill", StandIcons.WIND_VISION_ON, 4, level, bypass));
-        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 39, topPos + 118, 0, "ability.roundabout.wind_reading",
+        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 39, topPos + 118, 0, "ability.roundabout.cursor_following",
+                "instruction.roundabout.press_skill_crouch", StandIcons.CURSOR_FOLLOWING_ON, 2, level, bypass));
+        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 58, topPos + 80, 0, "ability.roundabout.wind_reading",
                 "instruction.roundabout.passive_manhattan",  StandIcons.WIND_READING, 1, level, bypass));
-        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 58, topPos + 80, 0, "ability.roundabout.bonus_damage",
+        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 58, topPos + 99, 0, "ability.roundabout.bonus_damage",
                 "instruction.roundabout.passive",  StandIcons.MANHATTAN_DAMAGE_BOOST, 1, level, bypass));
-        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 58, topPos + 99, 0, "ability.roundabout.manhattan_dodge",
+        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 58, topPos + 118, 0, "ability.roundabout.manhattan_dodge",
                 "instruction.roundabout.press_skill",  StandIcons.MANHATTAN_DODGE, 3, level, bypass));
         return $$1;
     }
@@ -903,10 +976,19 @@ public class PowersManhattanTransfer extends NewDashPreset {
         else
             setSkillIcon(context, x, y, 1, StandIcons.MANUAL_SHOOTING_OFF, PowerIndex.NO_CD);
 
-        if (isPiloting())
-            setSkillIcon(context, x, y, 2, StandIcons.CONTROL_MODE_OFF, PowerIndex.SKILL_2);
-        else
-            setSkillIcon(context, x, y, 2, StandIcons.CONTROL_MODE_ON, PowerIndex.SKILL_2);
+        if((!isHoldingSneak() || isPiloting()) || currentHattanStatus == LOADED_HATTAN && cursorMode && !isHoldingSneak()) {
+            if (isPiloting()) {
+                setSkillIcon(context, x, y, 2, StandIcons.CONTROL_MODE_OFF, PowerIndex.SKILL_2);
+            } else {
+                setSkillIcon(context, x, y, 2, StandIcons.CONTROL_MODE_ON, PowerIndex.SKILL_2);
+            }
+        } else {
+            if (!cursorMode) {
+                setSkillIcon(context, x, y, 2, StandIcons.CURSOR_FOLLOWING_OFF, PowerIndex.SKILL_2_SNEAK);
+            } else {
+                setSkillIcon(context, x, y, 2, StandIcons.CURSOR_FOLLOWING_ON, PowerIndex.SKILL_2_SNEAK);
+            }
+        }
 
         if (visionModeClient) {
             setSkillIcon(context, x, y, 4, StandIcons.WIND_VISION_ON, PowerIndex.SKILL_4);

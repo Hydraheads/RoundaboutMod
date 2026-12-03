@@ -978,25 +978,35 @@ private void bridgePlace(BlockHitResult $$0,Player P) {
                                 && !(tem instanceof MemoryChessPieceItem)
                                 && !(tem instanceof ExperienceBishopItem)
                             ){
-                            this.dropItem($$1.getOnPos());
+                            if (!isGEThrow) {
+                                this.dropItem($$1.getOnPos());
+                            }
                         } else {
-                            if (!this.getItem().hurt(1, this.level().getRandom(), null)) {
+                            if (!this.getItem().hurt(1, this.level().getRandom(), null) && !isGEThrow) {
                                 this.dropItem($$1.getOnPos());
                             }
                         }
                     } else if (this.getItem().getItem() instanceof TieredItem) {
-                        this.dropItem($$1.getOnPos());
+                        if (!isGEThrow) {
+                            this.dropItem($$1.getOnPos());
+                        }
                     } else if (this.getItem().getItem() instanceof BlockItem) {
                         if(MainUtil.isIndestructibleThrownItem(this.getItem())) {
-                            this.dropItem($$1.getOnPos());
+                            if (!isGEThrow) {
+                                this.dropItem($$1.getOnPos());
+                            }
                         } else {
                             blockBreakParticles((((BlockItem) this.getItem().getItem()).getBlock()), $$0.getEntity().getPosition(0F).add(0, $$0.getEntity().getEyeHeight(), 0));
                         }
                     } else if(MainUtil.isIndestructibleThrownItem(this.getItem())) {
-                        this.dropItem($$1.getOnPos());
+                        if (!isGEThrow) {
+                            this.dropItem($$1.getOnPos());
+                        }
                     }
                 } else {
-                    this.dropItem($$1.getOnPos());
+                    if (!isGEThrow) {
+                        this.dropItem($$1.getOnPos());
+                    }
                 }
             }
         } else {
@@ -1015,16 +1025,20 @@ private void bridgePlace(BlockHitResult $$0,Player P) {
                     }
                 }
             }
-            if (this.getItem().getItem() instanceof BlockItem) {
-                if (this.places) {
+            if (!isGEThrow) {
+                if (this.getItem().getItem() instanceof BlockItem) {
+                    if (this.places) {
+                        this.dropItem($$1.getOnPos());
+                    }
+                } else {
                     this.dropItem($$1.getOnPos());
                 }
-            } else {
-                this.dropItem($$1.getOnPos());
             }
         }
         if (isGEThrow) {
-            tryTransformIntoLifeform($$0.getEntity().position());
+            if (!tryTransformIntoLifeform($$0.getEntity().position())) {
+                this.dropItem($$1.getOnPos());
+            }
         }
         this.discard();
 

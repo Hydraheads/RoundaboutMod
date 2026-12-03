@@ -413,6 +413,8 @@ public class SilverChariotPharaohModel<T extends SilverChariotEntity> extends St
     public void setupAnim(T pEntity, float pLimbSwing, float pLimbSwingAmount, float pAgeInTicks, float pNetHeadYaw, float pHeadPitch) {
         Minecraft minecraft = Minecraft.getInstance();
         super.setupAnim(pEntity, pLimbSwing, pLimbSwingAmount, pAgeInTicks, pNetHeadYaw, pHeadPitch);
+        controlHeadYaw = pNetHeadYaw;
+        controlHeadPitch = pHeadPitch;
         defaultModifiers(pEntity);
         float windupLength = 1/((float) powers.getBarrageWindup() / 20f);
         float partial = 1.4f;
@@ -555,6 +557,18 @@ public class SilverChariotPharaohModel<T extends SilverChariotEntity> extends St
     }
 
     @Override
+    public void rotateStand(T mobEntity, ModelPart stand, float tickDelta) {
+        if (!mobEntity.isRemoteControlled()) {
+            super.rotateStand(mobEntity, stand, tickDelta);
+            return;
+        }
+        mobEntity.setStandRotationX(0.0F);
+        mobEntity.setStandRotationY(0.0F);
+        mobEntity.setStandRotationZ(0.0F);
+        setStandRotations(0.0F, 0.0F, 0.0F);
+    }
+
+    @Override
     public void rotateHead(T entity, ModelPart head, float tickDelta) {
         // super.rotateHead(entity, head, tickDelta);
         if (!entity.isRemoteControlled()) {
@@ -576,17 +590,5 @@ public class SilverChariotPharaohModel<T extends SilverChariotEntity> extends St
         entity.setBodyRotationX(0.0F);
         entity.setBodyRotationY(0.0F);
         setBodyRotations(0.0F, 0.0F);
-    }
-
-    @Override
-    public void rotateStand(T mobEntity, ModelPart stand, float tickDelta) {
-        if (!mobEntity.isRemoteControlled()) {
-            super.rotateStand(mobEntity, stand, tickDelta);
-            return;
-        }
-        mobEntity.setStandRotationX(0.0F);
-        mobEntity.setStandRotationY(0.0F);
-        mobEntity.setStandRotationZ(0.0F);
-        setStandRotations(0.0F, 0.0F, 0.0F);
     }
 }

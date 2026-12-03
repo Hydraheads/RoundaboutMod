@@ -190,7 +190,7 @@ public class BlockWallEntity extends Entity {
             // GE tree reflection
             if (!level().isClientSide() && isGoldExperienceTree && $$0.getEntity() instanceof LivingEntity LE) {
                 if (this.creator == null || LE != this.creator) {
-                    LE.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.STAND, this), damage / 0.5f);
+                    LE.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.STAND, this), damage * 0.5f);
                     if (this.level() instanceof ServerLevel serverLevel) {
                         serverLevel.sendParticles(
                                 ModParticles.VITAL_ESSENCE,

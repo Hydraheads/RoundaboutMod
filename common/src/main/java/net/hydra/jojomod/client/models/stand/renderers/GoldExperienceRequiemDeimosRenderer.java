@@ -14,16 +14,6 @@ public class GoldExperienceRequiemDeimosRenderer extends GoldExperienceRequiemBa
         super(context, new GoldExperienceRequiemDeimosModel<>(context.bakeLayer(ModEntityRendererClient.GOLD_EXPERIENCE_REQUIEM_DEIMOS_LAYER)), 0f);
     }
 
-    @Nullable
-    @Override
-    protected RenderType getRenderType(GoldExperienceRequiemEntity entity, boolean showBody, boolean translucent, boolean showOutline) {
-        ResourceLocation texture = this.getTextureLocation(entity);
-        if (translucent || showBody) {
-            return RenderType.entityTranslucent(texture);
-        }
-        return showOutline ? RenderType.outline(texture) : null;
-    }
-
     @Override
     public ResourceLocation getTextureLocation(GoldExperienceRequiemEntity entity) {
         return DEIMOS;
