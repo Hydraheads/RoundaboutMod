@@ -838,7 +838,7 @@ public class Powers20thCenturyBoy extends NewDashPreset {
                 }
             }
         }
-        if (waitTicks < 0){
+        if (waitTicks <= 0){
             shouldDefenceTick = false;
         }
     }
