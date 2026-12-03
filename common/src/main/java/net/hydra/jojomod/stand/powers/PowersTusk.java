@@ -486,6 +486,7 @@ public class PowersTusk extends NewDashPreset {
                 this.setActivePower(PowersTusk.BRUSHING);
                 this.setAnimation(PowersTusk.BRUSHING);
                 this.setAttackTimeDuring(0);
+                playStandUserOnlySoundsIfNearby(PowersTusk.MINING, 27, false,true);
             }
 
             case PowersTusk.BRIDGE -> bridgeLaunch();
@@ -2944,7 +2945,7 @@ public class PowersTusk extends NewDashPreset {
     @Override
     public void setActivePower(byte activeMove) {
         byte activePower = this.getActivePower();
-        if (activePower == PowerIndex.MINING && activeMove != activePower) {
+        if ( (activePower == PowersTusk.BRUSHING || activePower == PowerIndex.MINING) && activeMove != activePower) {
             stopSoundsIfNearby(PowersTusk.MINING,20,false);
         }
         if (activePower == PowersTusk.ADVANCE && activeMove != activePower) {
