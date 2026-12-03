@@ -1125,13 +1125,15 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             Vec3 candidate = new Vec3(x, y, z);
             BlockPos bpos = BlockPos.containing(x, y, z);
             var blockState = this.self.level().getBlockState(bpos);
+            BlockPos Twobpos = BlockPos.containing(x, y - 0.1f, z);
+            var blockStateXtra = this.self.level().getBlockState(Twobpos);
             AABB yesbox = ModEntities.BLACK_SABBATH.getAABB(lent.getX(), Mth.floor(lent.getY()), lent.getZ());
             AABB testBox = yesbox.move(
                     candidate.x - lent.getX(),
                     candidate.y - lent.getY(),
                     candidate.z - lent.getZ()
             );
-            if (level.noCollision(lent, testBox) && !blockState.isAir() && checkIfBposIsInDark(candidate)) {
+            if (level.noCollision(lent, testBox) && !blockState.is(Blocks.LAVA) && !blockStateXtra.isAir() && checkIfBposIsInDark(candidate)) {
                 return candidate;
             } else if (i > 80) {
                 if (self.getY() >= lent.getY()) {
@@ -1147,6 +1149,8 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                             Vec3 candidate3 = new Vec3(x3, y3, z3);
                             BlockPos bpos3 = BlockPos.containing(x3, y3, z3);
                             var blockState3 = this.self.level().getBlockState(bpos3);
+                            BlockPos Twobpos3 = BlockPos.containing(x, y - 0.1f, z);
+                            var blockStateXtra3 = this.self.level().getBlockState(Twobpos3);
                             AABB yesbox3 = ModEntities.BLACK_SABBATH.getAABB(lent.getX(), Mth.floor(lent.getY()), lent.getZ());
                             AABB testBox3 = yesbox3.move(
                                     candidate3.x - lent.getX(),
@@ -1154,7 +1158,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                                     candidate3.z - lent.getZ()
                             );
                             ;
-                            if (level.noCollision(lent, testBox3) && !blockState3.is(Blocks.LAVA) && !blockState3.isAir() && checkIfBposIsInDark(candidate3)) {
+                            if (level.noCollision(lent, testBox3) && !blockState3.is(Blocks.LAVA) && !blockStateXtra3.isAir() && checkIfBposIsInDark(candidate3)) {
                                 return candidate3;
                             } else if (yOffset == 13 && i3 > 90) {
                                 for (int yOffset2 = 0; yOffset2 <= 9; yOffset2++) {
@@ -1167,13 +1171,15 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                                         Vec3 candidate2 = new Vec3(x2, y2, z2);
                                         BlockPos bpos2 = BlockPos.containing(x, y2, z);
                                         var blockState2 = this.self.level().getBlockState(bpos2);
+                                        BlockPos Twobpos2 = BlockPos.containing(x, y - 0.1f, z);
+                                        var blockStateXtra2 = this.self.level().getBlockState(Twobpos2);
                                         AABB yesbox2 = ModEntities.BLACK_SABBATH.getAABB(lent.getX(), lent.getY(), lent.getZ());
                                         AABB testBox2 = yesbox2.move(
                                                 candidate2.x - lent.getX(),
                                                 candidate2.y - lent.getY(),
                                                 candidate2.z - lent.getZ()
                                         );
-                                        if (level.noCollision(lent, testBox2) && !blockState.is(Blocks.LAVA) && !blockState2.isAir() && checkIfBposIsInDark(candidate)) {
+                                        if (level.noCollision(lent, testBox2) && !blockState2.is(Blocks.LAVA) && !blockStateXtra2.isAir() && checkIfBposIsInDark(candidate)) {
                                             if (hasLineOfSight(lent, new Vec3(
                                                     candidate2.x, candidate2.y + 0.5F, candidate2.z)
                                             )) {
@@ -1198,6 +1204,8 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                         Vec3 candidate3 = new Vec3(x3, y3, z3);
                         BlockPos bpos3 = BlockPos.containing(x3, y3, z3);
                         var blockState3 = this.self.level().getBlockState(bpos3);
+                        BlockPos Twobpos3 = BlockPos.containing(x, y - 0.1f, z);
+                        var blockStateXtra3 = this.self.level().getBlockState(Twobpos3);
                         AABB yesbox3 = ModEntities.BLACK_SABBATH.getAABB(lent.getX(), Mth.floor(lent.getY()), lent.getZ());
                         AABB testBox3 = yesbox3.move(
                                 candidate3.x - lent.getX(),
@@ -1205,7 +1213,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                                 candidate3.z - lent.getZ()
                         );
                         ;
-                        if (level.noCollision(lent, testBox3) && !blockState3.is(Blocks.LAVA) && !blockState3.isAir() && checkIfBposIsInDark(candidate3)) {
+                        if (level.noCollision(lent, testBox3) && !blockState3.is(Blocks.LAVA) && !blockStateXtra3.isAir() && checkIfBposIsInDark(candidate3)) {
                             return candidate3;
                         } else if (yOffset == 13 && i3 > 90) {
                             for (int yOffset2 = 0; yOffset2 <= 9; yOffset2++) {
@@ -1218,13 +1226,15 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                                     Vec3 candidate2 = new Vec3(x2, y2, z2);
                                     BlockPos bpos2 = BlockPos.containing(x, y2, z);
                                     var blockState2 = this.self.level().getBlockState(bpos2);
+                                    BlockPos Twobpos2 = BlockPos.containing(x, y - 0.1f, z);
+                                    var blockStateXtra2 = this.self.level().getBlockState(Twobpos2);
                                     AABB yesbox2 = ModEntities.BLACK_SABBATH.getAABB(lent.getX(), lent.getY(), lent.getZ());
                                     AABB testBox2 = yesbox2.move(
                                             candidate2.x - lent.getX(),
                                             candidate2.y - lent.getY(),
                                             candidate2.z - lent.getZ()
                                     );
-                                    if (level.noCollision(lent, testBox2) && !blockState.is(Blocks.LAVA) && !blockState2.isAir() && checkIfBposIsInDark(candidate)) {
+                                    if (level.noCollision(lent, testBox2) && !blockState2.is(Blocks.LAVA) && !blockStateXtra2.isAir() && checkIfBposIsInDark(candidate)) {
                                         if (hasLineOfSight(lent, new Vec3(
                                                 candidate2.x, candidate2.y + 0.5F, candidate2.z)
                                         )) {
