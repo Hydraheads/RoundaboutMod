@@ -506,7 +506,7 @@ public class ForgeItems {
                     () -> new BlockItem(ForgeBlocks.GINKGO_FALLEN_LEAVES.get(),
                             new Item.Properties())));
     public static final RegistryObject<BlockItem> DIVNATION_TABLE_ITEM =
-            addToBuildingTab(ITEMS.register("divination_table",
+            addToWIPTab(ITEMS.register("divination_table",
                     () -> new BlockItem(ForgeBlocks.DIVINATION_TABLE.get(),
                             new Item.Properties())));
     public static final RegistryObject<BlockItem> CULTIVATION_POT_ITEM = addToBuildingTab(ITEMS.register("cultivation_pot",
