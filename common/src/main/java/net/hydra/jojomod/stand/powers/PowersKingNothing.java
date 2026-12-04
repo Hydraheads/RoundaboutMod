@@ -9,6 +9,7 @@ import net.hydra.jojomod.access.IGravityEntity;
 import net.hydra.jojomod.block.FancyLighterBlock;
 import net.hydra.jojomod.block.FogBlock;
 import net.hydra.jojomod.client.ClientNetworking;
+import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.KeyInputRegistry;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.entity.D4CCloneEntity;
@@ -87,6 +88,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.*;
 import oshi.util.tuples.Pair;
 
+import javax.swing.*;
 import java.util.*;
 
 public class PowersKingNothing extends NewDashPreset {
@@ -357,26 +359,7 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public ItemStack getMemorizedScentIcon() {
-        MemorizedScentSlot slot = getActiveSlot();
-        if (slot.getBlock() != null) {
-            return slot.getBlock().asItem().getDefaultInstance();
-        }
-        else if (slot.getEntityType() != null) {
-            if (slot.getEntityType().equals(ModEntities.STRAY_CAT)) {
-                return ModItems.STRAY_CAT_ANIME.getDefaultInstance();
-            }
-            SpawnEggItem egg = Objects.requireNonNullElse(SpawnEggItem.byId(slot.getEntityType()),
-                    SpawnEggItem.byId(EntityType.ZOMBIE));
-            return egg.getDefaultInstance();
-        }
-        else if (slot.getPlayer() != null) {
-            CompoundTag tag = new CompoundTag();
-            tag.putString(PlayerHeadItem.TAG_SKULL_OWNER, slot.getPlayerName());
-            ItemStack stack = Items.PLAYER_HEAD.getDefaultInstance();
-            stack.setTag(tag);
-            return stack;
-        }
-        return ItemStack.EMPTY;
+        return getActiveSlot().getItemStack();
     }
 
     @Override
@@ -1945,8 +1928,9 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public void trySwitchMemorySlot() {
-        getStandUserSelf().roundabout$tryPower(PowerIndex.POWER_4_SNEAK, true);
-        tryPowerPacket(PowerIndex.POWER_4_SNEAK);
+        ClientUtil.openSmellConfigScreen(this);
+        // getStandUserSelf().roundabout$tryPower(PowerIndex.POWER_4_SNEAK, true);
+        // tryPowerPacket(PowerIndex.POWER_4_SNEAK);
     }
 
     public boolean switchMemorySlot() {
@@ -2410,7 +2394,7 @@ public class PowersKingNothing extends NewDashPreset {
 
     public record HighlightBlockPos(BlockPos pos, boolean highlightThroughWalls) {}
 
-    public static class MemorizedScentSlot {
+    public class MemorizedScentSlot {
         private Block memorizedBlock = null;
         private EntityType<?> memorizedEntityType = null;
         private UUID memorizedPlayer = null;
@@ -2487,6 +2471,48 @@ public class PowersKingNothing extends NewDashPreset {
             memorizedPlayerName = playerName;
             memorizedBlock = null;
             memorizedEntityType = null;
+        }
+
+        public ItemStack getItemStack() {
+            if (getBlock() != null) {
+                return getBlock().asItem().getDefaultInstance();
+            }
+            else if (getEntityType() != null) {
+                if (getEntityType().equals(ModEntities.STRAY_CAT)) {
+                    return ModItems.STRAY_CAT_ANIME.getDefaultInstance();
+                }
+                SpawnEggItem egg = Objects.requireNonNullElse(SpawnEggItem.byId(getEntityType()),
+                        SpawnEggItem.byId(EntityType.ZOMBIE));
+                return egg.getDefaultInstance();
+            }
+            else if (getPlayer() != null) {
+                CompoundTag tag = new CompoundTag();
+                tag.putString(PlayerHeadItem.TAG_SKULL_OWNER, getPlayerName());
+                ItemStack stack = Items.PLAYER_HEAD.getDefaultInstance();
+                stack.setTag(tag);
+                return stack;
+            }
+            return ItemStack.EMPTY;
+        }
+
+        public Component getName() {
+            Component toReturn = Component.literal("please report this as a bug "
+                    + "on the discord server in King Nothing Progress Report if the stand still is unfinished "
+                    + "or Bug Reports if it is");
+            if (memorizedBlock != null) {
+                toReturn = memorizedBlock.getName();
+            }
+            else if (memorizedEntityType != null) {
+                Entity tity = memorizedEntityType.create(getSelf().level());
+                if (tity != null) {
+                    toReturn = tity.getName();
+                    tity.discard();
+                }
+            }
+            else {
+                toReturn = Component.literal(getPlayerName());
+            }
+            return toReturn;
         }
     }
 }
