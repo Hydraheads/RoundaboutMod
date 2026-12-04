@@ -407,6 +407,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     // for tree growth
     private final List<TreeBlockSpawnData> pendingTreeBlocks = new ArrayList<>();
+    private UUID currentTreeId = null;
     private int treeSpawnTimer = 0;
     private BlockPos treeBasePos = null;
     private Direction treeGrowthDir = Direction.UP;
@@ -804,6 +805,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                                 treePart.tsmove = true;
                             }
                             treePart.isGoldExperienceTree = true;
+                            treePart.treeId = this.currentTreeId;
                             treePart.creator = this.getSelf();
                             PowerTypes.copyPlaneOfExisting(this.self, treePart);
 
