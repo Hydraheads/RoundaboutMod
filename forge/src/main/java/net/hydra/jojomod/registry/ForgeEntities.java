@@ -991,6 +991,12 @@ public class ForgeEntities {
                             clientTrackingRange(16).
                             build(new ResourceLocation(Roundabout.MOD_ID, "carved_ball").toString())
             );
+    public static final RegistryObject<EntityType<AirLensEntity>> AIR_LENS =
+            ENTITY_TYPES.register("air_lens_entity", () ->
+                    EntityType.Builder.<AirLensEntity>of(AirLensEntity::new, MobCategory.MISC).sized(5f, 5f).
+                            clientTrackingRange(16).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "air_lens_entity").toString())
+            );
     public static final RegistryObject<EntityType<RoundaboutBulletEntity>> ROUNDABOUT_BULLET_ENTITY =
             ENTITY_TYPES.register("roundabout_bullet_entity", () ->
                     EntityType.Builder.<RoundaboutBulletEntity>of(RoundaboutBulletEntity::new, MobCategory.MISC).sized(0.25f, 0.25f).

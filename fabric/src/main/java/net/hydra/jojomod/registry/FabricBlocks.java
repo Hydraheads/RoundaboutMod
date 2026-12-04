@@ -351,6 +351,11 @@ public class FabricBlocks {
     public static final Block GINKGO_PRESSURE_PLATE = registerBlock("ginkgo_pressure_plate",ModBlocks.GINKGO_PRESSURE_PLATE_PROPERTIES);
     public static final Block GINKGO_BUTTON = registerBlock("ginkgo_button",ModBlocks.GINKGO_BUTTON_PROPERTIES);
     public static final Block GINKGO_FALLEN_LEAVES = registerBlock("ginkgo_fallen_leaves",ModBlocks.GINKGO_FALLEN_LEAVES_PROPERTIES);
+    public static final Block DIVINATION_TABLE =
+            registerBlock("divination_table", ModBlocks.DIVINATION_TABLE_PROPERTIES);
+    public static final BlockEntityType<DivinationTableBlockEntity> DIVINATION_TABLE_BLOCK_ENTITY =
+            registerBE("divination_table", BlockEntityType.Builder.of(DivinationTableBlockEntity::new, DIVINATION_TABLE));
+
 
     private static <T extends BlockEntity> BlockEntityType<T> registerBE(String $$0, BlockEntityType.Builder<T> $$1) {
         Type<?> $$2 = Util.fetchChoiceType(References.BLOCK_ENTITY, $$0);
@@ -625,6 +630,8 @@ public class FabricBlocks {
         ModBlocks.GINKGO_PRESSURE_PLATE = GINKGO_PRESSURE_PLATE;
         ModBlocks.GINKGO_BUTTON = GINKGO_BUTTON;
         ModBlocks.GINKGO_FALLEN_LEAVES = GINKGO_FALLEN_LEAVES;
+        ModBlocks.DIVINATION_TABLE = DIVINATION_TABLE;
+        ModBlocks.DIVINATION_TABLE_BLOCK_ENTITY = DIVINATION_TABLE_BLOCK_ENTITY;
 
         //ModBlocks.CHESSBOARD_BLOCK = CHESSBOARD_BLOCK;
 

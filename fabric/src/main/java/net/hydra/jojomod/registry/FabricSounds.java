@@ -781,6 +781,7 @@ public class FabricSounds {
         addSound(ModSounds.TORTURE_DANCE_ID, ModSounds.TORTURE_DANCE_EVENT);
         addSound(ModSounds.HALLELUJAH_ID, ModSounds.HALLELUJAH_EVENT);
         addSound(ModSounds.CHAKA_HFTF_ID, ModSounds.CHAKA_HFTF_EVENT);
+        addSound(ModSounds.BUCCIARATI_PS2_ID, ModSounds.BUCCIARATI_PS2_EVENT);
         addSound(ModSounds.VSONG_SILENT_REVERIES_ID, ModSounds.VSONG_SILENT_REVERIES_EVENT);
         addSound(ModSounds.VSONG_TWISTED_ID, ModSounds.VSONG_TWISTED_EVENT);
         addSound(ModSounds.VSONG_GOTHIC_ORGAN_ID, ModSounds.VSONG_GOTHIC_ORGAN_EVENT);

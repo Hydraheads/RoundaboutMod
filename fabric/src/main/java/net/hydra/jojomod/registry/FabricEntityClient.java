@@ -158,6 +158,7 @@ public class FabricEntityClient {
         EntityRendererRegistry.register(FabricEntities.STEEL_BALL_PROJECTILE, SteelBallRenderer::new);
         EntityRendererRegistry.register(FabricEntities.SPIN_THROWN_ITEM, ThrownItemRenderer::new);
         EntityRendererRegistry.register(FabricEntities.CARVED_BALL, CarvedBallRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.AIR_LENS, AirLensRenderer::new);
         EntityRendererRegistry.register(FabricEntities.ROUNDABOUT_BULLET_ENTITY, RoundaboutBulletEntityRenderer::new);
         EntityRendererRegistry.register(FabricEntities.BAD_COMPANY_BULLET_ENTITY, BadCompanyBulletEntityRenderer::new);
         EntityRendererRegistry.register(FabricEntities.BAD_COMPANY_TANK_MISSEL_ENTITY, BadCompanyTankMisselRenderer::new);

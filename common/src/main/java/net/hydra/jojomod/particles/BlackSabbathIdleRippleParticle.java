@@ -32,8 +32,8 @@ public class BlackSabbathIdleRippleParticle extends SimpleAnimatedParticle {
         this.gravity = 0;
         this.quadSize = 0.95F;
         this.hasPhysics = false;
-        this.lifetime = 14;
-        this.setAlpha(0.35F);
+        this.lifetime = 6;
+        this.setAlpha(0.7f);
 
         // for orientation
         double fracX = Math.abs(d - (Math.floor(d) + 0.5));
@@ -101,7 +101,7 @@ public class BlackSabbathIdleRippleParticle extends SimpleAnimatedParticle {
             return;
         }
 
-        int ticksPerFrame = 4;
+        int ticksPerFrame = 2;
         int step = this.age / ticksPerFrame;
         int holdSteps = 1;
 

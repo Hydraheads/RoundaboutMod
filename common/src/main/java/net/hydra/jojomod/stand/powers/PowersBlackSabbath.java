@@ -729,7 +729,7 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
         return super.isAttackIneptVisually(activeP, slot);
     }
     public double getBaseDistance(){
-        return 4D;
+        return 6D;
     }
     public boolean active = false;
     public boolean selecting = false;
@@ -774,12 +774,21 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
             tickBeforeHunt--;
             if(tickBeforeHunt == 1){
                 if(!this.isClient() && this.spawnTarget() != null && this.self.level() instanceof ServerLevel sl){
-                    if(findBlackSabbathSpawnPosition(sl,spawnTarget(), getBaseDistance()) != null) {
+                    if(spawnTarget() != null && findBlackSabbathSpawnPosition(sl,spawnTarget(), getBaseDistance()) != null) {
                             createTheMightyHunterOfTheShadows((findBlackSabbathSpawnPosition(sl, spawnTarget(), getBaseDistance())));
                     } else {
-                        if(this.checkIfBposIsInDark(self.position())){
-                            createTheMightyHunterOfTheShadows(self.position());
+                        if(findBlackSabbathSpawnPosition(sl, spawnTarget(), getBaseDistance()) != null){
+                        Vec3 vec3 = new Vec3(findBlackSabbathSpawnPosition(sl, spawnTarget(), getBaseDistance()).x, findBlackSabbathSpawnPosition(sl, spawnTarget(), getBaseDistance()).y, findBlackSabbathSpawnPosition(sl, spawnTarget(), getBaseDistance()).z);
+                        if(vec3 != null){
+                            createTheMightyHunterOfTheShadows(vec3);
                         } else {
+                            setNull();
+                            if(this.getSelf() instanceof Player PE){
+                                PE.displayClientMessage(Component.translatable("text.roundabout.failed_black_sabbath_summon"), true);
+                            }
+                            return;
+                        }
+                    } else {
                             setNull();
                             if(this.getSelf() instanceof Player PE){
                                 PE.displayClientMessage(Component.translatable("text.roundabout.failed_black_sabbath_summon"), true);
@@ -1060,10 +1069,12 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
 
     void spawnTp(LivingEntity le){
         if(!this.isClient() && this.self.level() instanceof ServerLevel sl) {
-            if(this.getStandEntity(this.getSelf()) != null && this.getStandEntity(this.getSelf()) instanceof BlackSabbathEntity BE) {
-                BE.discard();
+            if(findBlackSabbathSpawnPosition(sl, le, getBaseDistance()) != null) {
+                if (this.getStandEntity(this.getSelf()) != null && this.getStandEntity(this.getSelf()) instanceof BlackSabbathEntity BE) {
+                    BE.discard();
+                }
+                createTheMightyHunterOfTheShadows((findBlackSabbathSpawnPosition(sl, le, getBaseDistance())));
             }
-            createTheMightyHunterOfTheShadows((findBlackSabbathSpawnPosition(sl, le, getBaseDistance())));
         }
     }
 
@@ -1114,16 +1125,74 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             Vec3 candidate = new Vec3(x, y, z);
             BlockPos bpos = BlockPos.containing(x, y, z);
             var blockState = this.self.level().getBlockState(bpos);
+            BlockPos Twobpos = BlockPos.containing(x, y - 0.1f, z);
+            var blockStateXtra = this.self.level().getBlockState(Twobpos);
             AABB yesbox = ModEntities.BLACK_SABBATH.getAABB(lent.getX(), Mth.floor(lent.getY()), lent.getZ());
             AABB testBox = yesbox.move(
                     candidate.x - lent.getX(),
                     candidate.y - lent.getY(),
                     candidate.z - lent.getZ()
             );
-            if (level.noCollision(lent, testBox) && !blockState.isAir() && checkIfBposIsInDark(candidate)) {
+            if (level.noCollision(lent, testBox) && !blockState.is(Blocks.LAVA) && !blockStateXtra.isAir() && checkIfBposIsInDark(candidate)) {
                 return candidate;
-            } else if (i > 90) {
-                for (int yOffset = 0; yOffset <= 13; yOffset++) {
+            } else if (i > 80) {
+                if (self.getY() >= lent.getY()) {
+                    for (int yOffset = 0; yOffset >= -9; yOffset--) {
+                        for (int i3 = 0; i3 < attempts; i3++) {
+                            double angle3 = Math.random() * Math.PI * 2.0D;
+                            double distance3 = minDistance
+                                    + Math.sqrt(Math.random()) * (radius - minDistance);
+                            double x3 = lent.getX() + Math.cos(angle3) * distance3;
+                            double z3 = lent.getZ() + Math.sin(angle3) * distance3;
+                            int baseY3 = Mth.floor(lent.getY());
+                            double y3 = Mth.floor(baseY3 + yOffset);
+                            Vec3 candidate3 = new Vec3(x3, y3, z3);
+                            BlockPos bpos3 = BlockPos.containing(x3, y3, z3);
+                            var blockState3 = this.self.level().getBlockState(bpos3);
+                            BlockPos Twobpos3 = BlockPos.containing(x, y - 0.1f, z);
+                            var blockStateXtra3 = this.self.level().getBlockState(Twobpos3);
+                            AABB yesbox3 = ModEntities.BLACK_SABBATH.getAABB(lent.getX(), Mth.floor(lent.getY()), lent.getZ());
+                            AABB testBox3 = yesbox3.move(
+                                    candidate3.x - lent.getX(),
+                                    candidate3.y - lent.getY(),
+                                    candidate3.z - lent.getZ()
+                            );
+                            ;
+                            if (level.noCollision(lent, testBox3) && !blockState3.is(Blocks.LAVA) && !blockStateXtra3.isAir() && checkIfBposIsInDark(candidate3)) {
+                                return candidate3;
+                            } else if (yOffset == 13 && i3 > 90) {
+                                for (int yOffset2 = 0; yOffset2 <= 9; yOffset2++) {
+                                    for (int i2 = 0; i2 < attempts; i2++) {
+                                        double distance2 = minDistance
+                                                + Math.sqrt(Math.random()) * (radius - minDistance);
+                                        double x2 = lent.getX() + Math.cos(angle) * distance2;
+                                        double z2 = lent.getZ() + Math.sin(angle) * distance2;
+                                        double y2 = Mth.floor(baseY + yOffset2);
+                                        Vec3 candidate2 = new Vec3(x2, y2, z2);
+                                        BlockPos bpos2 = BlockPos.containing(x, y2, z);
+                                        var blockState2 = this.self.level().getBlockState(bpos2);
+                                        BlockPos Twobpos2 = BlockPos.containing(x, y - 0.1f, z);
+                                        var blockStateXtra2 = this.self.level().getBlockState(Twobpos2);
+                                        AABB yesbox2 = ModEntities.BLACK_SABBATH.getAABB(lent.getX(), lent.getY(), lent.getZ());
+                                        AABB testBox2 = yesbox2.move(
+                                                candidate2.x - lent.getX(),
+                                                candidate2.y - lent.getY(),
+                                                candidate2.z - lent.getZ()
+                                        );
+                                        if (level.noCollision(lent, testBox2) && !blockState2.is(Blocks.LAVA) && !blockStateXtra2.isAir() && checkIfBposIsInDark(candidate)) {
+                                            if (hasLineOfSight(lent, new Vec3(
+                                                    candidate2.x, candidate2.y + 0.5F, candidate2.z)
+                                            )) {
+                                                return candidate2;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    for (int yOffset = 0; yOffset >= -9; yOffset--) {
                     for (int i3 = 0; i3 < attempts; i3++) {
                         double angle3 = Math.random() * Math.PI * 2.0D;
                         double distance3 = minDistance
@@ -1135,16 +1204,19 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                         Vec3 candidate3 = new Vec3(x3, y3, z3);
                         BlockPos bpos3 = BlockPos.containing(x3, y3, z3);
                         var blockState3 = this.self.level().getBlockState(bpos3);
+                        BlockPos Twobpos3 = BlockPos.containing(x, y - 0.1f, z);
+                        var blockStateXtra3 = this.self.level().getBlockState(Twobpos3);
                         AABB yesbox3 = ModEntities.BLACK_SABBATH.getAABB(lent.getX(), Mth.floor(lent.getY()), lent.getZ());
                         AABB testBox3 = yesbox3.move(
                                 candidate3.x - lent.getX(),
                                 candidate3.y - lent.getY(),
                                 candidate3.z - lent.getZ()
-                        );;
-                        if (level.noCollision(lent, testBox3) && !blockState3.is(Blocks.LAVA) && !blockState3.isAir() && checkIfBposIsInDark(candidate3)) {
+                        );
+                        ;
+                        if (level.noCollision(lent, testBox3) && !blockState3.is(Blocks.LAVA) && !blockStateXtra3.isAir() && checkIfBposIsInDark(candidate3)) {
                             return candidate3;
-                        } else if (yOffset == 13 && i3 > 90){
-                            for (int yOffset2 = 0; yOffset2 >= -13; yOffset2--) {
+                        } else if (yOffset == 13 && i3 > 90) {
+                            for (int yOffset2 = 0; yOffset2 <= 9; yOffset2++) {
                                 for (int i2 = 0; i2 < attempts; i2++) {
                                     double distance2 = minDistance
                                             + Math.sqrt(Math.random()) * (radius - minDistance);
@@ -1154,15 +1226,17 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                                     Vec3 candidate2 = new Vec3(x2, y2, z2);
                                     BlockPos bpos2 = BlockPos.containing(x, y2, z);
                                     var blockState2 = this.self.level().getBlockState(bpos2);
+                                    BlockPos Twobpos2 = BlockPos.containing(x, y - 0.1f, z);
+                                    var blockStateXtra2 = this.self.level().getBlockState(Twobpos2);
                                     AABB yesbox2 = ModEntities.BLACK_SABBATH.getAABB(lent.getX(), lent.getY(), lent.getZ());
                                     AABB testBox2 = yesbox2.move(
                                             candidate2.x - lent.getX(),
                                             candidate2.y - lent.getY(),
                                             candidate2.z - lent.getZ()
                                     );
-                                    if (level.noCollision(lent, testBox2) && !blockState.is(Blocks.LAVA) && !blockState2.isAir() && checkIfBposIsInDark(candidate)) {
-                                        if (hasLineOfSight(lent,new Vec3(
-                                                candidate2.x,candidate2.y+0.5F,candidate2.z)
+                                    if (level.noCollision(lent, testBox2) && !blockState2.is(Blocks.LAVA) && !blockStateXtra2.isAir() && checkIfBposIsInDark(candidate)) {
+                                        if (hasLineOfSight(lent, new Vec3(
+                                                candidate2.x, candidate2.y + 0.5F, candidate2.z)
                                         )) {
                                             return candidate2;
                                         }
@@ -1171,6 +1245,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                             }
                         }
                     }
+                }
                 }
             }
         }
@@ -1730,6 +1805,8 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             return Component.translatable("skins.roundabout.black_sabbath.crimson");
         }else if (skinId == BlackSabbathEntity.FUNGUS) {
             return Component.translatable("skins.roundabout.black_sabbath.mushroom");
+        }else if (skinId == BlackSabbathEntity.SCULK) {
+            return Component.translatable("skins.roundabout.black_sabbath.sculk");
         }
         return Component.translatable("skins.roundabout.black_sabbath.anime");
     }
@@ -1799,9 +1876,10 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             OCULUS = 20,
             CRIMSON = 21,
             SACTHOTH_SKIN = 22,
-            COWBOY = 23,
-            BEACH = 24,
-            SANTA = 25;
+            SCULK = 23,
+            COWBOY = 24,
+            BEACH = 25,
+            SANTA = 26;
     @Override
     public List<Byte> getSkinList() {
         if (isPlaced()) {
@@ -1834,6 +1912,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             list.add(OCULUS);
             list.add(CRIMSON);
             list.add(SACTHOTH_SKIN);
+            list.add(SCULK);
             list.add(COWBOY);
             list.add(BEACH);
             list.add(SANTA);

@@ -424,6 +424,8 @@ public class ForgeEvents {
         ModBlocks.GINKGO_FALLEN_LEAVES  = ForgeBlocks.GINKGO_FALLEN_LEAVES .get();
         ModItems.GINKGO_BOAT = ForgeItems.GINKGO_BOAT.get();
         ModItems.GINKGO_CHEST_BOAT = ForgeItems.GINKGO_CHEST_BOAT.get();
+        ModBlocks.DIVINATION_TABLE  = ForgeBlocks.DIVINATION_TABLE.get();
+        ModBlocks.DIVINATION_TABLE_BLOCK_ENTITY = ForgeBlocks.DIVINATION_TABLE_BLOCK_ENTITY.get();
 
         ModBlocks.ORANGE_FIRE = ForgeBlocks.ORANGE_FIRE.get();
         ModBlocks.BLUE_FIRE = ForgeBlocks.BLUE_FIRE.get();
@@ -454,6 +456,7 @@ public class ForgeEvents {
         ModItems.STAND_ARROW = ForgeItems.STAND_ARROW.get();
         ModItems.WORTHY_ARROW = ForgeItems.WORTHY_ARROW.get();
         ModItems.STAND_BEETLE_ARROW = ForgeItems.STAND_BEETLE_ARROW.get();
+        ModItems.STAND_ARROW_SHARD = ForgeItems.STAND_ARROW_SHARD.get();
         ModItems.LUCK_UPGRADE = ForgeItems.LUCK_UPGRADE.get();
         ModItems.EXECUTION_UPGRADE = ForgeItems.EXECUTION_UPGRADE.get();
         ModItems.OCCULT_CHARGE = ForgeItems.OCCULT_CHARGE.get();
@@ -734,6 +737,7 @@ public class ForgeEvents {
         ModBlocks.GINKGO_PRESSURE_PLATE = ForgeBlocks.GINKGO_PRESSURE_PLATE.get();
         ModBlocks.GINKGO_BUTTON = ForgeBlocks.GINKGO_BUTTON.get();
         ModBlocks.GINKGO_FALLEN_LEAVES = ForgeBlocks.GINKGO_FALLEN_LEAVES.get();
+        ModBlocks.DIVINATION_TABLE = ForgeBlocks.DIVINATION_TABLE.get();
 
         ModItems.CAT_REMAINS = ForgeItems.CAT_REMAINS.get();
         ModItems.OCELOT_REMAINS = ForgeItems.OCELOT_REMAINS.get();
@@ -830,6 +834,7 @@ public class ForgeEvents {
         ModItems.MUSIC_DISC_TORTURE_DANCE = ForgeItems.MUSIC_DISC_TORTURE_DANCE.get();
         ModItems.MUSIC_DISC_HALLELUJAH = ForgeItems.MUSIC_DISC_HALLELUJAH.get();
         ModItems.MUSIC_DISC_CHAKA_HFTF = ForgeItems.MUSIC_DISC_CHAKA_HFTF.get();
+        ModItems.MUSIC_DISC_BUCCIARATI_PS2 = ForgeItems.MUSIC_DISC_BUCCIARATI_PS2.get();
         ModItems.ZOMBIE_HORSE_THREAD = ForgeItems.ZOMBIE_HORSE_THREAD.get();
         ModItems.ZOMBIE_HORSE_MURAL = ForgeItems.ZOMBIE_HORSE_MURAL.get();
         ModItems.PAINTING_ZOMBIE_HORSE = ForgeItems.PAINTING_ZOMBIE_HORSE.get();
@@ -1123,6 +1128,7 @@ public class ForgeEvents {
         ModEntities.STEEL_BALL_PROJECTILE = ForgeEntities.STEEL_BALL_PROJECTILE.get();
         ModEntities.SPIN_THROWN_ITEM = ForgeEntities.SPIN_THROWN_ITEM.get();
         ModEntities.CARVED_BALL = ForgeEntities.CARVED_BALL.get();
+        ModEntities.AIR_LENS = ForgeEntities.AIR_LENS.get();
         ModEntities.ROUNDABOUT_BULLET_ENTITY = ForgeEntities.ROUNDABOUT_BULLET_ENTITY.get();
         ModEntities.BAD_COMPANY_BULLET_ENTITY = ForgeEntities.BAD_COMPANY_BULLET_ENTITY.get();
         ModEntities.THROWN_KNIFE = ForgeEntities.THROWN_KNIFE.get();

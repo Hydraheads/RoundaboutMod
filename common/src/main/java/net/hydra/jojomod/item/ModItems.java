@@ -28,6 +28,7 @@ public class ModItems {
     public static Item STAND_ARROW;
     public static Item STAND_BEETLE_ARROW;
     public static Item WORTHY_ARROW;
+    public static Item STAND_ARROW_SHARD;
     public static Item STAND_DISC_STAR_PLATINUM;
     public static Item MAX_STAND_DISC_STAR_PLATINUM;
     public static Item STAND_DISC_THE_WORLD;
@@ -168,6 +169,7 @@ public class ModItems {
     public static Item GINKGO_PRESSURE_PLATE;
     public static Item GINKGO_BUTTON;
     public static Item GINKGO_FALLEN_LEAVES;
+    public static Item DIVINATION_TABLE;
 
     public static Item CAT_REMAINS;
     public static Item OCELOT_REMAINS;
@@ -226,6 +228,7 @@ public class ModItems {
     public static Item MUSIC_DISC_TORTURE_DANCE;
     public static Item MUSIC_DISC_HALLELUJAH;
     public static Item MUSIC_DISC_CHAKA_HFTF;
+    public static Item MUSIC_DISC_BUCCIARATI_PS2;
     public static Item LUCKY_LIPSTICK;
 
     public static Item MEMORY_PAWN;
@@ -453,7 +456,7 @@ public class ModItems {
 
         page++;
         addToVisageStore(JOSUKE_PART_EIGHT_MASK,page, characterCostExp, characterCostEmerald);
-        //addToVisageStore(YASUHO_HIROSE_MASK,page, characterCostExp, characterCostEmerald);
+        addToVisageStore(YASUHO_HIROSE_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(DAIYA_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(DAIYA_2_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(HATO_MASK,page, characterCostExp, characterCostEmerald);

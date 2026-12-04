@@ -4250,6 +4250,15 @@
       }
     ]
   },
+  "bucciarati_ps2": {
+    "subtitle": "sounds.roundabout.bucciarati_ps2",
+    "sounds": [
+      {
+        "name": "roundabout:bucciarati_ps2",
+        "stream": true
+      }
+    ]
+  },
   "vsong_silent_reveries": {
     "subtitle": "sounds.roundabout.vsong_silent_reveries",
     "sounds": [

@@ -32,7 +32,7 @@ public class SkirtCrouchingPart extends PsuedoHierarchicalModel {
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
 
-        PartDefinition skirt = partdefinition.addOrReplaceChild("skirt", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 22.65F, 0.2F, 0.032f, 0f, 0f));
+        PartDefinition skirt = partdefinition.addOrReplaceChild("skirt", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 20F, -6.15F, -0.5f, 0f, 0f));
 
         PartDefinition cube_r1 = skirt.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(0, 6).addBox(-4.0F, -2.0F, -1.0F, 8.0F, 4.0F, 2.0F, new CubeDeformation(0.26F)), PartPose.offsetAndRotation(0.0F, -12.25F, 1.85F, 0.3491F, 0.0F, 0.0F));
 

@@ -1032,6 +1032,13 @@ public class FabricEntities {
                     EntityType.Builder.<CarvedBallEntity>of(CarvedBallEntity::new, MobCategory.MISC).
                             sized(0.5f, 0.5f).clientTrackingRange(16).build(Roundabout.MOD_ID+":carved_ball")
             );
+    public static final EntityType<AirLensEntity> AIR_LENS =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "air_lens_entity"),
+                    EntityType.Builder.<AirLensEntity>of(AirLensEntity::new, MobCategory.MISC).
+                            sized(5f, 5f).clientTrackingRange(16).build(Roundabout.MOD_ID+":air_lens_entity")
+            );
         public static final EntityType<RoundaboutBulletEntity> ROUNDABOUT_BULLET_ENTITY =
                 Registry.register(
                         BuiltInRegistries.ENTITY_TYPE,
@@ -1713,6 +1720,7 @@ public class FabricEntities {
         ModEntities.STEEL_BALL_PROJECTILE = STEEL_BALL_PROJECTILE;
         ModEntities.SPIN_THROWN_ITEM = SPIN_THROWN_ITEM;
         ModEntities.CARVED_BALL = CARVED_BALL;
+        ModEntities.AIR_LENS = AIR_LENS;
                 ModEntities.ROUNDABOUT_BULLET_ENTITY = ROUNDABOUT_BULLET_ENTITY;
                 ModEntities.BAD_COMPANY_BULLET_ENTITY = BAD_COMPANY_BULLET_ENTITY;
                 ModEntities.BAD_COMPANY_TANK_MISSEL_ENTITY = BAD_COMPANY_TANK_MISSEL_ENTITY;

@@ -38,6 +38,7 @@ public class FabricItems {
     public static Item STAND_ARROW = registerItem("stand_arrow", new StandArrowItem(new Item.Properties().stacksTo(1).durability(5)));
     public static Item STAND_BEETLE_ARROW = registerItem("stand_beetle_arrow", new StandArrowItem(new Item.Properties().stacksTo(1).durability(5)));
     public static Item WORTHY_ARROW = registerItem("worthy_arrow", new WorthyArrowItem(new Item.Properties().stacksTo(1)));
+    public static Item STAND_ARROW_SHARD = registerItem("stand_arrow_shard", new StandArrowShardItem(new Item.Properties().stacksTo(1).durability(1)));
     public static Item STAND_DISC_STAR_PLATINUM = registerItem("star_platinum_disc",
             new StandDiscItem(new Item.Properties().stacksTo(1), new PowersStarPlatinum(null)));
     public static Item MAX_STAND_DISC_STAR_PLATINUM = registerItem("max_star_platinum_disc",
@@ -354,6 +355,7 @@ public class FabricItems {
     public static Item GINKGO_CHEST_BOAT = registerItem("ginkgo_chest_boat",
             new GinkgoBoatItem(true, new Item.Properties().stacksTo(1)));
     public static Item GINKGO_FALLEN_LEAVES = ModBlocks.GINKGO_FALLEN_LEAVES.asItem();
+    public static Item DIVINATION_TABLE = ModBlocks.DIVINATION_TABLE.asItem();
 
     public static Item CHAMOMILE_SEEDS = registerItem("chamomile_seeds", new ItemNameBlockItem(ModBlocks.CHAMOMILE, new Item.Properties()));
     public static Item CHAMOMILE = registerItem("chamomile", new Item(new Item.Properties()
@@ -537,6 +539,9 @@ public class FabricItems {
     public static Item MUSIC_DISC_CHAKA_HFTF = registerItem("music_disc_chaka_hftf",
             new RecordItem(1, ModSounds.CHAKA_HFTF_EVENT,
                     (new Item.Properties()).stacksTo(1).rarity(Rarity.RARE), 3720));
+    public static Item MUSIC_DISC_BUCCIARATI_PS2 = registerItem("music_disc_bucciarati_ps2",
+            new RecordItem(1, ModSounds.BUCCIARATI_PS2_EVENT,
+                    (new Item.Properties()).stacksTo(1).rarity(Rarity.RARE), 1680));
 
     public static final Item TERRIER_SPAWN_EGG = registerItem("terrier_spawn_egg", new SpawnEggItem(FabricEntities.TERRIER_DOG,
             0xc9c071, 0xfffded, new Item.Properties()));
@@ -660,6 +665,7 @@ public class FabricItems {
                         entries.accept(MUSIC_DISC_TORTURE_DANCE);
                         entries.accept(MUSIC_DISC_HALLELUJAH);
                         entries.accept(MUSIC_DISC_CHAKA_HFTF);
+                        entries.accept(MUSIC_DISC_BUCCIARATI_PS2);
 
                         entries.accept(ModBlocks.STEREO);
                         entries.accept(WORTHY_ARROW);
@@ -720,6 +726,7 @@ public class FabricItems {
                         entries.accept(AVDUL_MASK);
                         entries.accept(BLACKMORE_MASK);
                         entries.accept(JOSUKE_PART_EIGHT_MASK);
+                        entries.accept(YASUHO_HIROSE_MASK);
                         entries.accept(KIRA_PART_EIGHT_MASK);
                         entries.accept(DAIYA_MASK);
                         entries.accept(DAIYA_2_MASK);
@@ -851,6 +858,7 @@ public class FabricItems {
                         entries.accept(GINKGO_BOAT);
                         entries.accept(GINKGO_CHEST_BOAT);
                         entries.accept(ModBlocks.GINKGO_FALLEN_LEAVES);
+                        entries.accept(ModBlocks.DIVINATION_TABLE);
                         entries.accept(ModBlocks.GODDESS_STATUE_BLOCK);
                         entries.accept(ModBlocks.WALL_STREET_SIGN_DIO);
                         entries.accept(ModBlocks.WALL_STREET_SIGN_RIGHT);
@@ -948,6 +956,7 @@ public class FabricItems {
                     .icon(() -> new ItemStack(AJA)).displayItems((displayContext, entries) -> {
                         //Add all items from the Jojo mod tab here
                     	//entries.accept(ModBlocks.CHESSBOARD_BLOCK);
+                        entries.accept(STAND_ARROW_SHARD);
                         entries.accept(FALCON_SPAWN_EGG);
                         entries.accept(STAND_DISC_D4C);
                         entries.accept(MAX_STAND_DISC_D4C);
@@ -980,7 +989,6 @@ public class FabricItems {
                         entries.accept(MAX_STAND_DISC_JJF);
                         entries.accept(STAND_DISC_CATCH_THE_RAINBOW);
 
-                        entries.accept(YASUHO_HIROSE_MASK);
                         entries.accept(STAND_DISC_SILVER_CHARIOT);
                         entries.accept(MAX_STAND_DISC_SILVER_CHARIOT);
                         entries.accept(STAND_DISC_WHITESNAKE);
@@ -1033,6 +1041,7 @@ public class FabricItems {
         ModItems.STAND_ARROW = STAND_ARROW;
         ModItems.STAND_BEETLE_ARROW = STAND_BEETLE_ARROW;
         ModItems.WORTHY_ARROW = WORTHY_ARROW;
+        ModItems.STAND_ARROW_SHARD = STAND_ARROW_SHARD;
         ModItems.STAND_DISC_STAR_PLATINUM = STAND_DISC_STAR_PLATINUM;
         ((MaxStandDiscItem)MAX_STAND_DISC_STAR_PLATINUM).baseDisc = ((StandDiscItem)STAND_DISC_STAR_PLATINUM);
         ModItems.MAX_STAND_DISC_STAR_PLATINUM = MAX_STAND_DISC_STAR_PLATINUM;
@@ -1212,6 +1221,7 @@ public class FabricItems {
         ModItems.GINKGO_BOAT = GINKGO_BOAT;
         ModItems.GINKGO_CHEST_BOAT = GINKGO_CHEST_BOAT;
         ModItems.GINKGO_FALLEN_LEAVES = GINKGO_FALLEN_LEAVES ;
+        ModItems.DIVINATION_TABLE = DIVINATION_TABLE ;
 
 
 
@@ -1356,6 +1366,7 @@ public class FabricItems {
         ModItems.MUSIC_DISC_TORTURE_DANCE = MUSIC_DISC_TORTURE_DANCE;
         ModItems.MUSIC_DISC_HALLELUJAH = MUSIC_DISC_HALLELUJAH;
         ModItems.MUSIC_DISC_CHAKA_HFTF = MUSIC_DISC_CHAKA_HFTF;
+        ModItems.MUSIC_DISC_BUCCIARATI_PS2 = MUSIC_DISC_BUCCIARATI_PS2;
         ModItems.FOG_BLOCK_ITEMS = FOG_BLOCK_ITEMS;
      //   ModItems.INTERDIMENSIONAL_KEY = INTERDIMENSIONAL_KEY;
         ModItems.FLESH_BUCKET = FLESH_BUCKET;
