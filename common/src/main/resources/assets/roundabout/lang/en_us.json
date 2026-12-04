@@ -3845,6 +3845,8 @@
   "roundabout.troop_select.helicopter": "Helicopter",
   "roundabout.troop_select.mine": "Mine",
 
+  "roundabout.king_nothing.tracking_config": "Tracking Settings",
+
   "stand.bad_company.not_enought_space": "You don't have enough space for that troop!",
   "stand.bad_company.not_enought_space.soldier": "You don't have enough soldiers left for that troop!",
   "stand.bad_company.total_troops.soldier": "%1$s/%2$s active Soldiers.",
