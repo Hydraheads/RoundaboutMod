@@ -1200,7 +1200,11 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                                             candidate2.z - lent.getZ()
                                     );
                                     if (level.noCollision(lent, testBox2) && !blockStateXtra2.isAir() && checkIfBposIsInDark(candidate2)) {
-                                        return candidate2;
+                                        if (hasLineOfSight(lent, new Vec3(
+                                                candidate2.x, candidate2.y + 0.5F, candidate2.z)
+                                        )) {
+                                            return candidate2;
+                                        }
                                     }
                                 }
                             }
@@ -1209,7 +1213,6 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                 }
             }
         }
-
 
         return null;
     }
