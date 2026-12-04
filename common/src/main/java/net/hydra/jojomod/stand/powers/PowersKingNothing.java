@@ -786,8 +786,8 @@ public class PowersKingNothing extends NewDashPreset {
                                 && PKC.timeEraseActive && PKC.activeClone != null) {
                             player = PKC.activeClone;
                         }
-                        hasTarget = player == null || PowerTypes.isInADifferentExistence(player, this.getSelf()) ||
-                                player.distanceTo(getSelf()) > getTrackingRange();
+                        hasTarget = player != null && !PowerTypes.isInADifferentExistence(player, this.getSelf()) &&
+                                player.distanceTo(getSelf()) <= getTrackingRange();
                     }
                     case TrackingCloudEntity.MOB -> {
                         List<Entity> list = this.getSelf().level().getEntities(this.getSelf(),
