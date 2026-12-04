@@ -161,7 +161,7 @@ public class TroopSelectScreen extends Screen {
                 return;
             }
             if (Minecraft.getInstance().player != null && ((StandUser)Minecraft.getInstance().player).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
-                PBC.selectedTroop(currentlyHovered);
+                //PBC.selectedTroop(currentlyHovered);
                 lastChangedConfig = currentlyHovered;
             }
         }
