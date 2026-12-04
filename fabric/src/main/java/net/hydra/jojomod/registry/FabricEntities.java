@@ -976,6 +976,13 @@ public class FabricEntities {
                     EntityType.Builder.of(SilverChariotEntity::new, MobCategory.MISC).
                             sized(SilverChariotEntity.eWidth, SilverChariotEntity.eHeight).clientTrackingRange(14).build(Roundabout.MOD_ID+":silver_chariot_pharaoh")
             );
+    public static final EntityType<SilverChariotEntity> SILVER_CHARIOT_ANUBIS =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    Roundabout.location("silver_chariot_anubis"),
+                    EntityType.Builder.of(SilverChariotEntity::new, MobCategory.MISC).
+                            sized(SilverChariotEntity.eWidth, SilverChariotEntity.eHeight).clientTrackingRange(14).build(Roundabout.MOD_ID+":silver_chariot_anubis")
+            );
         public static final EntityType<SilverChariotSwordProjectile> SILVER_CHARIOT_SWORD_PROJECTILE =
                 Registry.register(
                         BuiltInRegistries.ENTITY_TYPE,
@@ -1714,7 +1721,8 @@ public class FabricEntities {
         ModEntities.GE_PIRANHA = GE_PIRANHA;
         ModEntities.GE_BUTTERFLY = GE_BUTTERFLY;
                 ModEntities.SILVER_CHARIOT = SILVER_CHARIOT;
-                ModEntities.SILVER_CHARIOT_PHARAOH =  SILVER_CHARIOT_PHARAOH;
+                ModEntities.SILVER_CHARIOT_PHARAOH = SILVER_CHARIOT_PHARAOH;
+                ModEntities.SILVER_CHARIOT_ANUBIS = SILVER_CHARIOT_ANUBIS;
                 ModEntities.THROWN_HARPOON = THROWN_HARPOON;
                 ModEntities.BLADED_BOWLER_HAT = BLADED_BOWLER_HAT;
         ModEntities.STEEL_BALL_PROJECTILE = STEEL_BALL_PROJECTILE;
@@ -1987,6 +1995,7 @@ public class FabricEntities {
                 FabricDefaultAttributeRegistry.register(GOLD_EXPERIENCE_REQUIEM_DEIMOS, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(SILVER_CHARIOT, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(SILVER_CHARIOT_PHARAOH, StandEntity.createStandAttributes());
+                FabricDefaultAttributeRegistry.register(SILVER_CHARIOT_ANUBIS, StandEntity.createStandAttributes());
 
 
                 FabricDefaultAttributeRegistry.register(GROUND_HURRICANE, GroundHurricaneEntity.createStandAttributes());

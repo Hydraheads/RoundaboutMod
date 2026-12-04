@@ -3,12 +3,21 @@ package net.hydra.jojomod.client.models.stand;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.access.IEntityAndData;
+import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.ModStrayModels;
 import net.hydra.jojomod.client.models.PsuedoHierarchicalModel;
+import net.hydra.jojomod.client.models.layers.SilverChariotArmsLayer;
+import net.hydra.jojomod.client.models.layers.animations.SilverChariotArmSummonFirstPersonAnimations;
 import net.hydra.jojomod.entity.stand.SilverChariotEntity;
+import net.hydra.jojomod.event.index.PowerTypes;
+import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
+import net.hydra.jojomod.stand.powers.PowersSilverChariot;
+import net.hydra.jojomod.util.MainUtil;
+import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
@@ -17,7 +26,9 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import org.joml.Quaternionf;
 
 public class SilverChariotSwordModel extends PsuedoHierarchicalModel {
 
@@ -163,7 +174,7 @@ public class SilverChariotSwordModel extends PsuedoHierarchicalModel {
     }
 
     public void render(Entity context, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int light, float rr, float gg, float bb, float v) {
-        VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation((byte)0)));
+        VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityTranslucent(getTextureLocation((byte)0)));
         root().render(poseStack, consumer, light, OverlayTexture.NO_OVERLAY);
     }
 
@@ -179,5 +190,85 @@ public class SilverChariotSwordModel extends PsuedoHierarchicalModel {
 
         VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityTranslucent(getTextureLocation(skin)));
         root().render(poseStack, consumer, light, OverlayTexture.NO_OVERLAY, r, g, b, alpha);
+    }
+
+    public static float getRotateX() {
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.swordRotateX;
+    }
+
+    public static float getRotateY() {
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.swordRotateY;
+    }
+
+    public static float getRotateZ() {
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.swordRotateZ;
+    }
+
+    public static float getTranslateX() {
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.swordTranslateX;
+    }
+
+    public static float getTranslateY() {
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.swordTranslateY;
+    }
+
+    public static float getTranslateZ() {
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.swordTranslateZ;
+    }
+
+    public void renderFirstPerson(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, LivingEntity entity, float partialTicks) {
+        if (((IEntityAndData) entity).roundabout$getTrueInvisibility() > -1 && !ClientUtil.checkIfClientCanSeeInvisAchtung()) return;
+        if (!ClientUtil.canSeeStands(ClientUtil.getPlayer())) return;
+        this.root().getAllParts().forEach(ModelPart::resetPose);
+
+        if (((TimeStop)entity.level()).CanTimeStopEntity(entity) || ClientUtil.checkIfGamePaused()){
+            partialTicks = 0;
+        }
+
+        float alpha = 1F;
+        byte skin = (byte) 0;
+
+        StandUser user = ((StandUser) entity);
+
+        if (!(user.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.isUsingStand(entity) && (PowerTypes.hasHandsActive(entity) || PSC.getArmSummonActive()))) return;
+
+        int ticks = MainUtil.getWornStandVanishticksSafe(user, PowersSilverChariot.class);
+
+        float alphaTicks = SilverChariotArmsLayer.getTicks(entity, partialTicks);
+
+        // poseStack.translate(0,0,-1.27); // -forward
+        // poseStack.translate(0.85,0,0); // +left
+        // poseStack.translate(0,-0.3 - (0.2) ,0); //  +up
+        poseStack.translate(getTranslateX(), getTranslateY(), getTranslateZ());
+        poseStack.rotateAround(new Quaternionf().fromAxisAngleDeg(1,0,0,getRotateX()),0,0,0); // positive towards camera
+        poseStack.rotateAround(new Quaternionf().fromAxisAngleDeg(0,1,0,getRotateY()),0,0,0); // around Y axis
+        poseStack.rotateAround(new Quaternionf().fromAxisAngleDeg(0,0,1,getRotateZ()),0,0,0); // around Y axis
+        poseStack.scale(1F, 1F, 1F);
+
+        // if (user.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.isUsingStand(entity) && (PowerTypes.hasHandsActive(entity) || PSC.getArmSummonActive())) {
+        // skin = MainUtil.getWornStandSkinSafe(user, PowersSilverChariot.class);
+        skin = user.roundabout$getStandSkin();
+
+        byte anim = user.roundabout$getStandAnimation();
+
+        if (anim == StandPowers.GUARD) {
+            this.animate(user.roundabout$getWornStandActiveAnimation(), SilverChariotArmSummonFirstPersonAnimations.SilverChariotArmSummonGuard, entity.tickCount, 1f);
+        } else if (anim == StandPowers.PUNCH_RIGHT || anim == StandPowers.PUNCH_LEFT) {
+            this.animate(user.roundabout$getWornStandActiveAnimation(), SilverChariotArmSummonFirstPersonAnimations.SilverChariotArmSummonAttack, entity.tickCount, 1f);
+        }
+
+        if (entity.getMainArm() == HumanoidArm.LEFT) { // I need to rotate it slightly inwards in order to make it better
+            poseStack.scale(1, 1, -1);
+            poseStack.translate(0.1, 0, 2);
+        }
+
+        render(entity,skin,poseStack,bufferSource,packedLight,alpha);
+        // }
+    }
+
+    private void render(Entity entity, byte skin, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, float alpha) {
+        VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityTranslucent(getTextureLocation(skin)));
+        root().render(poseStack,consumer,packedLight,OverlayTexture.NO_OVERLAY,1,1,1,alpha);
+        StandUser SU = (StandUser) entity;
     }
 }

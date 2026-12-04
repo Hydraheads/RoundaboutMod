@@ -8,6 +8,7 @@ import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.SilverChariotAfterimageState;
 import net.hydra.jojomod.client.gui.PowerInventoryMenu;
 import net.hydra.jojomod.client.models.layers.ModEntityRendererClient;
+import net.hydra.jojomod.client.models.stand.SilverChariotAnubisModel;
 import net.hydra.jojomod.client.models.stand.SilverChariotModel;
 import net.hydra.jojomod.client.models.stand.SilverChariotPharaohModel;
 import net.hydra.jojomod.client.models.stand.StandModel;
@@ -55,6 +56,7 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
     private static final ResourceLocation TURQUOISE = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/turquoise_silver_chariot.png");
     private static final ResourceLocation YELLOW = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/yellow_silver_chariot.png");
     private static final ResourceLocation PHARAOH = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/pharaoh_silver_chariot.png");
+    private static final ResourceLocation ANUBIS_CHARIOT = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/anubis_silver_chariot.png");
 
     public SilverChariotBaseRenderer(EntityRendererProvider.Context context, StandModel<SilverChariotEntity> root) {
         // super(context, new SilverChariotModel<>(context.bakeLayer(ModEntityRendererClient.SILVER_CHARIOT_LAYER)), 0.0F);
@@ -138,6 +140,9 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
             }
             case SilverChariotEntity.PHARAOH -> {
                 return PHARAOH;
+            }
+            case SilverChariotEntity.ANUBIS_CHARIOT -> {
+                return ANUBIS_CHARIOT;
             }
         }
         return PART_3;
@@ -266,13 +271,47 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
                 scpm.rightBladeOff();
                 scpm.leftBladeOff();
             }
+        } else if (model instanceof SilverChariotAnubisModel<SilverChariotEntity> scam) {
+            if ((mobEntity.isRemoteControlled()
+                    && mobEntity.getUser() == minecraft.player
+                    && minecraft.options.getCameraType().isFirstPerson())) {
+                scam.renderArmsOnlyForUserInFirstPersonControlMode();
+            } else {
+                scam.resetSkipDraw();
+            }
+
+            if (mobEntity.getAnimation() == StandEntity.MINING_BARRAGE) {
+                scam.bamOff();
+            } else {
+                scam.bamOn();
+            }
+
+            if (mobEntity.isRightHanded()) {
+                scam.rightSwordOn();
+                scam.leftSwordOff();
+            } else {
+                scam.rightSwordOff();
+                if (mobEntity.isPart5Skin() && mobEntity.getAnimation() == SilverChariotEntity.SC_OFFHAND_WEAPON_SWIPE) {
+                    scam.leftSwordOff();
+                } else {
+                    scam.leftSwordOn();
+                }
+            }
+
+            if (mobEntity.getHasRapier()) {
+                scam.rightBladeOn();
+                scam.leftBladeOn();
+            } else {
+                scam.rightBladeOff();
+                scam.leftBladeOff();
+            }
         }
 
         super.render(mobEntity, entityYaw, partialTicks, matrixStack, vertexConsumerProvider, packedLight);
         ItemStack offhandItem = mobEntity.getSilverChariotOffhandItem();
         // float alpha = ConfigManager.getClientConfig().silverChariotSettings.silverChariotAfterimageOpacity;
         boolean renderAfterimages = ConfigManager.getClientConfig().silverChariotSettings.silverChariotRenderAfterimages;
-        boolean renderAfterimagesInFirstPerson = ConfigManager.getClientConfig().silverChariotSettings.silverChariotShouldRenderAfterimagesWhileUserInFirstPerson;
+        boolean renderAfterimagesInFirstPerson = ConfigManager.getClientConfig().silverChariotSettings.shouldRenderAfterimagesWhileUserInFirstPersonSC;
         boolean isInPowerInventory = mobEntity.getUser() instanceof Player player && player.containerMenu instanceof PowerInventoryMenu;
         boolean isStandVisible = this.model.stand.visible;
         LocalPlayer lp = Minecraft.getInstance().player;
@@ -284,6 +323,8 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
                 scm.resetSkipDraw();
             } else if (model instanceof SilverChariotPharaohModel<SilverChariotEntity> scpm) {
                 scpm.resetSkipDraw();
+            } else if (model instanceof SilverChariotAnubisModel<SilverChariotEntity> scam) {
+                scam.resetSkipDraw();
             }
             this.renderAfterimages(mobEntity, entityYaw, partialTicks, matrixStack, vertexConsumerProvider, packedLight, alpha);
             this.model.stand.visible = isStandVisible;

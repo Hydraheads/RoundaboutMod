@@ -77,6 +77,10 @@ public class ZItemInHandLayer<T extends LivingEntity, M extends EntityModel<T> &
             ci.cancel();
             return;
         }
+        if (((StandUser) entity).roundabout$getStandPowers() instanceof PowersSilverChariot PSC && (PSC.getArmSummonActive() || PowerTypes.hasHandsActive(entity)) && PowerTypes.isUsingStand(entity)) {
+            ci.cancel();
+            return;
+        }
 
 
         dominant$Hand = entity.getMainArm() == HumanoidArm.RIGHT;
