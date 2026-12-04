@@ -354,7 +354,7 @@ public class ForgeEntities {
             );
     public static final RegistryObject<EntityType<SpinMaster>> SPIN_MASTER =
             ENTITY_TYPES.register("spin_master", () ->
-                    EntityType.Builder.of(SpinMaster::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(10).
+                    EntityType.Builder.of(SpinMaster::new, MobCategory.MISC).sized(0.6F, 1.95F).clientTrackingRange(10).
                             build(new ResourceLocation(Roundabout.MOD_ID, "spin_master").toString())
             );
     public static final RegistryObject<EntityType<ZombieHorseMural>> ZOMBIE_HORSE_MURAL =
