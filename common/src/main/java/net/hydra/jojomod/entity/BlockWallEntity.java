@@ -193,7 +193,7 @@ public class BlockWallEntity extends Entity {
             }
 
             // GE tree reflection
-            if (!level().isClientSide() && isGoldExperienceTree && $$0.getEntity() instanceof LivingEntity LE) {
+            if (!level().isClientSide() && isGoldExperienceTree && $$0.getEntity() instanceof LivingEntity LE && !$$0.isIndirect()) {
                 if (this.creator == null || LE != this.creator) {
                     long gameTime = this.level().getGameTime();
                     UUID groupId = this.treeId != null ? this.treeId : this.uuid;

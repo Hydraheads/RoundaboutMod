@@ -15,6 +15,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -22,6 +23,7 @@ import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -39,6 +41,10 @@ public class ReturningObjectEntity extends ThrowableItemProjectile {
 
     private static final EntityDataAccessor<BlockPos> BOX_START = SynchedEntityData.defineId(ReturningObjectEntity.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<BlockPos> BOX_END = SynchedEntityData.defineId(ReturningObjectEntity.class, EntityDataSerializers.BLOCK_POS);
+
+    // spin trap tree thing
+    private static final EntityDataAccessor<Boolean> TRAP_MODE = SynchedEntityData.defineId(ReturningObjectEntity.class, EntityDataSerializers.BOOLEAN);
+    private boolean ignoreCollision = false;
 
 
     public ReturningObjectEntity(EntityType<? extends ThrowableItemProjectile> $$0, Level $$1) {
@@ -77,6 +83,7 @@ public class ReturningObjectEntity extends ThrowableItemProjectile {
             this.getEntityData().define(BOX_START, BlockPos.ZERO);
             this.getEntityData().define(BOX_END, BlockPos.ZERO);
             this.getEntityData().define(LIFETIME, 0);
+            this.getEntityData().define(TRAP_MODE, false);
         }
     }
 
@@ -100,7 +107,12 @@ public class ReturningObjectEntity extends ThrowableItemProjectile {
             int[] array = compoundTag.getIntArray("box_end");
             this.entityData.set(BOX_END,new BlockPos(array[0],array[1],array[2]));
         }
-
+        if (compoundTag.contains("trap_mode")) {
+            this.entityData.set(TRAP_MODE, compoundTag.getBoolean("trap_mode"));
+        }
+        if (compoundTag.contains("ignore_collision")) {
+            this.ignoreCollision = compoundTag.getBoolean("ignore_collision");
+        }
     }
 
     @Override
@@ -122,7 +134,7 @@ public class ReturningObjectEntity extends ThrowableItemProjectile {
                 startPos.getY(),
                 startPos.getZ()
         };
-        BlockPos endPos = getBoxStart();
+        BlockPos endPos = getBoxEnd();
         int[] end = {
                 endPos.getX(),
                 endPos.getY(),
@@ -130,6 +142,8 @@ public class ReturningObjectEntity extends ThrowableItemProjectile {
         };
         compoundTag.putIntArray("box_start",start );
         compoundTag.putIntArray("box_end",end );
+        compoundTag.putBoolean("trap_mode", this.isTrapMode());
+        compoundTag.putBoolean("ignore_collision", this.ignoreCollision);
     }
 
 
@@ -171,15 +185,21 @@ public class ReturningObjectEntity extends ThrowableItemProjectile {
             this.setLifetime(this.getLifetime() - 1);
             this.setDeltaMovement(this.getDeltaMovement().scale(0.85F));
             if (this.getLifetime() == 0) {
-                this.setDeltaMovement(this.getDeltaMovement().reverse());
+                this.setDeltaMovement(this.isTrapMode() ? Vec3.ZERO : this.getDeltaMovement().reverse());
                 this.hasImpulse = true;
+            }
+        } else if (this.isTrapMode()) {
+            this.setDeltaMovement(Vec3.ZERO);
+            if (!this.level().isClientSide() && !this.level().isLoaded(this.blockPosition())) {
+                this.level().setBlockAndUpdate(this.getReturnPos(), this.getState());
+                this.discard();
             }
         } else {
             if (ticks > 0) {ticks--;}
 
             BlockPos ret = this.getReturnPos();
             if (ret != null) {
-                Vec3 center = ret.getCenter();
+                Vec3 center = this.ignoreCollision ? new Vec3(ret.getX() + 0.5D, ret.getY(), ret.getZ() + 0.5D) : ret.getCenter();
                 if (!this.level().isClientSide()) {
                     BlockPos start = getBoxStart();
                     BlockPos end = getBoxEnd();
@@ -187,14 +207,18 @@ public class ReturningObjectEntity extends ThrowableItemProjectile {
                             start.getX(), start.getY(), start.getZ(),
                             end.getX(), end.getY(), end.getZ()).inflate(1.05F));
                     entities.removeIf(entity -> !entity.isPickable() || entity instanceof ReturningObjectEntity || entity instanceof StandEntity);
-                    if (entities.isEmpty() && this.level().getBlockState(this.getReturnPos()).isAir() ) {
-                        Vec3 dir = center.subtract(this.getPosition(0)).normalize();
+                    BlockState state = this.level().getBlockState(ret);
+                    if ((this.ignoreCollision || entities.isEmpty()) && (state.isAir() || state.is(Blocks.WATER) || state.is(Blocks.LAVA) || state.is(BlockTags.LEAVES))) {
+                        double speed = this.ignoreCollision ? 0.35D : 1.0D;
+                        Vec3 dir = center.subtract(this.getPosition(0)).normalize().scale(speed);
                         this.setDeltaMovement(dir);
-                        if (this.getPosition(0).distanceTo(center) <= 1) {
+                        this.hasImpulse = true;
+                        if (this.getPosition(0).distanceTo(center) <= speed) {
                             this.level().setBlockAndUpdate(ret, this.getState());
                             this.level().blockUpdated(ret,Blocks.AIR);
+                            this.discard();
 
-                            BlockPos s = this.getBoxStart();
+                        /*    BlockPos s = this.getBoxStart();
                             BlockPos e = this.getBoxEnd();
                             int Sx = Math.min(s.getX(), e.getX());
                             int Sy = Math.min(s.getY(), e.getY());
@@ -206,18 +230,31 @@ public class ReturningObjectEntity extends ThrowableItemProjectile {
                                 for(int y=Sy;y<Ey-Sy;y++) {
                                     for(int z=Sz;z<Ez-Sz;z++) {
                                         BlockPos updater = new BlockPos(x,y,z);
-                                        Roundabout.LOGGER.info(""+updater);
                                         this.level().blockUpdated(updater,Blocks.AIR);
                                     }
                                 }
-                            }
+                            } */
 
-                            this.discard();
                         }
                     }
                 }
             }
         }
+    }
+
+    public void setTrapMode(boolean trap) {
+        this.entityData.set(TRAP_MODE, trap);
+        if (trap) {
+            this.ignoreCollision = true;
+        }
+    }
+
+    public boolean isTrapMode() {
+        return this.entityData.get(TRAP_MODE);
+    }
+
+    public void releaseTrap() {
+        this.entityData.set(TRAP_MODE, false);
     }
 
     private static final int MAX_TICKS = 20;
