@@ -96,6 +96,7 @@ public class RoundaboutFabricClient implements ClientModInitializer {
         MenuScreens.register(FabricMenus.DIVER_DOWN_STONECUTTER, DiverDownStonecutterScreen::new);
         MenuScreens.register(FabricMenus.DIVER_DOWN_LOOM, DiverDownLoomScreen::new);
         //DD menus end
+        MenuScreens.register(FabricMenus.DIVINATION_TABLE, DivinationTableScreen::new);
         MenuScreens.register(FabricMenus.GAMBLING_TABLE, GamblingTableScreen::new);
         MenuScreens.register(FabricMenus.LYIN_EYES_INVENTORY, LyinEyesInventoryScreen::new);
         registerWhitesnakeClient();

@@ -1,8 +1,11 @@
 package net.hydra.jojomod.mixin.shaders;
 
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IShaderGameRenderer;
+import net.hydra.jojomod.client.AirLensClientRender;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandUser;
@@ -141,6 +144,7 @@ public abstract class ShaderGameRenderer implements IShaderGameRenderer {
         try {
             RCoreShader.roundabout$meltDodgeProgram = Objects.requireNonNull(roundabout$registerShader(provider, "meltdodge")).getProgram();
             RCoreShader.roundabout$loveTrainProgram = Objects.requireNonNull(roundabout$registerShader(provider, "lovetrainlines")).getProgram();
+            RCoreShader.roundabout$airLensProgram = Objects.requireNonNull(roundabout$registerShader(provider, "air_lens")).getProgram();
         } catch(Exception e) {
             //put shader debug stuff here
             Roundabout.LOGGER.info("Oops, something went wrong loading shaders");
@@ -175,6 +179,7 @@ public abstract class ShaderGameRenderer implements IShaderGameRenderer {
     private void roundabout$renderLevel(float $$0, long $$1, PoseStack $$2, CallbackInfo ci) {
         // TODO: copy the old depth buffer to a texture
         roundabout$frameCount++;
+        AirLensClientRender.onRenderTickStart();
     }
 
     @Inject(method = "checkEntityPostEffect(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "TAIL"), cancellable = true)

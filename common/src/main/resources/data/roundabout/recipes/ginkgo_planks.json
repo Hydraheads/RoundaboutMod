@@ -3,6 +3,15 @@
   "ingredients": [
     {
       "item": "roundabout:ginkgo_log"
+    },
+    {
+      "item": "roundabout:ginkgo_wood"
+    },
+    {
+      "item": "roundabout:stripped_ginkgo_log"
+    },
+    {
+      "item": "roundabout:stripped_ginkgo_wood"
     }
   ],
   "result": {

@@ -1290,6 +1290,12 @@ public class StandIcons {
 
     public static final ResourceLocation SPIN_PLACEHOLDER = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/powers/spin/placeholder.png");
+    public static final ResourceLocation SPIN_DRILL_THROW = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/drill_throw.png");
+    public static final ResourceLocation SPIN_AIR_DISTORTION = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/air_distortion.png");
+    public static final ResourceLocation SPIN_ITEM_THROW = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/item_throw.png");
 
     // spin icons end
 

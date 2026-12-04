@@ -2,16 +2,19 @@ package net.hydra.jojomod.powers.power_types;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
+import net.hydra.jojomod.access.IMob;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.gui.PowerInventoryScreen;
+import net.hydra.jojomod.entity.AirLensEntity;
 import net.hydra.jojomod.entity.DNACreationEntity;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.projectile.SteelBallEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.index.PowerIndex;
+import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.powers.GeneralPowers;
@@ -31,11 +34,16 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.monster.AbstractSkeleton;
+import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector2i;
 
@@ -50,7 +58,8 @@ public class SpinGeneralPowers extends GeneralPowers {
             SELECT_DOCTOR = 54,
             SELECT_TECHNICIAN = 55,
             SELECT_KNIGHT = 56,
-            TECHNICIAN_THROW = 57;
+            TECHNICIAN_THROW = 57,
+            AIR_DISTORTION = 58;
 
     // for technician throw
     private UUID activeTechBallUUID = null;
@@ -114,6 +123,10 @@ public class SpinGeneralPowers extends GeneralPowers {
             case SKILL_3_NORMAL -> {
                 dash();
             }
+            // air lens
+            case SKILL_4_CROUCH -> {
+                tryAirDistortion();
+            }
         }
     }
 
@@ -135,8 +148,51 @@ public class SpinGeneralPowers extends GeneralPowers {
         if (move == TECHNICIAN_THROW) {
             return executeTechnicianThrow();
         }
+        if (move == AIR_DISTORTION) {
+            return executeAirDistortion();
+        }
         return super.setPowerOther(move, lastMove);
     }
+
+    // air distortion start
+
+    private void tryAirDistortion() {
+        ((StandUser) this.getSelf()).roundabout$tryPower(AIR_DISTORTION, true);
+        tryPowerPacket(AIR_DISTORTION);
+    }
+
+    private boolean executeAirDistortion() {
+        if (this.self.level().isClientSide()) {
+            return false;
+        }
+
+        Vec3 chestPos = new Vec3(this.self.getX(), this.self.getY() + 1.2D, this.self.getZ());
+        Vec3 spawnPos = chestPos.add(this.self.getLookAngle().scale(1.3D));
+        AirLensEntity airLens = new AirLensEntity(this.self.level(), spawnPos.x, spawnPos.y, spawnPos.z, 7F, 400);
+
+        if(this.self.level().addFreshEntity(airLens)){
+            // confuses nearby mobs
+            AABB searchBox = this.self.getBoundingBox().inflate(15);
+            for (Entity target : this.self.level().getEntitiesOfClass(LivingEntity.class, searchBox,
+                    e -> e != this.self
+                            && !PowerTypes.isInADifferentExistence(e, this.self)
+                            && e.isAlive()
+                            && !MainUtil.isBossMob(e)
+                            && !(e instanceof Player)
+                            && !(e instanceof AbstractSkeleton))) {
+                if (!MainUtil.blockConfusionTicks(target)) {
+                    ((IMob) target).roundabout$setConfusionTicks(20);
+                }
+            }
+            this.setPowerNone();
+            return true;
+        }
+
+        this.setPowerNone();
+        return false;
+    }
+
+    // air distortion end
 
     // technician mining move thing start
 
@@ -480,36 +536,74 @@ public class SpinGeneralPowers extends GeneralPowers {
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
         if(!((IPlayerEntity) this.self).rdbt$getSpinData().canLearnPaths()) {
-            // Ability 2 (X) (item throw
-            setSkillIcon(context, x, y, 2, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2);
+            // Ability 2 (X) (item throw)
+            if (!isHoldingSneak()) {
+                setSkillIcon(context, x, y, 2, StandIcons.SPIN_ITEM_THROW, PowerIndex.SKILL_2);
+            }
             // Ability 3 (C)
             setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
         }
         else {
             // Ability 1 (Z)
-            setSkillIcon(context, x, y, 1, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_1);
+            if (isHoldingSneak()) {
+                setSkillIcon(context, x, y, 1, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_1_SNEAK);
+            } else {
+                setSkillIcon(context, x, y, 1, StandIcons.SPIN_DRILL_THROW, PowerIndex.SKILL_1);
+            }
             // Ability 2 (X)
-            setSkillIcon(context, x, y, 2, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2);
+            if (isHoldingSneak()) {
+                setSkillIcon(context, x, y, 2, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2_SNEAK);
+            } else {
+                setSkillIcon(context, x, y, 2, StandIcons.SPIN_ITEM_THROW, PowerIndex.SKILL_2);
+            }
             // Ability 3 (C)
             setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
             // Ability 4 (V)
-            setSkillIcon(context, x, y, 4, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_4);
+            if (isHoldingSneak()) {
+                setSkillIcon(context, x, y, 4, StandIcons.SPIN_AIR_DISTORTION, PowerIndex.SKILL_4_SNEAK);
+            } else {
+                setSkillIcon(context, x, y, 4, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_4);
+            }
         }
     }
 
+    // thank you jacob box, you're so real for this
     @Override
-    public List<AbilityIconInstance> drawGUIIcons(GuiGraphics context, float delta, int mouseX, int mouseY, int leftPos, int topPos, byte level, boolean bypass) {
+    public List<AbilityIconInstance> drawGUIIcons(GuiGraphics context, float delta, int mouseX, int mouseY, int leftPos,
+                                                  int topPos, byte level, boolean bypass) {
         List<AbilityIconInstance> $$1 = Lists.newArrayList();
-        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 20, topPos + 80, 0, "ability.roundabout.spin_placeholder",
-                "instruction.roundabout.passive", StandIcons.SPIN_PLACEHOLDER, 1, level, bypass));
-        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 20, topPos + 99, 0, "ability.roundabout.spin_placeholder",
-                "instruction.roundabout.passive", StandIcons.SPIN_PLACEHOLDER,2,level,bypass));
-        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 20, topPos + 118, 0, "ability.roundabout.spin_placeholder",
-                "instruction.roundabout.passive", StandIcons.SPIN_PLACEHOLDER,2,level,bypass));
-        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 39, topPos + 80, 0, "ability.roundabout.spin_placeholder",
-                "instruction.roundabout.use_item", StandIcons.SPIN_PLACEHOLDER,2,level,bypass));
-        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 39, topPos + 99, 0, "ability.roundabout.spin_placeholder",
-                "instruction.roundabout.use_item", StandIcons.SPIN_PLACEHOLDER,2,level,bypass));
+        boolean canContinue = true;
+        for (int i = 0; canContinue; i++) {
+            int leftOffset = 20 + (19 * (i / 3));
+            int topOffset = 80 + (19 * (i % 3));
+            switch (i) {
+                case 0 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
+                        "ability.roundabout.spin_drill_throw", "instruction.roundabout.press_skill",
+                        StandIcons.SPIN_DRILL_THROW, 1, level, bypass));
+                case 1 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
+                        "ability.roundabout.spin_placeholder", "instruction.roundabout.passive",
+                        StandIcons.SPIN_PLACEHOLDER, 1, level, bypass));
+                case 2 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
+                        "ability.roundabout.spin_item_throw", "instruction.roundabout.press_skill",
+                        StandIcons.SPIN_ITEM_THROW, 2, level, bypass));
+                case 3 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
+                        "ability.roundabout.spin_placeholder", "instruction.roundabout.passive",
+                        StandIcons.SPIN_PLACEHOLDER, 2, level, bypass));
+                case 4 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
+                        "ability.roundabout.spin_placeholder", "instruction.roundabout.passive",
+                        StandIcons.SPIN_PLACEHOLDER, 3, level, bypass));
+                case 5 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
+                        "ability.roundabout.spin_placeholder", "instruction.roundabout.passive",
+                        StandIcons.SPIN_PLACEHOLDER, 3, level, bypass));
+                case 6 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
+                        "ability.roundabout.spin_placeholder", "instruction.roundabout.passive",
+                        StandIcons.SPIN_PLACEHOLDER, 4, level, bypass));
+                case 7 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
+                        "ability.roundabout.spin_air_distortion", "instruction.roundabout.press_skill_crouch",
+                        StandIcons.SPIN_AIR_DISTORTION, 4, level, bypass));
+                default -> canContinue = false;
+            }
+        }
         return $$1;
     }
 
