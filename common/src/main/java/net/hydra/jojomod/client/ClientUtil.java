@@ -1936,6 +1936,7 @@ public class ClientUtil {
        // Minecraft.getInstance().setScreen(new MandomClockChangeScreen());
     }
     public static void openBombConfigScreen() {Minecraft.getInstance().setScreen(new BombConfigScreen());}
+    public static void openSmellConfigScreen(PowersKingNothing PKN) {Minecraft.getInstance().setScreen(new KNSmellConfigScreen(PKN));}
     public static void openMemoryRecordScreen(boolean recording){Minecraft.getInstance().setScreen(new MemoryRecordScreen(recording));}
     public static void openTuskActScreen(){Minecraft.getInstance().setScreen(new TuskActScreen());}
     public static void openNailScreen(){Minecraft.getInstance().setScreen(new NailColorChangeScreen());}
