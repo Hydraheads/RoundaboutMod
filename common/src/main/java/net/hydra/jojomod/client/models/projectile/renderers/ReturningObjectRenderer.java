@@ -57,7 +57,8 @@ public class ReturningObjectRenderer<T extends ReturningObjectEntity>
         poseStack.pushPose();
 
         float ticks = entity.getTicks(f);
-        poseStack.scale( this.scale*3, this.scale*3, this.scale*3);
+        float s = entity.isTrapMode() ? this.scale * 4.0f : this.scale * 3.0f;
+        poseStack.scale(s, s, s);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0f));
       //  poseStack.rotateAround(new Quaternionf().fromAxisAngleDeg(0,1,0,ticks*340)  ,0,0,0);
       //  poseStack.rotateAround(new Quaternionf().fromAxisAngleDeg(1,0,0,ticks*-200),0,0,0);
