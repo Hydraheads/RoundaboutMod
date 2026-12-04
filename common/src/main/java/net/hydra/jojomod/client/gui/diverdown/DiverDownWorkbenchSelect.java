@@ -88,7 +88,8 @@ public class DiverDownWorkbenchSelect extends Screen implements NoCancelInputScr
     }
     @Override
     public boolean keyReleased(int $$0, int $$1, int $$2) {
-        if (this.minecraft != null && !roundabout$sameKeyOne(KeyInputRegistry.abilityFourKey)) {
+        if (this.minecraft != null && !(roundabout$sameKeyOne(KeyInputRegistry.abilityFourKey) && roundabout$sameKeyOne(
+                KeyInputRegistry.guardKey))) {
             this.selectHoveredWorkbench();
             this.minecraft.setScreen(null);
             if (this.minecraft.player != null){
