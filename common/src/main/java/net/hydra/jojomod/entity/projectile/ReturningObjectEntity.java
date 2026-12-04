@@ -22,6 +22,7 @@ import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -187,14 +188,16 @@ public class ReturningObjectEntity extends ThrowableItemProjectile {
                             start.getX(), start.getY(), start.getZ(),
                             end.getX(), end.getY(), end.getZ()).inflate(1.05F));
                     entities.removeIf(entity -> !entity.isPickable() || entity instanceof ReturningObjectEntity || entity instanceof StandEntity);
-                    if (entities.isEmpty() && this.level().getBlockState(this.getReturnPos()).isAir() ) {
+                    BlockState state = this.level().getBlockState(this.getReturnPos());
+                    if (entities.isEmpty() && (state.isAir() || state.is(Blocks.WATER) || state.is(Blocks.LAVA) ) ) {
                         Vec3 dir = center.subtract(this.getPosition(0)).normalize();
                         this.setDeltaMovement(dir);
                         if (this.getPosition(0).distanceTo(center) <= 1) {
                             this.level().setBlockAndUpdate(ret, this.getState());
                             this.level().blockUpdated(ret,Blocks.AIR);
+                            this.discard();
 
-                            BlockPos s = this.getBoxStart();
+                        /*    BlockPos s = this.getBoxStart();
                             BlockPos e = this.getBoxEnd();
                             int Sx = Math.min(s.getX(), e.getX());
                             int Sy = Math.min(s.getY(), e.getY());
@@ -206,13 +209,11 @@ public class ReturningObjectEntity extends ThrowableItemProjectile {
                                 for(int y=Sy;y<Ey-Sy;y++) {
                                     for(int z=Sz;z<Ez-Sz;z++) {
                                         BlockPos updater = new BlockPos(x,y,z);
-                                        Roundabout.LOGGER.info(""+updater);
                                         this.level().blockUpdated(updater,Blocks.AIR);
                                     }
                                 }
-                            }
+                            } */
 
-                            this.discard();
                         }
                     }
                 }
