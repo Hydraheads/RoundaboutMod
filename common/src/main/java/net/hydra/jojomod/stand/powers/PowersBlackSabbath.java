@@ -122,6 +122,7 @@ public class PowersBlackSabbath extends NewDashPreset {
                                         BE.setMeleeInteractionTicks(-1);
                                         BE.killSoul();
                                         ((StandUser) LE).roundabout$setGrabberSabbath(0);
+                                        if(LE instanceof Mob mob){mob.setNoAi(false);}
                                     }
                                 }
                             }
@@ -137,6 +138,7 @@ public class PowersBlackSabbath extends NewDashPreset {
                                         BE.setMeleeInteractionTicks(-1);
                                         BE.killSoul();
                                         ((StandUser) LE).roundabout$setGrabberSabbath(0);
+                                        if(LE instanceof Mob mob){mob.setNoAi(false);}
                                     }
                                 }
                                 removeTargetEntities(value);
@@ -260,6 +262,7 @@ public class PowersBlackSabbath extends NewDashPreset {
             Entity e = be.level().getEntity(be.getGrabbing());
             if(e != null && e instanceof LivingEntity l) {
                 ((StandUser)l).roundabout$setGrabberSabbath(0);
+                if(l instanceof Mob mob){mob.setNoAi(false);}
                 be.killSoul();
             }
             killTargetListClient();
@@ -305,6 +308,7 @@ public class PowersBlackSabbath extends NewDashPreset {
             if(this.getStandEntity(self) instanceof BlackSabbathEntity BE){
                 if(BE.level().getEntity(BE.getGrabbing()) != null) {
                     ((StandUser)BE.level().getEntity(BE.getGrabbing())).roundabout$setGrabberSabbath(0);
+                    if(BE.level().getEntity(BE.getGrabbing()) instanceof Mob mob){mob.setNoAi(false);}
                     BE.killSoul();
                 }
             }
@@ -688,6 +692,16 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
         return super.tryPower(move, forced);
     }
 
+    private Vec3 spawnPos = null;
+
+    public Vec3 getSpawnPos() {
+        return spawnPos;
+    }
+
+    public void setSpawnPos(Vec3 vec3) {
+        spawnPos = vec3;
+    }
+
     private BlockPos getValidPlacement(){
         Direction gravityDirection = GravityAPI.getGravityDirection(self);
         Vec3 lvec = Vec3.ZERO;
@@ -772,32 +786,23 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
 
         if(tickBeforeHunt > 0){
             tickBeforeHunt--;
-            if(tickBeforeHunt == 1){
-                if(!this.isClient() && this.spawnTarget() != null && this.self.level() instanceof ServerLevel sl){
-                    if(spawnTarget() != null && findBlackSabbathSpawnPosition(sl,spawnTarget(), getBaseDistance()) != null) {
-                            createTheMightyHunterOfTheShadows((findBlackSabbathSpawnPosition(sl, spawnTarget(), getBaseDistance())));
+            if(tickBeforeHunt == 1) {
+                if (!this.isClient() && this.spawnTarget() != null && this.self.level() instanceof ServerLevel sl) {
+                    System.out.println(getSpawnPos());
+                    if (getSpawnPos() != null) {
+                        createTheMightyHunterOfTheShadows(getSpawnPos());
+                        setSpawnPos(null);
                     } else {
-                        if(findBlackSabbathSpawnPosition(sl, spawnTarget(), getBaseDistance()) != null){
-                        Vec3 vec3 = new Vec3(findBlackSabbathSpawnPosition(sl, spawnTarget(), getBaseDistance()).x, findBlackSabbathSpawnPosition(sl, spawnTarget(), getBaseDistance()).y, findBlackSabbathSpawnPosition(sl, spawnTarget(), getBaseDistance()).z);
-                        if(vec3 != null){
-                            createTheMightyHunterOfTheShadows(vec3);
-                        } else {
                             setNull();
-                            if(this.getSelf() instanceof Player PE){
+                            if (this.getSelf() instanceof Player PE) {
                                 PE.displayClientMessage(Component.translatable("text.roundabout.failed_black_sabbath_summon"), true);
                             }
                             return;
-                        }
-                    } else {
-                            setNull();
-                            if(this.getSelf() instanceof Player PE){
-                                PE.displayClientMessage(Component.translatable("text.roundabout.failed_black_sabbath_summon"), true);
-                            }
-                            return;
-                        }
                     }
                 }
             }
+        } else {
+            setSpawnPos(null);
         }
 
         if(this.getStandEntity(self) != null){
@@ -954,8 +959,32 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
                 );
             }
         }
+        if(!this.isClient() && this.self.level() instanceof ServerLevel sl) {
+            if(spawnTarget() != null) {
+                if (findBlackSabbathSpawnPosition(sl, spawnTarget(), getBaseDistance()) != null){
+                        setSpawnPos(findBlackSabbathSpawnPosition(sl, spawnTarget(), getBaseDistance()));
+                }
+            }
+        }
 
 if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof BlackSabbathEntity be) {
+
+    if(moveMode == 3 && (be.level().getMinBuildHeight() - 10) > (be.getY())){
+        if (be.getGrabbing() != 0) {
+            Entity ent = be.level().getEntity(be.getGrabbing());
+            if (ent != null && ent instanceof LivingEntity LE) {
+                be.setMeleeInteractionTicks(-1);
+                be.killSoul();
+                ((StandUser) LE).roundabout$setGrabberSabbath(0);
+                if(LE instanceof Mob mob){mob.setNoAi(false);}
+                ((StandUser)self).roundabout$setSealedTicks(300);
+            }
+        }
+        if(this.self instanceof Player) {
+            this.clearTargetEntitiesOnStandDeath();
+        }
+    }
+
     DimensionType t = be.level().dimensionType();
     DimensionType T = this.getSelf().level().dimensionType();
     if (t != T) {
@@ -972,6 +1001,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                         be.setMeleeInteractionTicks(-1);
                         be.killSoul();
                         ((StandUser) LE).roundabout$setGrabberSabbath(0);
+                        if(LE instanceof Mob mob){mob.setNoAi(false);}
                     }
                 }
                 if(this.self instanceof Player) {
@@ -987,7 +1017,6 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             StandEntity s = this.getStandEntity(this.getSelf());
             if(s != null && s instanceof BlackSabbathEntity BE){
                 if(BE.targetSabbath() instanceof Player p){
-                    System.out.println(BE.isWideSkin(p));
                     int slim = BE.isWideSkin(p) ? 1 : 0;
 
                     if(BE.isWideSkin(p) != BE.getSlimSoul()) {
@@ -1069,11 +1098,12 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
 
     void spawnTp(LivingEntity le){
         if(!this.isClient() && this.self.level() instanceof ServerLevel sl) {
-            if(findBlackSabbathSpawnPosition(sl, le, getBaseDistance()) != null) {
+            if(getSpawnPos() != null) {
                 if (this.getStandEntity(this.getSelf()) != null && this.getStandEntity(this.getSelf()) instanceof BlackSabbathEntity BE) {
                     BE.discard();
                 }
-                createTheMightyHunterOfTheShadows((findBlackSabbathSpawnPosition(sl, le, getBaseDistance())));
+                createTheMightyHunterOfTheShadows(getSpawnPos());
+                setSpawnPos(null);
             }
         }
     }
@@ -1111,9 +1141,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
     ) {
         int attempts = 110;
         double minDistance = ((lent.getBbWidth()*0.5F)+0.4F);
-
         /*Just to make sure it summons in the right place :)*/
-
         for (int i = 0; i < attempts; i++) {
             double angle = Math.random() * Math.PI * 2.0D;
             double distance = minDistance
@@ -1123,8 +1151,6 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             int baseY = Mth.floor(lent.getY());
             double y = Mth.floor(baseY);
             Vec3 candidate = new Vec3(x, y, z);
-            BlockPos bpos = BlockPos.containing(x, y, z);
-            var blockState = this.self.level().getBlockState(bpos);
             BlockPos Twobpos = BlockPos.containing(x, y - 0.1f, z);
             var blockStateXtra = this.self.level().getBlockState(Twobpos);
             AABB yesbox = ModEntities.BLACK_SABBATH.getAABB(lent.getX(), Mth.floor(lent.getY()), lent.getZ());
@@ -1133,66 +1159,10 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                     candidate.y - lent.getY(),
                     candidate.z - lent.getZ()
             );
-            if (level.noCollision(lent, testBox) && !blockState.is(Blocks.LAVA) && !blockStateXtra.isAir() && checkIfBposIsInDark(candidate)) {
+            if (level.noCollision(lent, testBox) && !blockStateXtra.isAir() && checkIfBposIsInDark(candidate)) {
                 return candidate;
-            } else if (i > 80) {
-                if (self.getY() >= lent.getY()) {
-                    for (int yOffset = 0; yOffset >= -9; yOffset--) {
-                        for (int i3 = 0; i3 < attempts; i3++) {
-                            double angle3 = Math.random() * Math.PI * 2.0D;
-                            double distance3 = minDistance
-                                    + Math.sqrt(Math.random()) * (radius - minDistance);
-                            double x3 = lent.getX() + Math.cos(angle3) * distance3;
-                            double z3 = lent.getZ() + Math.sin(angle3) * distance3;
-                            int baseY3 = Mth.floor(lent.getY());
-                            double y3 = Mth.floor(baseY3 + yOffset);
-                            Vec3 candidate3 = new Vec3(x3, y3, z3);
-                            BlockPos bpos3 = BlockPos.containing(x3, y3, z3);
-                            var blockState3 = this.self.level().getBlockState(bpos3);
-                            BlockPos Twobpos3 = BlockPos.containing(x, y - 0.1f, z);
-                            var blockStateXtra3 = this.self.level().getBlockState(Twobpos3);
-                            AABB yesbox3 = ModEntities.BLACK_SABBATH.getAABB(lent.getX(), Mth.floor(lent.getY()), lent.getZ());
-                            AABB testBox3 = yesbox3.move(
-                                    candidate3.x - lent.getX(),
-                                    candidate3.y - lent.getY(),
-                                    candidate3.z - lent.getZ()
-                            );
-                            ;
-                            if (level.noCollision(lent, testBox3) && !blockState3.is(Blocks.LAVA) && !blockStateXtra3.isAir() && checkIfBposIsInDark(candidate3)) {
-                                return candidate3;
-                            } else if (yOffset == 13 && i3 > 90) {
-                                for (int yOffset2 = 0; yOffset2 <= 9; yOffset2++) {
-                                    for (int i2 = 0; i2 < attempts; i2++) {
-                                        double distance2 = minDistance
-                                                + Math.sqrt(Math.random()) * (radius - minDistance);
-                                        double x2 = lent.getX() + Math.cos(angle) * distance2;
-                                        double z2 = lent.getZ() + Math.sin(angle) * distance2;
-                                        double y2 = Mth.floor(baseY + yOffset2);
-                                        Vec3 candidate2 = new Vec3(x2, y2, z2);
-                                        BlockPos bpos2 = BlockPos.containing(x, y2, z);
-                                        var blockState2 = this.self.level().getBlockState(bpos2);
-                                        BlockPos Twobpos2 = BlockPos.containing(x, y - 0.1f, z);
-                                        var blockStateXtra2 = this.self.level().getBlockState(Twobpos2);
-                                        AABB yesbox2 = ModEntities.BLACK_SABBATH.getAABB(lent.getX(), lent.getY(), lent.getZ());
-                                        AABB testBox2 = yesbox2.move(
-                                                candidate2.x - lent.getX(),
-                                                candidate2.y - lent.getY(),
-                                                candidate2.z - lent.getZ()
-                                        );
-                                        if (level.noCollision(lent, testBox2) && !blockState2.is(Blocks.LAVA) && !blockStateXtra2.isAir() && checkIfBposIsInDark(candidate)) {
-                                            if (hasLineOfSight(lent, new Vec3(
-                                                    candidate2.x, candidate2.y + 0.5F, candidate2.z)
-                                            )) {
-                                                return candidate2;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    for (int yOffset = 0; yOffset >= -9; yOffset--) {
+            } else if (i > 105) {
+                for (int yOffset = 0; yOffset <= 6; yOffset++) {
                     for (int i3 = 0; i3 < attempts; i3++) {
                         double angle3 = Math.random() * Math.PI * 2.0D;
                         double distance3 = minDistance
@@ -1202,9 +1172,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                         int baseY3 = Mth.floor(lent.getY());
                         double y3 = Mth.floor(baseY3 + yOffset);
                         Vec3 candidate3 = new Vec3(x3, y3, z3);
-                        BlockPos bpos3 = BlockPos.containing(x3, y3, z3);
-                        var blockState3 = this.self.level().getBlockState(bpos3);
-                        BlockPos Twobpos3 = BlockPos.containing(x, y - 0.1f, z);
+                        BlockPos Twobpos3 = BlockPos.containing(x3, y3, z3);
                         var blockStateXtra3 = this.self.level().getBlockState(Twobpos3);
                         AABB yesbox3 = ModEntities.BLACK_SABBATH.getAABB(lent.getX(), Mth.floor(lent.getY()), lent.getZ());
                         AABB testBox3 = yesbox3.move(
@@ -1212,11 +1180,10 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                                 candidate3.y - lent.getY(),
                                 candidate3.z - lent.getZ()
                         );
-                        ;
-                        if (level.noCollision(lent, testBox3) && !blockState3.is(Blocks.LAVA) && !blockStateXtra3.isAir() && checkIfBposIsInDark(candidate3)) {
+                        if (level.noCollision(lent, testBox3) && !blockStateXtra3.isAir() && checkIfBposIsInDark(candidate3)) {
                             return candidate3;
-                        } else if (yOffset == 13 && i3 > 90) {
-                            for (int yOffset2 = 0; yOffset2 <= 9; yOffset2++) {
+                        } else if (yOffset == 6 && i3 > 108){
+                            for (int yOffset2 = 0; yOffset2 >= -6; yOffset2--) {
                                 for (int i2 = 0; i2 < attempts; i2++) {
                                     double distance2 = minDistance
                                             + Math.sqrt(Math.random()) * (radius - minDistance);
@@ -1224,9 +1191,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                                     double z2 = lent.getZ() + Math.sin(angle) * distance2;
                                     double y2 = Mth.floor(baseY + yOffset2);
                                     Vec3 candidate2 = new Vec3(x2, y2, z2);
-                                    BlockPos bpos2 = BlockPos.containing(x, y2, z);
-                                    var blockState2 = this.self.level().getBlockState(bpos2);
-                                    BlockPos Twobpos2 = BlockPos.containing(x, y - 0.1f, z);
+                                    BlockPos Twobpos2 = BlockPos.containing(x2, y2, z2);
                                     var blockStateXtra2 = this.self.level().getBlockState(Twobpos2);
                                     AABB yesbox2 = ModEntities.BLACK_SABBATH.getAABB(lent.getX(), lent.getY(), lent.getZ());
                                     AABB testBox2 = yesbox2.move(
@@ -1234,21 +1199,17 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                                             candidate2.y - lent.getY(),
                                             candidate2.z - lent.getZ()
                                     );
-                                    if (level.noCollision(lent, testBox2) && !blockState2.is(Blocks.LAVA) && !blockStateXtra2.isAir() && checkIfBposIsInDark(candidate)) {
-                                        if (hasLineOfSight(lent, new Vec3(
-                                                candidate2.x, candidate2.y + 0.5F, candidate2.z)
-                                        )) {
-                                            return candidate2;
-                                        }
+                                    if (level.noCollision(lent, testBox2) && !blockStateXtra2.isAir() && checkIfBposIsInDark(candidate2)) {
+                                        return candidate2;
                                     }
                                 }
                             }
                         }
                     }
                 }
-                }
             }
         }
+
 
         return null;
     }
@@ -1296,7 +1257,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                             if(pos != null) {
                                 BE.absMoveTo(pos.x(), pos.y(), pos.z());
                             } else {
-                                Roundabout.LOGGER.error("Something unexpected happened at PowersBlackSabbath.java line 1204: spawn position is null, canceling stand summon");
+                                Roundabout.LOGGER.error("Something unexpected happened at PowersBlackSabbath.java line 1414: spawn position is null, canceling stand summon");
                                 return;
                             }
                             BE.setYRot(randomInt);
@@ -1586,7 +1547,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             case PowersBlackSabbath.CLIENT_SYNC_REMOVE_TARGET -> {
                 this.setActivePower(PowersBlackSabbath.CLIENT_SYNC_REMOVE_TARGET);
                 if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof BlackSabbathEntity be && be.getGrabbing() != 0){
-                    if(be.level().getEntity(be.getGrabbing()) instanceof LivingEntity e){((StandUser)e).roundabout$setGrabberSabbath(0);/*((StandUser) e).roundabout$updateSealedTicks(-1);*/}
+                    if(be.level().getEntity(be.getGrabbing()) instanceof LivingEntity e){((StandUser)e).roundabout$setGrabberSabbath(0);if(e instanceof Mob mob){mob.setNoAi(false);}/*((StandUser) e).roundabout$updateSealedTicks(-1);*/}
                 }
                 this.setAttackTime(0);
                 Entity target = this.getSelf().level().getEntity(value);
@@ -1600,7 +1561,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                 this.setActivePower(PowersBlackSabbath.CLIENT_SYNC_REMOVE_TARGET_LIST);
                 this.setAttackTime(0);
                 if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof BlackSabbathEntity be){
-                    if(be.level().getEntity(be.getGrabbing()) instanceof LivingEntity e){be.killSoul();((StandUser)e).roundabout$setGrabberSabbath(0);}
+                    if(be.level().getEntity(be.getGrabbing()) instanceof LivingEntity e){be.killSoul();((StandUser)e).roundabout$setGrabberSabbath(0);if(e instanceof Mob mob){mob.setNoAi(false);}}
                 }
                 setTickDown2(40);
                 this.clearTargetEntities();
@@ -1637,6 +1598,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                 be.setMeleeInteractionTicks(-1);
                 be.killSoul();
                 ((StandUser)e).roundabout$setGrabberSabbath(0);
+                if(e instanceof Mob mob){mob.setNoAi(false);}
             }
         }
         if(blackSabbathTargets.contains(LE)) {
@@ -1664,6 +1626,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                         be.setMeleeInteractionTicks(-1);
                         be.killSoul();
                         ((StandUser)e).roundabout$setGrabberSabbath(0);
+                        if(e instanceof Mob mob){mob.setNoAi(false);}
                     }
                 }
                 if(blackSabbathTargets.contains(LE)) {
@@ -1682,7 +1645,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             this.clearTargetEntities();
             setTickDown2(40);
             if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof BlackSabbathEntity be){
-                if(be.level().getEntity(be.getGrabbing()) instanceof LivingEntity e){be.killSoul();((StandUser)e).roundabout$setGrabberSabbath(0);}
+                if(be.level().getEntity(be.getGrabbing()) instanceof LivingEntity e){be.killSoul();((StandUser)e).roundabout$setGrabberSabbath(0);if(e instanceof Mob mob){mob.setNoAi(false);}}
             }
             tryIntPower(PowersBlackSabbath.CLIENT_SYNC_REMOVE_TARGET_LIST, true, 0);
             tryIntPowerPacket(PowersBlackSabbath.CLIENT_SYNC_REMOVE_TARGET_LIST, 0);
