@@ -858,7 +858,6 @@ public class FabricItems {
                         entries.accept(GINKGO_BOAT);
                         entries.accept(GINKGO_CHEST_BOAT);
                         entries.accept(ModBlocks.GINKGO_FALLEN_LEAVES);
-                        entries.accept(ModBlocks.DIVINATION_TABLE);
                         entries.accept(ModBlocks.GODDESS_STATUE_BLOCK);
                         entries.accept(ModBlocks.WALL_STREET_SIGN_DIO);
                         entries.accept(ModBlocks.WALL_STREET_SIGN_RIGHT);
@@ -956,6 +955,7 @@ public class FabricItems {
                     .icon(() -> new ItemStack(AJA)).displayItems((displayContext, entries) -> {
                         //Add all items from the Jojo mod tab here
                     	//entries.accept(ModBlocks.CHESSBOARD_BLOCK);
+                        entries.accept(ModBlocks.DIVINATION_TABLE);
                         entries.accept(STAND_ARROW_SHARD);
                         entries.accept(FALCON_SPAWN_EGG);
                         entries.accept(STAND_DISC_D4C);
