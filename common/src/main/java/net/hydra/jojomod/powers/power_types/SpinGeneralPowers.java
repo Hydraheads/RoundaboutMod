@@ -2,16 +2,19 @@ package net.hydra.jojomod.powers.power_types;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
+import net.hydra.jojomod.access.IMob;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.gui.PowerInventoryScreen;
+import net.hydra.jojomod.entity.AirLensEntity;
 import net.hydra.jojomod.entity.DNACreationEntity;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.projectile.SteelBallEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.index.PowerIndex;
+import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.powers.GeneralPowers;
@@ -31,11 +34,15 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector2i;
 
@@ -50,7 +57,8 @@ public class SpinGeneralPowers extends GeneralPowers {
             SELECT_DOCTOR = 54,
             SELECT_TECHNICIAN = 55,
             SELECT_KNIGHT = 56,
-            TECHNICIAN_THROW = 57;
+            TECHNICIAN_THROW = 57,
+            AIR_DISTORTION = 58;
 
     // for technician throw
     private UUID activeTechBallUUID = null;
@@ -114,6 +122,10 @@ public class SpinGeneralPowers extends GeneralPowers {
             case SKILL_3_NORMAL -> {
                 dash();
             }
+            // air lens
+            case SKILL_4_CROUCH -> {
+                tryAirDistortion();
+            }
         }
     }
 
@@ -135,8 +147,50 @@ public class SpinGeneralPowers extends GeneralPowers {
         if (move == TECHNICIAN_THROW) {
             return executeTechnicianThrow();
         }
+        if (move == AIR_DISTORTION) {
+            return executeAirDistortion();
+        }
         return super.setPowerOther(move, lastMove);
     }
+
+    // air distortion start
+
+    private void tryAirDistortion() {
+        ((StandUser) this.getSelf()).roundabout$tryPower(AIR_DISTORTION, true);
+        tryPowerPacket(AIR_DISTORTION);
+    }
+
+    private boolean executeAirDistortion() {
+        if (this.self.level().isClientSide()) {
+            return false;
+        }
+
+        Vec3 chestPos = new Vec3(this.self.getX(), this.self.getY() + 1.2D, this.self.getZ());
+        Vec3 spawnPos = chestPos.add(this.self.getLookAngle().scale(1.3D));
+        AirLensEntity airLens = new AirLensEntity(this.self.level(), spawnPos.x, spawnPos.y, spawnPos.z, 7F, 400);
+
+        if(this.self.level().addFreshEntity(airLens)){
+            // confuses nearby mobs
+            AABB searchBox = this.self.getBoundingBox().inflate(15);
+            for (Entity target : this.self.level().getEntitiesOfClass(LivingEntity.class, searchBox,
+                    e -> e != this.self
+                            && !PowerTypes.isInADifferentExistence(e, this.self)
+                            && e.isAlive()
+                            && !MainUtil.isBossMob(e)
+                            && !(e instanceof Player))) {
+                if (!MainUtil.blockConfusionTicks(target)) {
+                    ((IMob) target).roundabout$setConfusionTicks(30);
+                }
+            }
+            this.setPowerNone();
+            return true;
+        }
+
+        this.setPowerNone();
+        return false;
+    }
+
+    // air distortion end
 
     // technician mining move thing start
 
