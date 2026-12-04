@@ -548,6 +548,12 @@ public class StandIcons {
 
     public static final ResourceLocation BAD_COMPANY_TROOP_DROP = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/bad_company/troop_summon.png");
+    public static final ResourceLocation BAD_COMPANY_BUNDLE_DROP = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/bad_company/bundle_summon.png");
+    public static final ResourceLocation BAD_COMPANY_TANK_DROP = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/bad_company/tank_summon.png");
+    public static final ResourceLocation BAD_COMPANY_WIP = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/bad_company/wip.png");
     public static final ResourceLocation BAD_COMPANY_TROOP_RECALL = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/bad_company/troop_recall.png");
     public static final ResourceLocation BAD_COMPANY_PILOT_MODE = new ResourceLocation(Roundabout.MOD_ID,
