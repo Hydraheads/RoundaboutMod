@@ -799,8 +799,13 @@ public class PowersKingNothing extends NewDashPreset {
                     TrackingCloudEntity tc = ModEntities.TRACKING_CLOUD.create(this.getSelf().level());
                     if (tc != null) {
                         tc.setUser(this.getSelf());
-                        Vec3 vec = DamageHandler.getRotationVector(0, getSelf().getYRot());
-                        tc.setPos(getSelf().getBoundingBox().getCenter().add(vec));
+                            Vec3 vec = getSelf().getBoundingBox().getCenter().add(
+                                DamageHandler.getRotationVector(0, getSelf().getYRot()));
+                        BlockPos pos = new BlockPos(Mth.floor(vec.x), Mth.floor(vec.y), Mth.floor(vec.z));
+                        if (getSelf().level().getBlockState(pos).isSolidRender(getSelf().level(), pos)) {
+                            vec = getSelf().getBoundingBox().getCenter();
+                        }
+                        tc.setPos(vec);
                         this.getSelf().level().addFreshEntity(tc);
                         this.trackingCloud = tc;
                     }
