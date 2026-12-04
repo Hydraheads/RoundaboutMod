@@ -107,7 +107,7 @@ public class CarvedBallEntity extends ThrowableProjectile {
         if (target.hurt(source, BALL_DAMAGE)) {
             if (owner instanceof Player player
                     && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spinPowers) {
-                spinPowers.addSpinExp(1);
+                spinPowers.addSpinExp(2);
             }
         }
 

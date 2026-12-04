@@ -3010,6 +3010,12 @@
 
   "ability.roundabout.spin_placeholder": "I don't actually like the SBR opening",
   "ability.roundabout.spin_placeholder.desc": "The chorus is fine, but the verses are kinda mid.",
+  "ability.roundabout.spin_air_distortion": "Air Distortion",
+  "ability.roundabout.spin_air_distortion.desc": "Spin your Steel Balls to distort the air around you. Nearby mobs become confused, and skeletons will miss as long as you remain inside the distortion",
+  "ability.roundabout.spin_drill_throw": "Drill Throw",
+  "ability.roundabout.spin_drill_throw.desc": "Throw your steel ball to act as a drill if landed on the top of a block. This will mine at an iron level. Alternatively, throw it at a wall to carve out mini projectiles to shoot at enemies. Pressing the skill again recalls the steel ball early.",
+  "ability.roundabout.spin_item_throw": "Item Throw",
+  "ability.roundabout.spin_item_throw.desc": "Throw an item imbued with the spin. Different items have differnet properties, so experiment with what you can throw.",
 
   "ability.roundabout.emperor_shoot": "Shoot",
   "ability.roundabout.emperor_shoot.desc": "Shoot a bullet from the emperor.",
