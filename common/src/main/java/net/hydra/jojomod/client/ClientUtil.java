@@ -2599,8 +2599,6 @@ public class ClientUtil {
                         r, g, b, opacity, 0.89F);
                 ModStrayModels.killerQueenArmsPart.render(cameraEnt, cameraEnt.tickCount + getFrameTime(), stack, source, light,
                         r, g, b, opacity, 0.89F);
-                ModStrayModels.silverChariotArmsPart.render(cameraEnt, cameraEnt.tickCount + getFrameTime(), stack, source, light,
-                        r, g, b, opacity, 0.89F);
                 stack.popPose();
             }
             if (ClientUtil.isRenderingFlag(play)) {
@@ -2810,6 +2808,8 @@ public class ClientUtil {
                     ModStrayModels.FirstPersonArmsModel.render(cameraEnt, cameraEnt.tickCount * $$4, stack, source, light);
                 }
                 stack.popPose();
+            } else if (standUser.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.isUsingStand(play) && (PSC.getArmSummonActive() || PowerTypes.hasHandsActive(play))) {
+                ModStrayModels.SILVER_CHARIOT_SWORD.renderFirstPerson(stack,source,light,play,cameraEnt.tickCount + $$4);
             }
 
 

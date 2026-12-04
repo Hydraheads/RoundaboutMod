@@ -11,6 +11,7 @@ import net.hydra.jojomod.client.models.stand.renderers.SilverChariotBaseRenderer
 import net.hydra.jojomod.entity.stand.SilverChariotEntity;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.stand.powers.PowersSilverChariot;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.client.model.HumanoidModel;
@@ -87,19 +88,39 @@ public class SilverChariotArmsLayer<T extends LivingEntity, A extends HumanoidMo
                     poseStack.pushPose();
                     this.getParentModel().leftArm.translateAndRotate(poseStack);
                     // poseStack.scale(1.05F, 1.02F, 1.05F);
-                    poseStack.scale(1.15F, 1.12F, 1.15F);
+                    poseStack.scale(1.1F, 1.1F, 1.1F);
                     arms.leftArm.render(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 0.70F);
                     poseStack.popPose();
                 } else {
                     poseStack.pushPose();
                     this.getParentModel().rightArm.translateAndRotate(poseStack);
                     // poseStack.scale(1.05F, 1.02F, 1.05F);
-                    poseStack.scale(1.15F, 1.12F, 1.15F);
+                    poseStack.scale(1.1F, 1.1F, 1.1F);
                     arms.rightArm.render(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 0.70F);
                     poseStack.popPose();
                 }
             }
         }
+    }
+
+    public static float getTicks(LivingEntity livingEntity, float partialTicks) {
+        StandUser SU = (StandUser) livingEntity;
+        boolean active = (PowerTypes.isUsingStand(livingEntity) && SU.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PSC.getArmSummonActive());
+
+        int heyTicks = MainUtil.getWornStandVanishticksSafe(SU, PowersSilverChariot.class);
+        float heyFull = 0;
+        float fixedPartial = partialTicks - (int) partialTicks;
+        if (((TimeStop)livingEntity.level()).CanTimeStopEntity(livingEntity)){
+            fixedPartial = 0;
+        }
+        if (active){
+            heyFull = heyTicks+fixedPartial;
+            heyFull = Math.min(heyFull/10,1f);
+        } else {
+            heyFull = heyTicks-fixedPartial;
+            heyFull = Math.max(heyFull/10,0);
+        }
+        return heyFull;
     }
 
     public static void renderFirstPersonArm(PoseStack poseStack, MultiBufferSource bufferSource,
@@ -117,13 +138,13 @@ public class SilverChariotArmsLayer<T extends LivingEntity, A extends HumanoidMo
         ModelPart swordToRender = getSword(armToRender, isRightArm);
         ModelPart bladeToRender = getBlade(swordToRender, isRightArm);
 
-        float xRotateLeftArm = ClientNetworking.getAppropriateConfig().silverChariotSettings.leftSwordModelRotateX;
-        float yRotateLeftArm = ClientNetworking.getAppropriateConfig().silverChariotSettings.leftSwordModelRotateY;
-        float zRotateLeftArm = ClientNetworking.getAppropriateConfig().silverChariotSettings.leftSwordModelRotateZ;
+        float xRotateLeftArm = 0.0F;
+        float yRotateLeftArm = 0.0F;
+        float zRotateLeftArm = 0.0F;
 
-        float xRotateRightArm = ClientNetworking.getAppropriateConfig().silverChariotSettings.rightSwordModelRotateX;
-        float yRotateRightArm = ClientNetworking.getAppropriateConfig().silverChariotSettings.rightSwordModelRotateY;
-        float zRotateRightArm = ClientNetworking.getAppropriateConfig().silverChariotSettings.rightSwordModelRotateZ;
+        float xRotateRightArm = 0.0F;
+        float yRotateRightArm = 0.0F;
+        float zRotateRightArm = 0.0F;
 
         // armToRender = swordToRender;
         armToRender.setRotation(0.0F, 0.0F, 0.0F);
