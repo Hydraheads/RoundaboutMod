@@ -2,21 +2,83 @@ package net.hydra.jojomod.powers.power_types;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
+import net.hydra.jojomod.access.IMob;
+import net.hydra.jojomod.access.IPlayerEntity;
+import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.client.gui.PowerInventoryScreen;
+import net.hydra.jojomod.entity.AirLensEntity;
+import net.hydra.jojomod.entity.DNACreationEntity;
+import net.hydra.jojomod.entity.ModEntities;
+import net.hydra.jojomod.entity.projectile.SteelBallEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
+import net.hydra.jojomod.event.SpinData;
+import net.hydra.jojomod.event.index.PowerIndex;
+import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.powers.GeneralPowers;
+import net.hydra.jojomod.powers.power_types.spin.SpinThrowRegistry;
+import net.hydra.jojomod.sound.ModSounds;
+import net.hydra.jojomod.stand.powers.elements.PowerContext;
+import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.S2CPacketUtil;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.monster.AbstractSkeleton;
+import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Vector2i;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 public class SpinGeneralPowers extends GeneralPowers {
+    // move bytes
+    private static final byte
+            ITEM_THROW = 53,
+            SELECT_DOCTOR = 54,
+            SELECT_TECHNICIAN = 55,
+            SELECT_KNIGHT = 56,
+            TECHNICIAN_THROW = 57,
+            AIR_DISTORTION = 58;
+
+    // for technician throw
+    private UUID activeTechBallUUID = null;
+
+    // for paths icons
+    private static final int PATH_START_X = 80;
+    private static final int PATH_Y = 40;
+    private static final int PATH_SIZE = 20;
+    private static final int PATH_STEP_X = 22;
+    private static final int PATH_STATUS_Y = 64;
+
+    private static final int DOCTOR_U = 0;
+    private static final int TECH_U = 22;
+    private static final int KNIGHT_U = 44;
+    private static final int PATH_V_EMPTY = 0;
+    private static final int PATH_V_FILL = 21;
+    private static final int PATH_V_MAX = 42;
+
+    // setup stuff
     public SpinGeneralPowers(LivingEntity self) {
         super(self);
     }
@@ -38,35 +100,512 @@ public class SpinGeneralPowers extends GeneralPowers {
         return new Vector2i(78,222);
     }
 
-    // level traacker here maybe? idk
+    // start of move methods
 
-    // icons
+    /**
+     * Gets the input for the power based on the buttons pressed.
+     * Note, this is client side only. DO NOT FORGET!!!!
+     *
+     * @param context What button combination was pressed.
+     */
     @Override
-    public void drawOtherGUIElements(Font font, GuiGraphics context, float delta, int mouseX, int mouseY, int i, int j, ResourceLocation rl){
-        /*ItemStack disc = ((StandUser)self).roundabout$getStandDisc();
-        if (disc != null && !disc.isEmpty()) {
-            RenderSystem.enableBlend();
-            context.renderItem(disc, i +82, j +40);
-            if (isSurelyHovering(i +82, j +40,16,16,mouseX,mouseY)){
-                context.renderTooltip(font,disc,mouseX,mouseY);
+    public void powerActivate(PowerContext context) {
+        switch (context) {
+            // technician ball throw
+            case SKILL_1_NORMAL -> {
+                tryTechnicianThrow();
             }
-        }*/
-        // eventually, put the path selector here. for yuhamon this is used to display what stand you have atm
+            // general item throw
+            case SKILL_2_NORMAL -> {
+                tryItemThrow();
+            }
+            // dash
+            case SKILL_3_NORMAL -> {
+                dash();
+            }
+            // air lens
+            case SKILL_4_CROUCH -> {
+                tryAirDistortion();
+            }
+        }
+    }
+
+    // processes moves
+    @Override
+    public boolean setPowerOther(int move, int lastMove) {
+        if (move == ITEM_THROW) {
+            return executeItemThrow();
+        }
+        if (move == SELECT_DOCTOR) {
+            return executeSelectPath(SpinData.PATH_DOCTOR);
+        }
+        if (move == SELECT_TECHNICIAN) {
+            return executeSelectPath(SpinData.PATH_TECHNICIAN);
+        }
+        if (move == SELECT_KNIGHT) {
+            return executeSelectPath(SpinData.PATH_KNIGHT);
+        }
+        if (move == TECHNICIAN_THROW) {
+            return executeTechnicianThrow();
+        }
+        if (move == AIR_DISTORTION) {
+            return executeAirDistortion();
+        }
+        return super.setPowerOther(move, lastMove);
+    }
+
+    // air distortion start
+
+    private void tryAirDistortion() {
+        ((StandUser) this.getSelf()).roundabout$tryPower(AIR_DISTORTION, true);
+        tryPowerPacket(AIR_DISTORTION);
+    }
+
+    private boolean executeAirDistortion() {
+        if (this.self.level().isClientSide()) {
+            return false;
+        }
+
+        Vec3 chestPos = new Vec3(this.self.getX(), this.self.getY() + 1.2D, this.self.getZ());
+        Vec3 spawnPos = chestPos.add(this.self.getLookAngle().scale(1.3D));
+        AirLensEntity airLens = new AirLensEntity(this.self.level(), spawnPos.x, spawnPos.y, spawnPos.z, 7F, 400);
+
+        if(this.self.level().addFreshEntity(airLens)){
+            // confuses nearby mobs
+            AABB searchBox = this.self.getBoundingBox().inflate(15);
+            for (Entity target : this.self.level().getEntitiesOfClass(LivingEntity.class, searchBox,
+                    e -> e != this.self
+                            && !PowerTypes.isInADifferentExistence(e, this.self)
+                            && e.isAlive()
+                            && !MainUtil.isBossMob(e)
+                            && !(e instanceof Player)
+                            && !(e instanceof AbstractSkeleton))) {
+                if (!MainUtil.blockConfusionTicks(target)) {
+                    ((IMob) target).roundabout$setConfusionTicks(20);
+                }
+            }
+            this.setPowerNone();
+            return true;
+        }
+
+        this.setPowerNone();
+        return false;
+    }
+
+    // air distortion end
+
+    // technician mining move thing start
+
+    private void tryTechnicianThrow() {
+        ((StandUser) this.getSelf()).roundabout$tryPower(TECHNICIAN_THROW, true);
+        tryPowerPacket(TECHNICIAN_THROW);
+    }
+
+    private boolean executeTechnicianThrow() {
+        if (this.self.level().isClientSide()) {
+            return false;
+        }
+
+        if (this.self.level() instanceof ServerLevel serverLevel && activeTechBallUUID != null) {
+            if (serverLevel.getEntity(activeTechBallUUID) instanceof SteelBallEntity existingBall && existingBall.isAlive()) {
+                if (!existingBall.isRetracting()) {
+                    existingBall.retractTechnicianBall();
+                    playSoundIfPossible(this.self.level(), this.getSelf(), ModSounds.HARPOON_THROW_EVENT, SoundSource.PLAYERS, 0.8F, 1.35F);
+                }
+                this.setPowerNone();
+                return true;
+            }
+            activeTechBallUUID = null;
+        }
+
+        ItemStack ballStack = takeSteelBallFromInventory();
+        if (!ballStack.isEmpty()) {
+            SteelBallEntity steelBall = new SteelBallEntity(this.self.level(), this.self, ballStack);
+            steelBall.setTechnicianMode(true);
+            steelBall.isThrown = true;
+            steelBall.shootFromRotation(this.self, this.self.getXRot(), this.self.getYRot(), 0.0F, 1.35F, 0.25F);
+
+            this.self.level().addFreshEntity(steelBall);
+            this.activeTechBallUUID = steelBall.getUUID();
+            this.self.swing(InteractionHand.MAIN_HAND, true);
+            playSoundIfPossible(this.self.level(), this.getSelf(), ModSounds.HARPOON_THROW_EVENT, SoundSource.PLAYERS, 1.0F, 1.15F);
+
+            this.setPowerNone();
+            return true;
+        }
+
+        this.setPowerNone();
+        return false;
+    }
+
+    private ItemStack takeSteelBallFromInventory() {
+        if (this.getSelf() instanceof Player player) {
+            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                ItemStack invStack = player.getInventory().getItem(i);
+                if (invStack.is(ModItems.STEEL_BALL)) {
+                    ItemStack single = invStack.copyWithCount(1);
+                    invStack.shrink(1);
+                    return single;
+                }
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    // checks inventory for a steel ball
+    private boolean hasSteelBallInInventory() {
+        if ((this.getSelf()) instanceof Player PE) {
+            for (int i = 0; i < PE.getInventory().getContainerSize(); i++) {
+                ItemStack invStack = PE.getInventory().getItem(i);
+                if (invStack.is(ModItems.STEEL_BALL)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // technician mining move thing end
+
+    // path selection start
+
+    private boolean executeSelectPath(byte path) {
+        if (this.self.level().isClientSide()) {
+            return false;
+        }
+        if (this.self instanceof Player player) {
+            SpinData spinData = ((IPlayerEntity) player).rdbt$getSpinData();
+            if (spinData.selectPath(path)) {
+                playSoundIfPossible(this.self.level(), this.getSelf(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.8F, 1.0F);
+                S2CPacketUtil.beamSpinData(player);
+                this.setPowerNone();
+                return true;
+            }
+        }
+        this.setPowerNone();
+        return false;
+    }
+
+    public SpinData getSpinData() {
+        if (self instanceof Player player) {
+            return ((IPlayerEntity) player).rdbt$getSpinData();
+        }
+        return new SpinData(self.level());
+    }
+
+    // path selection end
+
+    // item throw start
+
+    private void tryItemThrow() {
+        ((StandUser) this.getSelf()).roundabout$tryPower(ITEM_THROW, true);
+        tryPowerPacket(ITEM_THROW);
+    }
+
+    // look at SpinThrowRegistry to add more stuff
+    private boolean executeItemThrow() {
+        if (this.self.level().isClientSide()) {
+            return false;
+        }
+        ItemStack heldItem = this.self.getMainHandItem();
+        if (!SpinThrowRegistry.isValid(heldItem)) {
+            this.setPowerNone();
+            return false;
+        }
+
+        Item thrownItem = heldItem.getItem();
+        if (SpinThrowRegistry.spawnThrownItem(this.self, heldItem)) {
+            this.self.swing(InteractionHand.MAIN_HAND, true);
+            playSoundIfPossible(this.self.level(), this.getSelf(), ModSounds.SPIN_ITEM_THROW_EVENT, SoundSource.PLAYERS, 0.9F, 1F);
+
+            if (this.self instanceof Player player) {
+                SpinData spinData = ((IPlayerEntity) player).rdbt$getSpinData();
+                if (spinData.recordThrownItem(thrownItem)) {
+                    if (spinData.canLearnPaths()) {
+                        playSoundIfPossible(this.self.level(), this.getSelf(), ModSounds.LEVELUP_EVENT, SoundSource.PLAYERS, 1.0F, 1.0F);
+                    }
+                    S2CPacketUtil.beamSpinData(player);
+                }
+            }
+
+            if (!(this.self instanceof Player player && player.isCreative())) {
+                heldItem.shrink(1);
+            }
+            this.setPowerNone();
+            return true;
+        }
+
+        this.setPowerNone();
+        return false;
+    }
+
+    // checks to see if the player is holding a valid item to throw
+    private boolean canItemThrow() {
+        return SpinThrowRegistry.isValid(this.self.getMainHandItem());
+    }
+
+    // item throw end
+
+    // levels start
+
+    public float getLevelMultiplier() {
+        //TODO: switch out the stand config for a spin config
+        return 1;
+        //return (float) (ClientNetworking.getAppropriateConfig().standLevelingSettings.standExperienceNeededForLevelupMultiplier * 0.01);
+    }
+
+    public int getExpForLevelUp(int currentLevel) {
+        int amt;
+        if (currentLevel <= 1) {
+            amt = 100;
+        } else {
+            amt = (100 + ((currentLevel - 1) * 35));
+        }
+        //amt = (int) (amt * getLevelMultiplier());
+        return amt;
+    }
+
+    public void addSpinExp(int amt) {
+        if (!self.level().isClientSide() && self instanceof Player pl && amt > 0) {
+            SpinData sdata = getSpinData();
+            boolean leveledUp = false;
+
+            if (sdata.activePath == SpinData.PATH_DOCTOR && sdata.doctorLevel < SpinData.doctorMaxLevel) {
+                sdata.doctorExp += amt;
+                while (sdata.doctorLevel < SpinData.doctorMaxLevel && sdata.doctorExp >= getExpForLevelUp(sdata.doctorLevel)) {
+                    sdata.doctorExp -= getExpForLevelUp(sdata.doctorLevel);
+                    sdata.doctorLevel += 1;
+                    leveledUp = true;
+                }
+                if (sdata.doctorLevel >= SpinData.doctorMaxLevel) {
+                    sdata.doctorExp = 0;
+                }
+            } else if (sdata.activePath == SpinData.PATH_TECHNICIAN && sdata.technicianLevel < SpinData.technicianMaxLevel) {
+                sdata.technicianEXP += amt;
+                while (sdata.technicianLevel < SpinData.technicianMaxLevel && sdata.technicianEXP >= getExpForLevelUp(sdata.technicianLevel)) {
+                    sdata.technicianEXP -= getExpForLevelUp(sdata.technicianLevel);
+                    sdata.technicianLevel += 1;
+                    leveledUp = true;
+                }
+                if (sdata.technicianLevel >= SpinData.technicianMaxLevel) {
+                    sdata.technicianEXP = 0;
+                }
+            } else if (sdata.activePath == SpinData.PATH_KNIGHT && sdata.knightLevel < SpinData.knightMaxLevel) {
+                sdata.knightExp += amt;
+                while (sdata.knightLevel < SpinData.knightMaxLevel && sdata.knightExp >= getExpForLevelUp(sdata.knightLevel)) {
+                    sdata.knightExp -= getExpForLevelUp(sdata.knightLevel);
+                    sdata.knightLevel += 1;
+                    leveledUp = true;
+                }
+                if (sdata.knightLevel >= SpinData.knightMaxLevel) {
+                    sdata.knightExp = 0;
+                }
+            } else {
+                return;
+            }
+
+            if (leveledUp) {
+                playSoundIfPossible(this.self.level(), this.getSelf(), ModSounds.LEVELUP_EVENT, SoundSource.PLAYERS, 1.0F, 1.0F);
+            }
+            S2CPacketUtil.beamSpinData(pl);
+        }
+    }
+
+    // levels end
+
+    // icons start
+
+    @Override
+    public void drawOtherGUIElements(Font font, GuiGraphics context, float delta, int mouseX, int mouseY, int i, int j, ResourceLocation rl) {
+        SpinData sdata = getSpinData();
+
+        if (!sdata.canLearnPaths()) {
+            return;
+        }
+
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        ResourceLocation tex = PowerInventoryScreen.POWER_INVENTORY_LOCATION_2;
+
+        drawSpinPathSquare(context, tex, mouseX, mouseY,
+                i + PATH_START_X, j + PATH_Y, DOCTOR_U,
+                sdata.activePath == SpinData.PATH_DOCTOR,
+                "text.roundabout.spin.path.doctor",
+                sdata.doctorExp, sdata.doctorLevel, SpinData.doctorMaxLevel);
+
+        drawSpinPathSquare(context, tex, mouseX, mouseY,
+                i + PATH_START_X + PATH_STEP_X, j + PATH_Y, TECH_U,
+                sdata.activePath == SpinData.PATH_TECHNICIAN,
+                "text.roundabout.spin.path.technician",
+                sdata.technicianEXP, sdata.technicianLevel, SpinData.technicianMaxLevel);
+
+        drawSpinPathSquare(context, tex, mouseX, mouseY,
+                i + PATH_START_X + (PATH_STEP_X * 2), j + PATH_Y, KNIGHT_U,
+                sdata.activePath == SpinData.PATH_KNIGHT,
+                "text.roundabout.spin.path.knight",
+                sdata.knightExp, sdata.knightLevel, SpinData.knightMaxLevel);
+
+        if (sdata.activePath == SpinData.PATH_NONE) {
+            Component prompt = Component.translatable("leveling.roundabout.spin_select_path");
+            context.drawString(font, prompt, i + PATH_START_X, j + PATH_STATUS_Y, 10170412, false);
+            return;
+        }
+
+        String activeKey = switch (sdata.activePath) {
+            case SpinData.PATH_DOCTOR -> "text.roundabout.spin.path.doctor";
+            case SpinData.PATH_TECHNICIAN -> "text.roundabout.spin.path.technician";
+            case SpinData.PATH_KNIGHT -> "text.roundabout.spin.path.knight";
+            default -> "";
+        };
+
+        Component display = Component.translatable(activeKey).withStyle(ChatFormatting.DARK_GREEN);
+
+        context.drawString(font, display, i + PATH_START_X, j + PATH_STATUS_Y, 4210752, false);
+    }
+
+    private void drawSpinPathSquare(GuiGraphics context, ResourceLocation rl, int mouseX, int mouseY,
+                                    int x, int y, int u, boolean selected,
+                                    String nameKey, int exp, byte level, byte maxLevel) {
+        int maxExp = getExpForLevelUp(level);
+        if (level >= maxLevel) {
+            context.blit(rl, x, y, u, PATH_V_MAX, PATH_SIZE, PATH_SIZE);
+        } else {
+            // base color
+            context.blit(rl, x, y, u, PATH_V_EMPTY, PATH_SIZE, PATH_SIZE);
+
+            // exp fill up thingy
+            int blt = (int) Math.floor(((double) PATH_SIZE / maxExp) * exp);
+            blt = Mth.clamp(blt, 0, PATH_SIZE);
+            int blt2 = PATH_SIZE - blt;
+            if (blt > 0) {
+                int fillV = (exp >= maxExp ? PATH_V_MAX : PATH_V_FILL) + blt2;
+                context.blit(rl, x, y + blt2, u, fillV, PATH_SIZE, blt);
+            }
+        }
+
+        // change the selected color here
+        if (selected) {
+            context.renderOutline(x - 1, y - 1, PATH_SIZE + 2, PATH_SIZE + 2, 0xFFFFD700);
+        }
+
+        if (isSurelyHovering(x, y, PATH_SIZE, PATH_SIZE, mouseX, mouseY)) {
+            List<Component> compList = Lists.newArrayList();
+            compList.add(Component.translatable(nameKey).withStyle(ChatFormatting.BOLD, selected ? ChatFormatting.GOLD : ChatFormatting.WHITE));
+            compList.add(Component.translatable("leveling.roundabout.spin_path_level", level, maxLevel).withStyle(ChatFormatting.GRAY));
+            if (level < maxLevel) {
+                compList.add(Component.literal("EXP: " + exp + " / " + maxExp).withStyle(ChatFormatting.AQUA));
+            }
+            if (selected) {
+                compList.add(Component.translatable("leveling.roundabout.spin_path_active").withStyle(ChatFormatting.GREEN));
+            } else {
+                compList.add(Component.translatable("leveling.roundabout.spin_path_click").withStyle(ChatFormatting.YELLOW));
+            }
+            context.renderTooltip(Minecraft.getInstance().font, compList, Optional.empty(), mouseX, mouseY);
+        }
     }
 
     @Override
-    public List<AbilityIconInstance> drawGUIIcons(GuiGraphics context, float delta, int mouseX, int mouseY, int leftPos, int topPos, byte level, boolean bypass) {
+    public void handleCustomGUIClick(int i, int j, double mouseX, double mouseY) {
+        if (self.level().isClientSide()) {
+            SpinData sdata = getSpinData();
+            if (!sdata.canLearnPaths()) {
+                return;
+            }
+
+            if (isSurelyHovering(i + PATH_START_X, j + PATH_Y, PATH_SIZE, PATH_SIZE, mouseX, mouseY)) {
+                if (sdata.selectPath(SpinData.PATH_DOCTOR)) {
+                    tryPowerPacket(SELECT_DOCTOR);
+                }
+            }
+            if (isSurelyHovering(i + PATH_START_X + PATH_STEP_X, j + PATH_Y, PATH_SIZE, PATH_SIZE, mouseX, mouseY)) {
+                if (sdata.selectPath(SpinData.PATH_TECHNICIAN)) {
+                    tryPowerPacket(SELECT_TECHNICIAN);
+                }
+            }
+            if (isSurelyHovering(i + PATH_START_X + (PATH_STEP_X * 2), j + PATH_Y, PATH_SIZE, PATH_SIZE, mouseX, mouseY)) {
+                if (sdata.selectPath(SpinData.PATH_KNIGHT)) {
+                    tryPowerPacket(SELECT_KNIGHT);
+                }
+            }
+        }
+    }
+
+    /*
+     * Renders the icons for the stand's abilities on the GUI. Comments will specify
+     * if icon is for courching, blocking, or normal.
+     */
+    @Override
+    public void renderIcons(GuiGraphics context, int x, int y) {
+        if(!((IPlayerEntity) this.self).rdbt$getSpinData().canLearnPaths()) {
+            // Ability 2 (X) (item throw)
+            if (!isHoldingSneak()) {
+                setSkillIcon(context, x, y, 2, StandIcons.SPIN_ITEM_THROW, PowerIndex.SKILL_2);
+            }
+            // Ability 3 (C)
+            setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
+        }
+        else {
+            // Ability 1 (Z)
+            if (isHoldingSneak()) {
+                setSkillIcon(context, x, y, 1, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_1_SNEAK);
+            } else {
+                setSkillIcon(context, x, y, 1, StandIcons.SPIN_DRILL_THROW, PowerIndex.SKILL_1);
+            }
+            // Ability 2 (X)
+            if (isHoldingSneak()) {
+                setSkillIcon(context, x, y, 2, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2_SNEAK);
+            } else {
+                setSkillIcon(context, x, y, 2, StandIcons.SPIN_ITEM_THROW, PowerIndex.SKILL_2);
+            }
+            // Ability 3 (C)
+            setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
+            // Ability 4 (V)
+            if (isHoldingSneak()) {
+                setSkillIcon(context, x, y, 4, StandIcons.SPIN_AIR_DISTORTION, PowerIndex.SKILL_4_SNEAK);
+            } else {
+                setSkillIcon(context, x, y, 4, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_4);
+            }
+        }
+    }
+
+    // thank you jacob box, you're so real for this
+    @Override
+    public List<AbilityIconInstance> drawGUIIcons(GuiGraphics context, float delta, int mouseX, int mouseY, int leftPos,
+                                                  int topPos, byte level, boolean bypass) {
         List<AbilityIconInstance> $$1 = Lists.newArrayList();
-        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 20, topPos + 80, 0, "ability.roundabout.spin_placeholder",
-                "instruction.roundabout.passive", StandIcons.SPIN_PLACEHOLDER, 1, level, bypass));
-        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 20, topPos + 99, 0, "ability.roundabout.spin_placeholder",
-                "instruction.roundabout.passive", StandIcons.SPIN_PLACEHOLDER,2,level,bypass));
-        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 20, topPos + 118, 0, "ability.roundabout.spin_placeholder",
-                "instruction.roundabout.passive", StandIcons.SPIN_PLACEHOLDER,2,level,bypass));
-        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 39, topPos + 80, 0, "ability.roundabout.spin_placeholder",
-                "instruction.roundabout.use_item", StandIcons.SPIN_PLACEHOLDER,2,level,bypass));
-        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 39, topPos + 99, 0, "ability.roundabout.spin_placeholder",
-                "instruction.roundabout.use_item", StandIcons.SPIN_PLACEHOLDER,2,level,bypass));
+        boolean canContinue = true;
+        for (int i = 0; canContinue; i++) {
+            int leftOffset = 20 + (19 * (i / 3));
+            int topOffset = 80 + (19 * (i % 3));
+            switch (i) {
+                case 0 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
+                        "ability.roundabout.spin_drill_throw", "instruction.roundabout.press_skill",
+                        StandIcons.SPIN_DRILL_THROW, 1, level, bypass));
+                case 1 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
+                        "ability.roundabout.spin_placeholder", "instruction.roundabout.passive",
+                        StandIcons.SPIN_PLACEHOLDER, 1, level, bypass));
+                case 2 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
+                        "ability.roundabout.spin_item_throw", "instruction.roundabout.press_skill",
+                        StandIcons.SPIN_ITEM_THROW, 2, level, bypass));
+                case 3 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
+                        "ability.roundabout.spin_placeholder", "instruction.roundabout.passive",
+                        StandIcons.SPIN_PLACEHOLDER, 2, level, bypass));
+                case 4 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
+                        "ability.roundabout.spin_placeholder", "instruction.roundabout.passive",
+                        StandIcons.SPIN_PLACEHOLDER, 3, level, bypass));
+                case 5 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
+                        "ability.roundabout.spin_placeholder", "instruction.roundabout.passive",
+                        StandIcons.SPIN_PLACEHOLDER, 3, level, bypass));
+                case 6 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
+                        "ability.roundabout.spin_placeholder", "instruction.roundabout.passive",
+                        StandIcons.SPIN_PLACEHOLDER, 4, level, bypass));
+                case 7 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
+                        "ability.roundabout.spin_air_distortion", "instruction.roundabout.press_skill_crouch",
+                        StandIcons.SPIN_AIR_DISTORTION, 4, level, bypass));
+                default -> canContinue = false;
+            }
+        }
         return $$1;
     }
+
+    // icons end
 }

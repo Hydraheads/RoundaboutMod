@@ -4253,7 +4253,8 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             Entity attacker = $$0.getEntity() != null ? $$0.getEntity() : $$0.getDirectEntity();
             boolean isCreator = attacker != null
                     && lifeform.getCreatorUUID() != null
-                    && lifeform.getCreatorUUID().equals(attacker.getUUID());
+                    && lifeform.getCreatorUUID().equals(attacker.getUUID())
+                    && !$$0.isIndirect();
             // normal generic kill stuff should go through
             if ($$0.is(DamageTypes.FELL_OUT_OF_WORLD) || $$0.is(DamageTypes.GENERIC_KILL) || isCreator || $$0.is(ModDamageTypes.DISINTEGRATION)) {
                 return;
@@ -4264,7 +4265,8 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                     lifeform.setReflectingDamage(true);
                     try {
                         // reflect the damage
-                        attacker.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.STAND, (LivingEntity) (Object) this), $$1 * 0.5f);
+                        DamageSource reflectedSource = new DamageSource($$0.typeHolder(), (LivingEntity) (Object) this);
+                        attacker.hurt(reflectedSource, $$1 * 0.5f);
 
                         if (this.level() instanceof ServerLevel serverLevel) {
                             serverLevel.sendParticles(

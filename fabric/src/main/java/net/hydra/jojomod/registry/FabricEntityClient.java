@@ -157,6 +157,9 @@ public class FabricEntityClient {
 
         EntityRendererRegistry.register(FabricEntities.BLADED_BOWLER_HAT, BladedBowlerHatRenderer::new);
         EntityRendererRegistry.register(FabricEntities.STEEL_BALL_PROJECTILE, SteelBallRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.SPIN_THROWN_ITEM, ThrownItemRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.CARVED_BALL, CarvedBallRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.AIR_LENS, AirLensRenderer::new);
         EntityRendererRegistry.register(FabricEntities.ROUNDABOUT_BULLET_ENTITY, RoundaboutBulletEntityRenderer::new);
         EntityRendererRegistry.register(FabricEntities.BAD_COMPANY_BULLET_ENTITY, BadCompanyBulletEntityRenderer::new);
         EntityRendererRegistry.register(FabricEntities.BAD_COMPANY_TANK_MISSEL_ENTITY, BadCompanyTankMisselRenderer::new);
@@ -227,6 +230,7 @@ public class FabricEntityClient {
         EntityRendererRegistry.register(FabricEntities.GUCCIO, VisageBasisRenderer::new);
         EntityRendererRegistry.register(FabricEntities.RINGO, VisageBasisRenderer::new);
         EntityRendererRegistry.register(FabricEntities.HATO, VisageBasisRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.NORISUKE, VisageBasisRenderer::new);
         EntityRendererRegistry.register(FabricEntities.SHIZUKA, VisageBasisRenderer::new);
         EntityRendererRegistry.register(FabricEntities.CHAKA, VisageBasisRenderer::new);
         EntityRendererRegistry.register(FabricEntities.STEVE_NPC, PlayerNPCRenderer::new);
@@ -495,6 +499,9 @@ public class FabricEntityClient {
         ModStrayModels.BackpackPart = new BackpackPart();
         ModStrayModels.AvdolHairPart = new AvdolHairPart();
         ModStrayModels.JosukeDecalsPart = new JosukeDecalsPart();
+        ModStrayModels.SkirtPart = new SkirtPart();
+        ModStrayModels.SkirtCrouchingPart = new SkirtCrouchingPart();
+        ModStrayModels.YasuhoBreastPart = new YasuhoBreastPart();
         ModStrayModels.TasselHatPart = new TasselHatPart();
         ModStrayModels.ratTailPart = new RatTailPart();
         ModStrayModels.ratLeftLegPart = new RatLeftLegPart();

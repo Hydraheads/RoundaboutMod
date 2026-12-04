@@ -833,6 +833,24 @@
       "roundabout:king_nothing_desummon"
     ]
   },
+  "king_nothing_detect": {
+    "subtitle": "sounds.roundabout.king_nothing_detect",
+    "sounds": [
+      "roundabout:king_nothing_detect"
+    ]
+  },
+  "king_nothing_fail": {
+    "subtitle": "sounds.roundabout.king_nothing_fail",
+    "sounds": [
+      "roundabout:king_nothing_fail"
+    ]
+  },
+  "king_nothing_sniff": {
+    "subtitle": "sounds.roundabout.king_nothing_sniff",
+    "sounds": [
+      "roundabout:king_nothing_sniff"
+    ]
+  },
   "ice_blast_charge": {
     "subtitle": "sounds.roundabout.ice_blast_charge",
     "sounds": [
@@ -3724,6 +3742,13 @@
       "roundabout:vampire_dive"
     ]
   },
+  "spin_item_throw": {
+    "subtitle": "sounds.roundabout.harpoon_throw",
+    "sounds": [
+      "roundabout:spin_item_throw1",
+      "roundabout:spin_item_throw2"
+    ]
+  },
   "timestop_the_world": {
     "subtitle": "sounds.roundabout.timestop_the_world",
     "sounds": [
@@ -4221,6 +4246,15 @@
     "sounds": [
       {
         "name": "roundabout:chaka_hftf",
+        "stream": true
+      }
+    ]
+  },
+  "bucciarati_ps2": {
+    "subtitle": "sounds.roundabout.bucciarati_ps2",
+    "sounds": [
+      {
+        "name": "roundabout:bucciarati_ps2",
         "stream": true
       }
     ]

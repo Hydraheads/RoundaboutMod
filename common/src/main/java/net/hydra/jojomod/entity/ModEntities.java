@@ -138,6 +138,9 @@ public class ModEntities {
     public static EntityType<HarpoonEntity> THROWN_HARPOON;
     public static EntityType<BladedBowlerHatEntity> BLADED_BOWLER_HAT;
     public static EntityType<SteelBallEntity> STEEL_BALL_PROJECTILE;
+    public static EntityType<SpinThrownItemEntity> SPIN_THROWN_ITEM;
+    public static EntityType<CarvedBallEntity> CARVED_BALL;
+    public static EntityType<AirLensEntity> AIR_LENS;
     public static EntityType<RoundaboutBulletEntity> ROUNDABOUT_BULLET_ENTITY;
     public static EntityType<BadCompanyBulletEntity> BAD_COMPANY_BULLET_ENTITY;
     public static EntityType<BadCompanyTankMisselEntity> BAD_COMPANY_TANK_MISSEL_ENTITY;
@@ -231,6 +234,7 @@ public class ModEntities {
     public static EntityType<GuccioNPC> GUCCIO;
     public static EntityType<RingoNPC> RINGO;
     public static EntityType<HatoNPC> HATO;
+    public static EntityType<NorisukeNPC> NORISUKE;
     public static EntityType<ShizukaNPC> SHIZUKA;
     public static EntityType<ChakaNPC> CHAKA;
     public static EntityType<PlayerSteveNPC> STEVE_NPC;

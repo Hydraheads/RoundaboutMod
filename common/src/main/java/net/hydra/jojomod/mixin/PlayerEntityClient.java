@@ -276,7 +276,7 @@ public abstract class PlayerEntityClient extends AbstractClientPlayer implements
 
     @Inject(method = "sendPosition", at = @At(value = "HEAD"), cancellable = true)
     private void roundabout$sendPosition(CallbackInfo ci) {
-        if (ClientUtil.isUnderRTZ()) {
+        if (ClientUtil.isUnderRTZ() && !ClientUtil.rtzSkyboxOnlyUser) {
             ci.cancel();
         }
     }

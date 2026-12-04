@@ -1,17 +1,22 @@
 package net.hydra.jojomod.util;
 
 import net.hydra.jojomod.access.IPlayerEntity;
+import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.VampireData;
 import net.hydra.jojomod.networking.ServerToClientPackets;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.zetalasis.networking.message.api.ModMessageEvents;
 import org.joml.Vector3f;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**it is NOT okay to have client only classes here
  *  This is where we send packets from the server to the client :O
@@ -563,6 +568,31 @@ public class S2CPacketUtil {
                     startPos.x, startPos.y, startPos.z,
                     endPos.x, endPos.y, endPos.z,
                     startYaw, startPitch, endYaw, endPitch
+            );
+        }
+    }
+    public static void beamSpinData(Player player) {
+        if (player instanceof ServerPlayer SP) {
+            SpinData data = ((IPlayerEntity) player).rdbt$getSpinData();
+            List<String> itemIds = new ArrayList<>();
+            for (ResourceLocation id : data.thrownUniqueItems) {
+                if (id != null) {
+                    itemIds.add(id.toString());
+                }
+            }
+            ModMessageEvents.sendToPlayer(SP,
+                    ServerToClientPackets.S2CPackets.MESSAGES.UpdateSpinData.value,
+                    data.spinLearningStage,
+                    data.uniqueItemsThrown,
+                    data.uniqueItemsNeeded,
+                    data.doctorExp,
+                    data.doctorLevel,
+                    data.technicianEXP,
+                    data.technicianLevel,
+                    data.knightExp,
+                    data.knightLevel,
+                    String.join(",", itemIds),
+                    data.activePath
             );
         }
     }

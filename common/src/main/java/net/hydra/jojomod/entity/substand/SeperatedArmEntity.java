@@ -425,11 +425,13 @@ public class SeperatedArmEntity extends StandEntity {
 
                                     this.setDeltaMovement(0, 0, 0);
 
-                                    if (user instanceof ServerPlayer SP) {
-                                        this.getMainHandItem().hurt(1, this.level().getRandom(), SP);
-                                    }
-                                    else {
-                                        this.getMainHandItem().hurt(1, this.level().getRandom(), null);
+                                    if (!(user instanceof Player PE && PE.isCreative())) {
+                                        if (user instanceof ServerPlayer SP) {
+                                            this.getMainHandItem().hurt(1, this.level().getRandom(), SP);
+                                        }
+                                        else {
+                                            this.getMainHandItem().hurt(1, this.level().getRandom(), null);
+                                        }
                                     }
 
                                     Can_activate = false;
@@ -443,12 +445,13 @@ public class SeperatedArmEntity extends StandEntity {
                                     Block.dropResources(bstate, this.level(), targetpos, blockEnt, this, this.getMainHandItem());
                                     this.setDeltaMovement(0, 0, 0);
                                     level.destroyBlock(targetpos, false);
-
+                                    if (!(user instanceof Player PE && PE.isCreative())) {
                                         if (user instanceof ServerPlayer SP) {
-                                        this.getMainHandItem().hurt(1, this.level().getRandom(), SP);
-                                    }
-                                    else {
-                                        this.getMainHandItem().hurt(1, this.level().getRandom(), null);
+                                            this.getMainHandItem().hurt(1, this.level().getRandom(), SP);
+                                        }
+                                        else {
+                                            this.getMainHandItem().hurt(1, this.level().getRandom(), null);
+                                        }
                                     }
 
                                     Can_activate = false;
@@ -462,12 +465,13 @@ public class SeperatedArmEntity extends StandEntity {
                                     Block.dropResources(bstate, this.level(), targetpos, blockEnt, this, this.getMainHandItem());
                                     level.destroyBlock(targetpos, false);
                                     this.setDeltaMovement(0, 0, 0);
-
+                                    if (!(user instanceof Player PE && PE.isCreative())) {
                                         if (user instanceof ServerPlayer SP) {
-                                        this.getMainHandItem().hurt(1, this.level().getRandom(), SP);
-                                    }
-                                    else {
-                                        this.getMainHandItem().hurt(1, this.level().getRandom(), null);
+                                            this.getMainHandItem().hurt(1, this.level().getRandom(), SP);
+                                        }
+                                        else {
+                                            this.getMainHandItem().hurt(1, this.level().getRandom(), null);
+                                        }
                                     }
 
                                     Can_activate = false;
@@ -729,7 +733,7 @@ public class SeperatedArmEntity extends StandEntity {
                 }
 
                 if(SpinTicks == 0) {
-                    if (this.getMainHandItem().isDamageableItem()) {
+                    if (this.getMainHandItem().isDamageableItem() && !(user instanceof Player PE && PE.isCreative())) {
                         if (user instanceof ServerPlayer SP) {
                             this.getMainHandItem().hurt(1, this.level().getRandom(), SP);
                         }

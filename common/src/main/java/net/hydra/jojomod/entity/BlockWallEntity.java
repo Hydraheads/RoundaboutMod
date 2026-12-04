@@ -43,6 +43,9 @@ import org.joml.Vector3f;
 import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import java.util.function.Predicate;
 
 public class BlockWallEntity extends Entity {
@@ -155,8 +158,10 @@ public class BlockWallEntity extends Entity {
         discard();
     }
 
+    private static final Map<UUID, Long> TREE_REFLECT_TICKS = new HashMap<>();
     public boolean isWhiteAlbumWall = false;
     public boolean isGoldExperienceTree = false;
+    @Nullable public UUID treeId;
 
     @Override
     public boolean hurt(DamageSource $$0, float damage) {
@@ -188,15 +193,30 @@ public class BlockWallEntity extends Entity {
             }
 
             // GE tree reflection
-            if (!level().isClientSide() && isGoldExperienceTree && $$0.getEntity() instanceof LivingEntity LE) {
+            if (!level().isClientSide() && isGoldExperienceTree && $$0.getEntity() instanceof LivingEntity LE && !$$0.isIndirect()) {
                 if (this.creator == null || LE != this.creator) {
-                    LE.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.STAND, this), damage * 0.5f);
-                    if (this.level() instanceof ServerLevel serverLevel) {
-                        serverLevel.sendParticles(
-                                ModParticles.VITAL_ESSENCE,
-                                LE.getX(), LE.getY() + 1.0, LE.getZ(),
-                                12, 0.2, 0.2, 0.2, 0.1
-                        );
+                    long gameTime = this.level().getGameTime();
+                    UUID groupId = this.treeId != null ? this.treeId : this.uuid;
+                    UUID reflectKey = new UUID(
+                            groupId.getMostSignificantBits() ^ LE.getUUID().getMostSignificantBits(),
+                            groupId.getLeastSignificantBits() ^ LE.getUUID().getLeastSignificantBits()
+                    );
+                    Long lastTick = TREE_REFLECT_TICKS.get(reflectKey);
+                    if (lastTick == null || gameTime - lastTick > 2L) {
+                        if (TREE_REFLECT_TICKS.size() > 256) {
+                            TREE_REFLECT_TICKS.entrySet().removeIf(e -> gameTime - e.getValue() > 20L);
+                        }
+                        TREE_REFLECT_TICKS.put(reflectKey, gameTime);
+
+                        DamageSource reflectedSource = new DamageSource($$0.typeHolder(), this);
+                        LE.hurt(reflectedSource, damage * 0.5f);
+                        if (this.level() instanceof ServerLevel serverLevel) {
+                            serverLevel.sendParticles(
+                                    ModParticles.VITAL_ESSENCE,
+                                    LE.getX(), LE.getY() + 1.0, LE.getZ(),
+                                    12, 0.2, 0.2, 0.2, 0.1
+                            );
+                        }
                     }
                     return false;
                 }
@@ -331,6 +351,9 @@ public class BlockWallEntity extends Entity {
         if (this.blockData != null) {
             $$0.put("TileEntityData", this.blockData);
         }
+        if (this.treeId != null) {
+            $$0.putUUID("TreeId", this.treeId);
+        }
 
         $$0.putBoolean("CancelDrop", this.cancelDrop);
     }
@@ -370,6 +393,9 @@ public class BlockWallEntity extends Entity {
             this.blockState = Blocks.SAND.defaultBlockState();
         }
 
+        if ($$0.hasUUID("TreeId")) {
+            this.treeId = $$0.getUUID("TreeId");
+        }
     }
 
     public void setHurtsEntities(float $$0, int $$1) {

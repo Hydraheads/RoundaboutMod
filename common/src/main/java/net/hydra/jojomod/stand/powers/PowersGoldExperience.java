@@ -407,6 +407,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     // for tree growth
     private final List<TreeBlockSpawnData> pendingTreeBlocks = new ArrayList<>();
+    private UUID currentTreeId = null;
     private int treeSpawnTimer = 0;
     private BlockPos treeBasePos = null;
     private Direction treeGrowthDir = Direction.UP;
@@ -804,6 +805,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                                 treePart.tsmove = true;
                             }
                             treePart.isGoldExperienceTree = true;
+                            treePart.treeId = this.currentTreeId;
                             treePart.creator = this.getSelf();
                             PowerTypes.copyPlaneOfExisting(this.self, treePart);
 
@@ -955,6 +957,11 @@ public class PowersGoldExperience extends BlockGrabPreset {
                 this.lifeSensorActive = true;
             }
             return false;
+        }
+        if (!isClient()) {
+            if (move != LIFE_PUNCH) {
+                this.stopSoundsIfNearby(IMPALE_NOISE, 100, true);
+            }
         }
         return super.setPowerOther(move, lastMove);
     }
@@ -2579,7 +2586,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
             //playSoundsIfNearby(IMPALE_NOISE, 27, false);
             this.animateStand(GoldExperienceEntity.REQUIEM);
             this.poseStand(OffsetIndex.IN_FRONT);
-            ((IPlayerEntity) this.getSelf()).roundabout$SetPoseEmote(Poses.GIORNO.id);
+            ((IPlayerEntity) this.getSelf()).roundabout$SetPoseEmote((byte) 1);
             return true;
         }
         return false;
@@ -2615,7 +2622,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
             }
 
             if (this.self instanceof Player player) {
-                ((IPlayerEntity) player).roundabout$SetPoseEmote(Poses.NONE.id);
+                ((IPlayerEntity) player).roundabout$SetPoseEmote((byte) 0);
             }
 
             //setPowerNone();
@@ -4371,10 +4378,6 @@ public class PowersGoldExperience extends BlockGrabPreset {
             return ModSounds.GOLD_EXPERIENCE_PS2_RUSH_EVENT;
         } else if (soundChoice == LAST_HIT_NOISE_PS2) {
             return ModSounds.GOLD_EXPERIENCE_PS2_EVENT;
-        } else if (soundChoice == BARRAGE_NOISE_PIZZA) {
-            return ModSounds.GOLD_EXPERIENCE_PIZZA_RUSH_EVENT;
-        } else if (soundChoice == LAST_HIT_NOISE_PIZZA) {
-            return ModSounds.GOLD_EXPERIENCE_PIZZA_EVENT;
         }
         return super.getSoundFromByte(soundChoice);
     }
@@ -4470,7 +4473,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
         } else if (soundChoice == SoundIndex.ALT_CHARGE_SOUND_1) {
             return SoundIndex.BARRAGE_SOUND_GROUP;
         } else if (soundChoice == IMPALE_NOISE) {
-            return SoundIndex.BARRAGE_SOUND_GROUP;
+            return IMPALE_NOISE;
         }
         return super.getSoundCancelingGroupByte(soundChoice);
     }
@@ -4716,7 +4719,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
         $$1.add(drawSingleGUIIcon(context, 18, leftPos + 20, topPos + 99, 0, "ability.roundabout.guard",
                 "instruction.roundabout.hold_block", StandIcons.GOLD_EXPERIENCE_GUARD, 4, level, bypas));
         $$1.add(drawSingleGUIIcon(context, 18, leftPos + 20, topPos + 118, 0, "ability.roundabout.gold_experience_double_punch",
-                "instruction.roundabout.press_skill", StandIcons.GOLD_EXPERIENCE_DOUBLE_PUNCH, 4, level, bypas));
+                "instruction.roundabout.press_attack_crouch", StandIcons.GOLD_EXPERIENCE_DOUBLE_PUNCH, 4, level, bypas));
         $$1.add(drawSingleGUIIcon(context, 18, leftPos + 39, topPos + 80, 0, "ability.roundabout.barrage",
                 "instruction.roundabout.barrage", StandIcons.GOLD_EXPERIENCE_BARRAGE, 4, level, bypas));
         $$1.add(drawSingleGUIIcon(context, 18, leftPos + 39, topPos + 99, 0, "ability.roundabout.gold_experience_ground_barrage",

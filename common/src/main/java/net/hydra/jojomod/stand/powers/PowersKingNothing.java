@@ -3,11 +3,13 @@ package net.hydra.jojomod.stand.powers;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.access.IAccessKeyMapping;
 import net.hydra.jojomod.access.IBucketItem;
 import net.hydra.jojomod.access.IGravityEntity;
 import net.hydra.jojomod.block.FancyLighterBlock;
 import net.hydra.jojomod.block.FogBlock;
 import net.hydra.jojomod.client.ClientNetworking;
+import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.KeyInputRegistry;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.entity.D4CCloneEntity;
@@ -35,9 +37,11 @@ import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.config.ClientConfig;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -84,6 +88,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.*;
 import oshi.util.tuples.Pair;
 
+import javax.swing.*;
 import java.util.*;
 
 public class PowersKingNothing extends NewDashPreset {
@@ -97,19 +102,25 @@ public class PowersKingNothing extends NewDashPreset {
             SNIFFER = 6,
             SOMETHING = 7,
             RAM = 8,
-            CHRISTMAS = 9;
+            CHRISTMAS = 9,
+            LEGO = 10;
 
     // sounds
     public static final byte
             DISINTEGRATE = 32,
             PHASE = 33,
-            FOUND_ITEM = 34;
+            FOUND_ITEM = 34,
+            SNIFF = 35,
+            LOST_ITEM = 36;
 
     // tags
     public static final String
+            ACTIVE_SLOT_TAG = "activeSlot",
+            MEMORY_SLOT_TAG = "memorySlot",
             MEMORIZED_BLOCK_TAG = "memorizedBlock",
             MEMORIZED_ENTITY_TYPE_TAG = "memorizedEntityType",
-            MEMORIZED_UUID_TAG = "memorizedUUID";
+            MEMORIZED_UUID_TAG = "memorizedUUID",
+            MEMORIZED_PLAYER_NAME_TAG = "memorizedPlayerName";
 
     public static final Map<Byte, VisualData> VISUAL_INFO = new HashMap<>();
     private static final float SMELL_RANGE = 5f;
@@ -124,6 +135,7 @@ public class PowersKingNothing extends NewDashPreset {
         VISUAL_INFO.put(SOMETHING, new VisualData(0xA8DF81, 0x58E990, 0xA8DF81, 0.2f));
         VISUAL_INFO.put(RAM, new VisualData(0xde9c64, 0xd77f5b, 0xde9c64, 0.2f));
         VISUAL_INFO.put(CHRISTMAS, new VisualData(0xec4040, 0xe6e1e1, 0xec4040, 0.2f));
+        VISUAL_INFO.put(LEGO, new VisualData(0xf6cb02, 0xd00f0f, 0xf6cb02, 0.2f));
     }
 
     // item tracking sets
@@ -133,17 +145,15 @@ public class PowersKingNothing extends NewDashPreset {
 
     private boolean foundItemYet = false;
 
+    public int activeSlot;
+    public final List<MemorizedScentSlot> memorizedScentSlots = new ArrayList<>();
+
     // idk what this is exactly but its used in the phase grab stuff
     public Vec3 moveVec = Vec3.ZERO;
 
     // memorized scent cloud stuff
     TrackingCloudEntity trackingCloud = null;
     private boolean isTrackingMemorizedScent = false;
-
-    // memorized scents
-    private Block memorizedBlock = null;
-    private EntityType<?> memorizedEntityType = null;
-    private UUID memorizedPlayer = null;
 
     private Item trackedItem = null;
 
@@ -169,6 +179,7 @@ public class PowersKingNothing extends NewDashPreset {
         $$1.add(SPINE);
         $$1.add(SOMETHING);
         $$1.add(CHRISTMAS);
+        $$1.add(LEGO);
         $$1.add(NOTE);
         $$1.add(WARDEN);
         $$1.add(SNIFFER);
@@ -187,6 +198,7 @@ public class PowersKingNothing extends NewDashPreset {
             case SOMETHING -> "something";
             case RAM -> "ram";
             case CHRISTMAS -> "christmas";
+            case LEGO -> "2x4";
             default -> "manga";
         };
     }
@@ -248,7 +260,19 @@ public class PowersKingNothing extends NewDashPreset {
                 return ModSounds.KING_NOTHING_PHASE_EVENT;
             }
             case FOUND_ITEM -> {
-                return SoundEvents.EXPERIENCE_ORB_PICKUP;
+                return ModSounds.KING_NOTHING_DETECT_EVENT;
+            }
+            case LOST_ITEM -> {
+                return ModSounds.KING_NOTHING_FAIL_EVENT;
+            }
+            case SNIFF -> {
+                // this will only be kept for the sniffer skin, bc yk
+                // sniffer
+                return switch (standSkin) {
+                    case WARDEN -> SoundEvents.WARDEN_SNIFF;
+                    case SNIFFER -> SoundEvents.SNIFFER_SEARCHING;
+                    default -> ModSounds.KING_NOTHING_SNIFF_EVENT;
+                };
             }
         }
         return super.getSoundFromByte(soundChoice);
@@ -265,53 +289,59 @@ public class PowersKingNothing extends NewDashPreset {
     @Override
     public void addAdditionalSaveData(CompoundTag $$0) {
         super.addAdditionalSaveData($$0);
-        if (memorizedBlock != null) {
-            $$0.putString(MEMORIZED_BLOCK_TAG, BuiltInRegistries.BLOCK.getKey(memorizedBlock).toString());
+        for (int i = 0; i < 5; i++) {
+            CompoundTag tag = new CompoundTag();
+            MemorizedScentSlot slot = memorizedScentSlots.get(i);
+            if (slot.getBlock() != null) {
+                tag.putString(MEMORIZED_BLOCK_TAG, BuiltInRegistries.BLOCK.getKey(slot.getBlock()).toString());
+            }
+            else {
+                tag.remove(MEMORIZED_BLOCK_TAG);
+            }
+            if (slot.getEntityType() != null) {
+                tag.putString(MEMORIZED_ENTITY_TYPE_TAG,
+                        BuiltInRegistries.ENTITY_TYPE.getKey(slot.getEntityType()).toString());
+            }
+            else {
+                tag.remove(MEMORIZED_ENTITY_TYPE_TAG);
+            }
+            if (slot.getPlayer() != null && slot.getPlayerName() != null) {
+                tag.putUUID(MEMORIZED_UUID_TAG, slot.getPlayer());
+                tag.putString(MEMORIZED_PLAYER_NAME_TAG, slot.getPlayerName());
+            }
+            else {
+                tag.remove(MEMORIZED_UUID_TAG);
+                tag.remove(MEMORIZED_PLAYER_NAME_TAG);
+            }
+            $$0.put(MEMORY_SLOT_TAG + i, tag);
         }
-        else {
-            $$0.remove(MEMORIZED_BLOCK_TAG);
-        }
-        if (memorizedEntityType != null) {
-            $$0.putString(MEMORIZED_ENTITY_TYPE_TAG,
-                    BuiltInRegistries.ENTITY_TYPE.getKey(memorizedEntityType).toString());
-        }
-        else {
-            $$0.remove(MEMORIZED_ENTITY_TYPE_TAG);
-        }
-        if (memorizedPlayer != null) {
-            $$0.putUUID(MEMORIZED_UUID_TAG, memorizedPlayer);
-        }
-        else {
-            $$0.remove(MEMORIZED_UUID_TAG);
-        }
+        $$0.putInt(ACTIVE_SLOT_TAG, activeSlot);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag $$0) {
         super.readAdditionalSaveData($$0);
-        if ($$0.contains(MEMORIZED_BLOCK_TAG)) {
-            memorizedBlock = BuiltInRegistries.BLOCK.get(new ResourceLocation($$0.getString(MEMORIZED_BLOCK_TAG)));
-            memorizedEntityType = null;
-            memorizedPlayer = null;
+        if ($$0.contains(MEMORIZED_BLOCK_TAG) || $$0.contains(MEMORIZED_ENTITY_TYPE_TAG) || $$0.contains(
+                MEMORIZED_UUID_TAG)) {
+            $$0.remove(MEMORIZED_BLOCK_TAG);
+            $$0.remove(MEMORIZED_ENTITY_TYPE_TAG);
+            $$0.remove(MEMORIZED_UUID_TAG);
         }
-        else if ($$0.contains(MEMORIZED_ENTITY_TYPE_TAG)) {
-            memorizedEntityType =
-                    BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation($$0.getString(MEMORIZED_ENTITY_TYPE_TAG)));
-            memorizedBlock = null;
-            memorizedPlayer = null;
+        int startingPos = 0;
+        for (int i = startingPos; i < 5; i++) {
+            if ($$0.contains(MEMORY_SLOT_TAG + i)) {
+                memorizedScentSlots.add(i, new MemorizedScentSlot($$0.getCompound(MEMORY_SLOT_TAG + i)));
+            }
+            else {
+                memorizedScentSlots.add(i, new MemorizedScentSlot());
+            }
         }
-        else if ($$0.contains(MEMORIZED_UUID_TAG)) {
-            memorizedPlayer = $$0.getUUID(MEMORIZED_UUID_TAG);
-            memorizedEntityType = null;
-            memorizedBlock = null;
+        if ($$0.contains(ACTIVE_SLOT_TAG)) {
+            activeSlot = $$0.getInt(ACTIVE_SLOT_TAG);
         }
         else {
-            resetMemorizedScentData();
+            activeSlot = 0;
         }
-    }
-
-    private void resetMemorizedScentData() {
-        this.memorizedBlock = Blocks.IRON_ORE;
     }
 
     @Override
@@ -329,21 +359,7 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public ItemStack getMemorizedScentIcon() {
-        if (memorizedBlock != null) {
-            return memorizedBlock.asItem().getDefaultInstance();
-        }
-        else if (memorizedEntityType != null) {
-            if (memorizedEntityType.equals(ModEntities.STRAY_CAT)) {
-                return ModItems.STRAY_CAT_ANIME.getDefaultInstance();
-            }
-            SpawnEggItem egg = Objects.requireNonNullElse(SpawnEggItem.byId(memorizedEntityType),
-                    SpawnEggItem.byId(EntityType.ZOMBIE));
-            return egg.getDefaultInstance();
-        }
-        else if (memorizedPlayer != null) {
-            return new ItemStack(Items.PLAYER_HEAD, 1);
-        }
-        return ItemStack.EMPTY;
+        return getActiveSlot().getItemStack();
     }
 
     @Override
@@ -469,15 +485,60 @@ public class PowersKingNothing extends NewDashPreset {
         RenderSystem.enableBlend();
         context.blit(getIconYes(4), x - 3, y - 3, 0, 0, squareWidth, squareHeight, squareWidth, squareHeight);
 
+        int buttonType = -1;
         ItemStack block = getMemorizedScentIcon();
         RenderSystem.enableBlend();
         Font renderer = Minecraft.getInstance().font;
-        Component special4Key = KeyInputRegistry.abilityFourKey.getTranslatedKeyMessage();
-        special4Key = fixKey(special4Key);
-        context.pose().pushPose();
-        context.pose().translate(0f, 0f, 200f);
-        context.drawString(renderer, special4Key, x - 1, y + 11, 0xffffff, false);
-        context.pose().popPose();
+        KeyMapping key = KeyInputRegistry.abilityFourKey;
+
+
+        if (key != null) {
+            Component specialKey = key.getTranslatedKeyMessage();
+            specialKey = fixKey(specialKey);
+            if (ConfigManager.getClientConfig().useOldKeybindIndicator) {
+                context.pose().pushPose();
+                context.pose().translate(0f, 0f, 200f);
+                context.drawString(renderer, specialKey, x-1, y+11, 0xffffff, true);
+                context.pose().popPose();
+            } else {
+                /// TODO: check InputConstants for each keybind and give it the proper icon :>
+                int keyValue = ((IAccessKeyMapping)key).roundabout$getKeyMapKey();
+                if (keyValue == 0) { buttonType = 2; } // left click
+                else if (keyValue == 2) { buttonType = 3; } // middle click
+                else if (keyValue == 1) { buttonType = 4; } // right click
+                else if (keyValue >= 3 && keyValue <= 12) {
+                    buttonType = 7 + (keyValue - 3); // mouse buttons icons
+                }
+                else if (keyValue >= 290 && keyValue <= 314) {
+                    buttonType = 20 + (keyValue - 290); // f1 - f25 keys
+                }
+                else if (keyValue == 264) { buttonType = 34;} // down
+                else if (keyValue == 263) { buttonType = 35;} // left
+                else if (keyValue == 262) { buttonType = 33;} // right
+                else if (keyValue == 265) { buttonType = 32;} // up
+                else if (keyValue == 340) { buttonType = 45;} // left shift
+                else if (keyValue == 344) { buttonType = 46;} // right shift
+                else if (keyValue == 342 || keyValue == 346) { buttonType = 47;} // left and right alt
+                else if (keyValue == 341 || keyValue == 345) { buttonType = 48;} // left and right control
+                else if (keyValue == 280) { buttonType = 49;} // CAPSLOCK
+                else if (keyValue == 32) { buttonType = 50; } // space
+                else if (keyValue == 268) { buttonType = 51; } // last train home
+                else if (keyValue == 269) { buttonType = 52; } // the END
+                else if (keyValue == 266) { buttonType = 53; } // page up
+                else if (keyValue == 267) { buttonType = 54; } // page down
+                else if (keyValue == 260) { buttonType = 55; } // insert good joke here
+                else if (keyValue == 259) { buttonType = 56; } // backspace
+                else {
+
+                    buttonType = specialKey.getString().length() > 1 ? 1 : 0;
+                    int textX = x + squareWidth / 2 + ConfigManager.getClientConfig().abilityKeybindIconHudX;
+
+                    context.drawCenteredString(renderer, specialKey, textX, ConfigManager.getClientConfig().abilityKeybindIconHudY + 8, 0x000000);
+                    context.drawCenteredString(renderer, specialKey, textX, ConfigManager.getClientConfig().abilityKeybindIconHudY + 7, 0xffffff);
+                }
+            }
+        }
+
         RenderSystem.enableBlend();
         if ((cd != null && (cd.time >= 0)) || isAttackIneptVisually(PowerIndex.SKILL_4, 4)) {
             context.setColor(0.62f, 0.62f, 0.62f, 0.8f);
@@ -511,9 +572,21 @@ public class PowersKingNothing extends NewDashPreset {
 
             }
             context.setColor(1f, 1f, 1f, 0.9f);
+            if (!ConfigManager.getClientConfig().useOldKeybindIndicator && buttonType != -1) {
+                int extra = buttonType % 16;
+                int offsetX = ((buttonType - extra) / 16) * 46;
+
+                context.blit(StandIcons.KEY_BUTTON, x+ConfigManager.getClientConfig().abilityKeybindIconHudX, y + ConfigManager.getClientConfig().abilityKeybindIconHudY, 23 + offsetX, 16*extra, 23, 16, keyBindsSheetCanvas, keyBindsSheetCanvas);
+            }
         }
         else {
             context.renderItem(block, x + 1, y + 1);
+            if (!ConfigManager.getClientConfig().useOldKeybindIndicator && buttonType != -1) {
+                int extra = buttonType % 16;
+                int offsetX = ((buttonType - extra) / 16) * 46;
+
+                context.blit(StandIcons.KEY_BUTTON, x+ConfigManager.getClientConfig().abilityKeybindIconHudX, y + 17, offsetX, 16*extra, 23, 16, keyBindsSheetCanvas, keyBindsSheetCanvas);
+            }
         }
     }
 
@@ -632,7 +705,6 @@ public class PowersKingNothing extends NewDashPreset {
             foundTem = itemTrackBlock(checkRangeChest, level) || foundTem;
             if (foundTem && !foundItemYet) {
                 foundItemYet = true;
-                // FIND BETTER SOUND
                 if (this.self instanceof ServerPlayer pl) {
                     S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), FOUND_ITEM);
                 }
@@ -641,6 +713,9 @@ public class PowersKingNothing extends NewDashPreset {
         tickMemorizedScentTrack();
         // passive particles
         if ((!foundTem && isTrackingItem()) || (isTrackingMemorizedScent && trackingCloud == null)) {
+            if (foundItemYet && this.self instanceof ServerPlayer pl) {
+                S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), LOST_ITEM);
+            }
             foundItemYet = false;
             int particleInterval = ClientNetworking.getAppropriateConfig().kingNothingSettings.kingNothingParticleSpawnInterval;
             if (particleInterval <= 5 ? this.getSelf().tickCount % 5 == 0 : spawnsParticlesThisTick()) {
@@ -660,7 +735,10 @@ public class PowersKingNothing extends NewDashPreset {
         if (isTrackingMemorizedScent) {
             if ((trackingCloud != null && (trackingCloud.isRemoved()
                     || trackingCloud.getTargetPos().distanceTo(getSelf().getBoundingBox().getCenter())
-                    > 64))) {
+                    > getTrackingRange() * 1.5))) {
+                if (this.getSelf() instanceof ServerPlayer pl) {
+                    S2CPacketUtil.sendPlaySoundPacket(pl, this.getSelf().getId(), PowersKingNothing.LOST_ITEM);
+                }
                 if (trackingCloud != null && !trackingCloud.isRemoved()) {
                     trackingCloud.discard();
                 }
@@ -691,23 +769,26 @@ public class PowersKingNothing extends NewDashPreset {
                                 && PKC.timeEraseActive && PKC.activeClone != null) {
                             player = PKC.activeClone;
                         }
-                        hasTarget = player == null || PowerTypes.isInADifferentExistence(player, this.getSelf()) ||
-                                player.distanceTo(getSelf()) > getTrackingRange();
+                        hasTarget = player != null && !PowerTypes.isInADifferentExistence(player, this.getSelf()) &&
+                                player.distanceTo(getSelf()) <= getTrackingRange();
                     }
                     case TrackingCloudEntity.MOB -> {
                         List<Entity> list = this.getSelf().level().getEntities(this.getSelf(),
-                                this.getSelf().getBoundingBox().inflate(getTrackingRange()),
-                                entity -> isInEntityGroup(entity.getType()) && entity instanceof LivingEntity LE
-                                                && !LE.isDeadOrDying() && !PowerTypes.isInADifferentExistence(getSelf(), LE));
+                                AABB.ofSize(getSelf().getBoundingBox().getCenter(), 0.1, 0.1, 0.1).inflate(
+                                        getTrackingRange()),
+                                entity -> entity.distanceTo(getSelf()) < getTrackingRange() && isInEntityGroup(
+                                        entity.getType()) && entity instanceof LivingEntity LE
+                                        && !LE.isDeadOrDying() && !PowerTypes.isInADifferentExistence(getSelf(), LE));
                         hasTarget = !list.isEmpty();
                     }
                     case TrackingCloudEntity.BLOCK -> {
-                        AABB $$0 = getSelf().getBoundingBox().inflate(getTrackingRange());
+                        AABB $$0 = AABB.ofSize(getSelf().getBoundingBox().getCenter(), 0.1, 0.1, 0.1).inflate(getTrackingRange());
                         Iterable<BlockPos> posList =
                                 BlockPos.betweenClosed(Mth.floor($$0.minX), Mth.floor($$0.minY), Mth.floor($$0.minZ),
                                         Mth.floor($$0.maxX), Mth.floor($$0.maxY), Mth.floor($$0.maxZ));
                         for (BlockPos pos : posList) {
-                            if (isInBlockGroup(getSelf().level().getBlockState(pos).getBlock())) {
+                            if (getSelf().getPosition(1).distanceTo(pos.getCenter()) < getTrackingRange()
+                                    && isInBlockGroup(getSelf().level().getBlockState(pos).getBlock())) {
                                 hasTarget = true;
                                 break;
                             }
@@ -722,18 +803,6 @@ public class PowersKingNothing extends NewDashPreset {
                         this.getSelf().level().addFreshEntity(tc);
                         this.trackingCloud = tc;
                     }
-                }
-            }
-            if (getSelf().isAlive() && !getSelf().isRemoved() && trackingCloud != null && spawnsParticlesThisTick()) {
-                VisualData pdata = getVisualInfo();
-                for (int i = 0; i < 4; i++) {
-                    int color = getParticleColor(pdata);
-                    MainUtil.sendParticlesIfPossible(getSelf(), getSelf().level(),
-                            ColorParticleOptions.fromPackedColor(ModParticles.PUZZLE_PARTICLE, color),
-                            trackingCloud.getX(), trackingCloud.getY(), trackingCloud.getZ(), 1,
-                            trackingCloud.isInBlock() ? 0.35 : 0.3,
-                            trackingCloud.isInBlock() ? 0.35 : 0.3,
-                            trackingCloud.isInBlock() ? 0.35 : 0.3, 0.01);
                 }
             }
         }
@@ -1262,6 +1331,7 @@ public class PowersKingNothing extends NewDashPreset {
 
     @Override
     public void powerActivate(PowerContext context) {
+        super.powerActivate(context);
         if ((context == PowerContext.SKILL_1_NORMAL || context == PowerContext.SKILL_1_CROUCH)) {
             if (getActivePower() == PowerIndex.POWER_2_SNEAK && getStandEntity(getSelf()) != null) {
                 tryPhaseDropItem();
@@ -1281,9 +1351,9 @@ public class PowersKingNothing extends NewDashPreset {
             case SKILL_1_CROUCH -> tryItemTrack();
             case SKILL_2_NORMAL -> phaseGrabClient();
             case SKILL_2_CROUCH -> phaseItemClient();
-            case SKILL_3_NORMAL -> dash();
             case SKILL_3_CROUCH -> this.tryFormPredict();
-            case SKILL_4_NORMAL, SKILL_4_CROUCH -> this.tryMemorize();
+            case SKILL_4_NORMAL -> this.tryMemorize();
+            case SKILL_4_CROUCH -> trySwitchMemorySlot();
         }
     }
 
@@ -1291,9 +1361,6 @@ public class PowersKingNothing extends NewDashPreset {
     public boolean tryBlockPosPower(int move, boolean forced, BlockPos blockPos) {
         if (move == PowerIndex.POWER_4) {
             memorizeBlock(blockPos);
-        }
-        else if (move == PowerIndex.RANGED_BARRAGE) {
-            // setTrackedBlockPos(blockPos);
         }
         return super.tryBlockPosPower(move, forced, blockPos);
     }
@@ -1338,6 +1405,9 @@ public class PowersKingNothing extends NewDashPreset {
             }
             case PowerIndex.POWER_4_BONUS -> {
                 return this.memorizeEntity();
+            }
+            case PowerIndex.POWER_4_SNEAK -> {
+                return this.switchMemorySlot();
             }
         }
         return super.setPowerOther(move, lastMove);
@@ -1715,7 +1785,7 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     private void damageHeld(ItemStack held, StandEntity stand, LivingEntity self) {
-        if (held.isDamageableItem()) {
+        if (held.isDamageableItem() && !(self instanceof Player PE && PE.isCreative())) {
             if (held.hurt(1, stand.level().getRandom(), ((ServerPlayer) getSelf()))) {
                 stand.setHeldItem(ItemStack.EMPTY);
                 playSoundIfPossible(self.level(), null, self.blockPosition(), SoundEvents.ITEM_BREAK,
@@ -1842,7 +1912,6 @@ public class PowersKingNothing extends NewDashPreset {
         if (isStandHere()) {
             Entity targEnt = MainUtil.getTargetEntity(this.getSelf(), SMELL_RANGE, 0);
             if (targEnt instanceof LivingEntity) {
-                this.getStandUserSelf().roundabout$tryPower(PowerIndex.POWER_4_BONUS, true);
                 tryPowerPacket(PowerIndex.POWER_4_BONUS);
                 return;
             }
@@ -1853,10 +1922,23 @@ public class PowersKingNothing extends NewDashPreset {
                     new ClipContext(vec3d, vec3d3, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, this.getSelf()));
             if (blockHit.getType() == HitResult.Type.BLOCK) {
                 BlockPos pos = blockHit.getBlockPos();
-                getStandUserSelf().roundabout$tryBlockPosPower(PowerIndex.POWER_4, true, pos);
                 tryBlockPosPowerPacket(PowerIndex.POWER_4, pos);
             }
         }
+    }
+
+    public void trySwitchMemorySlot() {
+        ClientUtil.openSmellConfigScreen(this);
+        // getStandUserSelf().roundabout$tryPower(PowerIndex.POWER_4_SNEAK, true);
+        // tryPowerPacket(PowerIndex.POWER_4_SNEAK);
+    }
+
+    public boolean switchMemorySlot() {
+        activeSlot = ++activeSlot % 5;
+        if (getSelf() instanceof Player PE && !getSelf().level().isClientSide()) {
+            PE.displayClientMessage(Component.literal("Slot " + (activeSlot + 1)).withStyle(ChatFormatting.DARK_PURPLE), true);
+        }
+        return true;
     }
 
     public boolean phaseDropItem(boolean doInteractions) {
@@ -2019,7 +2101,9 @@ public class PowersKingNothing extends NewDashPreset {
                 stack = PowersGoldExperience.getDisguisedDisplayStack(stack);
             }
             Item held = stack.getItem();
+            boolean memorized = false;
             Block potentialBlock = getBlockFormPrediction(held);
+            EntityType<?> potentialEntity = getEntityFormPrediction(held);
             if (potentialBlock != null) {
                 this.setMemorizedScent(potentialBlock);
                 if (getSelf() instanceof Player PE) {
@@ -2027,24 +2111,27 @@ public class PowersKingNothing extends NewDashPreset {
                     S2CPacketUtil.sendGenericIntToClientPacket(PE, PacketDataIndex.S2C_KN_SYNC_FORM_PREDICT_BLOCK, id);
                     PE.displayClientMessage(potentialBlock.getName().withStyle(ChatFormatting.DARK_PURPLE), true);
                 }
-                return true;
+                memorized = true;
             }
-            EntityType<?> potentialEntity = getEntityFormPrediction(held);
-            if (potentialEntity != null) {
+            else if (potentialEntity != null) {
                 this.setMemorizedScent(potentialEntity);
                 if (getSelf() instanceof Player PE) {
                     int id = BuiltInRegistries.ENTITY_TYPE.getId(potentialEntity);
                     S2CPacketUtil.sendGenericIntToClientPacket(PE, PacketDataIndex.S2C_KN_SYNC_FORM_PREDICT_ENTITY, id);
                 }
-                return true;
+                memorized = true;
             }
-            if (stack.getItem() instanceof BlockItem BI && isMemorizableBlock(BI.getBlock())) {
+            else if (stack.getItem() instanceof BlockItem BI && isMemorizableBlock(BI.getBlock())) {
                 this.setMemorizedScent(BI.getBlock());
                 if (getSelf() instanceof Player PE) {
                     int id = BuiltInRegistries.BLOCK.getId(BI.getBlock());
                     S2CPacketUtil.sendGenericIntToClientPacket(PE, PacketDataIndex.S2C_KN_SYNC_FORM_PREDICT_BLOCK, id);
                     PE.displayClientMessage(BI.getBlock().getName().withStyle(ChatFormatting.DARK_PURPLE), true);
                 }
+                memorized = true;
+            }
+            if (memorized && this.getSelf() instanceof ServerPlayer pl) {
+                S2CPacketUtil.sendPlaySoundPacket(pl, this.getSelf().getId(), SNIFF);
             }
         }
         return true;
@@ -2138,13 +2225,20 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     private void memorizeBlock(BlockPos blockPos) {
-        Block block = this.getSelf().level().getBlockState(blockPos).getBlock();
-        block = MainUtil.KING_NOTHING_BLOCK_SNIFF_OVERRIDES.getOrDefault(block, block);
-        if (isMemorizableBlock(block)) {
-            if (getSelf() instanceof Player PE) {
-                PE.displayClientMessage(block.getName().withStyle(ChatFormatting.DARK_PURPLE), true);
+        if (!isClient()) {
+            Block block = this.getSelf().level().getBlockState(blockPos).getBlock();
+            block = MainUtil.KING_NOTHING_BLOCK_SNIFF_OVERRIDES.getOrDefault(block, block);
+            if (isMemorizableBlock(block)) {
+                if (this.getSelf() instanceof ServerPlayer pl) {
+                    S2CPacketUtil.sendPlaySoundPacket(pl, this.getSelf().getId(), SNIFF);
+                }
+                if (getSelf() instanceof Player PE) {
+                    S2CPacketUtil.sendGenericIntToClientPacket(PE, PacketDataIndex.S2C_KN_SYNC_FORM_PREDICT_BLOCK,
+                            BuiltInRegistries.BLOCK.getId(block));
+                    PE.displayClientMessage(block.getName().withStyle(ChatFormatting.DARK_PURPLE), true);
+                }
+                setMemorizedScent(block);
             }
-            setMemorizedScent(block);
         }
     }
 
@@ -2174,49 +2268,49 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public boolean memorizeEntity() {
-        Entity ent = MainUtil.getTargetEntity(this.getSelf(), SMELL_RANGE, 0);
-        if (ent instanceof LivingEntity LE && !MainUtil.isMobSniffBlacklisted(ent.getType())) {
-            setMemorizedScent(LE);
-            if (this.getSelf() instanceof Player PE) {
-                PE.displayClientMessage(LE.getName().copy().withStyle(ChatFormatting.DARK_PURPLE), true);
+        if (!getSelf().level().isClientSide()) {
+            Entity ent = MainUtil.getTargetEntity(this.getSelf(), SMELL_RANGE, 0);
+            if (ent instanceof LivingEntity LE && !MainUtil.isMobSniffBlacklisted(ent.getType())) {
+                setMemorizedScent(LE);
+                if (this.getSelf() instanceof ServerPlayer pl) {
+                    S2CPacketUtil.sendPlaySoundPacket(pl, this.getSelf().getId(), SNIFF);
+                }
+                if (this.getSelf() instanceof Player PE) {
+                    S2CPacketUtil.sendGenericIntToClientPacket(PE, PacketDataIndex.S2C_KN_SYNC_SMELL_ENTITY, ent.getId());
+                    PE.displayClientMessage(LE.getName().copy().withStyle(ChatFormatting.DARK_PURPLE), true);
+                }
             }
         }
         return true;
     }
 
     private boolean isMemorizableBlock(Block block) {
-        return !(block.asItem().equals(Items.AIR)) && !(block instanceof FogBlock) && block.defaultDestroyTime() >= 0
+        return !(block.asItem().equals(Items.AIR)) && !(block instanceof FogBlock)
                 && !MainUtil.isBlockSniffBlacklisted(block);
     }
 
     public void setMemorizedScent(Block memorizedBlock) {
-        this.memorizedBlock = memorizedBlock;
-        this.memorizedEntityType = null;
-        this.memorizedPlayer = null;
+        getActiveSlot().setMemorizedBlock(memorizedBlock);
         saveDiscAndSync();
     }
 
     public void setMemorizedScent(LivingEntity entity) {
+        MemorizedScentSlot slot = getActiveSlot();
         if (entity instanceof Player PE) {
-            this.memorizedPlayer = PE.getUUID();
-            this.memorizedEntityType = null;
+            slot.setMemorizedPlayer(PE.getUUID(), PE.getGameProfile().getName());
         }
         else if (entity instanceof CloneEntity CE && CE.getPlayerUUID().isPresent()) {
-            this.memorizedPlayer = CE.getPlayerUUID().get();
-            this.memorizedEntityType = null;
+            slot.setMemorizedPlayer(CE.getPlayerUUID().get(), CE.getPlayer().getGameProfile().getName());
         }
         else {
-            this.memorizedEntityType = MainUtil.KING_NOTHING_ENTITY_SNIFF_OVERRIDES.getOrDefault(entity.getType(), entity.getType());
-            this.memorizedPlayer = null;
+            slot.setMemorizedEntityType(
+                    MainUtil.KING_NOTHING_ENTITY_SNIFF_OVERRIDES.getOrDefault(entity.getType(), entity.getType()));
         }
-        this.memorizedBlock = null;
         saveDiscAndSync();
     }
 
     public void setMemorizedScent(EntityType<?> entityType) {
-        this.memorizedEntityType = entityType;
-        this.memorizedBlock = null;
-        this.memorizedPlayer = null;
+        getActiveSlot().setMemorizedEntityType(entityType);
         if (getSelf() instanceof Player PE && isClient()) {
             Entity tity = entityType.create(this.getSelf().level());
             if (tity != null) {
@@ -2227,10 +2321,11 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public byte getMemorizedScentType() {
-        if (memorizedPlayer != null) {
+        MemorizedScentSlot slot = getActiveSlot();
+        if (slot.getPlayer() != null) {
             return TrackingCloudEntity.PLAYER;
         }
-        else if (memorizedEntityType != null) {
+        else if (slot.getEntityType() != null) {
             return TrackingCloudEntity.MOB;
         }
         return TrackingCloudEntity.BLOCK;
@@ -2241,39 +2336,38 @@ public class PowersKingNothing extends NewDashPreset {
             case TrackingCloudEntity.PLAYER -> ClientNetworking.getAppropriateConfig().kingNothingSettings.playerTrackingRange;
             case TrackingCloudEntity.MOB -> ClientNetworking.getAppropriateConfig().kingNothingSettings.mobTrackingRange;
             case TrackingCloudEntity.BLOCK -> {
-                if (isMemorizedBlockOre()) yield ClientNetworking.getAppropriateConfig().kingNothingSettings.blockTrackingRange;
-                else yield ClientNetworking.getAppropriateConfig().kingNothingSettings.oreTrackingRange;
+                if (isMemorizedBlockOre()) yield ClientNetworking.getAppropriateConfig().kingNothingSettings.oreTrackingRange;
+                else yield ClientNetworking.getAppropriateConfig().kingNothingSettings.blockTrackingRange;
             }
             default -> throw new IllegalStateException("Unexpected value: " + getMemorizedScentType());
         };
     }
 
-    public Block getMemorizedBlock() {
-        return memorizedBlock;
-    }
-
     public boolean isMemorizedBlockOre() {
-        return memorizedBlock != null && MainUtil.confirmIsOre(memorizedBlock.defaultBlockState());
+        return getActiveSlot().getBlock() != null && MainUtil.confirmIsOre(getActiveSlot().getBlock().defaultBlockState());
     }
 
-    public EntityType<?> getMemorizedEntityType() {
-        return memorizedEntityType;
+    public MemorizedScentSlot getActiveSlot() {
+        return memorizedScentSlots.get(activeSlot);
     }
 
     public UUID getMemorizedPlayer() {
-        return memorizedPlayer;
+        return getActiveSlot().getPlayer();
     }
 
     public boolean isInBlockGroup(Block block) {
-        return block.equals(memorizedBlock) || MainUtil.KING_NOTHING_BLOCK_KEYS.containsKey(block)
+        return block.equals(getActiveSlot().getBlock())
+                || (getActiveSlot().getBlock() instanceof SignBlock SBA && block instanceof SignBlock SBB
+                && SignBlock.getWoodType(SBA).equals(SignBlock.getWoodType(SBB)))
+                || MainUtil.KING_NOTHING_BLOCK_KEYS.containsKey(block)
                 && MainUtil.KING_NOTHING_BLOCK_GROUPS.get(
-                        MainUtil.KING_NOTHING_BLOCK_KEYS.get(block)).contains(memorizedBlock);
+                        MainUtil.KING_NOTHING_BLOCK_KEYS.get(block)).contains(getActiveSlot().getBlock());
     }
 
     public boolean isInEntityGroup(EntityType<?> entityType) {
-        return entityType.equals(memorizedEntityType) ||(MainUtil.KING_NOTHING_ENTITY_KEYS.containsKey(entityType)
+        return entityType.equals(getActiveSlot().getEntityType()) ||(MainUtil.KING_NOTHING_ENTITY_KEYS.containsKey(entityType)
                 && MainUtil.KING_NOTHING_ENTITY_GROUPS.get(
-                        MainUtil.KING_NOTHING_ENTITY_KEYS.get(entityType)).contains(memorizedEntityType));
+                        MainUtil.KING_NOTHING_ENTITY_KEYS.get(entityType)).contains(getActiveSlot().getEntityType()));
     }
 
     @Override
@@ -2299,4 +2393,126 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public record HighlightBlockPos(BlockPos pos, boolean highlightThroughWalls) {}
+
+    public class MemorizedScentSlot {
+        private Block memorizedBlock = null;
+        private EntityType<?> memorizedEntityType = null;
+        private UUID memorizedPlayer = null;
+        private String memorizedPlayerName = null;
+
+        public MemorizedScentSlot() {
+            resetMemorizedScentData();
+        }
+
+        public MemorizedScentSlot(CompoundTag tag) {
+            if (tag.contains(MEMORIZED_BLOCK_TAG)) {
+                memorizedBlock = BuiltInRegistries.BLOCK.get(new ResourceLocation(tag.getString(MEMORIZED_BLOCK_TAG)));
+                memorizedEntityType = null;
+                memorizedPlayer = null;
+                memorizedPlayerName = null;
+            }
+            else if (tag.contains(MEMORIZED_ENTITY_TYPE_TAG)) {
+                memorizedEntityType =
+                        BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(tag.getString(MEMORIZED_ENTITY_TYPE_TAG)));
+                memorizedBlock = null;
+                memorizedPlayer = null;
+                memorizedPlayerName = null;
+            }
+            else if (tag.contains(MEMORIZED_UUID_TAG) && tag.contains(MEMORIZED_PLAYER_NAME_TAG)) {
+                memorizedPlayer = tag.getUUID(MEMORIZED_UUID_TAG);
+                memorizedPlayerName = tag.getString(MEMORIZED_PLAYER_NAME_TAG);
+                memorizedEntityType = null;
+                memorizedBlock = null;
+            }
+            else {
+                resetMemorizedScentData();
+            }
+        }
+
+        private void resetMemorizedScentData() {
+            memorizedBlock = Blocks.IRON_ORE;
+            memorizedEntityType = null;
+            memorizedPlayer = null;
+            memorizedPlayerName = null;
+        }
+
+        public Block getBlock() {
+            return memorizedBlock;
+        }
+
+        public void setMemorizedBlock(Block block) {
+            memorizedBlock = block;
+            memorizedEntityType = null;
+            memorizedPlayer = null;
+            memorizedPlayerName = null;
+        }
+
+        public EntityType<?> getEntityType() {
+            return memorizedEntityType;
+        }
+
+        public void setMemorizedEntityType(EntityType<?> entityType) {
+            memorizedEntityType = entityType;
+            memorizedBlock = null;
+            memorizedPlayer = null;
+            memorizedPlayerName = null;
+        }
+
+        public UUID getPlayer() {
+            return memorizedPlayer;
+        }
+
+        public String getPlayerName() {
+            return memorizedPlayerName;
+        }
+
+        public void setMemorizedPlayer(UUID player, String playerName) {
+            memorizedPlayer = player;
+            memorizedPlayerName = playerName;
+            memorizedBlock = null;
+            memorizedEntityType = null;
+        }
+
+        public ItemStack getItemStack() {
+            if (getBlock() != null) {
+                return getBlock().asItem().getDefaultInstance();
+            }
+            else if (getEntityType() != null) {
+                if (getEntityType().equals(ModEntities.STRAY_CAT)) {
+                    return ModItems.STRAY_CAT_ANIME.getDefaultInstance();
+                }
+                SpawnEggItem egg = Objects.requireNonNullElse(SpawnEggItem.byId(getEntityType()),
+                        SpawnEggItem.byId(EntityType.ZOMBIE));
+                return egg.getDefaultInstance();
+            }
+            else if (getPlayer() != null) {
+                CompoundTag tag = new CompoundTag();
+                tag.putString(PlayerHeadItem.TAG_SKULL_OWNER, getPlayerName());
+                ItemStack stack = Items.PLAYER_HEAD.getDefaultInstance();
+                stack.setTag(tag);
+                return stack;
+            }
+            return ItemStack.EMPTY;
+        }
+
+        public Component getName() {
+            Component toReturn = Component.literal("please report this as a bug "
+                    + "on the discord server in King Nothing Progress Report if the stand still is unfinished "
+                    + "or Bug Reports if it is");
+            if (memorizedBlock != null) {
+                toReturn = memorizedBlock.getName();
+            }
+            else if (memorizedEntityType != null) {
+                Entity tity = memorizedEntityType.create(getSelf().level());
+                if (tity != null) {
+                    toReturn = tity.getName();
+                    tity.discard();
+                }
+            }
+            else {
+                toReturn = Component.literal(getPlayerName());
+            }
+            return toReturn;
+        }
+    }
 }

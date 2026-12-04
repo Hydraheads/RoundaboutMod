@@ -211,7 +211,7 @@ public class ModBlocks {
 
     public static final WoodType GINKGO_WOOD_TYPE =
             AccessWoodType.roundabout$register(
-                    new WoodType("roundabout_ginkgo", BlockSetType.OAK)
+                    new WoodType("roundabout:ginkgo", BlockSetType.OAK)
             );
 
     public static Block GINKGO_LOG;
@@ -236,6 +236,8 @@ public class ModBlocks {
     public static Block GINKGO_PRESSURE_PLATE;
     public static Block GINKGO_BUTTON;
     public static Block GINKGO_FALLEN_LEAVES;
+    public static Block DIVINATION_TABLE;
+    public static BlockEntityType<DivinationTableBlockEntity> DIVINATION_TABLE_BLOCK_ENTITY;
 
     public static Block GAMBLING_TABLE;
     public static final EnumProperty<GamblingTablePart> GAMBLING_TABLE_PART = EnumProperty.create("part", GamblingTablePart.class);
@@ -1190,6 +1192,7 @@ public class ModBlocks {
                     .mapColor(MapColor.WOOD)
                     .strength(1.0F)
                     .noOcclusion()
+                    .noCollission()
                     .ignitedByLava(),
             GINKGO_WOOD_TYPE
     );
@@ -1199,6 +1202,7 @@ public class ModBlocks {
                     .mapColor(MapColor.WOOD)
                     .strength(1.0F)
                     .noOcclusion()
+                    .noCollission()
                     .ignitedByLava(),
             GINKGO_WOOD_TYPE
     );
@@ -1208,6 +1212,7 @@ public class ModBlocks {
                     .mapColor(MapColor.WOOD)
                     .strength(1.0F)
                     .noOcclusion()
+                    .noCollission()
                     .sound(SoundType.HANGING_SIGN)
                     .ignitedByLava(),
             GINKGO_WOOD_TYPE
@@ -1297,6 +1302,16 @@ public class ModBlocks {
             30,
             true
     );
+    public static Block DIVINATION_TABLE_PROPERTIES = new DivinationTableBlock(
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .instrument(NoteBlockInstrument.BASS)
+                    .strength(2.0F)
+                    .sound(SoundType.WOOD)
+                    .noOcclusion()
+                    .ignitedByLava()
+    );
+
     public static List<String> dontGenState = new ArrayList<String>();
     public static List<String> blockBlacklist = Arrays.asList(
             "soul_fire", "air", "allium", "lava_cauldron", "end_gateway", "cave_air", "void_air", "infested_stone",

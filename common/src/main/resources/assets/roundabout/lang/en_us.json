@@ -69,6 +69,8 @@
   "item.roundabout.stand_arrow": "Stand Arrow",
   "item.roundabout.stand_beetle_arrow": "Stand Arrow",
   "item.roundabout.worthy_arrow": "Worthiness Arrow",
+  "item.roundabout.stand_arrow_shard": "Stand Arrow Shard",
+  "item.roundabout.stand_arrow_shard.desc": "a fragment of it's power, and highly unreliable",
   "item.roundabout.luck_sword": "Luck Sword",
   "item.roundabout.luck_upgrade": "Smithing Template",
   "item.roundabout.scissors": "Scissors",
@@ -116,7 +118,9 @@
   "item.roundabout.music_disc_torture_dance": "Music Disc",
   "item.roundabout.music_disc_torture_dance.desc": "Yugo Kanno - Torture Dance Song",
   "item.roundabout.music_disc_chaka_hftf": "Music Disc",
-  "item.roundabout.music_disc_chaka_hftf.desc": "Cricket - Chaka HFTF Theme",
+  "item.roundabout.music_disc_chaka_hftf.desc": "Cricket - Chaka HFTF Theme (Cover)",
+  "item.roundabout.music_disc_bucciarati_ps2": "Music Disc",
+  "item.roundabout.music_disc_bucciarati_ps2.desc": "Cricket - Bucciarati PS2 Theme (Cover)",
   "item.roundabout.street_sign_dio_item": "Street Sign: Left",
   "item.roundabout.street_sign_right_item": "Street Sign: Right",
   "item.roundabout.street_sign_stop_item": "Street Sign: Stop",
@@ -410,6 +414,9 @@
   "item.roundabout.straizo_vampire_mask": "Straizo Visage",
   "item.roundabout.straizo_vampire_mask.desc": "Straizo (Vampire)",
   "item.roundabout.straizo_vampire_mask.tag": "Straizo",
+  "item.roundabout.narancia_ghirga_mask": "Narancia Visage",
+  "item.roundabout.narancia_ghirga_mask.desc": "Narancia Ghirga",
+  "item.roundabout.narancia_ghirga_mask.tag": "Narancia",
   "item.roundabout.giorno_mask": "Giorno Visage",
   "item.roundabout.giorno_mask.desc": "Giorno Giovanna",
   "item.roundabout.giorno_mask.tag": "Giorno",
@@ -419,6 +426,9 @@
   "item.roundabout.diavolo_mask": "Diavolo Visage",
   "item.roundabout.diavolo_mask.desc": "Diavolo",
   "item.roundabout.diavolo_mask.tag": "Diavolo",
+  "item.roundabout.yasuho_hirose_mask": "Yasuho Visage",
+  "item.roundabout.yasuho_hirose_mask.desc": "Yasuho Hirose",
+  "item.roundabout.yasuho_hirose_mask.tag": "Yasuho Hirose",
   "item.roundabout.steven_mask": "Steven Visage",
   "item.roundabout.steven_mask.desc": "Steven Steel",
   "item.roundabout.steven_mask.tag": "Steven",
@@ -816,6 +826,8 @@
   "entity.roundabout.ge_snake": "Snake",
   "entity.roundabout.ge_piranha": "Piranha",
   "entity.roundabout.ge_butterfly": "Butterfly",
+  "entity.roundabout.ge_bramble": "Bramble",
+  "entity.roundabout.dna_creation_spawner": "Growing Lifeform",
 
   "entity.roundabout.sheer_heart_attack": "Sheer Heart Attack",
   "entity.roundabout.totem_of_doom": "Totem Of Doom",
@@ -1008,6 +1020,8 @@
   "entity.roundabout.ginkgo_boat": "Ginkgo Boat",
   "entity.roundabout.ginkgo_chest_boat": "Ginkgo Boat with Chest",
   "block.roundabout.ginkgo_fallen_leaves": "Ginkgo Fallen Leaves",
+  "block.roundabout.ge_bush": "Bramble Bush",
+  "block.roundabout.divination_table": "Divination Table",
 
   "itemgroup.jojo": "Roundabout",
   "itemgroup.jojo_discs": "Stand Discs",
@@ -1843,6 +1857,7 @@
   "sounds.roundabout.hallelujah":  "Hallelujah",
   "sounds.roundabout.torture_dance":  "Torture Dance",
   "sounds.roundabout.chaka_hftf":  "Chaka Theme",
+  "sounds.roundabout.bucciarati_ps2":  "Bucciarati PS2 Theme",
 
   "sounds.roundabout.can_bounce": "Thunk",
   "sounds.roundabout.can_bounce_end": "Gasoline can thunk",
@@ -1890,12 +1905,12 @@
   "sounds.roundabout.kq_minesweeper_explosion": "[MINESWEEPER explosion]",
   "sounds.roundabout.killer_queen_impale":  "Impaled",
   "sounds.roundabout.kq_minesweeper_impale":  "[Impaled]",
-  "sounds.roundabout.bites_the_dust_detonate":  "Bites the dust Detonate",
-  "sounds.roundabout.bites_the_dust_planted":  "Bites the dust Planted",
-  "sounds.roundabout.kq_minesweeper_btd_plant":  "[Bites the dust Planted]",
-  "sounds.roundabout.kq_minesweeper_btd_detonate":  "[Bites the dust Detonate]",
-  "sounds.roundabout.kq_minesweeper_btd_noise":  "[Bites the dust noise...]",
-  "sounds.roundabout.bites_the_dust_noise":  "Bites the dust noise...",
+  "sounds.roundabout.bites_the_dust_detonate":  "Bites the Dust Detonate",
+  "sounds.roundabout.bites_the_dust_planted":  "Bites the Dust Planted",
+  "sounds.roundabout.kq_minesweeper_btd_plant":  "[Bites the Dust Planted]",
+  "sounds.roundabout.kq_minesweeper_btd_detonate":  "[Bites the Dust Detonate]",
+  "sounds.roundabout.kq_minesweeper_btd_noise":  "[Bites the Dust noise...]",
+  "sounds.roundabout.bites_the_dust_noise":  "Bites the Dust noise...",
   "sounds.roundabout.sha_kocchi_1": "Kocchi Wo Miro!",
   "sounds.roundabout.sha_alt_kocchi": "[Kocchi Wo Miro!]",
   "sounds.roundabout.sha_alt_cracked_kocchi": "[ occhi Wo... Mi...]",
@@ -1923,12 +1938,15 @@
   "sounds.roundabout.kq_samurai_sheathe": "Sword unsheathe",
   "sounds.roundabout.kq_samurai_sha": "Teapot release",
 
-  "sounds.roundabout.btd_normal_reset": "Bites the dust Combat",
-  "sounds.roundabout.btd_full_reset": "Bites the dust Day",
-  "sounds.roundabout.btd_arrow": "Bites the dust obtainment",
+  "sounds.roundabout.btd_normal_reset": "Bites the Dust Combat",
+  "sounds.roundabout.btd_full_reset": "Bites the Dust Day",
+  "sounds.roundabout.btd_arrow": "Bites the Dust obtainment",
 
   "sounds.roundabout.king_nothing_phase": "King Nothing Phases",
-  "sounds.roundabout.king_nothing_desummon": "Disintegrating Baby",
+  "sounds.roundabout.king_nothing_desummon": "King Nothing Disintegrates",
+  "sounds.roundabout.king_nothing_detect": "Scent Detected",
+  "sounds.roundabout.king_nothing_fail": "Scent Lost",
+  "sounds.roundabout.king_nothing_sniff": "King Nothing Sniffs",
 
   "sounds.roundabout.levelup": "Development Level Up!",
 
@@ -2133,7 +2151,7 @@
   "instruction.roundabout.stand_arrow": "Hold Interact With A Stand Arrow",
   "instruction.roundabout.shop_item": "Shop Item",
   "instruction.roundabout.use_item": "Item Interaction",
-  "instruction.roundabout.press_skill_btd_mode": "Press Skill %1$s when bites the dust is planted",
+  "instruction.roundabout.press_skill_btd_mode": "Press Skill %1$s when Bites the Dust is planted",
   "instruction.roundabout.press_skill_hole":"Press Skill %1$s Piloting a Tusk Hole",
   "instruction.roundabout.press_skill_steel":"Press Skill %1$s While Charging",
   "instruction.roundabout.press_skill_memory":"Press Skill %1$s While Selecting A Memory",
@@ -2655,6 +2673,11 @@
   "ability.roundabout.tusk_change_modes.desc": "Swap between Melee and Ranged modes. Your right click is unaffected by the stand.",
   "ability.roundabout.tusk_act_change": "Act Change",
   "ability.roundabout.tusk_act_change.desc": "Swap between acts.",
+  "ability.roundabout.tusk_destruction": "Block Destruction",
+  "ability.roundabout.tusk_destruction.desc": "Toggle Act 2 and 3 nails destroying blocks on contact",
+  "text.roundabout.tusk_destruction_on": "Block Destruction On",
+  "text.roundabout.tusk_destruction_off": "Block Destruction Off",
+
 
   "ability.roundabout.kn_smell_track": "Track Scent",
   "ability.roundabout.kn_smell_track.desc": "Send out King Nothing to track the scent of the Block, Mob, or Player you currently have memorized. Memorized ores are tracked at a lower range but will be highlighted through walls, letting you reach them easier.",
@@ -2682,7 +2705,9 @@
   "ability.roundabout.wall_walk_vamp": "Wall Walking",
   "ability.roundabout.wall_walk_vamp.desc": "Latches onto walls, allowing you to walk slowly on them. Trigger by facing a wall in the air. Press again while wall walking and facing another wall to switch walls, or to step onto ceilings.",
   "ability.roundabout.vampire_vision": "Vampire Perspective",
-  "ability.roundabout.vampire_vision.desc": "While enabled, allows for passive dark vision as well as a longer jump height while jump is held. (The jump height skill indicates how high this currently is)",
+  "ability.roundabout.vampire_vision.desc": "While enabled, allows for passive dark vision as well as a longer jump height while jump is held. (The jump height skill indicates how high this currently is.)",
+  "ability.roundabout.vampire_vision_2": "Vampire Perspective",
+  "ability.roundabout.vampire_vision_2.desc": "You always have night vision passively. While this skill is enabled however, allows for a longer jump height while jump is held. (The jump height skill indicates how high this currently is.)",
 
   "ability.roundabout.zombie_passive": "True Undead",
   "ability.roundabout.zombie_passive.desc": "You are harmed by smite. Some potion effects are nullified or reversed: you are classified as undead.",
@@ -2993,6 +3018,12 @@
 
   "ability.roundabout.spin_placeholder": "I don't actually like the SBR opening",
   "ability.roundabout.spin_placeholder.desc": "The chorus is fine, but the verses are kinda mid.",
+  "ability.roundabout.spin_air_distortion": "Air Distortion",
+  "ability.roundabout.spin_air_distortion.desc": "Spin your Steel Balls to distort the air around you. Nearby mobs become confused, and skeletons will miss as long as you remain inside the distortion",
+  "ability.roundabout.spin_drill_throw": "Drill Throw",
+  "ability.roundabout.spin_drill_throw.desc": "Throw your steel ball to act as a drill if landed on the top of a block. This will mine at an iron level. Alternatively, throw it at a wall to carve out mini projectiles to shoot at enemies. Pressing the skill again recalls the steel ball early.",
+  "ability.roundabout.spin_item_throw": "Item Throw",
+  "ability.roundabout.spin_item_throw.desc": "Throw an item imbued with the spin. Different items have differnet properties, so experiment with what you can throw.",
 
   "ability.roundabout.emperor_shoot": "Shoot",
   "ability.roundabout.emperor_shoot.desc": "Shoot a bullet from the emperor.",
@@ -3014,17 +3045,17 @@
   "ability.roundabout.emperor_speed_down.desc": "Your bullets slow down as you hold this ability. The slower a bullet goes, the less damage it does.",
 
   "ability.roundabout.changing_stance": "Changing Stance",
-  "ability.roundabout.changing_stance.desc": "Rotate between the 4 different stances, ground, neutral, knockback and redstone",
+  "ability.roundabout.changing_stance.desc": "Rotate between the 4 different stances, ground, neutral, knockback and redstone.",
   "ability.roundabout.ground_stance": "Ground Stance",
-  "ability.roundabout.ground_stance.desc": "Redirect almost all attacks taken to nearby blocks, slowly breaking the blocks beneath you",
+  "ability.roundabout.ground_stance.desc": "Redirect almost all attacks taken to nearby blocks, slowly breaking the blocks beneath you.",
   "ability.roundabout.neutral_stance": "Neutral Stance",
-  "ability.roundabout.neutral_stance.desc": "Makes you immune to almost all attacks",
+  "ability.roundabout.neutral_stance.desc": "Makes you immune to almost all attacks.",
   "ability.roundabout.knockback_stance": "Knockback Stance",
-  "ability.roundabout.knockback_stance.desc": "Protects you from almost all attacks and make you take double the knockback of them",
+  "ability.roundabout.knockback_stance.desc": "Protects you from almost all attacks and make you take double the knockback of them.",
   "ability.roundabout.redstone_stance": "Redstone Stance",
-  "ability.roundabout.redstone_stance.desc": "Redirects almost all attacks taken to nearby blocks as redstone signal that can be captured by observers, sculk, tnt, iron doors and redstone lamps",
+  "ability.roundabout.redstone_stance.desc": "Redirects almost all attacks taken to nearby blocks as redstone signal that can be captured by observers, sculk, tnt, iron doors and redstone lamps.",
   "ability.roundabout.activate_invincibility": "Activate Invincibility",
-  "ability.roundabout.activate_invincibility.desc": "Activates the chosen stance, you can't move, use items, place blocks, heal or attacks in this state",
+  "ability.roundabout.activate_invincibility.desc": "Activates the chosen stance, you can't move, use items, place blocks, heal or attacks in this state.",
 
   "ability.roundabout.food_energize": "Food Energize",
   "ability.roundabout.food_energize.desc": "Energizes the food are holding with curing powers.",
@@ -3122,6 +3153,11 @@
   "leveling.roundabout.requiem_failed": "You're still not worthy...",
 
   "leveling.roundabout.levelup.vampire": "You Became Stronger, Skill Point Unlocked!",
+
+  "leveling.roundabout.spin_select_path": "Select A Path",
+  "leveling.roundabout.spin_path_active": "Actively Progressing",
+  "leveling.roundabout.spin_path_click": "Click To Progress",
+  "leveling.roundabout.spin_path_level": "Level %s / %s",
 
   "leveling.roundabout.max_levelup.vampire": "Greatest High, Final Skill Point Unlocked!",
 
@@ -3256,6 +3292,7 @@
   "skins.roundabout.king_nothing.something": "Something",
   "skins.roundabout.king_nothing.ram": "Ram King",
   "skins.roundabout.king_nothing.christmas": "Xmas King",
+  "skins.roundabout.king_nothing.2x4": "2x4",
 
   "skins.roundabout.star_platinum.base": "Part 3",
   "skins.roundabout.star_platinum.manga": "Manga",
@@ -3394,6 +3431,8 @@
   "skins.roundabout.d4c.chocolate": "Chocolate",
   "skins.roundabout.d4c.melon": "Melon",
   "skins.roundabout.d4c.portal": "Portal",
+  "skins.roundabout.d4c.dripstone": "Dripstone",
+  "skins.roundabout.d4c.freezing": "Deep Freeze",
 
   "skins.roundabout.walking_heart.base": "Manga",
   "skins.roundabout.walking_heart.model": "Model",
@@ -3687,6 +3726,7 @@
   "skins.roundabout.black_sabbath.cowboy": "Cowboy",
   "skins.roundabout.black_sabbath.crimson": "Cyclops",
   "skins.roundabout.black_sabbath.mushroom": "Mushroom",
+  "skins.roundabout.black_sabbath.sculk": "Sculk",
 
   "skins.roundabout.purple_haze.anime": "Anime",
   "skins.roundabout.purple_haze.blazing_haze": "Blazing Haze",
@@ -4174,6 +4214,10 @@
   "text.roundabout.vampire.coffin_too_far": "You may not rest now; the coffin is too far away",
   "text.roundabout.vampire.coffin_obstructed": "This coffin is obstructed",
 
+  "text.roundabout.spin.path.technician": "Technician Path",
+  "text.roundabout.spin.path.doctor": "Doctor Path",
+  "text.roundabout.spin.path.knight": "Knight Path",
+
   "text.roundabout.planet_waves.meteor_tracking_message": "Meteor Tracking On",
   "text.roundabout.planet_waves.meteor_tracking_message_off": "Meteor Tracking Off",
 
@@ -4444,6 +4488,12 @@
   "config.roundabout.meteoriteSpacing.desc": "How far spaced these structures are.",
   "config.roundabout.meteoriteSeparationMakeSmallerThanSpacing.name": "Meteorite Separation",
   "config.roundabout.meteoriteSeparationMakeSmallerThanSpacing.desc": "Must be smaller than spacing, how separated these structures are.",
+  "config.roundabout.zombieHorseSpacing.name": "Zombie Horse Mural Spacing",
+  "config.roundabout.zombieHorseSpacing.desc": "How far spaced these structures are.",
+  "config.roundabout.zombieHorseSeparationMakeSmallerThanSpacing.name": "Zombie Horse Mural Separation",
+  "config.roundabout.zombieHorseSeparationMakeSmallerThanSpacing.desc": "Must be smaller than spacing, how separated these structures are.",
+  "config.roundabout.zombieHorseWeight.name": "Zombie Horse Mural Weight",
+  "config.roundabout.zombieHorseWeight.desc": "Adjust the weight to give it more priority over other modded structures.",
   "config.roundabout.modifyStructureWeights.name": "Modify Structure Weights",
   "config.roundabout.modifyStructureWeights.desc": "Whether or not to modify structure weights, there is an off chance that it will conflict with other mods. (unlikely)",
   "config.roundabout.hideGUI.name": "Hide Ability Icons",
@@ -5040,6 +5090,8 @@
   "config.roundabout.maxRequiemTime.desc": "How long requiem lasts, in seconds. The default is 60 seconds (1 minute). If you set it to -1, Requiem's duration becomes permanent",
   "config.roundabout.showRTZSkyboxUser.name": "Show RTZ Skybox For User",
   "config.roundabout.showRTZSkyboxUser.desc": "Shows you the Return To Zero skybox if you get hit as the GER user.",
+  "config.roundabout.enableInfiniteDeath.name": "Enable Infinite Death",
+  "config.roundabout.enableInfiniteDeath.desc": "Turn GER infinite death on or off. If off, infinite death won't happen.",
 
   "config.roundabout.disablePHazeOverlayAnimation.name": "Disable Haze Overlay Animation",
   "config.roundabout.disablePHazeOverlayAnimation.desc": "Disables the idle animation of the haze in first person.",
@@ -5229,6 +5281,12 @@
   "config.roundabout.abilityIconHudY.desc": "The Y position of the ability icons that slide in when your stand/powers are active.",
   "config.roundabout.abilityIconHudIsAnimated.name": "Ability Icons Animated",
   "config.roundabout.abilityIconHudIsAnimated.desc": "Whether or not of the ability icons that slide in when your stand/powers are active actually slide, or just jump immediately to the spot.",
+  "config.roundabout.useOldKeybindIndicator.name": "Old Keybind text",
+  "config.roundabout.useOldKeybindIndicator.desc": "When enabled, it will remove the buttons and render the keybinds in the old design.",
+  "config.roundabout.abilityKeybindIconHudX.name": "Ability Icon Hud keybind X",
+  "config.roundabout.abilityKeybindIconHudX.desc": "The X position of the keybinds of the ability icons that slide in when your stand/powers are active.",
+  "config.roundabout.abilityKeybindIconHudY.name": "Ability Icon Hud keybind X",
+  "config.roundabout.abilityKeybindIconHudY.desc": "The Y position of the keybinds of the ability icons that slide in when your stand/powers are active.",
 
 
   "config.roundabout.itemBubbleShotCooldown.name": "Item Bubble Cooldown",
@@ -5798,7 +5856,7 @@
   "config.roundabout.getMiningTierWhiteAlbum.desc": "Tier 0 is the default, it does not replace tools for harvesting blocks. Tier 1 is wood tier, tier 2 is stone tier, tier 3 is iron tier, and tier 4 is diamond tier.",
 
 
-  "config.roundabout.vampireUsesPotionEffectForNightVision.name": "Vampire Uses NV Potion",
+  "config.roundabout.vampireUsesPotionEffectForNightVision.name": "Use NV Potion",
   "config.roundabout.vampireUsesPotionEffectForNightVision.desc": "If you have a mod like Bad Optimizations that deletes the vanilla code that scope uses to light things up, turn this on so it works regardless.",
 
   "config.roundabout.expPerVampLevelUp.name": "Blood Experience Per Level",
@@ -5929,6 +5987,9 @@
   "config.roundabout.useOldStallSytem.desc": "Sets if when the Anti Stall setting is enabled, it will use the old system which instead of kicking the player of stance, it will make them die of 'stopped thinking'",
   "config.roundabout.invincibilityCooldown.name": "Invincibility Cooldown",
   "config.roundabout.invincibilityCooldown.desc": "Sets the cooldown of the Invincibility skill",
+  "config.roundabout.minesWithBestTool.name": "Mines With Tool",
+  "config.roundabout.minesWithBestTool.desc": "If ground stance can drop blocks based on your highest mining level item instead of being a purely destructive force.",
+
 
   "config.roundabout.enableWhitesnake.name": "Enable Stand",
   "config.roundabout.enableWhitesnake.desc": "Turn the stand on or off. If off, the stand disc will not work or be in arrow/mob pools no matter what.",
