@@ -426,6 +426,7 @@ public class FabricItems {
     public static Item STRAIZO_VAMPIRE_MASK = registerItem("straizo_vampire_mask", new MaskItem(new Item.Properties().stacksTo(1), new StraizoVampireVisage(null)));
     public static Item JOTARO_MASK = registerItem("jotaro_mask", new MaskItem(new Item.Properties().stacksTo(1), new JotaroVisage(null)));
     public static Item GIORNO_MASK = registerItem("giorno_mask", new MaskItem(new Item.Properties().stacksTo(1), new GiornoVisage(null)));
+    public static Item NARANCIA_GHIRGA_MASK = registerItem("narancia_ghirga_mask", new MaskItem(new Item.Properties().stacksTo(1), new NaranciaVisage(null)));
     public static Item GIORNO_BOSS_MASK = registerItem("giorno_boss_mask", new MaskItem(new Item.Properties().stacksTo(1), new GiornoBossVisage(null)));
     public static Item DIAVOLO_MASK = registerItem("diavolo_mask", new MaskItem(new Item.Properties().stacksTo(1), new DiavoloVisage(null)));
     public static Item DOPPIO_MASK = registerItem("doppio_mask", new MaskItem(new Item.Properties().stacksTo(1), new DoppioVisage(null)));
@@ -688,6 +689,10 @@ public class FabricItems {
                         entries.accept(CHAKA_MASK);
                         entries.accept(JOTARO_4_MASK);
                         entries.accept(AYA_MASK);
+                        entries.accept(KIRA_PART_FOUR_MASK);
+                        entries.accept(KOSAKU_MASK);
+                        entries.accept(KIRASAKU_MASK);
+                        entries.accept(HAYATO_KAWAJIRI_MASK);
                         entries.accept(POLPO_MASK);
                         entries.accept(MISTA_MASK);
                         entries.accept(ABBACCHIO_MASK);
@@ -696,13 +701,10 @@ public class FabricItems {
                         entries.accept(BOSS_MASK);
                         entries.accept(DIAVOLO_MASK);
                         entries.accept(DOPPIO_MASK);
+                        entries.accept(NARANCIA_GHIRGA_MASK);
                         entries.accept(GHIACCIO_MASK);
                         entries.accept(CIOCCOLATA_MASK);
                         entries.accept(JOTARO_6_MASK);
-                        entries.accept(KIRA_PART_FOUR_MASK);
-                        entries.accept(KOSAKU_MASK);
-                        entries.accept(KIRASAKU_MASK);
-                        entries.accept(HAYATO_KAWAJIRI_MASK);
                         entries.accept(JOHNGALLIA_MASK);
                         entries.accept(ANASUI_MASK);
                         entries.accept(FEM_ANASUI_MASK);
@@ -1090,6 +1092,7 @@ public class FabricItems {
         ModItems.HALLUCINATORY_ACID_WALL = HALLUCINATORY_ACID_WALL;
         ModItems.PUCCI_MASK = PUCCI_MASK;
         ModItems.PUCCI_MANGA_MASK = PUCCI_MANGA_MASK;
+        ModItems.NARANCIA_GHIRGA_MASK = NARANCIA_GHIRGA_MASK;
 
         ModItems.STAND_DISC_RATT = STAND_DISC_RATT;
         ((MaxStandDiscItem)MAX_STAND_DISC_RATT).baseDisc = ((StandDiscItem)STAND_DISC_RATT);
