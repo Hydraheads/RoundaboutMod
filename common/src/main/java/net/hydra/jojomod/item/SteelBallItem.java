@@ -79,6 +79,7 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
 
             level.addFreshEntity(steelBall);
             level.playSound(null, player.blockPosition(), ModSounds.HARPOON_THROW_EVENT, SoundSource.PLAYERS, 1.0F, 1.0F);
+            player.swing(InteractionHand.MAIN_HAND, true);
 
             itemStack.shrink(1);
         }
