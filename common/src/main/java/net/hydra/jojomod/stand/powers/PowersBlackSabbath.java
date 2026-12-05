@@ -9,6 +9,7 @@ import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.corpses.FallenMob;
+import net.hydra.jojomod.entity.projectile.CrossfireHurricaneEntity;
 import net.hydra.jojomod.entity.projectile.RoadRollerEntity;
 import net.hydra.jojomod.entity.stand.*;
 import net.hydra.jojomod.event.AbilityIconInstance;
@@ -1022,39 +1023,41 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             }
 
             if(this.getStandEntity(this.getSelf()) instanceof BlackSabbathEntity BE){
-                if(BE.targetSabbath() != null && (MainUtil.cheapDistanceTo(BE.getX(), BE.getY(), BE.getZ(), BE.targetSabbath().getX(), BE.targetSabbath().getY(), BE.targetSabbath().getZ()) > 30 || BE.isStuck)){
-                    if(BE.getUnrender()){
-                        if(tooFarTicks <= 100) {
-                            tooFarTicks++;
-                            if(tooFarTicks == 99) {
-                                LivingEntity ts = null;
-                                if(BE.targetSabbath() != null) {
-                                    ts = BE.targetSabbath();
+                if(!BE.getRiding()) {
+                    if (BE.targetSabbath() != null && (MainUtil.cheapDistanceTo(BE.getX(), BE.getY(), BE.getZ(), BE.targetSabbath().getX(), BE.targetSabbath().getY(), BE.targetSabbath().getZ()) > 30 || BE.isStuck)) {
+                        if (BE.getUnrender()) {
+                            if (tooFarTicks <= 100) {
+                                tooFarTicks++;
+                                if (tooFarTicks == 99) {
+                                    LivingEntity ts = null;
+                                    if (BE.targetSabbath() != null) {
+                                        ts = BE.targetSabbath();
+                                    }
+                                    if (!this.isClient() && this.self.level() instanceof ServerLevel sl) {
+                                        if (findBlackSabbathSpawnPosition(sl, ts, getBaseDistance()) != null) {
+                                            spawnTp(ts);
+                                        }
+                                    }
                                 }
-                                if(!this.isClient() && this.self.level() instanceof ServerLevel sl) {
-                                    if(findBlackSabbathSpawnPosition(sl, ts, getBaseDistance()) != null) {
+                            }
+                            if (BE.isStuck) {
+                                LivingEntity ts = null;
+                                if (BE.targetSabbath() != null) {
+                                    ts = BE.targetSabbath();
+                                } else if (!this.blackSabbathTargets.isEmpty()) {
+                                    ts = spawnTarget();
+                                }
+                                if (ts != null) {
+                                    if (!this.isClient() && this.self.level() instanceof ServerLevel sl) {
                                         spawnTp(ts);
                                     }
                                 }
                             }
                         }
-                        if(BE.isStuck){
-                            LivingEntity ts = null;
-                            if(BE.targetSabbath() != null) {
-                                ts = BE.targetSabbath();
-                            } else if (!this.blackSabbathTargets.isEmpty()){
-                               ts =  spawnTarget();
-                            }
-                            if(ts != null) {
-                                if (!this.isClient() && this.self.level() instanceof ServerLevel sl) {
-                                    spawnTp(ts);
-                                }
-                            }
+                    } else {
+                        if (tooFarTicks != 0) {
+                            tooFarTicks = 0;
                         }
-                    }
-                } else {
-                    if(tooFarTicks != 0){
-                        tooFarTicks = 0;
                     }
                 }
             }
@@ -1154,7 +1157,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                         int baseY3 = Mth.floor(lent.getY());
                         double y3 = Mth.floor(baseY3 + yOffset);
                         Vec3 candidate3 = new Vec3(x3, y3, z3);
-                        BlockPos Twobpos3 = BlockPos.containing(x3, y3, z3);
+                        BlockPos Twobpos3 = BlockPos.containing(x3, y3 - 0.1f, z3);
                         var blockStateXtra3 = this.self.level().getBlockState(Twobpos3);
                         AABB yesbox3 = ModEntities.BLACK_SABBATH.getAABB(lent.getX(), Mth.floor(lent.getY()), lent.getZ());
                         AABB testBox3 = yesbox3.move(
@@ -1167,13 +1170,14 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                         } else if (yOffset == 6 && i3 > 108){
                             for (int yOffset2 = 0; yOffset2 >= -6; yOffset2--) {
                                 for (int i2 = 0; i2 < attempts; i2++) {
+                                    double angle2 = Math.random() * Math.PI * 2.0D;
                                     double distance2 = minDistance
                                             + Math.sqrt(Math.random()) * (radius - minDistance);
-                                    double x2 = lent.getX() + Math.cos(angle) * distance2;
-                                    double z2 = lent.getZ() + Math.sin(angle) * distance2;
+                                    double x2 = lent.getX() + Math.cos(angle2) * distance2;
+                                    double z2 = lent.getZ() + Math.sin(angle2) * distance2;
                                     double y2 = Mth.floor(baseY + yOffset2);
                                     Vec3 candidate2 = new Vec3(x2, y2, z2);
-                                    BlockPos Twobpos2 = BlockPos.containing(x2, y2, z2);
+                                    BlockPos Twobpos2 = BlockPos.containing(x2, y2 - 0.1f, z2);
                                     var blockStateXtra2 = this.self.level().getBlockState(Twobpos2);
                                     AABB yesbox2 = ModEntities.BLACK_SABBATH.getAABB(lent.getX(), lent.getY(), lent.getZ());
                                     AABB testBox2 = yesbox2.move(
@@ -1182,9 +1186,9 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                                             candidate2.z - lent.getZ()
                                     );
                                     if (level.noCollision(lent, testBox2) && !blockStateXtra2.isAir() && checkIfBposIsInDark(candidate2)) {
-                                        if (hasLineOfSight(lent, new Vec3(
+                                        /*if (hasLineOfSight(lent, new Vec3(
                                                 candidate2.x, candidate2.y + 0.5F, candidate2.z)
-                                        )) {
+                                        ))*/ {
                                             return candidate2;
                                         }
                                     }
@@ -1456,10 +1460,25 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
 
         if(gravityDirection != Direction.DOWN ){
             Vec2 vecGravity = RotationUtil.rotPlayerToWorld(selfie.getYRot(), selfie.getXRot(), gravityDirection);
-            return ((StandUser) selfie).roundabout$calculateViewVectorButICanUseIt(0, vecGravity.x);
+            if(selfie.tickCount % 40 == 0){
+                System.out.println(gravityDirection);
+            }
+            System.out.println(vecGravity.x + " " + vecGravity.y);
+            if(gravityDirection == Direction.UP) {
+                return ((StandUser) selfie).roundabout$calculateViewVectorButICanUseIt(0, vecGravity.x);
+            } else if (gravityDirection == Direction.EAST) {
+                return ((StandUser) selfie).roundabout$calculateViewVectorButICanUseIt(vecGravity.y, vecGravity.x);
+            }else if (gravityDirection == Direction.WEST) {
+                return ((StandUser) selfie).roundabout$calculateViewVectorButICanUseIt(vecGravity.y, vecGravity.x);
+            }else if (gravityDirection == Direction.NORTH) {
+                return ((StandUser) selfie).roundabout$calculateViewVectorButICanUseIt(0, vecGravity.x);
+            }else if (gravityDirection == Direction.SOUTH) {
+                return ((StandUser) selfie).roundabout$calculateViewVectorButICanUseIt(vecGravity.y, 0);
+            }
         } else {
             return ((StandUser)selfie).roundabout$calculateViewVectorButICanUseIt(0, selfie.getYRot());
         }
+        return ((StandUser)selfie).roundabout$calculateViewVectorButICanUseIt(0, selfie.getYRot());
     }
 
     public void blipStand(Vec3 pos, Player PL) {
