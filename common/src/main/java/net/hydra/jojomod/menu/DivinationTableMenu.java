@@ -71,8 +71,8 @@ public class DivinationTableMenu extends AbstractContainerMenu {
                 this.addSlot(new Slot(
                         inventory,
                         col + row * 9 + 9,
-                        37 + col * 18,
-                        148 + row * 18
+                        36 + col * 18,
+                        147 + row * 18
                 ));
             }
         }
@@ -81,8 +81,8 @@ public class DivinationTableMenu extends AbstractContainerMenu {
             this.addSlot(new Slot(
                     inventory,
                     col,
-                    37 + col * 18,
-                    206
+                    36 + col * 18,
+                    205
             ));
         }
     }
