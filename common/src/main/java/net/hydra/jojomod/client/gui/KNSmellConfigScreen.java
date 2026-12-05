@@ -46,14 +46,14 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
     @Override
     public void render(GuiGraphics $$0, int $$1, int $$2, float $$3) {
         super.render($$0, $$1, $$2, $$3);
-        $$0.blit(GUI_LOCATION, this.width / 2 - 134 / 2, this.height * 4 / 14 - 34 / 2, 0, 0, 134, 34, 256, 256);
+        // $$0.blit(GUI_LOCATION, this.width / 2 - 134 / 2, this.height * 4 / 14 - 34 / 2, 0, 0, 134, 34, 256, 256);
         // drawNineSlicedTexture(Identifier texture,
-        // int x,
-        // int y,
-        // int width,
-        // int height,
-        // int outerSliceWidth,
-        // int outerSliceHeight,
+        // int x, int y,
+        // int width, int height,
+        // int leftSliceWidth,
+        // int topSliceHeight,
+        // int rightSliceWidth,
+        // int bottomSliceHeight,
         // int centerSliceWidth,
         // int centerSliceHeight,
         // int u, int v)
@@ -64,8 +64,8 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
                 text = ico.name;
             }
         }
-        // $$0.blitNineSliced(GUI_LOCATION, this.width / 2 - Math.max(134, this.minecraft.font.width(text) + 7) / 2,
-        //         this.height * 4 / 14 - 34 / 2, );
+        $$0.blitNineSliced(GUI_LOCATION, this.width / 2 - Math.max(134, this.minecraft.font.width(text) + 7) / 2,
+            this.height * 4 / 14 - 34 / 2, 34, 34, 12, 13, 12, 12, 10, 9, 256, 256);
         $$0.drawString(this.minecraft.font, text, this.width / 2 - this.minecraft.font.width(text) / 2,
                 this.height * 4 / 14 - this.minecraft.font.lineHeight / 2, 0x884488, false);
     }
