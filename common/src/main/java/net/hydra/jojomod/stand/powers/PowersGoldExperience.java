@@ -648,19 +648,6 @@ public class PowersGoldExperience extends BlockGrabPreset {
             resolveRenderTicks--;
         }
         if (!this.self.level().isClientSide()) {
-            // ger resolve bypass
-            if (!(this instanceof PowersGER)) {
-                boolean bypass = hasResolveBypass();
-                if (bypass && !appliedResolveBypass) {
-                    appliedResolveBypass = true;
-                    if (resolvePoints < getNeededResolvePoints()) {
-                        resolvePoints = getNeededResolvePoints();
-                        saveDiscAndSync();
-                    }
-                } else if (!bypass) {
-                    appliedResolveBypass = false;
-                }
-            }
             Iterator<SourceProgress> resolveIt = resolveProgress.values().iterator();
             while (resolveIt.hasNext()) {
                 SourceProgress progress = resolveIt.next();
@@ -2641,7 +2628,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
             if (((StandUser)self).roundabout$getStandPowers() instanceof PowersGER GER) {
                 GER.idlePos = idlePos;
                 GER.standSkin = standSkin;
-                GER.resolvePoints = resolvePoints;
+                GER.resolvePoints = hasResolveBypass() ? getNeededResolvePoints() : resolvePoints;
                 GER.standArrow = arrowForGER;
 
                 GER.setOriginalDisc(savedDisc);
