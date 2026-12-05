@@ -5620,7 +5620,6 @@ public abstract class StandUserEntity extends Entity implements StandUser {
         if(this.roundabout$getGrabberSabbath() != 0){
             Entity z = this.level().getEntity(roundabout$getGrabberSabbath());
             if(z != null && z instanceof BlackSabbathEntity be){
-                System.out.println("SUS THREE");
                 if(be.level().getEntity(be.getGrabbing()) instanceof LivingEntity e){be.killSoul();((StandUser)e).roundabout$setGrabberSabbath(0);if(e instanceof Mob mob){mob.setNoAi(false);}}
             }
         }
@@ -5632,7 +5631,6 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                     if (ent != null && ent instanceof LivingEntity LE) {
                         BE.setMeleeInteractionTicks(-1);
                         BE.killSoul();
-                        System.out.println("SUS TWO");
                         ((StandUser) LE).roundabout$setGrabberSabbath(0);
                         if(LE instanceof Mob mob){mob.setNoAi(false);}
                     }

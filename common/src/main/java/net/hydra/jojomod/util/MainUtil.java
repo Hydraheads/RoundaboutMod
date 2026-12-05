@@ -3897,9 +3897,7 @@ public class MainUtil {
                 if (
                         FateTypes.canSeeInTheDark(LE)
                                 ||
-                                (((StandUser) entity).
-                                        roundabout$getStandPowers() instanceof PowersBlackSabbath PBS
-                                && PBS.moveMode == 2)
+                                (stand instanceof BlackSabbathEntity bse && !bse.isRemoved() && bse.shouldSelect)
                                 ||
                                 (Objects.nonNull(stand) && stand instanceof StarPlatinumEntity SE && LE instanceof ServerPlayer PE && SE.getScoping() &&
                                         SE.level().dimensionTypeId() == LE.level().dimensionTypeId())

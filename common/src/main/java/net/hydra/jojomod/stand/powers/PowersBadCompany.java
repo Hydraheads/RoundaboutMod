@@ -2,6 +2,7 @@ package net.hydra.jojomod.stand.powers;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.StandIcons;
@@ -25,6 +26,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,6 +34,8 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -146,11 +150,11 @@ public class PowersBadCompany extends NewDashPreset {
             setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
         }else {
             if (isInfantryMen()) {
-                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TROOP_DROP, PowerIndex.SKILL_2);
+                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TROOP_DROP, PowerIndex.SKILL_1);
             }else if (isHelicopter()){
-                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_PILOT_MODE, PowerIndex.SKILL_2);
+                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_PILOT_MODE, PowerIndex.SKILL_1);
             }else if (isTank()) {
-                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TANK_DROP, PowerIndex.SKILL_2);
+                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TANK_DROP, PowerIndex.SKILL_1);
             }
         }
 
@@ -175,7 +179,7 @@ public class PowersBadCompany extends NewDashPreset {
 
         if (!isHoldingSneak()) {
             setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.NO_CD);
-            setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_TROOP_RECALL, PowerIndex.NO_CD);
+            setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_TROOP_RECALL, PowerIndex.SKILL_2);
         }
 
         setSkillIcon(context, x, y, 4, StandIcons.BAD_COMPANY_PILOT_MODE, PowerIndex.NO_CD);
@@ -209,7 +213,7 @@ public class PowersBadCompany extends NewDashPreset {
         {
             case SKILL_1_NORMAL -> { modeSwitchClient(); }
             case SKILL_1_CROUCH -> {
-                //returnTroops();
+                
             }
             case SKILL_2_NORMAL-> {
                 selectedTroop(currentMode);
@@ -274,16 +278,17 @@ public class PowersBadCompany extends NewDashPreset {
             activeTroops = new HashSet<>();
         }
     }
+
     private void modeSwitchClient(){
-        if (!onCooldown(PowerIndex.SKILL_2)){
+        if (!onCooldown(PowerIndex.SKILL_1)){
             //this.self.playSound(ModSounds.MAGIC_DING_EVENT, 1F, 1.0F);
-            setCooldown(PowerIndex.SKILL_2,7);
-            tryPowerPacket(PowerIndex.POWER_2);
+            setCooldown(PowerIndex.SKILL_1,7);
+            tryPowerPacket(PowerIndex.POWER_1);
         }
     }
 
     public void modeSwitch(){
-        setCooldown(PowerIndex.SKILL_2,6);
+        setCooldown(PowerIndex.SKILL_1,6);
 
         currentMode++;
         if (currentMode > TANK){ currentMode = INFANTRYMEN; }
@@ -296,18 +301,34 @@ public class PowersBadCompany extends NewDashPreset {
     }
     private void openBadCompanyDefense() { ClientUtil.openBadCompanyDefenseScreen(); }
 
+    public void selectedTroop(int id) {
+        if (!onCooldown(PowerIndex.SKILL_2)) {
+            setCooldown(PowerIndex.SKILL_2,7);
 
 
-    public void selectedTroop(int id) { tryIntPowerPacket(PowerIndex.POWER_1, id); }
+            float range = 6;
 
+            Vec3 vec3d = this.getSelf().getEyePosition(0);
+            Vec3 vec3d2 = this.getSelf().getViewVector(0);
+            Vec3 vec3d3 = vec3d.add(vec3d2.x * range, vec3d2.y * range, vec3d2.z * range);
 
-    public void fireTactic() {
-        float range = BCTroop.getMaximumRangeBullets()+1;
-        Vec3 vec3d = self.getEyePosition(0);
-        Vec3 vec3d2 = self.getViewVector(0);
-        Vec3 vec3d3 = vec3d.add(vec3d2.x * range, vec3d2.y * range, vec3d2.z * range);
-        HitResult blockHit = self.level().clip(new ClipContext(vec3d, vec3d3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, self));
-        tryPosPowerPacket(PowerIndex.POWER_2, blockHit.getLocation());
+            BlockHitResult blockHit = this.getSelf().level().clip(new ClipContext(vec3d, vec3d3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.getSelf()));
+
+            if (blockHit.getType() == HitResult.Type.BLOCK) {
+                BlockPos pos = blockHit.getBlockPos();
+                BlockState state = self.level().getBlockState(pos);
+                if (state.isAir()) {
+                    Roundabout.LOGGER.info("Air?");
+                }else {
+                    BlockState state2 = self.level().getBlockState(pos.above());
+                    if (state2.isAir()) {
+                        Roundabout.LOGGER.info("Air :thumbs_up:");
+                    }
+                    tryTripleIntPacket(PowerIndex.POWER_2, pos.getX(), pos.getY() + 1, pos.getZ());
+                }
+            }
+            tryIntPowerPacket(PowerIndex.POWER_2, id);
+        }
     }
 
     private int getTroopLimit() { return 12; }
@@ -382,35 +403,41 @@ public class PowersBadCompany extends NewDashPreset {
         return false;
     }
 
-    public boolean tryIntPower(int move, boolean forced, int chargeTime){
-        if (move == PowerIndex.POWER_1) {
-            checkTotalTroopsOut();
+    private void summonTroop(byte id) {
+        checkTotalTroopsOut();
 
-            this.stopSoundsIfNearby(SUMMON_SOUNDS, 100, true);
+        setCooldown(PowerIndex.SKILL_2,6);
 
-            if (chargeTime == INFANTRYMEN) {
-                spawnSoldier(false);
-            }else if (chargeTime == BUNDLE) {
-                spawnSoldier(true);
-            }else if (chargeTime == HELICOPTER) {
-                playStandUserOnlySoundsIfNearby(HELICOPTER_SUMMON, 8, false, false);
-            }else if (chargeTime == TANK) {
-                spawnTank();
-            }
+        this.stopSoundsIfNearby(SUMMON_SOUNDS, 100, true);
 
-            syncTotalTroopsOut();
+        if (id == INFANTRYMEN) {
+            spawnSoldier(false);
+        }else if (id == BUNDLE) {
+            spawnSoldier(true);
+        }else if (id == HELICOPTER) {
+            playStandUserOnlySoundsIfNearby(HELICOPTER_SUMMON, 8, false, false);
+        }else if (id == TANK) {
+            spawnTank();
         }
+
+        syncTotalTroopsOut();
+    }
+
+
+    public boolean tryIntPower(int move, boolean forced, int chargeTime){
+        if (move == PowerIndex.POWER_2) { summonTroop((byte)chargeTime); }
 
         return super.tryIntPower(move, forced, chargeTime);
     }
 
+    public boolean tryTripleIntPower(int move, boolean forced, int x, int y, int z) {
+
+        return super.tryTripleIntPower(move, forced, x, y, z);
+    }
 
     @Override
     public boolean setPowerOther(int move, int lastMove) {
-
-        if (move == PowerIndex.POWER_2) {
-            modeSwitch();
-        }
+        if (move == PowerIndex.POWER_1) { modeSwitch(); }
 
         return super.setPowerOther(move, lastMove);
     }
@@ -579,7 +606,4 @@ public class PowersBadCompany extends NewDashPreset {
 
     }
 
-    public void tickPower() {
-        if (holdDownClick) fireTactic();
-    }
 }

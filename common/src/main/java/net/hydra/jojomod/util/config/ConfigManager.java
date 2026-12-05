@@ -145,9 +145,9 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().kingNothingBlockFormPredictionsV4 != null) {
+        if (getAdvancedConfig().kingNothingBlockFormPredictionsV5 != null) {
             MainUtil.KING_NOTHING_BLOCK_FORM_PREDICT.clear();
-            for (String entry : getAdvancedConfig().kingNothingBlockFormPredictionsV4) {
+            for (String entry : getAdvancedConfig().kingNothingBlockFormPredictionsV5) {
                 try {
                     String[] split = entry.split(":");
 
@@ -176,9 +176,9 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().kingNothingEntityFormPredictionsV5 != null) {
+        if (getAdvancedConfig().kingNothingEntityFormPredictionsV6 != null) {
             MainUtil.KING_NOTHING_ENTITY_FORM_PREDICT.clear();
-            for (String entry : getAdvancedConfig().kingNothingEntityFormPredictionsV5) {
+            for (String entry : getAdvancedConfig().kingNothingEntityFormPredictionsV6) {
                 try {
                     String[] split = entry.split(":");
 
@@ -246,10 +246,10 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().kingNothingEntityGroupsV2 != null) {
+        if (getAdvancedConfig().kingNothingEntityGroupsV3 != null) {
             MainUtil.KING_NOTHING_ENTITY_GROUPS.clear();
             MainUtil.KING_NOTHING_ENTITY_KEYS.clear();
-            for (String entry : getAdvancedConfig().kingNothingEntityGroupsV2) {
+            for (String entry : getAdvancedConfig().kingNothingEntityGroupsV3) {
                 try {
                     String[] split = entry.split(":");
                     if (split.length != 3) {
@@ -281,9 +281,9 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().kingNothingBlockSniffBlacklistV3 != null) {
+        if (getAdvancedConfig().kingNothingBlockSniffBlacklistV4 != null) {
             MainUtil.kingNothingBlockSniffBlacklist.clear();
-            MainUtil.kingNothingBlockSniffBlacklist.addAll(getAdvancedConfig().kingNothingBlockSniffBlacklistV3);
+            MainUtil.kingNothingBlockSniffBlacklist.addAll(getAdvancedConfig().kingNothingBlockSniffBlacklistV4);
         }
 
         if (getAdvancedConfig().kingNothingMobSniffBlacklistv2 != null) {
