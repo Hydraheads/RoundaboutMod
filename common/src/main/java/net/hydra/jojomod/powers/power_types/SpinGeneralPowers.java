@@ -2,6 +2,8 @@ package net.hydra.jojomod.powers.power_types;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
+import net.hydra.jojomod.access.IAbstractArrowAccess;
+import net.hydra.jojomod.access.IGravityEntity;
 import net.hydra.jojomod.access.IMob;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientNetworking;
@@ -10,11 +12,16 @@ import net.hydra.jojomod.client.gui.PowerInventoryScreen;
 import net.hydra.jojomod.entity.AirLensEntity;
 import net.hydra.jojomod.entity.DNACreationEntity;
 import net.hydra.jojomod.entity.ModEntities;
+import net.hydra.jojomod.entity.UnburnableProjectile;
+import net.hydra.jojomod.entity.projectile.GasolineCanEntity;
+import net.hydra.jojomod.entity.projectile.GasolineSplatterEntity;
 import net.hydra.jojomod.entity.projectile.SteelBallEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
+import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.index.PowerTypes;
+import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.powers.GeneralPowers;
@@ -23,15 +30,20 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -40,13 +52,18 @@ import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Fireball;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector2i;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -59,7 +76,8 @@ public class SpinGeneralPowers extends GeneralPowers {
             SELECT_TECHNICIAN = 55,
             SELECT_KNIGHT = 56,
             TECHNICIAN_THROW = 57,
-            AIR_DISTORTION = 58;
+            AIR_DISTORTION = 58,
+            SPIN_VORTEX = 59;
 
     // for technician throw
     private UUID activeTechBallUUID = null;
@@ -115,6 +133,10 @@ public class SpinGeneralPowers extends GeneralPowers {
             case SKILL_1_NORMAL -> {
                 tryTechnicianThrow();
             }
+            // spin vortex
+            case SKILL_1_CROUCH -> {
+                trySpinVortex();
+            }
             // general item throw
             case SKILL_2_NORMAL -> {
                 tryItemThrow();
@@ -151,8 +173,130 @@ public class SpinGeneralPowers extends GeneralPowers {
         if (move == AIR_DISTORTION) {
             return executeAirDistortion();
         }
+        if (move == SPIN_VORTEX) {
+            executeSpinVortex();
+        }
         return super.setPowerOther(move, lastMove);
     }
+
+    // spin vortex start
+
+    private void trySpinVortex() {
+        ((StandUser) this.getSelf()).roundabout$tryPower(SPIN_VORTEX, true);
+        tryPowerPacket(SPIN_VORTEX);
+    }
+
+    private boolean executeSpinVortex() {
+        if (this.self.level().isClientSide()) {
+            return false;
+        }
+
+        float dist = 6.0F;
+        float halfReach = dist * 0.5F;
+        Vec3 vortexCenter = DamageHandler.getRayPoint(this.self, halfReach);
+        Vec3 forwardPoint = DamageHandler.getRayPoint(this.self, dist);
+
+        BlockPos feetPos = this.self.blockPosition();
+        BlockPos belowPos = BlockPos.containing(this.self.getX(), this.self.getY() - 0.2, this.self.getZ());
+        boolean hasWaterBeneath = this.self.isInWater()
+                || this.self.level().getFluidState(feetPos).is(FluidTags.WATER)
+                || this.self.level().getFluidState(belowPos).is(FluidTags.WATER);
+
+        List<Entity> entities = DamageHandler.genHitbox(this.self, vortexCenter.x, vortexCenter.y,
+                vortexCenter.z, halfReach, halfReach, halfReach);
+        Direction gravD = ((IGravityEntity) this.self).roundabout$getGravityDirection();
+
+        if (hasWaterBeneath) {
+            playSoundIfPossible(this.self.level(), this.getSelf(), SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.PLAYERS, 0.9F, 1.3F);
+
+            for (int i = 0; i < 24; i++) {
+                double angle = i * (Math.PI * 2.0 / 24.0);
+                double radius = 1.0 + (i % 3) * 0.8;
+                double px = vortexCenter.x + Math.cos(angle) * radius;
+                double pz = vortexCenter.z + Math.sin(angle) * radius;
+                sendParticlesIfPossible(this.self.level(), ParticleTypes.BUBBLE, px, vortexCenter.y, pz, 2, 0.1, 0.4, 0.1, 0.08);
+                sendParticlesIfPossible(this.self.level(), ParticleTypes.SPLASH, px, vortexCenter.y + 0.3, pz, 2, 0.1, 0.3, 0.1, 0.08);
+            }
+
+            for (Entity value : entities) {
+                if (value == this.self || value.isRemoved() || PowerTypes.isInADifferentExistence(this.self, value)) {
+                    continue;
+                }
+
+                Vec2 lookVec = new Vec2(getLookAtEntityYaw(this.self, value), getLookAtEntityPitch(this.self, value));
+                if (gravD != Direction.DOWN) {
+                    lookVec = RotationUtil.rotPlayerToWorld(lookVec.x, lookVec.y, gravD);
+                }
+                if (angleDistance(lookVec.x, (this.self.getYHeadRot() % 360f)) > 45 || angleDistance(lookVec.y, this.self.getXRot()) > 45) {
+                    continue;
+                }
+
+                if (value instanceof Projectile proj
+                        && proj.getOwner() != this.self
+                        && !(value instanceof Fireball)
+                        && !(value instanceof UnburnableProjectile)
+                        && !(value instanceof AbstractArrow aa && ((IAbstractArrowAccess) aa).roundabout$GetPickupItem() != null
+                        && ((IAbstractArrowAccess) aa).roundabout$GetPickupItem().getItem().canBeDepleted())) {
+                    sendParticlesIfPossible(this.self.level(), ParticleTypes.BUBBLE_POP, value.getX(), value.getY(), value.getZ(), 10, 0.1, 0.1, 0.1, 0.03);
+                    if (value instanceof GasolineSplatterEntity || value instanceof GasolineCanEntity) {
+                        MainUtil.gasExplode(null, (ServerLevel) value.level(), value.getOnPos(), 0, 2, 4, MainUtil.gasDamageMultiplier() * 5);
+                    }
+                    value.discard();
+                } else if (value instanceof LivingEntity le && !value.isInvulnerable()) {
+                    if (!MainUtil.isKnockbackImmune(le)) {
+                        takeDeterminedKnockbackWithY(this.self, value, 1.1F);
+                    }
+                    if (value.distanceTo(this.self) <= 3.5F) {
+                        if (value.hurt(this.self.damageSources().generic(), 5.0F)) {
+                            MainUtil.makeBleed(le, 0, 120, this.self);
+                        }
+                    }
+                }
+            }
+        } else {
+            playSoundIfPossible(this.self.level(), this.getSelf(), ModSounds.INHALE_EVENT, SoundSource.PLAYERS, 0.6F, 1.3F);
+
+            for (int i = 0; i < 16; i++) {
+                double random = (Math.random() * 1.8) - 0.9;
+                double random2 = (Math.random() * 1.8) - 0.9;
+                double random3 = (Math.random() * 1.8) - 0.9;
+                sendParticlesIfPossible(this.self.level(), ModParticles.VACUUM, forwardPoint.x + random,
+                        forwardPoint.y + random2, forwardPoint.z + random3,
+                        0,
+                        (this.self.getEyePosition().x - forwardPoint.x) * 1.2F,
+                        (this.self.getEyePosition().y - forwardPoint.y) * 1.2F,
+                        (this.self.getEyePosition().z - forwardPoint.z) * 1.2F,
+                        0.08);
+            }
+
+            for (Entity value : entities) {
+                if (value == this.self || value.isRemoved() || value.isInvulnerable() || PowerTypes.isInADifferentExistence(this.self, value)) {
+                    continue;
+                }
+
+                Vec2 lookVec = new Vec2(getLookAtEntityYaw(this.self, value), getLookAtEntityPitch(this.self, value));
+                if (gravD != Direction.DOWN) {
+                    lookVec = RotationUtil.rotPlayerToWorld(lookVec.x, lookVec.y, gravD);
+                }
+                if (angleDistance(lookVec.x, (this.self.getYHeadRot() % 360f)) <= 50 && angleDistance(lookVec.y, this.self.getXRot()) <= 50) {
+                    if (value instanceof LivingEntity le && !(value instanceof Projectile) && !MainUtil.isKnockbackImmune(le)) {
+                        float degrees = Mth.wrapDegrees(getLookAtEntityYaw(this.getSelf(), value) - 180);
+                        Vec2 pullVec = new Vec2(Mth.sin(degrees * ((float) Math.PI / 180)),
+                                -Mth.cos(degrees * ((float) Math.PI / 180)));
+                        if (gravD != Direction.DOWN) {
+                            pullVec = RotationUtil.rotPlayerToWorld(pullVec.x, pullVec.y, gravD);
+                        }
+                        MainUtil.knockbackWithoutBumpUp(value, 0.35, pullVec.x, pullVec.y);
+                    }
+                }
+            }
+        }
+
+        this.setPowerNone();
+        return true;
+    }
+
+    // spin vortex end
 
     // air distortion start
 
