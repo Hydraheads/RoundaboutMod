@@ -20,7 +20,8 @@ public class GreenDayEntity extends FollowingStandEntity{
             AMERICAN_IDIOT = 9,
             NIMROD = 10,
             SAVIOURS = 11,
-            MOUTH = 12;
+            MOUTH = 12,
+            BETA = 13;
     public final AnimationState hideFists = new AnimationState();
     public final AnimationState hideLeg = new AnimationState();
     public final AnimationState kick_barrage = new AnimationState();
