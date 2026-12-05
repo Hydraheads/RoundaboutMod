@@ -1376,6 +1376,16 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     @Override
+    public boolean tryIntPower(int move, boolean forced, int chargeTime) {
+        switch (move) {
+            case PowerIndex.FALL_BRACE_FINISH -> {
+                activeSlot = chargeTime;
+            }
+        }
+        return super.tryIntPower(move, forced, chargeTime);
+    }
+
+    @Override
     public boolean tryPower(int move, boolean forced) {
         if (!this.isClient() && this.isPhasing()) {
             this.stopSoundsIfNearby(PHASE, 120, false);

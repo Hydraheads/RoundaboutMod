@@ -2,6 +2,7 @@ package net.hydra.jojomod.client.gui;
 
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.client.KeyInputRegistry;
+import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.stand.powers.PowersKingNothing;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.KeyMapping;
@@ -21,12 +22,16 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
 
     private final PowersKingNothing powers;
     private final List<SwitchIcon> icons = Lists.newArrayList();
+    private final int ogActiveIndex;
     private int activeIndex;
+    private int hoverIndex;
 
     public KNSmellConfigScreen(PowersKingNothing PKN) {
         super(GameNarrator.NO_TITLE);
         powers = PKN;
         activeIndex = powers.activeSlot;
+        ogActiveIndex = activeIndex;
+        hoverIndex = -1;
     }
 
     @Override
@@ -38,7 +43,7 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
     protected void init() {
         super.init();
         for (int i = 0; i < 5; i++) {
-            icons.add(new SwitchIcon(this.width * (i + 1) / 6 - 15,
+            icons.add(new SwitchIcon(this.width * (i + 2) / 8 - 15,
                     this.height * 9 / 14 - 15, 30, 30, i));
         }
     }
@@ -46,13 +51,19 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
     @Override
     public void render(GuiGraphics $$0, int $$1, int $$2, float $$3) {
         super.render($$0, $$1, $$2, $$3);
-        $$0.blit(GUI_LOCATION, this.width / 2 - 204 / 2, this.height * 4 / 14 - 34 / 2, 0, 128, 204, 34, 256, 256);
+        $$0.blit(GUI_LOCATION, this.width / 2 - 204 / 2, this.height * 4 / 14 - 34 / 2, 0, 129, 204, 34, 256, 256);
         Component text = Component.translatable("roundabout.king_nothing.tracking_config");
+        boolean noHover = true;
         for (SwitchIcon ico : icons) {
             ico.render($$0, $$1, $$2, $$3);
             if (ico.isHoveredOrFocused()) {
                 text = ico.name;
+                hoverIndex = ico.index;
+                noHover = false;
             }
+        }
+        if (noHover) {
+            hoverIndex = -1;
         }
         $$0.drawString(this.minecraft.font, text, this.width / 2 - this.minecraft.font.width(text) / 2,
                 this.height * 4 / 14 - this.minecraft.font.lineHeight / 2, 0x884488, false);
@@ -81,8 +92,8 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
                     this.getY() - (index % 2 != 0 ? 0 : 7) - (isHoveredOrFocused() ? 2 : 0),
                     (index % 2 == 0 ? 7 : 50) + (!isActiveSlot() ? 0 : 98) - (isHoveredOrFocused() ? 4 : 0),
                     (index % 2 == 0 ? 34 : 41) + (isHoveredOrFocused() ? 44 : 0),
-                    getVisualWidth(index) + ((isHoveredOrFocused() ? 6 : 0)),
-                    getVisualHeight(index) + (isHoveredOrFocused() ? 6 : 0), 256, 256);
+                    getVisualWidth(index) + ((isHoveredOrFocused() ? 7 : 0)),
+                    getVisualHeight(index) + (isHoveredOrFocused() ? 7 : 0), 256, 256);
         }
 
         private void drawIcon(GuiGraphics guiGraphics) {
@@ -111,8 +122,20 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
         if (this.minecraft != null && !(roundabout$sameKeyOne(KeyInputRegistry.abilityFourKey) && roundabout$sameKeyOne(
                 minecraft.options.keyShift))) {
             this.minecraft.setScreen(null);
+            if (ogActiveIndex != activeIndex) {
+                powers.tryIntPowerPacket(PowerIndex.FALL_BRACE_FINISH, activeIndex);
+                powers.tryIntPower(PowerIndex.FALL_BRACE_FINISH, true, activeIndex);
+            }
         }
         return false;
+    }
+
+    @Override
+    public boolean mouseClicked(double $$0, double $$1, int $$2) {
+        if ($$2 == 0 && hoverIndex != -1) {
+            activeIndex = hoverIndex;
+        }
+        return super.mouseClicked($$0, $$1, $$2);
     }
 
     public static int getVisualHeight(int index) {
