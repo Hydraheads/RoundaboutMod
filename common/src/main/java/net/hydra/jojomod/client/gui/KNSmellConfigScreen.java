@@ -46,17 +46,7 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
     @Override
     public void render(GuiGraphics $$0, int $$1, int $$2, float $$3) {
         super.render($$0, $$1, $$2, $$3);
-        // $$0.blit(GUI_LOCATION, this.width / 2 - 134 / 2, this.height * 4 / 14 - 34 / 2, 0, 0, 134, 34, 256, 256);
-        // drawNineSlicedTexture(Identifier texture,
-        // int x, int y,
-        // int width, int height,
-        // int leftSliceWidth,
-        // int topSliceHeight,
-        // int rightSliceWidth,
-        // int bottomSliceHeight,
-        // int centerSliceWidth,
-        // int centerSliceHeight,
-        // int u, int v)
+        $$0.blit(GUI_LOCATION, this.width / 2 - 204 / 2, this.height * 4 / 14 - 34 / 2, 0, 128, 204, 34, 256, 256);
         Component text = Component.translatable("roundabout.king_nothing.tracking_config");
         for (SwitchIcon ico : icons) {
             ico.render($$0, $$1, $$2, $$3);
@@ -64,8 +54,6 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
                 text = ico.name;
             }
         }
-        $$0.blitNineSliced(GUI_LOCATION, this.width / 2 - Math.max(134, this.minecraft.font.width(text) + 7) / 2,
-            this.height * 4 / 14 - 34 / 2, 34, 34, 12, 13, 12, 12, 10, 9, 256, 256);
         $$0.drawString(this.minecraft.font, text, this.width / 2 - this.minecraft.font.width(text) / 2,
                 this.height * 4 / 14 - this.minecraft.font.lineHeight / 2, 0x884488, false);
     }
@@ -89,12 +77,12 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
         }
 
         private void drawSlot(GuiGraphics guiGraphics) {
-            guiGraphics.blit(GUI_LOCATION, this.getX() - (index % 2 == 0 ? 0 : 7) - (isHoveredOrFocused() ? 1 : 0),
-                    this.getY() - (index % 2 != 0 ? 0 : 7) - (isHoveredOrFocused() ? 1 : 0),
-                    (index % 2 == 0 ? 8 : 47) + (isActiveSlot() ? 0 : 92) - (isHoveredOrFocused() ? 1 : 0),
-                    (index % 2 == 0 ? 35 : 42) + (isHoveredOrFocused() ? 45 : 0),
-                    getVisualWidth(index) + ((isHoveredOrFocused() ? 2 : 0)),
-                    getVisualHeight(index) + (isHoveredOrFocused() ? 2 : 0), 256, 256);
+            guiGraphics.blit(GUI_LOCATION, this.getX() - (index % 2 == 0 ? 0 : 7) - (isHoveredOrFocused() ? 4 : 0),
+                    this.getY() - (index % 2 != 0 ? 0 : 7) - (isHoveredOrFocused() ? 2 : 0),
+                    (index % 2 == 0 ? 7 : 50) + (!isActiveSlot() ? 0 : 98) - (isHoveredOrFocused() ? 4 : 0),
+                    (index % 2 == 0 ? 34 : 41) + (isHoveredOrFocused() ? 44 : 0),
+                    getVisualWidth(index) + ((isHoveredOrFocused() ? 6 : 0)),
+                    getVisualHeight(index) + (isHoveredOrFocused() ? 6 : 0), 256, 256);
         }
 
         private void drawIcon(GuiGraphics guiGraphics) {
