@@ -98,7 +98,7 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
 
         private void drawIcon(GuiGraphics guiGraphics) {
             guiGraphics.renderItem(powers.memorizedScentSlots.get(index).getItemStack(),
-                    this.getX() + (int) (getVisualWidth(index) / 4.0), this.getY() + (int) (getVisualHeight(index) / 4.0));
+                    this.getX() + (index % 2 == 0 ? 7 : 14), this.getY() + (index % 2 != 0 ? 7 : 14));
         }
 
         @Override
