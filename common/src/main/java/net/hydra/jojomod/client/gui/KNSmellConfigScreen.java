@@ -43,15 +43,15 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
     protected void init() {
         super.init();
         for (int i = 0; i < 5; i++) {
-            icons.add(new SwitchIcon(this.width * (i + 2) / 8 - 15,
-                    this.height * 9 / 14 - 15, 30, 30, i));
+            icons.add(new SwitchIcon(this.width * (i + 2) / 8 - getVisualWidth(i) / 2,
+                    this.height * 9 / 14 - getVisualHeight(i) / 2, i));
         }
     }
 
     @Override
     public void render(GuiGraphics $$0, int $$1, int $$2, float $$3) {
         super.render($$0, $$1, $$2, $$3);
-        $$0.blit(GUI_LOCATION, this.width / 2 - 204 / 2, this.height * 4 / 14 - 34 / 2, 0, 129, 204, 34, 256, 256);
+        $$0.blit(GUI_LOCATION, this.width / 2 - 102, this.height * 4 / 14 - 17, 0, 129, 204, 34, 256, 256);
         Component text = Component.translatable("roundabout.king_nothing.tracking_config");
         boolean noHover = true;
         for (SwitchIcon ico : icons) {
@@ -73,8 +73,8 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
         final Component name;
         final int index;
 
-        public SwitchIcon(int $$0, int $$1, int $$2, int $$3, int index) {
-            super($$0, $$1, $$2, $$3, powers.memorizedScentSlots.get(index).getName());
+        public SwitchIcon(int $$0, int $$1, int index) {
+            super($$0, $$1, getVisualWidth(index), getVisualHeight(index), powers.memorizedScentSlots.get(index).getName());
             name = powers.memorizedScentSlots.get(index).getName();
             this.index = index;
         }
@@ -88,8 +88,8 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
         }
 
         private void drawSlot(GuiGraphics guiGraphics) {
-            guiGraphics.blit(GUI_LOCATION, this.getX() - (index % 2 == 0 ? 0 : 7) - (isHoveredOrFocused() ? 4 : 0),
-                    this.getY() - (index % 2 != 0 ? 0 : 7) - (isHoveredOrFocused() ? 2 : 0),
+            guiGraphics.blit(GUI_LOCATION, this.getX() - (isHoveredOrFocused() ? 4 : 0),
+                    this.getY() - (isHoveredOrFocused() ? 2 : 0),
                     (index % 2 == 0 ? 7 : 50) + (!isActiveSlot() ? 0 : 98) - (isHoveredOrFocused() ? 4 : 0),
                     (index % 2 == 0 ? 34 : 41) + (isHoveredOrFocused() ? 44 : 0),
                     getVisualWidth(index) + ((isHoveredOrFocused() ? 7 : 0)),
@@ -98,7 +98,7 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
 
         private void drawIcon(GuiGraphics guiGraphics) {
             guiGraphics.renderItem(powers.memorizedScentSlots.get(index).getItemStack(),
-                    this.getX() + 7, this.getY() + 7);
+                    this.getX() + (int) (getVisualWidth(index) / 4.0), this.getY() + (int) (getVisualHeight(index) / 4.0));
         }
 
         @Override
