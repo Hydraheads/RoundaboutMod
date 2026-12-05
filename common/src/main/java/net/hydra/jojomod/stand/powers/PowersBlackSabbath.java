@@ -1460,25 +1460,10 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
 
         if(gravityDirection != Direction.DOWN ){
             Vec2 vecGravity = RotationUtil.rotPlayerToWorld(selfie.getYRot(), selfie.getXRot(), gravityDirection);
-            if(selfie.tickCount % 40 == 0){
-                System.out.println(gravityDirection);
-            }
-            System.out.println(vecGravity.x + " " + vecGravity.y);
-            if(gravityDirection == Direction.UP) {
-                return ((StandUser) selfie).roundabout$calculateViewVectorButICanUseIt(0, vecGravity.x);
-            } else if (gravityDirection == Direction.EAST) {
-                return ((StandUser) selfie).roundabout$calculateViewVectorButICanUseIt(vecGravity.y, vecGravity.x);
-            }else if (gravityDirection == Direction.WEST) {
-                return ((StandUser) selfie).roundabout$calculateViewVectorButICanUseIt(vecGravity.y, vecGravity.x);
-            }else if (gravityDirection == Direction.NORTH) {
-                return ((StandUser) selfie).roundabout$calculateViewVectorButICanUseIt(0, vecGravity.x);
-            }else if (gravityDirection == Direction.SOUTH) {
-                return ((StandUser) selfie).roundabout$calculateViewVectorButICanUseIt(vecGravity.y, 0);
-            }
+            return ((StandUser) selfie).roundabout$calculateViewVectorButICanUseIt(0, vecGravity.x);
         } else {
             return ((StandUser)selfie).roundabout$calculateViewVectorButICanUseIt(0, selfie.getYRot());
         }
-        return ((StandUser)selfie).roundabout$calculateViewVectorButICanUseIt(0, selfie.getYRot());
     }
 
     public void blipStand(Vec3 pos, Player PL) {
