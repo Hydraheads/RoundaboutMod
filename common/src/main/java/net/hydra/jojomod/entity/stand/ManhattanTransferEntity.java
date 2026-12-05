@@ -780,7 +780,6 @@ public class ManhattanTransferEntity extends StandEntity {
             stopsManhattanAnimationsWhenHeldItem = false;
         }
 
-        System.out.println(cursorSTOPticks);
 
         if (this.getUser() != null && this.getUserData(this.getUser()).roundabout$getStandPowers() instanceof PowersManhattanTransfer PM) {
             if(PM.isClient()) {

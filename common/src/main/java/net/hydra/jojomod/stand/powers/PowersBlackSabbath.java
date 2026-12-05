@@ -788,7 +788,6 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
             tickBeforeHunt--;
             if(tickBeforeHunt == 1) {
                 if (!this.isClient() && this.spawnTarget() != null && this.self.level() instanceof ServerLevel sl) {
-                    System.out.println(getSpawnPos());
                     if (getSpawnPos() != null) {
                         createTheMightyHunterOfTheShadows(getSpawnPos());
                         setSpawnPos(null);

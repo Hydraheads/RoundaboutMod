@@ -352,7 +352,7 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
         /*Bonus stand damage for Manhattan Transfer*/
         float balanceDamage = target instanceof Player || MainUtil.isBossMob(target) || this.getAmmoType() == TOMMY_GUN ? manhattanStandDamage / 1.75f : manhattanStandDamage / 1.5f;
         float mult = this.getAmmoType() == TOMMY_GUN ? 0.25F : 1F;
-        System.out.println(Math.min(balanceDamage, 8) * mult);
+
         target.hurt(ModDamageTypes.of(level(), ModDamageTypes.STAND, this, this.getOwner()), Math.min(balanceDamage, 8) * mult);
     }
 
