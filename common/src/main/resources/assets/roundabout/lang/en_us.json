@@ -3855,7 +3855,9 @@
   "stand.bad_company.soldier_limit": "You already have released all your Soldiers!",
   "stand.bad_company.tank_limit": "You already have released all your Tanks!",
   "stand.bad_company.troop_limit": "You have reached army maximum size!",
-
+  "text.roundabout.bc_troop_select_0": "Infantrymen",
+  "text.roundabout.bc_troop_select_1": "Helicopter",
+  "text.roundabout.bc_troop_select_2": "Tank",
   "roundabout.bad_company.troop_tactics": "Troop Tactics",
   "roundabout.troop_tactics.stop": "Stop!",
   "roundabout.troop_tactics.advance": "Advance and shoot!",
