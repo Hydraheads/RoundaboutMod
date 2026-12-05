@@ -868,23 +868,6 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
                 }
 
 
-                if (ClientNetworking.getAppropriateConfig().miscellaneousSettings.vampireUsesPotionEffectForNightVision) {
-                    if (moveMode == 2) {
-                        if (!this.getSelf().hasEffect(MobEffects.NIGHT_VISION)) {
-                            this.getSelf().addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, -1, 20, false, false), null);
-                        }
-                    } else {
-                        MobEffectInstance ME = this.getSelf().getEffect(MobEffects.NIGHT_VISION);
-                        if (ME != null && ME.isInfiniteDuration() && ME.getAmplifier() == 20) {
-                            this.getSelf().removeEffect(MobEffects.NIGHT_VISION);
-                        }
-                    }
-                } else {
-                    MobEffectInstance ME = this.getSelf().getEffect(MobEffects.NIGHT_VISION);
-                    if (ME != null && ME.isInfiniteDuration() && ME.getAmplifier() == 20) {
-                        this.getSelf().removeEffect(MobEffects.NIGHT_VISION);
-                    }
-                }
             }
         }
         if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof BlackSabbathEntity be){
