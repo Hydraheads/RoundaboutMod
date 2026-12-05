@@ -137,7 +137,7 @@ public class PowersKingNothing extends NewDashPreset {
         VISUAL_INFO.put(RAM, new VisualData(0xde9c64, 0xd77f5b, 0xde9c64, 0.2f));
         VISUAL_INFO.put(CHRISTMAS, new VisualData(0xec4040, 0xe6e1e1, 0xec4040, 0.2f));
         VISUAL_INFO.put(LEGO, new VisualData(0xf6cb02, 0xd00f0f, 0xf6cb02, 0.2f));
-        VISUAL_INFO.put(LOADED, new VisualData(0x403d3b, 0xe66a40, 0xe66a40, 0.3f));
+        VISUAL_INFO.put(LOADED, new VisualData(0x322e2d, 0xe66a40, 0xe66a40, 0.3f));
     }
 
     // item tracking sets
