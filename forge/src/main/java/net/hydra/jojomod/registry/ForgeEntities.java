@@ -864,6 +864,12 @@ public class ForgeEntities {
                             clientTrackingRange(14).
                             build(new ResourceLocation(Roundabout.MOD_ID, "silver_chariot_pharaoh").toString())
             );
+    public static final RegistryObject<EntityType<SilverChariotEntity>> SILVER_CHARIOT_ANUBIS =
+            ENTITY_TYPES.register("silver_chariot_anubis", () ->
+                    EntityType.Builder.of(SilverChariotEntity::new, MobCategory.MISC).sized(SilverChariotEntity.eWidth, SilverChariotEntity.eHeight).
+                            clientTrackingRange(14).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "silver_chariot_anubis").toString())
+            );
     public static final RegistryObject<EntityType<SilverChariotSwordProjectile>> SILVER_CHARIOT_SWORD_PROJECTILE =
             ENTITY_TYPES.register("silver_chariot_sword_projectile", () ->
                     EntityType.Builder.<SilverChariotSwordProjectile>of(SilverChariotSwordProjectile::new, MobCategory.MISC).sized(0.5f, 0.5f).

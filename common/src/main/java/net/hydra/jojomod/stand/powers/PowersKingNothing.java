@@ -799,7 +799,13 @@ public class PowersKingNothing extends NewDashPreset {
                     TrackingCloudEntity tc = ModEntities.TRACKING_CLOUD.create(this.getSelf().level());
                     if (tc != null) {
                         tc.setUser(this.getSelf());
-                        tc.setPos(getSelf().getBoundingBox().getCenter());
+                            Vec3 vec = getSelf().getBoundingBox().getCenter().add(
+                                DamageHandler.getRotationVector(0, getSelf().getYRot()));
+                        BlockPos pos = new BlockPos(Mth.floor(vec.x), Mth.floor(vec.y), Mth.floor(vec.z));
+                        if (getSelf().level().getBlockState(pos).isSolid()) {
+                            vec = getSelf().getBoundingBox().getCenter();
+                        }
+                        tc.setPos(vec);
                         this.getSelf().level().addFreshEntity(tc);
                         this.trackingCloud = tc;
                     }
@@ -1928,7 +1934,9 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public void trySwitchMemorySlot() {
-        ClientUtil.openSmellConfigScreen(this);
+        if (isStandHere()) {
+            ClientUtil.openSmellConfigScreen(this);
+        }
         // getStandUserSelf().roundabout$tryPower(PowerIndex.POWER_4_SNEAK, true);
         // tryPowerPacket(PowerIndex.POWER_4_SNEAK);
     }

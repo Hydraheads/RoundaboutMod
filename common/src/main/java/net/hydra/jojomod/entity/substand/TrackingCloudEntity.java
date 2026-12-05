@@ -309,18 +309,21 @@ public class TrackingCloudEntity extends StandEntity {
                 }
             }
 
+
             if (targetPos != null) {
                 this.targetPos = targetPos;
-                Vec3 vector = new Vec3(
-                        (targetPos.x() - this.getX()),
-                        (targetPos.y() - this.getY()),
-                        (targetPos.z() - this.getZ())
-                ).normalize().scale(SPEED * 0.75);
-                if (vector.length() > 1.0E-2) {
-                    this.setDeltaMovement(vector);
-                }
-                else {
-                    this.setDeltaMovement(Vec3.ZERO);
+                if (tickCount > 10) {
+                    Vec3 vector = new Vec3(
+                            (targetPos.x() - this.getX()),
+                            (targetPos.y() - this.getY()),
+                            (targetPos.z() - this.getZ())
+                    ).normalize().scale(SPEED * 0.75);
+                    if (vector.length() > 1.0E-2) {
+                        this.setDeltaMovement(vector);
+                    }
+                    else {
+                        this.setDeltaMovement(Vec3.ZERO);
+                    }
                 }
             }
             else {
