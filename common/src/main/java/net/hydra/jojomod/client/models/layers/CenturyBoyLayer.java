@@ -138,7 +138,7 @@ public class CenturyBoyLayer<T extends LivingEntity, A extends HumanoidModel<T>>
                             ClientUtil.popPoseAndCooperate(poseStack, 26);
                             /// head
                             ClientUtil.pushPoseAndCooperate(poseStack, 26);
-                            poseStack.scale(1F,1F,1.1F);
+                            poseStack.scale(1.1F,1.1F,1.1F);
                             if (entity.isBaby()) {
                                 poseStack.scale(0.6F, 0.6F, 0.6F);
                                 poseStack.translate(0.3, 1, -0.3);
