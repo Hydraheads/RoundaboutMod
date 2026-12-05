@@ -241,16 +241,19 @@ public class ZWorldRenderer {
         if (ClientUtil.getPlayer() != null
                 && ((StandUser) ClientUtil.getPlayer()).roundabout$getStandPowers() instanceof PowersDiverDown pdd) {
             if (pdd.isPiloting() && !pdd.detectedOres.isEmpty()) {
+                for (BlockPos pos : pdd.detectedOres) {
                     ClientEffectUtil.highlightBlocksThroughWalls(
                             poseStack,
                             mc.renderBuffers().bufferSource(),
                             camera,
-                            pdd.detectedOres,
+                            pos,
+                            pos,
                             0.0F, // R
                             0.9F, // G
                             0.85F, // B (makes diver down's green/teal color for highlighting)
                             1.0F // A
                     );
+                }
             }
         }
         // what is a mere president to the king?
@@ -281,7 +284,8 @@ public class ZWorldRenderer {
                                 poseStack,
                                 mc.renderBuffers().bufferSource(),
                                 camera,
-                                Collections.singletonList(pos.pos()),
+                                pos.pos(),
+                                pos.pos(),
                                 color.x, // R
                                 color.y, // G
                                 color.z, // B (makes diver down's green/teal color for highlighting)
