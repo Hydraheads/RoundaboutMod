@@ -373,7 +373,7 @@ public class BadCompanyTankMisselEntity extends AbstractArrow  implements ITrail
                 || MainUtil.cheapDistanceTo2(this.getX(), this.getZ(), getOwner().getX(), getOwner().getZ()) > BCTroop.getMaximumRangeBullets()
                 || (!((StandUser)getOwner()).roundabout$getActive())) {
             discard();
-        }else if (distanceToSqr(initialPos) > (maxDistance*maxDistance)) {
+        }else if (!level().isClientSide() && initialPos != null && distanceToSqr(initialPos) > (maxDistance*maxDistance)) {
             discard();
         }
 
