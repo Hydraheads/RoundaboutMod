@@ -44,7 +44,7 @@ public class DivinationTableMenu extends AbstractContainerMenu {
         checkContainerSize(container, 1);
         container.startOpen(inventory.player);
 
-        this.addSlot(new Slot(container, 0, 107, 17) {
+        this.addSlot(new Slot(container, 0, 108, 18) {
 
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -71,8 +71,8 @@ public class DivinationTableMenu extends AbstractContainerMenu {
                 this.addSlot(new Slot(
                         inventory,
                         col + row * 9 + 9,
-                        37 + col * 18,
-                        148 + row * 18
+                        36 + col * 18,
+                        147 + row * 18
                 ));
             }
         }
@@ -81,8 +81,8 @@ public class DivinationTableMenu extends AbstractContainerMenu {
             this.addSlot(new Slot(
                     inventory,
                     col,
-                    37 + col * 18,
-                    206
+                    36 + col * 18,
+                    205
             ));
         }
     }

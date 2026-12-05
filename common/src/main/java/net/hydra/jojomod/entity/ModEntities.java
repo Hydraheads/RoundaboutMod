@@ -60,6 +60,7 @@ public class ModEntities {
     public static EntityType<PearlJamEntity> PEARL_JAM;
     public static EntityType<SurvivorEntity> SURVIVOR;
     public static EntityType<GreenDayEntity> GREEN_DAY;
+    public static EntityType<GreenDayBetaEntity> GREEN_DAY_BETA;
     public static EntityType<SeperatedLegsEntity> SEPERATED_LEGS;
     public static EntityType<SeperatedArmEntity> SEPERATED_ARM;
     public static EntityType<SeperatedArmSlimEntity> SEPERATED_ARM_SLIM;

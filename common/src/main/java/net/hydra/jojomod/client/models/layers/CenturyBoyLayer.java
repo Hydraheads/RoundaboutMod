@@ -131,14 +131,14 @@ public class CenturyBoyLayer<T extends LivingEntity, A extends HumanoidModel<T>>
                             ClientUtil.popPoseAndCooperate(poseStack, 26);
                         } else {
                             poseStack.scale(1F,1F,1.1F);
-                            poseStack.translate(0, -0.1, 0.54);
+                            poseStack.translate(0, -0.15, 0.54);
                             ModStrayModels.CENTURY_BOY.renderBody(entity, partialTicks, poseStack, bufferSource,
                                     packedLight, r, g, b, heyfull, skin);
 
                             ClientUtil.popPoseAndCooperate(poseStack, 26);
                             /// head
                             ClientUtil.pushPoseAndCooperate(poseStack, 26);
-                            poseStack.scale(1.1F,1.1F,1.1F);
+                            //poseStack.scale(1.1F,1.1F,1.1F);
                             if (entity.isBaby()) {
                                 poseStack.scale(0.6F, 0.6F, 0.6F);
                                 poseStack.translate(0.3, 1, -0.3);

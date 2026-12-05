@@ -535,6 +535,13 @@ public class FabricEntities {
                         EntityType.Builder.of(GreenDayEntity::new, MobCategory.MISC).
                                 sized(0.75f, 2.05f).clientTrackingRange(14).build(Roundabout.MOD_ID+":green_day")
                 );
+        public static final EntityType<GreenDayBetaEntity> GREEN_DAY_BETA =
+                Registry.register(
+                        BuiltInRegistries.ENTITY_TYPE,
+                        Roundabout.location("green_day_beta"),
+                        EntityType.Builder.of(GreenDayBetaEntity::new, MobCategory.MISC).
+                                sized(0.75f, 2.05f).clientTrackingRange(14).build(Roundabout.MOD_ID+":green_day_beta")
+                );
         public static final EntityType<SurvivorEntity> SURVIVOR =
                 Registry.register(
                         BuiltInRegistries.ENTITY_TYPE,
@@ -1657,6 +1664,7 @@ public class FabricEntities {
                 ModEntities.ROAD_ROLLER_ENTITY = ROAD_ROLLER_ENTITY;
                 ModEntities.CREAM = CREAM;
                 ModEntities.GREEN_DAY = GREEN_DAY;
+                ModEntities.GREEN_DAY_BETA = GREEN_DAY_BETA;
                 ModEntities.RATT = RATT;
                 ModEntities.REDD = REDD;
                 ModEntities.CHAIR_RATT = CHAIR_RATT;
@@ -1942,6 +1950,7 @@ public class FabricEntities {
                 FabricDefaultAttributeRegistry.register(MAGICIANS_RED_OVA, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(CREAM, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(GREEN_DAY, StandEntity.createStandAttributes());
+                FabricDefaultAttributeRegistry.register(GREEN_DAY_BETA, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(RATT, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(REDD, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(CHAIR_RATT, StandEntity.createStandAttributes());
