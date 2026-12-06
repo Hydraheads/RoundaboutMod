@@ -8,10 +8,8 @@ import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.hud.StandHudRender;
 import net.hydra.jojomod.client.models.layers.animations.CenturyBoyAnimations;
-import net.hydra.jojomod.entity.stand.KillerQueenEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.ModGamerules;
-import net.hydra.jojomod.event.index.Poses;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.index.SoundIndex;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
@@ -917,7 +915,7 @@ public class Powers20thCenturyBoy extends NewDashPreset {
     @Override
     public boolean canHitPose(byte old, byte to){
         if (invincibleState) {
-            return to == Poses.NONE.id;
+            return to == 0;
         }
         return true;
     }
@@ -925,7 +923,7 @@ public class Powers20thCenturyBoy extends NewDashPreset {
     @Override
     public void onPoseEmoteSwitch(byte from, byte to){
         if (!self.level().isClientSide()){
-            if (to != Poses.NONE.id){
+            if (to != 0){
                 setInvincibleState(false);
             }
         }

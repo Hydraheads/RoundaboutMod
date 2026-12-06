@@ -123,7 +123,7 @@ public class PowersBlackSabbath extends NewDashPreset {
                                         BE.setMeleeInteractionTicks(-1);
                                         BE.killSoul();
                                         ((StandUser) LE).roundabout$setGrabberSabbath(0);
-                                        if(LE instanceof Mob mob){mob.setNoAi(false);}
+                                        if(LE instanceof Mob mob){}
                                     }
                                 }
                             }
@@ -139,7 +139,7 @@ public class PowersBlackSabbath extends NewDashPreset {
                                         BE.setMeleeInteractionTicks(-1);
                                         BE.killSoul();
                                         ((StandUser) LE).roundabout$setGrabberSabbath(0);
-                                        if(LE instanceof Mob mob){mob.setNoAi(false);}
+                                        if(LE instanceof Mob mob){}
                                     }
                                 }
                                 removeTargetEntities(value);
@@ -263,7 +263,7 @@ public class PowersBlackSabbath extends NewDashPreset {
             Entity e = be.level().getEntity(be.getGrabbing());
             if(e != null && e instanceof LivingEntity l) {
                 ((StandUser)l).roundabout$setGrabberSabbath(0);
-                if(l instanceof Mob mob){mob.setNoAi(false);}
+                if(l instanceof Mob mob){}
                 be.killSoul();
             }
             killTargetListClient();
@@ -309,7 +309,7 @@ public class PowersBlackSabbath extends NewDashPreset {
             if(this.getStandEntity(self) instanceof BlackSabbathEntity BE){
                 if(BE.level().getEntity(BE.getGrabbing()) != null) {
                     ((StandUser)BE.level().getEntity(BE.getGrabbing())).roundabout$setGrabberSabbath(0);
-                    if(BE.level().getEntity(BE.getGrabbing()) instanceof Mob mob){mob.setNoAi(false);}
+                    if(BE.level().getEntity(BE.getGrabbing()) instanceof Mob mob){}
                     BE.killSoul();
                 }
             }
@@ -959,7 +959,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                 be.setMeleeInteractionTicks(-1);
                 be.killSoul();
                 ((StandUser) LE).roundabout$setGrabberSabbath(0);
-                if(LE instanceof Mob mob){mob.setNoAi(false);}
+                if(LE instanceof Mob mob){}
                 ((StandUser)self).roundabout$setSealedTicks(300);
             }
         }
@@ -984,7 +984,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                         be.setMeleeInteractionTicks(-1);
                         be.killSoul();
                         ((StandUser) LE).roundabout$setGrabberSabbath(0);
-                        if(LE instanceof Mob mob){mob.setNoAi(false);}
+                        if(LE instanceof Mob mob){}
                     }
                 }
                 if(this.self instanceof Player) {
@@ -1536,7 +1536,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             case PowersBlackSabbath.CLIENT_SYNC_REMOVE_TARGET -> {
                 this.setActivePower(PowersBlackSabbath.CLIENT_SYNC_REMOVE_TARGET);
                 if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof BlackSabbathEntity be && be.getGrabbing() != 0){
-                    if(be.level().getEntity(be.getGrabbing()) instanceof LivingEntity e){((StandUser)e).roundabout$setGrabberSabbath(0);if(e instanceof Mob mob){mob.setNoAi(false);}/*((StandUser) e).roundabout$updateSealedTicks(-1);*/}
+                    if(be.level().getEntity(be.getGrabbing()) instanceof LivingEntity e){((StandUser)e).roundabout$setGrabberSabbath(0);if(e instanceof Mob mob){}/*((StandUser) e).roundabout$updateSealedTicks(-1);*/}
                 }
                 this.setAttackTime(0);
                 Entity target = this.getSelf().level().getEntity(value);
@@ -1550,7 +1550,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                 this.setActivePower(PowersBlackSabbath.CLIENT_SYNC_REMOVE_TARGET_LIST);
                 this.setAttackTime(0);
                 if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof BlackSabbathEntity be){
-                    if(be.level().getEntity(be.getGrabbing()) instanceof LivingEntity e){be.killSoul();((StandUser)e).roundabout$setGrabberSabbath(0);if(e instanceof Mob mob){mob.setNoAi(false);}}
+                    if(be.level().getEntity(be.getGrabbing()) instanceof LivingEntity e){be.killSoul();((StandUser)e).roundabout$setGrabberSabbath(0);if(e instanceof Mob mob){}}
                 }
                 setTickDown2(40);
                 this.clearTargetEntities();
@@ -1587,7 +1587,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                 be.setMeleeInteractionTicks(-1);
                 be.killSoul();
                 ((StandUser)e).roundabout$setGrabberSabbath(0);
-                if(e instanceof Mob mob){mob.setNoAi(false);}
+                if(e instanceof Mob mob){}
             }
         }
         if(blackSabbathTargets.contains(LE)) {
@@ -1615,7 +1615,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                         be.setMeleeInteractionTicks(-1);
                         be.killSoul();
                         ((StandUser)e).roundabout$setGrabberSabbath(0);
-                        if(e instanceof Mob mob){mob.setNoAi(false);}
+                        if(e instanceof Mob mob){}
                     }
                 }
                 if(blackSabbathTargets.contains(LE)) {
@@ -1634,7 +1634,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             this.clearTargetEntities();
             setTickDown2(40);
             if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof BlackSabbathEntity be){
-                if(be.level().getEntity(be.getGrabbing()) instanceof LivingEntity e){be.killSoul();((StandUser)e).roundabout$setGrabberSabbath(0);if(e instanceof Mob mob){mob.setNoAi(false);}}
+                if(be.level().getEntity(be.getGrabbing()) instanceof LivingEntity e){be.killSoul();((StandUser)e).roundabout$setGrabberSabbath(0);if(e instanceof Mob mob){}}
             }
             tryIntPower(PowersBlackSabbath.CLIENT_SYNC_REMOVE_TARGET_LIST, true, 0);
             tryIntPowerPacket(PowersBlackSabbath.CLIENT_SYNC_REMOVE_TARGET_LIST, 0);

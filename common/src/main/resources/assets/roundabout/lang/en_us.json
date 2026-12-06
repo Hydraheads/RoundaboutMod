@@ -6082,6 +6082,7 @@
   "config.roundabout.major.client_config": "Client Config",
   "config.roundabout.major.common_config": "Common Config",
   "config.roundabout.major.close": "Close",
+  "config.roundabout.major.search": "Search",
 
   "config.roundabout.generalStandSettings.name": "General Stand",
   "config.roundabout.generalStandUserMobSettings.name": "Stand User Mobs",
