@@ -1699,22 +1699,16 @@ public abstract class StandUserEntity extends Entity implements StandUser {
         if(this.roundabout$getGrabberSabbath() != 0){
             Entity ent = this.level().getEntity(roundabout$getGrabberSabbath());
             if(!MainUtil.isBossMob(rdbt$this()) && rdbt$this() instanceof Mob mob){
-                mob.setNoAi(true);
+                roundabout$setDazed((byte) 3);
+                setDeltaMovement(0,mob.getDeltaMovement().y-0.2F,0);
             }
             if(ent == null){
                 this.roundabout$setGrabberSabbath(0);
-                if(rdbt$this() instanceof Mob mob){mob.setNoAi(false);}
             } else if(ent instanceof LivingEntity lent) {
                 if (lent != null && (lent.isRemoved() || !lent.isAlive() || lent.isDeadOrDying())) {
                     this.roundabout$setGrabberSabbath(0);
-                    if(rdbt$this() instanceof Mob mob) {
-                        mob.setNoAi(false);
-                    }
                 } else if (lent == null) {
                     this.roundabout$setGrabberSabbath(0);
-                    if(rdbt$this() instanceof Mob mob) {
-                        mob.setNoAi(false);
-                    }
                 }
             }
         }
