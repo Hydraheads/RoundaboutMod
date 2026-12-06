@@ -5864,7 +5864,7 @@
   "config.roundabout.getMiningTierWhiteAlbum.desc": "Tier 0 is the default, it does not replace tools for harvesting blocks. Tier 1 is wood tier, tier 2 is stone tier, tier 3 is iron tier, and tier 4 is diamond tier.",
 
 
-  "config.roundabout.vampireUsesPotionEffectForNightVision.name": "Use NV Potion",
+  "config.roundabout.vampireUsesPotionEffectForNightVision.name": "Use Night Vision Potion",
   "config.roundabout.vampireUsesPotionEffectForNightVision.desc": "If you have a mod like Bad Optimizations that deletes the vanilla code that scope uses to light things up, turn this on so it works regardless.",
 
   "config.roundabout.expPerVampLevelUp.name": "Blood Experience Per Level",

@@ -3899,7 +3899,7 @@ public class MainUtil {
                 if (
                         FateTypes.canSeeInTheDark(LE)
                                 ||
-                                (stand instanceof BlackSabbathEntity bse && !bse.isRemoved() && bse.shouldSelect)
+                                (stand instanceof BlackSabbathEntity bse && !bse.isRemoved() && bse.shouldFloat)
                                 ||
                                 (Objects.nonNull(stand) && stand instanceof StarPlatinumEntity SE && LE instanceof ServerPlayer PE && SE.getScoping() &&
                                         SE.level().dimensionTypeId() == LE.level().dimensionTypeId())
