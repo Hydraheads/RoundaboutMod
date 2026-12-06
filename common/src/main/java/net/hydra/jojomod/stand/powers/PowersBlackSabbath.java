@@ -1556,7 +1556,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
         }
     }
     private Entity getTarget() {
-        Entity target = MainUtil.getTargetEntity(this.getSelf(),100,10);
+        Entity target = MainUtil.getTargetEntity(this.getSelf(),10,10);
         if (target instanceof LivingEntity LE) {
             if (LE.isInvisible() || LE instanceof RoadRollerEntity || LE.isDeadOrDying() || LE.isRemoved() || !LE.isAlive() || LE instanceof StandEntity || LE instanceof Player p && (p.isCreative() || p.isSpectator()) || LE instanceof FallenMob) {
                 return null;
