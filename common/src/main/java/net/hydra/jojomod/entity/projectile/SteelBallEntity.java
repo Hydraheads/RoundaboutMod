@@ -51,6 +51,11 @@ import static net.hydra.jojomod.util.MainUtil.sendParticlesIfPossible;
 public class SteelBallEntity extends AbstractArrow {
     private static final EntityDataAccessor<Integer> DATA_COLOR =
             SynchedEntityData.defineId(SteelBallEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Byte> DATA_THROW_TYPE =
+            SynchedEntityData.defineId(SteelBallEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> DATA_BOOMERANG_PHASE =
+            SynchedEntityData.defineId(SteelBallEntity.class, EntityDataSerializers.BYTE);
+
     private int bounceCount = 0;
     private int critBounceCount = 0;
     public boolean skyHit = false;
@@ -91,6 +96,27 @@ public class SteelBallEntity extends AbstractArrow {
     @Nullable private Vec3 treeTrapCenter = null;
     private final List<BlockPos> persistentLeafPositions = new ArrayList<>();
 
+    // for spiral throw
+    private boolean spiralInitialized = false;
+    private Vec3 spiralOrigin = Vec3.ZERO;
+    private Vec3 spiralForward = Vec3.ZERO;
+    private Vec3 spiralRight = Vec3.ZERO;
+    private Vec3 spiralUp = Vec3.ZERO;
+    private double spiralDistance = 0.0D;
+    private double spiralAngle = 0.0D;
+    private final Set<Integer> spiralHitEntityIds = new HashSet<>();
+
+    // for boomerang throw
+    private static final int BOOMERANG_BASE_TICKS = 10;
+    private static final int BOOMERANG_MAX_HOLD_TICKS = 45;
+    private static final int BOOMERANG_HANG_TICKS = 4;
+
+    private byte boomerangPhase = 0; // 0 = outbound/yoyo, 1 = slowing down, 2 = snapping back
+    private int boomerangHangTicks = 0;
+    private boolean boomerangWallReset = false;
+    private final Set<Integer> boomerangOutboundHitIds = new HashSet<>();
+    private final Set<Integer> boomerangReturnHitIds = new HashSet<>();
+
     public SteelBallEntity(EntityType<? extends SteelBallEntity> type, Level level) {
         super(type, level);
     }
@@ -118,6 +144,8 @@ public class SteelBallEntity extends AbstractArrow {
         this.entityData.define(DATA_COLOR, SteelBallItem.DEFAULT_COLOR);
         this.entityData.define(DATA_TECH_STATE, TECH_NONE);
         this.entityData.define(DATA_ANCHORED_FACE, Direction.UP);
+        this.entityData.define(DATA_THROW_TYPE, SpinGeneralPowers.THROW_STRAIGHT);
+        this.entityData.define(DATA_BOOMERANG_PHASE, (byte) 0);
     }
 
     @Override
@@ -127,53 +155,99 @@ public class SteelBallEntity extends AbstractArrow {
             return;
         }
         Entity owner = this.getOwner();
-        int returnSpeed = 2;
+        double returnSpeed = 1.4D;
 
-        if (!(this.dealtDamage || this.isNoPhysics())) {
-            Vec3 vel = this.getDeltaMovement();
-            this.setDeltaMovement(vel.x, vel.y + 0.05D, vel.z);
-        }
+        boolean isSpiral = getThrowType() == SpinGeneralPowers.THROW_SPIRAL;
+        boolean isBoomerang = getThrowType() == SpinGeneralPowers.THROW_BOOMERANG;
+        int maxFlightTicks = isSpiral ? 28 : 15;
 
-        super.tick();
-
-        // change this to make it return earlier
-        if (!this.level().isClientSide && this.tickCount >= 15 && !this.dealtDamage) {
-            this.dealtDamage = true;
-        }
-
-        if (!this.level().isClientSide && this.tickCount >= 200) {
-            if (owner instanceof Player player && player.isAlive()) {
-                if (!player.getInventory().add(this.getPickupItem())) {
-                    player.drop(this.getPickupItem(), false);
-                }
+        if (isBoomerang && owner instanceof Player player
+                && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spinPowers) {
+            if (isBoomerangControllable()) {
+                spinPowers.setActiveBoomerang(this);
             } else {
-                ItemEntity drop = new ItemEntity(this.level(), this.getX(), this.getY() + this.getEyeHeight(), this.getZ(), this.getPickupItem());
-                drop.setPickUpDelay(0);
-                this.level().addFreshEntity(drop);
+                spinPowers.clearActiveBoomerang(this);
             }
-            this.discard();
-            return;
         }
 
         if (!this.level().isClientSide) {
-            if (this.inGroundTime > 0.1F) {
-                this.dealtDamage = true;
+            if (isBoomerang) {
+                tickBoomerangServer(owner);
+            } else {
+                if (this.tickCount >= maxFlightTicks && !this.dealtDamage) {
+                    this.dealtDamage = true;
+                }
+                if (this.inGroundTime > 0.1F) {
+                    this.dealtDamage = true;
+                }
             }
 
+            if (this.tickCount >= 200) {
+                if (owner instanceof Player player && player.isAlive()) {
+                    if (!player.getInventory().add(this.getPickupItem())) {
+                        player.drop(this.getPickupItem(), false);
+                    }
+                } else {
+                    ItemEntity drop = new ItemEntity(this.level(), this.getX(), this.getY() + this.getEyeHeight(), this.getZ(), this.getPickupItem());
+                    drop.setPickUpDelay(0);
+                    this.level().addFreshEntity(drop);
+                }
+                this.discard();
+                return;
+            }
+
+            // returning to owner logic
             if ((this.dealtDamage || this.isNoPhysics()) && owner != null) {
                 if (!this.isAcceptableReturnOwner()) {
                     if (this.pickup == Pickup.DISALLOWED) {
                         this.spawnAtLocation(this.getPickupItem(), 0.1F);
                     }
                     this.discard();
-                } else {
-                    this.setNoPhysics(true);
-                    Vec3 toOwner = owner.getEyePosition().subtract(this.position());
-                    this.setPosRaw(this.getX(), this.getY() + toOwner.y * 0.015D * returnSpeed, this.getZ());
+                    return;
+                }
 
-                    double accel = 0.05D * returnSpeed;
-                    this.setDeltaMovement(this.getDeltaMovement().scale(0.95D).add(toOwner.normalize().scale(accel)));
-                    this.clientSideReturnTickCount++;
+                this.setNoPhysics(true);
+                this.setNoGravity(true);
+
+                Vec3 toOwner = owner.getEyePosition(1.0F).subtract(this.position());
+                double dist = toOwner.length();
+                if (dist > 1.0E-4D) {
+                    double activeReturnSpeed = (isBoomerang && !this.boomerangWallReset) ? 1.65D : returnSpeed;
+                    double stepSpeed = Math.min(activeReturnSpeed, dist);
+                    this.setDeltaMovement(toOwner.normalize().scale(stepSpeed));
+                }
+                this.clientSideReturnTickCount++;
+            }
+        }
+
+        if (!(this.dealtDamage || this.isNoPhysics())) {
+            if (isSpiral) {
+                tickSpiralFlight();
+            } else if (isBoomerang) {
+                tickBoomerangFlight(owner);
+            } else {
+                Vec3 vel = this.getDeltaMovement();
+                this.setDeltaMovement(vel.x, vel.y + 0.05D, vel.z);
+            }
+        }
+
+        super.tick();
+
+        if (!this.level().isClientSide && isSpiral && !(this.dealtDamage || this.isNoPhysics())) {
+            AABB aoeBox = this.getBoundingBox().inflate(0.6D);
+            for (Entity entity : this.level().getEntities(this, aoeBox, this::canHitEntity)) {
+                if (!this.spiralHitEntityIds.contains(entity.getId())) {
+                    this.onHitEntity(new EntityHitResult(entity));
+                }
+            }
+        }
+
+        // boomerang hits enemies on the way back
+        if (!this.level().isClientSide && isBoomerang && this.boomerangPhase == 2 && !this.boomerangWallReset) {
+            AABB returnBox = this.getBoundingBox().inflate(0.35D);
+            for (Entity entity : this.level().getEntities(this, returnBox, this::canHitEntity)) {
+                if (!this.boomerangReturnHitIds.contains(entity.getId())) {
+                    this.onHitEntity(new EntityHitResult(entity));
                 }
             }
         }
@@ -233,7 +307,11 @@ public class SteelBallEntity extends AbstractArrow {
         }
         this.playSound(ModSounds.HARPOON_GROUND_EVENT, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
 
-        if (bounceCount >= MAX_BOUNCES) {
+        if (getThrowType() != SpinGeneralPowers.THROW_STRAIGHT || bounceCount >= MAX_BOUNCES) {
+            if (getThrowType() == SpinGeneralPowers.THROW_BOOMERANG) {
+                this.boomerangWallReset = true;
+                this.boomerangPhase = 2;
+            }
             super.onHitBlock(hitResult);
             this.inGround = true;
             this.dealtDamage = true;
@@ -284,6 +362,10 @@ public class SteelBallEntity extends AbstractArrow {
         if (isTechnicianMode()) {
             return null;
         }
+        byte throwType = getThrowType();
+        if ((throwType == SpinGeneralPowers.THROW_SPIRAL || throwType == SpinGeneralPowers.THROW_BOOMERANG) && !this.isNoPhysics()) {
+            return super.findHitEntity(start, end);
+        }
         return this.dealtDamage ? null : super.findHitEntity(start, end);
     }
 
@@ -302,16 +384,37 @@ public class SteelBallEntity extends AbstractArrow {
             return;
         }
 
+        byte throwType = getThrowType();
+        boolean isSpiral = throwType == SpinGeneralPowers.THROW_SPIRAL;
+        boolean isBoomerang = throwType == SpinGeneralPowers.THROW_BOOMERANG;
+
+        if (isSpiral && !this.spiralHitEntityIds.add(target.getId())) {
+            return;
+        }
+        if (isBoomerang) {
+            if (this.boomerangWallReset) {
+                return;
+            }
+            Set<Integer> activeSet = (this.boomerangPhase == 2) ? this.boomerangReturnHitIds : this.boomerangOutboundHitIds;
+            if (!activeSet.add(target.getId())) {
+                return;
+            }
+        }
+
         float damage = 5.0F;
         skyHit = false;
-        damage = addRicochetCritDamage(target, damage);
+        if (!isSpiral && !isBoomerang) {
+            damage = addRicochetCritDamage(target, damage);
+        }
 
         if (this.isThrown && ((ISuperThrownAbstractArrow) this).roundabout$getSuperThrow()) {
             damage *= 1.5F;
         }
 
         DamageSource source = ModDamageTypes.of(this.level(), ModDamageTypes.BLADED_BOWLER_HAT, this, owner == null ? this : owner);
-        this.dealtDamage = true;
+        if (!isSpiral && !isBoomerang) {
+            this.dealtDamage = true;
+        }
 
         if (target.hurt(source, damage)) {
             if (target.getType() == EntityType.ENDERMAN) {
@@ -321,13 +424,19 @@ public class SteelBallEntity extends AbstractArrow {
                     && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spinPowers) {
                 spinPowers.addSpinExp(5);
             }
+            if (isSpiral && target instanceof LivingEntity livingTarget && !MainUtil.isKnockbackImmune(livingTarget)) {
+                Vec3 pushDir = this.spiralForward.lengthSqr() > 1.0E-5D ? this.spiralForward : this.getDeltaMovement().normalize();
+                MainUtil.takeKnockbackWithY(livingTarget, 1.35F, -pushDir.x, -0.45D, -pushDir.z);
+            }
             if (target instanceof LivingEntity livingTarget) {
                 this.doPostHurtEffects(livingTarget);
             }
         }
 
         ((ISuperThrownAbstractArrow) this).roundabout$cancelSuperThrow();
-        this.setDeltaMovement(this.getDeltaMovement().multiply(-0.01D, -0.1D, -0.01D));
+        if (!isSpiral && !isBoomerang) {
+            this.setDeltaMovement(this.getDeltaMovement().multiply(-0.01D, -0.1D, -0.01D));
+        }
         if (skyHit) {
             this.playSound(ModSounds.HARPOON_CRIT_EVENT, 1.0F, 1.0F);
         } else {
@@ -961,6 +1070,113 @@ public class SteelBallEntity extends AbstractArrow {
 
     // for technician throw end
 
+    // for spiral throw start
+
+    private void tickSpiralFlight() {
+        if (!this.spiralInitialized) {
+            Vec3 vel = this.getDeltaMovement();
+            this.spiralForward = vel.lengthSqr() > 1.0E-5D ? vel.normalize() : Vec3.directionFromRotation(this.getXRot(), this.getYRot()).normalize();
+            Vec3 worldUp = Math.abs(this.spiralForward.y) > 0.98D ? new Vec3(1.0D, 0.0D, 0.0D) : new Vec3(0.0D, 1.0D, 0.0D);
+            this.spiralRight = this.spiralForward.cross(worldUp).normalize();
+            this.spiralUp = this.spiralRight.cross(this.spiralForward).normalize();
+            this.spiralOrigin = this.position();
+            this.spiralInitialized = true;
+        }
+
+        double forwardSpeed = 0.85D;
+        double angularSpeed = 0.65D;
+        double maxRadius = 1.35D;
+
+        this.spiralDistance += forwardSpeed;
+        this.spiralAngle += angularSpeed;
+        double radius = Math.min(maxRadius, this.tickCount * 0.14D);
+
+        Vec3 radialOffset = this.spiralRight.scale(Math.cos(this.spiralAngle) * radius)
+                .add(this.spiralUp.scale(Math.sin(this.spiralAngle) * radius));
+        Vec3 targetPos = this.spiralOrigin
+                .add(this.spiralForward.scale(this.spiralDistance))
+                .add(radialOffset);
+
+        this.setDeltaMovement(targetPos.subtract(this.position()));
+    }
+
+    // for spiral throw end
+
+    // for boomerang throw start
+
+    private boolean isBoomerangHeldByOwner(@Nullable Entity owner) {
+        if (owner instanceof Player player
+                && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spinPowers) {
+            return spinPowers.isActiveBoomerang(this) && spinPowers.isHoldingBoomerangAttack();
+        }
+        return false;
+    }
+
+    private void tickBoomerangServer(@Nullable Entity owner) {
+        if (this.inGroundTime > 0.1F && !this.boomerangWallReset) {
+            this.boomerangWallReset = true;
+            this.boomerangPhase = 2;
+            this.dealtDamage = true;
+            return;
+        }
+
+        if (this.boomerangPhase == 0) {
+            boolean holding = isBoomerangHeldByOwner(owner);
+            if (this.tickCount >= BOOMERANG_MAX_HOLD_TICKS || (this.tickCount >= BOOMERANG_BASE_TICKS && !holding)) {
+                this.boomerangPhase = 1;
+                this.boomerangHangTicks = 0;
+            }
+        } else if (this.boomerangPhase == 1) {
+            this.boomerangHangTicks++;
+            if (this.boomerangHangTicks >= BOOMERANG_HANG_TICKS) {
+                this.boomerangPhase = 2;
+                this.dealtDamage = true; // triggers noPhysics snap-back to owner
+            }
+        }
+    }
+
+    private void tickBoomerangFlight(@Nullable Entity owner) {
+        Vec3 vel = this.getDeltaMovement();
+        // cancel default AbstractArrow gravity
+        vel = new Vec3(vel.x, vel.y + 0.05D, vel.z);
+
+        if (this.boomerangPhase == 0) {
+            double speed = Math.max(vel.length(), 1.35D);
+            Vec3 currentDir = vel.lengthSqr() > 1.0E-5D ? vel.normalize() : Vec3.directionFromRotation(this.getXRot(), this.getYRot());
+
+            // curve toward player's mouse look direction while holding left-click
+            if (owner != null && isBoomerangHeldByOwner(owner)) {
+                Vec3 lookDir = owner.getLookAngle().normalize();
+                currentDir = currentDir.lerp(lookDir, 0.24D).normalize();
+            }
+
+            this.setDeltaMovement(currentDir.scale(speed));
+        } else if (this.boomerangPhase == 1) {
+            // yo-yo (who tf named this word) deceleration in midair before snapping back
+            this.setDeltaMovement(vel.scale(0.55D));
+        }
+    }
+
+    // for boomerang throw end
+
+    @Override
+    protected boolean canHitEntity(Entity entity) {
+        byte throwType = getThrowType();
+        if (throwType == SpinGeneralPowers.THROW_SPIRAL && this.spiralHitEntityIds.contains(entity.getId())) {
+            return false;
+        }
+        if (throwType == SpinGeneralPowers.THROW_BOOMERANG) {
+            if (this.boomerangWallReset) {
+                return false;
+            }
+            Set<Integer> activeSet = (this.boomerangPhase == 2) ? this.boomerangReturnHitIds : this.boomerangOutboundHitIds;
+            if (activeSet.contains(entity.getId())) {
+                return false;
+            }
+        }
+        return super.canHitEntity(entity);
+    }
+
     @Override
     protected ItemStack getPickupItem() {
         return this.steelBallItem.isEmpty() ? ItemStack.EMPTY : this.steelBallItem.copy();
@@ -997,6 +1213,7 @@ public class SteelBallEntity extends AbstractArrow {
         }
         this.dealtDamage = tag.getBoolean("DealtDamage");
         this.bounceCount = tag.getInt("BounceCount");
+        this.setThrowType(tag.getByte("ThrowType"));
     }
 
     @Override
@@ -1007,6 +1224,7 @@ public class SteelBallEntity extends AbstractArrow {
         }
         tag.putBoolean("DealtDamage", this.dealtDamage);
         tag.putInt("BounceCount", this.bounceCount);
+        tag.putByte("ThrowType", this.getThrowType());
     }
 
     @Override
@@ -1014,6 +1232,30 @@ public class SteelBallEntity extends AbstractArrow {
         if (this.pickup != Pickup.ALLOWED) {
             super.tickDespawn();
         }
+    }
+
+    public void setBoomerangPhase(byte phase) {
+        this.boomerangPhase = phase;
+        this.entityData.set(DATA_BOOMERANG_PHASE, phase);
+    }
+
+    public byte getBoomerangPhase() {
+        return this.level().isClientSide ? this.entityData.get(DATA_BOOMERANG_PHASE) : this.boomerangPhase;
+    }
+
+    public boolean isBoomerangControllable() {
+        return getThrowType() == SpinGeneralPowers.THROW_BOOMERANG
+                && !this.boomerangWallReset
+                && !this.isNoPhysics()
+                && getBoomerangPhase() == 0;
+    }
+
+    public void setThrowType(byte throwType) {
+        this.entityData.set(DATA_THROW_TYPE, throwType);
+    }
+
+    public byte getThrowType() {
+        return this.entityData.get(DATA_THROW_TYPE);
     }
 
     @Override

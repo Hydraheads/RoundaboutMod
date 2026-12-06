@@ -73,8 +73,10 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
         }
 
         byte throwType = SpinGeneralPowers.THROW_STRAIGHT;
-        if (((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spinPowers) {
-            throwType = spinPowers.getSelectedThrowType();
+        SpinGeneralPowers spinPowers = null;
+        if (((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers sp) {
+            spinPowers = sp;
+            throwType = sp.getSelectedThrowType();
         }
 
         player.getCooldowns().addCooldown(this, 10);
@@ -82,15 +84,17 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
         if (!level.isClientSide) {
             SteelBallEntity steelBall = new SteelBallEntity(level, player, itemStack);
             steelBall.isThrown = true;
+            steelBall.setThrowType(throwType);
 
             switch (throwType) {
                 case SpinGeneralPowers.THROW_BOOMERANG -> {
-                    // TODO: boomerang throw
-                    steelBall.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.2F, 0.5F);
+                    steelBall.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.55F, 0.15F);
+                    if (spinPowers != null) {
+                        spinPowers.setActiveBoomerang(steelBall);
+                    }
                 }
                 case SpinGeneralPowers.THROW_SPIRAL -> {
-                    // TODO: spiral throw
-                    steelBall.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.2F, 0.5F);
+                    steelBall.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.15F, 0.2F);
                 }
                 default -> { // THROW_STRAIGHT
                     steelBall.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.2F, 0.5F);

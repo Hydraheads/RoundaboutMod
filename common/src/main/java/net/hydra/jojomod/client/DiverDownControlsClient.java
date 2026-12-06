@@ -3,10 +3,16 @@ package net.hydra.jojomod.client;
 import net.hydra.jojomod.sound.ModSounds;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
 
 public final class DiverDownControlsClient {
     private static CameraType previousCameraType = null;
@@ -83,36 +89,40 @@ public final class DiverDownControlsClient {
     }
 
     // plays the chest/barrel closing sound
-    public static void handleChestAudio(boolean isBarrel) {
+    public static void handleChestAudio(boolean isBarrel, BlockPos chestPos) {
         Minecraft mc = Minecraft.getInstance();
-        boolean isContainerOpen = mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+        boolean isContainerOpen = mc.screen instanceof ContainerScreen;
 
         if (isContainerOpen) {
             isChestScreenCurrentlyOpen = true;
         } else if (isChestScreenCurrentlyOpen) {
             isChestScreenCurrentlyOpen = false;
-            SoundEvent closeSound = isBarrel ? SoundEvents.BARREL_CLOSE : SoundEvents.CHEST_CLOSE;
-            if (mc.player != null) {
-                mc.player.playSound(closeSound, 1.0F, 1.0F);
+            if (mc.player != null && mc.level != null) {
+                boolean outsideVanillaRange = true;
+                if (chestPos != null) {
+                    double soundX = chestPos.getX() + 0.5;
+                    double soundY = chestPos.getY() + 0.5;
+                    double soundZ = chestPos.getZ() + 0.5;
+
+                    BlockState state = mc.level.getBlockState(chestPos);
+                    if (state.getBlock() instanceof ChestBlock && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
+                        Direction connectedDir = ChestBlock.getConnectedDirection(state);
+                        soundX += connectedDir.getStepX() * 0.5;
+                        soundZ += connectedDir.getStepZ() * 0.5;
+                    }
+
+                    outsideVanillaRange = mc.player.distanceToSqr(soundX, soundY, soundZ) > 64.0;
+                }
+
+                if (outsideVanillaRange) {
+                    SoundEvent closeSound = isBarrel ? SoundEvents.BARREL_CLOSE : SoundEvents.CHEST_CLOSE;
+                    mc.player.playSound(closeSound, 0.5F, mc.level.random.nextFloat() * 0.1F + 0.9F);
+                }
             }
         }
     }
 
     public static boolean isDiving() {
         return cameraActive;
-    }
-
-    public static boolean wasChestScreenClosed() {
-        Minecraft mc = Minecraft.getInstance();
-        boolean hasContainer = mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-        if (hasContainer) {
-            chestScreenWasOpen = true;
-            return false;
-        }
-        if (chestScreenWasOpen) {
-            chestScreenWasOpen = false;
-            return true; // Just closed!
-        }
-        return false;
     }
 }

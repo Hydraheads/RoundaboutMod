@@ -585,7 +585,7 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
                                          }
                                      }
                                  }else {
-                                         if (lungeTicks <= 51 && lungeTicks > 35) {
+                                         if (lungeTicks <= 50 && lungeTicks > 35) {
                                              strafeEmerge.stop();
                                              strafeWalk.stop();
                                              if (burningCripple.isStarted() || burningStart.isStarted() || isOnFire()) {
@@ -841,11 +841,13 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
             }
         }
         if(getRiding()){
-            if(this.getY() < this.level().getMinBuildHeight()) {
-                setDeltaMovement(this.getDeltaMovement().x, 0, this.getDeltaMovement().z);
-                absMoveTo(this.getX(), this.getY() , this.getZ());
-            } else {
-                absMoveTo(this.getX(), this.level().getMinBuildHeight() , this.getZ());
+            if(ridingEntity != null) {
+                if (this.getY() < this.level().getMinBuildHeight()) {
+                    setDeltaMovement(0, 0, 0);
+                    absMoveTo(ridingEntity.getX(), this.level().getMinBuildHeight() + 1, ridingEntity.getZ());
+                } else {
+                    absMoveTo(ridingEntity.getX(), this.level().getMinBuildHeight() + 1, ridingEntity.getZ());
+                }
             }
         }
         if(isBlackSabbathUnderLight()){
@@ -1089,9 +1091,6 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
             Entity e = this.level().getEntity(this.getGrabbing());
             if(e != null && e instanceof LivingEntity l) {
                 ((StandUser)l).roundabout$setGrabberSabbath(0);
-                if(l instanceof Mob mob) {
-                    mob.setNoAi(false);
-                }
                 this.killSoul();
             }
             if(MainUtil.isStandDamage(source) && this.getRemainingFireTicks() > 0 || source.is(DamageTypes.ON_FIRE) || source.is(DamageTypes.IN_FIRE) || source.is(ModDamageTypes.STAND_FIRE) || source.is(ModDamageTypes.STAND_FIRE) || source.is(DamageTypes.LAVA) || source.is(DamageTypes.HOT_FLOOR)) {
@@ -1322,7 +1321,6 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
     protected PathNavigation createNavigation(Level $$0) {
         BlackSabbathNavigation nav = new BlackSabbathNavigation(this, $$0);
         nav.setAvoidLight(true);
-        nav.setAvoidSun(true);
         return nav;
     }
 
@@ -1672,15 +1670,8 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
                             }
                         }
                     } else {
-                        if(level().getEntity(getGrabbing()) != null && level().getEntity(getGrabbing()) instanceof LivingEntity e){killSoul();((StandUser)e).roundabout$setGrabberSabbath(0);if(e instanceof Mob mob){mob.setNoAi(false);}}
-                        setGrabbing(0);
-                        setGrabbingSoul(0);
-                        setMeleeInteractionTicks(-1);
-                        if(!level().isClientSide()) {
-                            setUnrender(false);
-                            setStrafing(false);
-                        }
-                        lungeTicks = 51;
+                        if(level().getEntity(getGrabbing()) != null && level().getEntity(getGrabbing()) instanceof LivingEntity e){killSoul();((StandUser)e).roundabout$setGrabberSabbath(0);if(e instanceof Mob mob){}}
+                        cycleOut();
                     }
                 } else {
                     if(getHasTargets()) {
@@ -1708,7 +1699,7 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
                                 }
                             }
                         } else {
-                            if(level().getEntity(getGrabbing()) != null && level().getEntity(getGrabbing()) instanceof LivingEntity e){killSoul();((StandUser)e).roundabout$setGrabberSabbath(0);if(e instanceof Mob mob){mob.setNoAi(false);}}
+                            if(level().getEntity(getGrabbing()) != null && level().getEntity(getGrabbing()) instanceof LivingEntity e){killSoul();((StandUser)e).roundabout$setGrabberSabbath(0);if(e instanceof Mob mob){}}
                             setGrabbing(0);
                             setGrabbingSoul(0);
                             setMeleeInteractionTicks(-1);
@@ -1734,6 +1725,17 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
                 isPathfindingStuckBlackSabbath();
             }
         }
+    }
+
+    public void cycleOut(){
+        setGrabbing(0);
+        setGrabbingSoul(0);
+        setMeleeInteractionTicks(-1);
+        if(!level().isClientSide()) {
+            setUnrender(false);
+            setStrafing(false);
+        }
+        lungeTicks = 50;
     }
 
     private void shootingTick(){
@@ -2580,7 +2582,7 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
                         lungeTicks = 51;
                         setShouldSlidePotionsAndFood(false);
                         ((StandUser)e).roundabout$setGrabberSabbath(0);
-                        if(e instanceof Mob mob){mob.setNoAi(false);}
+                        if(e instanceof Mob mob){}
                         killSoul();
                         if(getNotRenderItem() || i.is(Items.BUCKET) && hasStabbed){
                             pbs.killTargetListServerToClient();
