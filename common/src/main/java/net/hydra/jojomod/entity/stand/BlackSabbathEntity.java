@@ -942,7 +942,7 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
     private static final EntityDataAccessor<Boolean> MUST_UNRENDER =
             SynchedEntityData.defineId(BlackSabbathEntity.class, EntityDataSerializers.BOOLEAN);
     public final Boolean getUnrender() {
-        return this.entityData.get(MUST_UNRENDER);
+        return this.entityData.get(MUST_UNRENDER) || !MainUtil.isGravityNormal(this);
     }
     public final void setUnrender(Boolean bool) {
         this.entityData.set(MUST_UNRENDER, bool);
@@ -1322,6 +1322,7 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
     protected PathNavigation createNavigation(Level $$0) {
         BlackSabbathNavigation nav = new BlackSabbathNavigation(this, $$0);
         nav.setAvoidLight(true);
+        nav.setAvoidSun(true);
         return nav;
     }
 

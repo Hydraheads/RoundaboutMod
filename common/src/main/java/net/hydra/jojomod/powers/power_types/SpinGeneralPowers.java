@@ -24,6 +24,7 @@ import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.ModItems;
+import net.hydra.jojomod.item.SteelBallItem;
 import net.hydra.jojomod.powers.GeneralPowers;
 import net.hydra.jojomod.powers.power_types.spin.SpinThrowRegistry;
 import net.hydra.jojomod.sound.ModSounds;
@@ -58,6 +59,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.levelgen.feature.trunkplacers.StraightTrunkPlacer;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
@@ -77,7 +79,20 @@ public class SpinGeneralPowers extends GeneralPowers {
             SELECT_KNIGHT = 56,
             TECHNICIAN_THROW = 57,
             AIR_DISTORTION = 58,
-            SPIN_VORTEX = 59;
+            SPIN_VORTEX = 59,
+            SELECT_THROW_TYPE = 60,
+            SET_BALL_SPINNING = 61;
+
+    // steel ball throw types
+    public static final byte
+            THROW_STRAIGHT = 0,
+            THROW_BOOMERANG = 1,
+            THROW_SPIRAL = 2,
+            THROW_MENU = 3;
+
+    // for steel ball spinning state
+    private boolean ballSpinning = false;
+    private byte selectedThrowType = THROW_STRAIGHT;
 
     // for technician throw
     private UUID activeTechBallUUID = null;
@@ -120,6 +135,15 @@ public class SpinGeneralPowers extends GeneralPowers {
 
     // start of move methods
 
+    // tick power start
+
+    @Override
+    public void tickPower() {
+        super.tickPower();
+    }
+
+    // tick power end
+
     /**
      * Gets the input for the power based on the buttons pressed.
      * Note, this is client side only. DO NOT FORGET!!!!
@@ -128,6 +152,28 @@ public class SpinGeneralPowers extends GeneralPowers {
      */
     @Override
     public void powerActivate(PowerContext context) {
+        if (isBallSpinning()) {
+            switch (context) {
+                // z (straight throw)
+                case SKILL_1_NORMAL -> {
+                    selectThrowTypeClient(THROW_STRAIGHT);
+                }
+                // x (boomerang throw)
+                case SKILL_2_NORMAL -> {
+                    selectThrowTypeClient(THROW_BOOMERANG);
+                }
+                // c (spiral throw)
+                case SKILL_3_NORMAL -> {
+                    selectThrowTypeClient(THROW_SPIRAL);
+                }
+                // menu config thing
+                case SKILL_4_NORMAL -> {
+                    selectThrowTypeClient(THROW_MENU);
+                }
+            }
+            return;
+        }
+
         switch (context) {
             // technician ball throw
             case SKILL_1_NORMAL -> {
@@ -150,6 +196,19 @@ public class SpinGeneralPowers extends GeneralPowers {
                 tryAirDistortion();
             }
         }
+    }
+
+    @Override
+    public boolean tryIntPower(int move, boolean forced, int passedInt) {
+        if (move == SELECT_THROW_TYPE) {
+            this.selectedThrowType = (byte) passedInt;
+            return true;
+        }
+        if (move == SET_BALL_SPINNING) {
+            this.ballSpinning = (passedInt == 1);
+            return true;
+        }
+        return super.tryIntPower(move, forced, passedInt);
     }
 
     // processes moves
@@ -178,6 +237,39 @@ public class SpinGeneralPowers extends GeneralPowers {
         }
         return super.setPowerOther(move, lastMove);
     }
+
+    // steel ball spin state start
+
+    public boolean isBallSpinning() {
+        return this.self != null
+                && this.self.isUsingItem()
+                && this.self.getUseItem().getItem() instanceof SteelBallItem;
+    }
+
+    public byte getSelectedThrowType() {
+        return this.selectedThrowType;
+    }
+
+    public boolean isHoldingSteelBall() {
+        return this.self != null
+                && (this.self.getMainHandItem().getItem() instanceof SteelBallItem
+                || this.self.getOffhandItem().getItem() instanceof SteelBallItem);
+    }
+
+    public void setBallSpinning(boolean spinning) {
+        this.ballSpinning = spinning;
+        if (this.self != null && this.self.level().isClientSide()) {
+            tryIntPowerPacket(SET_BALL_SPINNING, spinning ? 1 : 0);
+        }
+    }
+
+    private void selectThrowTypeClient(byte throwType) {
+        byte nextType = (this.selectedThrowType == throwType) ? THROW_STRAIGHT : throwType;
+        this.selectedThrowType = nextType;
+        tryIntPowerPacket(SELECT_THROW_TYPE, nextType);
+    }
+
+    // steel ball spin state end
 
     // spin vortex start
 
@@ -673,12 +765,47 @@ public class SpinGeneralPowers extends GeneralPowers {
         }
     }
 
+    // used to make the square green while spinning a steel ball
+    @Override
+    public ResourceLocation getIconYes(int slot){
+        if ((slot == 1 || slot == 2 || slot == 3 || slot == 4) && isBallSpinning()){
+            return StandIcons.SQUARE_GREEN;
+        }
+        return super.getIconYes(slot);
+    }
+
+    @Override
+    public boolean isAttackIneptVisually(byte activeP, int slot) {
+        // used to highlight which throw is active
+        if(isBallSpinning()) {
+            if ((slot == 2 || slot == 3) && this.selectedThrowType == THROW_STRAIGHT)
+                return true;
+            if ((slot == 1 || slot == 3) && this.selectedThrowType == THROW_BOOMERANG)
+                return true;
+            if ((slot == 1 || slot == 2) && this.selectedThrowType == THROW_SPIRAL)
+                return true;
+        }
+        return super.isAttackIneptVisually(activeP, slot);
+    }
+
     /*
      * Renders the icons for the stand's abilities on the GUI. Comments will specify
      * if icon is for courching, blocking, or normal.
      */
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
+        if (isBallSpinning()) {
+            // Z: Straight throw
+            setSkillIcon(context, x, y, 1, StandIcons.SPIN_STRAIGHT_THROW, PowerIndex.NO_CD);
+            // X: Boomerang throw
+            setSkillIcon(context, x, y, 2, StandIcons.SPIN_BOOMERANG_THROW, PowerIndex.NO_CD);
+            // C: Spiral throw
+            setSkillIcon(context, x, y, 3, StandIcons.SPIN_SPIRAL_THROW, PowerIndex.NO_CD);
+            // V: Menu
+            setSkillIcon(context, x, y, 4, StandIcons.SPIN_PLACEHOLDER, PowerIndex.NO_CD);
+            return;
+        }
+
         if(!((IPlayerEntity) this.self).rdbt$getSpinData().canLearnPaths()) {
             // Ability 2 (X) (item throw)
             if (!isHoldingSneak()) {
