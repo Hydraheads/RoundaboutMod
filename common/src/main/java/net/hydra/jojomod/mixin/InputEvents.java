@@ -22,6 +22,7 @@ import net.hydra.jojomod.fates.FatePowers;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.mixin.access.MinecraftAccessor;
 import net.hydra.jojomod.powers.GeneralPowers;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.util.BlackSabbathPlayerInventory;
 import net.hydra.jojomod.util.C2SPacketUtil;
@@ -1627,6 +1628,13 @@ public abstract class InputEvents implements IInputEvents {
                     }
                 }
             }
+
+            // for spin boomerang throw
+            if (generalPowers instanceof SpinGeneralPowers spinPowers) {
+                boolean holdingAttack = this.options.keyAttack.isDown() || KeyInputRegistry.fire_firearms.isDown();
+                spinPowers.syncBoomerangHoldClient(holdingAttack);
+            }
+
                 //this.handleStandRush(this.currentScreen == null && this.options.attackKey.isPressed());
             CameraType type = Minecraft.getInstance().options.getCameraType();
             if (standComp.roundabout$getStandPowers() instanceof PowersTusk PT && PT.isPiloting()) {

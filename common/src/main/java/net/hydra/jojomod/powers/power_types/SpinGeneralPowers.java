@@ -81,7 +81,8 @@ public class SpinGeneralPowers extends GeneralPowers {
             AIR_DISTORTION = 58,
             SPIN_VORTEX = 59,
             SELECT_THROW_TYPE = 60,
-            SET_BALL_SPINNING = 61;
+            SET_BALL_SPINNING = 61,
+            SET_BOOMERANG_HOLD = 62;
 
     // steel ball throw types
     public static final byte
@@ -96,6 +97,10 @@ public class SpinGeneralPowers extends GeneralPowers {
 
     // for technician throw
     private UUID activeTechBallUUID = null;
+
+    // for boomerang throw
+    private boolean holdingBoomerangAttack = false;
+    private UUID activeBoomerangUUID = null;
 
     // for paths icons
     private static final int PATH_START_X = 80;
@@ -208,6 +213,10 @@ public class SpinGeneralPowers extends GeneralPowers {
             this.ballSpinning = (passedInt == 1);
             return true;
         }
+        if (move == SET_BOOMERANG_HOLD) {
+            this.holdingBoomerangAttack = (passedInt == 1);
+            return true;
+        }
         return super.tryIntPower(move, forced, passedInt);
     }
 
@@ -237,6 +246,31 @@ public class SpinGeneralPowers extends GeneralPowers {
         }
         return super.setPowerOther(move, lastMove);
     }
+
+    // for boomerang throw start
+
+    public void syncBoomerangHoldClient(boolean holding) {
+        if (this.holdingBoomerangAttack != holding) {
+            this.holdingBoomerangAttack = holding;
+            if (this.self != null && this.self.level().isClientSide()) {
+                tryIntPowerPacket(SET_BOOMERANG_HOLD, holding ? 1 : 0);
+            }
+        }
+    }
+
+    public boolean isHoldingBoomerangAttack() {
+        return this.holdingBoomerangAttack;
+    }
+
+    public void setActiveBoomerang(SteelBallEntity ball) {
+        this.activeBoomerangUUID = ball != null ? ball.getUUID() : null;
+    }
+
+    public boolean isActiveBoomerang(SteelBallEntity ball) {
+        return ball != null && this.activeBoomerangUUID != null && this.activeBoomerangUUID.equals(ball.getUUID());
+    }
+
+    // for boomerang throw end
 
     // steel ball spin state start
 
