@@ -691,7 +691,11 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
             if (ent instanceof LivingEntity LV && ent.isAlive()) {
                 this.setCooldown(PowerIndex.SKILL_1_SNEAK, (ClientNetworking.getAppropriateConfig().catchTheRainbowSettings.catchTheRainbowRainMendCooldown));
-                LV.heal(3f);
+                if (deathTimer == 0) {
+                    LV.heal(3f);
+                } else {
+                    LV.heal(5f);
+                }
 
                 MobEffectInstance bleed = LV.getEffect(ModEffects.BLEED);
                 if (bleed != null) {
@@ -1024,7 +1028,7 @@ public class PowersCatchTheRainbow extends NewDashPreset {
                 !$$0.is(ModDamageTypes.HAZE_VIRUS) &&
                 !$$0.is(DamageTypes.STARVE) &&
                 !$$0.is(DamageTypes.WITHER)){
-            return ctrDodgeTicks != 0;
+            return ctrDodgeTicks != 0 || dropTimer != 0;
         }
         return false;
     }
@@ -1104,10 +1108,17 @@ public class PowersCatchTheRainbow extends NewDashPreset {
                         }
                     }
                     this.setCooldown(PowerIndex.GLOBAL_DASH, cdTime);
-                    MainUtil.takeUnresistableKnockbackWithY(this.getSelf(), 0.91F,
-                            Mth.sin(degrees * ((float) Math.PI / 180)),
-                            Mth.sin(-20 * ((float) Math.PI / 180)),
-                            -Mth.cos(degrees * ((float) Math.PI / 180)));
+                    if (ctrDodgeTicks == 0) {
+                        MainUtil.takeUnresistableKnockbackWithY(this.getSelf(), 0.91F,
+                                Mth.sin(degrees * ((float) Math.PI / 180)),
+                                Mth.sin(-20 * ((float) Math.PI / 180)),
+                                -Mth.cos(degrees * ((float) Math.PI / 180)));
+                    } else {
+                        MainUtil.takeUnresistableKnockbackWithY(this.getSelf(), 1.365F,
+                                Mth.sin(degrees * ((float) Math.PI / 180)),
+                                Mth.sin(-30 * ((float) Math.PI / 180)),
+                                -Mth.cos(degrees * ((float) Math.PI / 180)));
+                    }
 
                     ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.MOVEMENT, true);
                     tryIntPowerPacket(PowerIndex.MOVEMENT, backwards+buffer);
