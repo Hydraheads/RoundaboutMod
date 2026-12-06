@@ -1,11 +1,13 @@
 package net.hydra.jojomod.item;
 
 import net.hydra.jojomod.access.IPlayerEntity;
+import net.hydra.jojomod.access.IPowersPlayer;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.entity.projectile.SteelBallEntity;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.sound.ModSounds;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundSource;
@@ -70,12 +72,30 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
             return;
         }
 
+        byte throwType = SpinGeneralPowers.THROW_STRAIGHT;
+        if (((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spinPowers) {
+            throwType = spinPowers.getSelectedThrowType();
+        }
+
         player.getCooldowns().addCooldown(this, 10);
 
         if (!level.isClientSide) {
             SteelBallEntity steelBall = new SteelBallEntity(level, player, itemStack);
             steelBall.isThrown = true;
-            steelBall.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.2F, 0.5F);
+
+            switch (throwType) {
+                case SpinGeneralPowers.THROW_BOOMERANG -> {
+                    // TODO: boomerang throw
+                    steelBall.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.2F, 0.5F);
+                }
+                case SpinGeneralPowers.THROW_SPIRAL -> {
+                    // TODO: spiral throw
+                    steelBall.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.2F, 0.5F);
+                }
+                default -> { // THROW_STRAIGHT
+                    steelBall.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.2F, 0.5F);
+                }
+            }
 
             level.addFreshEntity(steelBall);
             level.playSound(null, player.blockPosition(), ModSounds.HARPOON_THROW_EVENT, SoundSource.PLAYERS, 1.0F, 1.0F);
