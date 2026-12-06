@@ -1319,7 +1319,6 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
     protected PathNavigation createNavigation(Level $$0) {
         BlackSabbathNavigation nav = new BlackSabbathNavigation(this, $$0);
         nav.setAvoidLight(true);
-        nav.setAvoidSun(true);
         return nav;
     }
 
