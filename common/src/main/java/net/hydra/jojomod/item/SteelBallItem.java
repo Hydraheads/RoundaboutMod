@@ -82,6 +82,7 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
         if (!level.isClientSide) {
             SteelBallEntity steelBall = new SteelBallEntity(level, player, itemStack);
             steelBall.isThrown = true;
+            steelBall.setThrowType(throwType);
 
             switch (throwType) {
                 case SpinGeneralPowers.THROW_BOOMERANG -> {
@@ -89,8 +90,7 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
                     steelBall.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.2F, 0.5F);
                 }
                 case SpinGeneralPowers.THROW_SPIRAL -> {
-                    // TODO: spiral throw
-                    steelBall.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.2F, 0.5F);
+                    steelBall.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.15F, 0.2F);
                 }
                 default -> { // THROW_STRAIGHT
                     steelBall.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.2F, 0.5F);

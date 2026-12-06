@@ -264,7 +264,7 @@ public class SpinGeneralPowers extends GeneralPowers {
     }
 
     private void selectThrowTypeClient(byte throwType) {
-        byte nextType = (this.selectedThrowType == throwType) ? THROW_STRAIGHT : throwType;
+        byte nextType = throwType;
         this.selectedThrowType = nextType;
         tryIntPowerPacket(SELECT_THROW_TYPE, nextType);
     }

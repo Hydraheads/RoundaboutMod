@@ -185,6 +185,11 @@ public class TrackingCloudEntity extends StandEntity {
                 }
             }
         }
+        if (!PKN.isTrackingMemorizedScent()) {
+            PKN.highlightEntities.clear();
+            PKN.highlightBPosses.clear();
+            PKN.highlightBPosPairs.clear();
+        }
         if (tickCount % 2 == 1) {
             redirectVector();
         }
