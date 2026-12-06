@@ -353,9 +353,9 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().silverChariotRapierSlashBreakableBlocks != null) {
+        if (getAdvancedConfig().silverChariotRapierSlashBreakableBlocksV2 != null) {
             MainUtil.SILVER_CHARIOT_RAPIER_SLASH_BREAKABLE_BLOCKS.clear();
-            for (String entry : getAdvancedConfig().silverChariotRapierSlashBreakableBlocks) {
+            for (String entry : getAdvancedConfig().silverChariotRapierSlashBreakableBlocksV2) {
                 try {
                     String[] split = entry.split(":");
                     if (split.length != 2) {
@@ -472,11 +472,11 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().goldExperienceDropsAndRatesv2 != null) {
+        if (getAdvancedConfig().goldExperienceDropsAndRatesv3 != null) {
             MainUtil.GOLD_EXPERIENCE_DNA_DROPS.clear();
             MainUtil.GOLD_EXPERIENCE_TRANSFORM_RATE.clear();
             MainUtil.GOLD_EXPERIENCE_IS_BABY.clear();
-            for (String entry : getAdvancedConfig().goldExperienceDropsAndRatesv2) {
+            for (String entry : getAdvancedConfig().goldExperienceDropsAndRatesv3) {
                 try {
                     String[] split = entry.split(":");
                     if (split.length != 6) {
