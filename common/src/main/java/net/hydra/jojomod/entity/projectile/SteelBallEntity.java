@@ -127,7 +127,52 @@ public class SteelBallEntity extends AbstractArrow {
             return;
         }
         Entity owner = this.getOwner();
-        int returnSpeed = 2;
+        double returnSpeed = 1.4D;
+
+        if (!this.level().isClientSide) {
+            if (this.tickCount >= 15 && !this.dealtDamage) {
+                this.dealtDamage = true;
+            }
+            if (this.inGroundTime > 0.1F) {
+                this.dealtDamage = true;
+            }
+
+            if (this.tickCount >= 200) {
+                if (owner instanceof Player player && player.isAlive()) {
+                    if (!player.getInventory().add(this.getPickupItem())) {
+                        player.drop(this.getPickupItem(), false);
+                    }
+                } else {
+                    ItemEntity drop = new ItemEntity(this.level(), this.getX(), this.getY() + this.getEyeHeight(), this.getZ(), this.getPickupItem());
+                    drop.setPickUpDelay(0);
+                    this.level().addFreshEntity(drop);
+                }
+                this.discard();
+                return;
+            }
+
+            // returning to owner logic
+            if ((this.dealtDamage || this.isNoPhysics()) && owner != null) {
+                if (!this.isAcceptableReturnOwner()) {
+                    if (this.pickup == Pickup.DISALLOWED) {
+                        this.spawnAtLocation(this.getPickupItem(), 0.1F);
+                    }
+                    this.discard();
+                    return;
+                }
+
+                this.setNoPhysics(true);
+                this.setNoGravity(true);
+
+                Vec3 toOwner = owner.getEyePosition(1.0F).subtract(this.position());
+                double dist = toOwner.length();
+                if (dist > 1.0E-4D) {
+                    double stepSpeed = Math.min(returnSpeed, dist);
+                    this.setDeltaMovement(toOwner.normalize().scale(stepSpeed));
+                }
+                this.clientSideReturnTickCount++;
+            }
+        }
 
         if (!(this.dealtDamage || this.isNoPhysics())) {
             Vec3 vel = this.getDeltaMovement();
@@ -135,48 +180,6 @@ public class SteelBallEntity extends AbstractArrow {
         }
 
         super.tick();
-
-        // change this to make it return earlier
-        if (!this.level().isClientSide && this.tickCount >= 15 && !this.dealtDamage) {
-            this.dealtDamage = true;
-        }
-
-        if (!this.level().isClientSide && this.tickCount >= 200) {
-            if (owner instanceof Player player && player.isAlive()) {
-                if (!player.getInventory().add(this.getPickupItem())) {
-                    player.drop(this.getPickupItem(), false);
-                }
-            } else {
-                ItemEntity drop = new ItemEntity(this.level(), this.getX(), this.getY() + this.getEyeHeight(), this.getZ(), this.getPickupItem());
-                drop.setPickUpDelay(0);
-                this.level().addFreshEntity(drop);
-            }
-            this.discard();
-            return;
-        }
-
-        if (!this.level().isClientSide) {
-            if (this.inGroundTime > 0.1F) {
-                this.dealtDamage = true;
-            }
-
-            if ((this.dealtDamage || this.isNoPhysics()) && owner != null) {
-                if (!this.isAcceptableReturnOwner()) {
-                    if (this.pickup == Pickup.DISALLOWED) {
-                        this.spawnAtLocation(this.getPickupItem(), 0.1F);
-                    }
-                    this.discard();
-                } else {
-                    this.setNoPhysics(true);
-                    Vec3 toOwner = owner.getEyePosition().subtract(this.position());
-                    this.setPosRaw(this.getX(), this.getY() + toOwner.y * 0.015D * returnSpeed, this.getZ());
-
-                    double accel = 0.05D * returnSpeed;
-                    this.setDeltaMovement(this.getDeltaMovement().scale(0.95D).add(toOwner.normalize().scale(accel)));
-                    this.clientSideReturnTickCount++;
-                }
-            }
-        }
     }
 
     private boolean isAcceptableReturnOwner() {
