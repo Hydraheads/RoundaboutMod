@@ -1898,6 +1898,7 @@ public class MainUtil {
             double velocityX, double velocityY, double velocityZ) {
         Entity entity = player.level().getEntity(entityInt);
         StandPowers powers = ((StandUser)player).roundabout$getStandPowers();
+        if (entity instanceof WhitesnakeEntity whitesnake && whitesnake.isForceInserting()) return;
         if (!(powers instanceof PowersManhattanTransfer pmt && entity instanceof ManhattanTransferEntity)) {
             if (!powers.isPiloting() || entity == null || entity != powers.getPilotingStand()) {
                 return;
