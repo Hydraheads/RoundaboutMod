@@ -346,6 +346,9 @@ public class MainUtil {
 
     public static boolean isBlockDisassemblyBlacklisted(BlockState bs) {
         ResourceLocation rl = BuiltInRegistries.BLOCK.getKey(bs.getBlock());
+        if (bs.getBlock() instanceof CandleBlock){
+            return true;
+        }
         if (standDisassemblyBlacklist != null && !standDisassemblyBlacklist.isEmpty() && rl != null
                 && standDisassemblyBlacklist.contains(rl.toString())) {
             return true;
