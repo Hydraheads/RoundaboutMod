@@ -807,11 +807,12 @@ public class PowersKingNothing extends NewDashPreset {
                             Vec3 vec = getSelf().getBoundingBox().getCenter().add(
                                 DamageHandler.getRotationVector(0, getSelf().getYRot()));
                         BlockPos pos = new BlockPos(Mth.floor(vec.x), Mth.floor(vec.y), Mth.floor(vec.z));
-                        if (getSelf().level().getBlockState(pos).isSolid()) {
-                            vec = getSelf().getBoundingBox().getCenter();
-                        }
                         tc.setPos(vec);
-                        this.getSelf().level().addFreshEntity(tc);
+                        if (!this.getSelf().level().addFreshEntity(tc)) {
+                            vec = getSelf().getBoundingBox().getCenter();
+                            tc.setPos(vec);
+                            this.getSelf().level().addFreshEntity(tc);
+                        }
                         this.trackingCloud = tc;
                     }
                 }
