@@ -688,7 +688,7 @@ public class AdvancedConfig implements Cloneable {
             )
     );
 
-    public Set<String> kingNothingBlockGroupsV6 = new HashSet<>(
+    public Set<String> kingNothingBlockGroupsV7 = new HashSet<>(
             Arrays.asList(
                     "iron_ore:minecraft:iron_ore",
                     "iron_ore:minecraft:deepslate_iron_ore",
@@ -750,8 +750,8 @@ public class AdvancedConfig implements Cloneable {
                     "melon_stem:minecraft:melon_stem",
                     "melon_stem:minecraft:attached_melon_stem",
                     "pumpkin_stem:minecraft:pumpkin_stem",
-                    "pumpkin_stem:minecraft:attached_pumkin_stem",
-                    "hive:minecraft:bee_hive",
+                    "pumpkin_stem:minecraft:attached_pumpkin_stem",
+                    "hive:minecraft:beehive",
                     "hive:minecraft:bee_nest",
                     "kelp:minecraft:kelp_plant",
                     "kelp:minecraft:kelp"

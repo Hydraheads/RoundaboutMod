@@ -585,7 +585,7 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
                                          }
                                      }
                                  }else {
-                                         if (lungeTicks <= 51 && lungeTicks > 35) {
+                                         if (lungeTicks <= 50 && lungeTicks > 35) {
                                              strafeEmerge.stop();
                                              strafeWalk.stop();
                                              if (burningCripple.isStarted() || burningStart.isStarted() || isOnFire()) {
@@ -841,11 +841,13 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
             }
         }
         if(getRiding()){
-            if(this.getY() < this.level().getMinBuildHeight()) {
-                setDeltaMovement(this.getDeltaMovement().x, 0, this.getDeltaMovement().z);
-                absMoveTo(this.getX(), this.getY() , this.getZ());
-            } else {
-                absMoveTo(this.getX(), this.level().getMinBuildHeight() , this.getZ());
+            if(ridingEntity != null) {
+                if (this.getY() < this.level().getMinBuildHeight()) {
+                    setDeltaMovement(0, 0, 0);
+                    absMoveTo(ridingEntity.getX(), this.level().getMinBuildHeight() + 1, ridingEntity.getZ());
+                } else {
+                    absMoveTo(ridingEntity.getX(), this.level().getMinBuildHeight() + 1, ridingEntity.getZ());
+                }
             }
         }
         if(isBlackSabbathUnderLight()){
@@ -1733,7 +1735,7 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
             setUnrender(false);
             setStrafing(false);
         }
-        lungeTicks = 51;
+        lungeTicks = 50;
     }
 
     private void shootingTick(){

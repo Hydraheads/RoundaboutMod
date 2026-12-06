@@ -164,8 +164,7 @@ public abstract class ConfigManager {
                     }
                     ResourceLocation targetId = new ResourceLocation(split[2], split[3]);
                     Block targetBlock = BuiltInRegistries.BLOCK.get(targetId);
-                    if (targetBlock.asItem().equals(Items.AIR) || targetBlock.equals(Blocks.AIR)
-                            || targetBlock.defaultDestroyTime() < 0) {
+                    if (targetBlock.asItem().equals(Items.AIR) || targetBlock.equals(Blocks.AIR)) {
                         Roundabout.LOGGER.warn("Invalid block form predict output: {}", targetId);
                         continue;
                     }
@@ -211,10 +210,10 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().kingNothingBlockGroupsV6 != null) {
+        if (getAdvancedConfig().kingNothingBlockGroupsV7 != null) {
             MainUtil.KING_NOTHING_BLOCK_GROUPS.clear();
             MainUtil.KING_NOTHING_BLOCK_KEYS.clear();
-            for (String entry : getAdvancedConfig().kingNothingBlockGroupsV6) {
+            for (String entry : getAdvancedConfig().kingNothingBlockGroupsV7) {
                 try {
                     String[] split = entry.split(":");
                     if (split.length != 3) {
@@ -232,7 +231,7 @@ public abstract class ConfigManager {
                     Block targetBlock = BuiltInRegistries.BLOCK.get(targetId);
                     if (targetBlock.equals(Blocks.AIR)
                             || targetBlock.defaultDestroyTime() < 0 || group.contains(targetBlock)) {
-                        Roundabout.LOGGER.warn("Invalid block group value: {}", targetBlock);
+                        Roundabout.LOGGER.warn("Invalid block group value: {}", targetId);
                         continue;
                     }
                     MainUtil.KING_NOTHING_BLOCK_KEYS.put(targetBlock, groupID);
@@ -267,7 +266,7 @@ public abstract class ConfigManager {
                     EntityType<?> targetEntity = BuiltInRegistries.ENTITY_TYPE.get(targetId);
                     if ((targetEntity.equals(EntityType.PIG) && !targetId.equals(new ResourceLocation("minecraft", "pig"))
                             || targetEntity.equals(EntityType.PLAYER) || group.contains(targetEntity))) {
-                        Roundabout.LOGGER.warn("Invalid entity group value: {}", targetEntity);
+                        Roundabout.LOGGER.warn("Invalid entity group value: {}", targetId);
                         continue;
                     }
                     MainUtil.KING_NOTHING_ENTITY_KEYS.put(targetEntity, groupID);
