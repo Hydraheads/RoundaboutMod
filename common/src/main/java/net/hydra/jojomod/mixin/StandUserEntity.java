@@ -5259,6 +5259,17 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     public boolean roundabout$mutualActuallyHurt(DamageSource $$0, float $$1) {
         if (!this.isInvulnerableTo($$0) && $$1 > 0) {
 
+
+            if (rdbt$this() instanceof Player && $$0.getEntity() != null){
+                if(this.roundabout$getGrabberSabbath() != 0){
+                    Entity ent = this.level().getEntity(roundabout$getGrabberSabbath());
+                    if (ent instanceof BlackSabbathEntity bse){
+                        bse.killSoul();
+                        bse.cycleOut();
+                    }
+                    this.roundabout$setGrabberSabbath(0);
+                }
+            }
             Entity zent = $$0.getEntity();
             if (zent != null && zent instanceof LivingEntity LE) {
                 ItemStack stack = LE.getMainHandItem();
