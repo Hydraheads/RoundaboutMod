@@ -51,6 +51,9 @@ import static net.hydra.jojomod.util.MainUtil.sendParticlesIfPossible;
 public class SteelBallEntity extends AbstractArrow {
     private static final EntityDataAccessor<Integer> DATA_COLOR =
             SynchedEntityData.defineId(SteelBallEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Byte> DATA_THROW_TYPE =
+            SynchedEntityData.defineId(SteelBallEntity.class, EntityDataSerializers.BYTE);
+
     private int bounceCount = 0;
     private int critBounceCount = 0;
     public boolean skyHit = false;
@@ -91,6 +94,16 @@ public class SteelBallEntity extends AbstractArrow {
     @Nullable private Vec3 treeTrapCenter = null;
     private final List<BlockPos> persistentLeafPositions = new ArrayList<>();
 
+    // for spiral throw
+    private boolean spiralInitialized = false;
+    private Vec3 spiralOrigin = Vec3.ZERO;
+    private Vec3 spiralForward = Vec3.ZERO;
+    private Vec3 spiralRight = Vec3.ZERO;
+    private Vec3 spiralUp = Vec3.ZERO;
+    private double spiralDistance = 0.0D;
+    private double spiralAngle = 0.0D;
+    private final Set<Integer> spiralHitEntityIds = new HashSet<>();
+
     public SteelBallEntity(EntityType<? extends SteelBallEntity> type, Level level) {
         super(type, level);
     }
@@ -118,6 +131,7 @@ public class SteelBallEntity extends AbstractArrow {
         this.entityData.define(DATA_COLOR, SteelBallItem.DEFAULT_COLOR);
         this.entityData.define(DATA_TECH_STATE, TECH_NONE);
         this.entityData.define(DATA_ANCHORED_FACE, Direction.UP);
+        this.entityData.define(DATA_THROW_TYPE, SpinGeneralPowers.THROW_STRAIGHT);
     }
 
     @Override
@@ -129,8 +143,11 @@ public class SteelBallEntity extends AbstractArrow {
         Entity owner = this.getOwner();
         double returnSpeed = 1.4D;
 
+        boolean isSpiral = getThrowType() == SpinGeneralPowers.THROW_SPIRAL;
+        int maxFlightTicks = isSpiral ? 28 : 15;
+
         if (!this.level().isClientSide) {
-            if (this.tickCount >= 15 && !this.dealtDamage) {
+            if (this.tickCount >= maxFlightTicks && !this.dealtDamage) {
                 this.dealtDamage = true;
             }
             if (this.inGroundTime > 0.1F) {
@@ -175,11 +192,24 @@ public class SteelBallEntity extends AbstractArrow {
         }
 
         if (!(this.dealtDamage || this.isNoPhysics())) {
-            Vec3 vel = this.getDeltaMovement();
-            this.setDeltaMovement(vel.x, vel.y + 0.05D, vel.z);
+            if (isSpiral) {
+                tickSpiralFlight();
+            } else {
+                Vec3 vel = this.getDeltaMovement();
+                this.setDeltaMovement(vel.x, vel.y + 0.05D, vel.z);
+            }
         }
 
         super.tick();
+
+        if (!this.level().isClientSide && isSpiral && !(this.dealtDamage || this.isNoPhysics())) {
+            AABB aoeBox = this.getBoundingBox().inflate(0.6D);
+            for (Entity entity : this.level().getEntities(this, aoeBox, this::canHitEntity)) {
+                if (!this.spiralHitEntityIds.contains(entity.getId())) {
+                    this.onHitEntity(new EntityHitResult(entity));
+                }
+            }
+        }
     }
 
     private boolean isAcceptableReturnOwner() {
@@ -236,7 +266,7 @@ public class SteelBallEntity extends AbstractArrow {
         }
         this.playSound(ModSounds.HARPOON_GROUND_EVENT, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
 
-        if (bounceCount >= MAX_BOUNCES) {
+        if (getThrowType() != SpinGeneralPowers.THROW_STRAIGHT || bounceCount >= MAX_BOUNCES) {
             super.onHitBlock(hitResult);
             this.inGround = true;
             this.dealtDamage = true;
@@ -287,6 +317,9 @@ public class SteelBallEntity extends AbstractArrow {
         if (isTechnicianMode()) {
             return null;
         }
+        if (getThrowType() == SpinGeneralPowers.THROW_SPIRAL && !this.isNoPhysics()) {
+            return super.findHitEntity(start, end);
+        }
         return this.dealtDamage ? null : super.findHitEntity(start, end);
     }
 
@@ -305,16 +338,25 @@ public class SteelBallEntity extends AbstractArrow {
             return;
         }
 
+        boolean isSpiral = getThrowType() == SpinGeneralPowers.THROW_SPIRAL;
+        if (isSpiral && !this.spiralHitEntityIds.add(target.getId())) {
+            return;
+        }
+
         float damage = 5.0F;
         skyHit = false;
-        damage = addRicochetCritDamage(target, damage);
+        if (!isSpiral) {
+            damage = addRicochetCritDamage(target, damage);
+        }
 
         if (this.isThrown && ((ISuperThrownAbstractArrow) this).roundabout$getSuperThrow()) {
             damage *= 1.5F;
         }
 
         DamageSource source = ModDamageTypes.of(this.level(), ModDamageTypes.BLADED_BOWLER_HAT, this, owner == null ? this : owner);
-        this.dealtDamage = true;
+        if (!isSpiral) {
+            this.dealtDamage = true;
+        }
 
         if (target.hurt(source, damage)) {
             if (target.getType() == EntityType.ENDERMAN) {
@@ -324,13 +366,19 @@ public class SteelBallEntity extends AbstractArrow {
                     && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spinPowers) {
                 spinPowers.addSpinExp(5);
             }
+            if (isSpiral && target instanceof LivingEntity livingTarget && !MainUtil.isKnockbackImmune(livingTarget)) {
+                Vec3 pushDir = this.spiralForward.lengthSqr() > 1.0E-5D ? this.spiralForward : this.getDeltaMovement().normalize();
+                MainUtil.takeKnockbackWithY(livingTarget, 1.35F, -pushDir.x, -0.45D, -pushDir.z);
+            }
             if (target instanceof LivingEntity livingTarget) {
                 this.doPostHurtEffects(livingTarget);
             }
         }
 
         ((ISuperThrownAbstractArrow) this).roundabout$cancelSuperThrow();
-        this.setDeltaMovement(this.getDeltaMovement().multiply(-0.01D, -0.1D, -0.01D));
+        if (!isSpiral) {
+            this.setDeltaMovement(this.getDeltaMovement().multiply(-0.01D, -0.1D, -0.01D));
+        }
         if (skyHit) {
             this.playSound(ModSounds.HARPOON_CRIT_EVENT, 1.0F, 1.0F);
         } else {
@@ -964,6 +1012,46 @@ public class SteelBallEntity extends AbstractArrow {
 
     // for technician throw end
 
+    // for spiral throw start
+
+    private void tickSpiralFlight() {
+        if (!this.spiralInitialized) {
+            Vec3 vel = this.getDeltaMovement();
+            this.spiralForward = vel.lengthSqr() > 1.0E-5D ? vel.normalize() : Vec3.directionFromRotation(this.getXRot(), this.getYRot()).normalize();
+            Vec3 worldUp = Math.abs(this.spiralForward.y) > 0.98D ? new Vec3(1.0D, 0.0D, 0.0D) : new Vec3(0.0D, 1.0D, 0.0D);
+            this.spiralRight = this.spiralForward.cross(worldUp).normalize();
+            this.spiralUp = this.spiralRight.cross(this.spiralForward).normalize();
+            this.spiralOrigin = this.position();
+            this.spiralInitialized = true;
+        }
+
+        double forwardSpeed = 0.85D;
+        double angularSpeed = 0.65D;
+        double maxRadius = 1.35D;
+
+        this.spiralDistance += forwardSpeed;
+        this.spiralAngle += angularSpeed;
+        double radius = Math.min(maxRadius, this.tickCount * 0.14D);
+
+        Vec3 radialOffset = this.spiralRight.scale(Math.cos(this.spiralAngle) * radius)
+                .add(this.spiralUp.scale(Math.sin(this.spiralAngle) * radius));
+        Vec3 targetPos = this.spiralOrigin
+                .add(this.spiralForward.scale(this.spiralDistance))
+                .add(radialOffset);
+
+        this.setDeltaMovement(targetPos.subtract(this.position()));
+    }
+
+    // for spiral throw end
+
+    @Override
+    protected boolean canHitEntity(Entity entity) {
+        if (getThrowType() == SpinGeneralPowers.THROW_SPIRAL && this.spiralHitEntityIds.contains(entity.getId())) {
+            return false;
+        }
+        return super.canHitEntity(entity);
+    }
+
     @Override
     protected ItemStack getPickupItem() {
         return this.steelBallItem.isEmpty() ? ItemStack.EMPTY : this.steelBallItem.copy();
@@ -1000,6 +1088,7 @@ public class SteelBallEntity extends AbstractArrow {
         }
         this.dealtDamage = tag.getBoolean("DealtDamage");
         this.bounceCount = tag.getInt("BounceCount");
+        this.setThrowType(tag.getByte("ThrowType"));
     }
 
     @Override
@@ -1010,6 +1099,7 @@ public class SteelBallEntity extends AbstractArrow {
         }
         tag.putBoolean("DealtDamage", this.dealtDamage);
         tag.putInt("BounceCount", this.bounceCount);
+        tag.putByte("ThrowType", this.getThrowType());
     }
 
     @Override
@@ -1017,6 +1107,14 @@ public class SteelBallEntity extends AbstractArrow {
         if (this.pickup != Pickup.ALLOWED) {
             super.tickDespawn();
         }
+    }
+
+    public void setThrowType(byte throwType) {
+        this.entityData.set(DATA_THROW_TYPE, throwType);
+    }
+
+    public byte getThrowType() {
+        return this.entityData.get(DATA_THROW_TYPE);
     }
 
     @Override
