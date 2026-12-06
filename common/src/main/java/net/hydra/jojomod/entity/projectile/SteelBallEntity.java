@@ -44,13 +44,18 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.*;
 
 import javax.annotation.Nullable;
-import java.util.List;
+import java.util.*;
 
 import static net.hydra.jojomod.util.MainUtil.sendParticlesIfPossible;
 
 public class SteelBallEntity extends AbstractArrow {
     private static final EntityDataAccessor<Integer> DATA_COLOR =
             SynchedEntityData.defineId(SteelBallEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Byte> DATA_THROW_TYPE =
+            SynchedEntityData.defineId(SteelBallEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> DATA_BOOMERANG_PHASE =
+            SynchedEntityData.defineId(SteelBallEntity.class, EntityDataSerializers.BYTE);
+
     private int bounceCount = 0;
     private int critBounceCount = 0;
     public boolean skyHit = false;
@@ -85,6 +90,32 @@ public class SteelBallEntity extends AbstractArrow {
     private int breakProgressTicks = 0;
     private int lastBreakStage = -1;
     private int blocksMinedDown = 0;
+    private boolean anchoredOnTree = false;
+    private final List<UUID> treeTrapEntityIds = new ArrayList<>();
+    @Nullable private AABB treeTrapBox = null;
+    @Nullable private Vec3 treeTrapCenter = null;
+    private final List<BlockPos> persistentLeafPositions = new ArrayList<>();
+
+    // for spiral throw
+    private boolean spiralInitialized = false;
+    private Vec3 spiralOrigin = Vec3.ZERO;
+    private Vec3 spiralForward = Vec3.ZERO;
+    private Vec3 spiralRight = Vec3.ZERO;
+    private Vec3 spiralUp = Vec3.ZERO;
+    private double spiralDistance = 0.0D;
+    private double spiralAngle = 0.0D;
+    private final Set<Integer> spiralHitEntityIds = new HashSet<>();
+
+    // for boomerang throw
+    private static final int BOOMERANG_BASE_TICKS = 10;
+    private static final int BOOMERANG_MAX_HOLD_TICKS = 45;
+    private static final int BOOMERANG_HANG_TICKS = 4;
+
+    private byte boomerangPhase = 0; // 0 = outbound/yoyo, 1 = slowing down, 2 = snapping back
+    private int boomerangHangTicks = 0;
+    private boolean boomerangWallReset = false;
+    private final Set<Integer> boomerangOutboundHitIds = new HashSet<>();
+    private final Set<Integer> boomerangReturnHitIds = new HashSet<>();
 
     public SteelBallEntity(EntityType<? extends SteelBallEntity> type, Level level) {
         super(type, level);
@@ -113,6 +144,8 @@ public class SteelBallEntity extends AbstractArrow {
         this.entityData.define(DATA_COLOR, SteelBallItem.DEFAULT_COLOR);
         this.entityData.define(DATA_TECH_STATE, TECH_NONE);
         this.entityData.define(DATA_ANCHORED_FACE, Direction.UP);
+        this.entityData.define(DATA_THROW_TYPE, SpinGeneralPowers.THROW_STRAIGHT);
+        this.entityData.define(DATA_BOOMERANG_PHASE, (byte) 0);
     }
 
     @Override
@@ -122,53 +155,99 @@ public class SteelBallEntity extends AbstractArrow {
             return;
         }
         Entity owner = this.getOwner();
-        int returnSpeed = 2;
+        double returnSpeed = 1.4D;
 
-        if (!(this.dealtDamage || this.isNoPhysics())) {
-            Vec3 vel = this.getDeltaMovement();
-            this.setDeltaMovement(vel.x, vel.y + 0.05D, vel.z);
-        }
+        boolean isSpiral = getThrowType() == SpinGeneralPowers.THROW_SPIRAL;
+        boolean isBoomerang = getThrowType() == SpinGeneralPowers.THROW_BOOMERANG;
+        int maxFlightTicks = isSpiral ? 28 : 15;
 
-        super.tick();
-
-        // change this to make it return earlier
-        if (!this.level().isClientSide && this.tickCount >= 15 && !this.dealtDamage) {
-            this.dealtDamage = true;
-        }
-
-        if (!this.level().isClientSide && this.tickCount >= 200) {
-            if (owner instanceof Player player && player.isAlive()) {
-                if (!player.getInventory().add(this.getPickupItem())) {
-                    player.drop(this.getPickupItem(), false);
-                }
+        if (isBoomerang && owner instanceof Player player
+                && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spinPowers) {
+            if (isBoomerangControllable()) {
+                spinPowers.setActiveBoomerang(this);
             } else {
-                ItemEntity drop = new ItemEntity(this.level(), this.getX(), this.getY() + this.getEyeHeight(), this.getZ(), this.getPickupItem());
-                drop.setPickUpDelay(0);
-                this.level().addFreshEntity(drop);
+                spinPowers.clearActiveBoomerang(this);
             }
-            this.discard();
-            return;
         }
 
         if (!this.level().isClientSide) {
-            if (this.inGroundTime > 0.1F) {
-                this.dealtDamage = true;
+            if (isBoomerang) {
+                tickBoomerangServer(owner);
+            } else {
+                if (this.tickCount >= maxFlightTicks && !this.dealtDamage) {
+                    this.dealtDamage = true;
+                }
+                if (this.inGroundTime > 0.1F) {
+                    this.dealtDamage = true;
+                }
             }
 
+            if (this.tickCount >= 200) {
+                if (owner instanceof Player player && player.isAlive()) {
+                    if (!player.getInventory().add(this.getPickupItem())) {
+                        player.drop(this.getPickupItem(), false);
+                    }
+                } else {
+                    ItemEntity drop = new ItemEntity(this.level(), this.getX(), this.getY() + this.getEyeHeight(), this.getZ(), this.getPickupItem());
+                    drop.setPickUpDelay(0);
+                    this.level().addFreshEntity(drop);
+                }
+                this.discard();
+                return;
+            }
+
+            // returning to owner logic
             if ((this.dealtDamage || this.isNoPhysics()) && owner != null) {
                 if (!this.isAcceptableReturnOwner()) {
                     if (this.pickup == Pickup.DISALLOWED) {
                         this.spawnAtLocation(this.getPickupItem(), 0.1F);
                     }
                     this.discard();
-                } else {
-                    this.setNoPhysics(true);
-                    Vec3 toOwner = owner.getEyePosition().subtract(this.position());
-                    this.setPosRaw(this.getX(), this.getY() + toOwner.y * 0.015D * returnSpeed, this.getZ());
+                    return;
+                }
 
-                    double accel = 0.05D * returnSpeed;
-                    this.setDeltaMovement(this.getDeltaMovement().scale(0.95D).add(toOwner.normalize().scale(accel)));
-                    this.clientSideReturnTickCount++;
+                this.setNoPhysics(true);
+                this.setNoGravity(true);
+
+                Vec3 toOwner = owner.getEyePosition(1.0F).subtract(this.position());
+                double dist = toOwner.length();
+                if (dist > 1.0E-4D) {
+                    double activeReturnSpeed = (isBoomerang && !this.boomerangWallReset) ? 1.65D : returnSpeed;
+                    double stepSpeed = Math.min(activeReturnSpeed, dist);
+                    this.setDeltaMovement(toOwner.normalize().scale(stepSpeed));
+                }
+                this.clientSideReturnTickCount++;
+            }
+        }
+
+        if (!(this.dealtDamage || this.isNoPhysics())) {
+            if (isSpiral) {
+                tickSpiralFlight();
+            } else if (isBoomerang) {
+                tickBoomerangFlight(owner);
+            } else {
+                Vec3 vel = this.getDeltaMovement();
+                this.setDeltaMovement(vel.x, vel.y + 0.05D, vel.z);
+            }
+        }
+
+        super.tick();
+
+        if (!this.level().isClientSide && isSpiral && !(this.dealtDamage || this.isNoPhysics())) {
+            AABB aoeBox = this.getBoundingBox().inflate(0.6D);
+            for (Entity entity : this.level().getEntities(this, aoeBox, this::canHitEntity)) {
+                if (!this.spiralHitEntityIds.contains(entity.getId())) {
+                    this.onHitEntity(new EntityHitResult(entity));
+                }
+            }
+        }
+
+        // boomerang hits enemies on the way back
+        if (!this.level().isClientSide && isBoomerang && this.boomerangPhase == 2 && !this.boomerangWallReset) {
+            AABB returnBox = this.getBoundingBox().inflate(0.35D);
+            for (Entity entity : this.level().getEntities(this, returnBox, this::canHitEntity)) {
+                if (!this.boomerangReturnHitIds.contains(entity.getId())) {
+                    this.onHitEntity(new EntityHitResult(entity));
                 }
             }
         }
@@ -185,8 +264,30 @@ public class SteelBallEntity extends AbstractArrow {
             if (isRetracting() || isTechAnchored()) {
                 return;
             }
+            BlockPos hitPos = hitResult.getBlockPos().immutable();
             Direction hitFace = hitResult.getDirection();
-            this.anchoredBlockPos = hitResult.getBlockPos().immutable();
+            BlockState hitState = this.level().getBlockState(hitPos);
+
+            if (!this.level().isClientSide && (hitState.is(BlockTags.LOGS) || hitState.is(BlockTags.LEAVES))) {
+                BlockPos trunkOrigin = hitState.is(BlockTags.LOGS) ? hitPos : findNearestLog(hitPos, 2);
+                if (trunkOrigin != null && tryTiltTree(trunkOrigin, hitFace, hitResult.getLocation(), this.getOwner())) {
+                    this.anchoredOnTree = true;
+                    this.anchoredBlockPos = hitPos;
+                    this.entityData.set(DATA_ANCHORED_FACE, hitFace);
+                    this.entityData.set(DATA_TECH_STATE, TECH_ANCHORED);
+                    this.setDeltaMovement(Vec3.ZERO);
+                    this.setNoGravity(true);
+                    this.inGround = false;
+
+                    Vec3 hitLoc = hitResult.getLocation();
+                    Vec3 normalOffset = Vec3.atLowerCornerOf(hitFace.getNormal()).scale(0.05D);
+                    this.setPos(hitLoc.x + normalOffset.x, hitLoc.y + normalOffset.y, hitLoc.z + normalOffset.z);
+                    this.playSound(ModSounds.HARPOON_GROUND_EVENT, 1.4F, 0.85F);
+                    return;
+                }
+            }
+
+            this.anchoredBlockPos = hitPos;
             this.entityData.set(DATA_ANCHORED_FACE, hitFace);
             this.entityData.set(DATA_TECH_STATE, TECH_ANCHORED);
             this.setDeltaMovement(Vec3.ZERO);
@@ -206,7 +307,11 @@ public class SteelBallEntity extends AbstractArrow {
         }
         this.playSound(ModSounds.HARPOON_GROUND_EVENT, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
 
-        if (bounceCount >= MAX_BOUNCES) {
+        if (getThrowType() != SpinGeneralPowers.THROW_STRAIGHT || bounceCount >= MAX_BOUNCES) {
+            if (getThrowType() == SpinGeneralPowers.THROW_BOOMERANG) {
+                this.boomerangWallReset = true;
+                this.boomerangPhase = 2;
+            }
             super.onHitBlock(hitResult);
             this.inGround = true;
             this.dealtDamage = true;
@@ -257,6 +362,10 @@ public class SteelBallEntity extends AbstractArrow {
         if (isTechnicianMode()) {
             return null;
         }
+        byte throwType = getThrowType();
+        if ((throwType == SpinGeneralPowers.THROW_SPIRAL || throwType == SpinGeneralPowers.THROW_BOOMERANG) && !this.isNoPhysics()) {
+            return super.findHitEntity(start, end);
+        }
         return this.dealtDamage ? null : super.findHitEntity(start, end);
     }
 
@@ -275,16 +384,37 @@ public class SteelBallEntity extends AbstractArrow {
             return;
         }
 
+        byte throwType = getThrowType();
+        boolean isSpiral = throwType == SpinGeneralPowers.THROW_SPIRAL;
+        boolean isBoomerang = throwType == SpinGeneralPowers.THROW_BOOMERANG;
+
+        if (isSpiral && !this.spiralHitEntityIds.add(target.getId())) {
+            return;
+        }
+        if (isBoomerang) {
+            if (this.boomerangWallReset) {
+                return;
+            }
+            Set<Integer> activeSet = (this.boomerangPhase == 2) ? this.boomerangReturnHitIds : this.boomerangOutboundHitIds;
+            if (!activeSet.add(target.getId())) {
+                return;
+            }
+        }
+
         float damage = 5.0F;
         skyHit = false;
-        damage = addRicochetCritDamage(target, damage);
+        if (!isSpiral && !isBoomerang) {
+            damage = addRicochetCritDamage(target, damage);
+        }
 
         if (this.isThrown && ((ISuperThrownAbstractArrow) this).roundabout$getSuperThrow()) {
             damage *= 1.5F;
         }
 
         DamageSource source = ModDamageTypes.of(this.level(), ModDamageTypes.BLADED_BOWLER_HAT, this, owner == null ? this : owner);
-        this.dealtDamage = true;
+        if (!isSpiral && !isBoomerang) {
+            this.dealtDamage = true;
+        }
 
         if (target.hurt(source, damage)) {
             if (target.getType() == EntityType.ENDERMAN) {
@@ -294,13 +424,19 @@ public class SteelBallEntity extends AbstractArrow {
                     && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spinPowers) {
                 spinPowers.addSpinExp(5);
             }
+            if (isSpiral && target instanceof LivingEntity livingTarget && !MainUtil.isKnockbackImmune(livingTarget)) {
+                Vec3 pushDir = this.spiralForward.lengthSqr() > 1.0E-5D ? this.spiralForward : this.getDeltaMovement().normalize();
+                MainUtil.takeKnockbackWithY(livingTarget, 1.35F, -pushDir.x, -0.45D, -pushDir.z);
+            }
             if (target instanceof LivingEntity livingTarget) {
                 this.doPostHurtEffects(livingTarget);
             }
         }
 
         ((ISuperThrownAbstractArrow) this).roundabout$cancelSuperThrow();
-        this.setDeltaMovement(this.getDeltaMovement().multiply(-0.01D, -0.1D, -0.01D));
+        if (!isSpiral && !isBoomerang) {
+            this.setDeltaMovement(this.getDeltaMovement().multiply(-0.01D, -0.1D, -0.01D));
+        }
         if (skyHit) {
             this.playSound(ModSounds.HARPOON_CRIT_EVENT, 1.0F, 1.0F);
         } else {
@@ -348,8 +484,12 @@ public class SteelBallEntity extends AbstractArrow {
         if (!isTechnicianMode() || isRetracting()) {
             return;
         }
+        if (this.anchoredOnTree) {
+            releaseTreeTrap(false, null);
+        }
         clearBreakProgress();
         this.anchoredBlockPos = null;
+        this.anchoredOnTree = false;
         this.entityData.set(DATA_TECH_STATE, TECH_RETRACTING);
         this.setNoGravity(true);
         this.setNoPhysics(true);
@@ -365,14 +505,25 @@ public class SteelBallEntity extends AbstractArrow {
 
     private void tickTechnicianBall() {
         Entity owner = this.getOwner();
+        boolean leavesDone = tryResetPersistentLeaves();
 
         if (isRetracting()) {
             this.setNoPhysics(true);
             this.setNoGravity(true);
+            if (this.isInvisible()) {
+                if (leavesDone && !this.level().isClientSide) {
+                    this.discard();
+                }
+                return;
+            }
             if (owner == null || !owner.isAlive()) {
                 if (!this.level().isClientSide) {
                     this.spawnAtLocation(this.getPickupItem(), 0.1F);
-                    this.discard();
+                    if (leavesDone) {
+                        this.discard();
+                    } else {
+                        this.setInvisible(true);
+                    }
                 }
                 return;
             }
@@ -386,7 +537,11 @@ public class SteelBallEntity extends AbstractArrow {
                 } else {
                     this.spawnAtLocation(this.getPickupItem(), 0.1F);
                 }
-                this.discard();
+                if (leavesDone) {
+                    this.discard();
+                } else {
+                    this.setInvisible(true);
+                }
                 return;
             }
             this.setDeltaMovement(toOwner.normalize().scale(1.35D));
@@ -453,6 +608,12 @@ public class SteelBallEntity extends AbstractArrow {
 
         Direction face = getAnchoredFace();
         BlockState state = this.level().getBlockState(this.anchoredBlockPos);
+
+        if (this.anchoredOnTree) {
+            emitSpinEffects(state);
+            tickTreeTrap(owner);
+            return;
+        }
 
         // drilling
         if (face == Direction.UP && (state.isAir() || state.canBeReplaced())) {
@@ -625,6 +786,231 @@ public class SteelBallEntity extends AbstractArrow {
         }
     }
 
+    // for tree bend trap start
+
+    @Nullable
+    private BlockPos findNearestLog(BlockPos center, int radius) {
+        BlockPos best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -radius, -radius), center.offset(radius, radius, radius))) {
+            if (this.level().getBlockState(pos).is(BlockTags.LOGS)) {
+                double dist = pos.distSqr(center);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    best = pos.immutable();
+                }
+            }
+        }
+        return best;
+    }
+
+    private boolean tryTiltTree(BlockPos originPos, Direction hitFace, Vec3 hitLoc, @Nullable Entity owner) {
+        if (!this.level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)) {
+            return false;
+        }
+
+        List<BlockPos> logs = new ArrayList<>();
+        Set<BlockPos> visited = new HashSet<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        queue.add(originPos);
+        visited.add(originPos);
+
+        int minX = originPos.getX(), minY = originPos.getY(), minZ = originPos.getZ();
+        int maxX = originPos.getX(), maxY = originPos.getY(), maxZ = originPos.getZ();
+
+        while (!queue.isEmpty() && logs.size() < 64) {
+            BlockPos curr = queue.poll();
+            if (!this.level().getBlockState(curr).is(BlockTags.LOGS)) {
+                continue;
+            }
+            if (owner instanceof Player player && !MainUtil.canPlaceOnClaim(player, new BlockHitResult(Vec3.atCenterOf(curr), Direction.UP, curr, false))) {
+                continue;
+            }
+
+            logs.add(curr);
+            minX = Math.min(minX, curr.getX());
+            minY = Math.min(minY, curr.getY());
+            minZ = Math.min(minZ, curr.getZ());
+            maxX = Math.max(maxX, curr.getX());
+            maxY = Math.max(maxY, curr.getY());
+            maxZ = Math.max(maxZ, curr.getZ());
+
+            for (BlockPos offset : BlockPos.betweenClosed(curr.offset(-1, -1, -1), curr.offset(1, 1, 1))) {
+                BlockPos immutable = offset.immutable();
+                if (visited.add(immutable)) {
+                    queue.add(immutable);
+                }
+            }
+        }
+
+        if (logs.isEmpty()) {
+            return false;
+        }
+
+        List<BlockPos> treeBlocks = new ArrayList<>(logs);
+        ArrayDeque<BlockPos> leafQueue = new ArrayDeque<>(logs);
+        int maxTreeBlocks = logs.size() + 160;
+
+        while (!leafQueue.isEmpty() && treeBlocks.size() < maxTreeBlocks) {
+            BlockPos curr = leafQueue.poll();
+            for (Direction dir : Direction.values()) {
+                BlockPos neighbor = curr.relative(dir);
+                if (!visited.add(neighbor)) {
+                    continue;
+                }
+                BlockState neighborState = this.level().getBlockState(neighbor);
+                if (!neighborState.is(BlockTags.LEAVES)) {
+                    continue;
+                }
+                if (neighborState.hasProperty(LeavesBlock.PERSISTENT) && neighborState.getValue(LeavesBlock.PERSISTENT)) {
+                    continue;
+                }
+                if (owner instanceof Player player && !MainUtil.canPlaceOnClaim(player, new BlockHitResult(Vec3.atCenterOf(neighbor), Direction.UP, neighbor, false))) {
+                    continue;
+                }
+                treeBlocks.add(neighbor);
+                leafQueue.add(neighbor);
+            }
+        }
+
+        Vec3 trunkCenter = new Vec3((minX + maxX + 1) * 0.5D, (minY + maxY + 1) * 0.5D, (minZ + maxZ + 1) * 0.5D);
+        Vec3 tiltDir;
+        if (hitFace.getAxis().isHorizontal()) {
+            tiltDir = new Vec3(-hitFace.getStepZ(), 0.0D, hitFace.getStepX());
+        } else {
+            Vec3 throwHoriz = new Vec3(this.getDeltaMovement().x, 0.0D, this.getDeltaMovement().z);
+            if (throwHoriz.lengthSqr() < 1.0E-4D && owner != null) {
+                throwHoriz = new Vec3(owner.getLookAngle().x, 0.0D, owner.getLookAngle().z);
+            }
+            if (throwHoriz.lengthSqr() < 1.0E-4D) {
+                throwHoriz = new Vec3(1.0D, 0.0D, 0.0D);
+            }
+            throwHoriz = throwHoriz.normalize();
+            tiltDir = new Vec3(-throwHoriz.z, 0.0D, throwHoriz.x);
+        }
+        double defaultSign = hitLoc.subtract(trunkCenter).dot(tiltDir) >= 0.0D ? -1.0D : 1.0D;
+
+        int treeMaxY = maxY;
+        for (BlockPos pos : treeBlocks) {
+            treeMaxY = Math.max(treeMaxY, pos.getY());
+        }
+
+        BlockPos boxStart = new BlockPos(minX, minY, minZ);
+        BlockPos boxEnd = new BlockPos(maxX, maxY, maxZ);
+
+        this.persistentLeafPositions.clear();
+        for (BlockPos leafPos : BlockPos.betweenClosed(boxStart.offset(-5, -2, -5), boxEnd.offset(5, 5, 5))) {
+            BlockState leafState = this.level().getBlockState(leafPos);
+            if (leafState.getBlock() instanceof LeavesBlock && !leafState.getValue(LeavesBlock.PERSISTENT)) {
+                this.level().setBlock(leafPos, leafState.setValue(LeavesBlock.PERSISTENT, true), 2);
+                this.persistentLeafPositions.add(leafPos.immutable());
+            }
+        }
+        this.treeTrapBox = new AABB(minX, minY, minZ, maxX + 1.0D, maxY + 1.0D, maxZ + 1.0D).inflate(0.35D);
+        this.treeTrapCenter = trunkCenter;
+
+        int treeHeight = Math.max(1, treeMaxY - minY);
+        this.treeTrapEntityIds.clear();
+        for (BlockPos pos : treeBlocks) {
+            BlockState blockState = this.level().getBlockState(pos);
+            int height = pos.getY() - minY;
+            double sideDot = Vec3.atCenterOf(pos).subtract(trunkCenter).dot(tiltDir);
+            double dirSign = Math.abs(sideDot) < 0.05D ? defaultSign : (sideDot >= 0.0D ? 1.0D : -1.0D);
+
+            double heightRatio = (double) height / treeHeight;
+            double travel = Mth.lerp(heightRatio, 1.25D, 0.35D);
+            double strength = travel / 5.718D;
+
+            ReturningObjectEntity ret = new ReturningObjectEntity(ModEntities.RETURNING_OBJECT, this.level(), pos, boxStart, boxEnd);
+            ret.setPos(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D);
+            ret.setState(blockState);
+            ret.setTrapMode(true);
+            MainUtil.knockbackWithoutBumpUp(ret, strength, -(tiltDir.x * dirSign), -(tiltDir.z * dirSign));
+            ret.setLifetime(12);
+
+            this.level().addFreshEntity(ret);
+            this.treeTrapEntityIds.add(ret.getUUID());
+            this.level().setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+        }
+
+        this.level().playSound(null, originPos, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 1.4F, 0.85F);
+        return true;
+    }
+
+    private void tickTreeTrap(@Nullable Entity owner) {
+        if (this.treeTrapBox == null || this.treeTrapEntityIds.isEmpty()) {
+            retractTechnicianBall();
+            return;
+        }
+
+        if (this.tickCount > 1200) {
+            releaseTreeTrap(false, owner);
+            retractTechnicianBall();
+            return;
+        }
+
+        List<LivingEntity> intruders = this.level().getEntitiesOfClass(LivingEntity.class, this.treeTrapBox,
+                e -> e.isAlive() && !e.isSpectator() && (owner == null || !e.getUUID().equals(owner.getUUID())));
+
+        if (!intruders.isEmpty()) {
+            releaseTreeTrap(true, owner);
+            retractTechnicianBall();
+        }
+    }
+
+    private void releaseTreeTrap(boolean dealDamage, @Nullable Entity owner) {
+        if (this.level() instanceof ServerLevel serverLevel) {
+            for (UUID id : this.treeTrapEntityIds) {
+                if (serverLevel.getEntity(id) instanceof ReturningObjectEntity ret) {
+                    ret.releaseTrap();
+                }
+            }
+        }
+        this.treeTrapEntityIds.clear();
+
+        if (dealDamage && this.treeTrapBox != null && this.treeTrapCenter != null) {
+            this.level().playSound(null, BlockPos.containing(this.treeTrapCenter), SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1.0F, 0.75F);
+            List<LivingEntity> targets = this.level().getEntitiesOfClass(LivingEntity.class, this.treeTrapBox,
+                    e -> e.isAlive() && !e.isSpectator() && (owner == null || !e.getUUID().equals(owner.getUUID())));
+
+            for (LivingEntity target : targets) {
+                target.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.BLADED_BOWLER_HAT, this, owner != null ? owner : this), 4.0F);
+                Vec3 push = target.position().subtract(this.treeTrapCenter).multiply(1.0D, 0.0D, 1.0D);
+                if (push.lengthSqr() < 1.0E-4D) {
+                    push = new Vec3(this.random.nextDouble() - 0.5D, 0.0D, this.random.nextDouble() - 0.5D);
+                }
+                MainUtil.takeKnockbackWithY(target, 0.9F, -push.normalize().x, -0.35D, -push.normalize().z);
+            }
+        }
+
+        this.treeTrapBox = null;
+        this.treeTrapCenter = null;
+        this.anchoredOnTree = false;
+    }
+
+    private boolean tryResetPersistentLeaves() {
+        if (this.level().isClientSide || this.persistentLeafPositions.isEmpty()) {
+            return true;
+        }
+        ServerLevel serverLevel = (ServerLevel) this.level();
+        for (UUID id : this.treeTrapEntityIds) {
+            if (serverLevel.getEntity(id) != null) {
+                return false;
+            }
+        }
+        for (BlockPos leafPos : this.persistentLeafPositions) {
+            BlockState leafState = this.level().getBlockState(leafPos);
+            if (leafState.getBlock() instanceof LeavesBlock && leafState.getValue(LeavesBlock.PERSISTENT)) {
+                this.level().setBlock(leafPos, leafState.setValue(LeavesBlock.PERSISTENT, false), 3);
+            }
+        }
+        this.persistentLeafPositions.clear();
+        this.treeTrapEntityIds.clear();
+        return true;
+    }
+
+    // for tree bend trap end
+
     private void triggerWeirdBlockInteraction(BlockPos pos, BlockState state) {
         Block block = state.getBlock();
 
@@ -666,6 +1052,15 @@ public class SteelBallEntity extends AbstractArrow {
     @Override
     public void remove(RemovalReason reason) {
         clearBreakProgress();
+        if (!this.level().isClientSide && !this.persistentLeafPositions.isEmpty()) {
+            for (BlockPos leafPos : this.persistentLeafPositions) {
+                BlockState leafState = this.level().getBlockState(leafPos);
+                if (leafState.getBlock() instanceof LeavesBlock && leafState.getValue(LeavesBlock.PERSISTENT)) {
+                    this.level().setBlock(leafPos, leafState.setValue(LeavesBlock.PERSISTENT, false), 3);
+                }
+            }
+            this.persistentLeafPositions.clear();
+        }
         super.remove(reason);
     }
 
@@ -674,6 +1069,113 @@ public class SteelBallEntity extends AbstractArrow {
     }
 
     // for technician throw end
+
+    // for spiral throw start
+
+    private void tickSpiralFlight() {
+        if (!this.spiralInitialized) {
+            Vec3 vel = this.getDeltaMovement();
+            this.spiralForward = vel.lengthSqr() > 1.0E-5D ? vel.normalize() : Vec3.directionFromRotation(this.getXRot(), this.getYRot()).normalize();
+            Vec3 worldUp = Math.abs(this.spiralForward.y) > 0.98D ? new Vec3(1.0D, 0.0D, 0.0D) : new Vec3(0.0D, 1.0D, 0.0D);
+            this.spiralRight = this.spiralForward.cross(worldUp).normalize();
+            this.spiralUp = this.spiralRight.cross(this.spiralForward).normalize();
+            this.spiralOrigin = this.position();
+            this.spiralInitialized = true;
+        }
+
+        double forwardSpeed = 0.85D;
+        double angularSpeed = 0.65D;
+        double maxRadius = 1.35D;
+
+        this.spiralDistance += forwardSpeed;
+        this.spiralAngle += angularSpeed;
+        double radius = Math.min(maxRadius, this.tickCount * 0.14D);
+
+        Vec3 radialOffset = this.spiralRight.scale(Math.cos(this.spiralAngle) * radius)
+                .add(this.spiralUp.scale(Math.sin(this.spiralAngle) * radius));
+        Vec3 targetPos = this.spiralOrigin
+                .add(this.spiralForward.scale(this.spiralDistance))
+                .add(radialOffset);
+
+        this.setDeltaMovement(targetPos.subtract(this.position()));
+    }
+
+    // for spiral throw end
+
+    // for boomerang throw start
+
+    private boolean isBoomerangHeldByOwner(@Nullable Entity owner) {
+        if (owner instanceof Player player
+                && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spinPowers) {
+            return spinPowers.isActiveBoomerang(this) && spinPowers.isHoldingBoomerangAttack();
+        }
+        return false;
+    }
+
+    private void tickBoomerangServer(@Nullable Entity owner) {
+        if (this.inGroundTime > 0.1F && !this.boomerangWallReset) {
+            this.boomerangWallReset = true;
+            this.boomerangPhase = 2;
+            this.dealtDamage = true;
+            return;
+        }
+
+        if (this.boomerangPhase == 0) {
+            boolean holding = isBoomerangHeldByOwner(owner);
+            if (this.tickCount >= BOOMERANG_MAX_HOLD_TICKS || (this.tickCount >= BOOMERANG_BASE_TICKS && !holding)) {
+                this.boomerangPhase = 1;
+                this.boomerangHangTicks = 0;
+            }
+        } else if (this.boomerangPhase == 1) {
+            this.boomerangHangTicks++;
+            if (this.boomerangHangTicks >= BOOMERANG_HANG_TICKS) {
+                this.boomerangPhase = 2;
+                this.dealtDamage = true; // triggers noPhysics snap-back to owner
+            }
+        }
+    }
+
+    private void tickBoomerangFlight(@Nullable Entity owner) {
+        Vec3 vel = this.getDeltaMovement();
+        // cancel default AbstractArrow gravity
+        vel = new Vec3(vel.x, vel.y + 0.05D, vel.z);
+
+        if (this.boomerangPhase == 0) {
+            double speed = Math.max(vel.length(), 1.35D);
+            Vec3 currentDir = vel.lengthSqr() > 1.0E-5D ? vel.normalize() : Vec3.directionFromRotation(this.getXRot(), this.getYRot());
+
+            // curve toward player's mouse look direction while holding left-click
+            if (owner != null && isBoomerangHeldByOwner(owner)) {
+                Vec3 lookDir = owner.getLookAngle().normalize();
+                currentDir = currentDir.lerp(lookDir, 0.24D).normalize();
+            }
+
+            this.setDeltaMovement(currentDir.scale(speed));
+        } else if (this.boomerangPhase == 1) {
+            // yo-yo (who tf named this word) deceleration in midair before snapping back
+            this.setDeltaMovement(vel.scale(0.55D));
+        }
+    }
+
+    // for boomerang throw end
+
+    @Override
+    protected boolean canHitEntity(Entity entity) {
+        byte throwType = getThrowType();
+        if (throwType == SpinGeneralPowers.THROW_SPIRAL && this.spiralHitEntityIds.contains(entity.getId())) {
+            return false;
+        }
+        if (throwType == SpinGeneralPowers.THROW_BOOMERANG) {
+            if (this.boomerangWallReset) {
+                return false;
+            }
+            Set<Integer> activeSet = (this.boomerangPhase == 2) ? this.boomerangReturnHitIds : this.boomerangOutboundHitIds;
+            if (activeSet.contains(entity.getId())) {
+                return false;
+            }
+        }
+        return super.canHitEntity(entity);
+    }
 
     @Override
     protected ItemStack getPickupItem() {
@@ -711,6 +1213,7 @@ public class SteelBallEntity extends AbstractArrow {
         }
         this.dealtDamage = tag.getBoolean("DealtDamage");
         this.bounceCount = tag.getInt("BounceCount");
+        this.setThrowType(tag.getByte("ThrowType"));
     }
 
     @Override
@@ -721,6 +1224,7 @@ public class SteelBallEntity extends AbstractArrow {
         }
         tag.putBoolean("DealtDamage", this.dealtDamage);
         tag.putInt("BounceCount", this.bounceCount);
+        tag.putByte("ThrowType", this.getThrowType());
     }
 
     @Override
@@ -728,6 +1232,30 @@ public class SteelBallEntity extends AbstractArrow {
         if (this.pickup != Pickup.ALLOWED) {
             super.tickDespawn();
         }
+    }
+
+    public void setBoomerangPhase(byte phase) {
+        this.boomerangPhase = phase;
+        this.entityData.set(DATA_BOOMERANG_PHASE, phase);
+    }
+
+    public byte getBoomerangPhase() {
+        return this.level().isClientSide ? this.entityData.get(DATA_BOOMERANG_PHASE) : this.boomerangPhase;
+    }
+
+    public boolean isBoomerangControllable() {
+        return getThrowType() == SpinGeneralPowers.THROW_BOOMERANG
+                && !this.boomerangWallReset
+                && !this.isNoPhysics()
+                && getBoomerangPhase() == 0;
+    }
+
+    public void setThrowType(byte throwType) {
+        this.entityData.set(DATA_THROW_TYPE, throwType);
+    }
+
+    public byte getThrowType() {
+        return this.entityData.get(DATA_THROW_TYPE);
     }
 
     @Override

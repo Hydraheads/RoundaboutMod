@@ -21,6 +21,7 @@ public class StandIcons {
     public static final ResourceLocation WHITESNAKE_PHASE_GRAB = whitesnakeIcon("phase_grab");
     public static final ResourceLocation WHITESNAKE_DISC_STEAL = whitesnakeIcon("disc_steal");
     public static final ResourceLocation WHITESNAKE_ACID_TOSS = whitesnakeIcon("acid_toss");
+    public static final ResourceLocation WHITESNAKE_FORCE_INSERT = whitesnakeIcon("force_insert");
     public static final ResourceLocation WHITESNAKE_MELTING_MODE = whitesnakeIcon("melting_mode");
     public static final ResourceLocation WHITESNAKE_CONTROL_MODE = whitesnakeIcon("control_mode");
     public static final ResourceLocation WHITESNAKE_CONTROL_MODE_EXIT = whitesnakeIcon("control_mode_exit");
@@ -81,6 +82,9 @@ public class StandIcons {
             new ResourceLocation(Roundabout.MOD_ID, "textures/environment/rtz_stars_e.png")
     };
 
+    public static final ResourceLocation KEY_BUTTON =  new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/keybutton.png");
+
     public static final ResourceLocation NONE = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/none.png");
     public static final ResourceLocation SQUARE_ICON_OG = new ResourceLocation(Roundabout.MOD_ID,
@@ -99,6 +103,8 @@ public class StandIcons {
             "textures/gui/move_square_novelty.png");
     public static final ResourceLocation SQUARE_CYAN = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/move_square_cyan.png");
+    public static final ResourceLocation SQUARE_GREEN = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/move_square_green.png");
     public static final ResourceLocation LOCKED_SQUARE_ICON = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/move_square3.png");
     public static final ResourceLocation UNLOCK_SQUARE_ICON = new ResourceLocation(Roundabout.MOD_ID,
@@ -545,6 +551,12 @@ public class StandIcons {
 
     public static final ResourceLocation BAD_COMPANY_TROOP_DROP = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/bad_company/troop_summon.png");
+    public static final ResourceLocation BAD_COMPANY_BUNDLE_DROP = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/bad_company/bundle_summon.png");
+    public static final ResourceLocation BAD_COMPANY_TANK_DROP = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/bad_company/tank_summon.png");
+    public static final ResourceLocation BAD_COMPANY_WIP = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/bad_company/wip.png");
     public static final ResourceLocation BAD_COMPANY_TROOP_RECALL = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/bad_company/troop_recall.png");
     public static final ResourceLocation BAD_COMPANY_PILOT_MODE = new ResourceLocation(Roundabout.MOD_ID,
@@ -639,6 +651,8 @@ public class StandIcons {
             "textures/gui/icons/silver_chariot/stand_leap_rebound.png");
     public static final ResourceLocation SILVER_CHARIOT_ARMOUR_OFF = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/silver_chariot/armour_off.png");
+    public static final ResourceLocation SILVER_CHARIOT_SELF_THROW = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/silver_chariot/self_throw.png");
 
 
     public static final ResourceLocation D4C_LEDGE_GRAB = new ResourceLocation(Roundabout.MOD_ID,
@@ -1281,6 +1295,18 @@ public class StandIcons {
 
     public static final ResourceLocation SPIN_PLACEHOLDER = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/powers/spin/placeholder.png");
+    public static final ResourceLocation SPIN_DRILL_THROW = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/drill_throw.png");
+    public static final ResourceLocation SPIN_AIR_DISTORTION = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/air_distortion.png");
+    public static final ResourceLocation SPIN_ITEM_THROW = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/item_throw.png");
+    public static final ResourceLocation SPIN_STRAIGHT_THROW = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/straight_throw.png");
+    public static final ResourceLocation SPIN_BOOMERANG_THROW = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/boomerang_throw.png");
+    public static final ResourceLocation SPIN_SPIRAL_THROW = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/spiral_throw.png");
 
     // spin icons end
 

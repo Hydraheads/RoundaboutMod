@@ -1699,7 +1699,8 @@ public abstract class StandUserEntity extends Entity implements StandUser {
         if(this.roundabout$getGrabberSabbath() != 0){
             Entity ent = this.level().getEntity(roundabout$getGrabberSabbath());
             if(!MainUtil.isBossMob(rdbt$this()) && rdbt$this() instanceof Mob mob){
-                mob.setNoAi(true);
+                roundabout$setDazed((byte) 3);
+                setDeltaMovement(0,mob.getDeltaMovement().y-0.2F,0);
             }
             if(ent == null){
                 this.roundabout$setGrabberSabbath(0);
@@ -1709,10 +1710,6 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 } else if (lent == null) {
                     this.roundabout$setGrabberSabbath(0);
                 }
-            }
-        } else {
-            if(rdbt$this() instanceof Mob mob){
-                mob.setNoAi(false);
             }
         }
 
@@ -4264,7 +4261,8 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                     lifeform.setReflectingDamage(true);
                     try {
                         // reflect the damage
-                        attacker.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.STAND, (LivingEntity) (Object) this), $$1 * 0.5f);
+                        DamageSource reflectedSource = new DamageSource($$0.typeHolder(), (LivingEntity) (Object) this);
+                        attacker.hurt(reflectedSource, $$1 * 0.5f);
 
                         if (this.level() instanceof ServerLevel serverLevel) {
                             serverLevel.sendParticles(
@@ -5261,6 +5259,22 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     public boolean roundabout$mutualActuallyHurt(DamageSource $$0, float $$1) {
         if (!this.isInvulnerableTo($$0) && $$1 > 0) {
 
+
+            if (rdbt$this() instanceof Player &&
+                    (!$$0.is(DamageTypes.STARVE) && !$$0.is(DamageTypes.ON_FIRE)
+                    && !$$0.is(DamageTypes.THORNS) && !$$0.is(DamageTypes.WITHER)
+                            && !($$0.is(DamageTypes.MAGIC) && $$1 <= 1.1)
+                    )
+            ){
+                if(this.roundabout$getGrabberSabbath() != 0){
+                    Entity ent = this.level().getEntity(roundabout$getGrabberSabbath());
+                    if (ent instanceof BlackSabbathEntity bse){
+                        bse.killSoul();
+                        bse.cycleOut();
+                    }
+                    this.roundabout$setGrabberSabbath(0);
+                }
+            }
             Entity zent = $$0.getEntity();
             if (zent != null && zent instanceof LivingEntity LE) {
                 ItemStack stack = LE.getMainHandItem();
@@ -5616,7 +5630,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
         if(this.roundabout$getGrabberSabbath() != 0){
             Entity z = this.level().getEntity(roundabout$getGrabberSabbath());
             if(z != null && z instanceof BlackSabbathEntity be){
-                if(be.level().getEntity(be.getGrabbing()) instanceof LivingEntity e){be.killSoul();((StandUser)e).roundabout$setGrabberSabbath(0);}
+                if(be.level().getEntity(be.getGrabbing()) instanceof LivingEntity e){be.killSoul();((StandUser)e).roundabout$setGrabberSabbath(0);if(e instanceof Mob mob){mob.setNoAi(false);}}
             }
         }
 
@@ -5628,6 +5642,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                         BE.setMeleeInteractionTicks(-1);
                         BE.killSoul();
                         ((StandUser) LE).roundabout$setGrabberSabbath(0);
+                        if(LE instanceof Mob mob){mob.setNoAi(false);}
                     }
                 }
             }

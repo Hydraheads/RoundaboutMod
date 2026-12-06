@@ -2,23 +2,19 @@ package net.hydra.jojomod.registry;
 
 import com.mojang.datafixers.types.Type;
 import net.fabricmc.fabric.api.registry.StrippableBlockRegistry;
-import net.fabricmc.fabric.api.tag.convention.v1.ConventionalBlockTags;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IFireBlock;
 import net.hydra.jojomod.block.*;
 import net.hydra.jojomod.block.handBlock.HandBlockEntity;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.mixin.access.AccessBlockEntityType;
-import net.hydra.jojomod.sound.ModSounds;
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -240,6 +236,7 @@ public class FabricBlocks {
     public static final Block CULTIVATED_CHERRY_SAPLING = registerBlockItemless("cultivated_cherry_sapling",ModBlocks.cultivationPot(Blocks.CHERRY_SAPLING));
     public static final Block CULTIVATED_OAK_SAPLING = registerBlockItemless("cultivated_oak_sapling",ModBlocks.cultivationPot(Blocks.OAK_SAPLING));
     public static final Block CULTIVATED_LOCACACA = registerBlockItemless("cultivated_locacaca",ModBlocks.cultivationPot(NEW_LOCACACA_BLOCK));
+    public static final Block CULTIVATED_JUNGLE_SAPLING = registerBlockItemless("cultivated_jungle_sapling", ModBlocks.cultivationPot(Blocks.JUNGLE_SAPLING));
     public static final Block MELON_PARFAIT = registerBlockUnstackable("melon_parfait", MELON_PARFAIT_PROPERTIES,1);
     public static final Block CHAMOMILE_PLANT = registerBlockItemless("chamomile", CHAMOMILE_PROPERTIES);
     public static final Block MINT_PLANT = registerBlockItemless("mint", MINT_PROPERTIES);
@@ -351,6 +348,11 @@ public class FabricBlocks {
     public static final Block GINKGO_PRESSURE_PLATE = registerBlock("ginkgo_pressure_plate",ModBlocks.GINKGO_PRESSURE_PLATE_PROPERTIES);
     public static final Block GINKGO_BUTTON = registerBlock("ginkgo_button",ModBlocks.GINKGO_BUTTON_PROPERTIES);
     public static final Block GINKGO_FALLEN_LEAVES = registerBlock("ginkgo_fallen_leaves",ModBlocks.GINKGO_FALLEN_LEAVES_PROPERTIES);
+    public static final Block DIVINATION_TABLE =
+            registerBlock("divination_table", ModBlocks.DIVINATION_TABLE_PROPERTIES);
+    public static final BlockEntityType<DivinationTableBlockEntity> DIVINATION_TABLE_BLOCK_ENTITY =
+            registerBE("divination_table", BlockEntityType.Builder.of(DivinationTableBlockEntity::new, DIVINATION_TABLE));
+
 
     private static <T extends BlockEntity> BlockEntityType<T> registerBE(String $$0, BlockEntityType.Builder<T> $$1) {
         Type<?> $$2 = Util.fetchChoiceType(References.BLOCK_ENTITY, $$0);
@@ -535,6 +537,7 @@ public class FabricBlocks {
         ModBlocks.CULTIVATED_CHERRY_SAPLING = CULTIVATED_CHERRY_SAPLING;
         ModBlocks.CULTIVATED_OAK_SAPLING = CULTIVATED_OAK_SAPLING;
         ModBlocks.CULTIVATED_LOCACACA = CULTIVATED_LOCACACA;
+        ModBlocks.CULTIVATED_JUNGLE_SAPLING = CULTIVATED_JUNGLE_SAPLING;
         ModBlocks.MELON_PARFAIT = MELON_PARFAIT;
         ModBlocks.CHAMOMILE = CHAMOMILE_PLANT;
         ModBlocks.MINT = MINT_PLANT;
@@ -625,6 +628,8 @@ public class FabricBlocks {
         ModBlocks.GINKGO_PRESSURE_PLATE = GINKGO_PRESSURE_PLATE;
         ModBlocks.GINKGO_BUTTON = GINKGO_BUTTON;
         ModBlocks.GINKGO_FALLEN_LEAVES = GINKGO_FALLEN_LEAVES;
+        ModBlocks.DIVINATION_TABLE = DIVINATION_TABLE;
+        ModBlocks.DIVINATION_TABLE_BLOCK_ENTITY = DIVINATION_TABLE_BLOCK_ENTITY;
 
         //ModBlocks.CHESSBOARD_BLOCK = CHESSBOARD_BLOCK;
 

@@ -30,6 +30,7 @@ public class ErrorFixUtil {
                 || $$1.contains("diver_limb")
                 || $$1.contains("gambling_table")
                 || $$1.contains("sc_rapier_platform")
+                || $$1.contains("divination_table")
                 || $$1.contains("ge_bush")){
             cir.setReturnValue(null);
         }

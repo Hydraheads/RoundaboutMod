@@ -285,7 +285,7 @@ public class AdvancedConfig implements Cloneable {
             )
     );
 
-    public Set<String> kingNothingBlockFormPredictionsV4 = new HashSet<>(
+    public Set<String> kingNothingBlockFormPredictionsV5 = new HashSet<>(
             Arrays.asList(
                     "minecraft:coal:minecraft:coal_ore",
                     "minecraft:raw_iron:minecraft:iron_ore",
@@ -588,10 +588,11 @@ public class AdvancedConfig implements Cloneable {
                     "minecraft:kelp:minecraft:kelp",
                     "minecraft:dried_kelp:minecraft:kelp",
                     "minecraft:dried_kelp_block:minecraft:kelp",
-                    "minecraft:chorus_fruit:minecraft:chorus_plant"
+                    "minecraft:chorus_fruit:minecraft:chorus_plant",
+                    "minecraft:ender_eye:minecraft:end_portal_frame"
             )
     );
-    public Set<String> kingNothingEntityFormPredictionsV5 = new HashSet<>(
+    public Set<String> kingNothingEntityFormPredictionsV6 = new HashSet<>(
             Arrays.asList(
                     "minecraft:phantom_membrane:minecraft:phantom",
                     "minecraft:wither_skeleton_skull:minecraft:wither_skeleton",
@@ -678,11 +679,16 @@ public class AdvancedConfig implements Cloneable {
                     "minecraft:magma_cream:minecraft:magma_cube",
                     "minecraft:ink_sac:minecraft:squid",
                     "minecraft:glow_ink_sac:minecraft:glow_squid",
-                    "minecraft:gunpowder:minecraft:creeper"
+                    "minecraft:gunpowder:minecraft:creeper",
+                    "minecraft:rotten_flesh:minecraft:zombie",
+                    "minecraft:bone:minecraft:skeleton",
+                    "minecraft:spider_eye:minecraft:spider",
+                    "minecraft:ghast_tear:minecraft:ghast",
+                    "minecraft:dragon_breath:minecraft:ender_dragon"
             )
     );
 
-    public Set<String> kingNothingBlockGroupsV6 = new HashSet<>(
+    public Set<String> kingNothingBlockGroupsV7 = new HashSet<>(
             Arrays.asList(
                     "iron_ore:minecraft:iron_ore",
                     "iron_ore:minecraft:deepslate_iron_ore",
@@ -744,15 +750,15 @@ public class AdvancedConfig implements Cloneable {
                     "melon_stem:minecraft:melon_stem",
                     "melon_stem:minecraft:attached_melon_stem",
                     "pumpkin_stem:minecraft:pumpkin_stem",
-                    "pumpkin_stem:minecraft:attached_pumkin_stem",
-                    "hive:minecraft:bee_hive",
+                    "pumpkin_stem:minecraft:attached_pumpkin_stem",
+                    "hive:minecraft:beehive",
                     "hive:minecraft:bee_nest",
                     "kelp:minecraft:kelp_plant",
                     "kelp:minecraft:kelp"
             )
     );
 
-    public Set<String> kingNothingEntityGroupsV2 = new HashSet<>(
+    public Set<String> kingNothingEntityGroupsV3 = new HashSet<>(
             Arrays.asList(
                     "snake:roundabout:snake",
                     "snake:roundabout:ge_snake",
@@ -767,15 +773,18 @@ public class AdvancedConfig implements Cloneable {
                     "bat:minecraft:bat",
                     "bat:roundabout:ge_bat",
                     "salmon:minecraft:salmon",
-                    "salmon:roundabout:ge_fish"
+                    "salmon:roundabout:ge_fish",
+                    "spider:minecraft:spider",
+                    "spider:minecraft:cave_spider"
             )
     );
 
-    public Set<String> kingNothingBlockSniffBlacklistV3 = new HashSet<>(
+    public Set<String> kingNothingBlockSniffBlacklistV4 = new HashSet<>(
             Arrays.asList(
                     "minecraft:barrier",
                     "minecraft:piston",
-                    "minecraft:sticky_piston"
+                    "minecraft:sticky_piston",
+                    "minecraft:piston"
             )
     );
 

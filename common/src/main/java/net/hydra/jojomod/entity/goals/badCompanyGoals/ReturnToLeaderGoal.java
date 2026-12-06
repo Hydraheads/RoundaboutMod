@@ -20,7 +20,7 @@ public class ReturnToLeaderGoal extends Goal {
     }
 
     public boolean canUse() {
-        if (this.mob.getUser() == null || !(mob.getCurrentTactic() == BadCompanyTactics.RETURN.id)) {
+        if (this.mob.getUser() == null) {
             return false;
         //} else if (this.target.distanceToSqr(this.mob) > (double)(this.within * this.within)) {
         //    return false;
@@ -29,8 +29,8 @@ public class ReturnToLeaderGoal extends Goal {
             if ($$0 == null) {
                 return false;
             } else {*/
-
-                return true;
+                return false;
+                //return true;
             //}
         }
     }

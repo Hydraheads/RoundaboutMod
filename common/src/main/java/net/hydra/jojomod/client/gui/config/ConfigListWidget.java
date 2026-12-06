@@ -18,6 +18,7 @@ import net.minecraft.network.chat.Component;
 
 import java.lang.reflect.Field;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
@@ -26,15 +27,24 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
     private final ConfigScreen parent;
     private final HashMap<String, Object> configFields = new HashMap<>();
     private final ConfigType configType;
+    private String searchEntry;
 
     public static int constant1 = 340;
     public static int constant2 = constant1-40;
 
-    public ConfigListWidget(ConfigScreen parent, Minecraft client, ConfigType selectedType) {
-        super(client, constant1, parent.height, 20, parent.height - 40, 32);
+    public ConfigListWidget(ConfigScreen parent, Minecraft client, ConfigType selectedType, String search) {
+        super(client, constant1, parent.height, 40, parent.height - 40, 32);
         this.setLeftPos((parent.width - constant1) / 2);
         this.parent = parent;
         this.configType = selectedType;
+        refresh(selectedType, search);
+    }
+
+    public void refresh(ConfigType selectedType, String search) {
+        double scrollAmount = getScrollAmount();
+
+        clearEntries();
+        searchEntry = search;
 
         switch (selectedType)
         {
@@ -59,18 +69,28 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
             try {
                 Object value = field.get(instance);
                 configFields.put(field.getName(), value);
+                String entryName = Component.translatable("config.roundabout." + field.getName() + ".name").getString();
 
                 if (value instanceof Boolean) {
-                    this.addEntry(new BooleanEntry(field, instance));
+                    if (validateSearch(entryName)) {
+                        this.addEntry(new BooleanEntry(field, instance));
+                    }
                 } else if (value instanceof Integer || value instanceof Float) {
-                    this.addEntry(new NumberEntry(field, instance));
+                    if (validateSearch(entryName)) {
+                        this.addEntry(new NumberEntry(field, instance));
+                    }
                 } else if (value instanceof String) {
-                    this.addEntry(new StringEntry(field, instance));
+                    if (validateSearch(entryName)) {
+                        this.addEntry(new StringEntry(field, instance));
+                    }
                 } else if(!field.isAnnotationPresent(Hidden.class)) {
-                    Object nestedObject = field.get(instance);
-                    this.addEntry(new CommentEntry(
-                            Component.translatable("config.roundabout." + field.getName() + ".name").getString()));
 
+                    Object nestedObject = field.get(instance);
+                    boolean groupApproved = validateSearch(entryName);
+                    ArrayList<Field> approvedFields = new ArrayList<>();
+                    if (groupApproved) {
+                        this.addEntry(new CommentEntry(entryName));
+                    }
                     if (nestedObject == null) {
                         continue;
                     }
@@ -79,6 +99,31 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
                         clazzField.setAccessible(true);
                         Object clazzValue = clazzField.get(nestedObject);
                         if (!clazzField.isAnnotationPresent(Hidden.class)) {
+
+                            if (groupApproved) {
+                                if (clazzValue instanceof Boolean) {
+                                    this.addEntry(new BooleanEntry(clazzField, nestedObject));
+                                } else if (clazzValue instanceof Integer || clazzValue instanceof Float) {
+                                    this.addEntry(new NumberEntry(clazzField, nestedObject));
+                                } else if (clazzValue instanceof String) {
+                                    this.addEntry(new StringEntry(clazzField, nestedObject));
+                                }
+                            }else {
+                                String entryNameNested = Component.translatable("config.roundabout." + clazzField.getName() + ".name").getString();
+                                if (validateSearch(entryNameNested)) {
+                                    approvedFields.add(clazzField);
+                                }
+                            }
+                        }
+                    }
+                    if (!groupApproved) {
+                        if (!approvedFields.isEmpty()) {
+                            this.addEntry(new CommentEntry(entryName));
+                        }
+                        for (Field clazzField : approvedFields) {
+                            clazzField.setAccessible(true);
+                            Object clazzValue = clazzField.get(nestedObject);
+
                             if (clazzValue instanceof Boolean) {
                                 this.addEntry(new BooleanEntry(clazzField, nestedObject));
                             } else if (clazzValue instanceof Integer || clazzValue instanceof Float) {
@@ -101,7 +146,22 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
             this.addEntry(new AdvenceConfigEntry(ConfigManager.getAdvenceConfigPath()));
         }
 
+        if (scrollAmount > getMaxScroll()) {
+            setScrollAmount((double) getMaxScroll());
+        }
     }
+
+    private boolean validateSearch(String entryName) {
+        if (searchEntry.isBlank()) {
+            return true;
+        }
+        String q = searchEntry.toLowerCase();
+        String x = entryName.toLowerCase();
+
+        return x.contains(q);
+    }
+
+
 
     @Override
     public int getRowWidth() {

@@ -3,11 +3,14 @@ package net.hydra.jojomod.stand.powers;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.access.IAccessKeyMapping;
 import net.hydra.jojomod.access.IBucketItem;
 import net.hydra.jojomod.access.IGravityEntity;
+import net.hydra.jojomod.block.CultivationPotBlock;
 import net.hydra.jojomod.block.FancyLighterBlock;
 import net.hydra.jojomod.block.FogBlock;
 import net.hydra.jojomod.client.ClientNetworking;
+import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.KeyInputRegistry;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.entity.D4CCloneEntity;
@@ -35,9 +38,11 @@ import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.config.ClientConfig;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -84,6 +89,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.*;
 import oshi.util.tuples.Pair;
 
+import javax.swing.*;
 import java.util.*;
 
 public class PowersKingNothing extends NewDashPreset {
@@ -98,7 +104,8 @@ public class PowersKingNothing extends NewDashPreset {
             SOMETHING = 7,
             RAM = 8,
             CHRISTMAS = 9,
-            LEGO = 10;
+            LEGO = 10,
+            LOADED = 11;
 
     // sounds
     public static final byte
@@ -131,6 +138,7 @@ public class PowersKingNothing extends NewDashPreset {
         VISUAL_INFO.put(RAM, new VisualData(0xde9c64, 0xd77f5b, 0xde9c64, 0.2f));
         VISUAL_INFO.put(CHRISTMAS, new VisualData(0xec4040, 0xe6e1e1, 0xec4040, 0.2f));
         VISUAL_INFO.put(LEGO, new VisualData(0xf6cb02, 0xd00f0f, 0xf6cb02, 0.2f));
+        VISUAL_INFO.put(LOADED, new VisualData(0x322e2d, 0xe66a40, 0xe66a40, 0.3f));
     }
 
     // item tracking sets
@@ -175,6 +183,7 @@ public class PowersKingNothing extends NewDashPreset {
         $$1.add(SOMETHING);
         $$1.add(CHRISTMAS);
         $$1.add(LEGO);
+        $$1.add(LOADED);
         $$1.add(NOTE);
         $$1.add(WARDEN);
         $$1.add(SNIFFER);
@@ -194,6 +203,7 @@ public class PowersKingNothing extends NewDashPreset {
             case RAM -> "ram";
             case CHRISTMAS -> "christmas";
             case LEGO -> "2x4";
+            case LOADED -> "loaded";
             default -> "manga";
         };
     }
@@ -354,26 +364,7 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public ItemStack getMemorizedScentIcon() {
-        MemorizedScentSlot slot = getActiveSlot();
-        if (slot.getBlock() != null) {
-            return slot.getBlock().asItem().getDefaultInstance();
-        }
-        else if (slot.getEntityType() != null) {
-            if (slot.getEntityType().equals(ModEntities.STRAY_CAT)) {
-                return ModItems.STRAY_CAT_ANIME.getDefaultInstance();
-            }
-            SpawnEggItem egg = Objects.requireNonNullElse(SpawnEggItem.byId(slot.getEntityType()),
-                    SpawnEggItem.byId(EntityType.ZOMBIE));
-            return egg.getDefaultInstance();
-        }
-        else if (slot.getPlayer() != null) {
-            CompoundTag tag = new CompoundTag();
-            tag.putString(PlayerHeadItem.TAG_SKULL_OWNER, slot.getPlayerName());
-            ItemStack stack = Items.PLAYER_HEAD.getDefaultInstance();
-            stack.setTag(tag);
-            return stack;
-        }
-        return ItemStack.EMPTY;
+        return getActiveSlot().getItemStack();
     }
 
     @Override
@@ -499,15 +490,60 @@ public class PowersKingNothing extends NewDashPreset {
         RenderSystem.enableBlend();
         context.blit(getIconYes(4), x - 3, y - 3, 0, 0, squareWidth, squareHeight, squareWidth, squareHeight);
 
+        int buttonType = -1;
         ItemStack block = getMemorizedScentIcon();
         RenderSystem.enableBlend();
         Font renderer = Minecraft.getInstance().font;
-        Component special4Key = KeyInputRegistry.abilityFourKey.getTranslatedKeyMessage();
-        special4Key = fixKey(special4Key);
-        context.pose().pushPose();
-        context.pose().translate(0f, 0f, 200f);
-        context.drawString(renderer, special4Key, x - 1, y + 11, 0xffffff, false);
-        context.pose().popPose();
+        KeyMapping key = KeyInputRegistry.abilityFourKey;
+
+
+        if (key != null) {
+            Component specialKey = key.getTranslatedKeyMessage();
+            specialKey = fixKey(specialKey);
+            if (ConfigManager.getClientConfig().useOldKeybindIndicator) {
+                context.pose().pushPose();
+                context.pose().translate(0f, 0f, 200f);
+                context.drawString(renderer, specialKey, x-1, y+11, 0xffffff, true);
+                context.pose().popPose();
+            } else {
+                /// TODO: check InputConstants for each keybind and give it the proper icon :>
+                int keyValue = ((IAccessKeyMapping)key).roundabout$getKeyMapKey();
+                if (keyValue == 0) { buttonType = 2; } // left click
+                else if (keyValue == 2) { buttonType = 3; } // middle click
+                else if (keyValue == 1) { buttonType = 4; } // right click
+                else if (keyValue >= 3 && keyValue <= 12) {
+                    buttonType = 7 + (keyValue - 3); // mouse buttons icons
+                }
+                else if (keyValue >= 290 && keyValue <= 314) {
+                    buttonType = 20 + (keyValue - 290); // f1 - f25 keys
+                }
+                else if (keyValue == 264) { buttonType = 34;} // down
+                else if (keyValue == 263) { buttonType = 35;} // left
+                else if (keyValue == 262) { buttonType = 33;} // right
+                else if (keyValue == 265) { buttonType = 32;} // up
+                else if (keyValue == 340) { buttonType = 45;} // left shift
+                else if (keyValue == 344) { buttonType = 46;} // right shift
+                else if (keyValue == 342 || keyValue == 346) { buttonType = 47;} // left and right alt
+                else if (keyValue == 341 || keyValue == 345) { buttonType = 48;} // left and right control
+                else if (keyValue == 280) { buttonType = 49;} // CAPSLOCK
+                else if (keyValue == 32) { buttonType = 50; } // space
+                else if (keyValue == 268) { buttonType = 51; } // last train home
+                else if (keyValue == 269) { buttonType = 52; } // the END
+                else if (keyValue == 266) { buttonType = 53; } // page up
+                else if (keyValue == 267) { buttonType = 54; } // page down
+                else if (keyValue == 260) { buttonType = 55; } // insert good joke here
+                else if (keyValue == 259) { buttonType = 56; } // backspace
+                else {
+
+                    buttonType = specialKey.getString().length() > 1 ? 1 : 0;
+                    int textX = x + squareWidth / 2 + ConfigManager.getClientConfig().abilityKeybindIconHudX;
+
+                    context.drawCenteredString(renderer, specialKey, textX, ConfigManager.getClientConfig().abilityKeybindIconHudY + 8, 0x000000);
+                    context.drawCenteredString(renderer, specialKey, textX, ConfigManager.getClientConfig().abilityKeybindIconHudY + 7, 0xffffff);
+                }
+            }
+        }
+
         RenderSystem.enableBlend();
         if ((cd != null && (cd.time >= 0)) || isAttackIneptVisually(PowerIndex.SKILL_4, 4)) {
             context.setColor(0.62f, 0.62f, 0.62f, 0.8f);
@@ -541,9 +577,21 @@ public class PowersKingNothing extends NewDashPreset {
 
             }
             context.setColor(1f, 1f, 1f, 0.9f);
+            if (!ConfigManager.getClientConfig().useOldKeybindIndicator && buttonType != -1) {
+                int extra = buttonType % 16;
+                int offsetX = ((buttonType - extra) / 16) * 46;
+
+                context.blit(StandIcons.KEY_BUTTON, x+ConfigManager.getClientConfig().abilityKeybindIconHudX, y + ConfigManager.getClientConfig().abilityKeybindIconHudY, 23 + offsetX, 16*extra, 23, 16, keyBindsSheetCanvas, keyBindsSheetCanvas);
+            }
         }
         else {
             context.renderItem(block, x + 1, y + 1);
+            if (!ConfigManager.getClientConfig().useOldKeybindIndicator && buttonType != -1) {
+                int extra = buttonType % 16;
+                int offsetX = ((buttonType - extra) / 16) * 46;
+
+                context.blit(StandIcons.KEY_BUTTON, x+ConfigManager.getClientConfig().abilityKeybindIconHudX, y + 17, offsetX, 16*extra, 23, 16, keyBindsSheetCanvas, keyBindsSheetCanvas);
+            }
         }
     }
 
@@ -692,7 +740,7 @@ public class PowersKingNothing extends NewDashPreset {
         if (isTrackingMemorizedScent) {
             if ((trackingCloud != null && (trackingCloud.isRemoved()
                     || trackingCloud.getTargetPos().distanceTo(getSelf().getBoundingBox().getCenter())
-                    > getTrackingRange()))) {
+                    > getTrackingRange() * 1.5))) {
                 if (this.getSelf() instanceof ServerPlayer pl) {
                     S2CPacketUtil.sendPlaySoundPacket(pl, this.getSelf().getId(), PowersKingNothing.LOST_ITEM);
                 }
@@ -726,8 +774,8 @@ public class PowersKingNothing extends NewDashPreset {
                                 && PKC.timeEraseActive && PKC.activeClone != null) {
                             player = PKC.activeClone;
                         }
-                        hasTarget = player == null || PowerTypes.isInADifferentExistence(player, this.getSelf()) ||
-                                player.distanceTo(getSelf()) > getTrackingRange();
+                        hasTarget = player != null && !PowerTypes.isInADifferentExistence(player, this.getSelf()) &&
+                                player.distanceTo(getSelf()) <= getTrackingRange();
                     }
                     case TrackingCloudEntity.MOB -> {
                         List<Entity> list = this.getSelf().level().getEntities(this.getSelf(),
@@ -756,8 +804,15 @@ public class PowersKingNothing extends NewDashPreset {
                     TrackingCloudEntity tc = ModEntities.TRACKING_CLOUD.create(this.getSelf().level());
                     if (tc != null) {
                         tc.setUser(this.getSelf());
-                        tc.setPos(getSelf().getBoundingBox().getCenter());
-                        this.getSelf().level().addFreshEntity(tc);
+                            Vec3 vec = getSelf().getBoundingBox().getCenter().add(
+                                DamageHandler.getRotationVector(0, getSelf().getYRot()));
+                        BlockPos pos = new BlockPos(Mth.floor(vec.x), Mth.floor(vec.y), Mth.floor(vec.z));
+                        tc.setPos(vec);
+                        if (!this.getSelf().level().addFreshEntity(tc)) {
+                            vec = getSelf().getBoundingBox().getCenter();
+                            tc.setPos(vec);
+                            this.getSelf().level().addFreshEntity(tc);
+                        }
                         this.trackingCloud = tc;
                     }
                 }
@@ -792,24 +847,13 @@ public class PowersKingNothing extends NewDashPreset {
                 if (bentity instanceof RandomizableContainerBlockEntity CO && !chestHasItem) {
                     checked++;
                     if (bstate.hasProperty(ChestBlock.TYPE) && bstate.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
-                        boolean isLeft = bstate.getValue(ChestBlock.TYPE) == ChestType.LEFT;
-                        switch (bstate.getValue(ChestBlock.FACING)) {
-                            case NORTH -> {
-                                otherChestPos = isLeft ? pos.east() : pos.west();
-                                xSpreadBonus += 0.2f;
-                            }
-                            case SOUTH -> {
-                                otherChestPos = isLeft ? pos.west() : pos.east();
-                                xSpreadBonus += 0.2f;
-                            }
-                            case WEST -> {
-                                otherChestPos = isLeft ? pos.north() : pos.south();
-                                zSpreadBonus += 0.2f;
-                            }
-                            case EAST -> {
-                                otherChestPos = isLeft ? pos.south() : pos.north();
-                                zSpreadBonus += 0.2f;
-                            }
+                        Direction otherChestDirection = ChestBlock.getConnectedDirection(bstate);
+                        otherChestPos = pos.relative(otherChestDirection);
+                        if (otherChestDirection.getAxis() == Direction.Axis.X) {
+                            xSpreadBonus += 0.2f;
+                        }
+                        else if (otherChestDirection.getAxis() == Direction.Axis.Z) {
+                            zSpreadBonus += 0.2f;
                         }
                     }
                     for (int i = 0; i < CO.getContainerSize(); i++) {
@@ -1320,6 +1364,16 @@ public class PowersKingNothing extends NewDashPreset {
             memorizeBlock(blockPos);
         }
         return super.tryBlockPosPower(move, forced, blockPos);
+    }
+
+    @Override
+    public boolean tryIntPower(int move, boolean forced, int chargeTime) {
+        switch (move) {
+            case PowerIndex.FALL_BRACE_FINISH -> {
+                activeSlot = chargeTime;
+            }
+        }
+        return super.tryIntPower(move, forced, chargeTime);
     }
 
     @Override
@@ -1885,8 +1939,11 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public void trySwitchMemorySlot() {
-        getStandUserSelf().roundabout$tryPower(PowerIndex.POWER_4_SNEAK, true);
-        tryPowerPacket(PowerIndex.POWER_4_SNEAK);
+        if (isStandHere()) {
+            ClientUtil.openSmellConfigScreen(this);
+        }
+        // getStandUserSelf().roundabout$tryPower(PowerIndex.POWER_4_SNEAK, true);
+        // tryPowerPacket(PowerIndex.POWER_4_SNEAK);
     }
 
     public boolean switchMemorySlot() {
@@ -2183,6 +2240,12 @@ public class PowersKingNothing extends NewDashPreset {
     private void memorizeBlock(BlockPos blockPos) {
         if (!isClient()) {
             Block block = this.getSelf().level().getBlockState(blockPos).getBlock();
+            if (block instanceof FlowerPotBlock FB) {
+                block = FB.getContent();
+            }
+            else if (block instanceof CultivationPotBlock CB) {
+                block = CB.getContent();
+            }
             block = MainUtil.KING_NOTHING_BLOCK_SNIFF_OVERRIDES.getOrDefault(block, block);
             if (isMemorizableBlock(block)) {
                 if (this.getSelf() instanceof ServerPlayer pl) {
@@ -2312,9 +2375,15 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public boolean isInBlockGroup(Block block) {
+        return isInBlockGroup(block, true);
+    }
+
+    private boolean isInBlockGroup(Block block, boolean doRecursion) {
         return block.equals(getActiveSlot().getBlock())
                 || (getActiveSlot().getBlock() instanceof SignBlock SBA && block instanceof SignBlock SBB
                 && SignBlock.getWoodType(SBA).equals(SignBlock.getWoodType(SBB)))
+                || (doRecursion && block instanceof FlowerPotBlock FP && isInBlockGroup(FP.getContent(), false))
+                || (doRecursion && block instanceof CultivationPotBlock CB && isInBlockGroup(CB.getContent(), false))
                 || MainUtil.KING_NOTHING_BLOCK_KEYS.containsKey(block)
                 && MainUtil.KING_NOTHING_BLOCK_GROUPS.get(
                         MainUtil.KING_NOTHING_BLOCK_KEYS.get(block)).contains(getActiveSlot().getBlock());
@@ -2350,7 +2419,7 @@ public class PowersKingNothing extends NewDashPreset {
 
     public record HighlightBlockPos(BlockPos pos, boolean highlightThroughWalls) {}
 
-    public static class MemorizedScentSlot {
+    public class MemorizedScentSlot {
         private Block memorizedBlock = null;
         private EntityType<?> memorizedEntityType = null;
         private UUID memorizedPlayer = null;
@@ -2427,6 +2496,48 @@ public class PowersKingNothing extends NewDashPreset {
             memorizedPlayerName = playerName;
             memorizedBlock = null;
             memorizedEntityType = null;
+        }
+
+        public ItemStack getItemStack() {
+            if (getBlock() != null) {
+                return getBlock().asItem().getDefaultInstance();
+            }
+            else if (getEntityType() != null) {
+                if (getEntityType().equals(ModEntities.STRAY_CAT)) {
+                    return ModItems.STRAY_CAT_ANIME.getDefaultInstance();
+                }
+                SpawnEggItem egg = Objects.requireNonNullElse(SpawnEggItem.byId(getEntityType()),
+                        SpawnEggItem.byId(EntityType.ZOMBIE));
+                return egg.getDefaultInstance();
+            }
+            else if (getPlayer() != null) {
+                CompoundTag tag = new CompoundTag();
+                tag.putString(PlayerHeadItem.TAG_SKULL_OWNER, getPlayerName());
+                ItemStack stack = Items.PLAYER_HEAD.getDefaultInstance();
+                stack.setTag(tag);
+                return stack;
+            }
+            return ItemStack.EMPTY;
+        }
+
+        public Component getName() {
+            Component toReturn = Component.literal("please report this as a bug "
+                    + "on the discord server in King Nothing Progress Report if the stand still is unfinished "
+                    + "or Bug Reports if it is");
+            if (memorizedBlock != null) {
+                toReturn = memorizedBlock.getName();
+            }
+            else if (memorizedEntityType != null) {
+                Entity tity = memorizedEntityType.create(getSelf().level());
+                if (tity != null) {
+                    toReturn = tity.getName();
+                    tity.discard();
+                }
+            }
+            else {
+                toReturn = Component.literal(getPlayerName());
+            }
+            return toReturn;
         }
     }
 }

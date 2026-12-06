@@ -707,15 +707,22 @@ public class ManhattanTransferEntity extends StandEntity {
             Vec3 movement = lent.getEyePosition().add(lvec.scale(standDistance2));
             float standDistance = (float) MainUtil.cheapDistanceTo(movement.x(), movement.y(), movement.z(), this.getX(), this.getY(), this.getZ());
 
+            float standDistancePlayer = (float) MainUtil.cheapDistanceTo(lent.getX(), lent.getY(), lent.getZ(), this.getX(), this.getY(), this.getZ());
+
                     if(this.getUser() != null && ((StandUser)this.getUser()).roundabout$getStandPowers() instanceof PowersManhattanTransfer MT) {
                         if(MT.isClient()) {
-                            if (standDistance < Math.max(0.8f, standDistance / 3) || getCursorSTOPticks() >= 1) {
-                                MT.syncHattanStatusCursor(PowersManhattanTransfer.TRUE_HATTAN);
-                                if(getCursorSTOPticks() < 1) {
-                                    setCursorSTOPticks(10);
-                                }
+                            if (standDistance < Math.max(0.8f, standDistancePlayer / 40)) {
+                                    MT.syncHattanStatusCursor(PowersManhattanTransfer.TRUE_HATTAN);
+                                    if (getCursorSTOPticks() < 1) {
+                                        setDeltaMovement(Vec3.ZERO);
+                                        setCursorSTOPticks((int) ((int) 2 * (standDistancePlayer / 6)));
+                                    }
                             } else {
-                                MT.syncHattanStatusCursor(PowersManhattanTransfer.FALSE_HATTAN);
+                                if(cursorSTOPticks > 0){
+                                    cursorSTOPticks--;
+                                } else {
+                                    MT.syncHattanStatusCursor(PowersManhattanTransfer.FALSE_HATTAN);
+                                }
                             }
                         }
                     }
@@ -773,20 +780,18 @@ public class ManhattanTransferEntity extends StandEntity {
             stopsManhattanAnimationsWhenHeldItem = false;
         }
 
-        System.out.println(cursorSTOPticks);
 
         if (this.getUser() != null && this.getUserData(this.getUser()).roundabout$getStandPowers() instanceof PowersManhattanTransfer PM) {
-            if(PM.cursorMode){
-                if(!PM.isPiloting()) {
-                    setFloatingDirection((byte)1);
-                    cursorTick(this.getUser());
+            if(PM.isClient()) {
+                if (PM.cursorMode) {
+                    if (!PM.isPiloting()) {
+                        setFloatingDirection((byte) 1);
+                        cursorTick(this.getUser());
+                    }
+                } else {
+                    PM.syncHattanStatusCursor(PowersManhattanTransfer.FALSE_HATTAN);
+                    setCursorSTOPticks(0);
                 }
-                if(getCursorSTOPticks() > 0){
-                    cursorSTOPticks--;
-                }
-            } else {
-                PM.syncHattanStatusCursor(PowersManhattanTransfer.FALSE_HATTAN);
-                setCursorSTOPticks(0);
             }
         }
 

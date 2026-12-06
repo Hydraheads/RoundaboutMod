@@ -81,6 +81,12 @@ public class ClientConfig implements Cloneable {
     public Integer abilityIconHudX;
     @IntOption(group = "inherit", value = 5, min = 0, max = 72000)
     public Integer abilityIconHudY;
+    @BooleanOption(group = "inherit", value = true)
+    public Boolean useOldKeybindIndicator;
+    @IntOption(group = "inherit", value = -3, min = -16, max = 72000)
+    public Integer abilityKeybindIconHudX;
+    @IntOption(group = "inherit", value = 17, min = -16, max = 72000)
+    public Integer abilityKeybindIconHudY;
 
     @BooleanOption(group = "inherit", value = true)
     public Boolean enableBowlerHatRender;
@@ -294,13 +300,13 @@ public class ClientConfig implements Cloneable {
         @IntOption(group = "inherit", value = 5, min = 1, max = 20)
         public Integer silverChariotTickIntervalBetweenAfterimage;
         @BooleanOption(group = "inherit", value = false)
-        public Boolean silverChariotShouldRenderAfterimagesWhileUserInFirstPerson;
+        public Boolean shouldRenderAfterimagesWhileUserInFirstPersonSC;
         @FloatOption(group = "inherit", value = 0.9F, min = 0F, max = 10F)
         public Float silverChariotAfterimageBaseSpeed;
         @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
         public Integer silverChariotAfterimageSpeedMultiplier;
         // @BooleanOption(group = "inherit", value = true)
-        // public Boolean silverChariotShouldForceLeftMainArmWithPart5SkinInArmSummonMode;
+        // public Boolean forceLeftMainArmPart5SkinArmSummonModeSC;
         @FloatOption(group = "inherit", value = 0.2F, min = 0F, max = 10F)
         public Float silverChariotUnarmouredBaseOscillationSpeed;
         @IntOption(group = "inherit", value = 100, min = 0, max = 72000)

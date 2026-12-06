@@ -26,7 +26,7 @@ public class BCTank extends BCTroop{
                 0.12F).add(Attributes.MAX_HEALTH, 12.0).add(Attributes.ATTACK_DAMAGE, 7.0);
     }
 
-    private static final EntityDataAccessor<Byte> CURRENT_ANIM = SynchedEntityData.defineId(BCSoldier.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> CURRENT_ANIM = SynchedEntityData.defineId(BCTank.class, EntityDataSerializers.BYTE);
 
 
     public static final byte
@@ -64,6 +64,7 @@ public class BCTank extends BCTroop{
         BadCompanyTankMisselEntity bullet = new BadCompanyTankMisselEntity(level(), getUser());
         level().addFreshEntity(bullet);
         bullet.absMoveTo(positionShoot.x, positionShoot.y, positionShoot.z);
+        bullet.setInitialPos(positionShoot);
         bullet.shoot(targetPosition.x - positionShoot.x, targetPosition.y - positionShoot.y, targetPosition.z - positionShoot.z, 3.5F, 1.25F);
         level().playSound(null, this.blockPosition(), getFireSound(), SoundSource.PLAYERS, getFireSoundVolume(), getFireSoundPitch());
     }

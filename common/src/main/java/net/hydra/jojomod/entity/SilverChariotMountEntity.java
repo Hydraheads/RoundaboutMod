@@ -96,11 +96,11 @@ public class SilverChariotMountEntity extends LivingEntity {
     private static final EntityDataAccessor<Boolean> IS_HOVERING = SynchedEntityData.defineId(SilverChariotMountEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static int configuredSelfCarryMaxHoveringCharge() {
-        return Math.max(1, ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotSelfCarryModeMaxHoverCharge);
+        return Math.max(1, ClientNetworking.getAppropriateConfig().silverChariotSettings.selfCarryModeMaxHoverChargeSC);
     }
 
     private static int configuredSelfCarryHoverRechargeRate() {
-        return Math.max(1, ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotSelfCarryModeHoverRechargeRate);
+        return Math.max(1, ClientNetworking.getAppropriateConfig().silverChariotSettings.selfCarryModeHoverRechargeRateSC);
     }
 
     public int getMaxHoverTicks() {

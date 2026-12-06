@@ -835,7 +835,7 @@ public class VampireFate extends VampiricFate {
         return getVampireData().hypnotismLevel > 0;
     }
     public boolean canUseFleshBud(){
-        return getVampireData().fleshBudLevel > 0;
+        return getVampireData().fleshBudLevel > 0 && !self.isUsingItem();
     }
     public boolean canUseBloodSpeedUnlock(){
         return getVampireData().bloodSpeedLevel > 0;
@@ -1044,8 +1044,13 @@ public class VampireFate extends VampiricFate {
                 "instruction.roundabout.press_skill", StandIcons.DODGE,3,level,bypas));
         $$1.add(drawSingleGUIIcon(context,18,leftPos+39,topPos+99,0, "ability.roundabout.wall_walk_vamp",
                 "instruction.roundabout.press_skill_air", StandIcons.WALL_WALK_VAMP,3,level,bypas));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+39,topPos+118,0, "ability.roundabout.vampire_vision",
-                "instruction.roundabout.press_skill_crouch", StandIcons.VAMP_VISION_ON,4,level,bypas));
+        if (ClientNetworking.getAppropriateConfig().miscellaneousSettings.vampireUsesPotionEffectForNightVision){
+            $$1.add(drawSingleGUIIcon(context,18,leftPos+39,topPos+118,0, "ability.roundabout.vampire_vision_2",
+                    "instruction.roundabout.press_skill_crouch", StandIcons.VAMP_VISION_ON,4,level,bypas));
+        } else {
+            $$1.add(drawSingleGUIIcon(context,18,leftPos+39,topPos+118,0, "ability.roundabout.vampire_vision",
+                    "instruction.roundabout.press_skill_crouch", StandIcons.VAMP_VISION_ON,4,level,bypas));
+        }
 
         VampireData data = getVampireData2();
 

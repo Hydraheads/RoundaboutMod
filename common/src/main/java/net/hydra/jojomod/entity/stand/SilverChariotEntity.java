@@ -59,7 +59,8 @@ public class SilverChariotEntity extends FollowingStandEntity {
             SANDY = 18,
             TURQUOISE = 19,
             YELLOW = 20,
-            PHARAOH = 21;
+            PHARAOH = 21,
+            ANUBIS_CHARIOT = 22;
 
     public boolean isPart5Skin() {
         byte skin = this.getSkin();

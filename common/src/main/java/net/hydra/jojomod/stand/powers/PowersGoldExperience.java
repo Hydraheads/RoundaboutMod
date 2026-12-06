@@ -407,6 +407,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     // for tree growth
     private final List<TreeBlockSpawnData> pendingTreeBlocks = new ArrayList<>();
+    private UUID currentTreeId = null;
     private int treeSpawnTimer = 0;
     private BlockPos treeBasePos = null;
     private Direction treeGrowthDir = Direction.UP;
@@ -647,19 +648,6 @@ public class PowersGoldExperience extends BlockGrabPreset {
             resolveRenderTicks--;
         }
         if (!this.self.level().isClientSide()) {
-            // ger resolve bypass
-            if (!(this instanceof PowersGER)) {
-                boolean bypass = hasResolveBypass();
-                if (bypass && !appliedResolveBypass) {
-                    appliedResolveBypass = true;
-                    if (resolvePoints < getNeededResolvePoints()) {
-                        resolvePoints = getNeededResolvePoints();
-                        saveDiscAndSync();
-                    }
-                } else if (!bypass) {
-                    appliedResolveBypass = false;
-                }
-            }
             Iterator<SourceProgress> resolveIt = resolveProgress.values().iterator();
             while (resolveIt.hasNext()) {
                 SourceProgress progress = resolveIt.next();
@@ -804,6 +792,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                                 treePart.tsmove = true;
                             }
                             treePart.isGoldExperienceTree = true;
+                            treePart.treeId = this.currentTreeId;
                             treePart.creator = this.getSelf();
                             PowerTypes.copyPlaneOfExisting(this.self, treePart);
 
@@ -2199,7 +2188,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
         float punchRange = 4.5F;
 
         Entity targetInCrosshair = getTargetEntity(this.self, punchRange);
-        BlockHitResult blockHit = this.getRayBlockOutline(this.self, punchRange);
+        BlockHitResult blockHit = this.getRayBlockHit(this.self, punchRange);
 
         boolean hittingBlockSurface = blockHit.getType() == HitResult.Type.BLOCK
                 && blockHit.getDirection() == Direction.UP
@@ -2584,7 +2573,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
             //playSoundsIfNearby(IMPALE_NOISE, 27, false);
             this.animateStand(GoldExperienceEntity.REQUIEM);
             this.poseStand(OffsetIndex.IN_FRONT);
-            ((IPlayerEntity) this.getSelf()).roundabout$SetPoseEmote(Poses.GIORNO.id);
+            ((IPlayerEntity) this.getSelf()).roundabout$SetPoseEmote((byte) 1);
             return true;
         }
         return false;
@@ -2620,7 +2609,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
             }
 
             if (this.self instanceof Player player) {
-                ((IPlayerEntity) player).roundabout$SetPoseEmote(Poses.NONE.id);
+                ((IPlayerEntity) player).roundabout$SetPoseEmote((byte) 0);
             }
 
             //setPowerNone();
@@ -2639,7 +2628,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
             if (((StandUser)self).roundabout$getStandPowers() instanceof PowersGER GER) {
                 GER.idlePos = idlePos;
                 GER.standSkin = standSkin;
-                GER.resolvePoints = resolvePoints;
+                GER.resolvePoints = hasResolveBypass() ? getNeededResolvePoints() : resolvePoints;
                 GER.standArrow = arrowForGER;
 
                 GER.setOriginalDisc(savedDisc);

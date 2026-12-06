@@ -98,6 +98,7 @@ public class ModEntityRendererClient {
     public static final ModelLayerLocation GE_THORN_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "ge_thorn"), "main");
     public static final ModelLayerLocation SILVER_CHARIOT_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "silver_chariot"), "main");
     public static final ModelLayerLocation SILVER_CHARIOT_PHARAOH_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "silver_chariot_pharaoh"), "main");
+    public static final ModelLayerLocation SILVER_CHARIOT_ANUBIS_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "silver_chariot_anubis"), "main");
     public static final ModelLayerLocation SILVER_CHARIOT_SWORD_PROJECTILE_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "silver_chariot_sword_projectile"), "main");
     public static final ModelLayerLocation SILVER_CHARIOT_RAPIER_PLATFORM_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "silver_chariot_rapier_platform"), "main");
     public static final ModelLayerLocation HARPOON_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "harpoon"), "main");
@@ -137,6 +138,7 @@ public class ModEntityRendererClient {
     public static final ModelLayerLocation STAND_FIRE_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "stand_fire"), "main");
     public static final ModelLayerLocation MR_SPIN_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "magiicans_red_spin"), "main");
     public static final ModelLayerLocation GREEN_DAY_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "green_day"), "main");
+    public static final ModelLayerLocation GREEN_DAY_BETA_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "green_day_beta"), "main");
     public static final ModelLayerLocation SEPERATED_LEGS_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "seperated_legs"), "main");
     public static final ModelLayerLocation SEPERATED_ARM_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "seperated_arm"), "main");
     public static final ModelLayerLocation SEPERATED_ARM_SLIM_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "seperated_arm_slim"), "main");

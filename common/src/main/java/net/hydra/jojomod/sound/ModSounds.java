@@ -2758,6 +2758,9 @@ public class ModSounds {
     public static final String CHAKA_HFTF = "chaka_hftf";
     public static final ResourceLocation CHAKA_HFTF_ID = new ResourceLocation(Roundabout.MOD_ID+":"+CHAKA_HFTF);
     public static SoundEvent CHAKA_HFTF_EVENT = SoundEvent.createVariableRangeEvent(CHAKA_HFTF_ID);
+    public static final String BUCCIARATI_PS2 = "bucciarati_ps2";
+    public static final ResourceLocation BUCCIARATI_PS2_ID = new ResourceLocation(Roundabout.MOD_ID+":"+BUCCIARATI_PS2);
+    public static SoundEvent BUCCIARATI_PS2_EVENT = SoundEvent.createVariableRangeEvent(BUCCIARATI_PS2_ID);
 
     public static final String FLESH_BUD = "flesh_bud_goes";
     public static final ResourceLocation FLESH_BUD_ID = new ResourceLocation(Roundabout.MOD_ID+":"+FLESH_BUD);

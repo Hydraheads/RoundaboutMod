@@ -60,6 +60,7 @@ public class ModEntities {
     public static EntityType<PearlJamEntity> PEARL_JAM;
     public static EntityType<SurvivorEntity> SURVIVOR;
     public static EntityType<GreenDayEntity> GREEN_DAY;
+    public static EntityType<GreenDayBetaEntity> GREEN_DAY_BETA;
     public static EntityType<SeperatedLegsEntity> SEPERATED_LEGS;
     public static EntityType<SeperatedArmEntity> SEPERATED_ARM;
     public static EntityType<SeperatedArmSlimEntity> SEPERATED_ARM_SLIM;
@@ -131,6 +132,7 @@ public class ModEntities {
     public static EntityType<GEButterflyEntity> GE_BUTTERFLY;
     public static EntityType<SilverChariotEntity> SILVER_CHARIOT;
     public static EntityType<SilverChariotEntity> SILVER_CHARIOT_PHARAOH;
+    public static EntityType<SilverChariotEntity> SILVER_CHARIOT_ANUBIS;
     public static EntityType<SilverChariotSwordProjectile> SILVER_CHARIOT_SWORD_PROJECTILE;
     public static EntityType<SilverChariotRapierPlatformEntity> SILVER_CHARIOT_RAPIER_PLATFORM;
     public static EntityType<SilverChariotMountEntity> SC_MOUNT;
@@ -139,6 +141,7 @@ public class ModEntities {
     public static EntityType<SteelBallEntity> STEEL_BALL_PROJECTILE;
     public static EntityType<SpinThrownItemEntity> SPIN_THROWN_ITEM;
     public static EntityType<CarvedBallEntity> CARVED_BALL;
+    public static EntityType<AirLensEntity> AIR_LENS;
     public static EntityType<RoundaboutBulletEntity> ROUNDABOUT_BULLET_ENTITY;
     public static EntityType<BadCompanyBulletEntity> BAD_COMPANY_BULLET_ENTITY;
     public static EntityType<BadCompanyTankMisselEntity> BAD_COMPANY_TANK_MISSEL_ENTITY;

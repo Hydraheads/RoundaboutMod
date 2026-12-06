@@ -6,6 +6,7 @@ import net.hydra.jojomod.event.powers.visagedata.*;
 import net.hydra.jojomod.event.powers.visagedata.aesthetician.*;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.item.paintings.*;
+import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.*;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -65,6 +66,8 @@ public class ForgeItems {
             () -> new StandArrowItem(new Item.Properties().stacksTo(1).durability(5))));
     public static final RegistryObject<Item> STAND_BEETLE_ARROW = addToTab(ITEMS.register("stand_beetle_arrow",
             () -> new StandArrowItem(new Item.Properties().stacksTo(1).durability(5))));
+    public static final RegistryObject<Item> STAND_ARROW_SHARD = addToWIPTab(ITEMS.register("stand_arrow_shard",
+            () -> new StandArrowShardItem(new Item.Properties().stacksTo(1).durability(1))));
 
     public static final RegistryObject<BlockItem> EQUIPPABLE_STONE_MASK_ITEM = addToTab(ITEMS.register("stone_mask",
             () -> new StoneMaskBlockItem(ForgeBlocks.EQUIPPABLE_STONE_MASK_BLOCK.get(),
@@ -502,6 +505,10 @@ public class ForgeItems {
             addToBuildingTab(ITEMS.register("ginkgo_fallen_leaves",
                     () -> new BlockItem(ForgeBlocks.GINKGO_FALLEN_LEAVES.get(),
                             new Item.Properties())));
+    public static final RegistryObject<BlockItem> DIVNATION_TABLE_ITEM =
+            addToWIPTab(ITEMS.register("divination_table",
+                    () -> new BlockItem(ForgeBlocks.DIVINATION_TABLE.get(),
+                            new Item.Properties())));
     public static final RegistryObject<BlockItem> CULTIVATION_POT_ITEM = addToBuildingTab(ITEMS.register("cultivation_pot",
             () -> new BlockItem(ForgeBlocks.CULTIVATION_POT.get(),
                     new Item.Properties()
@@ -813,6 +820,9 @@ public class ForgeItems {
     public static final RegistryObject<Item> MUSIC_DISC_CHAKA_HFTF = addToTab(ITEMS.register("music_disc_chaka_hftf",
             () -> new RecordItem(1, ForgeSounds.CHAKA_HFTF,
                     (new Item.Properties()).stacksTo(1).rarity(Rarity.RARE), 3720)));
+    public static final RegistryObject<Item> MUSIC_DISC_BUCCIARATI_PS2 = addToTab(ITEMS.register("music_disc_bucciarati_ps2",
+            () -> new RecordItem(1, ForgeSounds.BUCCIARATI_PS2,
+                    (new Item.Properties()).stacksTo(1).rarity(Rarity.RARE), 1680)));
 
     public static final RegistryObject<BlockItem> FLESH_BLOCK = addToBuildingTab(ITEMS.register("flesh_block",
             () -> new FleshChunkItem(ForgeBlocks.FLESH_BLOCK.get(),
@@ -1094,8 +1104,18 @@ public class ForgeItems {
             () -> new MaskItem(new Item.Properties().stacksTo(1), new BlackPolnareffVisage(null))));
     public static final RegistryObject<Item> SPEEDWAGON_FOUNDATION_MASK = addToTab(ITEMS.register("speedwagon_foundation_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new SpeedwagonFoundationVisage(null))));
+    public static final RegistryObject<Item> KIRA_PART_FOUR_MASK = addToTab(ITEMS.register(
+            "kira_part_four_mask", () -> new MaskItem(new Item.Properties().stacksTo(1), new KiraPartFourVisage(null))));
+    public static final RegistryObject<Item> KOSAKU_MASK = addToTab(ITEMS.register(
+            "kosaku_mask", () -> new MaskItem(new Item.Properties().stacksTo(1), new KosakuVisage(null))));
+    public static final RegistryObject<Item> KIRASAKU_MASK = addToTab(ITEMS.register(
+            "kirasaku_mask", () -> new MaskItem(new Item.Properties().stacksTo(1), new KirasakuVisage(null))));
+    public static final RegistryObject<Item> HAYATO_KAWAJIRI_MASK = addToTab(ITEMS.register(
+            "hayato_kawajiri_mask", () -> new MaskItem(new Item.Properties().stacksTo(1), new HayatoVisage(null))));
     public static final RegistryObject<Item> POLPO_MASK = addToTab(ITEMS.register("polpo_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new PolpoVisage(null))));
+    public static final RegistryObject<Item> NARANCIA_GHIRGA_MASK = addToTab(ITEMS.register("narancia_ghirga_mask",
+            () -> new MaskItem(new Item.Properties().stacksTo(1), new NaranciaVisage(null))));
     public static final RegistryObject<Item> MISTA_MASK = addToTab(ITEMS.register("mista_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new MistaVisage(null))));
     public static final RegistryObject<Item> ABBACCHIO_MASK = addToTab(ITEMS.register("abbacchio_mask",
@@ -1118,14 +1138,6 @@ public class ForgeItems {
             () -> new MaskItem(new Item.Properties().stacksTo(1), new DiavoloVisage(null))));
     public static final RegistryObject<Item> DOPPIO_MASK = addToTab(ITEMS.register("doppio_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new DoppioVisage(null))));
-    public static final RegistryObject<Item> KIRA_PART_FOUR_MASK = addToTab(ITEMS.register(
-            "kira_part_four_mask", () -> new MaskItem(new Item.Properties().stacksTo(1), new KiraPartFourVisage(null))));
-    public static final RegistryObject<Item> KOSAKU_MASK = addToTab(ITEMS.register(
-            "kosaku_mask", () -> new MaskItem(new Item.Properties().stacksTo(1), new KosakuVisage(null))));
-    public static final RegistryObject<Item> KIRASAKU_MASK = addToTab(ITEMS.register(
-            "kirasaku_mask", () -> new MaskItem(new Item.Properties().stacksTo(1), new KirasakuVisage(null))));
-    public static final RegistryObject<Item> HAYATO_KAWAJIRI_MASK = addToTab(ITEMS.register(
-            "hayato_kawajiri_mask", () -> new MaskItem(new Item.Properties().stacksTo(1), new HayatoVisage(null))));
     public static final RegistryObject<Item> JOHNGALLIA_MASK = addToTab(ITEMS.register("johngallia_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new JohngalliaVisage(null))));
     public static final RegistryObject<Item> JOHNNY_MASK = addToTab(ITEMS.register("johnny_mask",

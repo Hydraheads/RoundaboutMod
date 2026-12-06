@@ -426,7 +426,7 @@ public class PowersKillerQueen extends NewPunchingStand {
         return ClientNetworking.getAppropriateConfig().killerQueenSettings.getMiningTierKq;
     }
 
-    public float getStrayCatAirBubbleSpeed() { return 0.2f;}
+    public float getStrayCatAirBubbleSpeed() { return 0.35f;}
 
     @Override public float getBarrageDamagePlayer(){ return 8; }
 
@@ -1942,6 +1942,12 @@ public class PowersKillerQueen extends NewPunchingStand {
             this.stopSoundsIfNearby(AIRBUBBLE, 100, false);
         }
 
+
+        if (getActivePower() == PowerIndex.POWER_2 && move != PowerIndex.POWER_2 ) {
+            int cdr = ClientNetworking.getAppropriateConfig().killerQueenSettings.mobPlantCooldown / 2;
+
+            this.setCooldown(PowerIndex.SKILL_2, cdr);
+        }
 
         StandEntity stand = getStandEntity(this.self);
 

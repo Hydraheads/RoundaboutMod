@@ -1,6 +1,7 @@
 package net.hydra.jojomod.stand.powers;
 
 import com.google.common.collect.Lists;
+import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.*;
 import net.hydra.jojomod.block.*;
 import net.hydra.jojomod.client.*;
@@ -15,10 +16,7 @@ import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.index.*;
-import net.hydra.jojomod.event.powers.DamageHandler;
-import net.hydra.jojomod.event.powers.ModDamageTypes;
-import net.hydra.jojomod.event.powers.StandPowers;
-import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.event.powers.*;
 import net.hydra.jojomod.item.MaxStandDiscItem;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
@@ -106,7 +104,7 @@ public class PowersSilverChariot extends NewPunchingStand {
             SILVER_CHARIOT_ARM_SUMMON_ATTACK = 103;
 
     public static final byte
-            SKILL_SILVER_CHARIOT_SWORD_SHOOT_INDEX = PowerIndex.SKILL_4_SNEAK;
+            SKILL_SILVER_CHARIOT_SWORD_SHOOT_INDEX = PowerIndex.SKILL_4;
 
     public static final byte
             SWORD_PROJECTILE_STANDARD = 0,
@@ -191,42 +189,42 @@ public class PowersSilverChariot extends NewPunchingStand {
 
     public static float getArmouredPunchCooldown() {
         // return ARMOURED_PUNCH_COOLDOWN;
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotCooldownArmouredModifierPunch;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.cooldownArmouredModifierPunchSC;
     }
 
     public static float getUnarmouredPunchCooldown() {
         // return UNARMOURED_PUNCH_COOLDOWN;
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotCooldownUnarmouredModifierPunch;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.cooldownUnarmouredModifierPunchSC;
     }
 
     public static float getArmouredLastPunchCooldown() {
         // return ARMOURED_LAST_PUNCH_COOLDOWN;
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotCooldownArmouredModifierLastPunch;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.cooldownArmouredModifierLastPunchSC;
     }
 
     public static float getUnarmouredLastPunchCooldown() {
         // return UNARMOURED_LAST_PUNCH_COOLDOWN;
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotCooldownUnarmouredModifierLastPunch;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.cooldownUnarmouredModifierLastPunchSC;
     }
 
     public static float getArmouredBarrageChargeTimeModifier() {
         // return ARMOURED_BARRAGE_CHARGE_TIME_MODIFIER;
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotCooldownArmouredModifierBarrageCharge;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.cooldownArmouredModifierBarrageChargeSC;
     }
 
     public static float getArmouredBarrageCooldownTimeModifier() {
         // return ARMOURED_BARRAGE_COOLDOWN_TIME_MODIFIER;
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotCooldownArmouredModifierBarrageRecoil;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.cooldownArmouredModifierBarrageRecoilSC;
     }
 
     public static float getUnarmouredBarrageChargeTimeModifier() {
         // return UNARMOURED_BARRAGE_CHARGE_TIME_MODIFIER;
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotCooldownUnarmouredModifierBarrageCharge;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.cooldownUnarmouredModifierBarrageChargeSC;
     }
 
     public static float getUnarmouredBarrageCooldownTimeModifier() {
         // return UNARMOURED_BARRAGE_COOLDOWN_TIME_MODIFIER;
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotCooldownUnarmouredModifierBarrageRecoil;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.cooldownUnarmouredModifierBarrageRecoilSC;
     }
 
     public static float getArmouredBarrageDurationTimeModifier() {
@@ -241,12 +239,12 @@ public class PowersSilverChariot extends NewPunchingStand {
 
     public static float getBarrageDamageModifier() {
         // return BARRAGE_DAMAGE_MODIFIER;
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotBarrageDamageModifier;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.barrageDamageModifierSC;
     }
 
     public static float getPunchDamageModifier() {
         // return PUNCH_DAMAGE_MODIFIER;
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotPunchDamageModifier;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.punchDamageModifierSC;
     }
 
     public static float getSneakAttackDamageModifier() {
@@ -256,49 +254,49 @@ public class PowersSilverChariot extends NewPunchingStand {
 
     public static double getSelfThrowMagnitudeModifierX() {
         // return SELF_THROW_MAGNITUDE_MODIFIER_X;
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.selfThrowMagnitudeModifierX;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.selfThrowMagModifierX;
     }
 
     public static double getSelfThrowMagnitudeModifierY() {
         // return SELF_THROW_MAGNITUDE_MODIFIER_Y;
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.selfThrowMagnitudeModifierY;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.selfThrowMagModifierY;
     }
 
     public static double getSelfThrowMagnitudeModifierZ() {
         // return SELF_THROW_MAGNITUDE_MODIFIER_Z;
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.selfThrowMagnitudeModifierZ;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.selfThrowMagModifierZ;
     }
 
     public static double getCooldownUnarmouredModifierSneakAttack() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotCooldownUnarmouredModifierSneakAttack;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.cooldownUnarmouredModifierSneakAttackSC;
     }
 
     public static int getRapierSpinTicksBetweenDamage() {
         // return RAPIER_SPIN_TICKS_BETWEEN_DAMAGE;
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotRapierSpinTicksBetweenDamage;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.rapierSpinTicksBetweenDamageSC;
     }
 
     public static float getRapierSpinBaseDamagePlayers() {
         // return RAPIER_SPIN_DAMAGE_PLAYERS;
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotRapierSpinBaseDamagePlayers;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.rapierSpinBaseDamagePlayersSC;
     }
 
     public static float getRapierSpinDamageMultiplierPlayers() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotRapierSpinDamageMultiplierPlayers * 0.01F;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.rapierSpinDamageMultiplierPlayersSC * 0.01F;
     }
 
     public static float getRapierSpinBaseDamageMobs() {
         // return RAPIER_SPIN_DAMAGE_MOBS;
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotRapierSpinBaseDamageMobs;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.rapierSpinBaseDamageMobsSC;
     }
 
     public static float getRapierSpinDamageMultiplierMobs() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotRapierSpinDamageMultiplierMobs * 0.01F;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.rapierSpinDamageMultiplierMobsSC * 0.01F;
     }
 
     public static float getRapierSpinKnockback() {
         // return RAPIER_SPIN_KNOCKBACK;
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotRapierSpinBaseKnockback;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.rapierSpinBaseKnockbackSC;
     }
 
     public float getRapierSpinStrength(Entity entity) {
@@ -316,11 +314,11 @@ public class PowersSilverChariot extends NewPunchingStand {
     }
 
     public static float getRapierShotDamagePlayers() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotRapierShotBaseDamagePlayers;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.rapierShotBaseDamagePlayersSC;
     }
 
     public static float getRapierShotDamageMobs() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotRapierShotBaseDamageMobs;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.rapierShotBaseDamageMobsSC;
     }
 
     /*
@@ -330,11 +328,11 @@ public class PowersSilverChariot extends NewPunchingStand {
     */
 
     public static float getRapierShotDamageMultiplierPlayers() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotRapierShotDamageMultiplierPlayers * 0.01F;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.rapierShotDamageMultiplierPlayersSC * 0.01F;
     }
 
     public static float getRapierShotDamageMultiplierMobs() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotRapierShotDamageMultiplierMobs * 0.01F;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.rapierShotDamageMultiplierMobsSC * 0.01F;
     }
 
     public float getRapierShotDamage(Entity entity) {
@@ -354,23 +352,23 @@ public class PowersSilverChariot extends NewPunchingStand {
     }
 
     public static float getSwordProjectileSpeedMultiplier() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotRapierShotSpeedMultiplier * 0.01F;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.rapierShotSpeedMultiplierSC * 0.01F;
     }
 
     public static float getRapierSlashBaseDamagePlayers() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotRapierSlashBaseDamagePlayers;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.rapierSlashBaseDamagePlayersSC;
     }
 
     public static float getRapierSlashDamageMultiplierPlayers() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotRapierSlashDamageMultiplierPlayers * 0.01F;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.rapierSlashDamageMultiplierPlayersSC * 0.01F;
     }
 
     public static float getRapierSlashBaseDamageMobs() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotRapierSlashBaseDamageMobs;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.rapierSlashBaseDamageMobsSC;
     }
 
     public static float getRapierSlashDamageMultiplierMobs() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotRapierSlashDamageMultiplierMobs * 0.01F;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.rapierSlashDamageMultiplierMobsSC * 0.01F;
     }
 
     public float getRapierSlashStrength(Entity entity) {
@@ -388,9 +386,9 @@ public class PowersSilverChariot extends NewPunchingStand {
     @Override
     public float getBrawlPunchStrength(Entity entity) {
         if (this.getReducedDamage(entity)){
-            return this.multiplyPowerByStandConfigPlayers(ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotBasePlayerDMGArmSummon);
+            return this.multiplyPowerByStandConfigPlayers(ClientNetworking.getAppropriateConfig().silverChariotSettings.basePlayerDMGArmSummonSC);
         } else {
-            return this.multiplyPowerByStandConfigPlayers(ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotBaseMobDMGArmSummon);
+            return this.multiplyPowerByStandConfigPlayers(ClientNetworking.getAppropriateConfig().silverChariotSettings.baseMobDMGArmSummonSC);
         }
     }
 
@@ -476,6 +474,9 @@ public class PowersSilverChariot extends NewPunchingStand {
             case SilverChariotEntity.PHARAOH -> {
                 return Component.translatable("skins.roundabout.silver_chariot.pharaoh");
             }
+            case SilverChariotEntity.ANUBIS_CHARIOT -> {
+                return Component.translatable("skins.roundabout.silver_chariot.anubis_chariot");
+            }
             default -> {
                 return Component.translatable("skins.roundabout.silver_chariot.part_3");
             }
@@ -497,6 +498,7 @@ public class PowersSilverChariot extends NewPunchingStand {
             return null;
         }
 
+        /*
         $$1.add(SilverChariotEntity.PART_3);
         $$1.add(SilverChariotEntity.PART_3_GREY);
         $$1.add(SilverChariotEntity.PART_3_MANGA);
@@ -518,7 +520,10 @@ public class PowersSilverChariot extends NewPunchingStand {
         $$1.add(SilverChariotEntity.TURQUOISE);
         $$1.add(SilverChariotEntity.YELLOW);
         $$1.add(SilverChariotEntity.PHARAOH);
+        $$1.add(SilverChariotEntity.ANUBIS_CHARIOT);
+        */
 
+        $$1.add(SilverChariotEntity.PART_3);
         if (self instanceof Player player) {
             byte level = ((IPlayerEntity) player).roundabout$getStandLevel();
             ItemStack disc = ((StandUser) player).roundabout$getStandDisc();
@@ -526,19 +531,37 @@ public class PowersSilverChariot extends NewPunchingStand {
                     || !disc.isEmpty() && disc.getItem() instanceof MaxStandDiscItem;
 
             if (level > 1 || bypass) {
-
+                $$1.add(SilverChariotEntity.PART_3_GREY);
+                $$1.add(SilverChariotEntity.PART_3_MANGA);
             }
             if (level > 2 || bypass) {
-
+                $$1.add(SilverChariotEntity.JOJONIUM_A);
+                $$1.add(SilverChariotEntity.AQUA);
+                $$1.add(SilverChariotEntity.AZURE);
+                $$1.add(SilverChariotEntity.BLUE);
+                $$1.add(SilverChariotEntity.CRYSTAL);
             }
             if (level > 3 || bypass) {
-
+                $$1.add(SilverChariotEntity.JOJONIUM_B);
+                $$1.add(SilverChariotEntity.JOJONIUM_C);
+                $$1.add(SilverChariotEntity.TURQUOISE);
+                $$1.add(SilverChariotEntity.PURPLE);
             }
             if (level > 4 || bypass) {
-
+                $$1.add(SilverChariotEntity.PART_5);
+                $$1.add(SilverChariotEntity.ORANGE);
+                $$1.add(SilverChariotEntity.PASSIONE);
+                $$1.add(SilverChariotEntity.SANDY);
+                $$1.add(SilverChariotEntity.YELLOW);
+            }
+            if (level > 5 || bypass) {
+                $$1.add(SilverChariotEntity.PHARAOH);
+                $$1.add(SilverChariotEntity.END_OF_THE_WORLD);
+                $$1.add(SilverChariotEntity.GENESIS_OF_THE_UNIVERSE);
+                $$1.add(SilverChariotEntity.NIGHTMARE);
             }
             if (((IPlayerEntity) player).roundabout$getUnlockedBonusSkin() || bypass) {
-
+                $$1.add(SilverChariotEntity.ANUBIS_CHARIOT);
             }
         }
 
@@ -547,6 +570,9 @@ public class PowersSilverChariot extends NewPunchingStand {
 
     @Override
     public Component getPosName(byte posID) {
+        if (isPiloting()) {
+            return Component.translatable(  "idle.roundabout.passive");
+        }
         if (posID == 1){
             return Component.translatable(  "idle.roundabout.sc_part_3");
         } else if (posID == 2){
@@ -559,10 +585,31 @@ public class PowersSilverChariot extends NewPunchingStand {
     @Override
     public List<Byte> getPosList() {
         List<Byte> $$1 = Lists.newArrayList();
-        $$1.add((byte) 0);
-        $$1.add((byte) 1);
-        $$1.add((byte) 2);
+        if (isPiloting()) {
+            $$1.add((byte) 0);
+        } else {
+            $$1.add((byte) 0);
+            $$1.add((byte) 1);
+            $$1.add((byte) 2);
+        }
         return $$1;
+    }
+
+    @Override
+    public void getSkinInDirection(boolean right, boolean sealed) {
+        if (this.getActivePower() != PowerIndex.NONE) {
+            return;
+        }
+        super.getSkinInDirection(right, sealed);
+    }
+
+    @Override
+    public void getPoseInDirection(boolean right) {
+        // Fix for rapier spin causing Solver Chariot's arm to contort
+        if (this.getActivePower() != PowerIndex.NONE) {
+            return;
+        }
+        super.getPoseInDirection(right);
     }
 
     // Configs
@@ -610,7 +657,8 @@ public class PowersSilverChariot extends NewPunchingStand {
     */
 
     public int getRapierSpinDuration() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotRapierSpinDuration;
+        return 70;
+        // return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotRapierSpinDuration;
     }
 
     @Override
@@ -762,11 +810,11 @@ public class PowersSilverChariot extends NewPunchingStand {
 
     // Cooldowns
     public int getCooldownRapierSpin() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotCooldownRapierSpin;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.cooldownRapierSpinSC;
     }
 
     public int getCooldownRapierSlash() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotCooldownRapierSlash;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.cooldownRapierSlashSC;
     }
 
     /*
@@ -782,11 +830,11 @@ public class PowersSilverChariot extends NewPunchingStand {
     */
 
     public int getCooldownSelfGrab() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotCooldownSelfGrab;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.cooldownSelfGrabSC;
     }
 
     public int getCooldownSelfThrow() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotCooldownSelfThrow;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.cooldownSelfThrowSC;
     }
 
     /*
@@ -804,19 +852,19 @@ public class PowersSilverChariot extends NewPunchingStand {
     }
 
     public int getCooldownSlabCutting() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotCooldownSlabCutting;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.cooldownSlabCuttingSC;
     }
 
     public int getCooldownStatueCutting() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotCooldownStatueCutting;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.cooldownStatueCuttingSC;
     }
 
     public int getCooldownRapierShot() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotCooldownRapierShot;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.cooldownRapierShotSC;
     }
 
     public int getCooldownRapierShotInterrupt() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotCooldownRapierShotInterrupt;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.cooldownRapierShotInterruptSC;
     }
 
     /*
@@ -1027,6 +1075,8 @@ public class PowersSilverChariot extends NewPunchingStand {
         byte sk = ((StandUser) this.getSelf()).roundabout$getStandSkin();
         if (sk == SilverChariotEntity.PHARAOH) {
             return ModEntities.SILVER_CHARIOT_PHARAOH.create(this.getSelf().level());
+        } else if (sk == SilverChariotEntity.ANUBIS_CHARIOT) {
+            return ModEntities.SILVER_CHARIOT_ANUBIS.create(this.getSelf().level());
         }
         return ModEntities.SILVER_CHARIOT.create(this.getSelf().level());
     }
@@ -1091,6 +1141,15 @@ public class PowersSilverChariot extends NewPunchingStand {
             return ModSounds.SILVER_CHARIOT_REBOUND_EVENT;
         }
         return super.getSoundFromByte(soundChoice);
+    }
+
+    @Override
+    protected LivingEntity getSoundEmitter(byte soundNo, boolean onSelf) {
+        if (!onSelf && isPiloting()) {
+            LivingEntity stand = getPilotingStand();
+            if (stand != null && stand.isAlive() && !stand.isRemoved()) return stand;
+        }
+        return super.getSoundEmitter(soundNo, onSelf);
     }
 
     @Override
@@ -1262,7 +1321,7 @@ public class PowersSilverChariot extends NewPunchingStand {
 
     @Override
     public boolean isMiningStand() {
-        return !(isUsableMountEntity(mountEntity)) && !hasHandsOut() && !isRegainingArmourFromDesummon() && !this.onCooldown(SKILL_SILVER_CHARIOT_SWORD_SHOOT_INDEX) && !isPiloting();
+        return !isBusyFromRapierShot() && !isUsableMountEntity(mountEntity) && !hasHandsOut() && !isRegainingArmourFromDesummon() && !this.onCooldown(SKILL_SILVER_CHARIOT_SWORD_SHOOT_INDEX) && !isPiloting();
     }
 
     public boolean canVault2(){
@@ -1391,7 +1450,103 @@ public class PowersSilverChariot extends NewPunchingStand {
     @Override
     public void punchImpact(Entity entity) {
         if (!isPiloting()) {
-            super.punchImpact(entity);
+            // super.punchImpact(entity);
+
+
+            this.setAttackTimeDuring(-10);
+
+            if (entity != null && entity.distanceTo(self) > getReach()+1) {
+                entity = null;
+            }
+            if (entity != null) {
+                float pow;
+                float knockbackStrength;
+                boolean lasthit = false;
+                if (this.getActivePowerPhase() >= this.getActivePowerPhaseMax()) {
+                    /*The last hit in a string has more power and knockback if you commit to it*/
+                    pow = getHeavyPunchStrengthBase(entity);
+                    if (didSummonPunch()) {
+                        if (!MainUtil.getReducedDamage(entity)) {
+                            Roundabout.LOGGER.info("boost");
+                            pow += getPunchStrengthBase(entity) * 2;
+                        }
+                    }
+                    knockbackStrength = 1F;
+                    lasthit = true;
+                } else {
+                    pow = getPunchStrengthBase(entity);
+                    knockbackStrength = 0.2F;
+                }
+                if (StandDamageEntityAttack(entity, pow, 0, this.self)) {
+                    if (entity instanceof LivingEntity LE){
+
+                        if (lasthit){addEXP(2,LE);} else {addEXP(1,LE);}
+                    }
+
+                    takeDeterminedKnockback(this.self, entity, knockbackStrength);
+                } else {
+                    if (this.activePowerPhase >= this.activePowerPhaseMax) {
+                        if (entity instanceof LivingEntity LE) {
+                            StandPowers powers = ((StandUser) LE).roundabout$getStandPowers();
+                            if (powers.interceptGuard()
+                                    && LE.isBlocking() && !((StandUser) LE).roundabout$isGuarding()) {
+                                knockShield2(entity, 60);
+                            } else {
+                                if (powers instanceof PowersWhiteAlbum){
+                                    knockShield2(entity, 80);
+                                } else {
+                                    knockShield2(entity, 40);
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                // This is less accurate raycasting as it is server sided but it is important for particle effects
+                float distMax = this.getDistanceOut(this.self, this.getReach(), false);
+                float halfReach = (float) (distMax * 0.5);
+                Vec3 pointVec = DamageHandler.getRayPoint(self, halfReach);
+                if (!this.self.level().isClientSide) {
+                    sendParticlesIfPossible(self.level(),ParticleTypes.ASH, pointVec.x, pointVec.y, pointVec.z,
+                            1, 0.0, 0.0, 0.0, 1);
+                }
+            }
+
+            SoundEvent SE;
+            float pitch = 1F;
+            float volume = 0.95F;
+            if (this.activePowerPhase >= this.activePowerPhaseMax) {
+
+                if (!this.self.level().isClientSide()) {
+                    playTheLastHitSound();
+                }
+
+                if (entity != null) {
+                    SE = getPunchLandLastSound();
+                    pitch = getPunchLandLastPitch();
+                    volume = getPunchLandLastVolume();
+                } else {
+                    SE = ModSounds.PUNCH_2_SOUND_EVENT;
+                }
+            } else {
+                if (entity != null) {
+                    SE = getPunchLandSound();
+                    pitch = getPunchLandPitch();
+                    volume = getPunchLandVolume();
+                } else {
+                    SE = getPunchMissSound();
+                }
+            }
+
+            if (!this.self.level().isClientSide()) {
+                if (entity != null) {
+                    hitParticles(entity);
+                } else {
+                }
+                playSoundIfPossible(self.level(),null, this.self.blockPosition(), SE, SoundSource.PLAYERS, volume, pitch);
+            }
+
+
             return;
         }
 
@@ -1409,6 +1564,12 @@ public class PowersSilverChariot extends NewPunchingStand {
             if (this.getActivePowerPhase() >= this.getActivePowerPhaseMax()) {
                 /*The last hit in a string has more power and knockback if you commit to it*/
                 pow = getHeavyPunchStrength(entity);
+                if (didSummonPunch()) {
+                    if (!MainUtil.getReducedDamage(entity)) {
+                        Roundabout.LOGGER.info("boost");
+                        pow += getPunchStrengthBase(entity) * 2;
+                    }
+                }
                 knockbackStrength = 1F;
                 lasthit = true;
             } else {
@@ -1824,19 +1985,21 @@ public class PowersSilverChariot extends NewPunchingStand {
                 "instruction.roundabout.press_skill_air", StandIcons.SILVER_CHARIOT_VAULT,3,level,bypas));
         $$1.add(drawSingleGUIIcon(context,18,leftPos+96+startPos,topPos+80,getSelfGrabLevel(), "ability.roundabout.silver_chariot_self_grab",
                 "instruction.roundabout.press_skill_crouch", StandIcons.SILVER_CHARIOT_SELF_GRAB,3,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+96+startPos,topPos+99,0, "ability.roundabout.silver_chariot_self_throw",
+                "instruction.roundabout.press_attack_silver_chariot_self_throw", StandIcons.SILVER_CHARIOT_SELF_THROW,0,level,bypas));
         /*
         $$1.add(drawSingleGUIIcon(context,18,leftPos+115+startPos,topPos+118,getLeapLevel(), "ability.roundabout.stand_leap_rebound",
                 "instruction.roundabout.press_skill_rebound", StandIcons.STAND_LEAP_REBOUND_STAR_PLATINUM,3,level,bypas));
         */
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+96+startPos,topPos+99,getArmRenderLevel(), "ability.roundabout.silver_chariot_arm_summon",
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+96+startPos,topPos+118,getArmRenderLevel(), "ability.roundabout.silver_chariot_arm_summon",
                 "instruction.roundabout.press_skill_block", StandIcons.SILVER_CHARIOT_ARM_SUMMON,3,level,bypas));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+96+startPos,topPos+118,getRapierShotLevel(), "ability.roundabout.silver_chariot_rapier_shot",
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+115+startPos,topPos+80,getRapierShotLevel(), "ability.roundabout.silver_chariot_rapier_shot",
                 "instruction.roundabout.press_skill", StandIcons.SILVER_CHARIOT_SWORD_PROJECTILE,4,level,bypas));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+115+startPos,topPos+80,getRapierShotLevel(), "ability.roundabout.silver_chariot_rapier_shot_platform",
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+115+startPos,topPos+99,getRapierShotLevel(), "ability.roundabout.silver_chariot_rapier_shot_platform",
                 "instruction.roundabout.press_skill_crouch", StandIcons.SILVER_CHARIOT_SWORD_PROJECTILE_PLATFORM,4,level,bypas));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+115+startPos,topPos+99,getStatueCuttingLevel(), "ability.roundabout.silver_chariot_statue_cutting",
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+115+startPos,topPos+118,getStatueCuttingLevel(), "ability.roundabout.silver_chariot_statue_cutting",
                 "instruction.roundabout.press_skill_block", StandIcons.SILVER_CHARIOT_STATUE_CUTTING,4,level,bypas));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+115+startPos,topPos+118,0, "ability.roundabout.mining",
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+134+startPos,topPos+80,0, "ability.roundabout.mining",
                 "instruction.roundabout.hold_attack", StandIcons.SILVER_CHARIOT_MINING,0,level,bypas));
 
         /*
@@ -2183,7 +2346,7 @@ public class PowersSilverChariot extends NewPunchingStand {
 
     @Override
     public void renderAttackHud(GuiGraphics context, Player playerEntity, int scaledWidth, int scaledHeight, int ticks, int vehicleHeartCount, float flashAlpha, float otherFlashAlpha) {
-        if (isRegainingArmourFromDesummon() || onCooldown(SKILL_SILVER_CHARIOT_SWORD_SHOOT_INDEX)) {
+        if (isRegainingArmourFromDesummon()) {
             return;
         }
 
@@ -2476,6 +2639,9 @@ public class PowersSilverChariot extends NewPunchingStand {
         */
         if (moveStarted) moveStarted = false;
         if (move == PowerIndex.BARRAGE_CHARGE_2 || move == PowerIndex.BARRAGE_2) return false;
+        if (!this.self.level().isClientSide() && this.getActivePower() == SILVER_CHARIOT_RAPIER_SPIN) {
+            this.stopSoundsIfNearby(RAPIER_SPIN_SOUND, 100, false);
+        }
         if (move == SILVER_CHARIOT_SWORD_PROJECTILE_TYPE_CHANGE) {
             swordProjectileToggle();
         }
@@ -2679,13 +2845,16 @@ public class PowersSilverChariot extends NewPunchingStand {
         if (this.selfThrowButtonAttackGraceTicks > 3) {
             // return;
         }
+        if (freezeAttackInput > 0) {
+            return;
+        }
         if (isRegainingArmourFromDesummon()) {
             return;
         }
-        if (keyIsDown && isUsableMountEntity(mountEntity) && this.self.getVehicle() == mountEntity) {
+        if (keyIsDown && isUsableMountEntity(mountEntity)) {
             StandEntity standEntity = this.getStandEntity(self);
             if (freezeAttackInput > -1) {
-                this.freezeAttackInput = 1;
+                // this.freezeAttackInput = 1;
             }
             if (freezeAttackInput < 0) {
                 if (isUsableMountEntity(mountEntity)) {
@@ -2693,12 +2862,22 @@ public class PowersSilverChariot extends NewPunchingStand {
                     consumeClickInput = true;
                 }
             }
-            if (this.canAttack() || isUsableStand(standEntity)) {
+            mountEntity.ejectPassengers();
+            mountEntity.discard();
+            mountEntity = null;
 
-            }
+            // bigLeap(this.getSelf(), 20, 1);
+
+            // ((StandUser) this.getSelf()).roundabout$setLeapTicks(((StandUser) this.getSelf()).roundabout$getMaxLeapTicks());
+            // ((StandUser) this.getSelf()).roundabout$setLeapIntentionally(true);
+            // ((StandUser) this.getSelf()).roundabout$tryPower(SILVER_CHARIOT_THROW_USER, true);
+            // tryPowerPacket(SILVER_CHARIOT_THROW_USER);
+            // animateStand(SilverChariotEntity.SC_USER_THROW);
+            // poseStand(OffsetIndex.LOOSE_NOLEAN);
 
             this.tryPower(PowerIndex.ATTACK, true);
             tryPowerPacket(PowerIndex.ATTACK);
+            return;
         }
         if (onCooldown(SKILL_SILVER_CHARIOT_SWORD_SHOOT_INDEX)) {
             // return;
@@ -2719,9 +2898,11 @@ public class PowersSilverChariot extends NewPunchingStand {
                         if (this.getActivePower() == SILVER_CHARIOT_RAPIER_SHOT_HOLD) {
                             tryPower(SILVER_CHARIOT_RAPIER_SHOT, true);
                             tryPowerPacket(SILVER_CHARIOT_RAPIER_SHOT);
+                            return;
                         } else if (this.getActivePower() == SILVER_CHARIOT_RAPIER_SHOT_PLATFORM_HOLD) {
                             tryPower(SILVER_CHARIOT_RAPIER_SHOT_PLATFORM, true);
                             tryPowerPacket(SILVER_CHARIOT_RAPIER_SHOT_PLATFORM);
+                            return;
                         }
                     }
                 }
@@ -3700,13 +3881,16 @@ public class PowersSilverChariot extends NewPunchingStand {
 
     public void rapierSpinServer() {
         // this.setAttackTimeDuring(-10);
-        this.setAttackTimeDuring(-this.getRapierSpinDuration());
+        // this.setAttackTimeDuring(-this.getRapierSpinDuration());
+        this.setAttackTimeDuring(0);
         this.setActivePower(SILVER_CHARIOT_RAPIER_SPIN);
+        this.animateStand(SilverChariotEntity.SC_RAPIER_SPIN);
         LivingEntity origin = actionOrigin();
         if (!this.self.level().isClientSide()) {
-            this.animateStand(SilverChariotEntity.SC_RAPIER_SPIN);
+            // this.animateStand(SilverChariotEntity.SC_RAPIER_SPIN);
             // playStandUserOnlySoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false,true);
             playSoundIfPossible(self.level(),null, origin.blockPosition(), ModSounds.SILVER_CHARIOT_RAPIER_SPIN_EVENT, SoundSource.PLAYERS, 1F, (float) (1.2f + Math.random() * 0.03f));
+            // playSoundsIfNearby(RAPIER_SPIN_SOUND, 20, false);
             // sendParticlesIfPossible(self.level(), ModParticles.VACUUM, origin.getX(), origin.getY(), origin.getZ(),4, 0, 0, 0, 0.5);
         }
     }
@@ -3782,12 +3966,13 @@ public class PowersSilverChariot extends NewPunchingStand {
         int angle = 40;
         LivingEntity origin = actionOrigin();
         Vec3 pointVec = DamageHandler.getRayPoint(origin, dist);
-        Vec3 pointVec2 = DamageHandler.getRayPoint(origin, Math.max(0.6,dist-1.5));
+        Vec3 pointVec2 = DamageHandler.getRayPoint(origin, Math.max(0.6,dist-0.5));
         // this.setCooldown(PowerIndex.SKILL_1, this.getCooldownRapierSpin());
         if (!this.self.level().isClientSide()) {
             if (this.attackTimeDuring <= this.getRapierSpinDuration()) {
-                if (this.attackTimeDuring % 20 == 0) {
+                if (this.attackTimeDuring >= 32 && this.attackTimeDuring % 32 == 0 && this.attackTimeDuring <= getRapierSpinDuration() - 32) {
                     playSoundIfPossible(self.level(),null, origin.blockPosition(), ModSounds.SILVER_CHARIOT_RAPIER_SPIN_EVENT, SoundSource.PLAYERS, 1F, (float) (1.2f + Math.random() * 0.03f));
+                    // playSoundsIfNearby(RAPIER_SPIN_SOUND, 20, false);
                 }
                 // if (this.self instanceof Player) {
                 this.destroyProjectilesAndDamageEntities(
@@ -3804,12 +3989,17 @@ public class PowersSilverChariot extends NewPunchingStand {
                         (this.getSelf().getEyePosition().x - pointVec.x)*1.4F, (this.getSelf().getEyePosition().y - pointVec.y)*1.4F, (this.getSelf().getEyePosition().z - pointVec.z)*1.4F,
                         0.08);
             } else {
+                this.stopSoundsIfNearby(RAPIER_SPIN_SOUND, 20, false);
+                this.setPowerNone();
+            }
+            /* else {
                 this.setCooldown(PowerIndex.SKILL_1, this.getCooldownRapierSpin());
                 if (this.getSelf() instanceof Player) {
                     S2CPacketUtil.sendCooldownSyncPacket(((ServerPlayer) this.getSelf()), PowerIndex.SKILL_1, this.getCooldownRapierSpin());
                 }
                 this.setPowerNone();
             }
+            */
         }
     }
 
@@ -4099,6 +4289,9 @@ public class PowersSilverChariot extends NewPunchingStand {
         if (this.selfThrowButtonAttackGraceTicks > 60) {
             // return false;
         }
+        if (freezeAttackInput > 0) {
+            // return false;
+        }
         if (isRegainingArmourFromDesummon()) {
             return false;
         }
@@ -4155,7 +4348,7 @@ public class PowersSilverChariot extends NewPunchingStand {
         }
         */
         // if (!onCooldown(PowerIndex.SKILL_3) && freezeAttackInput <= 0  && (isUsableMountEntity(mountEntity)) && this.activePower != SILVER_CHARIOT_THROW_USER) {
-        if (canExecuteMoveWithLevel(getSelfGrabLevel()) && freezeAttackInput <= 0  && (isUsableMountEntity(mountEntity)) && this.activePower != SILVER_CHARIOT_THROW_USER) {
+        if (canExecuteMoveWithLevel(getSelfGrabLevel()) && (isUsableMountEntity(mountEntity) || this.activePower == SILVER_CHARIOT_SELF_GRAB) && this.activePower != SILVER_CHARIOT_THROW_USER) {
             // Self throw ability
             int cdr = getCooldownSelfThrow();
             boolean jojoveinLikeKeys = !ClientNetworking.getAppropriateConfig().generalStandSettings.standJumpAndDashShareCooldown;
@@ -4173,6 +4366,12 @@ public class PowersSilverChariot extends NewPunchingStand {
                     this.setCooldown(PowerIndex.GLOBAL_DASH, cdr);
                 }
 
+                if (isUsableMountEntity(mountEntity)) {
+                    mountEntity.ejectPassengers();
+                    mountEntity.discard();
+                    mountEntity = null;
+                }
+
                 bonusLeapCount = 3;
                 freezeAttackInput = 20;
                 if (!this.self.level().isClientSide()) {
@@ -4182,10 +4381,48 @@ public class PowersSilverChariot extends NewPunchingStand {
                     this.setCooldown(PowerIndex.SKILL_3, cdr);
                 }
                 bigLeap(this.getSelf(), 20, 1);
+
+                int degrees = (int) (this.getSelf().getYHeadRot() % 360);
+                int degreesY = (int) (this.getSelf().getXRot());
+                float ybias = 1F;
+                // float ybias = (90F - Math.abs(degreesY)) / 90F;
+                float strength = 1.0F;
+
+                MainUtil.takeUnresistableKnockbackWithY2(self,
+                        Mth.sin(((degreesY * ((float) Math.PI / 180)))) * strength * getSelfThrowMagnitudeModifierX(),
+                        Mth.sin(degrees * ((float) Math.PI / 180)) * strength * getSelfThrowMagnitudeModifierY(),
+                        -Mth.cos((degreesY * ((float) Math.PI / 180))) * strength * getSelfThrowMagnitudeModifierZ()
+                        );
+
+                /*
+                if ((self instanceof Player || self instanceof Illusioner || ((TimeStop) this.getSelf().level()).CanTimeStopEntity(self))) {
+                    ((IEntityAndData) self).roundabout$setQVec(new Vec3(Mth.sin(((degrees * ((float) Math.PI / 180)))),
+                            Mth.sin(degreesY * ((float) Math.PI / 180)),
+                            -Mth.cos((degrees * ((float) Math.PI / 180)))));
+                    ((IEntityAndData) self).roundabout$setQVecParams(new Vec3(strength * (0.5 + (ybias / 2)) * getSelfThrowMagnitudeModifierX(),
+                            ybias * getSelfThrowMagnitudeModifierY(),
+                            0.85F * getSelfThrowMagnitudeModifierZ()));
+
+                } else {
+                    MainUtil.takeUnresistableKnockbackWithYBias(self, strength * (0.5 + (ybias / 2)),
+                            Mth.sin(((degrees * ((float) Math.PI / 180)))) * getSelfThrowMagnitudeModifierX(),
+                            Mth.sin(degreesY * ((float) Math.PI / 180)) * getSelfThrowMagnitudeModifierY(),
+                            -Mth.cos((degrees * ((float) Math.PI / 180))) * getSelfThrowMagnitudeModifierZ(),
+                            ybias);
+                }
+                */
+
                 ((StandUser) this.getSelf()).roundabout$setLeapTicks(((StandUser) this.getSelf()).roundabout$getMaxLeapTicks());
                 ((StandUser) this.getSelf()).roundabout$setLeapIntentionally(true);
-                ((StandUser) this.getSelf()).roundabout$tryPower(SILVER_CHARIOT_THROW_USER, true);
-                tryPowerPacket(SILVER_CHARIOT_THROW_USER);
+                // ((StandUser) this.getSelf()).roundabout$tryPower(SILVER_CHARIOT_THROW_USER, true);
+                // tryPowerPacket(SILVER_CHARIOT_THROW_USER);
+                animateStand(SilverChariotEntity.SC_USER_THROW);
+                poseStand(OffsetIndex.LOOSE_NOLEAN);
+                if (this.getSelf() instanceof Player) {
+                    S2CPacketUtil.sendGenericIntToClientPacket(((ServerPlayer) this.getSelf()),
+                            PacketDataIndex.S2C_INT_ATD, -10);
+                }
+                this.setAttackTimeDuring(-10);
                 return true;
             }
 
@@ -4334,16 +4571,10 @@ public class PowersSilverChariot extends NewPunchingStand {
                 impactTimeStamp = self.level().getGameTime();
                 attackTargetId = 0;
                 if (PowerTypes.hasHandsActive(self)){
-                    // refreshArms();
-                    // swingStandHands();
-                    if (!SilverChariotEntity.isPart5Skin(this.getStandUserSelf().roundabout$getStandSkin())) {
-                        self.swing(InteractionHand.MAIN_HAND, true);
-                    } else {
-                        // Should use the left arm for part 5 skins
-                        self.swing(this.self.getMainArm() == HumanoidArm.RIGHT ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, true);
-                    }
+                    refreshArms();
+                    swingStandHands();
                 } else {
-                    // self.swing(InteractionHand.MAIN_HAND, true);
+                    self.swing(InteractionHand.MAIN_HAND, true);
                 }
                 if (entity != null) {
                     if (entity.distanceTo(self) > 3.8) {
@@ -4842,11 +5073,10 @@ public class PowersSilverChariot extends NewPunchingStand {
         // this.setAttackTimeDuring(-20);
         this.setActivePower(SILVER_CHARIOT_SELF_GRAB);
         if (!this.self.level().isClientSide() && !this.isPiloting()) {
-            this.setCooldown(PowerIndex.SKILL_4, this.getCooldownSelfGrab());
+            this.setCooldown(PowerIndex.SKILL_3, this.getCooldownSelfGrab());
             this.setSelfCarryMode(true);
             StandEntity standEntity = ((StandUser) this.getSelf()).roundabout$getStand();
             if (standEntity != null && standEntity.isAlive() && !standEntity.isRemoved() && standEntity instanceof SilverChariotEntity silverChariot) {
-                Entity entity = this.getSelf();
                 silverChariot.setSelfCarryMode(true);
             }
 
@@ -4856,7 +5086,9 @@ public class PowersSilverChariot extends NewPunchingStand {
             this.animateStand(SilverChariotEntity.SC_USER_CARRY);
 
             if (this.mountEntity != null && this.mountEntity.isAlive() && !this.mountEntity.isRemoved()) {
+                this.mountEntity.ejectPassengers();
                 this.mountEntity.discard();
+                this.mountEntity = null;
             } else {
             }
 
@@ -4886,12 +5118,13 @@ public class PowersSilverChariot extends NewPunchingStand {
     public boolean selfThrowServer() {
         this.setAttackTimeDuring(-10);
         this.animateStand(SilverChariotEntity.SC_USER_THROW);
-        // this.setActivePower(SILVER_CHARIOT_THROW_USER);
-        if (!this.self.level().isClientSide() && this.activePower == SILVER_CHARIOT_SELF_GRAB) {
+        this.setActivePower(SILVER_CHARIOT_THROW_USER);
+        if (!this.self.level().isClientSide()) {
             // setCooldown(PowerIndex.SKILL_4, this.getCooldownSelfThrow());
             if (isUsableMountEntity(mountEntity)) {
                 mountEntity.ejectPassengers();
                 mountEntity.discard();
+                mountEntity = null;
                 if (this.getStandEntity(self) instanceof SilverChariotEntity silverChariot) {
                     silverChariot.setOffsetType(OffsetIndex.LOOSE_NOLEAN);
                 }
@@ -5087,6 +5320,7 @@ public class PowersSilverChariot extends NewPunchingStand {
         vec3= new Vec3(
                 vec3.x*mult*getSelfThrowMagnitudeModifierX(),
                 0.6+Math.max(vec3.y,0)*mult*getSelfThrowMagnitudeModifierY(),
+                // vec3.y*mult*getSelfThrowMagnitudeModifierY(),
                 vec3.z*mult*getSelfThrowMagnitudeModifierZ()
         );
 
@@ -5175,17 +5409,17 @@ public class PowersSilverChariot extends NewPunchingStand {
     public float armSummonDamage(Entity entity) {
         if (this.getReducedDamage(entity)) {
             return levelupDamageMod(
-                    multiplyPowerByStandConfigPlayers(ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotBasePlayerDMGArmSummon)
+                    multiplyPowerByStandConfigPlayers(ClientNetworking.getAppropriateConfig().silverChariotSettings.basePlayerDMGArmSummonSC)
             );
         } else {
             return levelupDamageMod(
-                    multiplyPowerByStandConfigMobs(ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotBaseMobDMGArmSummon)
+                    multiplyPowerByStandConfigMobs(ClientNetworking.getAppropriateConfig().silverChariotSettings.baseMobDMGArmSummonSC)
             );
         }
     }
 
     public int armSummonAttackMaxTicks() {
-        return Math.max(1, ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotAttackMaxTicksArmSummon);
+        return Math.max(1, ClientNetworking.getAppropriateConfig().silverChariotSettings.attackMaxTicksArmSummonSC);
     }
 
     public void armSummonSetAttack() {
@@ -5206,6 +5440,16 @@ public class PowersSilverChariot extends NewPunchingStand {
 
     public boolean getArmSummonActive() {
         return armSummonActive;
+    }
+
+    public static float getSilverChariotArmSummonAmt(Entity entity, float partialTicks) {
+        float heyFull = 0;
+        if (entity instanceof LivingEntity LE) {
+            StandUser user = ((StandUser) LE);
+            boolean hasSilverChariotArmSummonOut = user.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PSC.getArmSummonActive();
+            int silverChariotArmSummonTicks = MainUtil.getWornStandVanishticksSafe(user, PowersSilverChariot.class);
+        }
+        return heyFull;
     }
 
     public void armSummonClient() {
@@ -5292,7 +5536,7 @@ public class PowersSilverChariot extends NewPunchingStand {
     @Override
     public void addAdditionalSaveData(CompoundTag $$0) {
         super.addAdditionalSaveData($$0);
-        // $$0.putBoolean("armSummonActive", armSummonActive);
+        $$0.putBoolean("armSummonActive", armSummonActive);
         $$0.putBoolean("hasArmsOut",hasArmsOut);
         $$0.putBoolean("isRenderingArms",isRenderingArms);
         // $$0.putBoolean("armoured", armoured);
@@ -5301,11 +5545,9 @@ public class PowersSilverChariot extends NewPunchingStand {
     @Override
     public void readAdditionalSaveData(CompoundTag $$0) {
         super.readAdditionalSaveData($$0);
-        /*
         if ($$0.contains("armSummonActive")) {
             armSummonActive = $$0.getBoolean("armSummonActive");
         }
-        */
         if ($$0.contains("hasArmsOut")) {
             hasArmsOut = $$0.getBoolean("hasArmsOut");
         }
@@ -5549,6 +5791,25 @@ public class PowersSilverChariot extends NewPunchingStand {
             }
             this.hasRapier = false;
             syncRapierStatus(RAPIER_NOT_ACTIVE);
+        }
+    }
+
+
+
+    public void secretSkinUnlockTrigger() {
+        if (this.getSelf() instanceof Player PE) {
+            StandUser user = ((StandUser) PE);
+            IPlayerEntity ipe = ((IPlayerEntity) PE);
+
+            ipe.roundabout$setUnlockedBonusSkin(true);
+            playSoundIfPossible(self.level(),null, self.getX(), self.getY(),
+                    self.getZ(), ModSounds.UNLOCK_SKIN_EVENT, self.getSoundSource(), 2.0F, 1.0F);
+
+            user.roundabout$setStandSkin(SilverChariotEntity.ANUBIS_CHARIOT);
+            ((ServerPlayer) ipe).displayClientMessage(
+                    Component.translatable("unlock_skin.roundabout.silver_chariot.anubis"), true
+            );
+            user.roundabout$summonStand(self.level(), true, false);
         }
     }
 

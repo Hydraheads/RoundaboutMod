@@ -38,24 +38,11 @@ public class BCTroop extends MultipleTypeStand {
         super(entityType, world);
     }
 
-    private static final EntityDataAccessor<Byte> CURRENT_TACTIC =
-            SynchedEntityData.defineId(BCTroop.class, EntityDataSerializers.BYTE);
 
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
-        this.entityData.define(CURRENT_TACTIC, (byte)0);
-    }
 
-    public byte getCurrentTactic() {
-        return this.entityData.get(CURRENT_TACTIC);
-    }
-    public void setCurrentTactic(byte value) {
-        this.entityData.set(CURRENT_TACTIC, value);
-        if (value == BadCompanyTactics.STOP.id || value == BadCompanyTactics.RETURN.id) {
-            getNavigation().stop();
-            setTarget(null);
-        }
     }
 
     public boolean validatePowers(LivingEntity user){
@@ -107,16 +94,13 @@ public class BCTroop extends MultipleTypeStand {
     }
     public void tick() {
         super.tick();
-        if (!isDisplay && ((getCurrentTactic() == BadCompanyTactics.RETURN.id) && distanceTo(getUser()) < 1.8
-                || (getUser() != null && MainUtil.cheapDistanceTo2(this.getX(), this.getZ(), getUser().getX(), getUser().getZ())
+        if (!isDisplay && ((getUser() != null && MainUtil.cheapDistanceTo2(this.getX(), this.getZ(), getUser().getX(), getUser().getZ())
                 > getMaximumRange()))) {
             discard();
         }
-        if (fireCooldown > 0) {
-            fireCooldown--;
-        }else {
-            performAttack();
-        }
+
+        if (fireCooldown > 0) { fireCooldown--; }
+        else { performAttack(); }
 
         float pitch = this.getXRot();
         float yaw = this.getYRot();
@@ -242,6 +226,7 @@ public class BCTroop extends MultipleTypeStand {
         BadCompanyBulletEntity bullet = new BadCompanyBulletEntity(level(), getUser());
         level().addFreshEntity(bullet);
         bullet.absMoveTo(positionShoot.x, positionShoot.y, positionShoot.z);
+        bullet.setInitialPos(positionShoot);
         bullet.shoot(targetPosition.x - positionShoot.x, targetPosition.y - positionShoot.y, targetPosition.z - positionShoot.z, 3.5F, 1.25F);
         level().playSound(null, this.blockPosition(), getFireSound(), SoundSource.PLAYERS, getFireSoundVolume(), getFireSoundPitch());
     }
