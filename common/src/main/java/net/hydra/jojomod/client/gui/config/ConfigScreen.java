@@ -38,18 +38,14 @@ public class ConfigScreen extends Screen {
         int startX = (this.width - totalWidth) / 2;
         int y = this.height - buttonHeight - padding;
 
-        this.searchBox = new EditBox(this.font, this.width / 2 - 100, this.height / 2 - 10, 200, 20, Component.translatable("config.roundabout.major.search"));
+        this.searchBox = new EditBox(this.font, this.width / 2 - 170, 10, 340, 20, Component.translatable("config.roundabout.major.search"));
         this.searchBox.setMaxLength(256);
         if (lastScreen instanceof ConfigScreen CS) {
             if (CS.searchBox != null) {
                 searchBox.setValue(CS.searchBox.getValue());
             }
         }
-        searchBox.setResponder(s -> {
-            this.listWidget = new ConfigListWidget(this, this.minecraft, selectedType, searchBox == null ? "" : searchBox.getValue());
-        });
-
-        this.addRenderableWidget(searchBox);
+        searchBox.setResponder(s -> refresh());
 
         this.listWidget = new ConfigListWidget(this, this.minecraft, selectedType, searchBox == null ? "" : searchBox.getValue());
         this.addRenderableWidget(listWidget);
@@ -91,6 +87,13 @@ public class ConfigScreen extends Screen {
         this.addRenderableWidget(doneButton);
         this.addRenderableWidget(configTypeButton);
         this.addRenderableWidget(resetButton);
+        this.addRenderableWidget(searchBox);
+    }
+
+    public void refresh() {
+        if (listWidget != null) {
+            listWidget.refresh(selectedType, searchBox == null ? "" : searchBox.getValue());
+        }
     }
 
     @Override

@@ -26,17 +26,22 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
     private final ConfigScreen parent;
     private final HashMap<String, Object> configFields = new HashMap<>();
     private final ConfigType configType;
-    private final String searchEntry;
+    private String searchEntry;
 
     public static int constant1 = 340;
     public static int constant2 = constant1-40;
 
     public ConfigListWidget(ConfigScreen parent, Minecraft client, ConfigType selectedType, String search) {
-        super(client, constant1, parent.height, 20, parent.height - 40, 32);
+        super(client, constant1, parent.height, 40, parent.height - 40, 32);
         this.setLeftPos((parent.width - constant1) / 2);
         this.parent = parent;
         this.configType = selectedType;
-        this.searchEntry = search;
+        refresh(selectedType, search);
+    }
+
+    public void refresh(ConfigType selectedType, String search) {
+        clearEntries();
+        searchEntry = search;
 
         switch (selectedType)
         {
@@ -115,7 +120,6 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
         if (selectedType == ConfigType.COMMON) {
             this.addEntry(new AdvenceConfigEntry(ConfigManager.getAdvenceConfigPath()));
         }
-
     }
 
     private boolean validateSearch(String entryName) {
@@ -127,6 +131,8 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
 
         return x.contains(q);
     }
+
+
 
     @Override
     public int getRowWidth() {
