@@ -101,14 +101,14 @@ public class Aesthetician extends StandUsingNPC {
     @Override
     public void rollTheSkin(){
         if (!(this instanceof AyaNPC)){
-            RandomSource $$5 = this.level().getRandom();
-            if ($$5.nextFloat() < 0.2F) {
+            double $$5 = Math.random();
+            if ($$5 < 0.2F) {
                 setSkinNumber(2);
-            } else if ($$5.nextFloat() < 0.4F) {
+            } else if ($$5 < 0.4F) {
                 setSkinNumber(3);
-            } else if ($$5.nextFloat() < 0.6F) {
+            } else if ($$5 < 0.6F) {
                 setSkinNumber(4);
-            } else if ($$5.nextFloat() < 0.8F) {
+            } else if ($$5 < 0.8F) {
                 setSkinNumber(5);
             }
         }
