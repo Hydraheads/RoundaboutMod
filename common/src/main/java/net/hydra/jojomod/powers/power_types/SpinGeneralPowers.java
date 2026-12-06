@@ -802,23 +802,19 @@ public class SpinGeneralPowers extends GeneralPowers {
     // used to make the square green while spinning a steel ball
     @Override
     public ResourceLocation getIconYes(int slot){
-        if ((slot == 1 || slot == 2 || slot == 3 || slot == 4) && isBallSpinning()){
-            return StandIcons.SQUARE_GREEN;
+        // used to highlight which throw is active
+        if(isBallSpinning()) {
+            if (slot == 1 && this.selectedThrowType == THROW_STRAIGHT && isBallSpinning()
+                || slot == 2 && this.selectedThrowType == THROW_BOOMERANG && isBallSpinning()
+                || slot == 3 && this.selectedThrowType == THROW_SPIRAL && isBallSpinning()) {
+                    return StandIcons.SQUARE_GREEN;
+            }
         }
         return super.getIconYes(slot);
     }
 
     @Override
     public boolean isAttackIneptVisually(byte activeP, int slot) {
-        // used to highlight which throw is active
-        if(isBallSpinning()) {
-            if ((slot == 2 || slot == 3) && this.selectedThrowType == THROW_STRAIGHT)
-                return true;
-            if ((slot == 1 || slot == 3) && this.selectedThrowType == THROW_BOOMERANG)
-                return true;
-            if ((slot == 1 || slot == 2) && this.selectedThrowType == THROW_SPIRAL)
-                return true;
-        }
         return super.isAttackIneptVisually(activeP, slot);
     }
 
