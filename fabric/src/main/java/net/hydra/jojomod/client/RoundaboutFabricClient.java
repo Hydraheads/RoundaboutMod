@@ -67,6 +67,7 @@ public class RoundaboutFabricClient implements ClientModInitializer {
                 ModBlocks.CULTIVATED_CHERRY_SAPLING,
                 ModBlocks.CULTIVATED_OAK_SAPLING,
                 ModBlocks.CULTIVATED_LOCACACA,
+                ModBlocks.CULTIVATED_JUNGLE_SAPLING,
                 ModBlocks.FOG_TRAP,
                 ModBlocks.POISON_TRAIL_MUSHROOM,
                 ModBlocks.GLASS_DOOR,
