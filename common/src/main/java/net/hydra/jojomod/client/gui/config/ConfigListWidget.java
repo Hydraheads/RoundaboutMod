@@ -18,6 +18,7 @@ import net.minecraft.network.chat.Component;
 
 import java.lang.reflect.Field;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
@@ -40,6 +41,8 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
     }
 
     public void refresh(ConfigType selectedType, String search) {
+        double scrollAmount = getScrollAmount();
+
         clearEntries();
         searchEntry = search;
 
@@ -83,20 +86,21 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
                 } else if(!field.isAnnotationPresent(Hidden.class)) {
 
                     Object nestedObject = field.get(instance);
-                    this.addEntry(new CommentEntry(entryName));
-
+                    boolean groupApproved = validateSearch(entryName);
+                    ArrayList<Field> approvedFields = new ArrayList<>();
+                    if (groupApproved) {
+                        this.addEntry(new CommentEntry(entryName));
+                    }
                     if (nestedObject == null) {
                         continue;
                     }
-
-                    boolean groupApproved = validateSearch(entryName);
 
                     for (Field clazzField : nestedObject.getClass().getFields()) {
                         clazzField.setAccessible(true);
                         Object clazzValue = clazzField.get(nestedObject);
                         if (!clazzField.isAnnotationPresent(Hidden.class)) {
-                            String entryNameNested = Component.translatable("config.roundabout." + clazzField.getName() + ".name").getString();
-                            if (validateSearch(entryNameNested) || groupApproved) {
+
+                            if (groupApproved) {
                                 if (clazzValue instanceof Boolean) {
                                     this.addEntry(new BooleanEntry(clazzField, nestedObject));
                                 } else if (clazzValue instanceof Integer || clazzValue instanceof Float) {
@@ -104,10 +108,31 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
                                 } else if (clazzValue instanceof String) {
                                     this.addEntry(new StringEntry(clazzField, nestedObject));
                                 }
+                            }else {
+                                String entryNameNested = Component.translatable("config.roundabout." + clazzField.getName() + ".name").getString();
+                                if (validateSearch(entryNameNested)) {
+                                    approvedFields.add(clazzField);
+                                }
                             }
                         }
                     }
+                    if (!groupApproved) {
+                        if (!approvedFields.isEmpty()) {
+                            this.addEntry(new CommentEntry(entryName));
+                        }
+                        for (Field clazzField : approvedFields) {
+                            clazzField.setAccessible(true);
+                            Object clazzValue = clazzField.get(nestedObject);
 
+                            if (clazzValue instanceof Boolean) {
+                                this.addEntry(new BooleanEntry(clazzField, nestedObject));
+                            } else if (clazzValue instanceof Integer || clazzValue instanceof Float) {
+                                this.addEntry(new NumberEntry(clazzField, nestedObject));
+                            } else if (clazzValue instanceof String) {
+                                this.addEntry(new StringEntry(clazzField, nestedObject));
+                            }
+                        }
+                    }
                 }
 
             } catch (IllegalAccessException e) {
@@ -119,6 +144,10 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
         }
         if (selectedType == ConfigType.COMMON) {
             this.addEntry(new AdvenceConfigEntry(ConfigManager.getAdvenceConfigPath()));
+        }
+
+        if (scrollAmount > getMaxScroll()) {
+            setScrollAmount((double) getMaxScroll());
         }
     }
 

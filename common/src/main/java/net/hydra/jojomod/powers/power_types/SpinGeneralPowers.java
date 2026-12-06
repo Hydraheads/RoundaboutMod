@@ -6,12 +6,9 @@ import net.hydra.jojomod.access.IAbstractArrowAccess;
 import net.hydra.jojomod.access.IGravityEntity;
 import net.hydra.jojomod.access.IMob;
 import net.hydra.jojomod.access.IPlayerEntity;
-import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.gui.PowerInventoryScreen;
 import net.hydra.jojomod.entity.AirLensEntity;
-import net.hydra.jojomod.entity.DNACreationEntity;
-import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.UnburnableProjectile;
 import net.hydra.jojomod.entity.projectile.GasolineCanEntity;
 import net.hydra.jojomod.entity.projectile.GasolineSplatterEntity;
@@ -34,6 +31,7 @@ import net.hydra.jojomod.util.S2CPacketUtil;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
@@ -49,23 +47,18 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
-import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Fireball;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.levelgen.feature.trunkplacers.StraightTrunkPlacer;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector2i;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -145,6 +138,11 @@ public class SpinGeneralPowers extends GeneralPowers {
     @Override
     public void tickPower() {
         super.tickPower();
+        if (this.self != null && this.self.level().isClientSide() && this.self instanceof Player) {
+            if (!isControllingBoomerang()) {
+                syncBoomerangHoldClient(false);
+            }
+        }
     }
 
     // tick power end
@@ -247,6 +245,19 @@ public class SpinGeneralPowers extends GeneralPowers {
         return super.setPowerOther(move, lastMove);
     }
 
+    @Override
+    public boolean interceptAttack() {
+        return isControllingBoomerang();
+    }
+
+    @Override
+    public void buttonInputAttack(boolean keyIsDown, Options options) {
+        if (isControllingBoomerang()) {
+            syncBoomerangHoldClient(keyIsDown);
+        }
+        syncBoomerangHoldClient(false);
+    }
+
     // for boomerang throw start
 
     public void syncBoomerangHoldClient(boolean holding) {
@@ -268,6 +279,33 @@ public class SpinGeneralPowers extends GeneralPowers {
 
     public boolean isActiveBoomerang(SteelBallEntity ball) {
         return ball != null && this.activeBoomerangUUID != null && this.activeBoomerangUUID.equals(ball.getUUID());
+    }
+
+    public boolean isControllingBoomerang() {
+        if (this.self == null || this.activeBoomerangUUID == null) {
+            return false;
+        }
+        if (this.self.level() instanceof ServerLevel serverLevel) {
+            if (serverLevel.getEntity(this.activeBoomerangUUID) instanceof SteelBallEntity ball && ball.isAlive() && ball.isBoomerangControllable()) {
+                return true;
+            }
+            this.activeBoomerangUUID = null;
+            return false;
+        }
+        for (SteelBallEntity ball : this.self.level().getEntitiesOfClass(SteelBallEntity.class, this.self.getBoundingBox().inflate(96.0D))) {
+            if (this.activeBoomerangUUID.equals(ball.getUUID()) && ball.isAlive() && ball.isBoomerangControllable()) {
+                return true;
+            }
+        }
+        this.activeBoomerangUUID = null;
+        return false;
+    }
+
+    public void clearActiveBoomerang(SteelBallEntity ball) {
+        if (ball != null && this.activeBoomerangUUID != null && this.activeBoomerangUUID.equals(ball.getUUID())) {
+            this.activeBoomerangUUID = null;
+            this.holdingBoomerangAttack = false;
+        }
     }
 
     // for boomerang throw end
@@ -802,23 +840,19 @@ public class SpinGeneralPowers extends GeneralPowers {
     // used to make the square green while spinning a steel ball
     @Override
     public ResourceLocation getIconYes(int slot){
-        if ((slot == 1 || slot == 2 || slot == 3 || slot == 4) && isBallSpinning()){
-            return StandIcons.SQUARE_GREEN;
+        // used to highlight which throw is active
+        if(isBallSpinning()) {
+            if (slot == 1 && this.selectedThrowType == THROW_STRAIGHT && isBallSpinning()
+                || slot == 2 && this.selectedThrowType == THROW_BOOMERANG && isBallSpinning()
+                || slot == 3 && this.selectedThrowType == THROW_SPIRAL && isBallSpinning()) {
+                    return StandIcons.SQUARE_GREEN;
+            }
         }
         return super.getIconYes(slot);
     }
 
     @Override
     public boolean isAttackIneptVisually(byte activeP, int slot) {
-        // used to highlight which throw is active
-        if(isBallSpinning()) {
-            if ((slot == 2 || slot == 3) && this.selectedThrowType == THROW_STRAIGHT)
-                return true;
-            if ((slot == 1 || slot == 3) && this.selectedThrowType == THROW_BOOMERANG)
-                return true;
-            if ((slot == 1 || slot == 2) && this.selectedThrowType == THROW_SPIRAL)
-                return true;
-        }
         return super.isAttackIneptVisually(activeP, slot);
     }
 

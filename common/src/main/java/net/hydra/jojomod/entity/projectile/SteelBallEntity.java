@@ -53,6 +53,8 @@ public class SteelBallEntity extends AbstractArrow {
             SynchedEntityData.defineId(SteelBallEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Byte> DATA_THROW_TYPE =
             SynchedEntityData.defineId(SteelBallEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> DATA_BOOMERANG_PHASE =
+            SynchedEntityData.defineId(SteelBallEntity.class, EntityDataSerializers.BYTE);
 
     private int bounceCount = 0;
     private int critBounceCount = 0;
@@ -143,6 +145,7 @@ public class SteelBallEntity extends AbstractArrow {
         this.entityData.define(DATA_TECH_STATE, TECH_NONE);
         this.entityData.define(DATA_ANCHORED_FACE, Direction.UP);
         this.entityData.define(DATA_THROW_TYPE, SpinGeneralPowers.THROW_STRAIGHT);
+        this.entityData.define(DATA_BOOMERANG_PHASE, (byte) 0);
     }
 
     @Override
@@ -157,6 +160,15 @@ public class SteelBallEntity extends AbstractArrow {
         boolean isSpiral = getThrowType() == SpinGeneralPowers.THROW_SPIRAL;
         boolean isBoomerang = getThrowType() == SpinGeneralPowers.THROW_BOOMERANG;
         int maxFlightTicks = isSpiral ? 28 : 15;
+
+        if (isBoomerang && owner instanceof Player player
+                && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spinPowers) {
+            if (isBoomerangControllable()) {
+                spinPowers.setActiveBoomerang(this);
+            } else {
+                spinPowers.clearActiveBoomerang(this);
+            }
+        }
 
         if (!this.level().isClientSide) {
             if (isBoomerang) {
@@ -1220,6 +1232,22 @@ public class SteelBallEntity extends AbstractArrow {
         if (this.pickup != Pickup.ALLOWED) {
             super.tickDespawn();
         }
+    }
+
+    public void setBoomerangPhase(byte phase) {
+        this.boomerangPhase = phase;
+        this.entityData.set(DATA_BOOMERANG_PHASE, phase);
+    }
+
+    public byte getBoomerangPhase() {
+        return this.level().isClientSide ? this.entityData.get(DATA_BOOMERANG_PHASE) : this.boomerangPhase;
+    }
+
+    public boolean isBoomerangControllable() {
+        return getThrowType() == SpinGeneralPowers.THROW_BOOMERANG
+                && !this.boomerangWallReset
+                && !this.isNoPhysics()
+                && getBoomerangPhase() == 0;
     }
 
     public void setThrowType(byte throwType) {

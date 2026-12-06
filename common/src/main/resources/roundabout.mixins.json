@@ -63,6 +63,7 @@
     "access.AccessWalkAnimationState",
     "access.AccessWoodType",
     "access.AnvilMenuAccessor",
+    "access.FlowingFluidAccessor",
     "achtung.AchtungBambooSaplingBlock",
     "achtung.AchtungBambooStalkBlock",
     "achtung.AchtungBushBlock",

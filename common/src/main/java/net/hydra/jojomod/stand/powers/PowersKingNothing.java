@@ -847,24 +847,13 @@ public class PowersKingNothing extends NewDashPreset {
                 if (bentity instanceof RandomizableContainerBlockEntity CO && !chestHasItem) {
                     checked++;
                     if (bstate.hasProperty(ChestBlock.TYPE) && bstate.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
-                        boolean isLeft = bstate.getValue(ChestBlock.TYPE) == ChestType.LEFT;
-                        switch (bstate.getValue(ChestBlock.FACING)) {
-                            case NORTH -> {
-                                otherChestPos = isLeft ? pos.east() : pos.west();
-                                xSpreadBonus += 0.2f;
-                            }
-                            case SOUTH -> {
-                                otherChestPos = isLeft ? pos.west() : pos.east();
-                                xSpreadBonus += 0.2f;
-                            }
-                            case WEST -> {
-                                otherChestPos = isLeft ? pos.north() : pos.south();
-                                zSpreadBonus += 0.2f;
-                            }
-                            case EAST -> {
-                                otherChestPos = isLeft ? pos.south() : pos.north();
-                                zSpreadBonus += 0.2f;
-                            }
+                        Direction otherChestDirection = ChestBlock.getConnectedDirection(bstate);
+                        otherChestPos = pos.relative(otherChestDirection);
+                        if (otherChestDirection.getAxis() == Direction.Axis.X) {
+                            xSpreadBonus += 0.2f;
+                        }
+                        else if (otherChestDirection.getAxis() == Direction.Axis.Z) {
+                            zSpreadBonus += 0.2f;
                         }
                     }
                     for (int i = 0; i < CO.getContainerSize(); i++) {
