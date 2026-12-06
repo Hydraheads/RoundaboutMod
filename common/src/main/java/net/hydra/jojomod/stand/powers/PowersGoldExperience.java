@@ -2188,7 +2188,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
         float punchRange = 4.5F;
 
         Entity targetInCrosshair = getTargetEntity(this.self, punchRange);
-        BlockHitResult blockHit = this.getRayBlockOutline(this.self, punchRange);
+        BlockHitResult blockHit = this.getRayBlockHit(this.self, punchRange);
 
         boolean hittingBlockSurface = blockHit.getType() == HitResult.Type.BLOCK
                 && blockHit.getDirection() == Direction.UP
