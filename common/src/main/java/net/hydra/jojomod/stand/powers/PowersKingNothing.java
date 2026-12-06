@@ -6,6 +6,7 @@ import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IAccessKeyMapping;
 import net.hydra.jojomod.access.IBucketItem;
 import net.hydra.jojomod.access.IGravityEntity;
+import net.hydra.jojomod.block.CultivationPotBlock;
 import net.hydra.jojomod.block.FancyLighterBlock;
 import net.hydra.jojomod.block.FogBlock;
 import net.hydra.jojomod.client.ClientNetworking;
@@ -2249,6 +2250,12 @@ public class PowersKingNothing extends NewDashPreset {
     private void memorizeBlock(BlockPos blockPos) {
         if (!isClient()) {
             Block block = this.getSelf().level().getBlockState(blockPos).getBlock();
+            if (block instanceof FlowerPotBlock FB) {
+                block = FB.getContent();
+            }
+            else if (block instanceof CultivationPotBlock CB) {
+                block = CB.getContent();
+            }
             block = MainUtil.KING_NOTHING_BLOCK_SNIFF_OVERRIDES.getOrDefault(block, block);
             if (isMemorizableBlock(block)) {
                 if (this.getSelf() instanceof ServerPlayer pl) {
@@ -2378,9 +2385,15 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public boolean isInBlockGroup(Block block) {
+        return isInBlockGroup(block, true);
+    }
+
+    private boolean isInBlockGroup(Block block, boolean doRecursion) {
         return block.equals(getActiveSlot().getBlock())
                 || (getActiveSlot().getBlock() instanceof SignBlock SBA && block instanceof SignBlock SBB
                 && SignBlock.getWoodType(SBA).equals(SignBlock.getWoodType(SBB)))
+                || (doRecursion && block instanceof FlowerPotBlock FP && isInBlockGroup(FP.getContent(), false))
+                || (doRecursion && block instanceof CultivationPotBlock CB && isInBlockGroup(CB.getContent(), false))
                 || MainUtil.KING_NOTHING_BLOCK_KEYS.containsKey(block)
                 && MainUtil.KING_NOTHING_BLOCK_GROUPS.get(
                         MainUtil.KING_NOTHING_BLOCK_KEYS.get(block)).contains(getActiveSlot().getBlock());

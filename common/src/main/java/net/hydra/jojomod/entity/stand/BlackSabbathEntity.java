@@ -942,7 +942,7 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
     private static final EntityDataAccessor<Boolean> MUST_UNRENDER =
             SynchedEntityData.defineId(BlackSabbathEntity.class, EntityDataSerializers.BOOLEAN);
     public final Boolean getUnrender() {
-        return this.entityData.get(MUST_UNRENDER);
+        return this.entityData.get(MUST_UNRENDER) || !MainUtil.isGravityNormal(this);
     }
     public final void setUnrender(Boolean bool) {
         this.entityData.set(MUST_UNRENDER, bool);
@@ -1322,6 +1322,7 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
     protected PathNavigation createNavigation(Level $$0) {
         BlackSabbathNavigation nav = new BlackSabbathNavigation(this, $$0);
         nav.setAvoidLight(true);
+        nav.setAvoidSun(true);
         return nav;
     }
 
@@ -1387,32 +1388,40 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
                 double x = lent.getX() + Math.cos(angle) * distance;
                 double z = lent.getZ() + Math.sin(angle) * distance;
                 int baseY = Mth.floor(lent.getY());
-                for (int yOffset = 0; yOffset <= radius - 1; yOffset++) {
+                for (int yOffset = 0; yOffset <= 2; yOffset++) {
                     double y = Mth.floor(baseY + yOffset);
                     Vec3 candidate = new Vec3(x, y, z);
                     BlockPos bpos = BlockPos.containing(x, y, z);
                     var blockState = this.level().getBlockState(bpos);
+                    BlockPos bposXtra = BlockPos.containing(x, y - 0.1f, z);
+                    var blockStateXtra = this.level().getBlockState(bposXtra);
                     AABB yesbox = ModEntities.BLACK_SABBATH.getAABB(lent.getX(), lent.getY(), lent.getZ());
                     AABB testBox = yesbox.move(
                             candidate.x - lent.getX(),
                             candidate.y - lent.getY(),
                             candidate.z - lent.getZ()
                     );
-                    if (level.noCollision(lent, testBox) && !blockState.isAir() && pbs.checkIfBposIsInDark(candidate)) {
+                    if (level.noCollision(lent, testBox) && !blockStateXtra.isAir() && pbs.checkIfBposIsInDark(candidate)) {
                         return candidate;
                     } else {
-                        for (int yOffset2 = -1; yOffset2 >= -radius - 1; yOffset2--) {
+                        for (int yOffset2 = 0; yOffset2 >= -2; yOffset2--) {
+                            double distance2 = minDistance
+                                    + Math.sqrt(Math.random()) * (radius - minDistance);
+                            double x2 = lent.getX() + Math.cos(angle) * distance2;
+                            double z2 = lent.getZ() + Math.sin(angle) * distance2;
                             double y2 = Mth.floor(baseY + yOffset2);
-                            Vec3 candidate2 = new Vec3(x, y2, z);
-                            BlockPos bpos2 = BlockPos.containing(x, y2, z);
+                            Vec3 candidate2 = new Vec3(x2, y2, z2);
+                            BlockPos bpos2 = BlockPos.containing(x2, y2, z2);
                             var blockState2 = this.level().getBlockState(bpos2);
+                            BlockPos bposXtra2 = BlockPos.containing(x2, y2 - 0.1f, z2);
+                            var blockStateXtra2 = this.level().getBlockState(bposXtra2);
                             AABB yesbox2 = ModEntities.BLACK_SABBATH.getAABB(lent.getX(), lent.getY(), lent.getZ());
                             AABB testBox2 = yesbox2.move(
                                     candidate2.x - lent.getX(),
                                     candidate2.y - lent.getY(),
                                     candidate2.z - lent.getZ()
                             );
-                            if (level.noCollision(lent, testBox2) && !blockState2.isAir() && pbs.checkIfBposIsInDark(candidate)) {
+                            if (level.noCollision(lent, testBox2) && !blockStateXtra2.isAir() && pbs.checkIfBposIsInDark(candidate)) {
                                 return candidate2;
                             }
                         }
@@ -1432,6 +1441,13 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
                 if(!level().isClientSide()) {
                     setUnrender(false);
                 }
+            }
+        }
+        if(getUnrender()){
+            setSpawnPos(null);
+        } else {
+            if(isBlackSabbathUnderLight()){
+                tickSafeBlockCheck();
             }
         }
         if(getUnrender() || (lungeTicks < 20 && lungeTicks > 1)){
@@ -1910,11 +1926,57 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
             }
         }
     }
+
+    private Vec3 spawnPos = null;
+
+    public Vec3 getSpawnPos() {
+        return spawnPos;
+    }
+
+    public void setSpawnPos(Vec3 vec3) {
+        spawnPos = vec3;
+    }
+
+    void tickSafeBlockCheck(){
+        if(getSpawnPos() != null){
+            if(this.getUser() != null && ((StandUser)this.getUser()).roundabout$getStandPowers() instanceof PowersBlackSabbath pbs) {
+                BlockPos bpos = BlockPos.containing(getSpawnPos().x, getSpawnPos().y, getSpawnPos().z);
+                var blockState = this.level().getBlockState(bpos);
+                BlockPos bposXtra = BlockPos.containing(getSpawnPos().x, getSpawnPos().y - 0.1f, getSpawnPos().z);
+                var blockStateXtra = this.level().getBlockState(bposXtra);
+                AABB yesbox = ModEntities.BLACK_SABBATH.getAABB(this.getX(), this.getY(), this.getZ());
+                AABB testBox = yesbox.move(
+                        getSpawnPos().x - this.getX(),
+                        getSpawnPos().y - this.getY(),
+                        getSpawnPos().z - this.getZ()
+                );
+                if(level() instanceof ServerLevel sl){
+                if((findBlackSabbathRandomPosition(sl, this, 8) != null)) {
+                    Vec3 vec = findBlackSabbathRandomPosition(sl, this, 8);
+                    if (vec != null) {
+                        if (MainUtil.cheapDistanceTo(vec.x, vec.y, vec.z, this.getX(), this.getY(), this.getZ()) < MainUtil.cheapDistanceTo(getSpawnPos().x, getSpawnPos().y, getSpawnPos().z, this.getX(), this.getY(), this.getZ())){
+                            setSpawnPos(vec);
+                        }
+                    }
+                }
+                }
+                if (!(this.level().noCollision(this, testBox)) || blockStateXtra.isAir() || !pbs.checkIfBposIsInDark(getSpawnPos())) {
+                    setSpawnPos(null);
+                }
+            }
+        }
+    }
+
     protected void moveToSafe() {
         if(this.getUser() != null && ((StandUser)this.getUser()).roundabout$getStandPowers() instanceof PowersBlackSabbath pbs){
             if(this.level() instanceof ServerLevel sl) {
                 if(findBlackSabbathRandomPosition(sl, this, 8) != null){
-                        bsMove(findBlackSabbathRandomPosition(sl, this, 8));
+                    if(getSpawnPos() == null){
+                        setSpawnPos(findBlackSabbathRandomPosition(sl, this, 8));
+                    }
+                }
+                if(getSpawnPos() != null){
+                    bsMove(getSpawnPos());
                 }
             }
         }
@@ -1929,7 +1991,7 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
             if(!isBlackSabbathUnderLight()) {
                 ticksUntilNextPathRecalculation = 5;
             } else {
-                ticksUntilNextPathRecalculation = 7;
+                ticksUntilNextPathRecalculation = 5;
             }
             Path newPath;
             if(targetPos != null) {

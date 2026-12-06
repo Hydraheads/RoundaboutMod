@@ -50,23 +50,6 @@ public class BadCompanyBulletEntityRenderer extends EntityRenderer<BadCompanyBul
             this.model.renderToBuffer($$3, $$6, $$5, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
             $$3.popPose();
 
-            // for rendering the bullet trail
-            Vec3 anchor = $$0.getPosition($$2);
-            List<Vec3> points = $$0.getTrailPoints();
-
-            if (points != null && points.size() >= 2) {
-                $$3.pushPose();
-                TrailRenderer.drawTrailRaw(
-                        anchor,
-                        points,
-                        $$3.last(),
-                        $$5,
-                        $$2,
-                        TrailRenderer.Settings.BC_BULLETS,
-                        $$4
-                );
-                $$3.popPose();
-            }
 
             super.render($$0, $$1, $$2, $$3, $$4, $$5);
         }

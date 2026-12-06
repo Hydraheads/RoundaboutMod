@@ -231,10 +231,11 @@ public class ClientEffectUtil {
             PoseStack poseStack,
             MultiBufferSource buffer,
             Camera camera,
-            List<BlockPos> blockPositions,
+            BlockPos pos1,
+            BlockPos pos2,
             float r, float g, float b, float a
     ) {
-        if (blockPositions == null || blockPositions.isEmpty()) return;
+        if (pos1 == null || pos2 == null) return;
 
         Vec3 cameraPos = camera.getPosition();
         poseStack.pushPose();
@@ -250,53 +251,55 @@ public class ClientEffectUtil {
         BufferBuilder bufferBuilder = tesselator.getBuilder();
         bufferBuilder.begin(VertexFormat.Mode.DEBUG_LINES, DefaultVertexFormat.POSITION_COLOR);
 
-        for (BlockPos pos : blockPositions) {
-            float x0 = pos.getX();
-            float y0 = pos.getY();
-            float z0 = pos.getZ();
-            float x1 = x0 + 1.0F;
-            float y1 = y0 + 1.0F;
-            float z1 = z0 + 1.0F;
+        boolean pos1IsMinX = pos1.getX() < pos2.getX();
+        boolean pos1IsMinY = pos1.getY() < pos2.getY();
+        boolean pos1IsMinZ = pos1.getZ() < pos2.getZ();
 
-            // Bottom 4 edges
-            bufferBuilder.vertex(matrix, x0, y0, z0).color(r, g, b, a).endVertex();
-            bufferBuilder.vertex(matrix, x1, y0, z0).color(r, g, b, a).endVertex();
+        float x0 = (pos1IsMinX ? pos1 : pos2).getX();
+        float y0 = (pos1IsMinY ? pos1 : pos2).getY();
+        float z0 = (pos1IsMinZ ? pos1 : pos2).getZ();
+        float x1 = (!pos1IsMinX ? pos1 : pos2).getX() + 1.0F;
+        float y1 = (!pos1IsMinY ? pos1 : pos2).getY() + 1.0F;
+        float z1 = (!pos1IsMinZ ? pos1 : pos2).getZ() + 1.0F;
 
-            bufferBuilder.vertex(matrix, x1, y0, z0).color(r, g, b, a).endVertex();
-            bufferBuilder.vertex(matrix, x1, y0, z1).color(r, g, b, a).endVertex();
+        // Bottom 4 edges
+        bufferBuilder.vertex(matrix, x0, y0, z0).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x1, y0, z0).color(r, g, b, a).endVertex();
 
-            bufferBuilder.vertex(matrix, x1, y0, z1).color(r, g, b, a).endVertex();
-            bufferBuilder.vertex(matrix, x0, y0, z1).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x1, y0, z0).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x1, y0, z1).color(r, g, b, a).endVertex();
 
-            bufferBuilder.vertex(matrix, x0, y0, z1).color(r, g, b, a).endVertex();
-            bufferBuilder.vertex(matrix, x0, y0, z0).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x1, y0, z1).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x0, y0, z1).color(r, g, b, a).endVertex();
 
-            // Top 4 edges
-            bufferBuilder.vertex(matrix, x0, y1, z0).color(r, g, b, a).endVertex();
-            bufferBuilder.vertex(matrix, x1, y1, z0).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x0, y0, z1).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x0, y0, z0).color(r, g, b, a).endVertex();
 
-            bufferBuilder.vertex(matrix, x1, y1, z0).color(r, g, b, a).endVertex();
-            bufferBuilder.vertex(matrix, x1, y1, z1).color(r, g, b, a).endVertex();
+        // Top 4 edges
+        bufferBuilder.vertex(matrix, x0, y1, z0).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x1, y1, z0).color(r, g, b, a).endVertex();
 
-            bufferBuilder.vertex(matrix, x1, y1, z1).color(r, g, b, a).endVertex();
-            bufferBuilder.vertex(matrix, x0, y1, z1).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x1, y1, z0).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x1, y1, z1).color(r, g, b, a).endVertex();
 
-            bufferBuilder.vertex(matrix, x0, y1, z1).color(r, g, b, a).endVertex();
-            bufferBuilder.vertex(matrix, x0, y1, z0).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x1, y1, z1).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x0, y1, z1).color(r, g, b, a).endVertex();
 
-            // Vertical 4 edges
-            bufferBuilder.vertex(matrix, x0, y0, z0).color(r, g, b, a).endVertex();
-            bufferBuilder.vertex(matrix, x0, y1, z0).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x0, y1, z1).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x0, y1, z0).color(r, g, b, a).endVertex();
 
-            bufferBuilder.vertex(matrix, x1, y0, z0).color(r, g, b, a).endVertex();
-            bufferBuilder.vertex(matrix, x1, y1, z0).color(r, g, b, a).endVertex();
+        // Vertical 4 edges
+        bufferBuilder.vertex(matrix, x0, y0, z0).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x0, y1, z0).color(r, g, b, a).endVertex();
 
-            bufferBuilder.vertex(matrix, x1, y0, z1).color(r, g, b, a).endVertex();
-            bufferBuilder.vertex(matrix, x1, y1, z1).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x1, y0, z0).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x1, y1, z0).color(r, g, b, a).endVertex();
 
-            bufferBuilder.vertex(matrix, x0, y0, z1).color(r, g, b, a).endVertex();
-            bufferBuilder.vertex(matrix, x0, y1, z1).color(r, g, b, a).endVertex();
-        }
+        bufferBuilder.vertex(matrix, x1, y0, z1).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x1, y1, z1).color(r, g, b, a).endVertex();
+
+        bufferBuilder.vertex(matrix, x0, y0, z1).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x0, y1, z1).color(r, g, b, a).endVertex();
 
         tesselator.end();
 

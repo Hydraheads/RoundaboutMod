@@ -160,12 +160,7 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        goalSelector.addGoal(2, new RangedAttackGoal(this, 0.8, 5, attackRange) {
-            @Override
-            public boolean canUse() {
-                return super.canUse() && getCurrentTactic() != BadCompanyTactics.RETURN.id;
-            }
-        });
+        goalSelector.addGoal(2, new RangedAttackGoal(this, 0.8, 5, attackRange));
     }
 
     public double getAttributeValue(Attribute $$0) {

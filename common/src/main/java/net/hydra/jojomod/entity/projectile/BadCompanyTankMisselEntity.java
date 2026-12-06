@@ -2,6 +2,7 @@ package net.hydra.jojomod.entity.projectile;
 
 import net.hydra.jojomod.access.IAbstractArrowAccess;
 import net.hydra.jojomod.access.IEnderMan;
+import net.hydra.jojomod.access.ITrailedEntity;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.entity.KingCrimsonCloneEntity;
 import net.hydra.jojomod.entity.ModEntities;
@@ -18,6 +19,7 @@ import net.hydra.jojomod.stand.powers.PowersRatt;
 import net.hydra.jojomod.stand.powers.presets.NewPunchingStand;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.TrailData;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -48,15 +50,13 @@ import net.minecraft.world.phys.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class BadCompanyTankMisselEntity extends AbstractArrow {
+public class BadCompanyTankMisselEntity extends AbstractArrow  implements ITrailedEntity {
 
+    private final TrailData trailData = new TrailData(10, 10);
 
-    /// trails
-    private final List<Vec3> trailPoints = new ArrayList<>();
-    private static final int MAX_TRAIL_POINTS = 10;
-    public List<Vec3> getTrailPoints() {
-        return this.trailPoints;
-    }
+    private Vec3 initialPos = null;
+    private float maxDistance = 6.5f;
+    public void setInitialPos(Vec3 pos) { initialPos = pos; }
 
     private static final EntityDataAccessor<Integer> ROUNDABOUT$SUPER_THROWN = SynchedEntityData.defineId(BadCompanyTankMisselEntity.class, EntityDataSerializers.INT);
 
@@ -373,6 +373,8 @@ public class BadCompanyTankMisselEntity extends AbstractArrow {
                 || MainUtil.cheapDistanceTo2(this.getX(), this.getZ(), getOwner().getX(), getOwner().getZ()) > BCTroop.getMaximumRangeBullets()
                 || (!((StandUser)getOwner()).roundabout$getActive())) {
             discard();
+        }else if (!level().isClientSide() && initialPos != null && distanceToSqr(initialPos) > (maxDistance*maxDistance)) {
+            discard();
         }
 
         if (isRemoved()) { return; }
@@ -386,17 +388,17 @@ public class BadCompanyTankMisselEntity extends AbstractArrow {
             this.setDeltaMovement(delta);
         }
 
-        /// trail ticking
-        if (this.level().isClientSide()) {
-            if (!this.isRemoved()) {
-                this.trailPoints.add(this.position());
-                if (this.trailPoints.size() > MAX_TRAIL_POINTS) {
-                    this.trailPoints.remove(0);
-                }
-            }
-        }
 
     }
 
+    // trail stuff
+    @Override
+    public TrailData roundabout$getTrailData() {
+        return this.trailData;
+    }
 
+    @Override
+    public boolean roundabout$shouldStopTrail() {
+        return this.inGround;
+    }
 }

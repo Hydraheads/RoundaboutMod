@@ -4,6 +4,7 @@ import net.hydra.jojomod.block.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -23,4 +24,13 @@ public class AchtungCropBlock {
             cir.setReturnValue(true);
         }
     }
+    /**Fix planting carrots on achtunged blocks*/
+    @Inject(method = "mayPlaceOn", at = @At("HEAD"), cancellable = true)
+    public void roundabout$mayPlaceOn(BlockState $$0, BlockGetter $$1, BlockPos $$2, CallbackInfoReturnable<Boolean> cir) {
+        BlockState blockstate = $$1.getBlockState($$2.below());
+        if (blockstate.is(ModBlocks.INVISIBLOCK)){
+            cir.setReturnValue(false);
+        }
+    }
+
 }

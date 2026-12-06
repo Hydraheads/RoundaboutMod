@@ -308,6 +308,8 @@ public class ForgeBlocks {
     public static final RegistryObject<Block> CULTIVATED_OAK_SAPLING = BLOCKS.register("cultivated_oak_sapling",
             () -> ModBlocks.cultivationPot(Blocks.OAK_SAPLING)
     );
+    public static final RegistryObject<Block> CULTIVATED_JUNGLE_SAPLING = BLOCKS.register("cultivated_jungle_sapling",
+            () -> ModBlocks.cultivationPot(Blocks.JUNGLE_SAPLING));
 
     public static final RegistryObject<Block> MELON_PARFAIT = BLOCKS.register("melon_parfait",
             () -> MELON_PARFAIT_PROPERTIES);
