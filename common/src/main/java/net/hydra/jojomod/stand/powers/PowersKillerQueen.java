@@ -5405,10 +5405,11 @@ public class PowersKillerQueen extends NewPunchingStand {
             }
 
             DamageSource dmg = ModDamageTypes.of(level, ModDamageTypes.EXPLOSIVE_STAND, this.getSelf());
+            DamageSource dmgSneak = ModDamageTypes.of(level, ModDamageTypes.EXPLOSIVE_STAND_SNEAK, this.getSelf());
 
             for (LivingEntity LE : ExplosionUtil.explosionHurtBaseWithMulti(
                     config.sneakyKilling,
-                    vPos, dmg, level, damage,
+                    vPos, dmg, dmgSneak, level, damage,
                     0.1f + (0.3f * bombSize), (0.6f + (float)bombSize * 0.9f) * rangeModifier,
                     multiplyPowerByStandConfigMobs(1.5f), multiplyPowerByStandConfigPlayers(1), isItemDestructionEnabled()
             )) {
@@ -5441,7 +5442,7 @@ public class PowersKillerQueen extends NewPunchingStand {
 
                 if (target instanceof LivingEntity LE && config.sneakyKilling
                         && (!LE.hasLineOfSight(this.getSelf()) || LE.distanceTo(self) > 28) && !isBoss) {
-                    desintegrationDmg = ModDamageTypes.of(level, ModDamageTypes.KQ_EXPLOSION, null);
+                    desintegrationDmg = ModDamageTypes.of(level, ModDamageTypes.KQ_EXPLOSION_SNEAK, this.getSelf());
                 }
 
                 if (target instanceof Player pl) {
