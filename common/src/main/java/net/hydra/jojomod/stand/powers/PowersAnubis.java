@@ -262,7 +262,8 @@ public class PowersAnubis extends NewDashPreset {
         return this.getActivePower() == PowerIndex.GUARD
                 || this.getActivePower() == PowersAnubis.CLEAVE
                 || this.getActivePower() == PowersAnubis.SPIN
-                || this.getActivePower() == PowersAnubis.FLURRY;
+                || this.getActivePower() == PowersAnubis.FLURRY
+                || (this.getActivePower() == PowerIndex.SNEAK_ATTACK && this.getAttackTimeDuring() < 7);
     }
     @Override
     public float inputSpeedModifiers(float basis) {
@@ -627,13 +628,11 @@ public class PowersAnubis extends NewDashPreset {
                 this.setActivePower(PowerIndex.POWER_4_SNEAK);
             }
 
-            case PowersAnubis.CLEAVE -> setPowerVariant(PowersAnubis.CLEAVE,120);
-            case PowersAnubis.SPIN -> {
-                setPowerVariant(PowersAnubis.SPIN,160);
-            }
+            case PowersAnubis.CLEAVE -> setPowerVariant(PowersAnubis.CLEAVE,110);
+            case PowersAnubis.SPIN -> setPowerVariant(PowersAnubis.SPIN,200);
 
             case PowersAnubis.FLURRY -> {
-                setPowerVariant(PowersAnubis.FLURRY,140);
+                setPowerVariant(PowersAnubis.FLURRY,120);
                 this.setAttackTimeMax(50);
                 this.setActivePowerPhase(this.getActivePowerPhaseMax());
             }
@@ -714,13 +713,15 @@ public class PowersAnubis extends NewDashPreset {
 
         if (pogoTime > 0) {pogoTime -= 1;}
         if (this.getSelf().onGround() && this.isClient()) {
-            uppercut = true;
+            if (this.getActivePower() != PowerIndex.SNEAK_ATTACK) {
+                uppercut = true;
+            }
             if ((this.getActivePower() != PowersAnubis.POGO && this.getActivePower() != PowersAnubis.STAB) || this.attackTime <= getPogoDelay()) {
                 if (isPogoing()) {
                     this.setPowerNone();
                 }
                 if (pogoTime == -1) {
-                    setPogo(60);
+                    setPogo(80);
                 }
             }
         } else if (!canPogo()) {
@@ -1071,38 +1072,32 @@ public class PowersAnubis extends NewDashPreset {
     @Override
     public boolean interceptAttack(){return true;}
     public static final int maxSuperHitTime = 25;
-    private int chargedFinal = 0;
     @Override
     public void buttonInputAttack(boolean keyIsDown, Options options) {
         if (this.getStandUserSelf().roundabout$isDazed()) {return;}
-        if ( (!keyIsDown || this.attackTimeDuring > maxSuperHitTime) && this.getActivePower() == PowerIndex.SNEAK_ATTACK_CHARGE) {
-            this.chargedFinal = this.attackTimeDuring;
-            tryPowerPackets(PowerIndex.SNEAK_ATTACK);
-        } else {
-            if (keyIsDown) {
-                if (pogoChecks() && !this.isBarrageCharging()) {
-                    if (this.isEmpowered()) {
-                        tryPowerPackets(PowersAnubis.STAB);
-                    } else {
-                        tryPowerPackets(PowersAnubis.POGO);
-                    }
-
+        if (keyIsDown) {
+            if (pogoChecks() && !this.isBarrageCharging()) {
+                if (this.isEmpowered()) {
+                    tryPowerPackets(PowersAnubis.STAB);
                 } else {
-                    if (isEmpowered()) {
-                        if (this.isHoldingSneak()) {
-                            tryPowerPackets(PowersAnubis.LAUNCH);
-                        } else {
-                            tryPowerPackets(PowersAnubis.CLEAVE);
-                        }
-                    } else if (this.canAttack()) {
-                        if (this.isHoldingSneak() && uppercut) {
-                            tryPowerPackets(PowerIndex.SNEAK_ATTACK);
-                        } else {
-                            tryPowerPackets(PowerIndex.ATTACK);
-                        }
-                    }
-
+                    tryPowerPackets(PowersAnubis.POGO);
                 }
+
+            } else {
+                if (isEmpowered()) {
+                    if (this.isHoldingSneak()) {
+                        tryPowerPackets(PowersAnubis.LAUNCH);
+                    } else {
+                        tryPowerPackets(PowersAnubis.CLEAVE);
+                    }
+                } else if (this.canAttack()) {
+                    if (this.isHoldingSneak() && uppercut) {
+                        tryPowerPackets(PowerIndex.SNEAK_ATTACK);
+                    } else {
+                        tryPowerPackets(PowerIndex.ATTACK);
+                    }
+                }
+
             }
         }
     }
@@ -1790,12 +1785,11 @@ public class PowersAnubis extends NewDashPreset {
         if (this.getAttackTimeDuring() > 3) {
             super.setPowerNone();
             this.setAttackTime(0);
-            this.setAttackTimeMax(22);
+            this.setAttackTimeMax(40);
             this.setActivePowerPhase(this.getActivePowerPhaseMax());
             removeBubble();
 
             boolean hit = !this.getLaunchHitbox().isEmpty();
-            boolean launched = false;
             if (this.getSelf() instanceof Player) {
                 if (isPacketPlayer()) {
                     this.attackTimeDuring = -20;
@@ -1823,7 +1817,6 @@ public class PowersAnubis extends NewDashPreset {
 
                 BlockState state = this.getSelf().level().getBlockState(blockHit.getBlockPos());
                 if (MainUtil.canBlockGrab(this.getSelf(),blockHit.getBlockPos())) {
-                    launched = true;
 
                     if (!isClient()) {
                         if (this.getSelf().level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)) {
@@ -1847,7 +1840,7 @@ public class PowersAnubis extends NewDashPreset {
                 }
             }
             if (hit) {
-                this.setCooldown(PowerIndex.SKILL_1,launched ? 150 : 200);
+                this.setCooldown(PowerIndex.SKILL_1,200);
             }
 
         }
