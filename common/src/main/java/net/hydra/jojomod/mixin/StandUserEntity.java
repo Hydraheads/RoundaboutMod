@@ -6472,7 +6472,8 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                         rdbt$this(),
                         this.getBoundingBox().inflate(2.0));
                 for (LivingEntity target : nearby) {
-                    if (target == rdbt$this() || target.hasEffect(ModEffects.HAZE_VIRUS))
+                    if (target == rdbt$this() || target.hasEffect(ModEffects.HAZE_VIRUS)
+                            || ((StandUser) target).roundabout$getStandPowers() instanceof PowersGER)
                         continue;
                     if (this.random.nextFloat() < 1.0F) {
                         target.addEffect(new MobEffectInstance(ModEffects.HAZE_VIRUS, 75, amplifier, false, true),
@@ -6509,7 +6510,8 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                         rdbt$this(),
                         this.getBoundingBox().inflate(2.0));
                 for (LivingEntity target : nearby) {
-                    if (target == rdbt$this() || target.hasEffect(ModEffects.DISTORTION_VIRUS))
+                    if (target == rdbt$this() || target.hasEffect(ModEffects.DISTORTION_VIRUS)
+                            || ((StandUser) target).roundabout$getStandPowers() instanceof PowersGER)
                         continue;
                     if (this.random.nextFloat() < 1.0F) {
                         target.addEffect(
