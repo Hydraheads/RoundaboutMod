@@ -3857,6 +3857,8 @@
   "roundabout.troop_select.mine": "Mine",
 
   "roundabout.king_nothing.tracking_config": "Tracking Settings",
+  "roundabout.king_nothing.x_ray_mode": "X-Ray Mode",
+  "roundabout.king_nothing.hidden_mode": "Hidden Mode",
 
   "stand.bad_company.not_enought_space": "You don't have enough space for that troop!",
   "stand.bad_company.not_enought_space.soldier": "You don't have enough soldiers left for that troop!",

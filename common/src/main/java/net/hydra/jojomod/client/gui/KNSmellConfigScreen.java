@@ -53,10 +53,10 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
                     this.height * 9 / 14 - getVisualHeight(i) / 2, i));
         }
         xRayModeButton =
-                new ToggleButton(this.width / 4 - 10, this.height * 4 / 14 - 10, 240, 0, 240, 16,
-                        Component.literal("X Ray Mode"), ogXRayMode);
-        hiddenModeButton = new ToggleButton(this.width * 3 / 4 - 10, this.height * 4 / 14 - 10, 240, 32, 240, 48,
-                Component.literal("Hidden Mode"), ogHiddenMode);
+                new ToggleButton(this.width / 2 - 102 - 30, this.height * 4 / 14 - 10, 240, 0, 240, 16,
+                        Component.translatable("roundabout.king_nothing.x_ray_mode"), ogXRayMode);
+        hiddenModeButton = new ToggleButton(this.width / 2 + 102 + 10, this.height * 4 / 14 - 10, 240, 32, 240, 48,
+                Component.translatable("roundabout.king_nothing.hidden_mode"), ogHiddenMode);
     }
 
     @Override
