@@ -26,6 +26,7 @@ public class GoldExperienceEyeLayer<T extends GoldExperienceEntity, M extends St
     private final StandRenderer<T> standRenderer;
 
     private static final RenderType EYE_GLOW = RenderType.eyes(new ResourceLocation(Roundabout.MOD_ID,"textures/stand/gold_experience/transformation/ger_eye.png"));
+    private static final RenderType EYE_GLOW_BETA = RenderType.eyes(new ResourceLocation(Roundabout.MOD_ID,"textures/stand/gold_experience/transformation/ger_eye_beta.png"));
 
     public GoldExperienceEyeLayer(RenderLayerParent<T, M> $$0, StandRenderer<T> standRenderer) {
         super($$0);
@@ -94,7 +95,7 @@ public class GoldExperienceEyeLayer<T extends GoldExperienceEntity, M extends St
             $$0 = standRenderer.modifyStack($$0);
             VertexConsumer $$10;
             if (mobEntity.getSkin() == GoldExperienceEntity.BETA) {
-                $$10 = $$1.getBuffer(EYE_GLOW);
+                $$10 = $$1.getBuffer(EYE_GLOW_BETA);
             }else {
                 $$10 = $$1.getBuffer(EYE_GLOW);
             }
