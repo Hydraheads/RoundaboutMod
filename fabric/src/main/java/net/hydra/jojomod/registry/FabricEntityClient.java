@@ -449,6 +449,7 @@ public class FabricEntityClient {
         ModStrayModels.MANDOM = new MandomModel();
         ModStrayModels.ANUBIS = new AnubisModel();
         ModStrayModels.SILVER_CHARIOT_SWORD = new SilverChariotSwordModel();
+        ModStrayModels.SILVER_CHARIOT_ANUBIS_SWORD = new SilverChariotAnubisSwordModel();
         ModStrayModels.RATT_SHOULDER = new RattShoulderModel();
         ModStrayModels.REDD_SHOULDER = new ReddShoulderModel();
         ModStrayModels.CHAIR_RATT_SHOULDER = new ChairRattShoulderModel();

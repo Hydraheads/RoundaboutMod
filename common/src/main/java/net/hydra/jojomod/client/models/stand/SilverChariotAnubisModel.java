@@ -44,6 +44,7 @@ public class SilverChariotAnubisModel<T extends SilverChariotEntity> extends Sta
     private final ModelPart right_blade;
     private final ModelPart right_tip;
     private final ModelPart right_wrist_ARMOR;
+    private final ModelPart right_offhand_item;
     private final ModelPart left_arm;
     private final ModelPart upper_left_arm;
     private final ModelPart left_elbow;
@@ -54,6 +55,7 @@ public class SilverChariotAnubisModel<T extends SilverChariotEntity> extends Sta
     private final ModelPart left_blade;
     private final ModelPart left_tip;
     private final ModelPart left_wrist_ARMOR;
+    private final ModelPart left_offhand_item;
     private final ModelPart lower_chest;
     private final ModelPart lower_torso;
     private final ModelPart lower_armor;
@@ -105,6 +107,7 @@ public class SilverChariotAnubisModel<T extends SilverChariotEntity> extends Sta
         this.right_blade = this.right_sword.getChild("right_blade");
         this.right_tip = this.right_blade.getChild("right_tip");
         this.right_wrist_ARMOR = this.lower_right_arm.getChild("right_wrist_ARMOR");
+        this.right_offhand_item = this.lower_right_arm.getChild("right_offhand_item");
         this.left_arm = this.upper_chest.getChild("left_arm");
         this.upper_left_arm = this.left_arm.getChild("upper_left_arm");
         this.left_elbow = this.upper_left_arm.getChild("left_elbow");
@@ -115,6 +118,7 @@ public class SilverChariotAnubisModel<T extends SilverChariotEntity> extends Sta
         this.left_blade = this.left_sword.getChild("left_blade");
         this.left_tip = this.left_blade.getChild("left_tip");
         this.left_wrist_ARMOR = this.lower_left_arm.getChild("left_wrist_ARMOR");
+        this.left_offhand_item = this.lower_left_arm.getChild("left_offhand_item");
         this.lower_chest = this.torso.getChild("lower_chest");
         this.lower_torso = this.lower_chest.getChild("lower_torso");
         this.lower_armor = this.lower_torso.getChild("lower_armor");
@@ -138,6 +142,9 @@ public class SilverChariotAnubisModel<T extends SilverChariotEntity> extends Sta
         this.LeftArmBAM4 = this.BAM.getChild("LeftArmBAM4");
         this.RightArmBAM3 = this.BAM.getChild("RightArmBAM3");
         this.LeftArmBAM3 = this.BAM.getChild("LeftArmBAM3");
+
+        this.leftHand = this.left_offhand_item;
+        this.rightHand = this.right_offhand_item;
     }
 
     public static LayerDefinition getTexturedModelData() {
@@ -198,9 +205,7 @@ public class SilverChariotAnubisModel<T extends SilverChariotEntity> extends Sta
                 .texOffs(91, 114).addBox(-0.5F, -0.6F, -2.75F, 1.0F, 0.0F, 1.0F, new CubeDeformation(0.0F))
                 .texOffs(60, 118).addBox(-5.0F, -0.0714F, -4.1786F, 10.0F, 0.0F, 10.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -0.5F, -2.6595F, 0.0F, 0.0F, -1.5708F));
 
-        PartDefinition stand3 = right_sword.addOrReplaceChild("stand3", CubeListBuilder.create(), PartPose.offset(2.5F, 13.4286F, 29.6619F));
-
-        PartDefinition right_blade = right_sword.addOrReplaceChild("right_blade", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, -5.8167F));
+        PartDefinition right_blade = right_sword.addOrReplaceChild("right_blade", CubeListBuilder.create(), PartPose.offset(0.1F, 0.0F, -5.8167F));
 
         PartDefinition blade_r1 = right_blade.addOrReplaceChild("blade_r1", CubeListBuilder.create().texOffs(89, 83).addBox(-2.0F, 0.0F, 6.5F, 5.0F, 0.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.25F, -1.1F, -13.5929F, 0.0F, 0.0F, 1.5708F));
 
@@ -209,6 +214,8 @@ public class SilverChariotAnubisModel<T extends SilverChariotEntity> extends Sta
         PartDefinition tip_r1 = right_tip.addOrReplaceChild("tip_r1", CubeListBuilder.create().texOffs(85, 90).addBox(-2.0F, 0.0F, 2.5F, 5.0F, 0.0F, 11.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.25F, -0.6F, -13.5179F, 0.0F, 0.0F, 1.5708F));
 
         PartDefinition right_wrist_ARMOR = lower_right_arm.addOrReplaceChild("right_wrist_ARMOR", CubeListBuilder.create().texOffs(0, 44).addBox(-1.5F, -1.0F, -2.0F, 3.0F, 2.0F, 4.0F, new CubeDeformation(0.26F)), PartPose.offset(0.5F, 3.25F, 0.0F));
+
+        PartDefinition right_offhand_item = lower_right_arm.addOrReplaceChild("right_offhand_item", CubeListBuilder.create(), PartPose.offset(0.5F, 5.25F, 0.0F));
 
         PartDefinition left_arm = upper_chest.addOrReplaceChild("left_arm", CubeListBuilder.create(), PartPose.offset(4.0F, -5.25F, 0.0F));
 
@@ -234,9 +241,7 @@ public class SilverChariotAnubisModel<T extends SilverChariotEntity> extends Sta
                 .texOffs(91, 114).addBox(-0.5F, -0.6F, -2.75F, 1.0F, 0.0F, 1.0F, new CubeDeformation(0.0F))
                 .texOffs(60, 118).addBox(-5.0F, -0.0714F, -4.1786F, 10.0F, 0.0F, 10.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -0.5F, -2.6595F, 0.0F, 0.0F, -1.5708F));
 
-        PartDefinition stand4 = left_sword.addOrReplaceChild("stand4", CubeListBuilder.create(), PartPose.offset(2.5F, 13.4286F, 29.6619F));
-
-        PartDefinition left_blade = left_sword.addOrReplaceChild("left_blade", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, -5.8167F));
+        PartDefinition left_blade = left_sword.addOrReplaceChild("left_blade", CubeListBuilder.create(), PartPose.offset(0.1F, 0.0F, -5.8167F));
 
         PartDefinition blade_r2 = left_blade.addOrReplaceChild("blade_r2", CubeListBuilder.create().texOffs(89, 83).addBox(-2.0F, 0.0F, 6.5F, 5.0F, 0.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.25F, -1.1F, -13.5929F, 0.0F, 0.0F, 1.5708F));
 
@@ -245,6 +250,8 @@ public class SilverChariotAnubisModel<T extends SilverChariotEntity> extends Sta
         PartDefinition tip_r2 = left_tip.addOrReplaceChild("tip_r2", CubeListBuilder.create().texOffs(85, 90).addBox(-2.0F, 0.0F, 2.5F, 5.0F, 0.0F, 11.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.25F, -0.6F, -13.5179F, 0.0F, 0.0F, 1.5708F));
 
         PartDefinition left_wrist_ARMOR = lower_left_arm.addOrReplaceChild("left_wrist_ARMOR", CubeListBuilder.create().texOffs(14, 44).addBox(-1.5F, -1.0F, -2.0F, 3.0F, 2.0F, 4.0F, new CubeDeformation(0.26F)), PartPose.offset(-0.5F, 3.25F, 0.0F));
+
+        PartDefinition left_offhand_item = lower_left_arm.addOrReplaceChild("left_offhand_item", CubeListBuilder.create(), PartPose.offset(-0.5F, 5.25F, 0.0F));
 
         PartDefinition lower_chest = torso.addOrReplaceChild("lower_chest", CubeListBuilder.create(), PartPose.offset(0.0F, 6.0F, 0.0F));
 
