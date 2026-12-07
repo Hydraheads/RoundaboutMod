@@ -7,6 +7,7 @@ import com.mojang.math.Axis;
 import net.hydra.jojomod.access.IEntityAndData;
 import net.hydra.jojomod.access.ILivingEntityRenderer;
 import net.hydra.jojomod.access.IPlayerEntity;
+import net.hydra.jojomod.access.IPowersPlayer;
 import net.hydra.jojomod.client.*;
 import net.hydra.jojomod.client.models.layers.BigBubbleLayer;
 import net.hydra.jojomod.client.models.layers.FrozenLayer;
@@ -28,6 +29,7 @@ import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.item.ModItems;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.client.Minecraft;
@@ -366,6 +368,12 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
                 }
             }else if (playerP == PlayerPosIndex.SKATE_TWIRL){
                 poseStack.mulPose(Axis.YP.rotationDegrees(((float)$$0.tickCount + $$4) * -45.0F));
+            }
+
+            if (((IPowersPlayer) P).rdbt$getPowers() instanceof SpinGeneralPowers spin
+                    && spin.inFlattenMode()
+                    && (P.isVisuallyCrawling() || P.getPose() == Pose.SWIMMING)) {
+                poseStack.scale(1.25F, 0.2F, 1.0F);
             }
         }
     }
