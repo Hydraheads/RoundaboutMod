@@ -475,6 +475,23 @@ public abstract class ZPlayerModel<T extends LivingEntity> extends HumanoidModel
                     }
 
                 }
+                if (SU.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.hasStandActive(P) && (PowerTypes.hasHandsActive(P) || PSC.getArmSummonActive())) {
+                    AnimationDefinition anim = PowersSilverChariot.getArmSummonThirdPersonAnimation(SU);
+                    if (anim != null) {
+                        if ($$0.getMainArm() == HumanoidArm.LEFT) {
+                            this.leftArm.xRot = 0;
+                            this.leftArm.yRot = 0;
+                        }
+                        if ($$0.getMainArm() == HumanoidArm.RIGHT) {
+                            this.rightArm.xRot = 0;
+                            this.rightArm.yRot = 0;
+                            SU.roundabout$getWornStandAnimation().startIfStopped($$0.tickCount);
+                            this.roundabout$animate(SU.roundabout$getWornStandAnimation(), anim, $$3, 1F);
+                        }
+                    } else {
+                        SU.roundabout$getWornStandAnimation().stop();
+                    }
+                }
                 if (SU.roundabout$getStandPowers() instanceof Powers20thCenturyBoy && PowerTypes.hasStandActive(P)){
                     AnimationDefinition anim = Powers20thCenturyBoy.getAnimation(SU, false);
                     if (anim != null){
@@ -492,9 +509,6 @@ public abstract class ZPlayerModel<T extends LivingEntity> extends HumanoidModel
                     } else {
                         SU.roundabout$getWornStandAnimation().stop();
                     }
-                }
-                if (SU.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.hasStandActive(P) && PSC.hasHandsOut()) {
-
                 }
                 if (SU.roundabout$hasSpringLegs() && !P.isPassenger() && !P.isSleeping()) {
                     this.leftLeg.resetPose();
@@ -713,6 +727,17 @@ public abstract class ZPlayerModel<T extends LivingEntity> extends HumanoidModel
                     ipe.roundabout$getItemAnimation().stop();
                 }
                 AnimationDefinition anim = PowersAnubis.getAnimation(SU);
+                if (anim != null) {
+                    this.leftArm.xRot = 0;
+                    this.leftArm.yRot = 0;
+                    this.rightArm.xRot = 0;
+                    this.rightArm.yRot = 0;
+                    SU.roundabout$getWornStandAnimation().startIfStopped($$0.tickCount);
+                    this.roundabout$animate(SU.roundabout$getWornStandIdleAnimation(),anim,$$3,1F);
+                } else {
+                    SU.roundabout$getWornStandAnimation().stop();
+                }
+                anim = PowersSilverChariot.getArmSummonThirdPersonAnimation(SU);
                 if (anim != null) {
                     this.leftArm.xRot = 0;
                     this.leftArm.yRot = 0;

@@ -161,7 +161,7 @@ public class PowersKingNothing extends NewDashPreset {
 
     // config stuff
     private boolean hiddenMode = false;
-    private boolean xRayMode = true;
+    private boolean xRayMode = false;
 
     private Item trackedItem = null;
 
@@ -174,7 +174,7 @@ public class PowersKingNothing extends NewDashPreset {
     private int summonAnimTicks = 0;
     private int disintegrateAnimTicks = 0;
 
-    // the ticker...
+    // the ticker... that is used for tracking mode detection
     private int theTicker = 0;
 
     private boolean justSummoned = false;

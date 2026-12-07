@@ -62,7 +62,6 @@ public class PowersPlanetWaves extends NewDashPreset {
     public StandEntity getNewStandEntity(){
         if (this.getSelf() instanceof Player PE) {
             byte skin = ((StandUser) PE).roundabout$getStandSkin();
-            System.out.println("SKIN: " + skin + " COSMIC_CONST: " + PlanetWavesEntity.COSMIC + " ENTITY_TYPE: " + ModEntities.PLANET_WAVES_COSMIC);
             if (skin == PlanetWavesEntity.COSMIC) {
                 return ModEntities.PLANET_WAVES_COSMIC.create(this.getSelf().level());
             }
@@ -86,11 +85,11 @@ public class PowersPlanetWaves extends NewDashPreset {
     }
     @Override
     public Component ifWipListDevStatus(){
-        return Component.translatable(  "roundabout.dev_status.dropped").withStyle(ChatFormatting.YELLOW);
+        return Component.translatable(  "roundabout.dev_status.active").withStyle(ChatFormatting.GREEN);
     }
     @Override
     public Component ifWipListDev(){
-        return Component.literal(  "Lloyd10").withStyle(ChatFormatting.GREEN);
+        return Component.literal(  "Lloyd10 & 14Kacper").withStyle(ChatFormatting.DARK_GREEN);
     }
     @Override
     public List<Byte> getSkinList(){
@@ -360,8 +359,14 @@ public class PowersPlanetWaves extends NewDashPreset {
             }
             case PowerIndex.POWER_4_SNEAK -> { // Meteor Tracking
                 if (!inmeteortracking()) {
+                    if(this.self instanceof Player PE) {
+                        PE.displayClientMessage(Component.translatable("ON"), true);
+                    }
                     attemptMeteorTracking();
                 } else {
+                    if(this.self instanceof Player PE) {
+                        PE.displayClientMessage(Component.translatable("OFF"), true);
+                    }
                     attemptMeteorNotTracking();
                 }
                 return true;
@@ -385,6 +390,7 @@ public class PowersPlanetWaves extends NewDashPreset {
     }
     public void attemptMeteorTracking(){
         if(canExecuteMoveWithLevel(MeteorTrackingLevel())) {
+
             meteortracking();
         }
     }
@@ -617,7 +623,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         meteor.setOwner(this.self);
 
         boolean targetingActive = instandtargeting();
-        meteor.setCraterMultiplier(targetingActive ? 1.5F : 1.0F);
+        meteor.setCraterMultiplier(targetingActive ? 1.35F : 1.0F);
 
         meteor.shoot(direction.x, direction.y, direction.z, 1.8F, 0.0F);
         PowerTypes.copyPlaneOfExisting(self,meteor);

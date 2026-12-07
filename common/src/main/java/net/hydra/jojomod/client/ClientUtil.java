@@ -23,6 +23,7 @@ import net.hydra.jojomod.entity.pathfinding.AnubisPossessorEntity;
 import net.hydra.jojomod.entity.projectile.*;
 import net.hydra.jojomod.entity.stand.BlackSabbathEntity;
 import net.hydra.jojomod.entity.stand.FollowingStandEntity;
+import net.hydra.jojomod.entity.stand.SilverChariotEntity;
 import net.hydra.jojomod.entity.substand.LifeTrackerEntity;
 import net.hydra.jojomod.entity.substand.MoldSporesEntity;
 import net.hydra.jojomod.entity.substand.SeperatedArmEntity;
@@ -1938,7 +1939,7 @@ public class ClientUtil {
     }
     /**Ignore this for now*/
     public static void openMandomClockUI(){
-       // Minecraft.getInstance().setScreen(new MandomClockChangeScreen());
+        Minecraft.getInstance().setScreen(new MandomClockChangeScreen());
     }
     public static void openBombConfigScreen() {Minecraft.getInstance().setScreen(new BombConfigScreen());}
     public static void openSmellConfigScreen(PowersKingNothing PKN) {Minecraft.getInstance().setScreen(new KNSmellConfigScreen(PKN));}
@@ -2842,7 +2843,12 @@ public class ClientUtil {
                 }
                 stack.popPose();
             } else if (standUser.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.isUsingStand(play) && (PSC.getArmSummonActive() || PowerTypes.hasHandsActive(play))) {
-                ModStrayModels.SILVER_CHARIOT_SWORD.renderFirstPerson(stack,source,light,play,cameraEnt.tickCount + $$4);
+                // ModStrayModels.SILVER_CHARIOT_SWORD.renderFirstPerson(stack,source,light,play,cameraEnt.tickCount + $$4);
+                if (standUser.roundabout$getStandSkin() == SilverChariotEntity.ANUBIS_CHARIOT) {
+                    ModStrayModels.SILVER_CHARIOT_ANUBIS_SWORD.renderFirstPerson(stack,source,light,play,cameraEnt.tickCount + $$4);
+                } else {
+                    ModStrayModels.SILVER_CHARIOT_SWORD.renderFirstPerson(stack,source,light,play,cameraEnt.tickCount + $$4);
+                }
             }
 
 

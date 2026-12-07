@@ -1419,7 +1419,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
     }
 
     public int highlightsEntityColor(Entity ent, Player player){
-        Entity TE = MainUtil.getTargetEntity(self, 100, 10);
+        Entity TE = getTarget();
         if(blackSabbathTargets.contains(ent) && TE != null && TE.is(ent)) {
             return 14877186;
         } else if (blackSabbathTargets.contains(ent) && self.hasLineOfSight(ent) && !ent.isInvisible() && !(ent instanceof RoadRollerEntity) && moveMode == 2){
