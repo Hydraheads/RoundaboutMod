@@ -5029,4 +5029,19 @@ public class MainUtil {
         }
         return false;
     }
+
+    public static boolean isSpinFlattenPassable(BlockState state) {
+        Block block = state.getBlock();
+        return block instanceof IronBarsBlock
+                || block instanceof FenceBlock
+                || block instanceof ChainBlock
+                || block instanceof FenceGateBlock
+                || block instanceof RodBlock;
+    }
+
+    public static boolean isSqueezingThroughBars(Entity entity) {
+        AABB box = entity.getBoundingBox().deflate(0.02);
+        return BlockPos.betweenClosedStream(box).anyMatch(pos ->
+                isSpinFlattenPassable(entity.level().getBlockState(pos)));
+    }
 }

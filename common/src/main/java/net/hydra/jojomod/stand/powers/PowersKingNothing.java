@@ -433,7 +433,7 @@ public class PowersKingNothing extends NewDashPreset {
         switch (slot) {
             case 1 -> {
                 if (getActivePower() == PowerIndex.POWER_2 || isHoldingSneak() && !isGrabbable(self.getMainHandItem(),
-                        (Player) self) && getActivePower() == PowerIndex.NONE) {
+                        (Player) self) && !(isTrackingMemorizedScent() || isTrackingItem())) {
                     return true;
                 }
             }

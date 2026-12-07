@@ -219,6 +219,9 @@ public class PowersGER extends PowersGoldExperience {
             }
 
             if (culprit instanceof LivingEntity livingCulprit) {
+                if (livingCulprit.isPassenger()) {
+                    livingCulprit.stopRiding();
+                }
                 if (((TimeStop) livingCulprit.level()).isTimeStoppingEntity(livingCulprit)
                         && ((StandUser) livingCulprit).roundabout$getStandPowers() instanceof TWAndSPSharedPowers tsPowers) {
                     tsPowers.resumeTime();
