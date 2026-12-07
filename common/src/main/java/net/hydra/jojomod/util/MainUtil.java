@@ -4140,6 +4140,10 @@ public class MainUtil {
             if (player != null) {
                 S2CPacketUtil.beamSpinData(player);
             }
+        } else if (context == PacketDataIndex.QUERY_POWER_UPDATE) {
+            if (player != null) {
+                ((IPowersPlayer) player).rdbt$getPowers().serverQueried3();
+            }
         }
     }
 
