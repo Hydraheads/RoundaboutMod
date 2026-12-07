@@ -82,6 +82,7 @@ public class ForgeEvents {
         event.put(ForgeEntities.JUSTICE.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.JUSTICE_PIRATE.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.GREEN_DAY.get(), StandEntity.createStandAttributes().build());
+        event.put(ForgeEntities.GREEN_DAY_BETA.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.RATT.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.REDD.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.CHAIR_RAT.get(), StandEntity.createStandAttributes().build());
@@ -1055,6 +1056,7 @@ public class ForgeEvents {
         ModEntities.SURVIVOR = ForgeEntities.SURVIVOR.get();
         ModEntities.CREAM = ForgeEntities.CREAM.get();
         ModEntities.GREEN_DAY = ForgeEntities.GREEN_DAY.get();
+        ModEntities.GREEN_DAY_BETA = ForgeEntities.GREEN_DAY_BETA.get();
         ModEntities.RATT = ForgeEntities.RATT.get();
         ModEntities.REDD = ForgeEntities.REDD.get();
         ModEntities.CHAIR_RATT = ForgeEntities.CHAIR_RAT.get();

@@ -445,6 +445,12 @@ public class ForgeEntities {
                             clientTrackingRange(14).
                             build(new ResourceLocation(Roundabout.MOD_ID, "green_day").toString())
             );
+    public static final RegistryObject<EntityType<GreenDayBetaEntity>> GREEN_DAY_BETA =
+            ENTITY_TYPES.register("green_day_beta", () ->
+                    EntityType.Builder.of(GreenDayBetaEntity::new, MobCategory.MISC).sized(0.75F, 1.2f).
+                        clientTrackingRange(14).
+                        build(new ResourceLocation(Roundabout.MOD_ID, "green_day_beta").toString())
+    );
     public static final RegistryObject<EntityType<RattEntity>> RATT =
             ENTITY_TYPES.register("ratt", () ->
                     EntityType.Builder.of(RattEntity::new, MobCategory.MISC).sized(0.75f, 1.2f).
