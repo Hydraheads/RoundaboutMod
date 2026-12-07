@@ -191,7 +191,8 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
                 powers.tryIntPower(PowerIndex.FALL_BRACE_FINISH, true, activeIndex);
             }
             if (hiddenModeButton.on != ogHiddenMode) {
-                // todo hidden mode
+                powers.tryPowerPacket(PowerIndex.POWER_4_SNEAK_EXTRA);
+                powers.tryPower(PowerIndex.POWER_4_SNEAK_EXTRA, true);
             }
             if (xRayModeButton.on != ogXRayMode) {
                 powers.tryPowerPacket(PowerIndex.POWER_4_EXTRA);
