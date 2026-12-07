@@ -16,6 +16,7 @@ import net.hydra.jojomod.mixin.PlayerEntity;
 import net.hydra.jojomod.mixin.justice.JusticeCreeper;
 import net.hydra.jojomod.mixin.justice.JusticeZombie;
 import net.hydra.jojomod.particles.ColorParticleOptions;
+import net.hydra.jojomod.stand.powers.PowersGER;
 import net.hydra.jojomod.stand.powers.PowersGreenDay;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
@@ -182,6 +183,13 @@ public class MoldSporesEntity extends StandEntity {
                             && !((LivingEntity) entity).hasEffect(MobEffects.SLOW_FALLING)
                             && !entity.equals(User)) {
                         if ((!((PowersGreenDay) ((StandUser) User).roundabout$getStandPowers()).allies.contains(entity.getStringUUID())) || !(User instanceof Player)) {
+
+                            if (((StandUser) entity).roundabout$getStandPowers() instanceof PowersGER) {
+                                // trigger RTZ for green day user and clear mold
+                                MainUtil.triggerRTZ(User, (LivingEntity) entity);
+                                this.discard();
+                                return;
+                            }
 
                             float fallDistance = (((StandUser) entity).getStaringYPos() - (float) entity.getPosition(1).y());
 
