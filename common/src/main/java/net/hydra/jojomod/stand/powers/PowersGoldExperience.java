@@ -501,19 +501,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
     public void tickStandRejection(MobEffectInstance effect) {
         if (!this.getSelf().level().isClientSide()) {
             if (effect.getDuration() == 200) {
-                playSoundIfPossible(self.level(), null, this.self.blockPosition(), ModSounds.GOLD_EXPERIENCE_LIFE_PUNCH_EVENT, SoundSource.PLAYERS, 0.95F, 1.1F);
+                playSoundIfPossible(self.level(), null, this.self.blockPosition(), ModSounds.GOLD_EXPERIENCE_LIFE_CREATION_EVENT, SoundSource.PLAYERS, 0.95F, 1F);
                 LivingEntity LE = this.getSelf();
-                if (LE instanceof Player player) {
-                    startLifePunchOnPlayer(player, 180);
-                } else if (LE instanceof Mob mob) {
-                    ((StandUser) mob).roundabout$deeplyRemoveAttackTarget();
-                    mob.getNavigation().stop();
-                    disabledMobTimers.put(LE.getId(), 180);
-                }
-            }
-            tickLifePunch();
-            if (effect.getDuration() <= 1 && lifePunchVictim != null) {
-                finishLifePunch(true);
+                ((StandUser) LE).roundabout$setGERooted(true);
             }
         }
     }
