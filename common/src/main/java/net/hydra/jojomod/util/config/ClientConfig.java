@@ -401,5 +401,16 @@ public class ClientConfig implements Cloneable {
         }
     }
 
+    public static class BadCompanyFormations {
+        @StringOption(group = "inherit", value = "")
+        public String formation1;
+        @StringOption(group = "inherit", value = "")
+        public String formation2;
+        @StringOption(group = "inherit", value = "")
+        public String formation3;
+        @StringOption(group = "inherit", value = "")
+        public String formation4;
+    }
+
     //CommentedOption(comment = "Should use the hue shift shader to symbolize being in an alternate world?")
 }
