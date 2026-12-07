@@ -586,13 +586,13 @@ public class ForgeEntities {
     public static final RegistryObject<EntityType<PWMeteorEntity>> PW_METEOR =
             ENTITY_TYPES.register("pw_meteor", () ->
                     EntityType.Builder.<PWMeteorEntity>of(PWMeteorEntity::new, MobCategory.MISC).sized(0.9F, 0.9F).
-                            clientTrackingRange(15).
+                            clientTrackingRange(20).
                             build(new ResourceLocation(Roundabout.MOD_ID, "pw_meteor").toString())
             );
     public static final RegistryObject<EntityType<PWBigMeteorEntity>> PW_BIG_METEOR =
             ENTITY_TYPES.register("pw_big_meteor", () ->
-                    EntityType.Builder.<PWBigMeteorEntity>of(PWBigMeteorEntity::new, MobCategory.MISC).sized(15.0F, 15.0F).
-                            clientTrackingRange(15).
+                    EntityType.Builder.<PWBigMeteorEntity>of(PWBigMeteorEntity::new, MobCategory.MISC).sized(3.0F, 3.0F).
+                            clientTrackingRange(20).
                             build(new ResourceLocation(Roundabout.MOD_ID, "pw_big_meteor").toString())
             );
     public static final RegistryObject<EntityType<VirusSpitEntity>> VIRUS_SPIT =
