@@ -871,6 +871,7 @@ public class PowersGreenDay extends NewPunchingStand {
 
 
     public boolean OffHandThrowServer(LeftSeperatedArmEntity SAE){
+        if (isClient()) { return true; }
 
         if (Off_hand_entity == null) {
             if (SAE != null) {
@@ -1170,6 +1171,8 @@ public class PowersGreenDay extends NewPunchingStand {
     }
 
     public boolean MainArmThrowServer(SeperatedArmEntity SAE){
+        if (isClient()) { return true; }
+
         if (Main_arm == null) {
 
             if (SAE != null) {

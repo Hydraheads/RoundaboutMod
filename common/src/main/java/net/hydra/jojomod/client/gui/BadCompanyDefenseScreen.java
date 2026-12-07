@@ -107,9 +107,32 @@ public class BadCompanyDefenseScreen extends Screen {
             }
         });
 
-        int MapCenterX = centerX - 50;
-        int MapCenterY = centerY;
-        positions.add(new PositionLocation(PositionLocation.RED, MapCenterX-10, MapCenterY-9, "center-A"));
+        int MapCenterX = centerX - 50-10;
+        int MapCenterY = centerY-9;
+        // Center position
+        positions.add(new PositionLocation(PositionLocation.RED, MapCenterX, MapCenterY, "center-A"));
+        positions.add(new PositionLocation(PositionLocation.BLUE, MapCenterX - 22, MapCenterY, "center-B"));
+        positions.add(new PositionLocation(PositionLocation.BLUE, MapCenterX + 22, MapCenterY, "center-C"));
+        positions.add(new PositionLocation(PositionLocation.BLUE, MapCenterX - 11, MapCenterY - 19, "center-D"));
+        positions.add(new PositionLocation(PositionLocation.BLUE, MapCenterX + 11, MapCenterY - 19, "center-E"));
+        positions.add(new PositionLocation(PositionLocation.BLUE, MapCenterX - 11, MapCenterY + 19, "center-F"));
+        positions.add(new PositionLocation(PositionLocation.BLUE, MapCenterX + 11, MapCenterY + 19, "center-G"));
+
+        // the green seperated ones
+        positions.add(new PositionLocation(PositionLocation.GREEN, MapCenterX-41, MapCenterY-24, "green-A"));
+        positions.add(new PositionLocation(PositionLocation.GREEN, MapCenterX+41, MapCenterY-24, "green-B"));
+        positions.add(new PositionLocation(PositionLocation.GREEN, MapCenterX-41, MapCenterY+24, "green-C"));
+        positions.add(new PositionLocation(PositionLocation.GREEN, MapCenterX+41, MapCenterY+24, "green-D"));
+        positions.add(new PositionLocation(PositionLocation.GREEN, MapCenterX, MapCenterY-49, "green-E"));
+        positions.add(new PositionLocation(PositionLocation.GREEN, MapCenterX, MapCenterY+49, "green-F"));
+
+        // the left attacks!
+
+        // the right attacks!
+
+        // the up attacks!
+
+        // the down attacks!
     }
 
     @Override
@@ -275,25 +298,43 @@ public class BadCompanyDefenseScreen extends Screen {
 
         private void renderSlot(GuiGraphics guiGraphics) {
             //guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX(), this.getY(), isHoveredOrFocused() ? 116 : 96, 176, 20, 20, CANVAS_SIZE, CANVAS_SIZE);
-            if (color == RED) {
-                if (isHoveredOrFocused()) {
-                    guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX()-1, this.getY()-3, 160, 174, 21, 24, CANVAS_SIZE, CANVAS_SIZE);
+
+            if (isHoveredOrFocused()) {
+                int x = 0;
+                int y = 0;
+                if (color == RED) {
+                    x = 160;
+                    y = 174;
+                }else if (color == BLUE) {
+                    x = 3;
+                    y = 208;
+                }else if (color == PINK) {
+                    x = 3;
+                    y = 182;
+                }else if (color == GREEN) {
+                    x = 49;
+                    y = 208;
+                }else if (color == YELLOW) {
+                    x = 49;
+                    y = 182;
                 }
+
+                guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX()-1, this.getY()-3, x, y, 21, 24, CANVAS_SIZE, CANVAS_SIZE);
             }
+
         }
 
         private void renderIcon(GuiGraphics guiGraphics) {
             if (context == EMPTY) {return;}
 
             int iconX = 0;
-            int iconY = 145;
 
-            if (context == INFANTRYMEN) { iconX = 177; }
-            else if (context == INFANTRY_BUNDLE) { iconX = 200; }
-            else if (context == TANK) { iconX = 223; }
-            else if (context == PLANE) { iconX = 246; }
+            if (context == INFANTRYMEN) { iconX = 200; }
+            else if (context == INFANTRY_BUNDLE) { iconX = 223; }
+            else if (context == TANK) { iconX = 246; }
+            else if (context == PLANE) { iconX = 269; }
 
-            guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX()-1, this.getY(), iconX, iconY, 21, 18, CANVAS_SIZE, CANVAS_SIZE);
+            guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX()-1, this.getY(), iconX, 145, 21, 18, CANVAS_SIZE, CANVAS_SIZE);
         }
 
         @Override
