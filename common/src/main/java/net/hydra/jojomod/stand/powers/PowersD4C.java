@@ -2239,7 +2239,11 @@ public class PowersD4C extends NewPunchingStand {
         }
 
         if (isInSelectionMode){
-            setSkillIcon(context, x, y, 3, StandIcons.NONE, PowerIndex.NO_CD);
+            if (selectedClones != null && selectedClones.isEmpty()) {
+                setSkillIcon(context, x, y, 3, StandIcons.D4C_SELECT_ALL, PowerIndex.NO_CD);
+            }else {
+                setSkillIcon(context, x, y, 3, StandIcons.D4C_DESELECT_ALL, PowerIndex.NO_CD);
+            }
         } else if (isGuarding()){
             setSkillIcon(context, x, y, 3, StandIcons.D4C_MELT_DODGE, PowerIndex.SKILL_EXTRA);
         } else if (canVault()) {
