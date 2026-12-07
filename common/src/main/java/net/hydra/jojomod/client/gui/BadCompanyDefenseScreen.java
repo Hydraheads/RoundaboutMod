@@ -109,8 +109,7 @@ public class BadCompanyDefenseScreen extends Screen {
 
         int MapCenterX = centerX - 50;
         int MapCenterY = centerY;
-        positions.add(new PositionLocation(PositionLocation.RED, MapCenterX-10, MapCenterY-9));
-
+        positions.add(new PositionLocation(PositionLocation.RED, MapCenterX-10, MapCenterY-9, "center-A"));
     }
 
     @Override
@@ -253,13 +252,15 @@ public class BadCompanyDefenseScreen extends Screen {
         private int color = 0;
         public int xoff;
         public int yoff;
+        public final String tag;
         private boolean isSelected;
 
-        public PositionLocation(int color, int xoff, int yoff) {
+        public PositionLocation(int color, int xoff, int yoff, String tag) {
             super(xoff, yoff, 19, 18, Component.empty());
             this.color = color;
             this.xoff = xoff;
             this.yoff = yoff;
+            this.tag = tag;
         }
 
         @Override

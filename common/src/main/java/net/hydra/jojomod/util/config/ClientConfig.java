@@ -29,10 +29,17 @@ public class ClientConfig implements Cloneable {
     @Hidden
     @NestedOption(group = "modded")
     public ClientConfig.AnubisMemories anubisMemories;
+
+    @CommentedOption(comment = "FILE FORM OF BAD COMPANY FORMATIONS, SCROLL DOWN")
+    @Hidden
+    @NestedOption(group = "modded")
+    public ClientConfig.BadCompanyFormations badCompanyFormations;
+
     @CommentedOption(comment = "FILE FORM OF GREEN DAY'S ALLY LIST, SCROLL DOWN")
     @Hidden
     @NestedOption(group = "modded")
     public ClientConfig.GreenDayAllyList greenDayAllyList;
+
     @CommentedOption(comment = "THE ACTUAL SETTINGS")
     @NestedOption(group = "modded")
     public ClientConfig.GeneralSettings generalSettings;
@@ -402,7 +409,7 @@ public class ClientConfig implements Cloneable {
     }
 
     public static class BadCompanyFormations {
-        @StringOption(group = "inherit", value = "")
+        @StringOption(group = "inherit", value = "/center-A:0/center-B:1/center-C:2/center-D:2/center-E:1")
         public String formation1;
         @StringOption(group = "inherit", value = "")
         public String formation2;
