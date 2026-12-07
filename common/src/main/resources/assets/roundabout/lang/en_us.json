@@ -2613,7 +2613,7 @@
   "ability.roundabout.anubis_attack": "Slash / Cleave",
   "ability.roundabout.anubis_attack.desc": "Swing Anubis, dealing a sweeping attack. Goes through walls. When empowered, do a sweeping cut.",
   "ability.roundabout.anubis_sneak_attack": "Uppercut / Launch",
-  "ability.roundabout.anubis_sneak_attack.desc": "Charge up a dashing uppercut. When empowered, swipe in front of you, launching any blocks in your path",
+  "ability.roundabout.anubis_sneak_attack.desc": "Dash forward and uppercut. When empowered, swipe in front of you, launching any blocks in your path",
   "ability.roundabout.anubis_pogo": "Diving Slash / Stab",
   "ability.roundabout.anubis_pogo.desc": "Dive forwards and swing your sword, breaking shield. Does not require your attacks to be off cooldown. When empowered, launch even further and inflict bleed.",
   "ability.roundabout.anubis_quickdraw": "Rushing Slice / Flurry",
