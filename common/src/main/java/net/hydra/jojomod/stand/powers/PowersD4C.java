@@ -2211,7 +2211,11 @@ public class PowersD4C extends NewPunchingStand {
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
         if (isInSelectionMode){
-            setSkillIcon(context, x, y, 1, StandIcons.NONE, PowerIndex.NO_CD);
+            if (isHoldingSneak()) {
+                setSkillIcon(context, x, y, 1, StandIcons.D4C_CLONE_COMMAND_STOP, PowerIndex.NO_CD);
+            }else {
+                setSkillIcon(context, x, y, 1, StandIcons.D4C_CLONE_COMMAND, PowerIndex.NO_CD);
+            }
         } else if (isGuarding()) {
             setSkillIcon(context, x, y, 1, StandIcons.D4C_BETWEEN_VISION, PowerIndex.NO_CD);
         } else if (PowerTypes.isInD4CWorld(self)){
