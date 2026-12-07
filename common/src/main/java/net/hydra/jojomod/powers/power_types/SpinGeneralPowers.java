@@ -6,6 +6,7 @@ import net.hydra.jojomod.access.IAbstractArrowAccess;
 import net.hydra.jojomod.access.IGravityEntity;
 import net.hydra.jojomod.access.IMob;
 import net.hydra.jojomod.access.IPlayerEntity;
+import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.gui.PowerInventoryScreen;
 import net.hydra.jojomod.entity.AirLensEntity;
@@ -13,19 +14,24 @@ import net.hydra.jojomod.entity.UnburnableProjectile;
 import net.hydra.jojomod.entity.projectile.GasolineCanEntity;
 import net.hydra.jojomod.entity.projectile.GasolineSplatterEntity;
 import net.hydra.jojomod.entity.projectile.SteelBallEntity;
+import net.hydra.jojomod.entity.stand.DiverDownEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.SpinData;
+import net.hydra.jojomod.event.index.OffsetIndex;
+import net.hydra.jojomod.event.index.PacketDataIndex;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.event.powers.visagedata.voicedata.AnasuiVoice;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.item.SteelBallItem;
 import net.hydra.jojomod.powers.GeneralPowers;
 import net.hydra.jojomod.powers.power_types.spin.SpinThrowRegistry;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
+import net.hydra.jojomod.util.C2SPacketUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
 import net.hydra.jojomod.util.gravity.RotationUtil;
@@ -40,6 +46,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
@@ -47,6 +54,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -75,7 +83,8 @@ public class SpinGeneralPowers extends GeneralPowers {
             SPIN_VORTEX = 59,
             SELECT_THROW_TYPE = 60,
             SET_BALL_SPINNING = 61,
-            SET_BOOMERANG_HOLD = 62;
+            SET_BOOMERANG_HOLD = 62,
+            SPIN_FLATTEN = 63;
 
     // steel ball throw types
     public static final byte
@@ -138,9 +147,27 @@ public class SpinGeneralPowers extends GeneralPowers {
     @Override
     public void tickPower() {
         super.tickPower();
-        if (this.self != null && this.self.level().isClientSide() && this.self instanceof Player) {
-            if (!isControllingBoomerang()) {
-                syncBoomerangHoldClient(false);
+        // force crawl mode in flatty time
+        if (inFlattenMode() && MainUtil.isHumanoid(this.self)) {
+            this.self.setSprinting(false);
+            ((StandUser) this.self).rdbt$SetCrawlTicks(5);
+        }
+        // client ticks
+        if (this.self.level().isClientSide()) {
+            // cancel flatten if something bad happens
+            if (inFlattenMode() && isPacketPlayer()
+                    && (getStandUserSelf().rdbt$getJumping()
+                    || self.isSleeping()
+                    || (!self.onGround() && !this.getStandUserSelf().roundabout$isPossessed())
+                    || self.getRootVehicle() != this.self)) {
+                toggleFlatten(false);
+                C2SPacketUtil.trySingleBytePacket(PacketDataIndex.QUERY_POWER_UPDATE);
+            }
+            // boomerang control
+            if(this.self != null && this.self instanceof Player) {
+                if (!isControllingBoomerang()) {
+                    syncBoomerangHoldClient(false);
+                }
             }
         }
     }
@@ -189,6 +216,10 @@ public class SpinGeneralPowers extends GeneralPowers {
             // general item throw
             case SKILL_2_NORMAL -> {
                 tryItemThrow();
+            }
+            // spin flatten
+            case SKILL_2_CROUCH -> {
+                trySpinFlatten();
             }
             // dash
             case SKILL_3_NORMAL -> {
@@ -242,6 +273,9 @@ public class SpinGeneralPowers extends GeneralPowers {
         if (move == SPIN_VORTEX) {
             executeSpinVortex();
         }
+        if (move == SPIN_FLATTEN) {
+            executeSpinFlatten();
+        }
         return super.setPowerOther(move, lastMove);
     }
 
@@ -257,6 +291,70 @@ public class SpinGeneralPowers extends GeneralPowers {
         }
         syncBoomerangHoldClient(false);
     }
+
+    // spin flatten start
+
+    private void trySpinFlatten() {
+        ((StandUser) this.getSelf()).roundabout$tryPower(SPIN_FLATTEN, true);
+        tryPowerPacket(SPIN_FLATTEN);
+    }
+
+    private void executeSpinFlatten() {
+        if (self.onGround()) {
+            if (!this.self.level().isClientSide()) {
+                toggleFlatten(true);
+            }
+        }
+    }
+
+    private void toggleFlatten(boolean toggle) {
+        if (!toggle) {
+            if (MainUtil.isHumanoid(this.self)) {
+                ((StandUser) this.self).rdbt$SetCrawlTicks(0);
+            }
+            this.setPowerNone();
+            if (inFlattenMode()) {
+                //setCooldown(PowerIndex.SKILL_3, ClientNetworking.getAppropriateConfig().diverDownSettings.diverZipCooldown);
+            }
+        }
+        if (!this.self.level().isClientSide()) {
+            // test message, comment out when done
+            /*
+             * if (this.getSelf() instanceof ServerPlayer serverPlayer) {
+             * serverPlayer.displayClientMessage(Component.literal("it's zipping time"),
+             * false);
+             * }
+             */
+            boolean getTog = getStandUserSelf().roundabout$getUniqueStandModeToggle();
+            if (toggle != getTog) {
+                if (toggle) {
+                    // put sound here
+                    playSoundIfPossible(self.level(), null, this.self.blockPosition(),
+                            ModSounds.DIVER_DOWN_TRANSFER_EVENT,
+                            SoundSource.PLAYERS, 0.9F, 1.2F);
+                } else {
+                    // put sound here
+                    playSoundIfPossible(self.level(), null, this.self.blockPosition(),
+                            ModSounds.DIVER_DOWN_DIVE_EVENT,
+                            SoundSource.PLAYERS, 0.5F, 1.3F);
+                }
+            }
+        }
+        getStandUserSelf().roundabout$setUniqueStandModeToggle(toggle);
+    }
+
+    public boolean inFlattenMode() {
+        return getStandUserSelf().roundabout$getUniqueStandModeToggle();
+    }
+
+    @Override
+    public void serverQueried3() {
+        if (self instanceof ServerPlayer) {
+            toggleFlatten(false);
+        }
+    }
+
+    // spin flatten end
 
     // for boomerang throw start
 
