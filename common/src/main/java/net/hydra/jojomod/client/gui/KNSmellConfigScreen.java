@@ -21,10 +21,14 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
     public static final ResourceLocation GUI_LOCATION = Roundabout.location("textures/gui/kn_gui.png");
 
     private final PowersKingNothing powers;
-    private final List<SwitchIcon> icons = Lists.newArrayList();
+    private final List<ScentButton> icons = Lists.newArrayList();
+    private ToggleButton hiddenModeButton;
+    private ToggleButton xRayModeButton;
     private final int ogActiveIndex;
     private int activeIndex;
     private int hoverIndex;
+    private final boolean ogHiddenMode;
+    private final boolean ogXRayMode;
 
     public KNSmellConfigScreen(PowersKingNothing PKN) {
         super(GameNarrator.NO_TITLE);
@@ -32,6 +36,8 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
         activeIndex = powers.activeSlot;
         ogActiveIndex = activeIndex;
         hoverIndex = -1;
+        ogXRayMode = powers.isxRayMode();
+        ogHiddenMode = powers.isHiddenMode();
     }
 
     @Override
@@ -43,18 +49,25 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
     protected void init() {
         super.init();
         for (int i = 0; i < 5; i++) {
-            icons.add(new SwitchIcon(this.width * (i + 2) / 8 - getVisualWidth(i) / 2,
+            icons.add(new ScentButton(this.width * (i + 2) / 8 - getVisualWidth(i) / 2,
                     this.height * 9 / 14 - getVisualHeight(i) / 2, i));
         }
+        xRayModeButton =
+                new ToggleButton(this.width / 4 - 10, this.height * 4 / 14 - 10, 240, 0, 240, 16,
+                        Component.literal("X Ray Mode"), ogXRayMode);
+        hiddenModeButton = new ToggleButton(this.width * 3 / 4 - 10, this.height * 4 / 14 - 10, 240, 32, 240, 48,
+                Component.literal("Hidden Mode"), ogHiddenMode);
     }
 
     @Override
     public void render(GuiGraphics $$0, int $$1, int $$2, float $$3) {
         super.render($$0, $$1, $$2, $$3);
         $$0.blit(GUI_LOCATION, this.width / 2 - 102, this.height * 4 / 14 - 17, 0, 129, 204, 34, 256, 256);
+        xRayModeButton.render($$0, $$1, $$2, $$3);
+        hiddenModeButton.render($$0, $$1, $$2, $$3);
         Component text = Component.translatable("roundabout.king_nothing.tracking_config");
         boolean noHover = true;
-        for (SwitchIcon ico : icons) {
+        for (ScentButton ico : icons) {
             ico.render($$0, $$1, $$2, $$3);
             if (ico.isHoveredOrFocused()) {
                 text = ico.name;
@@ -65,16 +78,22 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
         if (noHover) {
             hoverIndex = -1;
         }
+        if (hiddenModeButton.isHoveredOrFocused()) {
+            text = hiddenModeButton.name;
+        }
+        if (xRayModeButton.isHoveredOrFocused()) {
+            text = xRayModeButton.name;
+        }
         $$0.drawString(this.minecraft.font, text, this.width / 2 - this.minecraft.font.width(text) / 2,
                 this.height * 4 / 14 - this.minecraft.font.lineHeight / 2, 0x884488, false);
     }
 
-    public class SwitchIcon extends AbstractWidget {
+    public class ScentButton extends AbstractWidget {
         final Component name;
         final int index;
 
-        public SwitchIcon(int $$0, int $$1, int index) {
-            super($$0, $$1, getVisualWidth(index), getVisualHeight(index), powers.memorizedScentSlots.get(index).getName());
+        public ScentButton(int x, int y, int index) {
+            super(x, y, getVisualWidth(index), getVisualHeight(index), powers.memorizedScentSlots.get(index).getName());
             name = powers.memorizedScentSlots.get(index).getName();
             this.index = index;
         }
@@ -111,6 +130,51 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
         }
     }
 
+    public static class ToggleButton extends AbstractWidget {
+        Component name;
+        boolean on;
+        int iconOnX;
+        int iconOnY;
+        int iconOffX;
+        int iconOffY;
+
+        public ToggleButton(int x, int y, int iconOnX, int iconOnY, int iconOffX, int iconOffY, Component name, boolean initialState) {
+            super(x, y, 20, 20, name);
+            this.name = name;
+            on = initialState;
+            this.iconOnX = iconOnX;
+            this.iconOnY = iconOnY;
+            this.iconOffX = iconOffX;
+            this.iconOffY = iconOffY;
+        }
+
+        @Override
+        protected void renderWidget(GuiGraphics guiGraphics, int i, int i1, float v) {
+            guiGraphics.setColor(1f, 1f, 1f, 1f);
+
+            this.drawSlot(guiGraphics);
+            this.drawIcon(guiGraphics);
+        }
+
+        private void drawSlot(GuiGraphics guiGraphics) {
+            guiGraphics.blit(GUI_LOCATION, this.getX(), this.getY(), 142 + (isHoveredOrFocused() ? 20 : 0), 0, 20, 20);
+        }
+
+        private void drawIcon(GuiGraphics guiGraphics) {
+            guiGraphics.blit(GUI_LOCATION, this.getX() + 2, this.getY() + 2, on ? iconOnX : iconOffX,
+                    on ? iconOnY : iconOffY, 16, 16);
+        }
+
+        public void toggle() {
+            on = !on;
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
+            this.defaultButtonNarrationText(narrationElementOutput);
+        }
+    }
+
     public boolean roundabout$sameKeyOne(KeyMapping key1){
         return (key1.isDown() || (key1.same(this.minecraft.options.keyLoadHotbarActivator) && this.minecraft.options.keyLoadHotbarActivator.isDown())
                 || (key1.same(this.minecraft.options.keySaveHotbarActivator) && this.minecraft.options.keySaveHotbarActivator.isDown())
@@ -126,6 +190,13 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
                 powers.tryIntPowerPacket(PowerIndex.FALL_BRACE_FINISH, activeIndex);
                 powers.tryIntPower(PowerIndex.FALL_BRACE_FINISH, true, activeIndex);
             }
+            if (hiddenModeButton.on != ogHiddenMode) {
+                // todo hidden mode
+            }
+            if (xRayModeButton.on != ogXRayMode) {
+                powers.tryPowerPacket(PowerIndex.POWER_4_EXTRA);
+                powers.tryPower(PowerIndex.POWER_4_EXTRA, true);
+            }
         }
         return false;
     }
@@ -134,6 +205,12 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
     public boolean mouseClicked(double $$0, double $$1, int $$2) {
         if ($$2 == 0 && hoverIndex != -1) {
             activeIndex = hoverIndex;
+        }
+        if ($$2 == 0 && hiddenModeButton.isHoveredOrFocused()) {
+            hiddenModeButton.toggle();
+        }
+        if ($$2 == 0 && xRayModeButton.isHoveredOrFocused()) {
+            xRayModeButton.toggle();
         }
         return super.mouseClicked($$0, $$1, $$2);
     }

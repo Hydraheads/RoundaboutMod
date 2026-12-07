@@ -1169,11 +1169,7 @@ public class ClientUtil {
                 else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.KnAddItemContainer.value)) {
                     BlockPos pos = (BlockPos) vargs[0];
                     BlockPos pos2 = (BlockPos) vargs[1];
-                    boolean highlightThroughWalls = (boolean) vargs[2];
                     if (((StandUser) player).roundabout$getStandPowers() instanceof PowersKingNothing pkn) {
-                        if (pos.equals(pos2)) {
-                            pkn.addItemBlockPos(pos, highlightThroughWalls);
-                        }
                         pkn.addItemBlockPos(pos, pos2);
                     }
                 }

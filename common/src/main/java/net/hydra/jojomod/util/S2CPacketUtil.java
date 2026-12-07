@@ -33,21 +33,12 @@ public class S2CPacketUtil {
         }
     }
 
-    public static void knAddItemContainer(Player player, BlockPos pos, boolean highlightThroughWalls) {
-        knAddItemContainer(player, pos, pos, highlightThroughWalls);
-    }
-
     public static void knAddItemContainer(Player player, BlockPos pos, BlockPos pos2) {
-        knAddItemContainer(player, pos, pos2, false);
-    }
-
-    private static void knAddItemContainer(Player player, BlockPos pos, BlockPos pos2, boolean highlightThroughWalls) {
         if (player instanceof ServerPlayer SP) {
             ModMessageEvents.sendToPlayer(SP,
                     ServerToClientPackets.S2CPackets.MESSAGES.KnAddItemContainer.value,
                     pos,
-                    pos2,
-                    highlightThroughWalls);
+                    pos2 == null ? pos : pos2);
         }
     }
 

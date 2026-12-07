@@ -265,27 +265,13 @@ public class ZWorldRenderer {
                 Vector3f color = new Vector3f(((hexColor >> 16) & 0xFF) / 255.0F, ((hexColor >> 8) & 0xFF) / 255.0F,
                         (hexColor & 0xFF) / 255.0F);
                 for (Pair<BlockPos, BlockPos> posPair : pkn.highlightBPosPairs) {
-                    ClientEffectUtil.renderPurpleBox(poseStack,
-                            mc.renderBuffers().bufferSource(),
-                            camera,
-                            posPair.getA(),
-                            posPair.getB(),
-                            color.x,
-                            color.y,
-                            color.z,
-                         1.0f);
-                    alreadyRendered.add(posPair.getA());
-                    alreadyRendered.add(posPair.getB());
-                }
-                for (PowersKingNothing.HighlightBlockPos pos : pkn.highlightBPosses) {
-                    if (alreadyRendered.contains(pos.pos())) continue;
-                    if (pos.highlightThroughWalls()) {
+                    if (pkn.isxRayMode()) {
                         ClientEffectUtil.highlightBlocksThroughWalls(
                                 poseStack,
                                 mc.renderBuffers().bufferSource(),
                                 camera,
-                                pos.pos(),
-                                pos.pos(),
+                                posPair.getA(),
+                                posPair.getB(),
                                 color.x, // R
                                 color.y, // G
                                 color.z, // B (makes diver down's green/teal color for highlighting)
@@ -296,8 +282,37 @@ public class ZWorldRenderer {
                         ClientEffectUtil.renderPurpleBox(poseStack,
                                 mc.renderBuffers().bufferSource(),
                                 camera,
-                                pos.pos(),
-                                pos.pos(),
+                                posPair.getA(),
+                                posPair.getB(),
+                                color.x,
+                                color.y,
+                                color.z,
+                                1.0f);
+                    }
+                    alreadyRendered.add(posPair.getA());
+                    alreadyRendered.add(posPair.getB());
+                }
+                for (BlockPos pos : pkn.highlightBPosses) {
+                    if (alreadyRendered.contains(pos)) continue;
+                    if (pkn.isxRayMode()) {
+                        ClientEffectUtil.highlightBlocksThroughWalls(
+                                poseStack,
+                                mc.renderBuffers().bufferSource(),
+                                camera,
+                                pos,
+                                pos,
+                                color.x, // R
+                                color.y, // G
+                                color.z, // B (makes diver down's green/teal color for highlighting)
+                                1.0F // A
+                        );
+                    }
+                    else {
+                        ClientEffectUtil.renderPurpleBox(poseStack,
+                                mc.renderBuffers().bufferSource(),
+                                camera,
+                                pos,
+                                pos,
                                 color.x,
                                 color.y,
                                 color.z,

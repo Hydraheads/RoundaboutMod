@@ -2690,7 +2690,7 @@
 
 
   "ability.roundabout.kn_smell_track": "Track Scent",
-  "ability.roundabout.kn_smell_track.desc": "Send out King Nothing to track the scent of the Block, Mob, or Player you currently have memorized. Memorized ores are tracked at a lower range but will be highlighted through walls, letting you reach them easier.",
+  "ability.roundabout.kn_smell_track.desc": "Send out King Nothing to track the scent of the Block, Mob, or Player you currently have memorized.",
   "ability.roundabout.kn_track_item": "Track Item",
   "ability.roundabout.kn_track_item.desc": "King Nothing smells your held item and detects other Players or Chests which have that item.",
   "ability.roundabout.kn_phase_item": "Phase Item",
@@ -4997,6 +4997,8 @@
   "config.roundabout.playerTrackingRange.desc": "The range that King Nothing can detect and track players in. Setting this value to -1 can allow King Nothing to track players from any range.",
   "config.roundabout.blockTrackingRange.name": "Block Tracking Range",
   "config.roundabout.blockTrackingRange.desc": "The range that King Nothing can detect and track blocks in. Higher values WILL cause lag.",
+  "config.roundabout.xRayRangeReductionPercent.name": "X-Ray Mode Range Percentage",
+  "config.roundabout.xRayRangeReductionPercent.desc": "The percent of your normal tracking range you will have while using X-Ray mode.",
 
   "config.roundabout.diverDownAttackMultOnPlayers.name": "Player Damage Multiplier",
   "config.roundabout.diverDownAttackMultOnPlayers.desc": "How much damage the stand deals to players, and potentially stand user mobs. The base of 100 means x1.0, so at 0.5 the damage is halved and at 300 the damage is tripled for instance.",

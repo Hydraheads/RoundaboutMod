@@ -138,35 +138,31 @@ public class TrackingCloudEntity extends StandEntity {
                         otherPosHasThing = pos2 != null;
                         BlockPos finalPos = pos2;
                         if (PKN.highlightBPosses.stream().noneMatch(
-                                highlightBlockPos -> highlightBlockPos.pos().equals(pos))
+                                highlightBlockPos -> highlightBlockPos.equals(pos))
                                 || (pos2 != null && PKN.highlightBPosses.stream().noneMatch(
-                                highlightBlockPos -> highlightBlockPos.pos().equals(
+                                highlightBlockPos -> highlightBlockPos.equals(
                                         finalPos)))) {
-                            PKN.highlightBPosses.add(
-                                    new PowersKingNothing.HighlightBlockPos(pos, PKN.isMemorizedBlockOre()));
+                            PKN.highlightBPosses.add(pos);
                             if (pos2 != null) {
-                                PKN.highlightBPosses.add(new PowersKingNothing.HighlightBlockPos(pos2, false));
-                                S2CPacketUtil.knAddItemContainer(PE, pos, pos2);
+                                PKN.highlightBPosses.add(pos2);
                             }
-                            else {
-                                S2CPacketUtil.knAddItemContainer(PE, pos, PKN.isMemorizedBlockOre());
-                            }
+                            S2CPacketUtil.knAddItemContainer(PE, pos, pos2);
                         }
                     }
                     if (!level().isClientSide) {
-                        for (PowersKingNothing.HighlightBlockPos bpos : PKN.highlightBPosses) {
-                            if ((posHasThing && bpos.pos().equals(pos)) || (otherPosHasThing && bpos.pos().equals(
+                        for (BlockPos bpos : PKN.highlightBPosses) {
+                            if ((posHasThing && bpos.equals(pos)) || (otherPosHasThing && bpos.equals(
                                     pos2))) {
                                 continue;
                             }
-                            S2CPacketUtil.knRemoveItemContainer(PE, bpos.pos());
+                            S2CPacketUtil.knRemoveItemContainer(PE, bpos);
                         }
                         boolean finalPosHasThing = posHasThing;
                         boolean finalOtherPosHasThing = otherPosHasThing;
                         BlockPos finalPos1 = pos2;
                         PKN.highlightBPosses.removeIf(highlightBlockPos -> (!(finalPosHasThing
-                                && highlightBlockPos.pos().equals(pos)) && !(finalOtherPosHasThing
-                                && highlightBlockPos.pos().equals(finalPos1))));
+                                && highlightBlockPos.equals(pos)) && !(finalOtherPosHasThing
+                                && highlightBlockPos.equals(finalPos1))));
                     }
                     if (posHasThing) {
                         break;
