@@ -2260,7 +2260,7 @@ public class PowersD4C extends NewPunchingStand {
         } else if (!isHoldingSneak()) {
             setSkillIcon(context, x, y, 4, StandIcons.D4C_DIMENSION_HOP_2, PowerIndex.SKILL_4);
         } else {
-            setSkillIcon(context, x, y, 4, StandIcons.NONE, PowerIndex.NO_CD);
+            setSkillIcon(context, x, y, 4, StandIcons.D4C_SELECTION_MODE_ENTER, PowerIndex.NO_CD);
         }
     }
     @Override
