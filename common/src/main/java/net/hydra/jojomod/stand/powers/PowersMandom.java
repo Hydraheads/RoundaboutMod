@@ -136,7 +136,6 @@ public class PowersMandom extends NewDashPreset {
         return watchStyle;
     }
     public void swapWatchStyle(){
-        //just in case someone will finally make the texture for the gui
         if(isClient()){
             ClientUtil.openMandomClockUI();
         }
@@ -541,7 +540,7 @@ public class PowersMandom extends NewDashPreset {
         {
             case PowersMandom.PURPLE -> Component.translatable("skins.roundabout.mandom.purple");
             case PowersMandom.SKY -> Component.translatable("skins.roundabout.mandom.sky");
-            case PowersMandom.SQUID -> Component.translatable("text.roundabout.mandom.watch_rolex");
+            case PowersMandom.SQUID -> Component.translatable("skins.roundabout.mandom.squid");
             case PowersMandom.ALIEN -> Component.translatable("skins.roundabout.mandom.alien");
             case PowersMandom.DARK -> Component.translatable("skins.roundabout.mandom.dark");
             case PowersMandom.GLOW_SQUID -> Component.translatable("skins.roundabout.mandom.glow_squid");
