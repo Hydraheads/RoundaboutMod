@@ -370,9 +370,7 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
                 poseStack.mulPose(Axis.YP.rotationDegrees(((float)$$0.tickCount + $$4) * -45.0F));
             }
 
-            if (((IPowersPlayer) P).rdbt$getPowers() instanceof SpinGeneralPowers spin
-                    && spin.inFlattenMode()
-                    && (P.isVisuallyCrawling() || P.getPose() == Pose.SWIMMING)) {
+            if (((StandUser) P).roundabout$getSpinFlattenToggle() && (P.isVisuallyCrawling() || P.getPose() == Pose.SWIMMING)) {
                 poseStack.scale(1.25F, 0.2F, 1.0F);
             }
         }

@@ -26,6 +26,7 @@ import net.hydra.jojomod.event.*;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.*;
 import net.hydra.jojomod.particles.ColorParticleOptions;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.stand.powers.PowersJustice;
 import net.hydra.jojomod.stand.powers.PowersMagiciansRed;
@@ -1836,6 +1837,26 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 }
             }
         }
+        // spin flatten tick for flattened targets
+        if (this.roundabout$getSpinFlattenToggle()) {
+            if (MainUtil.isHumanoid(rdbt$this())) {
+                this.setSprinting(false);
+                this.rdbt$SetCrawlTicks(5);
+            }
+            if (!this.level().isClientSide()
+                    && (this.rdbt$getJumping()
+                    || rdbt$this().isSleeping()
+                    || (!this.onGround() && !this.roundabout$isPossessed())
+                    || this.getRootVehicle() != this)) {
+                if (MainUtil.isHumanoid(rdbt$this())) {
+                    this.rdbt$SetCrawlTicks(0);
+                }
+                this.roundabout$setSpinFlattenToggle(false);
+                this.level().playSound(null, this.blockPosition(),
+                        ModSounds.DIVER_DOWN_DIVE_EVENT,
+                        SoundSource.PLAYERS, 0.5F, 1.3F);
+            }
+        }
         this.roundabout$getStandPowers().tickPower();
         if (rdbt$this() instanceof Player PL) {
             ((IFatePlayer) PL).rdbt$getFatePowers().tickPower();
@@ -2088,6 +2109,24 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     @Unique
     public void roundabout$setUniqueStandModeToggle(boolean mode) {
         this.roundabout$setSynchedFlag(SyncedDataIndex.UNIQUE_STAND_MODE_TOGGLE, mode);
+        //this.getEntityData().set(ROUNDABOUT$UNIQUE_STAND_MODE_TOGGLE, mode);
+    }
+
+    @Override
+    @Unique
+    public boolean roundabout$getSpinFlattenToggle() {
+        return this.roundabout$getSynchedFlag(SyncedDataIndex.SPIN_FLATTEN_TOGGLE);
+
+        /*if (this.getEntityData().hasItem(ROUNDABOUT$UNIQUE_STAND_MODE_TOGGLE)) {
+            return this.getEntityData().get(ROUNDABOUT$UNIQUE_STAND_MODE_TOGGLE);
+        }*/
+        //return false;
+    }
+
+    @Override
+    @Unique
+    public void roundabout$setSpinFlattenToggle(boolean mode) {
+        this.roundabout$setSynchedFlag(SyncedDataIndex.SPIN_FLATTEN_TOGGLE, mode);
         //this.getEntityData().set(ROUNDABOUT$UNIQUE_STAND_MODE_TOGGLE, mode);
     }
 
@@ -5625,6 +5664,10 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 this.spawnAtLocation(this.roundabout$GERootedItem);
                 this.roundabout$GERootedItem = ItemStack.EMPTY;
             }
+        }
+
+        if (this.roundabout$getSpinFlattenToggle()) {
+            this.roundabout$setSpinFlattenToggle(false);
         }
 
         if(this.roundabout$getGrabberSabbath() != 0){

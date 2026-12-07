@@ -147,11 +147,6 @@ public class SpinGeneralPowers extends GeneralPowers {
     @Override
     public void tickPower() {
         super.tickPower();
-        // force crawl mode in flatty time
-        if (inFlattenMode() && MainUtil.isHumanoid(this.self)) {
-            this.self.setSprinting(false);
-            ((StandUser) this.self).rdbt$SetCrawlTicks(5);
-        }
         // client ticks
         if (this.self.level().isClientSide()) {
             // cancel flatten if something bad happens
@@ -325,7 +320,7 @@ public class SpinGeneralPowers extends GeneralPowers {
              * false);
              * }
              */
-            boolean getTog = getStandUserSelf().roundabout$getUniqueStandModeToggle();
+            boolean getTog = getStandUserSelf().roundabout$getSpinFlattenToggle();
             if (toggle != getTog) {
                 if (toggle) {
                     // put sound here
@@ -340,11 +335,31 @@ public class SpinGeneralPowers extends GeneralPowers {
                 }
             }
         }
-        getStandUserSelf().roundabout$setUniqueStandModeToggle(toggle);
+        getStandUserSelf().roundabout$setSpinFlattenToggle(toggle);
     }
 
     public boolean inFlattenMode() {
-        return getStandUserSelf().roundabout$getUniqueStandModeToggle();
+        return getStandUserSelf().roundabout$getSpinFlattenToggle();
+    }
+
+    public boolean flattenTarget(Player target) {
+        if (this.self == null || this.self.level().isClientSide() || !inFlattenMode() || !(target.isShiftKeyDown() || target.isCrouching())) {
+            return false;
+        }
+        StandUser targetUser = (StandUser) target;
+        if (!targetUser.roundabout$getSpinFlattenToggle() && target.onGround()) {
+            if (MainUtil.isHumanoid(target)) {
+                target.setSprinting(false);
+                targetUser.rdbt$SetCrawlTicks(5);
+            }
+            targetUser.roundabout$setSpinFlattenToggle(true);
+            // put sound here
+            playSoundIfPossible(target.level(), null, target.blockPosition(),
+                    ModSounds.DIVER_DOWN_TRANSFER_EVENT,
+                    SoundSource.PLAYERS, 0.9F, 1.2F);
+            return true;
+        }
+        return false;
     }
 
     @Override
