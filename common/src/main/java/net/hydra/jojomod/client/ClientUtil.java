@@ -43,6 +43,7 @@ import net.hydra.jojomod.menu.GamblingTableMenu;
 import net.hydra.jojomod.menu.gambling_games.CoinDropGame;
 import net.hydra.jojomod.powers.GeneralPowers;
 import net.hydra.jojomod.powers.power_types.PunchingGeneralPowers;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.powers.power_types.VampireGeneralPowers;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.presets.TWAndSPSharedPowers;
@@ -1397,6 +1398,10 @@ public class ClientUtil {
             if (((StandUser) player).roundabout$getStandPowers() instanceof PowersKingNothing kn) {
                 kn.setMemorizedScent(((LivingEntity) player.level().getEntity(data)));
             }
+        } else if (context == PacketDataIndex.S2C_SPIN_ADD_SENSED_ENTITY) {
+            if (((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers sgp) {
+                sgp.addSensedEntityClient(data);
+            }
         }
     }
     public static void handleDoubleIntPacketS2C(Player player, int data, int data2, byte context) {
@@ -1731,6 +1736,7 @@ public class ClientUtil {
         if (player != null) {
             StandUser standComp = ((StandUser) player);
             StandPowers powers = standComp.roundabout$getStandPowers();
+            GeneralPowers generalPowers = ((IPowersPlayer)player).rdbt$getPowers();
             FatePowers fatePowers = ((IFatePlayer)player).rdbt$getFatePowers();
 
             if (powers.getGoBeyondTarget() != null && powers.getGoBeyondTarget().is(entity)) {
@@ -1739,6 +1745,9 @@ public class ClientUtil {
 
             if (powers.highlightsEntity(entity, player))
                 return powers.highlightsEntityColor(entity,player);
+
+            if (generalPowers.highlightsEntity(entity, player))
+                return generalPowers.highlightsEntityColor(entity,player);
 
             if (fatePowers.highlightsEntity(entity, player))
                 return fatePowers.highlightsEntityColor(entity,player);
