@@ -38,7 +38,6 @@ import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
-import net.hydra.jojomod.util.config.ClientConfig;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.ChatFormatting;
@@ -89,7 +88,6 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.*;
 import oshi.util.tuples.Pair;
 
-import javax.swing.*;
 import java.util.*;
 
 public class PowersKingNothing extends NewDashPreset {
@@ -122,7 +120,9 @@ public class PowersKingNothing extends NewDashPreset {
             MEMORIZED_BLOCK_TAG = "memorizedBlock",
             MEMORIZED_ENTITY_TYPE_TAG = "memorizedEntityType",
             MEMORIZED_UUID_TAG = "memorizedUUID",
-            MEMORIZED_PLAYER_NAME_TAG = "memorizedPlayerName";
+            MEMORIZED_PLAYER_NAME_TAG = "memorizedPlayerName",
+            HIDDEN_MODE_TAG = "hiddenMode",
+            X_RAY_MODE_TAG = "xRayMode";
 
     public static final Map<Byte, VisualData> VISUAL_INFO = new HashMap<>();
     private static final float SMELL_RANGE = 5f;
@@ -143,7 +143,7 @@ public class PowersKingNothing extends NewDashPreset {
 
     // item tracking sets
     public final Set<Entity> highlightEntities = new HashSet<>();
-    public final Set<HighlightBlockPos> highlightBPosses = new HashSet<>();
+    public final Set<BlockPos> highlightBPosses = new HashSet<>();
     public final Set<Pair<BlockPos, BlockPos>> highlightBPosPairs = new HashSet<>();
 
     private boolean foundItemYet = false;
@@ -157,6 +157,10 @@ public class PowersKingNothing extends NewDashPreset {
     // memorized scent cloud stuff
     TrackingCloudEntity trackingCloud = null;
     private boolean isTrackingMemorizedScent = false;
+
+    // config stuff
+    private boolean hiddenMode = false;
+    private boolean xRayMode = true;
 
     private Item trackedItem = null;
 
@@ -321,6 +325,8 @@ public class PowersKingNothing extends NewDashPreset {
             $$0.put(MEMORY_SLOT_TAG + i, tag);
         }
         $$0.putInt(ACTIVE_SLOT_TAG, activeSlot);
+        $$0.putBoolean(HIDDEN_MODE_TAG, hiddenMode);
+        $$0.putBoolean(X_RAY_MODE_TAG, xRayMode);
     }
 
     @Override
@@ -347,6 +353,12 @@ public class PowersKingNothing extends NewDashPreset {
         else {
             activeSlot = 0;
         }
+        if ($$0.contains(HIDDEN_MODE_TAG)) {
+            hiddenMode = $$0.getBoolean(HIDDEN_MODE_TAG);
+        }
+        if ($$0.contains(X_RAY_MODE_TAG)) {
+            xRayMode = $$0.getBoolean(X_RAY_MODE_TAG);
+        }
     }
 
     @Override
@@ -365,6 +377,14 @@ public class PowersKingNothing extends NewDashPreset {
 
     public ItemStack getMemorizedScentIcon() {
         return getActiveSlot().getItemStack();
+    }
+
+    public boolean isxRayMode() {
+        return xRayMode;
+    }
+
+    public boolean isHiddenMode() {
+        return hiddenMode;
     }
 
     @Override
@@ -611,18 +631,11 @@ public class PowersKingNothing extends NewDashPreset {
         }
     }
 
-    public void addItemBlockPos(BlockPos pos, boolean highlightThroughWalls) {
-        if (isClient()
-                && ConfigManager.getClientConfig().kingNothingSettings.highlightInItemTrack) {
-            this.highlightBPosses.add(new HighlightBlockPos(pos, highlightThroughWalls));
-        }
-    }
-
     public void addItemBlockPos(BlockPos pos1, BlockPos pos2) {
         if (isClient()
                 && ConfigManager.getClientConfig().kingNothingSettings.highlightInItemTrack) {
-            this.highlightBPosses.add(new HighlightBlockPos(pos1, false));
-            this.highlightBPosses.add(new HighlightBlockPos(pos2, false));
+            this.highlightBPosses.add(pos1);
+            this.highlightBPosses.add(pos2);
             if (!pos1.equals(pos2)) {
                 this.highlightBPosPairs.add(new Pair<>(pos1, pos2));
             }
@@ -632,16 +645,14 @@ public class PowersKingNothing extends NewDashPreset {
     public void removeItemBlockPos(BlockPos pos) {
         if (isClient()
                 && ConfigManager.getClientConfig().kingNothingSettings.highlightInItemTrack) {
-            this.highlightBPosses.remove(new HighlightBlockPos(pos, true));
-            // can never be too sure
-            this.highlightBPosses.remove(new HighlightBlockPos(pos, false));
+            this.highlightBPosses.remove(pos);
             highlightBPosPairs.removeIf(pair -> pair.getA().equals(pos) || pair.getB().equals(pos));
         }
     }
 
     @Override
     public boolean highlightsEntity(Entity ent, Player player) {
-        return highlightEntities.contains(ent) && player.hasLineOfSight(ent)
+        return highlightEntities.contains(ent) && (isxRayMode() || player.hasLineOfSight(ent))
                 && ConfigManager.getClientConfig().kingNothingSettings.highlightInItemTrack;
     }
 
@@ -753,8 +764,8 @@ public class PowersKingNothing extends NewDashPreset {
                                 PacketDataIndex.S2C_KN_REMOVE_HIGHLIGHT_ENTITY, ent.getId());
                     }
                     highlightEntities.clear();
-                    for (HighlightBlockPos bhBPos : highlightBPosses) {
-                        S2CPacketUtil.knRemoveItemContainer((Player) getSelf(), bhBPos.pos());
+                    for (BlockPos bPos : highlightBPosses) {
+                        S2CPacketUtil.knRemoveItemContainer((Player) getSelf(), bPos);
                     }
                     highlightBPosses.clear();
                     highlightEntities.clear();
@@ -875,14 +886,14 @@ public class PowersKingNothing extends NewDashPreset {
                 BlockPos pos2 = otherChestPos;
                 if (chestHasItem) {
                     foundTem = true;
-                    if (this.highlightBPosses.stream().noneMatch(hBPos -> hBPos.pos().equals(pos)) || (
-                            otherChestPos != null && this.highlightBPosses.stream().noneMatch(hBPos -> hBPos.pos().equals(
+                    if (this.highlightBPosses.stream().noneMatch(hBPos -> hBPos.equals(pos)) || (
+                            otherChestPos != null && this.highlightBPosses.stream().noneMatch(hBPos -> hBPos.equals(
                                     pos2)))) {
-                        this.highlightBPosses.add(new HighlightBlockPos(pos, false));
+                        this.highlightBPosses.add(pos);
                         if (otherChestPos != null) {
-                            this.highlightBPosses.add(new HighlightBlockPos(pos2, false));
+                            this.highlightBPosses.add(pos2);
                         }
-                        S2CPacketUtil.knAddItemContainer(((Player) getSelf()), pos, otherChestPos != null ? otherChestPos : pos);
+                        S2CPacketUtil.knAddItemContainer(((Player) getSelf()), pos, otherChestPos);
                     }
                     if (otherChestPos != null) {
                         locatedChests.add(otherChestPos);
@@ -907,24 +918,24 @@ public class PowersKingNothing extends NewDashPreset {
                     }
                 }
                 else {
-                    if (this.highlightBPosses.stream().anyMatch(hBPos -> hBPos.pos().equals(pos))) {
-                        this.highlightBPosses.remove(new HighlightBlockPos(pos, false));
+                    if (this.highlightBPosses.stream().anyMatch(hBPos -> hBPos.equals(pos))) {
+                        this.highlightBPosses.remove(pos);
                         S2CPacketUtil.knRemoveItemContainer(((Player) getSelf()), pos);
                     }
                     if (pos2 != null) {
-                        if (this.highlightBPosses.stream().anyMatch(hBPos -> hBPos.pos().equals(pos2))) {
-                            this.highlightBPosses.remove(new HighlightBlockPos(pos2, false));
+                        if (this.highlightBPosses.stream().anyMatch(hBPos -> hBPos.equals(pos2))) {
+                            this.highlightBPosses.remove(pos2);
                             S2CPacketUtil.knRemoveItemContainer(((Player) getSelf()), otherChestPos);
                         }
                     }
                 }
             }
-            for (HighlightBlockPos hBPos : highlightBPosses) {
-                if (!locatedChests.contains(hBPos.pos())) {
-                    S2CPacketUtil.knRemoveItemContainer(((Player) getSelf()), hBPos.pos());
+            for (BlockPos hBPos : highlightBPosses) {
+                if (!locatedChests.contains(hBPos)) {
+                    S2CPacketUtil.knRemoveItemContainer(((Player) getSelf()), hBPos);
                 }
             }
-            highlightBPosses.removeIf(pos -> !locatedChests.contains(pos.pos()));
+            highlightBPosses.removeIf(pos -> !locatedChests.contains(pos));
         }
         return foundTem;
     }
@@ -1419,6 +1430,10 @@ public class PowersKingNothing extends NewDashPreset {
             }
             case PowerIndex.POWER_4_SNEAK -> {
                 return this.switchMemorySlot();
+            }
+            case PowerIndex.POWER_4_EXTRA -> {
+                xRayMode = !xRayMode;
+                return true;
             }
         }
         return super.setPowerOther(move, lastMove);
@@ -2351,19 +2366,16 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public float getTrackingRange() {
-        return switch (getMemorizedScentType()) {
+        float range = switch (getMemorizedScentType()) {
             case TrackingCloudEntity.PLAYER -> ClientNetworking.getAppropriateConfig().kingNothingSettings.playerTrackingRange;
             case TrackingCloudEntity.MOB -> ClientNetworking.getAppropriateConfig().kingNothingSettings.mobTrackingRange;
-            case TrackingCloudEntity.BLOCK -> {
-                if (isMemorizedBlockOre()) yield ClientNetworking.getAppropriateConfig().kingNothingSettings.oreTrackingRange;
-                else yield ClientNetworking.getAppropriateConfig().kingNothingSettings.blockTrackingRange;
-            }
+            case TrackingCloudEntity.BLOCK -> ClientNetworking.getAppropriateConfig().kingNothingSettings.blockTrackingRange;
             default -> throw new IllegalStateException("Unexpected value: " + getMemorizedScentType());
         };
-    }
-
-    public boolean isMemorizedBlockOre() {
-        return getActiveSlot().getBlock() != null && MainUtil.confirmIsOre(getActiveSlot().getBlock().defaultBlockState());
+        if (isxRayMode()) {
+            range *= ClientNetworking.getAppropriateConfig().kingNothingSettings.xRayRangeReductionPercent / 100;
+        }
+        return range;
     }
 
     public MemorizedScentSlot getActiveSlot() {
@@ -2416,8 +2428,6 @@ public class PowersKingNothing extends NewDashPreset {
     // percent other = the percent of particles that will be color 2
     public record VisualData(int color1, int color2, int highlightColor, float percentOther) {
     }
-
-    public record HighlightBlockPos(BlockPos pos, boolean highlightThroughWalls) {}
 
     public class MemorizedScentSlot {
         private Block memorizedBlock = null;

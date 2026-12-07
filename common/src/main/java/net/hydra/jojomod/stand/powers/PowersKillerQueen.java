@@ -4402,7 +4402,7 @@ public class PowersKillerQueen extends NewPunchingStand {
                                     ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustCombatMobsDamage * multiplier);
                         }
 
-                        if(!target.isAlive() && !MainUtil.isBossMob(target)){ target.discard(); }
+                        if(!target.isAlive() && !MainUtil.isBossMob(target)){ S2CPacketUtil.shatterIce(target.getId()); }
 
                         ExplosionUtil.explodeEffects(target.getPosition(1), target, getExplosionParticle(), 0.35f);
                         if (this.self instanceof ServerPlayer pl) {
@@ -4461,7 +4461,7 @@ public class PowersKillerQueen extends NewPunchingStand {
                             }
 
                             ExplosionUtil.explodeEffects(target.getPosition(1), target, getExplosionParticle(), 0.35f);
-                            if(!target.isAlive() && !MainUtil.isBossMob(target)){ target.discard(); }
+                            if(!target.isAlive() && !MainUtil.isBossMob(target)){ S2CPacketUtil.shatterIce(target.getId()); }
 
                             if (this.self instanceof ServerPlayer pl) {
                                 S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), getExplosionByteSound());
@@ -5405,10 +5405,11 @@ public class PowersKillerQueen extends NewPunchingStand {
             }
 
             DamageSource dmg = ModDamageTypes.of(level, ModDamageTypes.EXPLOSIVE_STAND, this.getSelf());
+            DamageSource dmgSneak = ModDamageTypes.of(level, ModDamageTypes.EXPLOSIVE_STAND_SNEAK, this.getSelf());
 
             for (LivingEntity LE : ExplosionUtil.explosionHurtBaseWithMulti(
                     config.sneakyKilling,
-                    vPos, dmg, level, damage,
+                    vPos, dmg, dmgSneak, level, damage,
                     0.1f + (0.3f * bombSize), (0.6f + (float)bombSize * 0.9f) * rangeModifier,
                     multiplyPowerByStandConfigMobs(1.5f), multiplyPowerByStandConfigPlayers(1), isItemDestructionEnabled()
             )) {
@@ -5441,7 +5442,7 @@ public class PowersKillerQueen extends NewPunchingStand {
 
                 if (target instanceof LivingEntity LE && config.sneakyKilling
                         && (!LE.hasLineOfSight(this.getSelf()) || LE.distanceTo(self) > 28) && !isBoss) {
-                    desintegrationDmg = ModDamageTypes.of(level, ModDamageTypes.KQ_EXPLOSION, null);
+                    desintegrationDmg = ModDamageTypes.of(level, ModDamageTypes.KQ_EXPLOSION_SNEAK, this.getSelf());
                 }
 
                 if (target instanceof Player pl) {
@@ -5494,7 +5495,7 @@ public class PowersKillerQueen extends NewPunchingStand {
 
                         self.resetFallDistance();
                         self.hurt(self.damageSources().fall(), 5.0F);
-                        target.discard();
+                        S2CPacketUtil.shatterIce(target.getId());
                     }
                 }
             }
@@ -5502,7 +5503,7 @@ public class PowersKillerQueen extends NewPunchingStand {
             if(target != null && !target.isRemoved() && !target.isAlive()
                     || (target instanceof Projectile)){
                 if (!MainUtil.isBossMob(target)) {
-                    target.discard();
+                    S2CPacketUtil.shatterIce(target.getId());
                 }
             }
 
