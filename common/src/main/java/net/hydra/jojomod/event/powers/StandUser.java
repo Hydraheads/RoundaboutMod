@@ -40,6 +40,8 @@ public interface StandUser {
     boolean roundabout$getUniqueStandModeToggle();
     void roundabout$setStuckSpeedMulti(Vec3 vec);
     void roundabout$setUniqueStandModeToggle(boolean mode);
+    boolean roundabout$getSpinFlattenToggle();
+    void roundabout$setSpinFlattenToggle(boolean mode);
     boolean roundabout$skipFriction();
     void rdbt$onSyncedDataUpdated2(EntityDataAccessor<?> $$0);
     void rdbt$refreshStand();

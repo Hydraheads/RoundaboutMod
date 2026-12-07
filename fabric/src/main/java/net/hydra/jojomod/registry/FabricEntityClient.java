@@ -40,9 +40,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.client.renderer.entity.BoatRenderer;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.hydra.jojomod.registry.FabricEntities;
 
 public class FabricEntityClient {
 
@@ -259,7 +256,7 @@ public class FabricEntityClient {
         EntityRendererRegistry.register(FabricEntities.VENUS_PAINTING, VenusPaintingRenderer::new);
         EntityRendererRegistry.register(FabricEntities.MONA_LISA_PAINTING, MonaLisaPaintingRenderer::new);
         EntityRendererRegistry.register(FabricEntities.ZOMBIE_HORSE_PAINTING, ZombieHorsePaintingRenderer::new);
-        EntityRendererRegistry.register(FabricEntities.NAUTILUS_SHELL_PAINTING, NautilusShellPaintingRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.SPIRAL_PAINTING, SpiralPaintingRenderer::new);
         EntityRendererRegistry.register(FabricEntities.ZOMBIE_HORSE_MURAL, ZombieHorseMuralRenderer::new);
         EntityRendererRegistry.register(FabricEntities.SPIN_MASTER, SpinMasterRenderer::new);
         EntityRendererRegistry.register(FabricEntities.ROAD_ROLLER_ENTITY, RoadRollerEntityRenderer::new);

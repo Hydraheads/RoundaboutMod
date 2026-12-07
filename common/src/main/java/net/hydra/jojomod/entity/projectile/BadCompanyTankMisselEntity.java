@@ -280,9 +280,9 @@ public class BadCompanyTankMisselEntity extends AbstractArrow  implements ITrail
 
 
         Entity $$4 = this.getOwner();
-        DamageSource $$5 = ModDamageTypes.of($$1.level(),ModDamageTypes.STAND);
+        DamageSource $$5 = ModDamageTypes.of($$1.level(),ModDamageTypes.BAD_COMPANY_BULLET);
         if (this.getOwner() != null) {
-            $$5 = ModDamageTypes.of($$1.level(),ModDamageTypes.STAND,this,this.getOwner());
+            $$5 = ModDamageTypes.of($$1.level(),ModDamageTypes.BAD_COMPANY_BULLET,this,this.getOwner());
         }
 
 

@@ -4,8 +4,8 @@ import net.hydra.jojomod.Roundabout;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 
-public class NautilusShellPaintingRenderer extends CustomPaintingRenderer {
-    public NautilusShellPaintingRenderer(EntityRendererProvider.Context $$0) {
+public class SpiralPaintingRenderer extends CustomPaintingRenderer {
+    public SpiralPaintingRenderer(EntityRendererProvider.Context $$0) {
         super($$0);
     }
 
@@ -21,6 +21,6 @@ public class NautilusShellPaintingRenderer extends CustomPaintingRenderer {
 
     @Override
     public ResourceLocation getTexture() {
-        return new ResourceLocation(Roundabout.MOD_ID, "textures/entity/painting/nautilus_shell.png");
+        return new ResourceLocation(Roundabout.MOD_ID, "textures/entity/painting/spiral.png");
     }
 }
