@@ -92,34 +92,20 @@ public class ExplosionUtil {
     }
 
 	public static HashSet<LivingEntity> explosionHurtWithMulti(Vec3 pos, DamageSource dmgSource, Level level, float damage, float knockBack, float range, float mobMult, float playerMult) {
-		return explosionHurtBaseWithMulti(false, pos, dmgSource, level, damage, knockBack, range, mobMult, playerMult);
+		return explosionHurtBaseWithMulti(false, pos, dmgSource, null, level, damage,  knockBack, range, mobMult, playerMult);
 	}
 
-	public static HashSet<LivingEntity> explosionHurtSneakyWithMulti(Vec3 pos, DamageSource dmgSource, Level level, float damage, float knockBack, float range, float mobMult, float playerMult) {
-		return explosionHurtBaseWithMulti(true, pos, dmgSource, level, damage, knockBack, range, mobMult, playerMult);
+	public static HashSet<LivingEntity> explosionHurtSneakyWithMulti(Vec3 pos, DamageSource dmgSource, DamageSource sneakyDmgSource, Level level, float damage, float knockBack, float range, float mobMult, float playerMult) {
+		return explosionHurtBaseWithMulti(true, pos, dmgSource, sneakyDmgSource, level, damage, knockBack, range, mobMult, playerMult);
 	}
 
-	public static HashSet<LivingEntity> explosionHurt(Vec3 pos, DamageSource dmgSource, Level level, float damage, float knockBack, float range) {
-		return explosionHurtBase(false, pos, dmgSource, level, damage, knockBack, range);
+	public static HashSet<LivingEntity> explosionHurtBaseWithMulti(Boolean sneaky, Vec3 pos, DamageSource dmgSource, DamageSource sneakyDmgSource, Level level, float damage, float knockBack, float range, float mobMult, float playerMult) {
+		return explosionHurtBaseWithMulti(sneaky, pos, dmgSource, sneakyDmgSource, level, damage, knockBack, range, mobMult, playerMult, false);
 	}
-
-	public static HashSet<LivingEntity> explosionHurtSneaky(Vec3 pos, DamageSource dmgSource, Level level, float damage, float knockBack, float range) {
-		return explosionHurtBase(true, pos, dmgSource, level, damage, knockBack, range);
-	}
-
-	public static HashSet<LivingEntity> explosionHurtBase(Boolean sneaky, Vec3 pos, DamageSource dmgSource, Level level, float damage, float knockBack, float range) {
-		return explosionHurtBaseWithMulti(sneaky, pos, dmgSource, level, damage, knockBack, range, 1.0f, 1.0f);
-    }
-
-	public static HashSet<LivingEntity> explosionHurtBaseWithMulti(Boolean sneaky, Vec3 pos, DamageSource dmgSource, Level level, float damage, float knockBack, float range, float mobMult, float playerMult) {
-		return explosionHurtBaseWithMulti(sneaky, pos, dmgSource, level, damage, knockBack, range, mobMult, playerMult, false);
-	}
-	public static HashSet<LivingEntity> explosionHurtBaseWithMulti(Boolean sneaky, Vec3 pos, DamageSource dmgSource, Level level, float damage, float knockBack, float range, float mobMult, float playerMult, boolean hurtItems) {
+	public static HashSet<LivingEntity> explosionHurtBaseWithMulti(Boolean sneaky, Vec3 pos, DamageSource dmgSource, DamageSource notSeenDamage, Level level, float damage, float knockBack, float range, float mobMult, float playerMult, boolean hurtItems) {
 		List<Entity> damages = MainUtil.genHitbox(level, pos.x(), pos.y(), pos.z(), range, range, range);
 
 		Entity causer = dmgSource.getEntity();
-
-		DamageSource notSeenDamage =  ModDamageTypes.of(level, ModDamageTypes.EXPLOSIVE_STAND, null);
 
 		HashSet<LivingEntity> victims = new HashSet<>();
 
@@ -155,9 +141,9 @@ public class ExplosionUtil {
                 }
             } else {
                 if (MainUtil.getReducedDamage(entity)) {
-                    entity.hurt(notSeenDamage, perc * damage * playerMult);
+                    entity.hurt(notSeenDamage == null ? dmgSource : notSeenDamage, perc * damage * playerMult);
                 } else {
-                    entity.hurt(notSeenDamage, perc * damage * mobMult);
+                    entity.hurt(notSeenDamage == null ? dmgSource : notSeenDamage, perc * damage * mobMult);
                 }
             }
 

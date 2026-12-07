@@ -1,6 +1,8 @@
 package net.hydra.jojomod.mixin.whitesnake.acid;
 
 import net.hydra.jojomod.entity.stand.WhitesnakeEntity;
+import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
@@ -32,6 +34,11 @@ public abstract class WhitesnakeMeltingCollisionMixin {
                                                           CallbackInfoReturnable<VoxelShape> cir) {
         if (!(context instanceof EntityCollisionContext entityContext)) return;
         Entity entity = entityContext.getEntity();
+        if (entity instanceof StandUser user && user.roundabout$getSpinFlattenToggle()
+                && MainUtil.isSpinFlattenPassable((BlockState) (Object) this)) {
+            cir.setReturnValue(Shapes.empty());
+            return;
+        }
         if (!(entity instanceof WhitesnakeEntity whitesnake) || !whitesnake.isMeltingModeActive()) return;
         Block block = ((BlockState) (Object) this).getBlock();
         if (block instanceof IronBarsBlock || block instanceof FenceBlock || block instanceof FenceGateBlock

@@ -101,6 +101,9 @@ public class Powers20thCenturyBoy extends NewDashPreset {
     public void onStandSummon(boolean desummon) {
         super.onStandSummon(desummon);
         if (!self.level().isClientSide()) {
+            if (desummon && invincibleState) {
+                setCooldownCheck();
+            }
             setInvincibleState(false, false);
         }
         if (self instanceof Player) {

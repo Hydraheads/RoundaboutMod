@@ -1,12 +1,10 @@
 package net.hydra.jojomod.registry;
 
 import net.hydra.jojomod.Roundabout;
-import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.event.powers.visagedata.*;
 import net.hydra.jojomod.event.powers.visagedata.aesthetician.*;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.item.paintings.*;
-import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.*;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -536,8 +534,8 @@ public class ForgeItems {
     public static final RegistryObject<Item> PAINTING_BIRTH_OF_VENUS = addToBuildingTab(ITEMS.register("painting_venus",
             () -> new BirthOfVenusPaintingItem(new Item.Properties().stacksTo(1))
     ));
-    public static final RegistryObject<Item> PAINTING_NAUTILUS_SHELL = addToWIPTab(ITEMS.register("nautilus_shell_painting",
-            () -> new NautilusShellPaintingItem(new Item.Properties().stacksTo(1))
+    public static final RegistryObject<Item> PAINTING_SPIRAL = addToWIPTab(ITEMS.register("spiral_painting",
+            () -> new SpiralPaintingItem(new Item.Properties().stacksTo(1))
     ));
     public static final RegistryObject<BlockItem> GODDESS_STATUE_ITEM = addToBuildingTab(ITEMS.register("goddess_statue",
             () -> new BlockItem(ForgeBlocks.GODDESS_STATUE_BLOCK.get(),

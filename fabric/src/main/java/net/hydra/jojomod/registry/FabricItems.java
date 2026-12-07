@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.registry.FuelRegistry;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.block.handBlock.AbstractHandBlock;
 import net.hydra.jojomod.client.ClientNetworking;
-import net.hydra.jojomod.block.FancyLighterBlock;
 import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.block.StreetSignBlock;
 import net.hydra.jojomod.event.ModEffects;
@@ -524,7 +523,7 @@ public class FabricItems {
     public static Item PAINTING_VAN_GOUGH = registerItem("painting_van_gough", new VanGoughPaintingItem(new Item.Properties().stacksTo(1)));
     public static Item PAINTING_MONA_LISA = registerItem("painting_mona_lisa", new MonaLisaPaintingItem(new Item.Properties().stacksTo(1)));
     public static Item PAINTING_ZOMBIE_HORSE = registerItem("zombie_horse_painting_item", new ZombieHorsePaintingItem(new Item.Properties().stacksTo(1)));
-    public static Item PAINTING_NAUTILUS_SHELL = registerItem("nautilus_shell_painting", new NautilusShellPaintingItem(new Item.Properties().stacksTo(1)));
+    public static Item PAINTING_SPIRAL = registerItem("spiral_painting", new SpiralPaintingItem(new Item.Properties().stacksTo(1)));
 
     public static Item ZOMBIE_HORSE_MURAL = registerItem("zombie_horse_mural_item", new ZombieHorseMuralItem(new Item.Properties().stacksTo(1)));
     public static Item ZOMBIE_HORSE_THREAD = registerItem("zombie_horse_thread", new ZombieHorseThreadItem(new Item.Properties().stacksTo(1).durability(16)));
@@ -968,7 +967,7 @@ public class FabricItems {
                         entries.accept(GIORNO_MASK);
                         entries.accept(GIORNO_BOSS_MASK);
                         entries.accept(STEEL_BALL);
-                        entries.accept(PAINTING_NAUTILUS_SHELL);
+                        entries.accept(PAINTING_SPIRAL);
                         entries.accept(STAND_DISC_TUSK);
                         entries.accept(MAX_STAND_DISC_TUSK);
                         entries.accept(CHAMOMILE_SEEDS);
@@ -1393,7 +1392,7 @@ public class FabricItems {
         ModItems.PAINTING_MONA_LISA = PAINTING_MONA_LISA;
         ModItems.PAINTING_BIRTH_OF_VENUS = PAINTING_BIRTH_OF_VENUS;
         ModItems.PAINTING_ZOMBIE_HORSE = PAINTING_ZOMBIE_HORSE;
-        ModItems.PAINTING_NAUTILUS_SHELL = PAINTING_NAUTILUS_SHELL;
+        ModItems.PAINTING_SPIRAL = PAINTING_SPIRAL;
 
         ModItems.STEEL_BALL = STEEL_BALL;
 

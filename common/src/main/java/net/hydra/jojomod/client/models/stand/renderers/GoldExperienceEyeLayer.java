@@ -6,11 +6,8 @@ import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IEntityAndData;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientUtil;
-import net.hydra.jojomod.client.models.layers.StandGlowingLayer;
-import net.hydra.jojomod.client.models.stand.GoldExperienceModel;
 import net.hydra.jojomod.client.models.stand.StandModel;
 import net.hydra.jojomod.entity.stand.GoldExperienceEntity;
-import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.stand.powers.PowersGoldExperience;
@@ -21,7 +18,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
-import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,7 +25,7 @@ import net.minecraft.world.entity.LivingEntity;
 public class GoldExperienceEyeLayer<T extends GoldExperienceEntity, M extends StandModel<T>> extends EyesLayer<T, M> {
     private final StandRenderer<T> standRenderer;
 
-    private static final RenderType CREAKING_GLOW = RenderType.eyes(new ResourceLocation(Roundabout.MOD_ID,"textures/stand/gold_experience/transformation/ger_eye.png"));
+    private static final RenderType EYE_GLOW = RenderType.eyes(new ResourceLocation(Roundabout.MOD_ID,"textures/stand/gold_experience/transformation/ger_eye.png"));
 
     public GoldExperienceEyeLayer(RenderLayerParent<T, M> $$0, StandRenderer<T> standRenderer) {
         super($$0);
@@ -96,7 +92,13 @@ public class GoldExperienceEyeLayer<T extends GoldExperienceEntity, M extends St
                 return;
             }
             $$0 = standRenderer.modifyStack($$0);
-            VertexConsumer $$10 = $$1.getBuffer(CREAKING_GLOW);
+            VertexConsumer $$10;
+            if (mobEntity.getSkin() == GoldExperienceEntity.BETA) {
+                $$10 = $$1.getBuffer(EYE_GLOW);
+            }else {
+                $$10 = $$1.getBuffer(EYE_GLOW);
+            }
+
             this.getParentModel().renderToBuffer($$0, $$10, 15728640, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, maxfade*mobEntity.fadePercent);
 
         }

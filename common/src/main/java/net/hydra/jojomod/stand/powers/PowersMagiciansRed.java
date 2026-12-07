@@ -3174,19 +3174,21 @@ public class PowersMagiciansRed extends NewPunchingStand {
     public int drillTime = -1;
     public boolean drillT = false;
     public boolean doRedBindAttack(){
+        if (getActivePower() == PowerIndex.POWER_1) {
             drillT = true;
             this.setCooldown(PowerIndex.SKILL_1, ClientNetworking.getAppropriateConfig().magiciansRedSettings.redBindDazeAttackCooldown);
             if (!this.self.level().isClientSide()) {
-                playSoundIfPossible(self.level(),null, this.self.blockPosition(), ModSounds.FIRE_BLAST_EVENT, SoundSource.PLAYERS, 1F, 1F);
+                playSoundIfPossible(self.level(), null, this.self.blockPosition(), ModSounds.FIRE_BLAST_EVENT, SoundSource.PLAYERS, 1F, 1F);
                 drillTime = 80;
                 addEXP(6, leaded);
                 ((StandUser) leaded).roundabout$setRedBound(true);
-                sendParticlesIfPossible(self.level(),getFlameParticle(), leaded.getX(),
+                sendParticlesIfPossible(self.level(), getFlameParticle(), leaded.getX(),
                         leaded.getY() + (leaded.getBbHeight() * 0.5), leaded.getZ(),
                         10,
                         0.25, 0.25, 0.25,
                         0.005);
             }
+        }
         return true;
     }
 

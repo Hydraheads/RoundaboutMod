@@ -10,22 +10,22 @@ import net.minecraft.world.level.Level;
 
 import java.util.Optional;
 
-public class NautilusShellPainting extends SpinPainting {
-    public NautilusShellPainting(EntityType<? extends NautilusShellPainting> $$0, Level $$1) {
+public class SpiralPainting extends SpinPainting {
+    public SpiralPainting(EntityType<? extends SpiralPainting> $$0, Level $$1) {
         super($$0, $$1);
     }
 
-    private NautilusShellPainting(Level $$0, BlockPos $$1, Direction $$2) {
+    private SpiralPainting(Level $$0, BlockPos $$1, Direction $$2) {
         super(getPaintingType(), $$0, $$1);
         this.setDirection($$2);
     }
 
     public static EntityType<? extends RoundaboutPainting> getPaintingType() {
-        return ModEntities.NAUTILUS_SHELL_PAINTING;
+        return ModEntities.SPIRAL_PAINTING;
     }
 
     public static Optional<RoundaboutPainting> create(Level $$0, BlockPos $$1, Direction $$2) {
-        RoundaboutPainting $$3 = new NautilusShellPainting($$0, $$1, $$2);
+        RoundaboutPainting $$3 = new SpiralPainting($$0, $$1, $$2);
         if (!$$3.survives())
             return Optional.empty();
         return Optional.of($$3);
@@ -43,6 +43,6 @@ public class NautilusShellPainting extends SpinPainting {
 
     @Override
     public Item getPaintingItem() {
-        return ModItems.PAINTING_NAUTILUS_SHELL;
+        return ModItems.PAINTING_SPIRAL;
     }
 }

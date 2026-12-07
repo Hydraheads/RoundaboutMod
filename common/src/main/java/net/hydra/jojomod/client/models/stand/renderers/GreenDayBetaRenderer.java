@@ -2,7 +2,6 @@ package net.hydra.jojomod.client.models.stand.renderers;
 
 import net.hydra.jojomod.client.models.layers.ModEntityRendererClient;
 import net.hydra.jojomod.client.models.stand.GreenDayBetaModel;
-import net.hydra.jojomod.client.models.stand.GreenDayModel;
 import net.hydra.jojomod.client.models.stand.StandModel;
 import net.hydra.jojomod.entity.stand.GoldExperienceEntity;
 import net.hydra.jojomod.entity.stand.GreenDayEntity;

@@ -347,10 +347,10 @@ public class ForgeEntities {
                     EntityType.Builder.of(ZombieHorsePainting::new, MobCategory.MISC).sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).clientTrackingRange(10).
                             build(new ResourceLocation(Roundabout.MOD_ID, "zombie_horse_painting").toString())
             );
-    public static final RegistryObject<EntityType<NautilusShellPainting>> NAUTILUS_SHELL_PAINTING =
-            ENTITY_TYPES.register("nautilus_shell_painting", () ->
-                    EntityType.Builder.of(NautilusShellPainting::new, MobCategory.MISC).sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).clientTrackingRange(10).
-                            build(new ResourceLocation(Roundabout.MOD_ID, "nautilus_shell_painting").toString())
+    public static final RegistryObject<EntityType<SpiralPainting>> SPIRAL_PAINTING =
+            ENTITY_TYPES.register("spiral_painting", () ->
+                    EntityType.Builder.of(SpiralPainting::new, MobCategory.MISC).sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).clientTrackingRange(10).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "spiral_painting").toString())
             );
     public static final RegistryObject<EntityType<SpinMaster>> SPIN_MASTER =
             ENTITY_TYPES.register("spin_master", () ->
@@ -445,6 +445,12 @@ public class ForgeEntities {
                             clientTrackingRange(14).
                             build(new ResourceLocation(Roundabout.MOD_ID, "green_day").toString())
             );
+    public static final RegistryObject<EntityType<GreenDayBetaEntity>> GREEN_DAY_BETA =
+            ENTITY_TYPES.register("green_day_beta", () ->
+                    EntityType.Builder.of(GreenDayBetaEntity::new, MobCategory.MISC).sized(0.75F, 1.2f).
+                        clientTrackingRange(14).
+                        build(new ResourceLocation(Roundabout.MOD_ID, "green_day_beta").toString())
+    );
     public static final RegistryObject<EntityType<RattEntity>> RATT =
             ENTITY_TYPES.register("ratt", () ->
                     EntityType.Builder.of(RattEntity::new, MobCategory.MISC).sized(0.75f, 1.2f).
