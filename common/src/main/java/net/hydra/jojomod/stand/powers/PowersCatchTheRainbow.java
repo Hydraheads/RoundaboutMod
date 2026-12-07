@@ -4,6 +4,7 @@ import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.client.hud.StandHudRender;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.entity.substand.CTRbarrierEntity;
@@ -311,6 +312,11 @@ public class PowersCatchTheRainbow extends NewDashPreset {
         return super.isAttackIneptVisually(activeP, slot);
     }
 
+    @Override
+    public void onStandSwitchInto() {
+        super.onStandSwitchInto();
+        deathTimer = (ClientNetworking.getAppropriateConfig().catchTheRainbowSettings.catchTheRainbowLifeClutchCooldown);
+    }
     @Override
     public void onStandSwitch(){
         this.clearArm();
@@ -638,6 +644,8 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
     private int armGoneTicks = 0;
 
+    //life clutch
+
     @Override
     public boolean cheatDeath(DamageSource dsource){
         if (!dsource.is(ModDamageTypes.SUNLIGHT) && !dsource.is(DamageTypes.GENERIC_KILL) && !dsource.is(ModDamageTypes.INFINITE_SPIN)) {
@@ -658,6 +666,15 @@ public class PowersCatchTheRainbow extends NewDashPreset {
             }
         }
         return false;
+    }
+
+    @Override
+    public boolean replaceHudActively() {
+        return deathTimer > 0;
+    }
+    public void getReplacementHUD(GuiGraphics context, Player cameraPlayer, int screenWidth, int screenHeight, int x,
+                                  boolean removeNum){
+        StandHudRender.renderLifeClutchBarr(context,cameraPlayer,screenWidth,screenHeight,x, (int)deathTimer, (int)(ClientNetworking.getAppropriateConfig().catchTheRainbowSettings.catchTheRainbowLifeClutchCooldown));
     }
 
     //rain mend :)
@@ -749,8 +766,8 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
     @Override
     public void onActuallyHurt(DamageSource $$0, float $$1){
-        if ($$1 >= 6.0f) {
-            stunTicks = 10;
+        if ($$1 >= 3.0f) {
+            stunTicks = 40;
         }
     }
 
