@@ -20,6 +20,9 @@ public class GoldExperienceCrackLayer extends RenderLayer<GoldExperienceEntity, 
     private static final ResourceLocation CRACK_1 = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/transformation/ge_crack_1.png");
     private static final ResourceLocation CRACK_2 = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/transformation/ge_crack_2.png");
     private static final ResourceLocation CRACK_3 = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/transformation/ge_crack_3.png");
+    private static final ResourceLocation CRACK_1_BETA = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/transformation/ge_crack_1_beta.png");
+    private static final ResourceLocation CRACK_2_BETA = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/transformation/ge_crack_2_beta.png");
+    private static final ResourceLocation CRACK_3_BETA = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/transformation/ge_crack_3_beta.png");
 
 
     public GoldExperienceCrackLayer(RenderLayerParent<GoldExperienceEntity, StandModel<GoldExperienceEntity>> renderer) {
@@ -43,14 +46,13 @@ public class GoldExperienceCrackLayer extends RenderLayer<GoldExperienceEntity, 
 
     private ResourceLocation getCrackByTime(byte skin, float time) {
         if (time >= 8.54f) {
-            /// todo: if statement for beta skin
-            return CRACK_3;
+            return skin == GoldExperienceEntity.BETA ? CRACK_3_BETA : CRACK_3;
         }
         if (time >= 4.71f) {
-            return CRACK_2;
+            return skin == GoldExperienceEntity.BETA ? CRACK_2_BETA : CRACK_2;
         }
         if (time >= 0.96f) {
-            return CRACK_1;
+            return skin == GoldExperienceEntity.BETA ? CRACK_1_BETA : CRACK_1;
         }
 
         return null;
