@@ -3556,6 +3556,18 @@
   "skins.roundabout.mandom.tv": "TV",
   "skins.roundabout.mandom.caps": "Caps",
 
+  "skins.roundabout.watch.main": "Main",
+  "skins.roundabout.watch.rolex": "Rolex",
+  "skins.roundabout.watch.crimson": "Diavolo",
+  "skins.roundabout.watch.trish": "Trish",
+  "skins.roundabout.watch.abbacchio": "Abbacchio",
+  "skins.roundabout.watch.mista": "Mista",
+  "skins.roundabout.watch.ruby": "Ruby",
+  "skins.roundabout.watch.giorno": "Giorno",
+  "skins.roundabout.watch.bucciarati": "Bucciarati",
+  "skins.roundabout.watch.fugo": "Fugo",
+  "skins.roundabout.watch.narancia": "Narancia",
+
   "skins.roundabout.survivor.base": "Part 6",
   "skins.roundabout.survivor.green": "Green",
   "skins.roundabout.survivor.purple": "Purple",
@@ -4103,6 +4115,8 @@
   "roundabout.hairspray.blue": "Blue",
   "roundabout.hairspray.base": "Hair",
   "roundabout.nail": "Nail",
+
+  "roundabout.mandom.gui.title": "Select Watch",
 
   "power_inventory.roundabout.settings.general": "Stand Settings",
   "power_inventory.roundabout.settings.offset": "Following Position",
