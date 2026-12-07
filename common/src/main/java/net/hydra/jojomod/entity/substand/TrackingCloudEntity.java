@@ -26,6 +26,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.DoubleBlockCombiner;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -129,22 +130,10 @@ public class TrackingCloudEntity extends StandEntity {
                         }
                         else if (state.hasProperty(BlockStateProperties.CHEST_TYPE)
                                 && state.getValue(BlockStateProperties.CHEST_TYPE) != ChestType.SINGLE) {
-                            boolean isLeft = state.getValue(ChestBlock.TYPE) == ChestType.LEFT;
-                            switch (state.getValue(ChestBlock.FACING)) {
-                                case NORTH -> pos2 = isLeft ? pos.east() : pos.west();
-                                case SOUTH -> pos2 = isLeft ? pos.west() : pos.east();
-                                case WEST -> pos2 = isLeft ? pos.north() : pos.south();
-                                case EAST -> pos2 = isLeft ? pos.south() : pos.north();
-                            }
+                            pos2 = pos.relative(ChestBlock.getConnectedDirection(state));
                         }
                         else if (state.hasProperty(BlockStateProperties.BED_PART)) {
-                            boolean isBottom = state.getValue(BlockStateProperties.BED_PART) == BedPart.FOOT;
-                            switch (Objects.requireNonNull(BedBlock.getBedOrientation(level(), pos))) {
-                                case WEST -> pos2 = isBottom ? pos.west() : pos.east();
-                                case EAST -> pos2 = isBottom ? pos.east() : pos.west();
-                                case NORTH -> pos2 = isBottom ? pos.north() : pos.south();
-                                case SOUTH -> pos2 = isBottom ? pos.south() : pos.north();
-                            }
+                            pos2 = pos.relative(BedBlock.getConnectedDirection(state));
                         }
                         otherPosHasThing = pos2 != null;
                         BlockPos finalPos = pos2;

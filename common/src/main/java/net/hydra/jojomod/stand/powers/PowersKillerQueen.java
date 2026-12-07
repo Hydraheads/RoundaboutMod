@@ -1134,6 +1134,15 @@ public class PowersKillerQueen extends NewPunchingStand {
     	
     	return super.canAttack();
     }
+
+    @Override
+    public boolean cancelSprintJump(){
+        if (hasHandsOut() && getActivePower() == PowerIndex.POWER_2) {
+            return true;
+        }
+
+        return super.cancelSprintJump();
+    }
     
     @Override
     public boolean canAttack2() {
@@ -1337,7 +1346,10 @@ public class PowersKillerQueen extends NewPunchingStand {
                 float g = 1/f;
                 basis *= g;
             }
-            basis*=0.5f;
+            basis*=0.45f;
+            if (hasHandsOut()) {
+                basis*= 0.75f;
+            }
         } else if (this.getActivePower()==PowerIndex.POWER_1_SNEAK){
             if (this.getSelf().isCrouching()){
                 float f = Mth.clamp(0.3F + EnchantmentHelper.getSneakingSpeedBonus(this.getSelf()), 0.0F, 1.0F);
