@@ -2215,7 +2215,11 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
                 attacked.setSecondsOnFire((ench) * 4);
             }
             if(attacker instanceof Player){
-                attacked.hurt(ModDamageTypes.of(level(), DamageTypes.PLAYER_ATTACK, this.getUser()), damage + 1);
+                if (attacked instanceof Player){
+                    attacked.hurt(ModDamageTypes.of(level(), ModDamageTypes.SOUL_ATTACK, this.getUser()), damage + 1);
+                } else {
+                    attacked.hurt(ModDamageTypes.of(level(), ModDamageTypes.SOUL_ATTACK, this.getUser()), damage + 1);
+                }
             } else {
                 attacked.hurt(ModDamageTypes.of(level(), DamageTypes.MOB_ATTACK, this.getUser()), damage + 1);
             }
