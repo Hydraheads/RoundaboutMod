@@ -80,7 +80,7 @@ public class IceTwisterEntity extends WhiteAlbumFreezingEntity {
                             if (this.tickCount%2==0){
                                 if (HeatUtil.getHeat(mob)> -102 && this.tickCount > 4) {
                                     int amt = -1;
-                                    if (!HeatUtil.isArmsFrozen(mob) && ClientNetworking.getAppropriateConfig().experimentalSettings.whiteAlbumTwisterFast) {
+                                    if (!HeatUtil.isArmsFrozen(mob)) {
                                         amt = -2;
                                     }
                                     HeatUtil.addHeat(mob, amt);

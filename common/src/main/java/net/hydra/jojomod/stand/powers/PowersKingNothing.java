@@ -60,6 +60,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Bucketable;
@@ -238,7 +239,7 @@ public class PowersKingNothing extends NewDashPreset {
 
     @Override
     public boolean canSummonStandAsEntity() {
-        return !isTrackingItem() && !isTrackingMemorizedScent();
+        return !isTrackingItem() && !isTrackingMemorizedScent() && !isHiddenMode();
     }
 
     @Override
@@ -1164,6 +1165,23 @@ public class PowersKingNothing extends NewDashPreset {
             else {
                justSummoned = false;
             }
+        }
+    }
+
+    @Override
+    public void tickStandRejection(MobEffectInstance effect) {
+        if (!getSelf().level().isClientSide()) {
+            if (spawnsParticlesThisTick() && !getSelf().isDeadOrDying()) {
+                for (int i = 0; i < 8; i++) {
+                    int color = getParticleColor(getVisualInfo());
+                    MainUtil.sendParticlesIfPossible(getSelf(), getSelf().level(),
+                            ColorParticleOptions.fromPackedColor(ModParticles.PUZZLE_PARTICLE, color),
+                            getSelf().getEyePosition().x(), getSelf().getEyePosition().y(),
+                            getSelf().getEyePosition().z(),
+                            1, 0.2, 0.2, 0.2, 0.01);
+                }
+            }
+            getSelf().setDeltaMovement(getSelf().getDeltaMovement().scale(0.1));
         }
     }
 

@@ -18,6 +18,7 @@ public class ModDamageTypes {
         public static final ResourceKey<DamageType> STAND_BRAWL = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Roundabout.MOD_ID, "stand_brawl"));
         public static final ResourceKey<DamageType> STAND_RUSH = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Roundabout.MOD_ID, "stand_rush"));
         public static final ResourceKey<DamageType> ICE_SHATTER = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Roundabout.MOD_ID, "ice_shatter"));
+    public static final ResourceKey<DamageType> SOUL_ATTACK = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Roundabout.MOD_ID, "soul_attack"));
         public static final ResourceKey<DamageType> STAR_FINGER = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Roundabout.MOD_ID, "star_finger"));
         public static final ResourceKey<DamageType> CROSSFIRE = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Roundabout.MOD_ID, "crossfire"));
         public static final ResourceKey<DamageType> EXPLOSIVE_STAND = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Roundabout.MOD_ID, "explosive_stand"));

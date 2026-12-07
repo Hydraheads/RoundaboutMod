@@ -1281,7 +1281,6 @@ public class PowersWhiteAlbum extends NewDashPreset {
     private final float AIR_ATTACK_RANGE = 2F;
     private int airAttackCooldown = 0;
     public void setAirAttack(){
-        this.airAttackCooldown = ClientNetworking.getAppropriateConfig().experimentalSettings.whiteAlbumCritPunchCooldown;
         if (HeatUtil.isArmsFrozen(self)){
             this.attackTimeMax= 12;
         } else {
@@ -1796,7 +1795,7 @@ public class PowersWhiteAlbum extends NewDashPreset {
         int attackTimeMa = HeatUtil.isArmsFrozen(self) ? 12 : 7;
         if (keyIsDown) {
             if (isBrawling() && !isChargingCold()){
-                if (!ClientNetworking.getAppropriateConfig().experimentalSettings.whiteAlbumPunches) {
+                if (!ClientNetworking.getAppropriateConfig().whiteAlbumSettings.whiteAlbumPunches) {
                     if (activePowerPhase == 0) {
                         this.tryPower(PowerIndex.ATTACK);
                     }
@@ -1898,7 +1897,7 @@ public class PowersWhiteAlbum extends NewDashPreset {
                     }
                 }
                 if (this.airAttackCooldown != 0) {
-                    int progress = Math.round(7 * ((float)airAttackCooldown/ClientNetworking.getAppropriateConfig().experimentalSettings.whiteAlbumCritPunchCooldown) );
+                    int progress = Math.round(7 * ((float)airAttackCooldown/1F) );
                     context.blit(StandIcons.JOJO_ICONS, k+4, j + 12, 197, 95, progress, 6);
                 }
             }
@@ -2018,12 +2017,12 @@ public class PowersWhiteAlbum extends NewDashPreset {
         }
         amt *= (getAttackCharge() + 1);
         if (this.getActivePower() == PowerIndex.POWER_4_BONUS) { // air punch
-            MainUtil.takeUnresistableKnockbackWithY(targ,0.2F,0,-1,0);
+            MainUtil.takeUnresistableKnockbackWithY(targ,0.3F,0,-1,0);
             this.playSoundIfPossible(this.getSelf().level(),null,this.getSelf().blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT,SoundSource.PLAYERS,1F,1F);
 
         } else {
             Vec3 dir = targ.position().subtract(this.getSelf().position()).normalize().reverse();
-            MainUtil.takeUnresistableKnockbackWithY(targ, (ClientNetworking.getAppropriateConfig().experimentalSettings.whiteAlbumPunchKnockback)*getAttackCharge(),dir.x,-0.7F,dir.z);
+            MainUtil.takeUnresistableKnockbackWithY(targ, 0.64F*getAttackCharge(),dir.x,-0.7F,dir.z);
         }
         HeatUtil.addHeat(targ,Math.round(amt));
 

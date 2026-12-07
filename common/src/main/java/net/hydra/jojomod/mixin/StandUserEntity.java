@@ -5322,6 +5322,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
 
             if (rdbt$this() instanceof Player &&
                     (!$$0.is(DamageTypes.STARVE) && !$$0.is(DamageTypes.ON_FIRE)
+                            && !$$0.is(ModDamageTypes.SOUL_ATTACK)
                     && !$$0.is(DamageTypes.THORNS) && !$$0.is(DamageTypes.WITHER)
                             && !($$0.is(DamageTypes.MAGIC) && $$1 <= 1.1)
                     )
