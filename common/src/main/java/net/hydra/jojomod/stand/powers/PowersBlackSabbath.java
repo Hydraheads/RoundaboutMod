@@ -1419,7 +1419,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
     }
 
     public int highlightsEntityColor(Entity ent, Player player){
-        Entity TE = MainUtil.getTargetEntity(self, 100, 10);
+        Entity TE = getTarget();
         if(blackSabbathTargets.contains(ent) && TE != null && TE.is(ent)) {
             return 14877186;
         } else if (blackSabbathTargets.contains(ent) && self.hasLineOfSight(ent) && !ent.isInvisible() && !(ent instanceof RoadRollerEntity) && moveMode == 2){
@@ -1556,12 +1556,9 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
         }
     }
     private Entity getTarget() {
-        Entity target = MainUtil.getTargetEntity(this.getSelf(),100,10);
+        Entity target = MainUtil.getTargetEntity(this.getSelf(),10,10);
         if (target instanceof LivingEntity LE) {
             if (LE.isInvisible() || LE instanceof RoadRollerEntity || LE.isDeadOrDying() || LE.isRemoved() || !LE.isAlive() || LE instanceof StandEntity || LE instanceof Player p && (p.isCreative() || p.isSpectator()) || LE instanceof FallenMob) {
-                return null;
-            }
-            if (LE.distanceTo(self) > 12 && !(blackSabbathTargets != null && blackSabbathTargets.contains(LE))){
                 return null;
             }
         }
