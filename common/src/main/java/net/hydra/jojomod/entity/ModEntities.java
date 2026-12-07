@@ -217,7 +217,7 @@ public class ModEntities {
     public static EntityType<MonaLisaPainting> MONA_LISA_PAINTING;
     public static EntityType<BirthOfVenusPainting> BIRTH_OF_VENUS_PAINTING;
     public static EntityType<ZombieHorsePainting> ZOMBIE_HORSE_PAINTING;
-    public static EntityType<NautilusShellPainting> NAUTILUS_SHELL_PAINTING;
+    public static EntityType<SpiralPainting> SPIRAL_PAINTING;
 
     public static EntityType<ZombieHorseMural> ZOMBIE_HORSE_MURAL;
 
