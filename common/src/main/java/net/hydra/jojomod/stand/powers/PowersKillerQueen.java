@@ -1137,9 +1137,9 @@ public class PowersKillerQueen extends NewPunchingStand {
 
     @Override
     public boolean cancelSprintJump(){
-        if (hasHandsOut() && getActivePower() == PowerIndex.POWER_2) {
+        /*if (hasHandsOut() && getActivePower() == PowerIndex.POWER_2) {
             return true;
-        }
+        }*/
 
         return super.cancelSprintJump();
     }
@@ -1347,9 +1347,6 @@ public class PowersKillerQueen extends NewPunchingStand {
                 basis *= g;
             }
             basis*=0.45f;
-            if (hasHandsOut()) {
-                basis*= 0.75f;
-            }
         } else if (this.getActivePower()==PowerIndex.POWER_1_SNEAK){
             if (this.getSelf().isCrouching()){
                 float f = Mth.clamp(0.3F + EnchantmentHelper.getSneakingSpeedBonus(this.getSelf()), 0.0F, 1.0F);
@@ -3723,11 +3720,8 @@ public class PowersKillerQueen extends NewPunchingStand {
             this.setAttackTimeDuring(0);
             this.setActivePower(PowerIndex.POWER_2);
 
-            if (this.self instanceof ServerPlayer pl && hasHandsOut()) {
-                S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), MOB_PLANT_WINDUP);
-            }else {
-                playSoundsIfNearby(MOB_PLANT_WINDUP, 27, false);
-            }
+            playSoundsIfNearby(MOB_PLANT_WINDUP, 32, false);
+
 
             if (hasHandsOut()) {
                 getStandUserSelf().roundabout$setStandAnimation(KillerQueenEntity.MOB_PLANT);
