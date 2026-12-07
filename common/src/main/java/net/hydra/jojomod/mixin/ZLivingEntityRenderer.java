@@ -371,7 +371,22 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
             }
 
             if (((StandUser) P).roundabout$getSpinFlattenToggle() && (P.isVisuallyCrawling() || P.getPose() == Pose.SWIMMING)) {
-                poseStack.scale(1.25F, 0.2F, 1.0F);
+                float scaleX = 1.25F;
+                float scaleY = 0.2F;
+                float scaleZ = 1.0F;
+
+                if (MainUtil.isSqueezingThroughBars(P) && !((TimeStop) P.level()).CanTimeStopEntity(P)) {
+                    float animTime = P.tickCount + $$4;
+                    float xWobble = Mth.sin(animTime * 0.45F) * 0.14F;
+                    float yWobble = Mth.sin(animTime * 0.62F + 1.2F) * 0.04F;
+                    float zWobble = Mth.sin(animTime * 0.53F + 2.4F) * 0.14F;
+
+                    scaleX += xWobble;
+                    scaleY = Math.max(0.08F, scaleY + yWobble);
+                    scaleZ += zWobble;
+                }
+
+                poseStack.scale(scaleX, scaleY, scaleZ);
             }
         }
     }

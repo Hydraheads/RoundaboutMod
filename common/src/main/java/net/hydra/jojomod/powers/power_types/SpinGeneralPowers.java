@@ -303,6 +303,9 @@ public class SpinGeneralPowers extends GeneralPowers {
     }
 
     private void toggleFlatten(boolean toggle) {
+        if (!toggle && MainUtil.isSqueezingThroughBars(this.self)) {
+            return;
+        }
         if (!toggle) {
             if (MainUtil.isHumanoid(this.self)) {
                 ((StandUser) this.self).rdbt$SetCrawlTicks(0);

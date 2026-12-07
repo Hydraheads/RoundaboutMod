@@ -862,6 +862,12 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     @Unique
     public boolean roundabout$clearDistortionVirus = false;
 
+    // for spin going through bars flatten thing
+    @Unique
+    private boolean roundabout$wasInBars = false;
+    @Unique
+    private int roundabout$barSqueezeSoundCooldown = 0;
+
     @Unique
     @Override
     public void roundabout$setSafeToRemoveLove(boolean safe) {
@@ -1839,11 +1845,24 @@ public abstract class StandUserEntity extends Entity implements StandUser {
         }
         // spin flatten tick for flattened targets
         if (this.roundabout$getSpinFlattenToggle()) {
+            if (this.roundabout$barSqueezeSoundCooldown > 0) {
+                this.roundabout$barSqueezeSoundCooldown--;
+            }
+            boolean inBars = MainUtil.isSqueezingThroughBars(rdbt$this());
+            if (!this.level().isClientSide() && inBars && !this.roundabout$wasInBars && this.roundabout$barSqueezeSoundCooldown == 0) {
+                this.level().playSound(null, this.blockPosition(),
+                        ModSounds.DIVER_DOWN_TRANSFER_EVENT,
+                        SoundSource.PLAYERS, 0.7F, 1.55F);
+                this.roundabout$barSqueezeSoundCooldown = 12;
+            }
+            this.roundabout$wasInBars = inBars;
+
             if (MainUtil.isHumanoid(rdbt$this())) {
                 this.setSprinting(false);
                 this.rdbt$SetCrawlTicks(5);
             }
             if (!this.level().isClientSide()
+                    && !inBars
                     && (this.rdbt$getJumping()
                     || rdbt$this().isSleeping()
                     || (!this.onGround() && !this.roundabout$isPossessed())
@@ -1856,6 +1875,8 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                         ModSounds.DIVER_DOWN_DIVE_EVENT,
                         SoundSource.PLAYERS, 0.5F, 1.3F);
             }
+        } else {
+            this.roundabout$wasInBars = false;
         }
         this.roundabout$getStandPowers().tickPower();
         if (rdbt$this() instanceof Player PL) {
