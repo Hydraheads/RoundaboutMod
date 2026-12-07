@@ -1104,7 +1104,7 @@ public class VampireGeneralPowers extends PunchingGeneralPowers {
             return !this.getSelf().onGround()
                     && !self.isInWater()
                     && (this.fallTime > 7)
-                    && (this.airTime > (ClientNetworking.getAppropriateConfig().experimentalSettings.vampireStompNerfs ? ClientNetworking.getAppropriateConfig().experimentalSettings.vampireStompAirtime : 6) );
+                    && (this.airTime > 6);
         }
         return false;
     }
@@ -1616,9 +1616,7 @@ public class VampireGeneralPowers extends PunchingGeneralPowers {
             Vec3 lower = self.getDeltaMovement();
             self.setDeltaMovement(lower.x(),-1.8,lower.z());
         }
-        if (ClientNetworking.getAppropriateConfig() .experimentalSettings.vampireStompNerfs) {
-            this.setCooldown(PowerIndex.GENERAL_1,ClientNetworking.getAppropriateConfig().vampireSettings.diveAttackCooldown);
-        }
+        this.setCooldown(PowerIndex.GENERAL_1,ClientNetworking.getAppropriateConfig().vampireSettings.diveAttackCooldown);
     }
 
     public void doSuckHit(){
