@@ -103,6 +103,8 @@ public class StandIcons {
             "textures/gui/move_square_novelty.png");
     public static final ResourceLocation SQUARE_CYAN = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/move_square_cyan.png");
+    public static final ResourceLocation SQUARE_RAIN_WALK = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/move_square_rain_walk.png");
     public static final ResourceLocation SQUARE_GREEN = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/move_square_green.png");
     public static final ResourceLocation LOCKED_SQUARE_ICON = new ResourceLocation(Roundabout.MOD_ID,

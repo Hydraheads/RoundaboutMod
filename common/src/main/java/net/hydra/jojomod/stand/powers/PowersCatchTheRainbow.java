@@ -248,8 +248,12 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
     @Override
     public ResourceLocation getIconYes(int slot){
-        if ((slot == 1 || slot == 2 || slot == 3 || slot == 4) && deathTimer == 0 && isInRain()){
+        if (isInRain() &&
+                (slot == 1 && deathTimer != 0 && isHoldingSneak() && ctrDodgeTicks == 0 && !onCooldown(PowerIndex.SKILL_1_SNEAK)) ||
+                (slot == 3 && ctrDodgeTicks != 0) && !isHoldingSneak() && !onCooldown(GLOBAL_DASH)){
             return StandIcons.SQUARE_CYAN;
+        } else if (stunTicks == 0 && (slot == 1 || slot == 2 || slot == 3 || slot == 4)){
+            return StandIcons.SQUARE_RAIN_WALK;
         }
         return super.getIconYes(slot);
     }
@@ -305,7 +309,7 @@ public class PowersCatchTheRainbow extends NewDashPreset {
             if ((!canUseRainMend() && isHoldingSneak()) || ctrDodgeTicks != 0)
                 return true;
         }
-        if (slot == 2 && ctrDodgeTicks != 0){
+        if ((slot == 2 || slot == 4) && ctrDodgeTicks != 0){
             return true;
         }
 
@@ -748,17 +752,19 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
     private void rainWalk(){
         if (!this.self.level().isClientSide()) {
-            canCreatePlatform = false;
-            if (this.self instanceof StandUser su){
-                su.roundabout$setIsRainWalking(true);
+            if (stunTicks == 0) {
+                canCreatePlatform = false;
+                if (this.self instanceof StandUser su) {
+                    su.roundabout$setIsRainWalking(true);
+                }
+
+                soundVariations.removeAll(soundVariations);
+
+                soundVariations.add(ModSounds.CTR_RAIN_STEP_1_EVENT);
+                soundVariations.add(ModSounds.CTR_RAIN_STEP_2_EVENT);
+                soundVariations.add(ModSounds.CTR_RAIN_STEP_3_EVENT);
+                playSoundIfPossible(self.level(), null, this.self.blockPosition(), getRandomSound(soundVariations), SoundSource.PLAYERS, 0.8F, (float) Roundabout.RANDOM.nextDouble(0.9, 1.1));
             }
-
-            soundVariations.removeAll(soundVariations);
-
-            soundVariations.add(ModSounds.CTR_RAIN_STEP_1_EVENT);
-            soundVariations.add(ModSounds.CTR_RAIN_STEP_2_EVENT);
-            soundVariations.add(ModSounds.CTR_RAIN_STEP_3_EVENT);
-            playSoundIfPossible(self.level(), null, this.self.blockPosition(), getRandomSound(soundVariations), SoundSource.PLAYERS, 0.8F, (float)Roundabout.RANDOM.nextDouble(0.9, 1.1));
         }
     }
 
@@ -1009,7 +1015,7 @@ public class PowersCatchTheRainbow extends NewDashPreset {
     public int ctrDodgeTicks = 0;
 
     private void fullDodgeClient(){
-        if (!this.onCooldown(PowerIndex.SKILL_4)) {
+        if (!this.onCooldown(PowerIndex.SKILL_4) && ctrDodgeTicks == 0) {
             this.setCooldown(PowerIndex.SKILL_4, ClientNetworking.getAppropriateConfig().catchTheRainbowSettings.catchTheRainbowFullDodgeCooldown);
             this.tryPower(FULL_DODGE, true);
             tryPowerPacket(FULL_DODGE);
