@@ -270,6 +270,7 @@
   "item.roundabout.tusk_disc.desc": "Tusk",
   "text.roundabout.tusk_nail_color": "Сменить цвет ногтей",
   "text.roundabout.killer_queen_remove_stray_cat": "Убрать Stray Cat",
+  "text.roundabout.ger_revert_to_gold_experience": "Вернуться к Gold Experience",
   "text.roundabout.lying_eyes_accesibility": "Спец. возможности Lying Eyes",
   "item.roundabout.max_tusk_disc.desc": "Tusk",
   "item.roundabout.achtung_baby_disc.desc": "Achtung Baby",
@@ -414,6 +415,9 @@
   "item.roundabout.diavolo_mask": "Облик Дьяволо",
   "item.roundabout.diavolo_mask.desc": "Дьяволо",
   "item.roundabout.diavolo_mask.tag": "Дьяволо",
+  "item.roundabout.yasuho_hirose_mask": "Облик Ясухо",
+  "item.roundabout.yasuho_hirose_mask.desc": "Ясухо Хиросе",
+  "item.roundabout.yasuho_hirose_mask.tag": "Ясухо Хиросе",
   "item.roundabout.steven_mask": "Облик Стивена",
   "item.roundabout.steven_mask.desc": "Стивен Стил",
   "item.roundabout.steven_mask.tag": "Стивен",
@@ -1789,7 +1793,6 @@
   "sounds.roundabout.star_platinum_ora_3": "ОРА",
   "sounds.roundabout.the_world_muda": "МУДА",
   "sounds.roundabout.star_platinum_catch": "Предмет схвачен",
-  "sounds.roundabout.pizza": "ПАСТА ПИЦЦА",
 
   "sounds.roundabout.hallelujah": "Алл-лилуйя!",
   "sounds.roundabout.torture_dance": "Пыточный танец",
@@ -2596,8 +2599,8 @@
   "ability.roundabout.tusk_act_change": "Смена Акта",
   "ability.roundabout.tusk_act_change.desc": "Переключает Стенд между Актами (формами эволюции).",
 
-  "ability.roundabout.kn_smell_track": "Выслеживание по запаху (В процессе)",
-  "ability.roundabout.kn_smell_track.desc": "Отправляет King Nothing выслеживать запах блока, моба или игрока, который вы запомнили.",
+  "ability.roundabout.kn_smell_track": "Выслеживание по запаху",
+  "ability.roundabout.kn_smell_track.desc": "Отправляет King Nothing выслеживать запах запомненного блока, моба или игрока. Запомненные руды отслеживаются на меньшем расстоянии, но подсвечиваются сквозь стены, позволяя легче до них добраться.",
   "ability.roundabout.kn_track_item": "Поиск предмета",
   "ability.roundabout.kn_track_item.desc": "King Nothing принюхивается к предмету в вашей руке и находит других игроков или сундуки, в которых он есть.",
   "ability.roundabout.kn_phase_item": "Фазовый предмет",
@@ -2921,7 +2924,7 @@
   "ability.roundabout.gold_experience_double_punch": "Двойной удар",
   "ability.roundabout.gold_experience_double_punch.desc": "Наносит быструю серию из двух ударов. Урон равен последнему удару в обычном комбо, но с более сильным отбрасыванием.",
   "ability.roundabout.gold_experience_requiem": "Gold Experience Requiem",
-  "ability.roundabout.gold_experience_requiem.desc": "Заполните шкалу решимости, выполняя различные действия, чтобы временно эволюционировать свой стенд в высшую форму. Его способности неизвестны даже вам — владельцу.",
+  "ability.roundabout.gold_experience_requiem.desc": "Заполняйте шкалу решимости, выполняя различные задания, чтобы временно эволюционировать свой стенд в высшую форму. Повторение одного и того же задания имеет дневной лимит. Его способности неизвестны даже Вам...",
   "ability.roundabout.gold_experience_ground_barrage": "Шквал ударов по земле",
   "ability.roundabout.gold_experience_ground_barrage.desc": "Нанесите серию ударов по земле, чтобы создать шипы, движущиеся вперёд.",
 
@@ -3053,7 +3056,6 @@
   "leveling.roundabout.levelup.memory": "Развитие стенда: новый слот памяти!",
   "leveling.roundabout.levelup.memory_and_ability": "Развитие стенда: новая способность и слот памяти!",
   "leveling.roundabout.levelup.max.memory": "Максимальное развитие: новый слот памяти!",
-  "leveling.roundabout.requiem_activated": "Это... Реквием.",
   "leveling.roundabout.requiem_failed": "Ты всё ещё недостоин...",
 
   "leveling.roundabout.levelup.vampire": "Вы стали сильнее, разблокировано очко навыков!",
@@ -3751,6 +3753,7 @@
   "roundabout.troop_tactics.helicopter": "Выбрать вертолёт.",
   "roundabout.troop_tactics.missile": "Запустить ракету!",
   "roundabout.troop_tactics.soldier": "Выбрать солдата.",
+  "roundabout.bad_company.formation_edit": "Редактор построения",
 
   "skins.roundabout.green_day.part_five_green_day": "Часть 5",
   "skins.roundabout.green_day.red_day": "Red Day",
@@ -4915,6 +4918,8 @@
   "config.roundabout.goldExperienceCooldownItemImbue.desc": "The cooldown of Item Imbue.",
   "config.roundabout.goldExperienceCooldownLifePunch.name": "Life Punch Cooldown",
   "config.roundabout.goldExperienceCooldownLifePunch.desc": "The cooldown of Life Punch.",
+  "config.roundabout.goldExperienceCooldownLifePunchBonemeal.name": "Life Punch Bonemeal Cooldown",
+  "config.roundabout.goldExperienceCooldownLifePunchBonemeal.desc": "The cooldown of Life Punch when acting as bonemeal.",
   "config.roundabout.goldExperienceCooldownVine.name": "Vine Creation Cooldown",
   "config.roundabout.goldExperienceCooldownVine.desc": "The cooldown of Vine Creation.",
   "config.roundabout.goldExperienceCooldownTree.name": "Tree Creation Cooldown",
@@ -5799,6 +5804,10 @@
 
   "config.roundabout.disableBleedingAndBloodSplatters.name": "Disable Blood",
   "config.roundabout.disableBleedingAndBloodSplatters.desc": "If you are sensitive to blood, this setting might help.",
+
+
+  "config.roundabout.CBCancelsOnHurt.name": "Cancels on Hurt",
+  "config.roundabout.CBCancelsOnHurt.desc": "If you are making a modpack with spells or other abilities you can use mid 20cb, turn this on so hurting people deactivates your invincibility.",
 
   "config.roundabout.CBHasDurability.name": "Durability",
   "config.roundabout.CBHasDurability.desc": "Makes the stand have a block-like property, that means you can break their block and hit the user.",

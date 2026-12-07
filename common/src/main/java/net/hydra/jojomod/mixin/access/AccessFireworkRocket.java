@@ -110,7 +110,7 @@ public abstract class AccessFireworkRocket implements IFireworkRocketAccess {
         FireworkRocketEntity fwork = (FireworkRocketEntity) (Object) (this);
         if(isHat){
             float balanceDamage = Hattan instanceof Player || MainUtil.isBossMob(Hattan)? bonusDamage / 2f : bonusDamage / 1.5f;
-            System.out.println(balanceDamage);
+
             Hattan.hurt(ModDamageTypes.of(fwork.level(), ModDamageTypes.STAND, fwork, fwork.getOwner()), Math.min(balanceDamage, 8));
         }
     }

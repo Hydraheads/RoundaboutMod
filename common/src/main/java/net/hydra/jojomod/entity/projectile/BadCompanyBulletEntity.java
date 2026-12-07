@@ -1,7 +1,9 @@
 package net.hydra.jojomod.entity.projectile;
 
+import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IAbstractArrowAccess;
 import net.hydra.jojomod.access.IEnderMan;
+import net.hydra.jojomod.access.ITrailedEntity;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.entity.ModEntities;
@@ -13,6 +15,7 @@ import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersBadCompany;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.TrailData;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
@@ -39,11 +42,15 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-public class BadCompanyBulletEntity extends AbstractArrow {
+public class BadCompanyBulletEntity extends AbstractArrow implements ITrailedEntity {
 
-    private final List<Vec3> trailPoints = new ArrayList<>();
-    // trail length
-    private static final int MAX_TRAIL_POINTS = 16;
+    private final TrailData trailData = new TrailData(16, new Vec3(0, 0.1, 0), 12);
+
+
+    private Vec3 initialPos = null;
+    private float maxDistance = 4.5f;
+
+    public void setInitialPos(Vec3 pos) { initialPos = pos; }
 
     public BadCompanyBulletEntity(EntityType<? extends BadCompanyBulletEntity> type, Level level) {
         super(type, level);
@@ -57,9 +64,6 @@ public class BadCompanyBulletEntity extends AbstractArrow {
         super(ModEntities.BAD_COMPANY_BULLET_ENTITY, p_36862_, p_36863_, p_36864_, $$0);
     }
 
-    public List<Vec3> getTrailPoints() {
-        return this.trailPoints;
-    }
 
     @Override
     protected void defineSynchedData() {
@@ -183,23 +187,13 @@ public class BadCompanyBulletEntity extends AbstractArrow {
                 || MainUtil.cheapDistanceTo2(this.getX(), this.getZ(), getOwner().getX(), getOwner().getZ()) > BCTroop.getMaximumRangeBullets()
                 || (!((StandUser)getOwner()).roundabout$getActive())) {
             discard();
+        }else if (!level().isClientSide() && initialPos != null && distanceToSqr(initialPos) > (maxDistance*maxDistance)) {
+            discard();
         }
 
         if (isRemoved()) { return; }
 
         ticksSinceCreation++;
-
-        // for getting the trail
-        if (this.level().isClientSide() && ticksSinceCreation > 1) {
-            if (!this.inGround && !this.isRemoved()) {
-                this.trailPoints.add(this.position().add(0, 0.1, 0));
-                if (this.trailPoints.size() > MAX_TRAIL_POINTS) {
-                    this.trailPoints.remove(0);
-                }
-            } else if (this.inGround) {
-                this.trailPoints.clear();
-            }
-        }
 
     }
 
@@ -275,5 +269,16 @@ public class BadCompanyBulletEntity extends AbstractArrow {
             }
         }
         return super.canHitEntity(ent);
+    }
+
+    // trail stuff
+    @Override
+    public TrailData roundabout$getTrailData() {
+        return this.trailData;
+    }
+
+    @Override
+    public boolean roundabout$shouldStopTrail() {
+        return this.inGround;
     }
 }

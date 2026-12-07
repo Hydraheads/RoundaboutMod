@@ -25,6 +25,7 @@ public class KingNothingRenderer extends StandRenderer<KingNothingEntity> {
     private static final ResourceLocation RAM = Roundabout.location("textures/stand/king_nothing/ram.png");
     private static final ResourceLocation CHRISTMAS = Roundabout.location("textures/stand/king_nothing/christmas.png");
     private static final ResourceLocation LEGO = Roundabout.location("textures/stand/king_nothing/2x4.png");
+    private static final ResourceLocation LOADED = Roundabout.location("textures/stand/king_nothing/loaded.png");
 
     public KingNothingRenderer(EntityRendererProvider.Context context) {
         super(context, new KingNothingModel<>(context.bakeLayer(ModEntityRendererClient.KING_NOTHING_LAYER)), 0f);
@@ -42,6 +43,7 @@ public class KingNothingRenderer extends StandRenderer<KingNothingEntity> {
             case KingNothingEntity.RAM -> RAM;
             case KingNothingEntity.CHRISTMAS -> CHRISTMAS;
             case KingNothingEntity.LEGO -> LEGO;
+            case KingNothingEntity.LOADED -> LOADED;
             default -> MANGA;
         };
     }

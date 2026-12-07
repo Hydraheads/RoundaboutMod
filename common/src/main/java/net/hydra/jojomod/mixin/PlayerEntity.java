@@ -25,6 +25,7 @@ import net.hydra.jojomod.event.powers.*;
 import net.hydra.jojomod.fates.powers.ZombieFate;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.powers.GeneralPowers;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.event.powers.visagedata.voicedata.VoiceData;
 import net.hydra.jojomod.sound.ModSounds;
@@ -2270,8 +2271,19 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
     @Inject(method = "interactOn(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;", at=@At("HEAD"), cancellable = true)
     private void roundabout$interactOn(Entity $$0, InteractionHand $$1, CallbackInfoReturnable<InteractionResult> cir)
     {
-        if (!$$0.level().isClientSide()) {
-            if (!this.isSpectator()) {
+        if (!this.isSpectator()) {
+            if ($$1 == InteractionHand.MAIN_HAND
+                    && $$0 instanceof Player targetPlayer
+                    && ((IPowersPlayer) this).rdbt$getPowers() instanceof SpinGeneralPowers spin
+                    && spin.inFlattenMode()
+                    && (targetPlayer.isShiftKeyDown() || targetPlayer.isCrouching())) {
+                if (!$$0.level().isClientSide()) {
+                    spin.flattenTarget(targetPlayer);
+                }
+                cir.setReturnValue(InteractionResult.sidedSuccess(this.level().isClientSide()));
+                return;
+            }
+            if (!$$0.level().isClientSide()) {
                 ItemStack $$2 = this.getItemInHand($$1);
                 if ($$0 instanceof LivingEntity LE && ((StandUser) LE).roundabout$isBubbleEncased()) {
                     if (!$$2.isEmpty() && ($$2.getItem() instanceof ShearsItem || $$2.getItem() instanceof ScissorItem)) {

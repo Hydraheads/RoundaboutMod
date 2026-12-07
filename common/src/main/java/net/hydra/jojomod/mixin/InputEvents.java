@@ -22,6 +22,7 @@ import net.hydra.jojomod.fates.FatePowers;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.mixin.access.MinecraftAccessor;
 import net.hydra.jojomod.powers.GeneralPowers;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.util.BlackSabbathPlayerInventory;
 import net.hydra.jojomod.util.C2SPacketUtil;
@@ -96,6 +97,7 @@ public abstract class InputEvents implements IInputEvents {
         if (player != null) {
             StandUser standComp = ((StandUser) player);
             StandPowers powers = standComp.roundabout$getStandPowers();
+            GeneralPowers generalPowers = ((IPowersPlayer) player).rdbt$getPowers();
             FatePowers fatePowers = ((IFatePlayer)player).rdbt$getFatePowers();
 
             if (powers.getGoBeyondTarget() != null && powers.getGoBeyondTarget().is(entity)) {
@@ -120,6 +122,10 @@ public abstract class InputEvents implements IInputEvents {
 
             powers.synchToCamera();
             if (powers.highlightsEntity(entity, player)) {
+                ci.setReturnValue(true);
+                return;
+            }
+            if (generalPowers.highlightsEntity(entity, player)) {
                 ci.setReturnValue(true);
                 return;
             }
@@ -340,6 +346,11 @@ public abstract class InputEvents implements IInputEvents {
                         }
                     }
 
+                    if (((IPowersPlayer) player).rdbt$getPowers().interceptAttack()) {
+                        ci.setReturnValue(false);
+                        return;
+                    }
+
                     if (ClientNetworking.getAppropriateConfig().generalStandSettings.disableMeleeWhileStandActive) {
                         ci.setReturnValue($$1);
                         return;
@@ -512,6 +523,15 @@ public abstract class InputEvents implements IInputEvents {
         @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
         public void roundaboutBlockBreak(boolean $$0, CallbackInfo ci) {
             if (player != null) {
+                if (((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spinPowers
+                        && spinPowers.interceptAttack()) {
+                    if (this.gameMode != null) {
+                        this.gameMode.stopDestroyBlock();
+                    }
+                    roundabout$activeMining = false;
+                    ci.cancel();
+                    return;
+                }
                 StandUser standComp = ((StandUser) player);
                 StandPowers powers = standComp.roundabout$getStandPowers();
                 if (powers instanceof net.hydra.jojomod.stand.powers.PowersJumpinJackFlash jjf
@@ -1627,6 +1647,13 @@ public abstract class InputEvents implements IInputEvents {
                     }
                 }
             }
+
+            // for spin boomerang throw
+            if (generalPowers instanceof SpinGeneralPowers spinPowers) {
+                boolean holdingAttack = this.options.keyAttack.isDown() || KeyInputRegistry.fire_firearms.isDown();
+                spinPowers.syncBoomerangHoldClient(holdingAttack);
+            }
+
                 //this.handleStandRush(this.currentScreen == null && this.options.attackKey.isPressed());
             CameraType type = Minecraft.getInstance().options.getCameraType();
             if (standComp.roundabout$getStandPowers() instanceof PowersTusk PT && PT.isPiloting()) {

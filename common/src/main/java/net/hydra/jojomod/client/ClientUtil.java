@@ -44,6 +44,7 @@ import net.hydra.jojomod.menu.GamblingTableMenu;
 import net.hydra.jojomod.menu.gambling_games.CoinDropGame;
 import net.hydra.jojomod.powers.GeneralPowers;
 import net.hydra.jojomod.powers.power_types.PunchingGeneralPowers;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.powers.power_types.VampireGeneralPowers;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.presets.TWAndSPSharedPowers;
@@ -1170,11 +1171,7 @@ public class ClientUtil {
                 else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.KnAddItemContainer.value)) {
                     BlockPos pos = (BlockPos) vargs[0];
                     BlockPos pos2 = (BlockPos) vargs[1];
-                    boolean highlightThroughWalls = (boolean) vargs[2];
                     if (((StandUser) player).roundabout$getStandPowers() instanceof PowersKingNothing pkn) {
-                        if (pos.equals(pos2)) {
-                            pkn.addItemBlockPos(pos, highlightThroughWalls);
-                        }
                         pkn.addItemBlockPos(pos, pos2);
                     }
                 }
@@ -1401,6 +1398,10 @@ public class ClientUtil {
         } else if (context == PacketDataIndex.S2C_KN_SYNC_SMELL_ENTITY) {
             if (((StandUser) player).roundabout$getStandPowers() instanceof PowersKingNothing kn) {
                 kn.setMemorizedScent(((LivingEntity) player.level().getEntity(data)));
+            }
+        } else if (context == PacketDataIndex.S2C_SPIN_ADD_SENSED_ENTITY) {
+            if (((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers sgp) {
+                sgp.addSensedEntityClient(data);
             }
         }
     }
@@ -1736,6 +1737,7 @@ public class ClientUtil {
         if (player != null) {
             StandUser standComp = ((StandUser) player);
             StandPowers powers = standComp.roundabout$getStandPowers();
+            GeneralPowers generalPowers = ((IPowersPlayer)player).rdbt$getPowers();
             FatePowers fatePowers = ((IFatePlayer)player).rdbt$getFatePowers();
 
             if (powers.getGoBeyondTarget() != null && powers.getGoBeyondTarget().is(entity)) {
@@ -1744,6 +1746,9 @@ public class ClientUtil {
 
             if (powers.highlightsEntity(entity, player))
                 return powers.highlightsEntityColor(entity,player);
+
+            if (generalPowers.highlightsEntity(entity, player))
+                return generalPowers.highlightsEntityColor(entity,player);
 
             if (fatePowers.highlightsEntity(entity, player))
                 return fatePowers.highlightsEntityColor(entity,player);
@@ -1934,7 +1939,7 @@ public class ClientUtil {
     }
     /**Ignore this for now*/
     public static void openMandomClockUI(){
-       // Minecraft.getInstance().setScreen(new MandomClockChangeScreen());
+        Minecraft.getInstance().setScreen(new MandomClockChangeScreen());
     }
     public static void openBombConfigScreen() {Minecraft.getInstance().setScreen(new BombConfigScreen());}
     public static void openSmellConfigScreen(PowersKingNothing PKN) {Minecraft.getInstance().setScreen(new KNSmellConfigScreen(PKN));}

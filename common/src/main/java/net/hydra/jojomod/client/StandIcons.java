@@ -21,6 +21,7 @@ public class StandIcons {
     public static final ResourceLocation WHITESNAKE_PHASE_GRAB = whitesnakeIcon("phase_grab");
     public static final ResourceLocation WHITESNAKE_DISC_STEAL = whitesnakeIcon("disc_steal");
     public static final ResourceLocation WHITESNAKE_ACID_TOSS = whitesnakeIcon("acid_toss");
+    public static final ResourceLocation WHITESNAKE_FORCE_INSERT = whitesnakeIcon("force_insert");
     public static final ResourceLocation WHITESNAKE_MELTING_MODE = whitesnakeIcon("melting_mode");
     public static final ResourceLocation WHITESNAKE_CONTROL_MODE = whitesnakeIcon("control_mode");
     public static final ResourceLocation WHITESNAKE_CONTROL_MODE_EXIT = whitesnakeIcon("control_mode_exit");
@@ -102,6 +103,10 @@ public class StandIcons {
             "textures/gui/move_square_novelty.png");
     public static final ResourceLocation SQUARE_CYAN = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/move_square_cyan.png");
+    public static final ResourceLocation SQUARE_RAIN_WALK = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/move_square_rain_walk.png");
+    public static final ResourceLocation SQUARE_GREEN = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/move_square_green.png");
     public static final ResourceLocation LOCKED_SQUARE_ICON = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/move_square3.png");
     public static final ResourceLocation UNLOCK_SQUARE_ICON = new ResourceLocation(Roundabout.MOD_ID,
@@ -970,6 +975,14 @@ public class StandIcons {
     public static final ResourceLocation D4C_CHOP = Roundabout.location("textures/gui/icons/d4c/chop.png");
     public static final ResourceLocation D4C_SHIELD_STAND = Roundabout.location("textures/gui/icons/d4c/shield_stand.png");
     public static final ResourceLocation D4C_SHIELD_SHIELD = Roundabout.location("textures/gui/icons/d4c/shield_shield.png");
+    public static final ResourceLocation D4C_SELECTION_MODE_EXIT = Roundabout.location("textures/gui/icons/d4c/selection_mode_exit.png");
+    public static final ResourceLocation D4C_SELECTION_MODE_ENTER = Roundabout.location("textures/gui/icons/d4c/selection_mode_enter.png");
+    public static final ResourceLocation D4C_BLOCK_SELECTION = Roundabout.location("textures/gui/icons/d4c/block_selection.png");
+    public static final ResourceLocation D4C_BLOCK_SELECTION_EXIT = Roundabout.location("textures/gui/icons/d4c/block_selection_exit.png");
+    public static final ResourceLocation D4C_SELECT_ALL = Roundabout.location("textures/gui/icons/d4c/select_all.png");
+    public static final ResourceLocation D4C_DESELECT_ALL = Roundabout.location("textures/gui/icons/d4c/deselect_all.png");
+    public static final ResourceLocation D4C_CLONE_COMMAND = Roundabout.location("textures/gui/icons/d4c/clone_command.png");
+    public static final ResourceLocation D4C_CLONE_COMMAND_STOP = Roundabout.location("textures/gui/icons/d4c/clone_command_exit.png");
 
     public static final ResourceLocation GREEN_DAY_GUARD = Roundabout.location("textures/gui/icons/green_day/guard.png");
     public static final ResourceLocation GREEN_DAY_PUNCH = Roundabout.location("textures/gui/icons/green_day/punch.png");
@@ -1298,6 +1311,12 @@ public class StandIcons {
             "textures/gui/icons/powers/spin/air_distortion.png");
     public static final ResourceLocation SPIN_ITEM_THROW = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/powers/spin/item_throw.png");
+    public static final ResourceLocation SPIN_STRAIGHT_THROW = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/straight_throw.png");
+    public static final ResourceLocation SPIN_BOOMERANG_THROW = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/boomerang_throw.png");
+    public static final ResourceLocation SPIN_SPIRAL_THROW = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/spiral_throw.png");
 
     // spin icons end
 

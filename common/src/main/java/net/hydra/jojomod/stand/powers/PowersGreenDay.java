@@ -85,7 +85,7 @@ public class PowersGreenDay extends NewPunchingStand {
 
     @Override
     public StandEntity getNewStandEntity() {
-        return ModEntities.GREEN_DAY.create(this.getSelf().level());
+        return standSkin != BETA ? ModEntities.GREEN_DAY.create(this.getSelf().level()) : ModEntities.GREEN_DAY_BETA.create(this.getSelf().level());
     }
 
 
@@ -871,6 +871,7 @@ public class PowersGreenDay extends NewPunchingStand {
 
 
     public boolean OffHandThrowServer(LeftSeperatedArmEntity SAE){
+        if (isClient()) { return true; }
 
         if (Off_hand_entity == null) {
             if (SAE != null) {
@@ -1170,6 +1171,8 @@ public class PowersGreenDay extends NewPunchingStand {
     }
 
     public boolean MainArmThrowServer(SeperatedArmEntity SAE){
+        if (isClient()) { return true; }
+
         if (Main_arm == null) {
 
             if (SAE != null) {
@@ -1898,7 +1901,8 @@ public class PowersGreenDay extends NewPunchingStand {
             AMERICAN_IDIOT = 9,
             NIMROD = 10,
             SAVIOURS = 11,
-            MOUTH = 12;
+            MOUTH = 12,
+            BETA = 13;
 
     public static final HashMap<Byte, Integer> MOLD_COLOR_MAP = new HashMap<>();
     public static final HashMap<Byte, Integer> MOLD_DUST_COLOR_MAP = new HashMap<>();
@@ -1977,6 +1981,8 @@ public class PowersGreenDay extends NewPunchingStand {
         return Component.translatable("skins.roundabout.green_day.saviours");
         } else if (skinId == GreenDayEntity.MOUTH ){
         return Component.translatable("skins.roundabout.green_day.mouth");
+        } else if (skinId == GreenDayEntity.BETA) {
+            return Component.translatable("skins.roundabout.green_day.beta");
         }
 
         return Component.translatable(  "skins.roundabout.green_day.part_five_green_day");
@@ -2009,7 +2015,7 @@ public class PowersGreenDay extends NewPunchingStand {
 
 
             } if (Level > 6 || bypass){
-
+                $$1.add(BETA);
             } if (((IPlayerEntity)PE).roundabout$getUnlockedBonusSkin() || bypass){
                 $$1.add(SILENCE);
                 ;

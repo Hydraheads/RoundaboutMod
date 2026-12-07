@@ -138,6 +138,7 @@ public class ModEntityRendererClient {
     public static final ModelLayerLocation STAND_FIRE_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "stand_fire"), "main");
     public static final ModelLayerLocation MR_SPIN_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "magiicans_red_spin"), "main");
     public static final ModelLayerLocation GREEN_DAY_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "green_day"), "main");
+    public static final ModelLayerLocation GREEN_DAY_BETA_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "green_day_beta"), "main");
     public static final ModelLayerLocation SEPERATED_LEGS_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "seperated_legs"), "main");
     public static final ModelLayerLocation SEPERATED_ARM_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "seperated_arm"), "main");
     public static final ModelLayerLocation SEPERATED_ARM_SLIM_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "seperated_arm_slim"), "main");

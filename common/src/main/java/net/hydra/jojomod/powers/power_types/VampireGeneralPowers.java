@@ -925,7 +925,7 @@ public class VampireGeneralPowers extends PunchingGeneralPowers {
     public float getBrawlPunchStrength(Entity entity){
         if (self instanceof Player pl && ((IFatePlayer)pl).rdbt$getFatePowers() instanceof VampireFate vp) {
             if (this.getReducedDamage(entity)){
-                return playerDmgMult(0.77F * (1+ (vp.getVampireData().strengthLevel * 0.05F)));
+                return playerDmgMult(0.75F * (1+ (vp.getVampireData().strengthLevel * 0.05F)));
             } else {
                 return mobDmgMult(2.6F * (1+ (vp.getVampireData().strengthLevel * 0.1F)));
             }
@@ -1104,7 +1104,7 @@ public class VampireGeneralPowers extends PunchingGeneralPowers {
             return !this.getSelf().onGround()
                     && !self.isInWater()
                     && (this.fallTime > 7)
-                    && (this.airTime > (ClientNetworking.getAppropriateConfig().experimentalSettings.vampireStompNerfs ? ClientNetworking.getAppropriateConfig().experimentalSettings.vampireStompAirtime : 6) );
+                    && (this.airTime > 6);
         }
         return false;
     }
@@ -1342,7 +1342,11 @@ public class VampireGeneralPowers extends PunchingGeneralPowers {
                             setDazed(LE,(byte) 4);
                         }
                         if (HeatUtil.getHeat(entity) > -97 || !(entity instanceof Player)){
-                            HeatUtil.addHeat(entity,-24 + (-4*getFreezeLevel()));
+                            if (getReducedDamage(entity)){
+                                HeatUtil.addHeat(entity,-24 + (-4*getFreezeLevel()));
+                            } else {
+                                HeatUtil.addHeat(entity,-24 + (-2*getFreezeLevel()));
+                            }
                         }
                         playSoundIfPossible(self.level(),null, this.self.blockPosition(), getBrawlPunchSound(), SoundSource.PLAYERS, 1F, (float) (1.1f + Math.random() * 0.1f));
                         //self.level().playSound(null, self.getX(), self.getY(), self.getZ(), ModSounds.HIT_1_SOUND_EVENT, SoundSource.PLAYERS, 1F, 1.4F+(float)(Math.random()*0.1));
@@ -1612,9 +1616,7 @@ public class VampireGeneralPowers extends PunchingGeneralPowers {
             Vec3 lower = self.getDeltaMovement();
             self.setDeltaMovement(lower.x(),-1.8,lower.z());
         }
-        if (ClientNetworking.getAppropriateConfig() .experimentalSettings.vampireStompNerfs) {
-            this.setCooldown(PowerIndex.GENERAL_1,ClientNetworking.getAppropriateConfig().vampireSettings.diveAttackCooldown);
-        }
+        this.setCooldown(PowerIndex.GENERAL_1,ClientNetworking.getAppropriateConfig().vampireSettings.diveAttackCooldown);
     }
 
     public void doSuckHit(){

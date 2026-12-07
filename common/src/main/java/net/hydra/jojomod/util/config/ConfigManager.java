@@ -145,9 +145,9 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().kingNothingBlockFormPredictionsV4 != null) {
+        if (getAdvancedConfig().kingNothingBlockFormPredictionsV5 != null) {
             MainUtil.KING_NOTHING_BLOCK_FORM_PREDICT.clear();
-            for (String entry : getAdvancedConfig().kingNothingBlockFormPredictionsV4) {
+            for (String entry : getAdvancedConfig().kingNothingBlockFormPredictionsV5) {
                 try {
                     String[] split = entry.split(":");
 
@@ -164,8 +164,7 @@ public abstract class ConfigManager {
                     }
                     ResourceLocation targetId = new ResourceLocation(split[2], split[3]);
                     Block targetBlock = BuiltInRegistries.BLOCK.get(targetId);
-                    if (targetBlock.asItem().equals(Items.AIR) || targetBlock.equals(Blocks.AIR)
-                            || targetBlock.defaultDestroyTime() < 0) {
+                    if (targetBlock.asItem().equals(Items.AIR) || targetBlock.equals(Blocks.AIR)) {
                         Roundabout.LOGGER.warn("Invalid block form predict output: {}", targetId);
                         continue;
                     }
@@ -176,9 +175,9 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().kingNothingEntityFormPredictionsV5 != null) {
+        if (getAdvancedConfig().kingNothingEntityFormPredictionsV6 != null) {
             MainUtil.KING_NOTHING_ENTITY_FORM_PREDICT.clear();
-            for (String entry : getAdvancedConfig().kingNothingEntityFormPredictionsV5) {
+            for (String entry : getAdvancedConfig().kingNothingEntityFormPredictionsV6) {
                 try {
                     String[] split = entry.split(":");
 
@@ -211,10 +210,10 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().kingNothingBlockGroupsV6 != null) {
+        if (getAdvancedConfig().kingNothingBlockGroupsV7 != null) {
             MainUtil.KING_NOTHING_BLOCK_GROUPS.clear();
             MainUtil.KING_NOTHING_BLOCK_KEYS.clear();
-            for (String entry : getAdvancedConfig().kingNothingBlockGroupsV6) {
+            for (String entry : getAdvancedConfig().kingNothingBlockGroupsV7) {
                 try {
                     String[] split = entry.split(":");
                     if (split.length != 3) {
@@ -232,7 +231,7 @@ public abstract class ConfigManager {
                     Block targetBlock = BuiltInRegistries.BLOCK.get(targetId);
                     if (targetBlock.equals(Blocks.AIR)
                             || targetBlock.defaultDestroyTime() < 0 || group.contains(targetBlock)) {
-                        Roundabout.LOGGER.warn("Invalid block group value: {}", targetBlock);
+                        Roundabout.LOGGER.warn("Invalid block group value: {}", targetId);
                         continue;
                     }
                     MainUtil.KING_NOTHING_BLOCK_KEYS.put(targetBlock, groupID);
@@ -246,10 +245,10 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().kingNothingEntityGroupsV2 != null) {
+        if (getAdvancedConfig().kingNothingEntityGroupsV3 != null) {
             MainUtil.KING_NOTHING_ENTITY_GROUPS.clear();
             MainUtil.KING_NOTHING_ENTITY_KEYS.clear();
-            for (String entry : getAdvancedConfig().kingNothingEntityGroupsV2) {
+            for (String entry : getAdvancedConfig().kingNothingEntityGroupsV3) {
                 try {
                     String[] split = entry.split(":");
                     if (split.length != 3) {
@@ -267,7 +266,7 @@ public abstract class ConfigManager {
                     EntityType<?> targetEntity = BuiltInRegistries.ENTITY_TYPE.get(targetId);
                     if ((targetEntity.equals(EntityType.PIG) && !targetId.equals(new ResourceLocation("minecraft", "pig"))
                             || targetEntity.equals(EntityType.PLAYER) || group.contains(targetEntity))) {
-                        Roundabout.LOGGER.warn("Invalid entity group value: {}", targetEntity);
+                        Roundabout.LOGGER.warn("Invalid entity group value: {}", targetId);
                         continue;
                     }
                     MainUtil.KING_NOTHING_ENTITY_KEYS.put(targetEntity, groupID);
@@ -281,9 +280,9 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().kingNothingBlockSniffBlacklistV3 != null) {
+        if (getAdvancedConfig().kingNothingBlockSniffBlacklistV4 != null) {
             MainUtil.kingNothingBlockSniffBlacklist.clear();
-            MainUtil.kingNothingBlockSniffBlacklist.addAll(getAdvancedConfig().kingNothingBlockSniffBlacklistV3);
+            MainUtil.kingNothingBlockSniffBlacklist.addAll(getAdvancedConfig().kingNothingBlockSniffBlacklistV4);
         }
 
         if (getAdvancedConfig().kingNothingMobSniffBlacklistv2 != null) {
@@ -354,9 +353,9 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().silverChariotRapierSlashBreakableBlocks != null) {
+        if (getAdvancedConfig().silverChariotRapierSlashBreakableBlocksV2 != null) {
             MainUtil.SILVER_CHARIOT_RAPIER_SLASH_BREAKABLE_BLOCKS.clear();
-            for (String entry : getAdvancedConfig().silverChariotRapierSlashBreakableBlocks) {
+            for (String entry : getAdvancedConfig().silverChariotRapierSlashBreakableBlocksV2) {
                 try {
                     String[] split = entry.split(":");
                     if (split.length != 2) {
@@ -473,11 +472,11 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().goldExperienceDropsAndRatesv2 != null) {
+        if (getAdvancedConfig().goldExperienceDropsAndRatesv3 != null) {
             MainUtil.GOLD_EXPERIENCE_DNA_DROPS.clear();
             MainUtil.GOLD_EXPERIENCE_TRANSFORM_RATE.clear();
             MainUtil.GOLD_EXPERIENCE_IS_BABY.clear();
-            for (String entry : getAdvancedConfig().goldExperienceDropsAndRatesv2) {
+            for (String entry : getAdvancedConfig().goldExperienceDropsAndRatesv3) {
                 try {
                     String[] split = entry.split(":");
                     if (split.length != 6) {

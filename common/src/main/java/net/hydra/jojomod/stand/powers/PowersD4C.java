@@ -2211,7 +2211,11 @@ public class PowersD4C extends NewPunchingStand {
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
         if (isInSelectionMode){
-            setSkillIcon(context, x, y, 1, StandIcons.NONE, PowerIndex.NO_CD);
+            if (isHoldingSneak()) {
+                setSkillIcon(context, x, y, 1, StandIcons.D4C_CLONE_COMMAND_STOP, PowerIndex.NO_CD);
+            }else {
+                setSkillIcon(context, x, y, 1, StandIcons.D4C_CLONE_COMMAND, PowerIndex.NO_CD);
+            }
         } else if (isGuarding()) {
             setSkillIcon(context, x, y, 1, StandIcons.D4C_BETWEEN_VISION, PowerIndex.NO_CD);
         } else if (PowerTypes.isInD4CWorld(self)){
@@ -2223,7 +2227,11 @@ public class PowersD4C extends NewPunchingStand {
         }
 
         if (isInSelectionMode){
-            setSkillIcon(context, x, y, 2, StandIcons.NONE, PowerIndex.NO_CD);
+            if (isInBlockMode) {
+                setSkillIcon(context, x, y, 2, StandIcons.D4C_BLOCK_SELECTION_EXIT, PowerIndex.NO_CD);
+            }else {
+                setSkillIcon(context, x, y, 2, StandIcons.D4C_BLOCK_SELECTION, PowerIndex.NO_CD);
+            }
         } else if (PowerTypes.isInD4CWorld(self)) {
             LockedOrNot(context, x, y, 2, StandIcons.D4C_PARALLEL_GRAB_2, PowerIndex.SKILL_EXTRA_2, 0);
         } else if (isGuarding()){
@@ -2235,7 +2243,11 @@ public class PowersD4C extends NewPunchingStand {
         }
 
         if (isInSelectionMode){
-            setSkillIcon(context, x, y, 3, StandIcons.NONE, PowerIndex.NO_CD);
+            if (selectedClones != null && selectedClones.isEmpty()) {
+                setSkillIcon(context, x, y, 3, StandIcons.D4C_SELECT_ALL, PowerIndex.NO_CD);
+            }else {
+                setSkillIcon(context, x, y, 3, StandIcons.D4C_DESELECT_ALL, PowerIndex.NO_CD);
+            }
         } else if (isGuarding()){
             setSkillIcon(context, x, y, 3, StandIcons.D4C_MELT_DODGE, PowerIndex.SKILL_EXTRA);
         } else if (canVault()) {
@@ -2248,7 +2260,7 @@ public class PowersD4C extends NewPunchingStand {
         }
 
         if (isInSelectionMode){
-            setSkillIcon(context, x, y, 4, StandIcons.NONE, PowerIndex.NO_CD);
+            setSkillIcon(context, x, y, 4, StandIcons.D4C_SELECTION_MODE_EXIT, PowerIndex.NO_CD);
         } else if (PowerTypes.isInD4CWorld(self)) {
             setSkillIcon(context, x, y, 4, StandIcons.D4C_BLOCK_COPY, PowerIndex.SKILL_4_SNEAK);
         } else if (altBlockPos != null){
@@ -2260,7 +2272,7 @@ public class PowersD4C extends NewPunchingStand {
         } else if (!isHoldingSneak()) {
             setSkillIcon(context, x, y, 4, StandIcons.D4C_DIMENSION_HOP_2, PowerIndex.SKILL_4);
         } else {
-            setSkillIcon(context, x, y, 4, StandIcons.NONE, PowerIndex.NO_CD);
+            setSkillIcon(context, x, y, 4, StandIcons.D4C_SELECTION_MODE_ENTER, PowerIndex.NO_CD);
         }
     }
     @Override

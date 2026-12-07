@@ -20,4 +20,5 @@ public class SyncedDataIndex {
     public static final int RIBCAGE_TRAP = 5; // 32
     public static final int SPRING_LEGS = 6; // 64
     public static final int GE_TREE_ROOT = 7; // 128
+    public static final int SPIN_FLATTEN_TOGGLE = 8; // 256
 }

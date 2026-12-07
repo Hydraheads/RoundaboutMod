@@ -346,6 +346,9 @@ public class MainUtil {
 
     public static boolean isBlockDisassemblyBlacklisted(BlockState bs) {
         ResourceLocation rl = BuiltInRegistries.BLOCK.getKey(bs.getBlock());
+        if (bs.getBlock() instanceof CandleBlock){
+            return true;
+        }
         if (standDisassemblyBlacklist != null && !standDisassemblyBlacklist.isEmpty() && rl != null
                 && standDisassemblyBlacklist.contains(rl.toString())) {
             return true;
@@ -1898,6 +1901,7 @@ public class MainUtil {
             double velocityX, double velocityY, double velocityZ) {
         Entity entity = player.level().getEntity(entityInt);
         StandPowers powers = ((StandUser)player).roundabout$getStandPowers();
+        if (entity instanceof WhitesnakeEntity whitesnake && whitesnake.isForceInserting()) return;
         if (!(powers instanceof PowersManhattanTransfer pmt && entity instanceof ManhattanTransferEntity)) {
             if (!powers.isPiloting() || entity == null || entity != powers.getPilotingStand()) {
                 return;
@@ -2836,6 +2840,7 @@ public class MainUtil {
                 || sauce.is(ModDamageTypes.ANUBIS_POSSESS)
                 || sauce.is(ModDamageTypes.ANUBIS_SPIN)
                 || sauce.is(ModDamageTypes.DISINTEGRATION)
+                || sauce.is(ModDamageTypes.ARMTHROW)
                 || sauce.is(ModDamageTypes.KQ_EXPLOSION)
                 || sauce.is(ModDamageTypes.INFINITE_SPIN)
                 || sauce.is(ModDamageTypes.HAZE_VIRUS)
@@ -3897,9 +3902,7 @@ public class MainUtil {
                 if (
                         FateTypes.canSeeInTheDark(LE)
                                 ||
-                                (((StandUser) entity).
-                                        roundabout$getStandPowers() instanceof PowersBlackSabbath PBS
-                                && PBS.moveMode == 2)
+                                (stand instanceof BlackSabbathEntity bse && !bse.isRemoved() && bse.shouldFloat)
                                 ||
                                 (Objects.nonNull(stand) && stand instanceof StarPlatinumEntity SE && LE instanceof ServerPlayer PE && SE.getScoping() &&
                                         SE.level().dimensionTypeId() == LE.level().dimensionTypeId())
@@ -4136,6 +4139,10 @@ public class MainUtil {
         } else if (context == PacketDataIndex.QUERY_SPIN_UPDATE) {
             if (player != null) {
                 S2CPacketUtil.beamSpinData(player);
+            }
+        } else if (context == PacketDataIndex.QUERY_POWER_UPDATE) {
+            if (player != null) {
+                ((IPowersPlayer) player).rdbt$getPowers().serverQueried3();
             }
         }
     }
@@ -5021,5 +5028,20 @@ public class MainUtil {
             }
         }
         return false;
+    }
+
+    public static boolean isSpinFlattenPassable(BlockState state) {
+        Block block = state.getBlock();
+        return block instanceof IronBarsBlock
+                || block instanceof FenceBlock
+                || block instanceof ChainBlock
+                || block instanceof FenceGateBlock
+                || block instanceof RodBlock;
+    }
+
+    public static boolean isSqueezingThroughBars(Entity entity) {
+        AABB box = entity.getBoundingBox().deflate(0.02);
+        return BlockPos.betweenClosedStream(box).anyMatch(pos ->
+                isSpinFlattenPassable(entity.level().getBlockState(pos)));
     }
 }

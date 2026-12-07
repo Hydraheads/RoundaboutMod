@@ -1,5 +1,6 @@
 package net.hydra.jojomod.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.hydra.jojomod.item.StandDiscItem;
 import net.hydra.jojomod.menu.DivinationTableMenu;
 
@@ -34,7 +35,7 @@ public class DivinationTableScreen extends AbstractContainerScreen<DivinationTab
     private static final int ARROW_W = 16, ARROW_H = 16, LEFT_X = 14, RIGHT_X = 200, ARROW_Y = 115;
 
     private static final int AWAKEN_U = 0, AWAKEN_V = 239, AWAKEN_HOVER_V = 263;
-    private static final int LEFT_U = 94, RIGHT_U = 113, ARROW_V = 239, ARROW_HOVER_V = 255;
+    private static final int LEFT_U = 4, RIGHT_U = 23, ARROW_V = 202, ARROW_HOVER_V = 218;
 
     private static final int STANDS_PER_PAGE = 9;
 
@@ -85,10 +86,12 @@ public class DivinationTableScreen extends AbstractContainerScreen<DivinationTab
 
     private boolean canAwaken() {
         if (selected < 0 || minecraft == null || minecraft.player == null) return false;
-        if (!menu.getSlot(0).hasItem()) return false;
+        if (!hasArrow()) return false;
         return minecraft.player.isCreative() || minecraft.player.experienceLevel >= 5;
     }
-
+    private boolean hasArrow() {
+        return menu.getSlot(0).hasItem();
+    }
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         g.blit(TEXTURE, leftPos, topPos, PANEL_U, PANEL_V, PANEL_W, PANEL_H, TEX_W, TEX_H);
@@ -102,9 +105,18 @@ public class DivinationTableScreen extends AbstractContainerScreen<DivinationTab
                 ARROW_W, ARROW_H, TEX_W, TEX_H);
 
         // Botón AWAKEN
-        boolean hover = canAwaken() && in(mouseX, mouseY, AWAKEN_X, AWAKEN_Y, AWAKEN_W, AWAKEN_H);
+        boolean can = canAwaken();
+        boolean hover = can && in(mouseX, mouseY, AWAKEN_X, AWAKEN_Y, AWAKEN_W, AWAKEN_H);
+        if (!can) RenderSystem.setShaderColor(0.5F, 0.5F, 0.5F, 1.0F);
         g.blit(TEXTURE, leftPos + AWAKEN_X, topPos + AWAKEN_Y, AWAKEN_U, hover ? AWAKEN_HOVER_V : AWAKEN_V,
                 AWAKEN_W, AWAKEN_H, TEX_W, TEX_H);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+
+        if (!hasArrow()) {
+            selected = -1;
+            hoveredId = -1;
+            return;
+        }
 
         List<StandDiscItem> all = DivinationTableMenu.getAvailableStands();
         for (int i = 0; i < STANDS_PER_PAGE; i++) {
@@ -164,27 +176,29 @@ public class DivinationTableScreen extends AbstractContainerScreen<DivinationTab
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
-            for (int i = 0; i < STANDS_PER_PAGE; i++) {
-                int idx = page * STANDS_PER_PAGE + i;
-                if (idx >= shown.size()) break;
-                int x = GRID_X + (i % 3) * (CELL_W + GAP_X);
-                int y = GRID_Y + (i / 3) * (CELL_H + GAP_Y);
-                if (in(mouseX, mouseY, x, y, CELL_W, CELL_H)) {
-                    selected = shown.get(idx);
+            if (hasArrow()) {
+                for (int i = 0; i < STANDS_PER_PAGE; i++) {
+                    int idx = page * STANDS_PER_PAGE + i;
+                    if (idx >= shown.size()) break;
+                    int x = GRID_X + (i % 3) * (CELL_W + GAP_X);
+                    int y = GRID_Y + (i / 3) * (CELL_H + GAP_Y);
+                    if (in(mouseX, mouseY, x, y, CELL_W, CELL_H)) {
+                        selected = shown.get(idx);
+                        click();
+                        return true;
+                    }
+                }
+                // Página anterior o siguiente
+                if (in(mouseX, mouseY, LEFT_X, ARROW_Y, ARROW_W, ARROW_H) && page > 0) {
+                    page--;
                     click();
                     return true;
                 }
-            }
-            // Página anterior o siguiente
-            if (in(mouseX, mouseY, LEFT_X, ARROW_Y, ARROW_W, ARROW_H) && page > 0) {
-                page--;
-                click();
-                return true;
-            }
-            if (in(mouseX, mouseY, RIGHT_X, ARROW_Y, ARROW_W, ARROW_H) && page < maxPage()) {
-                page++;
-                click();
-                return true;
+                if (in(mouseX, mouseY, RIGHT_X, ARROW_Y, ARROW_W, ARROW_H) && page < maxPage()) {
+                    page++;
+                    click();
+                    return true;
+                }
             }
             // AWAKEN
             if (canAwaken() && in(mouseX, mouseY, AWAKEN_X, AWAKEN_Y, AWAKEN_W, AWAKEN_H)) {
@@ -218,15 +232,17 @@ public class DivinationTableScreen extends AbstractContainerScreen<DivinationTab
         renderBackground(g);
         super.render(g, mouseX, mouseY, partialTick);
         renderTooltip(g, mouseX, mouseY);
-        for (int i = 0; i < STANDS_PER_PAGE; i++) {
-            int idx = page * STANDS_PER_PAGE + i;
-            if (idx >= shown.size()) break;
-            int cx = GRID_X + (i % 3) * (CELL_W + GAP_X);
-            int cy = GRID_Y + (i / 3) * (CELL_H + GAP_Y);
-            if (in(mouseX, mouseY, cx, cy, CELL_W, CELL_H)) {
-                g.renderTooltip(this.font,
-                        DivinationTableMenu.getAvailableStands().get(shown.get(idx)).getDisplayName2(),
-                        mouseX, mouseY);
+        if (hasArrow()) {
+            for (int i = 0; i < STANDS_PER_PAGE; i++) {
+                int idx = page * STANDS_PER_PAGE + i;
+                if (idx >= shown.size()) break;
+                int cx = GRID_X + (i % 3) * (CELL_W + GAP_X);
+                int cy = GRID_Y + (i / 3) * (CELL_H + GAP_Y);
+                if (in(mouseX, mouseY, cx, cy, CELL_W, CELL_H)) {
+                    g.renderTooltip(this.font,
+                            DivinationTableMenu.getAvailableStands().get(shown.get(idx)).getDisplayName2(),
+                            mouseX, mouseY);
+                }
             }
         }
     }

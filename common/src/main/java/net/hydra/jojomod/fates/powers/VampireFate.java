@@ -835,7 +835,7 @@ public class VampireFate extends VampiricFate {
         return getVampireData().hypnotismLevel > 0;
     }
     public boolean canUseFleshBud(){
-        return getVampireData().fleshBudLevel > 0;
+        return getVampireData().fleshBudLevel > 0 && !self.isUsingItem();
     }
     public boolean canUseBloodSpeedUnlock(){
         return getVampireData().bloodSpeedLevel > 0;

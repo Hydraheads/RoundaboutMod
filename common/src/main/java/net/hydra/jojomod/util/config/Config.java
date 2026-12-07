@@ -1140,6 +1140,8 @@ public class Config implements Cloneable {
         public Integer gentlyWeepsLifespanv2;
         @IntOption(group = "inherit", value = 340, min = 0, max = 72000)
         public Integer gentlyWeepsAttachedAddon;
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean whiteAlbumPunches;
     }
     public static class WalkingHeartSettings {
         @BooleanOption(group = "inherit", value = true)
@@ -1276,8 +1278,8 @@ public class Config implements Cloneable {
         public Float mobTrackingRange;
         @FloatOption(group = "inherit", value = 32F)
         public Float blockTrackingRange;
-        @FloatOption(group = "inherit", value = 12F)
-        public Float oreTrackingRange;
+        @FloatOption(group = "inherit", value = 37.5F)
+        public Float xRayRangeReductionPercent;
         @FloatOption(group = "inherit", value = 64F, min = -1F)
         public Float playerTrackingRange;
         @IntOption(group = "inherit", value = 2, min = 1)
@@ -1874,17 +1876,5 @@ public class Config implements Cloneable {
         public Integer summonPunchTime;
         @IntOption(group = "inherit", value = 10)
         public Integer summonPunchBonusCooldown;
-        @BooleanOption(group = "inherit", value = false)
-        public Boolean whiteAlbumPunches;
-        @IntOption(group = "inherit", value = 20)
-        public Integer whiteAlbumCritPunchCooldown;
-        @BooleanOption(group = "inherit", value = false)
-        public Boolean whiteAlbumTwisterFast;
-        @FloatOption(group = "inherit", value = 0.64F, min = 0, max = 2F)
-        public Float whiteAlbumPunchKnockback;
-        @BooleanOption(group = "inherit", value = false)
-        public Boolean vampireStompNerfs;
-        @IntOption(group = "inherit", value = 10, min = 6)
-        public Integer vampireStompAirtime;
     }
 }

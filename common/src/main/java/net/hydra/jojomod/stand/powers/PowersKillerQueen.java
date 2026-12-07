@@ -151,7 +151,8 @@ public class PowersKillerQueen extends NewPunchingStand {
         MOB_PLANT = 124,
         MOB_PLANT_WINDUP = 125,
         BTD_DAY_WINDUP = 126,
-        BTD_DAY_WINDUP_LINE = 127,
+            BTD_DAY_WINDUP_LINE = 127,
+            MOB_PLANT_WINDUP_QUIETER = 104,
 
     // Bomb Status things
 		BOMB_NONE=0,
@@ -1134,6 +1135,15 @@ public class PowersKillerQueen extends NewPunchingStand {
     	
     	return super.canAttack();
     }
+
+    @Override
+    public boolean cancelSprintJump(){
+        if (hasHandsOut() && getActivePower() == PowerIndex.POWER_2) {
+            return true;
+        }
+
+        return super.cancelSprintJump();
+    }
     
     @Override
     public boolean canAttack2() {
@@ -1337,7 +1347,8 @@ public class PowersKillerQueen extends NewPunchingStand {
                 float g = 1/f;
                 basis *= g;
             }
-            basis*=0.5f;
+            basis*= hasArmsOut ? 0.35F : 0.475F;
+
         } else if (this.getActivePower()==PowerIndex.POWER_1_SNEAK){
             if (this.getSelf().isCrouching()){
                 float f = Mth.clamp(0.3F + EnchantmentHelper.getSneakingSpeedBonus(this.getSelf()), 0.0F, 1.0F);
@@ -3711,10 +3722,10 @@ public class PowersKillerQueen extends NewPunchingStand {
             this.setAttackTimeDuring(0);
             this.setActivePower(PowerIndex.POWER_2);
 
-            if (this.self instanceof ServerPlayer pl && hasHandsOut()) {
-                S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), MOB_PLANT_WINDUP);
+            if (hasHandsOut()) {
+                playSoundsIfNearby(MOB_PLANT_WINDUP_QUIETER, 27, false);
             }else {
-                playSoundsIfNearby(MOB_PLANT_WINDUP, 27, false);
+                playSoundsIfNearby(MOB_PLANT_WINDUP, 32, false);
             }
 
             if (hasHandsOut()) {
@@ -4390,7 +4401,7 @@ public class PowersKillerQueen extends NewPunchingStand {
                                     ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustCombatMobsDamage * multiplier);
                         }
 
-                        if(!target.isAlive() && !MainUtil.isBossMob(target)){ target.discard(); }
+                        if(!target.isAlive() && !MainUtil.isBossMob(target)){ S2CPacketUtil.shatterIce(target.getId()); }
 
                         ExplosionUtil.explodeEffects(target.getPosition(1), target, getExplosionParticle(), 0.35f);
                         if (this.self instanceof ServerPlayer pl) {
@@ -4449,7 +4460,7 @@ public class PowersKillerQueen extends NewPunchingStand {
                             }
 
                             ExplosionUtil.explodeEffects(target.getPosition(1), target, getExplosionParticle(), 0.35f);
-                            if(!target.isAlive() && !MainUtil.isBossMob(target)){ target.discard(); }
+                            if(!target.isAlive() && !MainUtil.isBossMob(target)){ S2CPacketUtil.shatterIce(target.getId()); }
 
                             if (this.self instanceof ServerPlayer pl) {
                                 S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), getExplosionByteSound());
@@ -4733,7 +4744,7 @@ public class PowersKillerQueen extends NewPunchingStand {
         if (soundChoice == BTD_DAY_WINDUP || soundChoice == BTD_DAY_WINDUP_LINE) {
             return BTD_DAY_WINDUP;
         }
-        if (soundChoice == MOB_PLANT_WINDUP) return MOB_PLANT_WINDUP;
+        if (soundChoice == MOB_PLANT_WINDUP || soundChoice == MOB_PLANT_WINDUP_QUIETER) return MOB_PLANT_WINDUP;
 
         return super.getSoundCancelingGroupByte(soundChoice);
     }
@@ -4765,6 +4776,9 @@ public class PowersKillerQueen extends NewPunchingStand {
         }
         if (soundChoice == MOB_PLANT_WINDUP) {
             return 0.8f;
+        }
+        if (soundChoice == MOB_PLANT_WINDUP_QUIETER) {
+            return 0.55f;
         }
         if (soundChoice == BTD_DAY_WINDUP_LINE) {
             //return 0.9f;
@@ -4840,7 +4854,7 @@ public class PowersKillerQueen extends NewPunchingStand {
             }
 
             return ModSounds.KQ_BLOCK_PLANT_EVENT;
-        }else if (soundChoice == MOB_PLANT_WINDUP) {
+        }else if (soundChoice == MOB_PLANT_WINDUP || soundChoice == MOB_PLANT_WINDUP_QUIETER) {
             return ModSounds.KQ_PLANT_WINDUP_EVENT;
         }else if (soundChoice == BTD_DAY_WINDUP) {
             return ModSounds.KQ_BTD_WINDUP_EVENT;
@@ -5393,10 +5407,11 @@ public class PowersKillerQueen extends NewPunchingStand {
             }
 
             DamageSource dmg = ModDamageTypes.of(level, ModDamageTypes.EXPLOSIVE_STAND, this.getSelf());
+            DamageSource dmgSneak = ModDamageTypes.of(level, ModDamageTypes.EXPLOSIVE_STAND_SNEAK, this.getSelf());
 
             for (LivingEntity LE : ExplosionUtil.explosionHurtBaseWithMulti(
                     config.sneakyKilling,
-                    vPos, dmg, level, damage,
+                    vPos, dmg, dmgSneak, level, damage,
                     0.1f + (0.3f * bombSize), (0.6f + (float)bombSize * 0.9f) * rangeModifier,
                     multiplyPowerByStandConfigMobs(1.5f), multiplyPowerByStandConfigPlayers(1), isItemDestructionEnabled()
             )) {
@@ -5429,7 +5444,7 @@ public class PowersKillerQueen extends NewPunchingStand {
 
                 if (target instanceof LivingEntity LE && config.sneakyKilling
                         && (!LE.hasLineOfSight(this.getSelf()) || LE.distanceTo(self) > 28) && !isBoss) {
-                    desintegrationDmg = ModDamageTypes.of(level, ModDamageTypes.KQ_EXPLOSION, null);
+                    desintegrationDmg = ModDamageTypes.of(level, ModDamageTypes.KQ_EXPLOSION_SNEAK, this.getSelf());
                 }
 
                 if (target instanceof Player pl) {
@@ -5482,7 +5497,7 @@ public class PowersKillerQueen extends NewPunchingStand {
 
                         self.resetFallDistance();
                         self.hurt(self.damageSources().fall(), 5.0F);
-                        target.discard();
+                        S2CPacketUtil.shatterIce(target.getId());
                     }
                 }
             }
@@ -5490,7 +5505,7 @@ public class PowersKillerQueen extends NewPunchingStand {
             if(target != null && !target.isRemoved() && !target.isAlive()
                     || (target instanceof Projectile)){
                 if (!MainUtil.isBossMob(target)) {
-                    target.discard();
+                    S2CPacketUtil.shatterIce(target.getId());
                 }
             }
 

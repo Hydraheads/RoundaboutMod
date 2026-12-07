@@ -168,6 +168,7 @@ public class PowersDiverDown extends NewPunchingStand {
     public boolean chestScreenEverOpened = false;
     public boolean oreDetectionEnabled = false;
     private Vec3 groundBarragePos = null;
+    public BlockPos remoteChestPos = null;
 
     // used for ground barrage
     private int MAX_GROUND_BARRAGE_TICKS = 28; // will count down from 10 ticks AKA half a second + 1 for the final hit
@@ -1069,17 +1070,18 @@ public class PowersDiverDown extends NewPunchingStand {
             boolean pilotingNow = isPiloting();
             if (pilotingNow) {
                 wasPilotingClient = true;
-                DiverDownControlsClient.handleChestAudio(this.isBarrel);
                 if (this.diveTicksLeft > 0) {
                     this.diveTicksLeft--;
                 }
                 if (this.isOpeningRemoteChest) {
+                    DiverDownControlsClient.handleChestAudio(this.isBarrel, this.remoteChestPos);
                     //keep diver down out while in a chest
                     if (DiverDownControlsClient.isScreenOpen()) {
                         this.chestScreenEverOpened = true;
                     } else if (this.chestScreenEverOpened) {
                         this.isOpeningRemoteChest = false;
                         this.chestScreenEverOpened = false;
+                        this.remoteChestPos = null;
                         setCooldown(PowerIndex.SKILL_4, 100);
                         exitGroundDive();
                     }
@@ -2798,6 +2800,7 @@ public class PowersDiverDown extends NewPunchingStand {
             if (this.self.level().isClientSide()) {
                 BlockState state = this.self.level().getBlockState(chestPos);
                 this.isBarrel = state.getBlock() instanceof BarrelBlock;
+                this.remoteChestPos = chestPos;
                 this.isOpeningRemoteChest = true;
                 this.chestScreenEverOpened = false;
             }

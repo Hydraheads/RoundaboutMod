@@ -345,7 +345,7 @@ public class ModItems {
     public static Item PAINTING_MONA_LISA;
     public static Item PAINTING_BIRTH_OF_VENUS;
     public static Item PAINTING_ZOMBIE_HORSE;
-    public static Item PAINTING_NAUTILUS_SHELL;
+    public static Item PAINTING_SPIRAL;
 
     public static Item ZOMBIE_HORSE_MURAL;
 
