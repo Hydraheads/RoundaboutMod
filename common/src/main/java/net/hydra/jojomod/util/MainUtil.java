@@ -2876,7 +2876,7 @@ public class MainUtil {
                 || sauce.is(ModDamageTypes.STAND_BRAWL)
                 || sauce.is(ModDamageTypes.VAMPIRE) || sauce.is(ModDamageTypes.HAMON) ||
                 (sauce.is(ModDamageTypes.MARTIAL_ARTS) && getReducedDamage(target))
-                || sauce.is(ModDamageTypes.EXPLOSIVE_STAND)|| sauce.is(ModDamageTypes.EXPLOSIVE_STAND_SNEAK) || sauce.is(ModDamageTypes.HEEL_SPIKE) ||
+                || sauce.is(ModDamageTypes.EXPLOSIVE_STAND) || sauce.is(ModDamageTypes.EXPLOSIVE_STAND_SNEAK) || sauce.is(ModDamageTypes.HEEL_SPIKE) ||
                 sauce.is(ModDamageTypes.CORPSE_ARROW) || sauce.is(ModDamageTypes.STAND_RUSH)
                 || sauce.is(ModDamageTypes.CROSSFIRE) ||
                 sauce.is(ModDamageTypes.CORPSE_EXPLOSION) || sauce.is(ModDamageTypes.BRAMBLE)
