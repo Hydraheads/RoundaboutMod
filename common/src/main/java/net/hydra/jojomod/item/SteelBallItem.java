@@ -77,6 +77,9 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
         if (((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers sp) {
             spinPowers = sp;
             throwType = sp.getSelectedThrowType();
+            if (level.isClientSide) {
+                sp.spinConfigPacket();
+            }
         }
 
         player.getCooldowns().addCooldown(this, 10);
@@ -85,6 +88,9 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
             SteelBallEntity steelBall = new SteelBallEntity(level, player, itemStack);
             steelBall.isThrown = true;
             steelBall.setThrowType(throwType);
+            if (spinPowers != null) {
+                steelBall.setThrowConfigMask(spinPowers.getThrowConfig());
+            }
 
             switch (throwType) {
                 case SpinGeneralPowers.THROW_BOOMERANG -> {

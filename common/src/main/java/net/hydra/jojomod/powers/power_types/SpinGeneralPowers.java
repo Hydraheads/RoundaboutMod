@@ -6,7 +6,7 @@ import net.hydra.jojomod.access.IAbstractArrowAccess;
 import net.hydra.jojomod.access.IGravityEntity;
 import net.hydra.jojomod.access.IMob;
 import net.hydra.jojomod.access.IPlayerEntity;
-import net.hydra.jojomod.client.ClientNetworking;
+import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.gui.PowerInventoryScreen;
 import net.hydra.jojomod.entity.AirLensEntity;
@@ -14,18 +14,15 @@ import net.hydra.jojomod.entity.UnburnableProjectile;
 import net.hydra.jojomod.entity.projectile.GasolineCanEntity;
 import net.hydra.jojomod.entity.projectile.GasolineSplatterEntity;
 import net.hydra.jojomod.entity.projectile.SteelBallEntity;
-import net.hydra.jojomod.entity.stand.DiverDownEntity;
-import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.SpinData;
-import net.hydra.jojomod.event.index.OffsetIndex;
 import net.hydra.jojomod.event.index.PacketDataIndex;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.index.PowerTypes;
+import net.hydra.jojomod.event.index.SpinThrowOptions;
 import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.StandUser;
-import net.hydra.jojomod.event.powers.visagedata.voicedata.AnasuiVoice;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.item.SteelBallItem;
 import net.hydra.jojomod.powers.GeneralPowers;
@@ -35,6 +32,7 @@ import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.util.C2SPacketUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.config.ConfigManager;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -57,8 +55,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -69,7 +65,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipBlockStateContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.*;
-import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec2;
@@ -92,7 +87,8 @@ public class SpinGeneralPowers extends GeneralPowers {
             SET_BALL_SPINNING = 61,
             SET_BOOMERANG_HOLD = 62,
             SPIN_FLATTEN = 63,
-            TOGGLE_FLATTEN_SENSOR = 64;
+            TOGGLE_FLATTEN_SENSOR = 64,
+            THROW_CONFIG = 65;
 
     // steel ball throw types
     public static final byte
@@ -118,6 +114,10 @@ public class SpinGeneralPowers extends GeneralPowers {
     private static final double FLATTEN_SENSOR_RANGE = 40.0D;
     private static final int NOISE_HIGHLIGHT_TICKS = 40;
     private DynamicGameEventListener<FlattenVibrationListener> flattenEventListener;
+
+    // for throw config
+    private int throwConfig = 0;
+    private boolean clientSyncedThrowConfig = false;
 
     // for paths icons
     private static final int PATH_START_X = 80;
@@ -180,6 +180,12 @@ public class SpinGeneralPowers extends GeneralPowers {
 
         // client ticks
         if (this.self.level().isClientSide()) {
+            // sync throw config with the server
+            if (!this.clientSyncedThrowConfig) {
+                this.clientSyncedThrowConfig = true;
+                spinConfigPacket();
+            }
+
             if (!inFlattenMode() && this.flattenSensorActive) {
                 this.flattenSensorActive = false;
                 this.sensedNoiseEntities.clear();
@@ -234,36 +240,44 @@ public class SpinGeneralPowers extends GeneralPowers {
                 }
                 // menu config thing
                 case SKILL_4_NORMAL -> {
-                    selectThrowTypeClient(THROW_MENU);
+                    tryOpenThrowSelect();
                 }
             }
             return;
         }
 
-        switch (context) {
-            // technician ball throw
-            case SKILL_1_NORMAL -> {
-                tryTechnicianThrow();
-            }
-            // spin vortex
-            case SKILL_1_CROUCH -> {
-                trySpinVortex();
-            }
+        if(!((IPlayerEntity) this.self).rdbt$getSpinData().canLearnPaths()) {
             // general item throw
-            case SKILL_2_NORMAL -> {
+            if (context == PowerContext.SKILL_2_NORMAL) {
                 tryItemThrow();
             }
-            // spin flatten
-            case SKILL_2_CROUCH -> {
-                trySpinFlatten();
-            }
-            // dash
-            case SKILL_3_NORMAL -> {
-                tryToDashClient();
-            }
-            // air lens
-            case SKILL_4_CROUCH -> {
-                tryAirDistortion();
+        }
+        else {
+            switch (context) {
+                // technician ball throw
+                case SKILL_1_NORMAL -> {
+                    tryTechnicianThrow();
+                }
+                // spin vortex
+                case SKILL_1_CROUCH -> {
+                    trySpinVortex();
+                }
+                // general item throw
+                case SKILL_2_NORMAL -> {
+                    tryItemThrow();
+                }
+                // spin flatten
+                case SKILL_2_CROUCH -> {
+                    trySpinFlatten();
+                }
+                // dash
+                case SKILL_3_NORMAL -> {
+                    tryToDashClient();
+                }
+                // air lens
+                case SKILL_4_CROUCH -> {
+                    tryAirDistortion();
+                }
             }
         }
     }
@@ -292,6 +306,9 @@ public class SpinGeneralPowers extends GeneralPowers {
                 }
             }
             return true;
+        }
+        if (move == THROW_CONFIG) {
+            this.throwConfig = passedInt;
         }
         return super.tryIntPower(move, forced, passedInt);
     }
@@ -351,6 +368,27 @@ public class SpinGeneralPowers extends GeneralPowers {
             dash();
         }
     }
+
+    // throw config start
+
+    private void tryOpenThrowSelect() {
+        ClientUtil.openThrowSelect();
+    }
+
+    public void spinConfigPacket() {
+        throwConfig = ConfigManager.getClientConfig().dynamicSettings.spinThrowConfig;
+        tryIntPowerPacket(THROW_CONFIG, throwConfig);
+    }
+
+    public int getThrowConfig() {
+        return this.throwConfig;
+    }
+
+    public boolean isThrowOptionEnabled(SpinThrowOptions option) {
+        return option != null && option.isEnabled(this.throwConfig);
+    }
+
+    // throw config end
 
     // spin flatten start
 
@@ -1174,8 +1212,6 @@ public class SpinGeneralPowers extends GeneralPowers {
             if (!isHoldingSneak()) {
                 setSkillIcon(context, x, y, 2, StandIcons.SPIN_ITEM_THROW, PowerIndex.SKILL_2);
             }
-            // Ability 3 (C)
-            setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
         }
         else {
             // Ability 1 (Z)

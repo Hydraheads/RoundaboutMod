@@ -4,8 +4,10 @@ import java.util.HashSet;
 import java.util.List;
 
 import net.hydra.jojomod.client.ClientNetworking;
+import net.hydra.jojomod.entity.stand.FollowingStandEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.ModGamerules;
+import net.hydra.jojomod.event.index.OffsetIndex;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ChunkMap;
@@ -110,16 +112,26 @@ public class ExplosionUtil {
 		HashSet<LivingEntity> victims = new HashSet<>();
 
         for (Entity entity : damages) {
-            if (entity instanceof StandEntity || !(entity.isAttackable() || (entity instanceof ItemEntity && hurtItems))) {
+            if (!(entity.isAttackable() || (entity instanceof ItemEntity && hurtItems))) {
                 continue;
             }
+
+			boolean isStandCheck = false;
+			if (entity instanceof StandEntity SE) {
+				if (!SE.canStandBeHurt() && victims.contains(SE.getUser())) {
+					continue;
+				}else {
+					if (SE instanceof FollowingStandEntity FSE
+							&& FSE.getOffsetType() != OffsetIndex.LOOSE && FSE.getOffsetType() != OffsetIndex.LOOSE_NOLEAN
+							&& FSE.getOffsetType() != OffsetIndex.LOOSE_STYLE) {
+						continue;
+					}
+					isStandCheck = true;
+				}
+			}
 
             if (entity instanceof Player PL && (PL.isCreative() || PL.isSpectator())) {
                 continue;
-            }
-
-            if (entity instanceof LivingEntity LE && !(LE instanceof ArmorStand)) {
-                victims.add(LE);
             }
 
             double dist = entity.distanceToSqr(pos);
@@ -133,24 +145,37 @@ public class ExplosionUtil {
                 hasSeen = (LE.hasLineOfSight(causer));
             }
 
+			boolean hurtCheck;
+
             if (hasSeen || MainUtil.isBossMob(entity)) {
                 if (MainUtil.getReducedDamage(entity)) {
-                    entity.hurt(dmgSource, perc * damage * playerMult);
+					hurtCheck = entity.hurt(dmgSource, perc * damage * playerMult);
                 } else {
-                    entity.hurt(dmgSource, perc * damage * mobMult);
+					hurtCheck = entity.hurt(dmgSource, perc * damage * mobMult);
                 }
             } else {
                 if (MainUtil.getReducedDamage(entity)) {
-                    entity.hurt(notSeenDamage == null ? dmgSource : notSeenDamage, perc * damage * playerMult);
+					hurtCheck = entity.hurt(notSeenDamage == null ? dmgSource : notSeenDamage, perc * damage * playerMult);
                 } else {
-                    entity.hurt(notSeenDamage == null ? dmgSource : notSeenDamage, perc * damage * mobMult);
+					hurtCheck = entity.hurt(notSeenDamage == null ? dmgSource : notSeenDamage, perc * damage * mobMult);
                 }
             }
 
-            Vec3 knockbackUnhand = new Vec3(entity.getX() - pos.x(), entity.getY() - pos.y(), entity.getZ() - pos.z());
-            Vec3 knockback = knockbackUnhand.normalize().scale(Math.min(knockBack, percKnockback * knockBack));
+			if (hurtCheck) {
+				if (entity instanceof LivingEntity LE && !(LE instanceof ArmorStand)) {
+					if (entity instanceof StandEntity SE) {
+						victims.add(SE.getUser());
+					}else {
+						victims.add(LE);
+					}
+				}
+			}
+			if (!isStandCheck || hurtCheck) {
+				Vec3 knockbackUnhand = new Vec3(entity.getX() - pos.x(), entity.getY() - pos.y(), entity.getZ() - pos.z());
+				Vec3 knockback = knockbackUnhand.normalize().scale(Math.min(knockBack, percKnockback * knockBack));
 
-            MainUtil.takeLiteralUnresistableKnockbackWithY(entity, knockback.x, knockback.y, knockback.z);
+				MainUtil.takeLiteralUnresistableKnockbackWithY(entity, knockback.x, knockback.y, knockback.z);
+			}
         }
 
 		return victims;

@@ -4,6 +4,7 @@ import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.client.KeyInputRegistry;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.stand.powers.PowersKingNothing;
+import net.hydra.jojomod.util.config.ClientConfig;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphics;
@@ -183,23 +184,37 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
 
     @Override
     public boolean keyReleased(int $$0, int $$1, int $$2) {
-        if (this.minecraft != null && !(roundabout$sameKeyOne(KeyInputRegistry.abilityFourKey) && roundabout$sameKeyOne(
-                minecraft.options.keyShift))) {
+        if (this.minecraft != null && !(roundabout$sameKeyOne(KeyInputRegistry.abilityFourKey))) {
             this.minecraft.setScreen(null);
-            if (ogActiveIndex != activeIndex) {
-                powers.tryIntPowerPacket(PowerIndex.FALL_BRACE_FINISH, activeIndex);
-                powers.tryIntPower(PowerIndex.FALL_BRACE_FINISH, true, activeIndex);
-            }
-            if (hiddenModeButton.on != ogHiddenMode) {
-                powers.tryPowerPacket(PowerIndex.POWER_4_SNEAK_EXTRA);
-                powers.tryPower(PowerIndex.POWER_4_SNEAK_EXTRA, true);
-            }
-            if (xRayModeButton.on != ogXRayMode) {
-                powers.tryPowerPacket(PowerIndex.POWER_4_EXTRA);
-                powers.tryPower(PowerIndex.POWER_4_EXTRA, true);
-            }
+            exitConfig();
         }
         return false;
+    }
+
+    public void exitConfig() {
+        if (ClientConfig.getLocalInstance().kingNothingSettings.trackingConfigFastToggle) {
+            if (hoverIndex != -1) {
+                activeIndex = hoverIndex;
+            }
+            if (hiddenModeButton.isHoveredOrFocused()) {
+                hiddenModeButton.toggle();
+            }
+            if (xRayModeButton.isHoveredOrFocused()) {
+                xRayModeButton.toggle();
+            }
+        }
+        if (ogActiveIndex != activeIndex) {
+            powers.tryIntPowerPacket(PowerIndex.FALL_BRACE_FINISH, activeIndex);
+            powers.tryIntPower(PowerIndex.FALL_BRACE_FINISH, true, activeIndex);
+        }
+        if (hiddenModeButton.on != ogHiddenMode) {
+            powers.tryPowerPacket(PowerIndex.POWER_4_SNEAK_EXTRA);
+            powers.tryPower(PowerIndex.POWER_4_SNEAK_EXTRA, true);
+        }
+        if (xRayModeButton.on != ogXRayMode) {
+            powers.tryPowerPacket(PowerIndex.POWER_4_EXTRA);
+            powers.tryPower(PowerIndex.POWER_4_EXTRA, true);
+        }
     }
 
     @Override

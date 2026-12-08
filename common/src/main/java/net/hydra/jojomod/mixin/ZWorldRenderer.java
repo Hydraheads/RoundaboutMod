@@ -278,17 +278,15 @@ public class ZWorldRenderer {
                                 1.0F // A
                         );
                     }
-                    else {
-                        ClientEffectUtil.renderPurpleBox(poseStack,
-                                mc.renderBuffers().bufferSource(),
-                                camera,
-                                posPair.getA(),
-                                posPair.getB(),
-                                color.x,
-                                color.y,
-                                color.z,
-                                1.0f);
-                    }
+                    ClientEffectUtil.renderPurpleBox(poseStack,
+                            mc.renderBuffers().bufferSource(),
+                            camera,
+                            posPair.getA(),
+                            posPair.getB(),
+                            color.x,
+                            color.y,
+                            color.z,
+                            1.0f);
                     alreadyRendered.add(posPair.getA());
                     alreadyRendered.add(posPair.getB());
                 }
@@ -307,17 +305,15 @@ public class ZWorldRenderer {
                                 1.0F // A
                         );
                     }
-                    else {
-                        ClientEffectUtil.renderPurpleBox(poseStack,
-                                mc.renderBuffers().bufferSource(),
-                                camera,
-                                pos,
-                                pos,
-                                color.x,
-                                color.y,
-                                color.z,
-                                1.0f);
-                    }
+                    ClientEffectUtil.renderPurpleBox(poseStack,
+                            mc.renderBuffers().bufferSource(),
+                            camera,
+                            pos,
+                            pos,
+                            color.x,
+                            color.y,
+                            color.z,
+                            1.0f);
                 }
             }
         }
