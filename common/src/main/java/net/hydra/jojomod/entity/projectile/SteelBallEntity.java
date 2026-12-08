@@ -109,7 +109,7 @@ public class SteelBallEntity extends AbstractArrow {
     // for boomerang throw
     private static final int BOOMERANG_BASE_TICKS = 10;
     private static final int BOOMERANG_MAX_HOLD_TICKS = 45;
-    private static final int BOOMERANG_HANG_TICKS = 4;
+    private static final int BOOMERANG_HANG_TICKS = 64;
 
     private byte boomerangPhase = 0; // 0 = outbound/yoyo, 1 = slowing down, 2 = snapping back
     private int boomerangHangTicks = 0;
@@ -170,6 +170,29 @@ public class SteelBallEntity extends AbstractArrow {
             }
         }
 
+        // returning to owner logic
+        if ((this.dealtDamage || this.isNoPhysics()) && owner != null) {
+            if (!this.isAcceptableReturnOwner()) {
+                if (this.pickup == Pickup.DISALLOWED) {
+                    this.spawnAtLocation(this.getPickupItem(), 0.1F);
+                }
+                this.discard();
+                return;
+            }
+
+            this.setNoPhysics(true);
+            this.setNoGravity(true);
+
+            Vec3 toOwner = owner.getEyePosition(1.0F).subtract(this.position());
+            double dist = toOwner.length();
+            if (dist > 1.0E-4D) {
+                double activeReturnSpeed = (isBoomerang && !this.boomerangWallReset) ? 1.65D : returnSpeed;
+                double stepSpeed = Math.min(activeReturnSpeed, dist);
+                this.setDeltaMovement(toOwner.normalize().scale(stepSpeed));
+            }
+            this.clientSideReturnTickCount++;
+        }
+
         if (!this.level().isClientSide) {
             if (isBoomerang) {
                 tickBoomerangServer(owner);
@@ -194,29 +217,6 @@ public class SteelBallEntity extends AbstractArrow {
                 }
                 this.discard();
                 return;
-            }
-
-            // returning to owner logic
-            if ((this.dealtDamage || this.isNoPhysics()) && owner != null) {
-                if (!this.isAcceptableReturnOwner()) {
-                    if (this.pickup == Pickup.DISALLOWED) {
-                        this.spawnAtLocation(this.getPickupItem(), 0.1F);
-                    }
-                    this.discard();
-                    return;
-                }
-
-                this.setNoPhysics(true);
-                this.setNoGravity(true);
-
-                Vec3 toOwner = owner.getEyePosition(1.0F).subtract(this.position());
-                double dist = toOwner.length();
-                if (dist > 1.0E-4D) {
-                    double activeReturnSpeed = (isBoomerang && !this.boomerangWallReset) ? 1.65D : returnSpeed;
-                    double stepSpeed = Math.min(activeReturnSpeed, dist);
-                    this.setDeltaMovement(toOwner.normalize().scale(stepSpeed));
-                }
-                this.clientSideReturnTickCount++;
             }
         }
 
@@ -1115,32 +1115,33 @@ public class SteelBallEntity extends AbstractArrow {
     private void tickBoomerangServer(@Nullable Entity owner) {
         if (this.inGroundTime > 0.1F && !this.boomerangWallReset) {
             this.boomerangWallReset = true;
-            this.boomerangPhase = 2;
+            this.setBoomerangPhase((byte) 2);
             this.dealtDamage = true;
             return;
         }
 
-        if (this.boomerangPhase == 0) {
+        byte phase = getBoomerangPhase();
+        if (phase == 0) {
             boolean holding = isBoomerangHeldByOwner(owner);
             if (this.tickCount >= BOOMERANG_MAX_HOLD_TICKS || (this.tickCount >= BOOMERANG_BASE_TICKS && !holding)) {
-                this.boomerangPhase = 1;
+                this.setBoomerangPhase((byte) 1);
                 this.boomerangHangTicks = 0;
             }
-        } else if (this.boomerangPhase == 1) {
+        } else if (phase == 1) {
             this.boomerangHangTicks++;
             if (this.boomerangHangTicks >= BOOMERANG_HANG_TICKS) {
-                this.boomerangPhase = 2;
-                this.dealtDamage = true; // triggers noPhysics snap-back to owner
+                this.setBoomerangPhase((byte) 2);
+                this.dealtDamage = true;
             }
         }
     }
 
     private void tickBoomerangFlight(@Nullable Entity owner) {
+        this.setNoGravity(true);
         Vec3 vel = this.getDeltaMovement();
-        // cancel default AbstractArrow gravity
-        vel = new Vec3(vel.x, vel.y + 0.05D, vel.z);
+        byte phase = getBoomerangPhase();
 
-        if (this.boomerangPhase == 0) {
+        if (phase == 0) {
             double speed = Math.max(vel.length(), 1.35D);
             Vec3 currentDir = vel.lengthSqr() > 1.0E-5D ? vel.normalize() : Vec3.directionFromRotation(this.getXRot(), this.getYRot());
 
@@ -1151,9 +1152,13 @@ public class SteelBallEntity extends AbstractArrow {
             }
 
             this.setDeltaMovement(currentDir.scale(speed));
-        } else if (this.boomerangPhase == 1) {
+        } else if (phase == 1) {
             // yo-yo (who tf named this word) deceleration in midair before snapping back
-            this.setDeltaMovement(vel.scale(0.55D));
+            Vec3 slowed = vel.scale(0.82D);
+            if (slowed.lengthSqr() < 0.0004D) {
+                slowed = Vec3.ZERO;
+            }
+            this.setDeltaMovement(slowed);
         }
     }
 
