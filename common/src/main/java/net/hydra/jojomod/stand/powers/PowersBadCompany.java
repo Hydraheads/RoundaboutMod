@@ -150,11 +150,11 @@ public class PowersBadCompany extends NewDashPreset {
             setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
         }else {
             if (isInfantryMen()) {
-                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TROOP_DROP, PowerIndex.SKILL_1);
+                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TROOP_SELECTED, PowerIndex.SKILL_1);
             }else if (isHelicopter()){
-                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_PILOT_MODE, PowerIndex.SKILL_1);
+                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_PLANE_SELECTED, PowerIndex.SKILL_1);
             }else if (isTank()) {
-                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TANK_DROP, PowerIndex.SKILL_1);
+                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TANK_SELECTED, PowerIndex.SKILL_1);
             }
         }
 
@@ -162,27 +162,32 @@ public class PowersBadCompany extends NewDashPreset {
             if (isHoldingSneak()) {
                 setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_BUNDLE_DROP, PowerIndex.NO_CD);
                 setSkillIcon(context, x, y, 3, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
+            }else {
+                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_TROOP_DROP, PowerIndex.SKILL_2);
             }
         }
         if (isTank()) {
             if (isHoldingSneak()) {
-                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
+                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_MINE_PLANT, PowerIndex.NO_CD);
                 setSkillIcon(context, x, y, 3, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
+            }else {
+                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_TANK_DROP, PowerIndex.SKILL_2);
             }
         }
         if (isHelicopter()) {
             if (isHoldingSneak()) {
                 setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
                 setSkillIcon(context, x, y, 3, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
+            }else {
+                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_PILOT_MODE, PowerIndex.SKILL_2);
             }
         }
 
         if (!isHoldingSneak()) {
             setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.NO_CD);
-            setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_TROOP_RECALL, PowerIndex.SKILL_2);
         }
 
-        setSkillIcon(context, x, y, 4, StandIcons.BAD_COMPANY_PILOT_MODE, PowerIndex.NO_CD);
+        setSkillIcon(context, x, y, 4, StandIcons.BAD_COMPANY_FORMATION_MAKER, PowerIndex.NO_CD);
 
         super.renderIcons(context, x, y);
     }
