@@ -7,6 +7,7 @@ import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IKeyMapping;
 import net.hydra.jojomod.access.IPowersPlayer;
 import net.hydra.jojomod.client.KeyInputRegistry;
+import net.hydra.jojomod.event.index.SpinThrowOptions;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.powers.power_types.VampireGeneralPowers;
@@ -238,28 +239,28 @@ public class SpinThrowSelectScreen extends Screen implements NoCancelInputScreen
     public enum SpinOption {
         TRANSFER_STRIKE(Component.translatable("roundabout.spin_config.transfer_strike"),
                 new ResourceLocation(Roundabout.MOD_ID, "textures/gui/spin_gui/gui_icons/transfer.png"),
-                0, -43, 31, Component.translatable("roundabout.spin_config.transfer_strike.desc")),
+                SpinThrowOptions.TRANSFER_STRIKE.bitIndex, -43, 31, Component.translatable("roundabout.spin_config.transfer_strike.desc")),
         BILLIARD_SHOT(Component.translatable("roundabout.spin_config.billiard_shot"),
                 new ResourceLocation(Roundabout.MOD_ID, "textures/gui/spin_gui/gui_icons/billiard.png"),
-                1, -28, 1, Component.translatable("roundabout.spin_config.billiard_shot.desc")),
+                SpinThrowOptions.BILLIARD_SHOT.bitIndex, -28, 1, Component.translatable("roundabout.spin_config.billiard_shot.desc")),
         MEDICAL_BALL(Component.translatable("roundabout.spin_config.medical_ball"),
                 new ResourceLocation(Roundabout.MOD_ID, "textures/gui/ge_animal_icons/fish.png"),
-                2, 0, -16, Component.translatable("roundabout.spin_config.medical_ball.desc")),
+                SpinThrowOptions.MEDICAL_BALL.bitIndex, 0, -16, Component.translatable("roundabout.spin_config.medical_ball.desc")),
         NERVE_STRIKE(Component.translatable("roundabout.spin_config.nerve_strike"),
                 new ResourceLocation(Roundabout.MOD_ID, "textures/gui/spin_gui/gui_icons/nerve.png"),
-                3, 28, 1, Component.translatable("roundabout.spin_config.nerve_strike.desc")),
+                SpinThrowOptions.NERVE_STRIKE.bitIndex, 28, 1, Component.translatable("roundabout.spin_config.nerve_strike.desc")),
         EARTH_IMPACT(Component.translatable("roundabout.spin_config.earth_impact"),
                 new ResourceLocation(Roundabout.MOD_ID, "textures/gui/spin_gui/gui_icons/earth.png"),
-                4, 42, 31, Component.translatable("roundabout.spin_config.earth_impact.desc")),
+                SpinThrowOptions.EARTH_IMPACT.bitIndex, 42, 31, Component.translatable("roundabout.spin_config.earth_impact.desc")),
         RECONSTRUCTING_THROW(Component.translatable("roundabout.spin_config.reconstructing_throw"),
                 new ResourceLocation(Roundabout.MOD_ID, "textures/gui/ge_animal_icons/snake.png"),
-                5, 28, 61, Component.translatable("roundabout.spin_config.reconstructing_throw.desc")),
+                SpinThrowOptions.RECONSTRUCTING_THROW.bitIndex, 28, 61, Component.translatable("roundabout.spin_config.reconstructing_throw.desc")),
         SCAN_SHOT(Component.translatable("roundabout.spin_config.scan_shot"),
                 new ResourceLocation(Roundabout.MOD_ID, "textures/gui/spin_gui/gui_icons/eye.png"),
-                6, -28, 61, Component.translatable("roundabout.spin_config.scan_shot.desc")),
+                SpinThrowOptions.SCAN_SHOT.bitIndex, -28, 61, Component.translatable("roundabout.spin_config.scan_shot.desc")),
         BALL_BREAKER(Component.translatable("roundabout.spin_config.ball_breaker"),
                 new ResourceLocation(Roundabout.MOD_ID, "textures/gui/ge_animal_icons/fox.png"),
-                7, 0, 78, Component.translatable("roundabout.spin_config.ball_breaker.desc")),
+                SpinThrowOptions.BALL_BREAKER.bitIndex, 0, 78, Component.translatable("roundabout.spin_config.ball_breaker.desc")),
 
         NONE(Component.translatable("roundabout.spin_config.none"),
                 new ResourceLocation(Roundabout.MOD_ID, "textures/gui/ge_animal_icons/main_stand.png"),
