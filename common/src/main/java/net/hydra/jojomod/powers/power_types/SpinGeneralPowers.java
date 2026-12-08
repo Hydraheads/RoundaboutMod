@@ -15,6 +15,7 @@ import net.hydra.jojomod.entity.projectile.GasolineCanEntity;
 import net.hydra.jojomod.entity.projectile.GasolineSplatterEntity;
 import net.hydra.jojomod.entity.projectile.SteelBallEntity;
 import net.hydra.jojomod.entity.stand.DiverDownEntity;
+import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.SpinData;
@@ -49,12 +50,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.GameEventTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -62,14 +66,17 @@ import net.minecraft.world.entity.projectile.Fireball;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipBlockStateContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.*;
+import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector2i;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 public class SpinGeneralPowers extends GeneralPowers {
     // move bytes
@@ -84,7 +91,8 @@ public class SpinGeneralPowers extends GeneralPowers {
             SELECT_THROW_TYPE = 60,
             SET_BALL_SPINNING = 61,
             SET_BOOMERANG_HOLD = 62,
-            SPIN_FLATTEN = 63;
+            SPIN_FLATTEN = 63,
+            TOGGLE_FLATTEN_SENSOR = 64;
 
     // steel ball throw types
     public static final byte
@@ -103,6 +111,13 @@ public class SpinGeneralPowers extends GeneralPowers {
     // for boomerang throw
     private boolean holdingBoomerangAttack = false;
     private UUID activeBoomerangUUID = null;
+
+    // for spin flatten
+    public boolean flattenSensorActive = false;
+    private final Map<Integer, Long> sensedNoiseEntities = new HashMap<>();
+    private static final double FLATTEN_SENSOR_RANGE = 40.0D;
+    private static final int NOISE_HIGHLIGHT_TICKS = 40;
+    private DynamicGameEventListener<FlattenVibrationListener> flattenEventListener;
 
     // for paths icons
     private static final int PATH_START_X = 80;
@@ -147,8 +162,34 @@ public class SpinGeneralPowers extends GeneralPowers {
     @Override
     public void tickPower() {
         super.tickPower();
+
+        // server ticks
+        if (!this.self.level().isClientSide() && this.self.level() instanceof ServerLevel serverLevel) {
+            // for flatten sculk sensor thing
+            if (inFlattenMode() && this.flattenSensorActive) {
+                if (this.flattenEventListener == null) {
+                    this.flattenEventListener = new DynamicGameEventListener<>(new FlattenVibrationListener());
+                }
+                this.flattenEventListener.move(serverLevel);
+            } else if (this.flattenEventListener != null) {
+                this.flattenEventListener.remove(serverLevel);
+                this.flattenEventListener = null;
+                this.sensedNoiseEntities.clear();
+            }
+        }
+
         // client ticks
         if (this.self.level().isClientSide()) {
+            if (!inFlattenMode() && this.flattenSensorActive) {
+                this.flattenSensorActive = false;
+                this.sensedNoiseEntities.clear();
+            }
+
+            if (!this.sensedNoiseEntities.isEmpty()) {
+                long now = this.self.level().getGameTime();
+                this.sensedNoiseEntities.entrySet().removeIf(entry -> now >= entry.getValue());
+            }
+
             // cancel flatten if something bad happens
             if (inFlattenMode() && isPacketPlayer()
                     && (getStandUserSelf().rdbt$getJumping()
@@ -218,7 +259,7 @@ public class SpinGeneralPowers extends GeneralPowers {
             }
             // dash
             case SKILL_3_NORMAL -> {
-                dash();
+                tryToDashClient();
             }
             // air lens
             case SKILL_4_CROUCH -> {
@@ -239,6 +280,17 @@ public class SpinGeneralPowers extends GeneralPowers {
         }
         if (move == SET_BOOMERANG_HOLD) {
             this.holdingBoomerangAttack = (passedInt == 1);
+            return true;
+        }
+        if (move == TOGGLE_FLATTEN_SENSOR) {
+            this.flattenSensorActive = (passedInt == 1);
+            if (!this.flattenSensorActive) {
+                this.sensedNoiseEntities.clear();
+                if (this.self.level() instanceof ServerLevel serverLevel && this.flattenEventListener != null) {
+                    this.flattenEventListener.remove(serverLevel);
+                    this.flattenEventListener = null;
+                }
+            }
             return true;
         }
         return super.tryIntPower(move, forced, passedInt);
@@ -287,6 +339,19 @@ public class SpinGeneralPowers extends GeneralPowers {
         syncBoomerangHoldClient(false);
     }
 
+    private void tryToDashClient() {
+        if (inFlattenMode() && hasSteelBallInInventory()) {
+            this.flattenSensorActive = !this.flattenSensorActive;
+            if (!this.flattenSensorActive) {
+                this.sensedNoiseEntities.clear();
+            }
+            tryIntPowerPacket(TOGGLE_FLATTEN_SENSOR, this.flattenSensorActive ? 1 : 0);
+            this.self.playSound(SoundEvents.SCULK_SENSOR_STEP, 0.9F, 1);
+        } else {
+            dash();
+        }
+    }
+
     // spin flatten start
 
     private void trySpinFlatten() {
@@ -307,6 +372,12 @@ public class SpinGeneralPowers extends GeneralPowers {
             return;
         }
         if (!toggle) {
+            this.flattenSensorActive = false;
+            this.sensedNoiseEntities.clear();
+            if (this.self.level() instanceof ServerLevel serverLevel && this.flattenEventListener != null) {
+                this.flattenEventListener.remove(serverLevel);
+                this.flattenEventListener = null;
+            }
             if (MainUtil.isHumanoid(this.self)) {
                 ((StandUser) this.self).rdbt$SetCrawlTicks(0);
             }
@@ -370,6 +441,114 @@ public class SpinGeneralPowers extends GeneralPowers {
         if (self instanceof ServerPlayer) {
             toggleFlatten(false);
         }
+    }
+
+    public void addSensedEntityClient(int entityId) {
+        if (this.self != null && this.self.level().isClientSide() && this.flattenSensorActive) {
+            this.sensedNoiseEntities.put(entityId, this.self.level().getGameTime() + NOISE_HIGHLIGHT_TICKS);
+        }
+    }
+
+    @Override
+    public boolean highlightsEntity(Entity entity, Player player) {
+        if (this.flattenSensorActive && entity instanceof LivingEntity && entity != this.self) {
+            return this.sensedNoiseEntities.containsKey(entity.getId());
+        }
+        return super.highlightsEntity(entity, player);
+    }
+
+    @Override
+    public int highlightsEntityColor(Entity entity, Player player) {
+        if (this.flattenSensorActive && this.sensedNoiseEntities.containsKey(entity.getId())) {
+            return 0xa1e269;
+        }
+        return super.highlightsEntityColor(entity, player);
+    }
+
+    private class FlattenVibrationListener implements GameEventListener {
+        private final PositionSource positionSource = new EntityPositionSource(SpinGeneralPowers.this.self, 0.2F);
+
+        @Override
+        public PositionSource getListenerSource() {
+            return this.positionSource;
+        }
+
+        @Override
+        public int getListenerRadius() {
+            return (int) FLATTEN_SENSOR_RANGE;
+        }
+
+        @Override
+        public DeliveryMode getDeliveryMode() {
+            return DeliveryMode.BY_DISTANCE;
+        }
+
+        @Override
+        public boolean handleGameEvent(ServerLevel level, GameEvent event, GameEvent.Context context, Vec3 eventPos) {
+            if (!inFlattenMode() || !flattenSensorActive || self == null || !self.isAlive()) {
+                return false;
+            }
+
+            if (!event.is(GameEventTags.VIBRATIONS)) {
+                return false;
+            }
+
+            Entity source = context.sourceEntity();
+            if (source instanceof Projectile proj && proj.getOwner() != null) {
+                source = proj.getOwner();
+            }
+
+            if (!(source instanceof LivingEntity target) || target == self || !target.isAlive() || target.isSpectator()) {
+                return false;
+            }
+
+            if (event.is(GameEventTags.IGNORE_VIBRATIONS_SNEAKING) && target.isSteppingCarefully()) {
+                return false;
+            }
+
+            Vec3 listenerPos = self.position().add(0.0D, 0.2D, 0.0D);
+            if (listenerPos.distanceToSqr(eventPos) > FLATTEN_SENSOR_RANGE * FLATTEN_SENSOR_RANGE) {
+                return false;
+            }
+            if (isVibrationOccluded(level, listenerPos, eventPos)) {
+                return false;
+            }
+
+            long now = level.getGameTime();
+            Long existingExpiry = sensedNoiseEntities.get(target.getId());
+            if (existingExpiry == null || (existingExpiry - now) < (NOISE_HIGHLIGHT_TICKS - 5)) {
+                sensedNoiseEntities.put(target.getId(), now + NOISE_HIGHLIGHT_TICKS);
+                if (self instanceof ServerPlayer serverPlayer) {
+                    S2CPacketUtil.sendGenericIntToClientPacket(serverPlayer, PacketDataIndex.S2C_SPIN_ADD_SENSED_ENTITY, target.getId());
+                }
+            }
+            return true;
+        }
+    }
+
+    private static boolean isVibrationOccluded(Level level, Vec3 listenerPos, Vec3 eventPos) {
+        Vec3 from = new Vec3(
+                Mth.floor(listenerPos.x) + 0.5D,
+                Mth.floor(listenerPos.y) + 0.5D,
+                Mth.floor(listenerPos.z) + 0.5D
+        );
+        Vec3 to = new Vec3(
+                Mth.floor(eventPos.x) + 0.5D,
+                Mth.floor(eventPos.y) + 0.5D,
+                Mth.floor(eventPos.z) + 0.5D
+        );
+
+        for (Direction direction : Direction.values()) {
+            Vec3 nudged = from.relative(direction, 1.0E-5F);
+            if (level.isBlockInLine(new ClipBlockStateContext(
+                    nudged,
+                    to,
+                    state -> state.is(BlockTags.OCCLUDES_VIBRATION_SIGNALS)
+            )).getType() != HitResult.Type.BLOCK) {
+                return false;
+            }
+        }
+        return true;
     }
 
     // spin flatten end

@@ -495,6 +495,35 @@ public class StandHudRender {
 
     }
 
+    public static void renderLifeClutchBarr(GuiGraphics context, Player playerEntity,
+                                         int scaledWidth, int scaledHeight, int x, int amount,int max) {
+
+        StandUser standUser = ((StandUser) playerEntity);
+
+        int l;
+        int k;
+        int f;
+        l = scaledHeight - 32 + 3;
+
+        amount = Mth.clamp(amount, 0, max);
+        //int blt2 = 182 - (int) Math.floor(((double) 182 / st) * (sc));
+        int blt2 = (int) Math.floor(((double) 182 / max) * (amount));
+
+
+        int bleh = 154;
+
+        context.blit(StandIcons.JOJO_ICONS_2, x, l, 0, bleh, 182, 5);
+        if (blt2 > 0) {
+            bleh+=5;
+            context.blit(StandIcons.JOJO_ICONS_2, x, l, 0, bleh, blt2, 5);
+        }
+
+        k = scaledWidth / 2 - 5;
+        f = scaledHeight - 31 - 8;
+
+        context.blit(StandIcons.JOJO_ICONS_2, k, f, 182, 155, 11, 11);
+    }
+
     public static void renderInvisibilityHUD(GuiGraphics context, Player playerEntity,
                                                  int scaledWidth, int scaledHeight, int x) {
 

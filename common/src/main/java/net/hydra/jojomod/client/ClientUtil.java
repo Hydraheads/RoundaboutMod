@@ -23,6 +23,7 @@ import net.hydra.jojomod.entity.pathfinding.AnubisPossessorEntity;
 import net.hydra.jojomod.entity.projectile.*;
 import net.hydra.jojomod.entity.stand.BlackSabbathEntity;
 import net.hydra.jojomod.entity.stand.FollowingStandEntity;
+import net.hydra.jojomod.entity.stand.SilverChariotEntity;
 import net.hydra.jojomod.entity.substand.LifeTrackerEntity;
 import net.hydra.jojomod.entity.substand.MoldSporesEntity;
 import net.hydra.jojomod.entity.substand.SeperatedArmEntity;
@@ -43,6 +44,7 @@ import net.hydra.jojomod.menu.GamblingTableMenu;
 import net.hydra.jojomod.menu.gambling_games.CoinDropGame;
 import net.hydra.jojomod.powers.GeneralPowers;
 import net.hydra.jojomod.powers.power_types.PunchingGeneralPowers;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.powers.power_types.VampireGeneralPowers;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.presets.TWAndSPSharedPowers;
@@ -1397,6 +1399,10 @@ public class ClientUtil {
             if (((StandUser) player).roundabout$getStandPowers() instanceof PowersKingNothing kn) {
                 kn.setMemorizedScent(((LivingEntity) player.level().getEntity(data)));
             }
+        } else if (context == PacketDataIndex.S2C_SPIN_ADD_SENSED_ENTITY) {
+            if (((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers sgp) {
+                sgp.addSensedEntityClient(data);
+            }
         }
     }
     public static void handleDoubleIntPacketS2C(Player player, int data, int data2, byte context) {
@@ -1731,6 +1737,7 @@ public class ClientUtil {
         if (player != null) {
             StandUser standComp = ((StandUser) player);
             StandPowers powers = standComp.roundabout$getStandPowers();
+            GeneralPowers generalPowers = ((IPowersPlayer)player).rdbt$getPowers();
             FatePowers fatePowers = ((IFatePlayer)player).rdbt$getFatePowers();
 
             if (powers.getGoBeyondTarget() != null && powers.getGoBeyondTarget().is(entity)) {
@@ -1739,6 +1746,9 @@ public class ClientUtil {
 
             if (powers.highlightsEntity(entity, player))
                 return powers.highlightsEntityColor(entity,player);
+
+            if (generalPowers.highlightsEntity(entity, player))
+                return generalPowers.highlightsEntityColor(entity,player);
 
             if (fatePowers.highlightsEntity(entity, player))
                 return fatePowers.highlightsEntityColor(entity,player);
@@ -1929,7 +1939,7 @@ public class ClientUtil {
     }
     /**Ignore this for now*/
     public static void openMandomClockUI(){
-       // Minecraft.getInstance().setScreen(new MandomClockChangeScreen());
+        Minecraft.getInstance().setScreen(new MandomClockChangeScreen());
     }
     public static void openBombConfigScreen() {Minecraft.getInstance().setScreen(new BombConfigScreen());}
     public static void openSmellConfigScreen(PowersKingNothing PKN) {Minecraft.getInstance().setScreen(new KNSmellConfigScreen(PKN));}
@@ -2833,7 +2843,12 @@ public class ClientUtil {
                 }
                 stack.popPose();
             } else if (standUser.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.isUsingStand(play) && (PSC.getArmSummonActive() || PowerTypes.hasHandsActive(play))) {
-                ModStrayModels.SILVER_CHARIOT_SWORD.renderFirstPerson(stack,source,light,play,cameraEnt.tickCount + $$4);
+                // ModStrayModels.SILVER_CHARIOT_SWORD.renderFirstPerson(stack,source,light,play,cameraEnt.tickCount + $$4);
+                if (standUser.roundabout$getStandSkin() == SilverChariotEntity.ANUBIS_CHARIOT) {
+                    ModStrayModels.SILVER_CHARIOT_ANUBIS_SWORD.renderFirstPerson(stack,source,light,play,cameraEnt.tickCount + $$4);
+                } else {
+                    ModStrayModels.SILVER_CHARIOT_SWORD.renderFirstPerson(stack,source,light,play,cameraEnt.tickCount + $$4);
+                }
             }
 
 

@@ -20,6 +20,9 @@ public class GoldExperienceCrackLayer extends RenderLayer<GoldExperienceEntity, 
     private static final ResourceLocation CRACK_1 = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/transformation/ge_crack_1.png");
     private static final ResourceLocation CRACK_2 = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/transformation/ge_crack_2.png");
     private static final ResourceLocation CRACK_3 = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/transformation/ge_crack_3.png");
+    private static final ResourceLocation CRACK_1_BETA = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/transformation/ge_crack_1_beta.png");
+    private static final ResourceLocation CRACK_2_BETA = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/transformation/ge_crack_2_beta.png");
+    private static final ResourceLocation CRACK_3_BETA = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/transformation/ge_crack_3_beta.png");
 
 
     public GoldExperienceCrackLayer(RenderLayerParent<GoldExperienceEntity, StandModel<GoldExperienceEntity>> renderer) {
@@ -30,9 +33,9 @@ public class GoldExperienceCrackLayer extends RenderLayer<GoldExperienceEntity, 
     public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, GoldExperienceEntity entity, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
         if (entity.thisIsRequiemAnimation.isStarted() && entity.getUser() != null && ((StandUser)entity.getUser()).roundabout$getStandPowers() instanceof PowersGoldExperience GE) {
 
-            ResourceLocation crack = getCrackByTime(GE.attackTimeDuring / 20.0f);
+            ResourceLocation crack = getCrackByTime(entity.getSkin(), GE.attackTimeDuring / 20.0f);
             if (crack != null) {
-                GoldExperienceModel<GoldExperienceEntity> model = (GoldExperienceModel<GoldExperienceEntity>) this.getParentModel();
+                StandModel<GoldExperienceEntity> model = this.getParentModel();
 
                 VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entityTranslucent(crack));
 
@@ -41,15 +44,15 @@ public class GoldExperienceCrackLayer extends RenderLayer<GoldExperienceEntity, 
         }
     }
 
-    private ResourceLocation getCrackByTime(float time) {
+    private ResourceLocation getCrackByTime(byte skin, float time) {
         if (time >= 8.54f) {
-            return CRACK_3;
+            return skin == GoldExperienceEntity.BETA ? CRACK_3_BETA : CRACK_3;
         }
         if (time >= 4.71f) {
-            return CRACK_2;
+            return skin == GoldExperienceEntity.BETA ? CRACK_2_BETA : CRACK_2;
         }
         if (time >= 0.96f) {
-            return CRACK_1;
+            return skin == GoldExperienceEntity.BETA ? CRACK_1_BETA : CRACK_1;
         }
 
         return null;

@@ -454,8 +454,6 @@ public class PowersGoldExperience extends BlockGrabPreset {
     // for sounds
     protected static final byte BARRAGE_NOISE = 20;
     private static final byte LAST_HIT_NOISE = 21;
-    private static final byte BARRAGE_NOISE_PIZZA = 22;
-    private static final byte LAST_HIT_NOISE_PIZZA = 23;
     private static final byte BARRAGE_NOISE_PS2 = 24;
     private static final byte LAST_HIT_NOISE_PS2 = 25;
 
@@ -4335,9 +4333,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
         byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
         if (skn == GoldExperienceEntity.PS2) {
             return LAST_HIT_NOISE_PS2;
-        } /*else if (skn == GoldExperienceEntity.YELLOW_EVENT){
-            return LAST_HIT_NOISE_PIZZA;
-        }*/
+        }
         return LAST_HIT_NOISE;
     }
 
@@ -4401,9 +4397,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
         byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
         if (skn == GoldExperienceEntity.PS2) {
             return BARRAGE_NOISE_PS2;
-        } /*else if (skn == GoldExperienceEntity.YELLOW_EVENT){
-            return BARRAGE_NOISE_PIZZA;
-        }*/
+        }
         return BARRAGE_NOISE;
     }
 
@@ -4445,7 +4439,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     @Override
     public byte getSoundCancelingGroupByte(byte soundChoice) {
-        if (soundChoice == BARRAGE_NOISE || soundChoice == BARRAGE_NOISE_PIZZA || soundChoice == BARRAGE_NOISE_PS2) {
+        if (soundChoice == BARRAGE_NOISE || soundChoice == BARRAGE_NOISE_PS2) {
             return SoundIndex.BARRAGE_SOUND_GROUP;
         } else if (soundChoice == SoundIndex.ALT_CHARGE_SOUND_1) {
             return SoundIndex.BARRAGE_SOUND_GROUP;

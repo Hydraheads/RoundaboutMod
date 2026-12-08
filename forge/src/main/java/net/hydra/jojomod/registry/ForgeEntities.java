@@ -347,10 +347,10 @@ public class ForgeEntities {
                     EntityType.Builder.of(ZombieHorsePainting::new, MobCategory.MISC).sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).clientTrackingRange(10).
                             build(new ResourceLocation(Roundabout.MOD_ID, "zombie_horse_painting").toString())
             );
-    public static final RegistryObject<EntityType<NautilusShellPainting>> NAUTILUS_SHELL_PAINTING =
-            ENTITY_TYPES.register("nautilus_shell_painting", () ->
-                    EntityType.Builder.of(NautilusShellPainting::new, MobCategory.MISC).sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).clientTrackingRange(10).
-                            build(new ResourceLocation(Roundabout.MOD_ID, "nautilus_shell_painting").toString())
+    public static final RegistryObject<EntityType<SpiralPainting>> SPIRAL_PAINTING =
+            ENTITY_TYPES.register("spiral_painting", () ->
+                    EntityType.Builder.of(SpiralPainting::new, MobCategory.MISC).sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).clientTrackingRange(10).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "spiral_painting").toString())
             );
     public static final RegistryObject<EntityType<SpinMaster>> SPIN_MASTER =
             ENTITY_TYPES.register("spin_master", () ->
@@ -586,13 +586,13 @@ public class ForgeEntities {
     public static final RegistryObject<EntityType<PWMeteorEntity>> PW_METEOR =
             ENTITY_TYPES.register("pw_meteor", () ->
                     EntityType.Builder.<PWMeteorEntity>of(PWMeteorEntity::new, MobCategory.MISC).sized(0.9F, 0.9F).
-                            clientTrackingRange(15).
+                            clientTrackingRange(20).
                             build(new ResourceLocation(Roundabout.MOD_ID, "pw_meteor").toString())
             );
     public static final RegistryObject<EntityType<PWBigMeteorEntity>> PW_BIG_METEOR =
             ENTITY_TYPES.register("pw_big_meteor", () ->
-                    EntityType.Builder.<PWBigMeteorEntity>of(PWBigMeteorEntity::new, MobCategory.MISC).sized(15.0F, 15.0F).
-                            clientTrackingRange(15).
+                    EntityType.Builder.<PWBigMeteorEntity>of(PWBigMeteorEntity::new, MobCategory.MISC).sized(3.0F, 3.0F).
+                            clientTrackingRange(20).
                             build(new ResourceLocation(Roundabout.MOD_ID, "pw_big_meteor").toString())
             );
     public static final RegistryObject<EntityType<VirusSpitEntity>> VIRUS_SPIT =

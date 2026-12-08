@@ -488,6 +488,7 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
         if (target == user) return;
 
         if (target instanceof LivingEntity living && user != null) {
+            explodeAndIgnite();
             living.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.CROSSFIRE, user), 8F);
         }
     }

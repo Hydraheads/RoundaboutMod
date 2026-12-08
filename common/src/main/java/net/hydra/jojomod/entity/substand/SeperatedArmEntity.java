@@ -116,8 +116,8 @@ public class SeperatedArmEntity extends StandEntity {
 
     public void jump(Vec3 jumpT0Pos){
         Vec3 location = new Vec3(this.getX(),this.getY(),this.getZ());
-        if (((StandUser) this.getUser()).roundabout$getStandPowers() instanceof PowersGreenDay PGD) {
-            ((ServerLevel) this.level()).sendParticles(ColorParticleOptions.fromPackedColor(ModParticles.MOLD_DUST, PGD.getMoldDustParticleColor()), location.x,
+        if (((StandUser) this.getUser()).roundabout$getStandPowers() instanceof PowersGreenDay PGD && this.level() instanceof ServerLevel SL) {
+            SL.sendParticles(ColorParticleOptions.fromPackedColor(ModParticles.MOLD_DUST, PGD.getMoldDustParticleColor()), location.x,
                     location.y, location.z,
                     24,
                     0.005, 0.005, 0.005,
@@ -146,8 +146,8 @@ public class SeperatedArmEntity extends StandEntity {
 
     public void jump2(Vec3 jumpT0Pos){
         Vec3 location = new Vec3(this.getX(),this.getY(),this.getZ());
-        if (((StandUser) this.getUser()).roundabout$getStandPowers() instanceof PowersGreenDay PGD) {
-            ((ServerLevel) this.level()).sendParticles(ColorParticleOptions.fromPackedColor(ModParticles.MOLD_DUST, PGD.getMoldDustParticleColor()), location.x,
+        if (((StandUser) this.getUser()).roundabout$getStandPowers() instanceof PowersGreenDay PGD && this.level() instanceof ServerLevel SL) {
+            SL.sendParticles(ColorParticleOptions.fromPackedColor(ModParticles.MOLD_DUST, PGD.getMoldDustParticleColor()), location.x,
                     location.y, location.z,
                     24,
                     0.005, 0.005, 0.005,

@@ -103,6 +103,8 @@ public class StandIcons {
             "textures/gui/move_square_novelty.png");
     public static final ResourceLocation SQUARE_CYAN = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/move_square_cyan.png");
+    public static final ResourceLocation SQUARE_RAIN_WALK = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/move_square_rain_walk.png");
     public static final ResourceLocation SQUARE_GREEN = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/move_square_green.png");
     public static final ResourceLocation LOCKED_SQUARE_ICON = new ResourceLocation(Roundabout.MOD_ID,
@@ -580,6 +582,8 @@ public class StandIcons {
             "textures/gui/icons/planet_waves/desintegration.png");
     public static final ResourceLocation PLANET_WAVES_METEOR_TRACKING= new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/planet_waves/meteor_tracking.png");
+    public static final ResourceLocation PLANET_WAVES_METEOR_TRACKING_OFF= new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/planet_waves/meteor_tracking_off.png");
     public static final ResourceLocation PLANET_WAVES_FORCED_DISINTEGRATION= new ResourceLocation(Roundabout.MOD_ID,
                 "textures/gui/icons/planet_waves/forced_disintegration.png");
     public static final ResourceLocation PLANET_WAVES_GRAB= new ResourceLocation(Roundabout.MOD_ID,
@@ -974,6 +978,13 @@ public class StandIcons {
     public static final ResourceLocation D4C_SHIELD_STAND = Roundabout.location("textures/gui/icons/d4c/shield_stand.png");
     public static final ResourceLocation D4C_SHIELD_SHIELD = Roundabout.location("textures/gui/icons/d4c/shield_shield.png");
     public static final ResourceLocation D4C_SELECTION_MODE_EXIT = Roundabout.location("textures/gui/icons/d4c/selection_mode_exit.png");
+    public static final ResourceLocation D4C_SELECTION_MODE_ENTER = Roundabout.location("textures/gui/icons/d4c/selection_mode_enter.png");
+    public static final ResourceLocation D4C_BLOCK_SELECTION = Roundabout.location("textures/gui/icons/d4c/block_selection.png");
+    public static final ResourceLocation D4C_BLOCK_SELECTION_EXIT = Roundabout.location("textures/gui/icons/d4c/block_selection_exit.png");
+    public static final ResourceLocation D4C_SELECT_ALL = Roundabout.location("textures/gui/icons/d4c/select_all.png");
+    public static final ResourceLocation D4C_DESELECT_ALL = Roundabout.location("textures/gui/icons/d4c/deselect_all.png");
+    public static final ResourceLocation D4C_CLONE_COMMAND = Roundabout.location("textures/gui/icons/d4c/clone_command.png");
+    public static final ResourceLocation D4C_CLONE_COMMAND_STOP = Roundabout.location("textures/gui/icons/d4c/clone_command_exit.png");
 
     public static final ResourceLocation GREEN_DAY_GUARD = Roundabout.location("textures/gui/icons/green_day/guard.png");
     public static final ResourceLocation GREEN_DAY_PUNCH = Roundabout.location("textures/gui/icons/green_day/punch.png");

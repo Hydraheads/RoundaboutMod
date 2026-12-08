@@ -6,7 +6,9 @@ import com.mojang.math.Axis;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.ModStrayModels;
+import net.hydra.jojomod.client.models.stand.SilverChariotAnubisModel;
 import net.hydra.jojomod.client.models.stand.SilverChariotModel;
+import net.hydra.jojomod.client.models.stand.SilverChariotPharaohModel;
 import net.hydra.jojomod.client.models.stand.renderers.SilverChariotBaseRenderer;
 import net.hydra.jojomod.entity.stand.SilverChariotEntity;
 import net.hydra.jojomod.event.index.PowerTypes;
@@ -47,7 +49,8 @@ public class SilverChariotArmsLayer<T extends LivingEntity, A extends HumanoidMo
         INSTANCE = this;
         this.defaultArms = bakeSilverChariotArms(SilverChariotModel.getTexturedModelData().bakeRoot());
         this.skinArmModels.put((byte) 0, this.defaultArms);
-        this.skinArmModels.put(SilverChariotEntity.PHARAOH, bakeSilverChariotArms(SilverChariotModel.getTexturedModelData().bakeRoot()));
+        this.skinArmModels.put(SilverChariotEntity.PHARAOH, bakeSilverChariotArms(SilverChariotPharaohModel.getTexturedModelData().bakeRoot()));
+        this.skinArmModels.put(SilverChariotEntity.ANUBIS_CHARIOT, bakeSilverChariotArms(SilverChariotAnubisModel.getTexturedModelData().bakeRoot()));
     }
     public SilverChariotArmsLayer(EntityRendererProvider.Context context, LivingEntityRenderer<T, A> livingEntityRenderer) {
         super(livingEntityRenderer);
@@ -82,7 +85,7 @@ public class SilverChariotArmsLayer<T extends LivingEntity, A extends HumanoidMo
             arms.rightArm().setPos(1.1F, -1.0F, 0.0F);
             arms.leftArm().setPos(-1.1F, -1.0F, 0.0F);
 
-            if (SU.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PSC.hasHandsOut()) {
+            if (SU.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PSC.hasHandsOut() && PowerTypes.hasStandActive(entity)) {
                 // Has to use the left arm for part 5 skins
                 if (SilverChariotEntity.isPart5Skin(skin) || (entity instanceof Player player && player.getMainArm() == HumanoidArm.LEFT)) {
                     poseStack.pushPose();

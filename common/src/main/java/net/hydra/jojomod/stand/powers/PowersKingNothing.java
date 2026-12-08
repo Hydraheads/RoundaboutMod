@@ -60,6 +60,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Bucketable;
@@ -160,7 +161,7 @@ public class PowersKingNothing extends NewDashPreset {
 
     // config stuff
     private boolean hiddenMode = false;
-    private boolean xRayMode = true;
+    private boolean xRayMode = false;
 
     private Item trackedItem = null;
 
@@ -169,9 +170,11 @@ public class PowersKingNothing extends NewDashPreset {
 
     // anim stuff
     private boolean isOut = false;
-    private int returnAnimTicks = 0;
     private int summonAnimTicks = 0;
     private int disintegrateAnimTicks = 0;
+
+    // the ticker... that is used for tracking mode detection
+    private int theTicker = 0;
 
     private boolean justSummoned = false;
 
@@ -238,7 +241,7 @@ public class PowersKingNothing extends NewDashPreset {
 
     @Override
     public boolean canSummonStandAsEntity() {
-        return !isTrackingItem() && !isTrackingMemorizedScent();
+        return !isTrackingItem() && !isTrackingMemorizedScent() && !isHiddenMode();
     }
 
     @Override
@@ -254,6 +257,14 @@ public class PowersKingNothing extends NewDashPreset {
     @Override
     protected Byte getSummonSound() {
         return SoundIndex.SUMMON_SOUND;
+    }
+
+    @Override
+    public void playSummonSound() {
+        if (isHiddenMode()) {
+            return;
+        }
+        super.playSummonSound();
     }
 
     @Override
@@ -439,7 +450,7 @@ public class PowersKingNothing extends NewDashPreset {
             }
             case 2 -> {
                 if (isTrackingItem() || isTrackingMemorizedScent() || isHoldingSneak() && getActivePower() == PowerIndex.NONE
-                        && self.getMainHandItem().isEmpty()) {
+                        && self.getMainHandItem().isEmpty() || isHiddenMode()) {
                     return true;
                 }
             }
@@ -683,18 +694,6 @@ public class PowersKingNothing extends NewDashPreset {
             else {
                 summonAnimTicks = 0;
             }
-            if (stand.getAnimation() == KingNothingEntity.RETURN) {
-                if (returnAnimTicks < 26) {
-                    returnAnimTicks++;
-                }
-                else {
-                    animateStand(StandEntity.IDLE);
-                    returnAnimTicks = 0;
-                }
-            }
-            else {
-                returnAnimTicks = 0;
-            }
             if (stand.getAnimation() == KingNothingEntity.DISINTEGRATE) {
                 if (disintegrateAnimTicks < 27) {
                     disintegrateAnimTicks++;
@@ -734,7 +733,7 @@ public class PowersKingNothing extends NewDashPreset {
             }
             foundItemYet = false;
             int particleInterval = ClientNetworking.getAppropriateConfig().kingNothingSettings.kingNothingParticleSpawnInterval;
-            if (particleInterval <= 5 ? this.getSelf().tickCount % 5 == 0 : spawnsParticlesThisTick()) {
+            if (!isHiddenMode() && (particleInterval <= 5 ? this.getSelf().tickCount % 5 == 0 : spawnsParticlesThisTick())) {
                 VisualData pdata = getVisualInfo();
                 for (int i = 0; i < 2; i++) {
                     int color = getParticleColor(pdata);
@@ -772,7 +771,7 @@ public class PowersKingNothing extends NewDashPreset {
                 }
                 trackingCloud = null;
             }
-            if (trackingCloud == null && getSelf().tickCount % 5 == 1) {
+            if (trackingCloud == null && theTicker % 5 == 0) {
                 boolean hasTarget = false;
                 switch (getMemorizedScentType()) {
                     case TrackingCloudEntity.PLAYER -> {
@@ -828,6 +827,7 @@ public class PowersKingNothing extends NewDashPreset {
                     }
                 }
             }
+            theTicker = (theTicker + 1) % 5;
         }
     }
 
@@ -1037,7 +1037,7 @@ public class PowersKingNothing extends NewDashPreset {
                 else if (this.attackTimeDuring == 108) {
                     ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.NONE, true);
                     playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
-                    animateStand(KingNothingEntity.RETURN);
+                    animateStand(KingNothingEntity.SUMMON);
                 }
                 else if (this.attackTimeDuring >= 0) {
                     StandEntity stand = getStandEntity(this.self);
@@ -1107,7 +1107,7 @@ public class PowersKingNothing extends NewDashPreset {
                                     blk.use(state, PE.level(), bpos, PE, PE.getUsedItemHand(), blockHit);
                                     ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.NONE, true);
                                     playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
-                                    animateStand(KingNothingEntity.RETURN);
+                                    animateStand(KingNothingEntity.SUMMON);
                                     didThings = true;
                                 }
                             }
@@ -1155,7 +1155,7 @@ public class PowersKingNothing extends NewDashPreset {
                             this.setCooldown(PowerIndex.SKILL_2_SNEAK, 5);
                             ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.NONE, true);
                             setPowerNone();
-                            animateStand(KingNothingEntity.RETURN);
+                            animateStand(KingNothingEntity.SUMMON);
                             playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
                         }
                     }
@@ -1164,6 +1164,23 @@ public class PowersKingNothing extends NewDashPreset {
             else {
                justSummoned = false;
             }
+        }
+    }
+
+    @Override
+    public void tickStandRejection(MobEffectInstance effect) {
+        if (!getSelf().level().isClientSide()) {
+            if (spawnsParticlesThisTick() && !getSelf().isDeadOrDying()) {
+                for (int i = 0; i < 8; i++) {
+                    int color = getParticleColor(getVisualInfo());
+                    MainUtil.sendParticlesIfPossible(getSelf(), getSelf().level(),
+                            ColorParticleOptions.fromPackedColor(ModParticles.PUZZLE_PARTICLE, color),
+                            getSelf().getEyePosition().x(), getSelf().getEyePosition().y(),
+                            getSelf().getEyePosition().z(),
+                            1, 0.2, 0.2, 0.2, 0.01);
+                }
+            }
+            getSelf().setDeltaMovement(getSelf().getDeltaMovement().scale(0.1));
         }
     }
 
@@ -1188,7 +1205,7 @@ public class PowersKingNothing extends NewDashPreset {
             this.setCooldown(PowerIndex.SKILL_2_SNEAK,
                     ClientNetworking.getAppropriateConfig().kingNothingSettings.kingNothingPhasePlaceCd);
             playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
-            animateStand(KingNothingEntity.RETURN);
+            animateStand(KingNothingEntity.SUMMON);
         }
         return placesNotfr;
     }
@@ -1227,7 +1244,7 @@ public class PowersKingNothing extends NewDashPreset {
             this.setCooldown(PowerIndex.SKILL_2_SNEAK,
                     ClientNetworking.getAppropriateConfig().kingNothingSettings.kingNothingPhaseMineCd);
             playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
-            animateStand(KingNothingEntity.RETURN);
+            animateStand(KingNothingEntity.SUMMON);
         }
         return pickupfrfrfr;
     }
@@ -1289,7 +1306,7 @@ public class PowersKingNothing extends NewDashPreset {
             this.setCooldown(PowerIndex.SKILL_2_SNEAK,
                     ClientNetworking.getAppropriateConfig().kingNothingSettings.kingNothingPhasePlaceCd);
             playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
-            animateStand(KingNothingEntity.RETURN);
+            animateStand(KingNothingEntity.SUMMON);
         }
         else {
             stand.setPos(oldPos);
@@ -1314,7 +1331,7 @@ public class PowersKingNothing extends NewDashPreset {
                     ClientNetworking.getAppropriateConfig().generalStandSettings.objectPocketCooldown);
             S2CPacketUtil.sendCooldownSyncPacket(((ServerPlayer) this.getSelf()), PowerIndex.SKILL_2_SNEAK, cooldown);
             this.setCooldown(PowerIndex.SKILL_2_SNEAK, cooldown);
-            animateStand(KingNothingEntity.RETURN);
+            animateStand(KingNothingEntity.SUMMON);
             playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
         }
         return minesfr;
@@ -1435,8 +1452,25 @@ public class PowersKingNothing extends NewDashPreset {
                 xRayMode = !xRayMode;
                 return true;
             }
+            case PowerIndex.POWER_4_SNEAK_EXTRA -> {
+                return toggleHiddenMode();
+            }
         }
         return super.setPowerOther(move, lastMove);
+    }
+
+    private boolean toggleHiddenMode() {
+        if (hiddenMode) {
+            playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
+            animateStand(KingNothingEntity.SUMMON);
+        }
+        else {
+            animateStand(KingNothingEntity.DISINTEGRATE);
+            playSoundsIfNearby(DISINTEGRATE, 27, false);
+            disintegrateAnimTicks = 0;
+        }
+        hiddenMode = !hiddenMode;
+        return false;
     }
 
     private boolean startMemorizedScentTrack() {
@@ -1456,10 +1490,13 @@ public class PowersKingNothing extends NewDashPreset {
                 S2CPacketUtil.sendCooldownSyncPacket(((ServerPlayer) this.getSelf()), PowerIndex.SKILL_1, 20);
                 this.setCooldown(PowerIndex.SKILL_1, 20);
             }
-            animateStand(KingNothingEntity.DISINTEGRATE);
-            playSoundsIfNearby(DISINTEGRATE, 27, false);
+            if (!isHiddenMode()) {
+                animateStand(KingNothingEntity.DISINTEGRATE);
+                playSoundsIfNearby(DISINTEGRATE, 27, false);
+            }
             isTrackingMemorizedScent = true;
             disintegrateAnimTicks = 0;
+            this.theTicker = 0;
         }
         return true;
     }
@@ -1471,7 +1508,7 @@ public class PowersKingNothing extends NewDashPreset {
         poseStand(OffsetIndex.FOLLOW);
         StandEntity stand = getStandEntity(getSelf());
         if (stand != null && getAnimation() == KingNothingEntity.REACH) {
-            animateStand(KingNothingEntity.RETURN);
+            animateStand(KingNothingEntity.SUMMON);
             playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
         }
         if (stand != null && getSelf() instanceof Player) {
@@ -1532,8 +1569,9 @@ public class PowersKingNothing extends NewDashPreset {
                 S2CPacketUtil.sendCooldownSyncPacket(((ServerPlayer) this.getSelf()), PowerIndex.SKILL_1_SNEAK, 20);
                 this.setCooldown(PowerIndex.SKILL_1_SNEAK, 20);
             }
-            playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
-            animateStand(KingNothingEntity.RETURN);
+            if (!isHiddenMode()) {
+                playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
+            }
             setPowerNone();
         }
         return true;
@@ -1553,9 +1591,10 @@ public class PowersKingNothing extends NewDashPreset {
             this.highlightEntities.clear();
             this.highlightBPosses.clear();
             this.highlightBPosPairs.clear();
-            playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
-            animateStand(KingNothingEntity.RETURN);
-            returnAnimTicks = 0;
+            this.theTicker = 0;
+            if (!isHiddenMode()) {
+                playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
+            }
             setPowerNone();
         }
         return true;
@@ -1721,7 +1760,7 @@ public class PowersKingNothing extends NewDashPreset {
                                 ClientNetworking.getAppropriateConfig().generalStandSettings.objectPocketCooldown);
                         this.setAttackTimeDuring(0);
                         poseStand(OffsetIndex.FOLLOW_NOLEAN);
-                        animateStand(KingNothingEntity.RETURN);
+                        animateStand(KingNothingEntity.SUMMON);
                         playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
                         return;
                     }
@@ -1786,7 +1825,7 @@ public class PowersKingNothing extends NewDashPreset {
                         this.setCooldown(PowerIndex.SKILL_2_SNEAK, cooldown);
                         this.setAttackTimeDuring(0);
                         poseStand(OffsetIndex.FOLLOW_NOLEAN);
-                        animateStand(KingNothingEntity.RETURN);
+                        animateStand(KingNothingEntity.SUMMON);
                         playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
                         return;
                     }
@@ -2087,7 +2126,7 @@ public class PowersKingNothing extends NewDashPreset {
                 stand.setHeldItem(ItemStack.EMPTY);
             }
             setPowerNone();
-            animateStand(KingNothingEntity.RETURN);
+            animateStand(KingNothingEntity.SUMMON);
             playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
         }
 
@@ -2116,7 +2155,6 @@ public class PowersKingNothing extends NewDashPreset {
         else if (!isOut && canSummonStandAsEntity()) {
             isOut = true;
             summonAnimTicks = 0;
-            returnAnimTicks = 0;
             animateStand(KingNothingEntity.SUMMON);
             justSummoned = true;
         }
@@ -2294,8 +2332,10 @@ public class PowersKingNothing extends NewDashPreset {
                 S2CPacketUtil.sendCooldownSyncPacket(((ServerPlayer) this.getSelf()), PowerIndex.SKILL_1_SNEAK, 20);
                 this.setCooldown(PowerIndex.SKILL_1_SNEAK, 20);
             }
-            playSoundsIfNearby(DISINTEGRATE, 27, true);
-            animateStand(KingNothingEntity.DISINTEGRATE);
+            if (!isHiddenMode()) {
+                playSoundsIfNearby(DISINTEGRATE, 27, true);
+                animateStand(KingNothingEntity.DISINTEGRATE);
+            }
             disintegrateAnimTicks = 0;
         }
         return true;

@@ -1,8 +1,7 @@
 package net.hydra.jojomod.item.paintings;
 
-import net.hydra.jojomod.entity.paintings.NautilusShellPainting;
+import net.hydra.jojomod.entity.paintings.SpiralPainting;
 import net.hydra.jojomod.entity.paintings.RoundaboutPainting;
-import net.hydra.jojomod.entity.paintings.VanGoughPainting;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,10 +19,10 @@ import net.minecraft.world.level.gameevent.GameEvent;
 
 import java.util.Optional;
 
-public class NautilusShellPaintingItem extends Item {
+public class SpiralPaintingItem extends Item {
     private static final Component TOOLTIP_RANDOM_VARIANT = Component.translatable("painting.random").withStyle(ChatFormatting.GRAY);
 
-    public NautilusShellPaintingItem(Properties p_41325_) {
+    public SpiralPaintingItem(Properties p_41325_) {
         super(p_41325_);
     }
 
@@ -38,7 +37,7 @@ public class NautilusShellPaintingItem extends Item {
         } else {
             Level level = p_41331_.getLevel();
             HangingEntity hangingentity;
-            Optional<RoundaboutPainting> optional = NautilusShellPainting.create(level, blockpos1, direction);
+            Optional<RoundaboutPainting> optional = SpiralPainting.create(level, blockpos1, direction);
             if (optional.isEmpty()) {
                 return InteractionResult.CONSUME;
             }
