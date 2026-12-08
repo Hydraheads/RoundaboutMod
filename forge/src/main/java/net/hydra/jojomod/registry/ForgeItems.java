@@ -1278,6 +1278,8 @@ public class ForgeItems {
 
     public static final RegistryObject<Item> STEEL_BALL = addToWIPTab(ITEMS.register("steel_ball",
             () -> new SteelBallItem(new Item.Properties().stacksTo(1))));
+    public static final RegistryObject<Item> WRECKING_BALL = addToWIPTab(ITEMS.register("wrecking_ball",
+            () -> new WreckingBallItem(new Item.Properties().stacksTo(1))));
 
     public static final RegistryObject<BlockItem> GAMBLING_TABLE_ITEM = addToWIPTab(ITEMS.register("gambling_table",
             () -> new BlockItem(ForgeBlocks.GAMBLING_TABLE.get(), new Item.Properties())));
