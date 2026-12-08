@@ -1684,7 +1684,15 @@ public class PowersD4C extends NewPunchingStand {
             if (isEligable() && self instanceof ServerPlayer sp) {
                 if (createParallelPlayerCopy((ServerLevel) sp.level(),
                         sp, sp.getPosition(1f), (byte) 0, true)) {
-                    setCooldown(PowerIndex.SKILL_2,40);
+                    List<D4CCloneEntity> lev = self.level().getNearbyEntities(D4CCloneEntity.class, HURT_BY_TARGETING, self, self.getBoundingBox().inflate(30));
+                    int cloneNum = 0;
+                    if (!lev.isEmpty()) {
+                        for (D4CCloneEntity target : lev)
+                            if (target.getSafeCopy() && target.getPlayerUUID().isPresent() && target.getPlayerUUID().get().equals(self.getUUID())) {
+                                cloneNum++;
+                            }
+                    }
+                    setCooldown(PowerIndex.SKILL_2, 40 + (cloneNum*20));
                     Vector3f color = new Vector3f(0.97F, 1F, 0.3F);
                     MainUtil.sendParticlesIfPossible(self, self.level(),
                             new DustParticleOptions(
