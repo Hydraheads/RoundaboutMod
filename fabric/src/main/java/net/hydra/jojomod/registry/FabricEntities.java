@@ -1031,6 +1031,13 @@ public class FabricEntities {
                     EntityType.Builder.<SteelBallEntity>of(SteelBallEntity::new, MobCategory.MISC).
                             sized(0.5f, 0.5f).clientTrackingRange(16).build(Roundabout.MOD_ID+":steel_ball_projectile")
             );
+    public static final EntityType<WreckingBallEntity> WRECKING_BALL_PROJECTILE =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "wrecking_ball_projectile"),
+                    EntityType.Builder.<WreckingBallEntity>of(WreckingBallEntity::new, MobCategory.MISC).
+                            sized(0.5f, 0.5f).clientTrackingRange(16).build(Roundabout.MOD_ID+":wrecking_ball_projectile")
+            );
     public static final EntityType<SpinThrownItemEntity> SPIN_THROWN_ITEM =
             Registry.register(
                     BuiltInRegistries.ENTITY_TYPE,
@@ -1733,6 +1740,7 @@ public class FabricEntities {
                 ModEntities.THROWN_HARPOON = THROWN_HARPOON;
                 ModEntities.BLADED_BOWLER_HAT = BLADED_BOWLER_HAT;
         ModEntities.STEEL_BALL_PROJECTILE = STEEL_BALL_PROJECTILE;
+        ModEntities.WRECKING_BALL_PROJECTILE = WRECKING_BALL_PROJECTILE;
         ModEntities.SPIN_THROWN_ITEM = SPIN_THROWN_ITEM;
         ModEntities.CARVED_BALL = CARVED_BALL;
         ModEntities.AIR_LENS = AIR_LENS;

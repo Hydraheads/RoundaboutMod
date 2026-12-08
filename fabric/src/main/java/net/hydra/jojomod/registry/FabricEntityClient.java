@@ -155,6 +155,7 @@ public class FabricEntityClient {
 
         EntityRendererRegistry.register(FabricEntities.BLADED_BOWLER_HAT, BladedBowlerHatRenderer::new);
         EntityRendererRegistry.register(FabricEntities.STEEL_BALL_PROJECTILE, SteelBallRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.WRECKING_BALL_PROJECTILE, WreckingBallRenderer::new);
         EntityRendererRegistry.register(FabricEntities.SPIN_THROWN_ITEM, ThrownItemRenderer::new);
         EntityRendererRegistry.register(FabricEntities.CARVED_BALL, CarvedBallRenderer::new);
         EntityRendererRegistry.register(FabricEntities.AIR_LENS, AirLensRenderer::new);
@@ -582,10 +583,12 @@ public class FabricEntityClient {
         ModStrayModels.JACKAL_RIFLE_MODEL = new JackalRifleModel();
         ModStrayModels.BERETTA_PISTOL_MODEL = new BerettaPistolModel();
         ModStrayModels.STEEL_BALL_MODEL = new SteelBallModel();
+        ModStrayModels.WRECKING_BALL_MODEL = new WreckingBallModel();
         ModStrayModels.FirstPersonSnubnoseModel = new FirstPersonSnubnoseModel();
         ModStrayModels.FirstPersonTommyGunModel = new FirstPersonTommyGunModel();
         ModStrayModels.FirstPersonColtRevolverModel = new FirstPersonColtRevolverModel();
         ModStrayModels.FirstPersonBerettaPistolModel = new FirstPersonBerettaPistolModel();
         ModStrayModels.FirstPersonSteelBallModel = new FirstPersonSteelBallModel();
+        ModStrayModels.FirstPersonWreckingBallModel = new FirstPersonWreckingBallModel();
     }
 }
