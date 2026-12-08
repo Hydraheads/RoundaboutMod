@@ -425,6 +425,7 @@ public class PowersKingNothing extends NewDashPreset {
                 setSkillIcon(context, x, y, 2, StandIcons.KING_NOTHING_PHASE_ITEM, PowerIndex.SKILL_2_SNEAK);
             }
             setSkillIcon(context, x, y, 3, StandIcons.KING_NOTHING_FORM_PREDICT, PowerIndex.SKILL_3);
+            setSkillIcon(context, x, y, 4, StandIcons.ANUBIS_RECORD, PowerIndex.NO_CD);
         }
         else {
             if (normalZIcon) {
@@ -434,8 +435,8 @@ public class PowersKingNothing extends NewDashPreset {
                 setSkillIcon(context, x, y, 2, StandIcons.KING_NOTHING_PHASE_GRAB, PowerIndex.SKILL_2);
             }
             setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
+            renderScentIcon(context, x, y);
         }
-        renderScentIcon(context, x, y);
         super.renderIcons(context, x, y);
     }
 
@@ -478,32 +479,82 @@ public class PowersKingNothing extends NewDashPreset {
         for (int i = 0; canContinue; i++) {
             int leftOffset = 20 + (19 * (i / 3));
             int topOffset = 80 + (19 * (i % 3));
+            String nameStr = null;
+            String instructionStr = null;
+            ResourceLocation iconLocation = null;
+            int slot = -1;
             switch (i) {
-                case 0 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
-                        "ability.roundabout.kn_smell_track", "instruction.roundabout.press_skill",
-                        StandIcons.KING_NOTHING_TRACKING, 1, level, bypass));
-                case 1 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
-                        "ability.roundabout.kn_track_item", "instruction.roundabout.press_skill_crouch",
-                        StandIcons.KING_NOTHING_SNIFF_ITEM, 1, level, bypass));
-                case 2 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
-                        "ability.roundabout.phase_grab", "instruction.roundabout.press_skill",
-                        StandIcons.KING_NOTHING_PHASE_GRAB, 2, level, bypass));
-                case 3 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
-                        "ability.roundabout.kn_phase_item", "instruction.roundabout.press_skill_crouch",
-                        StandIcons.KING_NOTHING_PHASE_ITEM, 2, level, bypass));
-                case 4 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
-                        "ability.roundabout.kn_drop_item", "instruction.roundabout.press_skill_phase_item",
-                        StandIcons.KING_NOTHING_DROP_ITEM, 1, level, bypass));
-                case 5 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
-                        "ability.roundabout.dodge", "instruction.roundabout.press_skill", StandIcons.DODGE, 3, level,
-                        bypass));
-                case 6 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
-                        "ability.roundabout.kn_form_predict", "instruction.roundabout.press_skill_crouch",
-                        StandIcons.KING_NOTHING_FORM_PREDICT, 3, level, bypass));
-                case 7 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
-                        "ability.roundabout.kn_sniff", "instruction.roundabout.press_skill", StandIcons.STEAL_MEMORIES,
-                        4, level, bypass));
+                case 0 -> {
+                    nameStr = "ability.roundabout.kn_smell_track";
+                    instructionStr = "instruction.roundabout.press_skill";
+                    iconLocation = StandIcons.KING_NOTHING_TRACKING;
+                    slot = 1;
+                }
+                case 1 -> {
+                    nameStr = "ability.roundabout.kn_track_item";
+                    instructionStr = "instruction.roundabout.press_skill_crouch";
+                    iconLocation = StandIcons.KING_NOTHING_SNIFF_ITEM;
+                    slot = 1;
+                }
+                case 2 -> {
+                    nameStr = "ability.roundabout.phase_grab";
+                    instructionStr = "instruction.roundabout.press_skill";
+                    iconLocation = StandIcons.KING_NOTHING_PHASE_GRAB;
+                    slot = 2;
+                }
+                case 3 -> {
+                    nameStr = "ability.roundabout.kn_phase_item";
+                    instructionStr = "instruction.roundabout.press_skill_crouch";
+                    iconLocation = StandIcons.KING_NOTHING_PHASE_ITEM;
+                    slot = 2;
+                }
+                case 4 -> {
+                    nameStr = "ability.roundabout.kn_drop_item";
+                    instructionStr = "instruction.roundabout.press_skill_phase_item";
+                    iconLocation = StandIcons.KING_NOTHING_DROP_ITEM;
+                    slot = 1;
+                }
+                case 5 -> {
+                    nameStr = "ability.roundabout.dodge";
+                    instructionStr = "instruction.roundabout.press_skill";
+                    iconLocation = StandIcons.DODGE;
+                    slot = 3;
+                }
+                case 6 -> {
+                    nameStr = "ability.roundabout.kn_form_predict";
+                    instructionStr = "instruction.roundabout.press_skill_crouch";
+                    iconLocation = StandIcons.KING_NOTHING_FORM_PREDICT;
+                    slot = 3;
+                }
+                case 7 -> {
+                    nameStr = "ability.roundabout.kn_sniff";
+                    instructionStr = "instruction.roundabout.press_skill";
+                    iconLocation = StandIcons.STEAL_MEMORIES;
+                    slot = 4;
+                }
+                case 8 -> {
+                    nameStr = "ability.roundabout.kn_tracking_config";
+                    instructionStr = "instruction.roundabout.press_skill_crouch";
+                    iconLocation = StandIcons.ANUBIS_RECORD;
+                    slot = 4;
+                }
+                case 9 -> {
+                    nameStr = "ability.roundabout.kn_x_ray_mode";
+                    instructionStr = "instruction.roundabout.toggle_in_tracking_config";
+                    iconLocation = StandIcons.BABY_VISION_ON;
+                    slot = 4;
+                }
+                case 10 -> {
+                    nameStr = "ability.roundabout.kn_hidden_mode";
+                    instructionStr = "instruction.roundabout.toggle_in_tracking_config";
+                    iconLocation = StandIcons.STAR_PLATINUM_SCOPE;
+                    slot = 4;
+                }
                 default -> canContinue = false;
+            }
+            if (canContinue) {
+                $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
+                        nameStr, instructionStr, iconLocation, slot, level, bypass));
             }
         }
         return $$1;
