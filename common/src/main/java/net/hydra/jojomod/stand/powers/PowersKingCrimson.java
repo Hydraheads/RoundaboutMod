@@ -4306,6 +4306,9 @@ public class PowersKingCrimson extends BlockGrabPreset {
                 return true;
             }
         }
+        if (slot == 2 && isHoldingSneak() && this.getSelf().getMainHandItem().isEmpty()) {
+            return true;
+        }
         return super.isAttackIneptVisually(activeP,slot);
     }
 
