@@ -450,7 +450,7 @@ public class PowersKingNothing extends NewDashPreset {
         switch (slot) {
             case 1 -> {
                 if (getActivePower() == PowerIndex.POWER_2 || isHoldingSneak() && !isGrabbable(self.getMainHandItem(),
-                        (Player) self) && !(isTrackingMemorizedScent() || isTrackingItem())) {
+                        (Player) self) && !(isTrackingMemorizedScent() || isTrackingItem() || getActivePower() == PowerIndex.POWER_2_SNEAK)) {
                     return true;
                 }
             }
