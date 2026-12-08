@@ -842,6 +842,7 @@ public class ForgeEvents {
         ModItems.PAINTING_ZOMBIE_HORSE = ForgeItems.PAINTING_ZOMBIE_HORSE.get();
         ModItems.PAINTING_SPIRAL = ForgeItems.PAINTING_SPIRAL.get();
         ModItems.STEEL_BALL = ForgeItems.STEEL_BALL.get();
+        ModItems.WRECKING_BALL = ForgeItems.WRECKING_BALL.get();
         ModItems.FOG_BLOCK_ITEMS = ForgeCreativeTab.FOG_GROUP.get();
 
      //   ModItems.INTERDIMENSIONAL_KEY = ForgeItems.INTERDIMENSIONAL_KEY.get();

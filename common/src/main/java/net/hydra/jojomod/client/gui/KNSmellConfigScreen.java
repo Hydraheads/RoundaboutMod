@@ -7,6 +7,7 @@ import net.hydra.jojomod.stand.powers.PowersKingNothing;
 import net.hydra.jojomod.util.config.ClientConfig;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -82,8 +83,14 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
         if (hiddenModeButton.isHoveredOrFocused()) {
             text = hiddenModeButton.name;
         }
+        else {
+            hiddenModeButton.hasBeenClicked = false;
+        }
         if (xRayModeButton.isHoveredOrFocused()) {
             text = xRayModeButton.name;
+        }
+        else {
+            xRayModeButton.hasBeenClicked = false;
         }
         $$0.drawString(this.minecraft.font, text, this.width / 2 - this.minecraft.font.width(text) / 2,
                 this.height * 4 / 14 - this.minecraft.font.lineHeight / 2, 0x884488, false);
@@ -138,6 +145,7 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
         int iconOnY;
         int iconOffX;
         int iconOffY;
+        private boolean hasBeenClicked;
 
         public ToggleButton(int x, int y, int iconOnX, int iconOnY, int iconOffX, int iconOffY, Component name, boolean initialState) {
             super(x, y, 20, 20, name);
@@ -147,6 +155,7 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
             this.iconOnY = iconOnY;
             this.iconOffX = iconOffX;
             this.iconOffY = iconOffY;
+            this.hasBeenClicked = false;
         }
 
         @Override
@@ -167,6 +176,7 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
         }
 
         public void toggle() {
+            hasBeenClicked = true;
             on = !on;
         }
 
@@ -196,10 +206,10 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
             if (hoverIndex != -1) {
                 activeIndex = hoverIndex;
             }
-            if (hiddenModeButton.isHoveredOrFocused()) {
+            if (hiddenModeButton.isHoveredOrFocused() && !hiddenModeButton.hasBeenClicked) {
                 hiddenModeButton.toggle();
             }
-            if (xRayModeButton.isHoveredOrFocused()) {
+            if (xRayModeButton.isHoveredOrFocused() && !xRayModeButton.hasBeenClicked) {
                 xRayModeButton.toggle();
             }
         }
