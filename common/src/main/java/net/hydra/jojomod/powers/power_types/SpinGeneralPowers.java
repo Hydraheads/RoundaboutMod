@@ -20,6 +20,7 @@ import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.index.PacketDataIndex;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.index.PowerTypes;
+import net.hydra.jojomod.event.index.SpinThrowOptions;
 import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.ModItems;
@@ -116,6 +117,7 @@ public class SpinGeneralPowers extends GeneralPowers {
 
     // for throw config
     private int throwConfig = 0;
+    private boolean clientSyncedThrowConfig = false;
 
     // for paths icons
     private static final int PATH_START_X = 80;
@@ -178,6 +180,12 @@ public class SpinGeneralPowers extends GeneralPowers {
 
         // client ticks
         if (this.self.level().isClientSide()) {
+            // sync throw config with the server
+            if (!this.clientSyncedThrowConfig) {
+                this.clientSyncedThrowConfig = true;
+                spinConfigPacket();
+            }
+
             if (!inFlattenMode() && this.flattenSensorActive) {
                 this.flattenSensorActive = false;
                 this.sensedNoiseEntities.clear();
@@ -370,6 +378,14 @@ public class SpinGeneralPowers extends GeneralPowers {
     public void spinConfigPacket() {
         throwConfig = ConfigManager.getClientConfig().dynamicSettings.spinThrowConfig;
         tryIntPowerPacket(THROW_CONFIG, throwConfig);
+    }
+
+    public int getThrowConfig() {
+        return this.throwConfig;
+    }
+
+    public boolean isThrowOptionEnabled(SpinThrowOptions option) {
+        return option != null && option.isEnabled(this.throwConfig);
     }
 
     // throw config end
