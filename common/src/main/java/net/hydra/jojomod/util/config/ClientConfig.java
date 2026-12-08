@@ -419,6 +419,30 @@ public class ClientConfig implements Cloneable {
         public String formation3;
         @StringOption(group = "inherit", value = "")
         public String formation4;
+
+        public void saveToMemory(int index, String id) {
+            switch (index) {
+                case 1 -> formation1 = id;
+                case 2 -> formation2 = id;
+                case 3 -> formation3 = id;
+                case 4 -> formation4 = id;
+                default -> Roundabout.LOGGER.warn("Invalid Formation save Id " + index);
+            }
+        }
+        public String getFromMemory(int index) {
+            if (index > 0 && index < 5) {
+                return switch (index) {
+                    case 1 -> formation1;
+                    case 2 -> formation2;
+                    case 3 -> formation3;
+                    case 4 -> formation4;
+                    default -> formation1;
+                };
+            } else {
+                Roundabout.LOGGER.warn("Invalid Formation Load Id " + index);
+                return "";
+            }
+        }
     }
 
     //CommentedOption(comment = "Should use the hue shift shader to symbolize being in an alternate world?")
