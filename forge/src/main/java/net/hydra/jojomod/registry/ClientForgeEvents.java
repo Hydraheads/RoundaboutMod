@@ -37,6 +37,7 @@ import net.hydra.jojomod.client.models.visages.renderers.*;
 import net.hydra.jojomod.client.models.worn_stand.*;
 import net.hydra.jojomod.client.models.npcs.ZombieAestheticianModel;
 import net.hydra.jojomod.client.models.npcs.renderers.ZombieAestheticianRenderer;
+import net.hydra.jojomod.item.WreckingBallItem;
 import net.hydra.jojomod.particles.*;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -789,5 +790,14 @@ public class ClientForgeEvents {
         event.register(
                 (stack, tintIndex) -> tintIndex == 0 ? ((DyeableLeatherItem) stack.getItem()).getColor(stack) : -1,
                 ForgeItems.STEEL_BALL.get());
+        event.register(
+                (stack, tintIndex) -> {
+                    if (stack.getItem() instanceof WreckingBallItem wb) {
+                        if (tintIndex == 0) return wb.getColor(stack);
+                        if (tintIndex == 1) return wb.getSatelliteColor(stack);
+                    }
+                    return -1;
+                },
+                ForgeItems.WRECKING_BALL.get());
     }
 }

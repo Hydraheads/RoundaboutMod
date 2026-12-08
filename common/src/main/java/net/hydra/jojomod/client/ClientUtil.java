@@ -1969,6 +1969,9 @@ public class ClientUtil {
     public static void openAnimalSelect(){Minecraft.getInstance().setScreen(new AnimalSelectScreen());}
     public static void openItemImbue(){Minecraft.getInstance().setScreen(new ItemImbueScreen());}
 
+    //Spin UI
+    public static void openThrowSelect(){Minecraft.getInstance().setScreen(new SpinThrowSelectScreen());}
+
     public static void strikePose(Player player, Minecraft C, boolean keyIsDown, Options option) {
         if (keyIsDown){
             if (!poseHeld){
