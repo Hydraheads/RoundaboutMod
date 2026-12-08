@@ -149,6 +149,7 @@
   "item.roundabout.cooked_piranha": "Cooked Piranha",
 
   "item.roundabout.steel_ball": "Steel Ball",
+  "item.roundabout.wrecking_ball": "Wrecking Ball",
 
   "item.roundabout.zombie_horse_thread": "Zombie Horse's Thread",
   "item.roundabout.zombie_horse_mural_item": "Zombie Horse Mural",
@@ -307,6 +308,8 @@
   "item.roundabout.sight_disc": "Sight Disc",
   "item.roundabout.hearing_disc": "Hearing Disc",
   "ability.roundabout.whitesnake_disc_steal": "Disc Steal",
+  "ability.roundabout.whitesnake_force_insert": "Force Insert",
+  "ability.roundabout.whitesnake_force_insert.desc": "Whitesnake goes forward and forcefully inserts a disc from its inventory into its target.",
   "ability.roundabout.whitesnake_disc_steal.desc": "A windup strike that seals the selected disc. For each level of Hallucination on the target, increases the duration of the seal. At Hallucination 3, eject the disc as an item.",
   "roundabout.whitesnake.stand_disc": "Steal Stand Disc",
   "roundabout.whitesnake.memory_disc": "Steal Memory Disc",
@@ -697,7 +700,7 @@
   "item.roundabout.painting_van_gough": "Van Gogh's Self-Portrait",
   "item.roundabout.painting_mona_lisa": "Mona Lisa",
   "item.roundabout.painting_venus": "Birth of Venus",
-  "item.roundabout.nautilus_shell_painting": "Nautilus Shell",
+  "item.roundabout.spiral_painting": "Spiral Shell",
 
   "entity.roundabout.stray_cat_bubble": "Air Bubble",
   "entity.roundabout.stray_cat_entity": "Stray Cat",
@@ -854,7 +857,7 @@
   "entity.roundabout.painting_van_gough": "VG Painting",
   "entity.roundabout.painting_mona_lisa": "ML Painting",
   "entity.roundabout.painting_venus": "V Painting",
-  "entity.roundabout.nautilus_shell_painting": "N Painting",
+  "entity.roundabout.spiral_painting": "S Painting",
   "entity.roundabout.road_roller_entity": "Road Roller",
   "entity.roundabout.anubis_possessor": "Anubis Possessor",
   "entity.roundabout.anubis_slipstream": "Anubis Slipstream",
@@ -1243,6 +1246,10 @@
   "death.attack.stand.item": "%1$s died to a mysterious power whilst fighting %2$s",
   "death.attack.stand.player": "%1$s died to a mysterious power whilst fighting %2$s",
   "death.attack.stand.player.item": "%1$s died to a mysterious power whilst fighting %2$s",
+  "death.attack.soul_attack": "%1$s was exorcised by %2$s",
+  "death.attack.soul_attack.item": "%1$s was exorcised by %2$s",
+  "death.attack.soul_attack.player": "%1$s was exorcised by %2$s",
+  "death.attack.soul_attack.player.item": "%1$s was exorcised by %2$s",
   "death.attack.stand_brawl": "%1$s died to a mysterious power whilst fighting %2$s",
   "death.attack.stand_brawl.item": "%1$s died to a mysterious power whilst fighting %2$s",
   "death.attack.stand_rush": "%1$s was beaten down by %2$s",
@@ -1339,6 +1346,14 @@
   "death.attack.kq_explosion.player": "%2$s reduced %1$s to dust",
   "death.attack.kq_explosion.item": "%1$s was reduced to dust",
   "death.attack.kq_explosion.player.item": "%2$s reduced %1$s to dust",
+  "death.attack.kq_explosion_sneak": "%1$s vanished without a trace",
+  "death.attack.kq_explosion_sneak.player": "1$s was last seen by %2$s",
+  "death.attack.kq_explosion_sneak.item": "%1$s vanished without a trace",
+  "death.attack.kq_explosion_sneak.player.item": "1$s was last seen by %2$s",
+  "death.attack.explosive_stand_sneak": "%1$s mysteriously vanished",
+  "death.attack.explosive_stand_sneak.player": "%1$s mysteriously vanished thanks to %1$s",
+  "death.attack.explosive_stand_sneak.item": "%1$s mysteriously vanished",
+  "death.attack.explosive_stand_sneak.player.item": "%1$s mysteriously vanished thanks to %1$s",
   "death.attack.kick": "%1$s was ran over",
   "death.attack.kick.player": "%2$s trampled %1$s",
   "death.attack.kick.item": "%1$s was ran over",
@@ -2160,6 +2175,7 @@
   "instruction.roundabout.distortion_spit": "While having Haze immunity, Press Skill %1$s while crouching",
   "instruction.roundabout.press_skill_submerged": "Press Skill %1$s While Submerged",
   "instruction.roundabout.press_skill_phase_item": "Press Skill %1$s While using Phase Item",
+  "instruction.roundabout.toggle_in_tracking_config": "Toggled in Tracking Config",
   "instruction.roundabout.press_skill_tracking": "Press Skill %1$s While Tracking",
   "instruction.roundabout.press_skill_item": "Press Skill %1$s With A Compatible Item",
   "instruction.roundabout.press_skill_crouch_block": "Press Skill %1$s While Crouching, and Holding Interact",
@@ -2599,7 +2615,7 @@
   "ability.roundabout.anubis_attack": "Slash / Cleave",
   "ability.roundabout.anubis_attack.desc": "Swing Anubis, dealing a sweeping attack. Goes through walls. When empowered, do a sweeping cut.",
   "ability.roundabout.anubis_sneak_attack": "Uppercut / Launch",
-  "ability.roundabout.anubis_sneak_attack.desc": "Charge up a dashing uppercut. When empowered, swipe in front of you, launching any blocks in your path",
+  "ability.roundabout.anubis_sneak_attack.desc": "Dash forward and uppercut. When empowered, swipe in front of you, launching any blocks in your path",
   "ability.roundabout.anubis_pogo": "Diving Slash / Stab",
   "ability.roundabout.anubis_pogo.desc": "Dive forwards and swing your sword, breaking shield. Does not require your attacks to be off cooldown. When empowered, launch even further and inflict bleed.",
   "ability.roundabout.anubis_quickdraw": "Rushing Slice / Flurry",
@@ -2680,7 +2696,7 @@
 
 
   "ability.roundabout.kn_smell_track": "Track Scent",
-  "ability.roundabout.kn_smell_track.desc": "Send out King Nothing to track the scent of the Block, Mob, or Player you currently have memorized. Memorized ores are tracked at a lower range but will be highlighted through walls, letting you reach them easier.",
+  "ability.roundabout.kn_smell_track.desc": "Send out King Nothing to track the scent of the Block, Mob, or Player you currently have memorized.",
   "ability.roundabout.kn_track_item": "Track Item",
   "ability.roundabout.kn_track_item.desc": "King Nothing smells your held item and detects other Players or Chests which have that item.",
   "ability.roundabout.kn_phase_item": "Phase Item",
@@ -2691,6 +2707,12 @@
   "ability.roundabout.kn_form_predict.desc": "Memorize the scent of the original form of your currently held item.",
   "ability.roundabout.kn_sniff": "Memorize Scent",
   "ability.roundabout.kn_sniff.desc": "Memorize the scent of the Block, Mob, or Player you are currently looking at.",
+  "ability.roundabout.kn_tracking_config": "Tracking Config",
+  "ability.roundabout.kn_tracking_config.desc": "Open a menu that allows you to switch between up to 5 memorized scents and toggle X-Ray and Hidden Mode.",
+  "ability.roundabout.kn_x_ray_mode": "X-Ray Mode",
+  "ability.roundabout.kn_x_ray_mode.desc": "When enabled, allows you to see tracked targets through walls in exchange for a lowered range for detection.",
+  "ability.roundabout.kn_hidden_mode": "Hidden Mode",
+  "ability.roundabout.kn_hidden_mode.desc": "When enabled, hides your stand's body from others while still being able to use your moves. \"You wouldn't tell somebody in your own family where you hide your Diamonds, right...? Stands are the same way.\"",
 
 
 
@@ -3294,6 +3316,7 @@
   "skins.roundabout.king_nothing.christmas": "Xmas King",
   "skins.roundabout.king_nothing.2x4": "2x4",
   "skins.roundabout.king_nothing.loaded": "Loaded",
+  "skins.roundabout.king_nothing.creme": "Crème King",
 
   "skins.roundabout.star_platinum.base": "Part 3",
   "skins.roundabout.star_platinum.manga": "Manga",
@@ -3541,6 +3564,18 @@
   "skins.roundabout.mandom.sculk": "Sculk",
   "skins.roundabout.mandom.tv": "TV",
   "skins.roundabout.mandom.caps": "Caps",
+
+  "skins.roundabout.watch.main": "Main",
+  "skins.roundabout.watch.rolex": "Rolex",
+  "skins.roundabout.watch.crimson": "Diavolo",
+  "skins.roundabout.watch.trish": "Trish",
+  "skins.roundabout.watch.abbacchio": "Abbacchio",
+  "skins.roundabout.watch.mista": "Mista",
+  "skins.roundabout.watch.ruby": "Ruby",
+  "skins.roundabout.watch.giorno": "Giorno",
+  "skins.roundabout.watch.bucciarati": "Bucciarati",
+  "skins.roundabout.watch.fugo": "Fugo",
+  "skins.roundabout.watch.narancia": "Narancia",
 
   "skins.roundabout.survivor.base": "Part 6",
   "skins.roundabout.survivor.green": "Green",
@@ -3847,6 +3882,8 @@
   "roundabout.troop_select.mine": "Mine",
 
   "roundabout.king_nothing.tracking_config": "Tracking Settings",
+  "roundabout.king_nothing.x_ray_mode": "X-Ray Mode",
+  "roundabout.king_nothing.hidden_mode": "Hidden Mode",
 
   "stand.bad_company.not_enought_space": "You don't have enough space for that troop!",
   "stand.bad_company.not_enought_space.soldier": "You don't have enough soldiers left for that troop!",
@@ -3855,7 +3892,9 @@
   "stand.bad_company.soldier_limit": "You already have released all your Soldiers!",
   "stand.bad_company.tank_limit": "You already have released all your Tanks!",
   "stand.bad_company.troop_limit": "You have reached army maximum size!",
-
+  "text.roundabout.bc_troop_select_0": "Infantrymen",
+  "text.roundabout.bc_troop_select_1": "Helicopter",
+  "text.roundabout.bc_troop_select_2": "Tank",
   "roundabout.bad_company.troop_tactics": "Troop Tactics",
   "roundabout.troop_tactics.stop": "Stop!",
   "roundabout.troop_tactics.advance": "Advance and shoot!",
@@ -4002,6 +4041,24 @@
   "tooltip.roundabout.ge_imbue.tree": "Imbued with Life Energy (Tree)",
   "tooltip.roundabout.ge_imbue.disguise": "(Original Item: %s)",
 
+  "roundabout.spin_config.none": "Throw Selection",
+  "roundabout.spin_config.transfer_strike": "Transfer Strike",
+  "roundabout.spin_config.transfer_strike.desc": "The force of the steel ball is distributed to all close mobs instead of the target you hit, making throws only hurt mobs near the ones you hit.",
+  "roundabout.spin_config.billiard_shot": "Billiard Shot",
+  "roundabout.spin_config.billiard_shot.desc": "Any projectile the steel ball collides with will be punted with great force.",
+  "roundabout.spin_config.medical_ball": "Medical Ball",
+  "roundabout.spin_config.medical_ball.desc": "Touching mobs with the ball spinning in your hand gives them brief speed and regen.",
+  "roundabout.spin_config.nerve_strike": "Nerve Strike",
+  "roundabout.spin_config.nerve_strike.desc": "Dazes mobs struck by the steel ball and hardens them with projectile deflection. The steel balls won't do damage with this on.",
+  "roundabout.spin_config.earth_impact": "Earth Impact",
+  "roundabout.spin_config.earth_impact.desc": "Has various effects after landing on different surfaces when they're struck.",
+  "roundabout.spin_config.reconstructing_throw": "Reconstructing Throw",
+  "roundabout.spin_config.reconstructing_throw.desc": "Makes the balls turn walls and trees into bridges for you to cross.",
+  "roundabout.spin_config.scan_shot": "Scan Shot",
+  "roundabout.spin_config.scan_shot.desc": "The ball will now pause for a while after throwing, before automatically aiming at the nearest enemy.",
+  "roundabout.spin_config.ball_breaker": "Ball Breaker",
+  "roundabout.spin_config.ball_breaker.desc": "Ball Breaker will punt the ball for you after you throw it, making it do more damage and debuffs the opponent.",
+
   "roundabout.pose.giorno": "Requiem",
   "roundabout.pose.joseph": "Bloody Stream",
   "roundabout.pose.koichi": "Bizarre Town",
@@ -4085,6 +4142,8 @@
   "roundabout.hairspray.blue": "Blue",
   "roundabout.hairspray.base": "Hair",
   "roundabout.nail": "Nail",
+
+  "roundabout.mandom.gui.title": "Select Watch",
 
   "power_inventory.roundabout.settings.general": "Stand Settings",
   "power_inventory.roundabout.settings.offset": "Following Position",
@@ -4639,6 +4698,9 @@
   "config.roundabout.twisterLifespan.desc": "How long does the ability stay active?",
   "config.roundabout.gentlyWeepsLifespanv2.name": "Gently Weeps Lifespan",
   "config.roundabout.gentlyWeepsLifespanv2.desc": "How long does the ability stay active?",
+  "config.roundabout.whiteAlbumPunches.name": "White Album Charge Punches",
+  "config.roundabout.whiteAlbumPunches.desc": "White Album's default punches are replaced with a charge punch that scales in knockback, damage, and cold, and attacking in the air halts the target's momentum. Sneaking ignores this and spams punches as usual.",
+
 
   "config.roundabout.gentlyWeepsAttachedAddon.name": "GW Addon Time",
   "config.roundabout.gentlyWeepsAttachedAddon.desc": "Extra lifespan added to GW if you attach it.",
@@ -4985,6 +5047,10 @@
   "config.roundabout.playerTrackingRange.desc": "The range that King Nothing can detect and track players in. Setting this value to -1 can allow King Nothing to track players from any range.",
   "config.roundabout.blockTrackingRange.name": "Block Tracking Range",
   "config.roundabout.blockTrackingRange.desc": "The range that King Nothing can detect and track blocks in. Higher values WILL cause lag.",
+  "config.roundabout.xRayRangeReductionPercent.name": "X-Ray Mode Range Percentage",
+  "config.roundabout.xRayRangeReductionPercent.desc": "The percent of your normal tracking range you will have while using X-Ray mode.",
+  "config.roundabout.trackingConfigFastToggle.name": "Tracking Config Fast Toggle",
+  "config.roundabout.trackingConfigFastToggle.desc": "When enabled, exiting Tracking Config while hovering a button will toggle it.",
 
   "config.roundabout.diverDownAttackMultOnPlayers.name": "Player Damage Multiplier",
   "config.roundabout.diverDownAttackMultOnPlayers.desc": "How much damage the stand deals to players, and potentially stand user mobs. The base of 100 means x1.0, so at 0.5 the damage is halved and at 300 the damage is tripled for instance.",
@@ -5289,7 +5355,7 @@
   "config.roundabout.useOldKeybindIndicator.desc": "When enabled, it will remove the buttons and render the keybinds in the old design.",
   "config.roundabout.abilityKeybindIconHudX.name": "Ability Icon Hud keybind X",
   "config.roundabout.abilityKeybindIconHudX.desc": "The X position of the keybinds of the ability icons that slide in when your stand/powers are active.",
-  "config.roundabout.abilityKeybindIconHudY.name": "Ability Icon Hud keybind X",
+  "config.roundabout.abilityKeybindIconHudY.name": "Ability Icon Hud keybind Y",
   "config.roundabout.abilityKeybindIconHudY.desc": "The Y position of the keybinds of the ability icons that slide in when your stand/powers are active.",
 
 
@@ -5860,7 +5926,7 @@
   "config.roundabout.getMiningTierWhiteAlbum.desc": "Tier 0 is the default, it does not replace tools for harvesting blocks. Tier 1 is wood tier, tier 2 is stone tier, tier 3 is iron tier, and tier 4 is diamond tier.",
 
 
-  "config.roundabout.vampireUsesPotionEffectForNightVision.name": "Use NV Potion",
+  "config.roundabout.vampireUsesPotionEffectForNightVision.name": "Use Night Vision Potion",
   "config.roundabout.vampireUsesPotionEffectForNightVision.desc": "If you have a mod like Bad Optimizations that deletes the vanilla code that scope uses to light things up, turn this on so it works regardless.",
 
   "config.roundabout.expPerVampLevelUp.name": "Blood Experience Per Level",
@@ -6080,6 +6146,7 @@
   "config.roundabout.major.client_config": "Client Config",
   "config.roundabout.major.common_config": "Common Config",
   "config.roundabout.major.close": "Close",
+  "config.roundabout.major.search": "Search",
 
   "config.roundabout.generalStandSettings.name": "General Stand",
   "config.roundabout.generalStandUserMobSettings.name": "Stand User Mobs",
@@ -6320,21 +6387,6 @@
   "config.roundabout.summonPunchTime.desc": "The length, in ticks, of the summon punch window",
   "config.roundabout.summonPunchBonusCooldown.name": "Summoning Punch Bonus Cooldown",
   "config.roundabout.summonPunchBonusCooldown.desc": "The extra cooldown applied to summon punches",
-  "config.roundabout.whiteAlbumPunches.name": "White Album New Punches",
-  "config.roundabout.whiteAlbumPunches.desc": "White Album's default punches are replaced with a charge punch that scales in knockback, damage, and cold, and attacking in the air halts the target's momentum. Sneaking ignores this and spams punches as usual.",
-  "config.roundabout.whiteAlbumPunchKnockback.name": "White Album Charge Punch Knockback",
-  "config.roundabout.whiteAlbumPunchKnockback.desc": "Charge Punch knockback. Also affects the knockback of default punches",
-  "config.roundabout.whiteAlbumCritPunchCooldown.name": "White Album Crit Punch Cooldown",
-  "config.roundabout.whiteAlbumCritPunchCooldown.desc": "The cooldown, in ticks, of White Album's air punch",
-  "config.roundabout.whiteAlbumTwisterFast.name": "Buffed Twister",
-  "config.roundabout.whiteAlbumTwisterFast.desc": "Twister builds twice as fast until the arms level.",
-  "config.roundabout.vampireStompNerfs.name": "Vampire Stomp Nerfs",
-  "config.roundabout.vampireStompNerfs.desc": "Stomp now requires more airtime to use, and has a cooldown on whiff.",
-  "config.roundabout.vampireStompAirtime.name": "Vampire Stomp Airtime",
-  "config.roundabout.vampireStompAirtime.desc": "How many ticks the vampire must be in the air before they can stomp. The unnerfed default is 6",
-  "config.roundabout.gunDelay.name": "Gun Delay",
-  "config.roundabout.gunDelay.desc": "Whether guns should take longer to raise based on their weight. Currently it is instant, while enabled the fastest guns take half a second to draw, and the slowest take a second.",
-
 
   "config.roundabout.generalSettings.name": "General Settings",
   "config.roundabout.configSettings.name": "Config Settings",

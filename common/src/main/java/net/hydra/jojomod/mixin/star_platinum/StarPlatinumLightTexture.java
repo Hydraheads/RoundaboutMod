@@ -28,7 +28,7 @@ public class StarPlatinumLightTexture {
         if (this.minecraft.player != null){
             if (((StandUser)this.minecraft.player).roundabout$getStandPowers().scopeTime > -1) {
                 return (float) Math.min($$0 + (((((StandUser) this.minecraft.player).roundabout$getStandPowers().scopeTime) * 0.1)), 1F);
-            } else if (((IFatePlayer)this.minecraft.player).rdbt$getFatePowers() instanceof VampiricFate vp) {
+            } else if (((IFatePlayer)this.minecraft.player).rdbt$getFatePowers() instanceof VampiricFate vp && vp.dimTickEye < 10) {
                 return (float) Math.min($$0 + 0.3F * ((10 - vp.dimTickEye) * 0.1F), 1F);
             } else if (ClientUtil.TimeErase > -1){
                 return (float) Math.min($$0 + 0.3F * ((ClientUtil.TimeErase/ClientUtil.fadeTime) * 0.25F), 1F);

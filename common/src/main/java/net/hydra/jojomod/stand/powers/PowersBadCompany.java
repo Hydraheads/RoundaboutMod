@@ -44,7 +44,7 @@ import java.util.List;
 
 public class PowersBadCompany extends NewDashPreset {
     @Override public boolean isWip(){return true;}
-    @Override public Component ifWipListDevStatus(){ return Component.translatable(  "roundabout.dev_status.paused").withStyle(ChatFormatting.YELLOW);}
+    @Override public Component ifWipListDevStatus(){ return Component.translatable(  "roundabout.dev_status.active").withStyle(ChatFormatting.GREEN);}
     @Override public Component ifWipListDev(){ return Component.literal("DOGael Arts").withStyle(ChatFormatting.AQUA);}
 
     public PowersBadCompany(LivingEntity self) { super(self); }
@@ -150,39 +150,44 @@ public class PowersBadCompany extends NewDashPreset {
             setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
         }else {
             if (isInfantryMen()) {
-                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TROOP_DROP, PowerIndex.SKILL_1);
+                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TROOP_SELECTED, PowerIndex.SKILL_1);
             }else if (isHelicopter()){
-                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_PILOT_MODE, PowerIndex.SKILL_1);
+                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_PLANE_SELECTED, PowerIndex.SKILL_1);
             }else if (isTank()) {
-                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TANK_DROP, PowerIndex.SKILL_1);
+                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TANK_SELECTED, PowerIndex.SKILL_1);
             }
         }
 
         if (isInfantryMen()) {
             if (isHoldingSneak()) {
-                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_TROOP_DROP, PowerIndex.NO_CD);
+                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_BUNDLE_DROP, PowerIndex.NO_CD);
                 setSkillIcon(context, x, y, 3, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
+            }else {
+                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_TROOP_DROP, PowerIndex.SKILL_2);
             }
         }
         if (isTank()) {
             if (isHoldingSneak()) {
-                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
+                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_MINE_PLANT, PowerIndex.NO_CD);
                 setSkillIcon(context, x, y, 3, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
+            }else {
+                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_TANK_DROP, PowerIndex.SKILL_2);
             }
         }
         if (isHelicopter()) {
             if (isHoldingSneak()) {
                 setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
                 setSkillIcon(context, x, y, 3, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
+            }else {
+                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_PILOT_MODE, PowerIndex.SKILL_2);
             }
         }
 
         if (!isHoldingSneak()) {
             setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.NO_CD);
-            setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_TROOP_RECALL, PowerIndex.SKILL_2);
         }
 
-        setSkillIcon(context, x, y, 4, StandIcons.BAD_COMPANY_PILOT_MODE, PowerIndex.NO_CD);
+        setSkillIcon(context, x, y, 4, StandIcons.BAD_COMPANY_FORMATION_MAKER, PowerIndex.NO_CD);
 
         super.renderIcons(context, x, y);
     }
@@ -256,7 +261,7 @@ public class PowersBadCompany extends NewDashPreset {
         if (soundChoice == SoundIndex.SUMMON_SOUND || soundChoice == SoundIndex.SUMMON_SOUND_2
                 || soundChoice == BUNDLE_SUMMON|| soundChoice == SOLDIER_SUMMON
                 || soundChoice == HELICOPTER_SUMMON || soundChoice == TANK_SUMMON ) {
-            return 0.6f;
+            return 0.45f;
         }
 
         return super.getSoundVolumeFromByte(soundChoice);
@@ -274,14 +279,12 @@ public class PowersBadCompany extends NewDashPreset {
 
     HashSet<BCTroop> activeTroops = new HashSet<>();
     public void initActiveTroops() {
-        if (activeTroops == null) {
-            activeTroops = new HashSet<>();
-        }
+        if (activeTroops == null) { activeTroops = new HashSet<>(); }
     }
 
     private void modeSwitchClient(){
         if (!onCooldown(PowerIndex.SKILL_1)){
-            //this.self.playSound(ModSounds.MAGIC_DING_EVENT, 1F, 1.0F);
+            this.self.playSound(ModSounds.BC_UI_SELECT_EVENT, 1F, 1.0F);
             setCooldown(PowerIndex.SKILL_1,7);
             tryPowerPacket(PowerIndex.POWER_1);
         }
@@ -305,33 +308,11 @@ public class PowersBadCompany extends NewDashPreset {
         if (!onCooldown(PowerIndex.SKILL_2)) {
             setCooldown(PowerIndex.SKILL_2,7);
 
-
-            float range = 6;
-
-            Vec3 vec3d = this.getSelf().getEyePosition(0);
-            Vec3 vec3d2 = this.getSelf().getViewVector(0);
-            Vec3 vec3d3 = vec3d.add(vec3d2.x * range, vec3d2.y * range, vec3d2.z * range);
-
-            BlockHitResult blockHit = this.getSelf().level().clip(new ClipContext(vec3d, vec3d3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.getSelf()));
-
-            if (blockHit.getType() == HitResult.Type.BLOCK) {
-                BlockPos pos = blockHit.getBlockPos();
-                BlockState state = self.level().getBlockState(pos);
-                if (state.isAir()) {
-                    Roundabout.LOGGER.info("Air?");
-                }else {
-                    BlockState state2 = self.level().getBlockState(pos.above());
-                    if (state2.isAir()) {
-                        Roundabout.LOGGER.info("Air :thumbs_up:");
-                    }
-                    tryTripleIntPacket(PowerIndex.POWER_2, pos.getX(), pos.getY() + 1, pos.getZ());
-                }
-            }
             tryIntPowerPacket(PowerIndex.POWER_2, id);
         }
     }
 
-    private int getTroopLimit() { return 12; }
+    private int getTroopLimit() { return 20; }
 
     private boolean detectTroopLimit(int value) {
         if (totalTroopsOut >= getTroopLimit()){
@@ -410,18 +391,45 @@ public class PowersBadCompany extends NewDashPreset {
 
         this.stopSoundsIfNearby(SUMMON_SOUNDS, 100, true);
 
+        BCTroop troop = null;
+
         if (id == INFANTRYMEN) {
-            spawnSoldier(false);
+            troop = spawnSoldier(false);
         }else if (id == BUNDLE) {
-            spawnSoldier(true);
+            troop = spawnSoldier(true);
         }else if (id == HELICOPTER) {
             playStandUserOnlySoundsIfNearby(HELICOPTER_SUMMON, 8, false, false);
         }else if (id == TANK) {
-            spawnTank();
+            troop = spawnTank();
+        }
+
+
+        float range = 6;
+
+        Vec3 vec3d = this.getSelf().getEyePosition(0);
+        Vec3 vec3d2 = this.getSelf().getViewVector(0);
+        Vec3 vec3d3 = vec3d.add(vec3d2.x * range, vec3d2.y * range, vec3d2.z * range);
+
+        BlockHitResult blockHit = this.getSelf().level().clip(new ClipContext(vec3d, vec3d3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.getSelf()));
+
+        if (blockHit.getType() == HitResult.Type.BLOCK) {
+            BlockPos pos = blockHit.getBlockPos();
+            BlockState state = self.level().getBlockState(pos);
+            if (state.isAir()) {
+                Roundabout.LOGGER.info("Air?");
+            }else {
+                BlockState state2 = self.level().getBlockState(pos.above());
+                if (state2.isAir()) {
+                    Roundabout.LOGGER.info("Air :thumbs_up:");
+                }
+            }
+        }else {
+
         }
 
         syncTotalTroopsOut();
     }
+
 
 
     public boolean tryIntPower(int move, boolean forced, int chargeTime){
@@ -431,6 +439,7 @@ public class PowersBadCompany extends NewDashPreset {
     }
 
     public boolean tryTripleIntPower(int move, boolean forced, int x, int y, int z) {
+
 
         return super.tryTripleIntPower(move, forced, x, y, z);
     }
@@ -472,10 +481,8 @@ public class PowersBadCompany extends NewDashPreset {
         activeTroops.add(troop);
     }
 
-    public void spawnTank() {
-        if (isClient() || detectTroopLimit(BCTank.getTroopValue()) || detectTankLimit()) {
-            return;
-        }
+    public BCTroop spawnTank() {
+        if (isClient() || detectTroopLimit(BCTank.getTroopValue()) || detectTankLimit()) { return null; }
 
         initActiveTroops();
         BCTank tank = ModEntities.BAD_COMPANY_TANK.create(self.level());
@@ -483,9 +490,10 @@ public class PowersBadCompany extends NewDashPreset {
             addTroop(tank);
             playStandUserOnlySoundsIfNearby(TANK_SUMMON, 8, false, false);
         }
+        return tank;
     }
-    public void spawnSoldier(boolean bundle) {
-        if (isClient() || detectTroopLimit(BCSoldier.getTroopValue()) || detectSoldierLimit(bundle)) { return; }
+    public BCTroop spawnSoldier(boolean bundle) {
+        if (isClient() || detectTroopLimit(BCSoldier.getTroopValue()) || detectSoldierLimit(bundle)) { return null; }
 
         initActiveTroops();
         BCSoldier soldier = getSoldierEntity(bundle);
@@ -498,6 +506,7 @@ public class PowersBadCompany extends NewDashPreset {
                 playStandUserOnlySoundsIfNearby(SOLDIER_SUMMON, 8, false, false);
             }
         }
+        return soldier;
     }
 
     public void troopRemoved(BCTroop soldier) {

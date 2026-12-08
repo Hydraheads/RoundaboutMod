@@ -29,10 +29,17 @@ public class ClientConfig implements Cloneable {
     @Hidden
     @NestedOption(group = "modded")
     public ClientConfig.AnubisMemories anubisMemories;
+
+    @CommentedOption(comment = "FILE FORM OF BAD COMPANY FORMATIONS, SCROLL DOWN")
+    @Hidden
+    @NestedOption(group = "modded")
+    public ClientConfig.BadCompanyFormations badCompanyFormations;
+
     @CommentedOption(comment = "FILE FORM OF GREEN DAY'S ALLY LIST, SCROLL DOWN")
     @Hidden
     @NestedOption(group = "modded")
     public ClientConfig.GreenDayAllyList greenDayAllyList;
+
     @CommentedOption(comment = "THE ACTUAL SETTINGS")
     @NestedOption(group = "modded")
     public ClientConfig.GeneralSettings generalSettings;
@@ -123,9 +130,9 @@ public class ClientConfig implements Cloneable {
     @NestedOption(group = "modded")
     public ClientConfig.LyinEyesSettings lyinEyesSettings;
     @NestedOption(group = "modded")
-    public ClientConfig.KingNothingSettings kingNothingSettings;
-    @NestedOption(group = "modded")
     public ClientConfig.CatchTheRainbowSettings catchTheRainbowSettings;
+    @NestedOption(group = "modded")
+    public ClientConfig.KingNothingSettings kingNothingSettings;
   /*  @NestedOption(group = "modded")
     public ClientConfig.StandTweakSettings standTweakSettings; */
 
@@ -237,6 +244,8 @@ public class ClientConfig implements Cloneable {
         public Integer goldExperienceCurrentAnimal;
         @IntOption(group = "inherit", value = 0, min = 0, max = 1)
         public Integer silverChariotSwordProjectileType;
+        @IntOption(group = "inherit", value = 0, min = 0, max = 255)
+        public Integer spinThrowConfig;
     }
     public static class VanillaMCTweaks {
         @BooleanOption(group = "inherit", value = true)
@@ -267,10 +276,6 @@ public class ClientConfig implements Cloneable {
         public Boolean bombConfigFastToggle;
         @BooleanOption(group = "inherit", value = true)
         public Boolean itemToolsProtection;
-    }
-    public static class KingNothingSettings {
-        @BooleanOption(group = "inherit", value = true)
-        public Boolean highlightInItemTrack;
     }
     public static class WhitesnakeSettings {
         @BooleanOption(group = "inherit", value = false)
@@ -336,6 +341,10 @@ public class ClientConfig implements Cloneable {
         @BooleanOption(group = "inherit", value = false)
         public Boolean catchTheRainbowAlternateRainWalk;
     }
+    public static class KingNothingSettings {
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean trackingConfigFastToggle;
+    }
     public static class AnubisSettings {
         @BooleanOption(group = "inherit", value = false)
         public Boolean anubisPogoCounter;
@@ -398,6 +407,41 @@ public class ClientConfig implements Cloneable {
         }
         public String getFromMemory() {
             return AllyListUUIDS;
+        }
+    }
+
+    public static class BadCompanyFormations {
+        @StringOption(group = "inherit", value = "/center-A:0/center-B:1/center-C:2/center-D:2/center-E:1")
+        public String formation1;
+        @StringOption(group = "inherit", value = "")
+        public String formation2;
+        @StringOption(group = "inherit", value = "")
+        public String formation3;
+        @StringOption(group = "inherit", value = "")
+        public String formation4;
+
+        public void saveToMemory(int index, String id) {
+            switch (index) {
+                case 1 -> formation1 = id;
+                case 2 -> formation2 = id;
+                case 3 -> formation3 = id;
+                case 4 -> formation4 = id;
+                default -> Roundabout.LOGGER.warn("Invalid Formation save Id " + index);
+            }
+        }
+        public String getFromMemory(int index) {
+            if (index > 0 && index < 5) {
+                return switch (index) {
+                    case 1 -> formation1;
+                    case 2 -> formation2;
+                    case 3 -> formation3;
+                    case 4 -> formation4;
+                    default -> formation1;
+                };
+            } else {
+                Roundabout.LOGGER.warn("Invalid Formation Load Id " + index);
+                return "";
+            }
         }
     }
 

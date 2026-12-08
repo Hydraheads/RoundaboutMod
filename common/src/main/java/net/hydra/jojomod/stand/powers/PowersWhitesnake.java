@@ -1,6 +1,7 @@
 package net.hydra.jojomod.stand.powers;
 
 import com.google.common.collect.Lists;
+import net.hydra.jojomod.access.DiscBearer;
 import net.hydra.jojomod.access.IClientEntity;
 import net.hydra.jojomod.access.IGravityEntity;
 import net.hydra.jojomod.access.IPlayerEntity;
@@ -34,11 +35,14 @@ import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.event.powers.whitesnake.OldEffect;
 import net.hydra.jojomod.event.powers.whitesnake.WhitesnakeControlInventory;
+import net.hydra.jojomod.event.powers.whitesnake.disc.MusicDiscController;
 import net.hydra.jojomod.event.powers.whitesnake.disc.WhitesnakeDiscUtil;
 import net.hydra.jojomod.event.powers.visagedata.voicedata.PucciVoice;
 import net.hydra.jojomod.item.AbstractBodyDiscItem;
 import net.hydra.jojomod.item.CommandDiscItem;
 import net.hydra.jojomod.item.FirearmItem;
+import net.hydra.jojomod.item.MemoryDiscItem;
+import net.hydra.jojomod.item.StandArrowItem;
 import net.hydra.jojomod.item.MaxStandDiscItem;
 import net.hydra.jojomod.item.MemoryDiscItem;
 import net.hydra.jojomod.item.StandDiscItem;
@@ -116,6 +120,20 @@ public class PowersWhitesnake extends BlockGrabPreset {
     private static final byte RETREAT_MODE = 108;
     private static final byte AUTO_MODE_FOLLOW = 109;
     private static final byte AUTO_MODE_ATTACK_TOGGLE = 110;
+    private static final byte FORCE_INSERT = 111;
+    private static final byte FORCE_INSERT_COOLDOWN = PowerIndex.SKILL_2_SNEAK;
+    private static final int FORCE_INSERT_WINDUP_TICKS = 22;
+    private static final int FORCE_INSERT_GRAB_TICKS = 5;
+    private static final int FORCE_INSERT_HOLD_TICKS = 10;
+    private static final double FORCE_INSERT_SPEED = 1.0D;
+    private static final double FORCE_INSERT_RANGE = 16.0D;
+    private static final int FORCE_INSERT_COOLDOWN_TICKS = 200;
+    private Vec3 forceInsertOrigin;
+    private Vec3 forceInsertDirection;
+    private LivingEntity forceInsertTarget;
+    private Vec3 forceInsertGrabPosition;
+    private int forceInsertGrabTicks;
+    private boolean forceInsertPiloting;
     private static final byte ROUNDABOUT_DODGE_NOISE = 59;
     private static final byte TIME_SPARK_COOLDOWN = PowerIndex.SKILL_EXTRA;
     private static final byte PHASE_GRAB_COOLDOWN = PowerIndex.SKILL_EXTRA_2;
@@ -333,11 +351,6 @@ public class PowersWhitesnake extends BlockGrabPreset {
                 && verticalDistance <= getMaxPilotVerticalRange();
     }
 
-    // Auto Mode
-    public boolean isAutoMode() {
-        return autoMode;
-    }
-
     private void toggleControlModeClient() {
         if (!(self instanceof Player)) return;
         isRetreating = false;
@@ -357,22 +370,6 @@ public class PowersWhitesnake extends BlockGrabPreset {
         }
     }
 
-    private void toggleAutoModeClient() {
-        if (!(self instanceof Player)) return;
-        isRetreating = false;
-        if (autoMode) {
-            setAutoMode(false);
-            tryIntPowerPacket(AUTO_MODE, 0);
-            return;
-        }
-        StandEntity stand = getStandEntity(self);
-        if (!isUsableStand(stand)) return;
-        boolean wasPiloting = isPiloting();
-        setAutoMode(true);
-        tryIntPowerPacket(AUTO_MODE, 1);
-        if (wasPiloting) exitControlModeClient();
-    }
-
     private void enterControlFromAutoClient() {
         if (!(self instanceof Player) || !autoMode) return;
         StandEntity stand = getStandEntity(self);
@@ -386,135 +383,6 @@ public class PowersWhitesnake extends BlockGrabPreset {
         setPiloting(0);
         WhitesnakeControlClient.exit();
         tryIntToServerPacket(PacketDataIndex.INT_UPDATE_PILOT, 0);
-    }
-
-    public boolean tryRetreatBeforeUnsummon() {
-        if (!(self instanceof Player) || !getStandUserSelf().roundabout$getActive()
-                || !(getStandEntity(self) instanceof WhitesnakeEntity stand)
-                || !isUsableStand(stand) || !hasDetachedStand()
-                || stand.distanceTo(self) <= 2.5D) return false;
-
-        if (isPiloting() || stand.isControlModeActive()) {
-            setPiloting(0);
-            if (self.level().isClientSide()) WhitesnakeControlClient.exit();
-            if (self instanceof ServerPlayer player) {
-                S2CPacketUtil.sendIntPowerDataPacket(player, ENTER_CONTROL_MODE, 0);
-            }
-        }
-        if (autoMode || stand.isAutoModeActive()) {
-            setAutoMode(false);
-            if (self instanceof ServerPlayer player) {
-                S2CPacketUtil.sendIntPowerDataPacket(player, AUTO_MODE, 0);
-            }
-        }
-        if (self instanceof ServerPlayer player) {
-            S2CPacketUtil.sendIntPowerDataPacket(player, RETREAT_MODE, 1);
-        }
-        return true;
-    }
-
-    public void detectNeedToRetreat() {
-        if (!(getStandEntity(self) instanceof WhitesnakeEntity stand)
-                || !stand.isAlive() || stand.isRemoved()
-                || !((StandUser) self).roundabout$getActive()) {
-            return;
-        }
-        double distance = stand.distanceTo(self);
-        boolean wasRetreating = isRetreating;
-
-        isRetreating = distance > 2.5D;
-        if (!isRetreating) {
-            retreatTicks = -1;
-            if (wasRetreating) {
-                stopRetreatModeServer();
-            }
-        }
-    }
-
-    private void setAutoMode(boolean enabled) {
-        StandEntity stand = getStandEntity(self);
-        boolean wasAutoMode = autoMode;
-        boolean nextAutoMode = enabled && isUsableStand(stand);
-        boolean standModeChanged = stand instanceof WhitesnakeEntity whitesnake
-                && whitesnake.isAutoModeActive() != nextAutoMode;
-        if (autoMode == nextAutoMode && !standModeChanged) return;
-        autoMode = nextAutoMode;
-        autoFollow = autoMode && !isPiloting();
-        autoAttack = autoMode && !isPiloting();
-        if (self instanceof ServerPlayer player) {
-            S2CPacketUtil.sendIntPowerDataPacket(player, AUTO_MODE_FOLLOW, autoFollow ? 1 : 0);
-            S2CPacketUtil.sendIntPowerDataPacket(player, AUTO_MODE_ATTACK_TOGGLE, autoAttack ? 1 : 0);
-        }
-        if (autoMode) prepareStandForRemoteControl(stand);
-        if (autoMode && self instanceof Player player && player.isUsingItem()
-                && player.getUseItem().isEdible()) {
-            player.stopUsingItem();
-        }
-        clearAutoModeTargets();
-        setMeltingMode(false, false);
-        if (stand instanceof FollowingStandEntity following) {
-            if (autoMode || isPiloting()) {
-                following.setOffsetType(OffsetIndex.LOOSE);
-            } else {
-                detectNeedToRetreat();
-                if (!isRetreating) {
-                    following.setOffsetType(OffsetIndex.FOLLOW);
-                }
-            }
-        }
-        if (stand instanceof WhitesnakeEntity whitesnake) {
-            whitesnake.setAutoMode(autoMode);
-            whitesnake.setRetreatMode(isRetreating);
-            whitesnake.getNavigation().stop();
-            whitesnake.setTarget(null);
-        }
-        resetRemoteStandState(stand);
-        if (wasAutoMode && !autoMode && !isPiloting()) transferRemoteStandEffects(stand);
-        if (!autoMode && getActivePower() == PowerIndex.ATTACK) tryPower(PowerIndex.NONE, true);
-    }
-
-    private void clearAutoModeTargets() {
-        autoMoveTarget = null;
-        manualAutoTargetId = -1;
-    }
-
-    private boolean setAutoFollow(boolean enabled) {
-        if (!autoMode) return false;
-        if (self instanceof ServerPlayer player && autoFollow != enabled) {
-            S2CPacketUtil.sendIntPowerDataPacket(player, AUTO_MODE_FOLLOW, enabled ? 1 : 0);
-        }
-        autoFollow = enabled;
-        if (autoFollow) {
-            clearAutoModeTargets();
-            if (!self.level().isClientSide()) self.setLastHurtMob(null);
-            stopAutoModeAttack();
-        } else {
-            StandEntity stand = getStandEntity(self);
-            if (stand != null) stand.getNavigation().stop();
-        }
-        return true;
-    }
-
-    private boolean setAutoAttack(boolean enabled) {
-        if (!autoMode) return false;
-        if (self instanceof ServerPlayer player && autoAttack != enabled) {
-            S2CPacketUtil.sendIntPowerDataPacket(player, AUTO_MODE_ATTACK_TOGGLE, enabled ? 1 : 0);
-        }
-        autoAttack = enabled;
-        if (!autoAttack && manualAutoTargetId < 0) stopAutoModeAttack();
-        return true;
-    }
-
-    private void stopAutoModeAttack() {
-        if (getActivePower() == PowerIndex.ATTACK || getActivePower() == PowerIndex.POWER_1_SNEAK
-                || isBarraging()) {
-            tryPower(PowerIndex.NONE, true);
-        }
-        StandEntity stand = getStandEntity(self);
-        if (stand != null) {
-            stand.setTarget(null);
-            stand.getNavigation().stop();
-        }
     }
 
     @Override
@@ -563,26 +431,6 @@ public class PowersWhitesnake extends BlockGrabPreset {
                             ? ModSounds.WHITESNAKE_CONTROL_MODE_ENTER_EVENT
                             : ModSounds.WHITESNAKE_CONTROL_MODE_EXIT_EVENT,
                     SoundSource.PLAYERS, 1.0F, 1.0F);
-        }
-    }
-
-    private void setMeltingMode(boolean enabled, boolean rotateCamera) {
-        meltingMode = enabled && isPiloting();
-        meltingHoverExhausted = false;
-        meltingCrawlGraceTicks = 0;
-        meltingCrawlTransitionTicks = 0;
-        WhitesnakeEntity whitesnake = getStandEntity(self) instanceof WhitesnakeEntity entity ? entity : null;
-        if (whitesnake != null) whitesnake.setMeltingModeActive(meltingMode);
-        if (meltingMode) {
-            if (getActivePower() == PowerIndex.ATTACK) tryPower(PowerIndex.NONE, true);
-            return;
-        }
-        if (whitesnake == null) return;
-        whitesnake.setMeltingHovering(false);
-        Direction oldGravity = ((IGravityEntity) whitesnake).roundabout$getGravityDirection();
-        ((IGravityEntity) whitesnake).roundabout$setGravityDirection(Direction.DOWN);
-        if (rotateCamera && isClient()) {
-            WhitesnakeControlClient.rotateLookForGravityChange(whitesnake, oldGravity, Direction.DOWN);
         }
     }
 
@@ -739,6 +587,11 @@ public class PowersWhitesnake extends BlockGrabPreset {
     }
 
     @Override
+    public boolean canGuard() {
+        return activePower != FORCE_INSERT && super.canGuard();
+    }
+
+    @Override
     public boolean interceptAttack() {
         return !autoMode && super.interceptAttack() && !isRetreating;
     }
@@ -751,6 +604,7 @@ public class PowersWhitesnake extends BlockGrabPreset {
     @Override
     public void pilotStandControls(KeyboardPilotInput input, LivingEntity entity) {
         if (!(entity instanceof WhitesnakeEntity whitesnake)) return;
+        if (whitesnake.isForceInserting()) return;
         whitesnake.setControlInput(input.leftImpulse, input.forwardImpulse);
         entity.setShiftKeyDown(input.shiftKeyDown);
         entity.setPose(input.shiftKeyDown ? Pose.CROUCHING : Pose.STANDING);
@@ -796,7 +650,546 @@ public class PowersWhitesnake extends BlockGrabPreset {
         }
     }
 
+    @Override
+    public int getPilotPlaceRange() {
+        return PILOT_INTERACTION_RANGE;
+    }
+
+    @Override
+    public boolean canUseMiningStand() {
+        if (autoMode) return false;
+        return isPiloting() ? isMiningStand() : super.canUseMiningStand();
+    }
+
+    @Override
+    public boolean pilotInputInteract() {
+        if (!self.level().isClientSide()) return true;
+        if (self instanceof Player player && self.getMainHandItem().getItem() instanceof MemoryDiscItem
+                && Minecraft.getInstance().options.keyShift.isDown()) {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.gameMode != null) minecraft.gameMode.useItem(player, InteractionHand.MAIN_HAND);
+            return true;
+        }
+        if (self instanceof Player player && self.getMainHandItem().getItem() instanceof CommandDiscItem
+                && Minecraft.getInstance().options.keyShift.isDown()) {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.gameMode != null) minecraft.gameMode.useItem(player, InteractionHand.MAIN_HAND);
+            return true;
+        }
+        if (self instanceof Player player && self.getMainHandItem().getItem() instanceof FirearmItem) {
+            if (Minecraft.getInstance().options.keyShift.isDown()) {
+                C2SPacketUtil.whitesnakeGunReload();
+                return true;
+            }
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.gameMode != null) minecraft.gameMode.useItem(player, InteractionHand.MAIN_HAND);
+            return true;
+        }
+        if (tryControlBlockInteractClient()) return true;
+        return preCheckButtonInputGuard(true, Minecraft.getInstance().options);
+    }
+
+    private boolean tryControlBlockInteractClient() {
+        if (!isPiloting()) return false;
+        LivingEntity stand = getPilotingStand();
+        if (!(stand instanceof WhitesnakeEntity)) return false;
+        Vec3 eye = stand.getEyePosition(1.0F);
+        BlockHitResult hit = self.level().clip(new ClipContext(eye,
+                eye.add(stand.getViewVector(1.0F).scale(5.0D)),
+                ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, stand));
+        if (hit.getType() != HitResult.Type.BLOCK
+                || !isControlInteractable(hit.getBlockPos())) return false;
+        tryBlockPosPower(CONTROL_INTERACT, true, hit.getBlockPos(), hit);
+        tryBlockPosPowerPacket(CONTROL_INTERACT, hit.getBlockPos(), hit);
+        return true;
+    }
+
+    private boolean isControlInteractable(BlockPos pos) {
+        BlockState state = self.level().getBlockState(pos);
+        Object blockEntity = state.hasBlockEntity() ? self.level().getBlockEntity(pos) : null;
+        return blockEntity instanceof MenuProvider || blockEntity instanceof Container
+                || state.getBlock() instanceof LeverBlock || state.getBlock() instanceof ButtonBlock
+                || state.getBlock() instanceof DoorBlock || state.getBlock() instanceof TrapDoorBlock
+                || state.getBlock() instanceof BedBlock || state.getBlock() instanceof FenceGateBlock;
+    }
+
+    private LivingEntity actionOrigin() {
+        StandEntity stand = getStandEntity(self);
+        return hasDetachedStand() && isUsableStand(stand) ? stand : self;
+    }
+
+    public boolean doVault(){
+        if (isRetreating) {
+            return false;
+        }
+        return super.doVault();
+    }
+
+    public void tryToDashClient() {
+        if (hasBlock()) {
+            return;
+        }
+        if (!doVault()) {
+            dash();
+        }
+    }
+
+    private void controlDashClient() {
+        LivingEntity stand = actionOrigin();
+        if (!isPiloting() || meltingMode || !stand.onGround() || onCooldown(PowerIndex.GLOBAL_DASH)) return;
+        Options options = Minecraft.getInstance().options;
+        int forward = 0;
+        int strafe = 0;
+        if (options.keyUp.isDown()) forward++;
+        if (options.keyDown.isDown()) forward--;
+        if (options.keyLeft.isDown()) strafe++;
+        if (options.keyRight.isDown()) strafe--;
+        int direction = 0;
+        if (strafe > 0 && forward == 0) direction = 1;
+        else if (strafe > 0 && forward > 0) direction = 2;
+        else if (strafe > 0) direction = -1;
+        else if (strafe < 0 && forward == 0) direction = 3;
+        else if (strafe < 0 && forward > 0) direction = 4;
+        else if (strafe < 0) direction = -2;
+        else if (forward < 0) direction = -3;
+        if (options.keyJump.isDown()) direction += 1000;
+        tryIntPower(CONTROL_DASH, true, direction);
+        tryIntPowerPacket(CONTROL_DASH, direction);
+    }
+
+    private boolean controlDash(int encodedDirection) {
+        if (!isPiloting() || meltingMode) return false;
+        LivingEntity stand = actionOrigin();
+        if (!stand.onGround() || onCooldown(PowerIndex.GLOBAL_DASH)) return false;
+        boolean jumping = encodedDirection > 500;
+        int direction = jumping ? encodedDirection - 1000 : encodedDirection;
+        int offset = switch (direction) {
+            case 1 -> -90;
+            case 2 -> -45;
+            case -1 -> -135;
+            case 3 -> 90;
+            case 4 -> 45;
+            case -2 -> 135;
+            case -3 -> 180;
+            default -> 0;
+        };
+        int degrees = ((int) stand.getYRot() + offset) % 360;
+        int cooldown = jumping
+                ? ClientNetworking.getAppropriateConfig().generalStandSettings.jumpingDashCooldown
+                : ClientNetworking.getAppropriateConfig().generalStandSettings.dashCooldown;
+        setCooldown(PowerIndex.GLOBAL_DASH, cooldown);
+        if (self.level().isClientSide()) {
+            MainUtil.takeUnresistableKnockbackWithY(stand, 0.91F,
+                    Mth.sin(degrees * ((float) Math.PI / 180)),
+                    Mth.sin(-20 * ((float) Math.PI / 180)),
+                    -Mth.cos(degrees * ((float) Math.PI / 180)));
+        }
+        if (!self.level().isClientSide()) {
+            playSoundIfPossible(self.level(),null, stand.blockPosition(), ModSounds.DODGE_EVENT,
+                    SoundSource.PLAYERS, 1.5F, (float) (0.98 + Math.random() * 0.04));
+            if (self instanceof ServerPlayer player) {
+                S2CPacketUtil.sendCooldownSyncPacket(player, PowerIndex.GLOBAL_DASH, cooldown);
+            }
+        }
+        return true;
+    }
+
+    private boolean enterControlModeAtCurrentPosition(int standId, boolean requireAutoMode) {
+        StandEntity stand = getStandEntity(self);
+        if ((requireAutoMode && !autoMode) || stand == null || stand.getId() != standId) return false;
+        Vec3 position = stand.position();
+        float yaw = stand.getYRot();
+        float pitch = stand.getXRot();
+        setPiloting(standId);
+        restoreStandTransform(stand, position, yaw, pitch);
+        return isPiloting();
+    }
+
+    private void tickControlModeServer() {
+        if (!(self instanceof ServerPlayer player)) return;
+        int controlledId = ((IPlayerEntity) player).roundabout$getControlling();
+        if (controlledId == 0) return;
+        StandEntity stand = getStandEntity(self);
+        Entity controlled = self.level().getEntity(controlledId);
+        boolean valid = stand != null && controlled != null && controlled.is(stand)
+                && stand.isAlive() && !stand.isRemoved()
+                && ((StandUser) self).roundabout$getActive()
+                && isWithinRemoteRange(stand);
+        if (valid) return;
+        setPiloting(0);
+        S2CPacketUtil.sendIntPowerDataPacket(player, ENTER_CONTROL_MODE, 0);
+    }
+
+    // Auto Mode
+    public boolean isAutoMode() {
+        return autoMode;
+    }
+
+    private void toggleAutoModeClient() {
+        if (!(self instanceof Player)) return;
+        isRetreating = false;
+        if (autoMode) {
+            setAutoMode(false);
+            tryIntPowerPacket(AUTO_MODE, 0);
+            return;
+        }
+        StandEntity stand = getStandEntity(self);
+        if (!isUsableStand(stand)) return;
+        boolean wasPiloting = isPiloting();
+        setAutoMode(true);
+        tryIntPowerPacket(AUTO_MODE, 1);
+        if (wasPiloting) exitControlModeClient();
+    }
+
+    private void setAutoMode(boolean enabled) {
+        StandEntity stand = getStandEntity(self);
+        boolean wasAutoMode = autoMode;
+        boolean nextAutoMode = enabled && isUsableStand(stand);
+        boolean standModeChanged = stand instanceof WhitesnakeEntity whitesnake
+                && whitesnake.isAutoModeActive() != nextAutoMode;
+        if (autoMode == nextAutoMode && !standModeChanged) return;
+        autoMode = nextAutoMode;
+        autoFollow = autoMode && !isPiloting();
+        autoAttack = autoMode && !isPiloting();
+        if (self instanceof ServerPlayer player) {
+            S2CPacketUtil.sendIntPowerDataPacket(player, AUTO_MODE_FOLLOW, autoFollow ? 1 : 0);
+            S2CPacketUtil.sendIntPowerDataPacket(player, AUTO_MODE_ATTACK_TOGGLE, autoAttack ? 1 : 0);
+        }
+        if (autoMode) prepareStandForRemoteControl(stand);
+        if (autoMode && self instanceof Player player && player.isUsingItem()
+                && player.getUseItem().isEdible()) {
+            player.stopUsingItem();
+        }
+        clearAutoModeTargets();
+        setMeltingMode(false, false);
+        if (stand instanceof FollowingStandEntity following) {
+            if (autoMode || isPiloting()) {
+                following.setOffsetType(OffsetIndex.LOOSE);
+            } else {
+                detectNeedToRetreat();
+                if (!isRetreating) {
+                    following.setOffsetType(OffsetIndex.FOLLOW);
+                }
+            }
+        }
+        if (stand instanceof WhitesnakeEntity whitesnake) {
+            whitesnake.setAutoMode(autoMode);
+            whitesnake.setRetreatMode(isRetreating);
+            whitesnake.getNavigation().stop();
+            whitesnake.setTarget(null);
+        }
+        resetRemoteStandState(stand);
+        if (wasAutoMode && !autoMode && !isPiloting()) transferRemoteStandEffects(stand);
+        if (!autoMode && getActivePower() == PowerIndex.ATTACK) tryPower(PowerIndex.NONE, true);
+    }
+
+    private void clearAutoModeTargets() {
+        autoMoveTarget = null;
+        manualAutoTargetId = -1;
+    }
+
+    private boolean setAutoFollow(boolean enabled) {
+        if (!autoMode) return false;
+        if (self instanceof ServerPlayer player && autoFollow != enabled) {
+            S2CPacketUtil.sendIntPowerDataPacket(player, AUTO_MODE_FOLLOW, enabled ? 1 : 0);
+        }
+        autoFollow = enabled;
+        if (autoFollow) {
+            clearAutoModeTargets();
+            if (!self.level().isClientSide()) self.setLastHurtMob(null);
+            stopAutoModeAttack();
+        } else {
+            StandEntity stand = getStandEntity(self);
+            if (stand != null) stand.getNavigation().stop();
+        }
+        return true;
+    }
+
+    private boolean setAutoAttack(boolean enabled) {
+        if (!autoMode) return false;
+        if (self instanceof ServerPlayer player && autoAttack != enabled) {
+            S2CPacketUtil.sendIntPowerDataPacket(player, AUTO_MODE_ATTACK_TOGGLE, enabled ? 1 : 0);
+        }
+        autoAttack = enabled;
+        if (!autoAttack && manualAutoTargetId < 0) stopAutoModeAttack();
+        return true;
+    }
+
+    private void stopAutoModeAttack() {
+        if (getActivePower() == PowerIndex.ATTACK || getActivePower() == PowerIndex.POWER_1_SNEAK
+                || isBarraging()) {
+            tryPower(PowerIndex.NONE, true);
+        }
+        StandEntity stand = getStandEntity(self);
+        if (stand != null) {
+            stand.setTarget(null);
+            stand.getNavigation().stop();
+        }
+    }
+
+    // Auto Mode Commands
+    private void autoModeMoveClient() {
+        Vec3 eye = self.getEyePosition(1.0F);
+        Vec3 end = eye.add(self.getViewVector(1.0F).scale(getMaxPilotRange()));
+        BlockHitResult hit = self.level().clip(new ClipContext(eye, end,
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, self));
+        if (hit.getType() != HitResult.Type.BLOCK) return;
+        BlockPos destination = hit.getBlockPos().relative(hit.getDirection());
+        tryBlockPosPower(AUTO_MODE_MOVE, true, destination);
+        tryBlockPosPowerPacket(AUTO_MODE_MOVE, destination);
+        self.playSound(ModSounds.JUSTICE_SELECT_EVENT, 200.0F, 1.2F);
+        self.level().addParticle(ModParticles.POINTER, destination.getX() + 0.5D,
+                destination.getY() + 0.5D, destination.getZ() + 0.5D, 0.0D, 0.0D, 0.0D);
+    }
+
+    private void autoModeAttackClient() {
+        Entity target = MainUtil.raytraceEntityStand(self.level(), self, getMaxPilotRange());
+        StandEntity stand = getStandEntity(self);
+        if (!(target instanceof LivingEntity) || target.is(self) || target.is(stand)) return;
+        tryIntPower(AUTO_MODE_ATTACK, true, target.getId());
+        tryIntPowerPacket(AUTO_MODE_ATTACK, target.getId());
+        self.playSound(ModSounds.JUSTICE_SELECT_ATTACK_EVENT, 200.0F, 1.0F);
+    }
+
+    // Auto Mode AI
+    private void tickAutoMode() {
+        if (!(getStandEntity(self) instanceof WhitesnakeEntity stand)
+                || !stand.isAlive() || stand.isRemoved()
+                || !((StandUser) self).roundabout$getActive()) {
+            stopAutoModeServer();
+            return;
+        }
+        if (!isWithinRemoteRange(stand)) {
+            stopAutoModeServer();
+            return;
+        }
+
+        LivingEntity target = getAutoAttackTarget(stand);
+        if (target != null) autoMoveTarget = null;
+
+        if (autoMoveTarget != null) {
+            stand.setTarget(null);
+            double distance = stand.position().distanceTo(autoMoveTarget);
+            boolean sprinting = distance > 3.0D;
+            updateAutoModeSpeed(stand, sprinting);
+            if (distance > 1.0D) {
+                stand.getNavigation().moveTo(autoMoveTarget.x, autoMoveTarget.y, autoMoveTarget.z,
+                        sprinting ? 1.5D : 1.0D);
+                stand.getLookControl().setLookAt(autoMoveTarget.x, autoMoveTarget.y + 1.0D,
+                        autoMoveTarget.z, 30.0F, 30.0F);
+                rotateAutoStandToward(stand, autoMoveTarget);
+            } else {
+                stand.getNavigation().stop();
+                stand.setSprinting(false);
+            }
+            return;
+        }
+
+        if (target == null) {
+            stand.setTarget(null);
+            if (autoFollow && stand.distanceTo(self) > 3.0F) {
+                updateAutoModeSpeed(stand, true);
+                stand.getNavigation().moveTo(self, 1.5D);
+            } else {
+                stand.getNavigation().stop();
+                stand.setSprinting(false);
+            }
+            if (autoFollow) {
+                stand.getLookControl().setLookAt(self, 30.0F, 30.0F);
+                rotateAutoStandToward(stand, self);
+            }
+            return;
+        }
+
+        if (autoFollow) setAutoFollow(false);
+        stand.setTarget(target);
+        stand.getLookControl().setLookAt(target, 30.0F, 30.0F);
+        rotateAutoStandToward(stand, target);
+        double distance = stand.distanceTo(target);
+        boolean sprinting = distance > CONTROL_PUNCH_RANGE;
+        updateAutoModeSpeed(stand, sprinting);
+        if (sprinting) {
+            stand.getNavigation().moveTo(target, 1.5D);
+            return;
+        }
+
+        stand.getNavigation().stop();
+        if (stand.hasLineOfSight(target)
+                && (getActivePower() == PowerIndex.NONE || getActivePower() == PowerIndex.ATTACK)) {
+            if (getActivePower() == PowerIndex.NONE && !onCooldown(PowerIndex.SKILL_1_SNEAK) && canImpale()
+                    && self.getRandom().nextFloat() < 0.12F) {
+                tryPower(PowerIndex.POWER_1_SNEAK, true);
+            } else if (canAttack()) {
+                tryPower(PowerIndex.ATTACK, true);
+            }
+        }
+    }
+
+    private void updateAutoModeSpeed(WhitesnakeEntity stand, boolean sprinting) {
+        stand.setSprinting(sprinting);
+        stand.setSpeed(sprinting ? 0.3F : 0.2F);
+    }
+
+    private LivingEntity getAutoAttackTarget(StandEntity stand) {
+        LivingEntity target = null;
+        if (manualAutoTargetId >= 0) {
+            Entity manual = self.level().getEntity(manualAutoTargetId);
+            if (manual instanceof LivingEntity living && living.isAlive() && !living.isRemoved()) {
+                target = living;
+            } else {
+                manualAutoTargetId = -1;
+            }
+        }
+        if (target == null && manualAutoTargetId < 0 && autoAttack) target = self.getLastHurtMob();
+        if (target == null || stand == null || !target.isAlive() || target.isRemoved()
+                || target.level() != stand.level() || target.is(self) || target.is(stand)
+                || MainUtil.cheapDistanceTo2(target.getX(), target.getZ(), self.getX(), self.getZ()) > getMaxPilotRange()
+                || Math.abs(target.getY() - self.getY()) > getMaxPilotVerticalRange()) {
+            return null;
+        }
+        return target;
+    }
+
+    private void rotateAutoStandToward(WhitesnakeEntity stand, Entity target) {
+        applyAutoStandRotation(stand, getLookAtEntityYaw(stand, target));
+    }
+
+    private void rotateAutoStandToward(WhitesnakeEntity stand, Vec3 target) {
+        applyAutoStandRotation(stand, getLookAtPlaceYaw(stand, target));
+    }
+
+    private static void applyAutoStandRotation(WhitesnakeEntity stand, float targetYaw) {
+        float bodyYaw = Mth.rotLerp(0.3F, stand.yBodyRot, targetYaw);
+        float headYaw = Mth.rotLerp(0.45F, stand.getYHeadRot(), targetYaw);
+        stand.setYRot(bodyYaw);
+        stand.setYBodyRot(bodyYaw);
+        stand.setYHeadRot(headYaw);
+    }
+
+    private void stopAutoModeServer() {
+        setAutoMode(false);
+        if (self instanceof ServerPlayer player) {
+            S2CPacketUtil.sendIntPowerDataPacket(player, AUTO_MODE, 0);
+        }
+    }
+
+    // Retreat
+    public boolean tryRetreatBeforeUnsummon() {
+        if (!(self instanceof Player) || !getStandUserSelf().roundabout$getActive()
+                || !(getStandEntity(self) instanceof WhitesnakeEntity stand)
+                || !isUsableStand(stand) || !hasDetachedStand()
+                || stand.distanceTo(self) <= 2.5D) return false;
+
+        if (isPiloting() || stand.isControlModeActive()) {
+            setPiloting(0);
+            if (self.level().isClientSide()) WhitesnakeControlClient.exit();
+            if (self instanceof ServerPlayer player) {
+                S2CPacketUtil.sendIntPowerDataPacket(player, ENTER_CONTROL_MODE, 0);
+            }
+        }
+        if (autoMode || stand.isAutoModeActive()) {
+            setAutoMode(false);
+            if (self instanceof ServerPlayer player) {
+                S2CPacketUtil.sendIntPowerDataPacket(player, AUTO_MODE, 0);
+            }
+        }
+        if (self instanceof ServerPlayer player) {
+            S2CPacketUtil.sendIntPowerDataPacket(player, RETREAT_MODE, 1);
+        }
+        return true;
+    }
+
+    public void detectNeedToRetreat() {
+        if (!(getStandEntity(self) instanceof WhitesnakeEntity stand)
+                || !stand.isAlive() || stand.isRemoved()
+                || !((StandUser) self).roundabout$getActive()) {
+            return;
+        }
+        double distance = stand.distanceTo(self);
+        boolean wasRetreating = isRetreating;
+
+        isRetreating = distance > 2.5D;
+        if (!isRetreating) {
+            retreatTicks = -1;
+            if (wasRetreating) {
+                stopRetreatModeServer();
+            }
+        }
+    }
+
+    private void tickRetreatMode() {
+        if (!(getStandEntity(self) instanceof WhitesnakeEntity stand)
+                || !stand.isAlive() || stand.isRemoved()
+                || !((StandUser) self).roundabout$getActive()) {
+            return;
+        }
+
+        stand.setTarget(null);
+        double distance = stand.distanceTo(self);
+        boolean sprinting = distance > 3.0D;
+        updateAutoModeSpeed(stand, sprinting);
+
+        retreatTicks++;
+
+        if (distance > 2.5D && retreatTicks < 280) {
+            stand.getNavigation().moveTo(self, sprinting ? 1.5D : 1.0D);
+            stand.getLookControl().setLookAt(self, 30.0F, 30.0F);
+            rotateAutoStandToward(stand, self);
+        } else {
+            stand.getNavigation().stop();
+            stand.setOffsetType(OffsetIndex.FOLLOW);
+            isRetreating = false;
+            resetRemoteStandMovement(stand);
+            stopRetreatModeServer();
+            stand.setRetreatMode(false);
+            retreatTicks = -1;
+        }
+
+    }
+
+    private void stopRetreatModeServer() {
+        if (self instanceof ServerPlayer player) {
+            S2CPacketUtil.sendIntPowerDataPacket(player, RETREAT_MODE, 0);
+        }
+    }
+
     // Melting Mode
+    public boolean isMeltingMode() {
+        return meltingMode;
+    }
+
+    private void toggleMeltingModeClient() {
+        int value = meltingMode ? 0 : 1;
+        tryIntPower(MELTING_MODE, true, value);
+        tryIntPowerPacket(MELTING_MODE, value);
+    }
+
+    private boolean isControlHovering() {
+        return isPiloting() && getStandEntity(self) instanceof WhitesnakeEntity whitesnake
+                && whitesnake.isMeltingHovering();
+    }
+
+    private void setMeltingMode(boolean enabled, boolean rotateCamera) {
+        meltingMode = enabled && isPiloting();
+        meltingHoverExhausted = false;
+        meltingCrawlGraceTicks = 0;
+        meltingCrawlTransitionTicks = 0;
+        WhitesnakeEntity whitesnake = getStandEntity(self) instanceof WhitesnakeEntity entity ? entity : null;
+        if (whitesnake != null) whitesnake.setMeltingModeActive(meltingMode);
+        if (meltingMode) {
+            if (getActivePower() == PowerIndex.ATTACK) tryPower(PowerIndex.NONE, true);
+            return;
+        }
+        if (getActivePower() == ACID_TOSS && attackTimeDuring >= 0) setPowerNone();
+        if (whitesnake == null) return;
+        whitesnake.setMeltingHovering(false);
+        Direction oldGravity = ((IGravityEntity) whitesnake).roundabout$getGravityDirection();
+        ((IGravityEntity) whitesnake).roundabout$setGravityDirection(Direction.DOWN);
+        if (rotateCamera && isClient()) {
+            WhitesnakeControlClient.rotateLookForGravityChange(whitesnake, oldGravity, Direction.DOWN);
+        }
+    }
+
     private void updateMeltingCrawl(WhitesnakeEntity whitesnake, KeyboardPilotInput input) {
         IGravityEntity gravityEntity = (IGravityEntity) whitesnake;
         Direction current = gravityEntity.roundabout$getGravityDirection();
@@ -889,127 +1282,84 @@ public class PowersWhitesnake extends BlockGrabPreset {
         tryIntPowerPacket(MELTING_GRAVITY, encoded);
     }
 
-    @Override
-    public int getPilotPlaceRange() {
-        return PILOT_INTERACTION_RANGE;
+    private static boolean isHoverRestrictedPower(int move) {
+        return switch (move) {
+            case PowerIndex.ATTACK, PowerIndex.BARRAGE_CHARGE, PowerIndex.BARRAGE,
+                    PowerIndex.SNEAK_ATTACK_CHARGE, PowerIndex.SNEAK_ATTACK,
+                    PowerIndex.POWER_1_SNEAK, DISC_STEAL, ACID_TOSS -> true;
+            default -> false;
+        };
     }
 
-    @Override
-    public boolean canUseMiningStand() {
-        if (autoMode) return false;
-        return isPiloting() ? isMiningStand() : super.canUseMiningStand();
+    private static boolean isMeltingRestrictedPower(int move) {
+        return switch (move) {
+            case PowerIndex.ATTACK, DISC_STEAL,
+                    PowerIndex.BARRAGE_CHARGE, PowerIndex.BARRAGE,
+                    PowerIndex.SNEAK_ATTACK_CHARGE, PowerIndex.SNEAK_ATTACK,
+                    PowerIndex.POWER_1_SNEAK -> true;
+            default -> false;
+        };
     }
 
-    @Override
-    public boolean pilotInputInteract() {
-        if (!self.level().isClientSide()) return true;
-        if (self instanceof Player player && self.getMainHandItem().getItem() instanceof MemoryDiscItem
-                && Minecraft.getInstance().options.keyShift.isDown()) {
-            Minecraft minecraft = Minecraft.getInstance();
-            if (minecraft.gameMode != null) minecraft.gameMode.useItem(player, InteractionHand.MAIN_HAND);
-            return true;
+    // Acid Toss
+    private void acidTossClient() {
+        if (getActivePower() == ACID_TOSS) {
+            tryPower(PowerIndex.NONE, true);
+            tryPowerPacket(PowerIndex.NONE);
+            return;
         }
-        if (self instanceof Player player && self.getMainHandItem().getItem() instanceof CommandDiscItem
-                && Minecraft.getInstance().options.keyShift.isDown()) {
-            Minecraft minecraft = Minecraft.getInstance();
-            if (minecraft.gameMode != null) minecraft.gameMode.useItem(player, InteractionHand.MAIN_HAND);
-            return true;
-        }
-        if (self instanceof Player player && self.getMainHandItem().getItem() instanceof FirearmItem) {
-            if (Minecraft.getInstance().options.keyShift.isDown()) {
-                C2SPacketUtil.whitesnakeGunReload();
-                return true;
-            }
-            Minecraft minecraft = Minecraft.getInstance();
-            if (minecraft.gameMode != null) minecraft.gameMode.useItem(player, InteractionHand.MAIN_HAND);
-            return true;
-        }
-        if (tryControlBlockInteractClient()) return true;
-        return preCheckButtonInputGuard(true, Minecraft.getInstance().options);
+        if (!canExecuteMoveWithLevel(getAcidTossLevel())
+                || onCooldown(PowerIndex.SKILL_2) || !canImpale() || hasBlock() || hasEntity()
+                || isGuarding()) return;
+        tryPower(ACID_TOSS, true);
+        tryPowerPacket(ACID_TOSS);
     }
 
-    private boolean tryControlBlockInteractClient() {
-        if (!isPiloting()) return false;
-        LivingEntity stand = getPilotingStand();
-        if (!(stand instanceof WhitesnakeEntity)) return false;
-        Vec3 eye = stand.getEyePosition(1.0F);
-        BlockHitResult hit = self.level().clip(new ClipContext(eye,
-                eye.add(stand.getViewVector(1.0F).scale(5.0D)),
-                ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, stand));
-        if (hit.getType() != HitResult.Type.BLOCK
-                || !isControlInteractable(hit.getBlockPos())) return false;
-        tryBlockPosPower(CONTROL_INTERACT, true, hit.getBlockPos(), hit);
-        tryBlockPosPowerPacket(CONTROL_INTERACT, hit.getBlockPos(), hit);
-        return true;
-    }
-
-    private boolean isControlInteractable(BlockPos pos) {
-        BlockState state = self.level().getBlockState(pos);
-        Object blockEntity = state.hasBlockEntity() ? self.level().getBlockEntity(pos) : null;
-        return blockEntity instanceof MenuProvider || blockEntity instanceof Container
-                || state.getBlock() instanceof LeverBlock || state.getBlock() instanceof ButtonBlock
-                || state.getBlock() instanceof DoorBlock || state.getBlock() instanceof TrapDoorBlock
-                || state.getBlock() instanceof BedBlock || state.getBlock() instanceof FenceGateBlock;
-    }
-
-    private LivingEntity actionOrigin() {
+    private boolean startAcidToss() {
+        if (!meltingMode || !isPiloting() || !canExecuteMoveWithLevel(getAcidTossLevel())) return false;
         StandEntity stand = getStandEntity(self);
-        return hasDetachedStand() && isUsableStand(stand) ? stand : self;
-    }
-
-    public boolean doVault(){
-        if (isRetreating) {
-            return false;
+        if (!isUsableStand(stand)) return false;
+        airTriggered = false;
+        setAttackTimeDuring(0);
+        setActivePower(ACID_TOSS);
+        if (!self.level().isClientSide() && wsvoiceAcidTossCooldown <= 0) {
+            playSoundsIfNearby(WSVOICE_ACID_TOSS, 27, false, true);
+            wsvoiceAcidTossCooldown = WSVOICE_ACID_TOSS_COOLDOWN;
         }
-        return super.doVault();
-    }
-
-    public void tryToDashClient() {
-        if (hasBlock()) {
-            return;
-        }
-        if (!doVault()) {
-            dash();
-        }
-    }
-
-    private void impaleClient() {
-        if (!canImpale()) {
-            return;
-        }
-        if (hasBlock() || hasEntity()) {
-            return;
-        }
-        if (!onCooldown(PowerIndex.SKILL_1_SNEAK) && canExecuteMoveWithLevel(getImpaleLevel())) {
-            byte move = activePower == PowerIndex.POWER_1_SNEAK ? PowerIndex.NONE : PowerIndex.POWER_1_SNEAK;
-            ((StandUser) self).roundabout$tryPower(move, true);
-            tryPowerPacket(move);
-        }
-    }
-
-    // Forward Barrage
-    private boolean clientForwardBarrage() {
-        if (!isBarrageAttacking()) {
-            return false;
-        }
-        if (attackTimeDuring >= 0 && !forwardBarrage) {
-            forwardBarrage = true;
-            C2SPacketUtil.trySingleBytePacket(PacketDataIndex.SINGLE_BYTE_FORWARD_BARRAGE);
-        }
+        animateStand(WhitesnakeEntity.ACID_TOSS);
+        poseStand(OffsetIndex.FOLLOW);
         return true;
     }
 
-    // Phase Grab
-    private void phaseGrabClient() {
-        if (hasBlock() || hasEntity() || activePower == PowerIndex.POWER_2_BLOCK) {
-            return;
-        }
-        if (!onCooldown(PHASE_GRAB_COOLDOWN)) {
-            ((StandUser) self).roundabout$tryPower(PowerIndex.POWER_2_BLOCK, true);
-            tryPowerPacket(PowerIndex.POWER_2_BLOCK);
+    private void updateAcidToss() {
+        if (attackTimeDuring > 24) launchAcidToss();
+    }
+
+    private void launchAcidToss() {
+        setAttackTimeDuring(-20);
+        applyAcidTossCooldown();
+        if (!self.level().isClientSide()) {
+            LivingEntity origin = isPiloting() ? actionOrigin() : self;
+            HallucinatoryAcidProjectile projectile = new HallucinatoryAcidProjectile(self, self.level());
+            projectile.setPos(origin.getX(), origin.getEyeY() - 0.1D, origin.getZ());
+            projectile.shootFromRotation(origin, origin.getXRot(), origin.getYRot(), -7.0F, 0.6F, 1.0F);
+            self.level().addFreshEntity(projectile);
+            playSoundIfPossible(self.level(),null, origin.blockPosition(), ModSounds.BLOCK_THROW_EVENT,
+                    SoundSource.PLAYERS, 1.0F, 1.0F);
+            if (self instanceof ServerPlayer player) {
+                S2CPacketUtil.sendGenericIntToClientPacket(player, PacketDataIndex.S2C_INT_ATD, -20);
+            }
         }
     }
 
+    private void applyAcidTossCooldown() {
+        setCooldown(PowerIndex.SKILL_2, ACID_TOSS_COOLDOWN_TICKS);
+        if (self instanceof ServerPlayer player) {
+            S2CPacketUtil.sendCooldownSyncPacket(player, PowerIndex.SKILL_2, ACID_TOSS_COOLDOWN_TICKS);
+        }
+    }
+
+    // Ability Input
     @Override
     public void powerActivate(PowerContext context) {
         if (isRetreating) {
@@ -1049,24 +1399,25 @@ public class PowersWhitesnake extends BlockGrabPreset {
                 if (!meltingMode && !clientForwardBarrage()) discStealClient();
             }
             case SKILL_1_CROUCH -> {
+                if (!meltingMode && !isBarrageAttacking()) {
+                    impaleClient();
+                }
+            }
+            case SKILL_1_GUARD, SKILL_1_CROUCH_GUARD -> {
                 if (!meltingMode && canExecuteMoveWithLevel(getDiscStealLevel())) {
                     ClientUtil.openDiscStealScreen();
                 }
             }
-            case SKILL_1_GUARD, SKILL_1_CROUCH_GUARD -> {
-                if (!isPiloting()) {
-                    onReleaseGuard();
-                    tryIntPower(WHITESNAKE_INVENTORY, true, 0);
-                    tryIntPowerPacket(WHITESNAKE_INVENTORY, 0);
-                }
-            }
             case SKILL_2_NORMAL -> {
-                if (isThrowableDisc(self.getMainHandItem())) grabHeldDiscClient();
-                else acidTossClient();
+                if (meltingMode) acidTossClient();
+                else if (isThrowableDisc(self.getMainHandItem())) itemGrabClient();
+                else if (activePower == PowerIndex.NONE && canExecuteMoveWithLevel(getForceInsertLevel())
+                        && !onCooldown(FORCE_INSERT_COOLDOWN)) tryPowerPacket(FORCE_INSERT);
             }
             case SKILL_2_CROUCH -> {
-                if (!meltingMode && !this.isBarrageAttacking()) {
-                    impaleClient();
+                if (!isPiloting()) {
+                    tryIntPower(WHITESNAKE_INVENTORY, true, 0);
+                    tryIntPowerPacket(WHITESNAKE_INVENTORY, 0);
                 }
             }
             case SKILL_2_GUARD, SKILL_2_CROUCH_GUARD -> {
@@ -1093,30 +1444,382 @@ public class PowersWhitesnake extends BlockGrabPreset {
         }
     }
 
-    // Auto Mode Commands
-    private void autoModeMoveClient() {
-        Vec3 eye = self.getEyePosition(1.0F);
-        Vec3 end = eye.add(self.getViewVector(1.0F).scale(getMaxPilotRange()));
-        BlockHitResult hit = self.level().clip(new ClipContext(eye, end,
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, self));
-        if (hit.getType() != HitResult.Type.BLOCK) return;
-        BlockPos destination = hit.getBlockPos().relative(hit.getDirection());
-        tryBlockPosPower(AUTO_MODE_MOVE, true, destination);
-        tryBlockPosPowerPacket(AUTO_MODE_MOVE, destination);
-        self.playSound(ModSounds.JUSTICE_SELECT_EVENT, 200.0F, 1.2F);
-        self.level().addParticle(ModParticles.POINTER, destination.getX() + 0.5D,
-                destination.getY() + 0.5D, destination.getZ() + 0.5D, 0.0D, 0.0D, 0.0D);
+    @Override
+    public boolean setPowerOther(int move, int lastMove) {
+        if (move == PowerIndex.VAULT) {
+            return vault();
+        } else if (move == DISC_STEAL) {
+            return startDiscSteal();
+        } else if (move == FORCE_INSERT) {
+            return startForceInsert();
+        } else if (move == ACID_TOSS) {
+            return startAcidToss();
+        } else if (move == PowerIndex.POWER_1_SNEAK) {
+            return impale();
+        } else if (move == PowerIndex.POWER_2_BLOCK) {
+            return phaseGrab();
+        } else if (move == PowerIndex.SNEAK_ATTACK_CHARGE) {
+            return setPowerFinalAttack();
+        } else if (move == PowerIndex.SNEAK_ATTACK) {
+            return setPowerSuperHit();
+        }
+        return super.setPowerOther(move, lastMove);
     }
 
-    private void autoModeAttackClient() {
-        Entity target = MainUtil.raytraceEntityStand(self.level(), self, getMaxPilotRange());
+    @Override
+    public boolean tryIntPower(int move, boolean forced, int value) {
+        if (move == PowerIndex.SNEAK_ATTACK) chargedFinal = value;
+        if (meltingMode && (move == TIME_SPARK || move == DISC_SELECTION)) return false;
+        if (move == TIME_SPARK) return useTimeSpark(value);
+        if (move == ENTER_CONTROL_MODE) return enterControlModeAtCurrentPosition(value, false);
+        if (move == CONTROL_MODE_FROM_AUTO) return enterControlModeAtCurrentPosition(value, true);
+        if (move == AUTO_MODE_FOLLOW) return setAutoFollow(value != 0);
+        if (move == AUTO_MODE_ATTACK_TOGGLE) return setAutoAttack(value != 0);
+        if (move == AUTO_MODE_ATTACK) {
+            if (!autoMode) return false;
+            Entity target = self.level().getEntity(value);
+            StandEntity stand = getStandEntity(self);
+            double range = getMaxPilotRange() + 2.0D;
+            if (!(target instanceof LivingEntity living) || !living.isAlive() || living.isRemoved()
+                    || target.is(self) || target.is(stand) || self.distanceToSqr(target) > range * range) return false;
+            setAutoFollow(false);
+            autoMoveTarget = null;
+            manualAutoTargetId = target.getId();
+            if (!self.level().isClientSide()) self.setLastHurtMob(null);
+            return true;
+        }
+        if (move == AUTO_MODE) {
+            setAutoMode(value != 0);
+            return value == 0 || autoMode;
+        }
+        if (move == MELTING_MODE) {
+            if (value != 0 && !canExecuteMoveWithLevel(getMeltingModeLevel())) return false;
+            setMeltingMode(value != 0, true);
+            return true;
+        }
+        if (move == MELTING_HOVER) {
+            if (!(getStandEntity(self) instanceof WhitesnakeEntity whitesnake)) return false;
+            boolean hovering = value != 0 && meltingMode && isPiloting()
+                    && whitesnake.getMeltingHoverCharge() > 0;
+            whitesnake.setMeltingHovering(hovering);
+            return true;
+        }
+        if (move == MELTING_GRAVITY) {
+            if (!(getStandEntity(self) instanceof WhitesnakeEntity whitesnake)) return false;
+            Direction direction = MainUtil.getDirectionFromInt(Mth.clamp(value, 0, 5));
+            if (direction != Direction.DOWN && (!meltingMode || !isPiloting() || whitesnake.isMeltingHovering())) {
+                return false;
+            }
+            ((IGravityEntity) whitesnake).roundabout$setGravityDirection(direction);
+            return true;
+        }
+        if (move == CONTROL_DASH) return controlDash(value);
+        if (move == WHITESNAKE_INVENTORY) {
+            if (isPiloting()) return false;
+            if (!isClient() && self instanceof ServerPlayer player) {
+                if (isGuarding()) tryPower(PowerIndex.NONE, true);
+                WhitesnakeInventoryMenu.open(player);
+            }
+            return true;
+        }
+        if (move == DISC_SELECTION) {
+            setSelectedDisc(value);
+            if (!isClient() && self instanceof Player) saveDiscAndSync();
+        }
+        return super.tryIntPower(move, forced, value);
+    }
+
+    @Override
+    public void updatePowerInt(byte activePower, int data) {
+        if (activePower == AUTO_MODE_ATTACK_TOGGLE) {
+            autoAttack = autoMode && data != 0;
+            return;
+        }
+        if (activePower == AUTO_MODE_FOLLOW) {
+            autoFollow = autoMode && data != 0;
+            return;
+        }
+        if (activePower == AUTO_MODE) {
+            setAutoMode(data != 0);
+            return;
+        }
+        if (activePower == RETREAT_MODE) {
+            isRetreating = data != 0;
+            if (isRetreating && !getStandUserSelf().roundabout$getActive()) {
+                getStandUserSelf().roundabout$setActive(true);
+            }
+            return;
+        }
+        if (activePower == ENTER_CONTROL_MODE && data == 0) {
+            setPiloting(0);
+            if (self.level().isClientSide()) WhitesnakeControlClient.exit();
+            return;
+        }
+        super.updatePowerInt(activePower, data);
+    }
+
+    @Override
+    public void updateUniqueMoves() {
+        if (getActivePower() == FORCE_INSERT) {
+            if (!self.level().isClientSide()) tickForceInsert();
+            return;
+        }
+        if (getActivePower() == DISC_STEAL) updateDiscSteal();
+        else if (getActivePower() == ACID_TOSS) updateAcidToss();
+        else if (getActivePower() == PowerIndex.POWER_1_SNEAK) updateImpale();
+        else if (getActivePower() == PowerIndex.SNEAK_ATTACK_CHARGE) updateFinalAttackCharge();
+        else if (getActivePower() == PowerIndex.SNEAK_ATTACK) updateFinalAttack();
+        super.updateUniqueMoves();
+    }
+
+    @Override
+    public boolean tryPower(int move, boolean forced) {
         StandEntity stand = getStandEntity(self);
-        if (!(target instanceof LivingEntity) || target.is(self) || target.is(stand)) return;
-        tryIntPower(AUTO_MODE_ATTACK, true, target.getId());
-        tryIntPowerPacket(AUTO_MODE_ATTACK, target.getId());
-        self.playSound(ModSounds.JUSTICE_SELECT_ATTACK_EVENT, 200.0F, 1.0F);
+        if (move != PowerIndex.POWER_2_BLOCK && stand != null) stand.setFadePercent(100);
+        if (moveStarted) moveStarted = false;
+        if (move == PowerIndex.BARRAGE_CHARGE_2 || move == PowerIndex.BARRAGE_2) return false;
+        if (isControlHovering() && isHoverRestrictedPower(move)) return false;
+        if (meltingMode && isMeltingRestrictedPower(move)) return false;
+        return super.tryPower(move, forced);
     }
 
+    // Tick Hooks
+    @Override
+    public void tickPower() {
+        if (self instanceof Player player && self.level().isClientSide() && isPacketPlayer()) {
+            int controlledId = ((IPlayerEntity) player).roundabout$getControlling();
+            Entity controlled = self.level().getEntity(controlledId);
+            if (controlled instanceof LivingEntity living && living.isAlive() && !living.isRemoved()) {
+                if (!isWithinRemoteRange(living)) {
+                    exitControlModeClient();
+                } else {
+                    WhitesnakeControlClient.enforceCamera(living);
+                }
+            } else if (controlledId != 0) {
+                exitControlModeClient();
+            } else {
+                WhitesnakeControlClient.exitIfInactive();
+            }
+        }
+        if (!self.level().isClientSide()) {
+            if (wsvoiceAcidTossCooldown > 0) wsvoiceAcidTossCooldown--;
+            tickTimeSparkCropGrowth();
+            tickControlModeServer();
+            if (autoMode) tickAutoMode();
+            if (isRetreating) tickRetreatMode();
+        }
+        if (forwardBarrage && !isBarrageAttacking()) forwardBarrage = false;
+        super.tickPower();
+    }
+
+    @Override
+    public void tickPowerEnd() {
+        super.tickPowerEnd();
+        if (!self.isAlive() || self.isRemoved()) return;
+        if (forwardBarrage && attackTimeDuring >= 0 && isBarrageAttacking()) {
+            tickForwardBarrage();
+        } else if (activePower == PowerIndex.POWER_2_BLOCK) {
+            tickPhaseGrab();
+        }
+    }
+
+    @Override
+    public boolean tryBlockPosPower(int move, boolean forced, BlockPos blockPos) {
+        if (meltingMode && move == TIME_SPARK) return false;
+        if (move == AUTO_MODE_MOVE) {
+            double range = getMaxPilotRange() + 2.0D;
+            if (!autoMode || self.distanceToSqr(Vec3.atCenterOf(blockPos)) > range * range) return false;
+            setAutoFollow(false);
+            autoMoveTarget = Vec3.atBottomCenterOf(blockPos);
+            manualAutoTargetId = -1;
+            if (!self.level().isClientSide()) self.setLastHurtMob(null);
+            StandEntity stand = getStandEntity(self);
+            if (stand != null) stand.setTarget(null);
+            return true;
+        }
+        if (move == TIME_SPARK) return useTimeSparkCrop(blockPos);
+        return super.tryBlockPosPower(move, forced, blockPos);
+    }
+
+    @Override
+    public boolean tryBlockPosPower(int move, boolean forced, BlockPos blockPos, BlockHitResult blockHit) {
+        if (move != CONTROL_INTERACT) return super.tryBlockPosPower(move, forced, blockPos, blockHit);
+        if (!isPiloting() || !(self instanceof Player player) || blockHit == null
+                || !blockPos.equals(blockHit.getBlockPos()) || !isControlInteractable(blockPos)) return false;
+        LivingEntity stand = getPilotingStand();
+        if (!(stand instanceof WhitesnakeEntity) || stand.getEyePosition().distanceToSqr(blockHit.getLocation()) > 36.0D) {
+            return false;
+        }
+        Vec3 eye = stand.getEyePosition();
+        BlockHitResult verified = self.level().clip(new ClipContext(eye,
+                blockHit.getLocation().subtract(blockHit.getDirection().getStepX() * 0.01D,
+                        blockHit.getDirection().getStepY() * 0.01D,
+                        blockHit.getDirection().getStepZ() * 0.01D),
+                ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, stand));
+        if (verified.getType() != HitResult.Type.BLOCK
+                || !verified.getBlockPos().equals(blockPos)) return false;
+        self.level().getBlockState(blockPos).use(self.level(), player, InteractionHand.MAIN_HAND, blockHit);
+        return true;
+    }
+
+    @Override
+    public void onStandSwitch() {
+        if (activePower == FORCE_INSERT) setPowerNone();
+        StandEntity stand = getStandEntity(self);
+        boolean hasControlId = self instanceof Player player
+                && ((IPlayerEntity) player).roundabout$getControlling() != 0;
+        if (hasControlId || stand instanceof WhitesnakeEntity whitesnake && whitesnake.isControlModeActive()) {
+            setPiloting(0);
+            if (self.level().isClientSide() && isPacketPlayer()) WhitesnakeControlClient.exit();
+        }
+        if (autoMode) setAutoMode(false);
+        super.onStandSwitch();
+    }
+
+    @Override
+    public void handleStandAttack(Player player, Entity target) {
+        if (getActivePower() == DISC_STEAL) discStealImpact(target);
+        else if (getActivePower() == PowerIndex.POWER_1_SNEAK) impaleImpact(target);
+        else if (getActivePower() == PowerIndex.SNEAK_ATTACK) finalAttackImpact(target);
+        else super.handleStandAttack(player, target);
+    }
+
+    @Override
+    public boolean canInterruptPower(DamageSource source, Entity interrupter) {
+        if (getActivePower() == ACID_TOSS) return false;
+        if (getActivePower() == PowerIndex.POWER_1_SNEAK) {
+            applyImpaleCooldown();
+            return true;
+        }
+        if (getActivePower() == DISC_STEAL) {
+            applyDiscStealCooldown(false);
+            return true;
+        }
+        return super.canInterruptPower(source, interrupter);
+    }
+
+    @Override
+    public boolean isAttackIneptVisually(byte activeP, int slot) {
+        if (isRetreating) {
+            return slot < 3;
+        }
+
+        return super.isAttackIneptVisually(activeP, slot);
+    }
+
+    @Override
+    public boolean isAttackInept(byte activePower) {
+        if (autoMode) return autoModeAttackDisabled();
+        return super.isAttackInept(activePower);
+    }
+
+    @Override
+    public boolean shouldReset(byte activePower) {
+        if (autoMode) return autoModeAttackDisabled();
+        return super.shouldReset(activePower);
+    }
+
+    private boolean autoModeAttackDisabled() {
+        return isDazed(self) || ((TimeStop) self.level()).CanTimeStopEntity(self);
+    }
+
+    @Override
+    public void tickMobAI(LivingEntity attackTarget) {
+        if (mobAbilityDecisionCooldown > 0) mobAbilityDecisionCooldown--;
+        if (getActivePower() == PowerIndex.GUARD) {
+            if (--mobGuardTicks <= 0) ((StandUser) self).roundabout$tryPower(PowerIndex.NONE, true);
+            return;
+        }
+        if (autoMode) {
+            if (attackTarget != null && attackTarget.isAlive()) manualAutoTargetId = attackTarget.getId();
+            if (--mobAutoModeTicks <= 0) setAutoMode(false);
+            return;
+        }
+        if (attackTarget == null || !attackTarget.isAlive() || isDazed(self)) return;
+
+        double distance = attackTarget.distanceTo(self);
+        if (isBarrageAttacking() && distance > 2.0D && attackTimeDuring > 4) {
+            forwardBarrage = true;
+        }
+        if (getActivePower() != PowerIndex.NONE || distance <= 12.0D) rotateMobHead(attackTarget);
+        if (getActivePower() != PowerIndex.NONE || attackTimeDuring > -1 || mobAbilityDecisionCooldown > 0) {
+            return;
+        }
+
+        Entity closeTarget = getTargetEntity(self, impaleRange);
+        boolean closeAndAimed = closeTarget != null && closeTarget.is(attackTarget);
+        double roll = self.getRandom().nextDouble();
+
+        if (distance <= 5.0D && roll < 0.06D) {
+            ((StandUser) self).roundabout$tryPower(PowerIndex.GUARD, true);
+            if (getActivePower() == PowerIndex.GUARD) {
+                mobGuardTicks = 12 + self.getRandom().nextInt(13);
+                mobAbilityDecisionCooldown = mobGuardTicks;
+                return;
+            }
+        }
+        if (distance <= 12.0D && roll >= 0.06D && roll < 0.07D) {
+            setAutoMode(true);
+            if (autoMode) {
+                manualAutoTargetId = attackTarget.getId();
+                mobAutoModeTicks = 120 + self.getRandom().nextInt(121);
+                return;
+            }
+        }
+        if (distance > 4.0D && distance <= 14.0D && self.onGround()
+                && !onCooldown(PowerIndex.GLOBAL_DASH) && roll < 0.20D) {
+            mobDashToward(attackTarget);
+            mobAbilityDecisionCooldown = 24;
+            return;
+        }
+        if (closeAndAimed && !onCooldown(PowerIndex.SKILL_1) && roll < 0.46D) {
+            setSelectedDisc(WhitesnakeDiscUtil.randomEnabledDisc(self.getRandom()));
+            ((StandUser) self).roundabout$tryPower(DISC_STEAL, true);
+            if (getActivePower() == DISC_STEAL) {
+                mobAbilityDecisionCooldown = 45;
+                return;
+            }
+        }
+        if (closeAndAimed && !onCooldown(PowerIndex.SKILL_1_SNEAK) && canImpale() && roll < 0.58D) {
+            ((StandUser) self).roundabout$tryPower(PowerIndex.POWER_1_SNEAK, true);
+            if (getActivePower() == PowerIndex.POWER_1_SNEAK) {
+                mobAbilityDecisionCooldown = 40;
+                return;
+            }
+        }
+        if (closeAndAimed && roll < 0.70D) {
+            ((StandUser) self).roundabout$tryPower(PowerIndex.SNEAK_ATTACK_CHARGE, true);
+            if (getActivePower() == PowerIndex.SNEAK_ATTACK_CHARGE) {
+                mobAbilityDecisionCooldown = getMaxSuperHitTime() + 25;
+                return;
+            }
+        }
+        if (closeAndAimed && roll < 0.84D) {
+            ((StandUser) self).roundabout$tryPower(PowerIndex.BARRAGE_CHARGE, true);
+            if (getActivePower() == PowerIndex.BARRAGE_CHARGE) {
+                mobAbilityDecisionCooldown = 35;
+                return;
+            }
+        }
+        if (closeAndAimed) {
+            ((StandUser) self).roundabout$tryPower(PowerIndex.ATTACK, true);
+            mobAbilityDecisionCooldown = 4;
+        }
+    }
+
+    private void mobDashToward(LivingEntity target) {
+        float yaw = getLookAtEntityYaw(self, target);
+        self.setYRot(yaw);
+        self.setYHeadRot(yaw);
+        setCooldown(PowerIndex.GLOBAL_DASH, 40);
+        MainUtil.takeUnresistableKnockbackWithY(self, 0.91F,
+                Mth.sin(yaw * Mth.DEG_TO_RAD), Mth.sin(-20.0F * Mth.DEG_TO_RAD),
+                -Mth.cos(yaw * Mth.DEG_TO_RAD));
+        playSoundIfPossible(self.level(),null, self.blockPosition(), ModSounds.DODGE_EVENT,
+                SoundSource.PLAYERS, 1.5F, 1.0F);
+    }
+
+    // Disc Steal
     // Disc Steal Selection
     public byte getSelectedDisc() {
         return WhitesnakeDiscUtil.isDiscStealEnabled(selectedDisc)
@@ -1129,332 +1832,6 @@ public class PowersWhitesnake extends BlockGrabPreset {
                 ? requested : WhitesnakeDiscUtil.firstEnabledDisc();
     }
 
-    // Disc Toss
-    private static boolean isThrowableDisc(ItemStack stack) {
-        Item item = stack.getItem();
-        return item instanceof StandDiscItem || item instanceof AbstractBodyDiscItem
-                || item instanceof CommandDiscItem || item instanceof RecordItem;
-    }
-
-    @Override
-    public boolean canImplantMusicDisc() {
-        return true;
-    }
-
-    private void grabHeldDiscClient() {
-        if (isThrowableDisc(self.getMainHandItem())) itemGrabClient();
-    }
-
-    @Override
-    public void onItemGrab() {
-        if (!self.level().isClientSide() && !isPiloting()
-                && self instanceof Player player
-                && isThrowableDisc(player.getInventory().getItem(grabInventorySlot))
-                && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof PucciVoice voice) {
-            voice.playDiscToss();
-        }
-    }
-
-    @Override
-    public boolean inventoryGrab() {
-        if (!(self instanceof Player player) || !WhitesnakeControlInventory.isActive(player)) {
-            return super.inventoryGrab();
-        }
-        if (self.level().isClientSide()) {
-            setAttackTimeDuring(0);
-            setActivePower(PowerIndex.POWER_2);
-            return true;
-        }
-
-        StandEntity stand = getStandEntity(self);
-        ItemStack stack = self.getMainHandItem();
-        if (!isUsableStand(stand) || !isThrowableDisc(stack)) {
-            setPowerNone();
-            return false;
-        }
-
-        stand.canAcquireHeldItem = true;
-        stand.setHeldItem(stack.copyWithCount(1));
-        playSoundIfPossible(self.level(),null, self.blockPosition(), ModSounds.BLOCK_GRAB_EVENT,
-                SoundSource.PLAYERS, 1.7F, 1.3F);
-        setActivePower(PowerIndex.POWER_2_SNEAK);
-        setAttackTimeDuring(0);
-        poseStand(OffsetIndex.FOLLOW_NOLEAN);
-        animateStand(StandEntity.ITEM_GRAB);
-        stack.shrink(1);
-        return true;
-    }
-
-    @Override
-    public boolean throwObject(ItemStack item) {
-        if (!isPiloting()) return super.throwObject(item);
-        LivingEntity stand = getPilotingStand();
-        if (!(stand instanceof WhitesnakeEntity)) return super.throwObject(item);
-
-        int cooldown = ClientNetworking.getAppropriateConfig().generalStandSettings.objectThrowCooldown;
-        setCooldown(PowerIndex.SKILL_2, cooldown);
-        Vec3 origin = new Vec3(stand.getX(), stand.getEyeY() - 0.1D, stand.getZ());
-        return ThrownObjectEntity.throwAnObject(self, canSnipe(), item, getShotAccuracy(),
-                getBundleAccuracy(), getThrowAngle(), getThrowAngle2(), getThrowAngle3(),
-                getCanPlace(), getThrowStyleType(), stand.getXRot(), stand.getYRot(), origin,
-                true, 1.0F, true);
-    }
-
-    // Acid Toss
-    private void acidTossClient() {
-        if (getActivePower() == ACID_TOSS) {
-            tryPower(PowerIndex.NONE, true);
-            tryPowerPacket(PowerIndex.NONE);
-            return;
-        }
-        if (!canExecuteMoveWithLevel(getAcidTossLevel())
-                || onCooldown(PowerIndex.SKILL_2) || !canImpale() || hasBlock() || hasEntity()
-                || isGuarding()) return;
-        tryPower(ACID_TOSS, true);
-        tryPowerPacket(ACID_TOSS);
-    }
-
-    public boolean isMeltingMode() {
-        return meltingMode;
-    }
-
-    @Override
-    public boolean shouldRenderPilotingHud() {
-        return !usesControlHoverMeter();
-    }
-
-    @Override
-    public boolean replaceHudActively() {
-        return isPiloting() && usesControlHoverMeter() || super.replaceHudActively();
-    }
-
-    @Override
-    public void getReplacementHUD(GuiGraphics context, Player cameraPlayer, int screenWidth, int screenHeight,
-                                  int x, boolean removeNum) {
-        if (!isPiloting() || !usesControlHoverMeter()) {
-            super.getReplacementHUD(context, cameraPlayer, screenWidth, screenHeight, x, removeNum);
-            return;
-        }
-        int charge = 0;
-        int maximum = 1;
-        StandEntity stand = getStandEntity(self);
-        if (stand instanceof WhitesnakeEntity whitesnake) {
-            charge = whitesnake.getMeltingHoverCharge();
-            maximum = whitesnake.getMaxMeltingHoverCharge();
-        }
-        int width = Mth.clamp((int) Math.ceil(182.0D * charge
-                / maximum), 0, 182);
-        int y = screenHeight - 29;
-        context.blit(StandIcons.JOJO_ICONS, x, y, 0, 131, 182, 5);
-        if (width > 0) context.blit(StandIcons.JOJO_ICONS, x, y, 0, 136, width, 5);
-    }
-
-    private void toggleMeltingModeClient() {
-        int value = meltingMode ? 0 : 1;
-        tryIntPower(MELTING_MODE, true, value);
-        tryIntPowerPacket(MELTING_MODE, value);
-    }
-
-    private boolean usesControlHoverMeter() {
-        return meltingMode;
-    }
-
-    private boolean isControlHovering() {
-        return isPiloting() && getStandEntity(self) instanceof WhitesnakeEntity whitesnake
-                && whitesnake.isMeltingHovering();
-    }
-
-    private void controlDashClient() {
-        LivingEntity stand = actionOrigin();
-        if (!isPiloting() || meltingMode || !stand.onGround() || onCooldown(PowerIndex.GLOBAL_DASH)) return;
-        Options options = Minecraft.getInstance().options;
-        int forward = 0;
-        int strafe = 0;
-        if (options.keyUp.isDown()) forward++;
-        if (options.keyDown.isDown()) forward--;
-        if (options.keyLeft.isDown()) strafe++;
-        if (options.keyRight.isDown()) strafe--;
-        int direction = 0;
-        if (strafe > 0 && forward == 0) direction = 1;
-        else if (strafe > 0 && forward > 0) direction = 2;
-        else if (strafe > 0) direction = -1;
-        else if (strafe < 0 && forward == 0) direction = 3;
-        else if (strafe < 0 && forward > 0) direction = 4;
-        else if (strafe < 0) direction = -2;
-        else if (forward < 0) direction = -3;
-        if (options.keyJump.isDown()) direction += 1000;
-        tryIntPower(CONTROL_DASH, true, direction);
-        tryIntPowerPacket(CONTROL_DASH, direction);
-    }
-
-    private boolean controlDash(int encodedDirection) {
-        if (!isPiloting() || meltingMode) return false;
-        LivingEntity stand = actionOrigin();
-        if (!stand.onGround() || onCooldown(PowerIndex.GLOBAL_DASH)) return false;
-        boolean jumping = encodedDirection > 500;
-        int direction = jumping ? encodedDirection - 1000 : encodedDirection;
-        int offset = switch (direction) {
-            case 1 -> -90;
-            case 2 -> -45;
-            case -1 -> -135;
-            case 3 -> 90;
-            case 4 -> 45;
-            case -2 -> 135;
-            case -3 -> 180;
-            default -> 0;
-        };
-        int degrees = ((int) stand.getYRot() + offset) % 360;
-        int cooldown = jumping
-                ? ClientNetworking.getAppropriateConfig().generalStandSettings.jumpingDashCooldown
-                : ClientNetworking.getAppropriateConfig().generalStandSettings.dashCooldown;
-        setCooldown(PowerIndex.GLOBAL_DASH, cooldown);
-        if (self.level().isClientSide()) {
-            MainUtil.takeUnresistableKnockbackWithY(stand, 0.91F,
-                    Mth.sin(degrees * ((float) Math.PI / 180)),
-                    Mth.sin(-20 * ((float) Math.PI / 180)),
-                    -Mth.cos(degrees * ((float) Math.PI / 180)));
-        }
-        if (!self.level().isClientSide()) {
-            playSoundIfPossible(self.level(),null, stand.blockPosition(), ModSounds.DODGE_EVENT,
-                    SoundSource.PLAYERS, 1.5F, (float) (0.98 + Math.random() * 0.04));
-            if (self instanceof ServerPlayer player) {
-                S2CPacketUtil.sendCooldownSyncPacket(player, PowerIndex.GLOBAL_DASH, cooldown);
-            }
-        }
-        return true;
-    }
-
-    private boolean startAcidToss() {
-        if (!canExecuteMoveWithLevel(getAcidTossLevel())) return false;
-        StandEntity stand = getStandEntity(self);
-        if (!isUsableStand(stand)) return false;
-        airTriggered = false;
-        setAttackTimeDuring(0);
-        setActivePower(ACID_TOSS);
-        if (!self.level().isClientSide() && wsvoiceAcidTossCooldown <= 0) {
-            playSoundsIfNearby(WSVOICE_ACID_TOSS, 27, false, true);
-            wsvoiceAcidTossCooldown = WSVOICE_ACID_TOSS_COOLDOWN;
-        }
-        animateStand(WhitesnakeEntity.ACID_TOSS);
-        poseStand(OffsetIndex.FOLLOW);
-        return true;
-    }
-
-    public boolean isAcidTossActive() {
-        return getActivePower() == ACID_TOSS;
-    }
-
-    private void updateAcidToss() {
-        if (attackTimeDuring > 24) launchAcidToss();
-    }
-
-    private void launchAcidToss() {
-        setAttackTimeDuring(-20);
-        applyAcidTossCooldown();
-        if (!self.level().isClientSide()) {
-            LivingEntity origin = isPiloting() ? actionOrigin() : self;
-            HallucinatoryAcidProjectile projectile = new HallucinatoryAcidProjectile(self, self.level());
-            projectile.acidTossAlwaysExpires = !meltingMode;
-            projectile.setPos(origin.getX(), origin.getEyeY() - 0.1D, origin.getZ());
-            projectile.shootFromRotation(origin, origin.getXRot(), origin.getYRot(), -7.0F, 0.6F, 1.0F);
-            self.level().addFreshEntity(projectile);
-            playSoundIfPossible(self.level(),null, origin.blockPosition(), ModSounds.BLOCK_THROW_EVENT,
-                    SoundSource.PLAYERS, 1.0F, 1.0F);
-            if (self instanceof ServerPlayer player) {
-                S2CPacketUtil.sendGenericIntToClientPacket(player, PacketDataIndex.S2C_INT_ATD, -20);
-            }
-        }
-    }
-
-    private void applyAcidTossCooldown() {
-        setCooldown(PowerIndex.SKILL_2, ACID_TOSS_COOLDOWN_TICKS);
-        if (self instanceof ServerPlayer player) {
-            S2CPacketUtil.sendCooldownSyncPacket(player, PowerIndex.SKILL_2, ACID_TOSS_COOLDOWN_TICKS);
-        }
-    }
-
-    // Time Spark
-    private void timeSparkClient() {
-        if (!canExecuteMoveWithLevel(getTimeSparkLevel()) || !canAttack()
-                || onCooldown(TIME_SPARK_COOLDOWN)) return;
-        Entity target = rayCastEntity(actionOrigin(), 1.0F);
-        if (target instanceof LivingEntity) {
-            tryIntPower(TIME_SPARK, true, target.getId());
-            tryIntPowerPacket(TIME_SPARK, target.getId());
-            return;
-        }
-        LivingEntity origin = actionOrigin();
-        Vec3 eye = origin.getEyePosition(1.0F);
-        BlockHitResult hit = self.level().clip(new ClipContext(eye,
-                eye.add(origin.getViewVector(1.0F).scale(2.0D)),
-                ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, origin));
-        if (hit.getType() != HitResult.Type.BLOCK) return;
-        BlockPos pos = hit.getBlockPos();
-        if (!(self.level().getBlockState(pos).getBlock() instanceof CropBlock)) return;
-        tryBlockPosPower(TIME_SPARK, true, pos);
-        tryBlockPosPowerPacket(TIME_SPARK, pos);
-    }
-
-    private boolean useTimeSpark(int targetId) {
-        if (!canExecuteMoveWithLevel(getTimeSparkLevel())) return false;
-        LivingEntity origin = actionOrigin();
-        Entity target = self.level().getEntity(targetId);
-        if (!(target instanceof LivingEntity living) || target.is(self) || target.is(origin)
-                || !target.isAlive() || origin.distanceToSqr(target) > 4.0D
-                || !origin.hasLineOfSight(target)) return false;
-        if (!self.level().isClientSide()) {
-            if (living instanceof Mob mob) OldEffect.makeAdult(mob);
-            living.addEffect(new MobEffectInstance(ModEffects.OLD, 60, 0), self);
-        }
-        completeTimeSpark();
-        return true;
-    }
-
-    private boolean useTimeSparkCrop(BlockPos pos) {
-        if (!canExecuteMoveWithLevel(getTimeSparkLevel())) return false;
-        LivingEntity origin = actionOrigin();
-        if (origin.distanceToSqr(Vec3.atCenterOf(pos)) > 4.0D) return false;
-        BlockState state = self.level().getBlockState(pos);
-        if (!(state.getBlock() instanceof CropBlock growable)
-                || !growable.isValidBonemealTarget(self.level(), pos, state, false)) return false;
-        if (self.level() instanceof ServerLevel) {
-            timeSparkCropPos = pos.immutable();
-            timeSparkCropTicks = 60;
-        }
-        completeTimeSpark();
-        return true;
-    }
-
-    private void tickTimeSparkCropGrowth() {
-        if (timeSparkCropTicks <= 0 || timeSparkCropPos == null
-                || !(self.level() instanceof ServerLevel serverLevel)) return;
-        timeSparkCropTicks--;
-        BlockState state = serverLevel.getBlockState(timeSparkCropPos);
-        if (!(state.getBlock() instanceof CropBlock crop) || crop.isMaxAge(state)) {
-            timeSparkCropTicks = 0;
-            timeSparkCropPos = null;
-            return;
-        }
-        if (timeSparkCropTicks % 10 == 0) {
-            int age = Math.min(crop.getMaxAge(), crop.getAge(state) + 1);
-            serverLevel.setBlock(timeSparkCropPos, crop.getStateForAge(age), 3);
-            serverLevel.levelEvent(1505, timeSparkCropPos, 0);
-        }
-        if (timeSparkCropTicks == 0) timeSparkCropPos = null;
-    }
-
-    private void completeTimeSpark() {
-        int cooldown = ClientNetworking.getAppropriateConfig().whitesnakeSettings.timeSparkCooldown;
-        setCooldown(TIME_SPARK_COOLDOWN, cooldown);
-        if (self instanceof ServerPlayer player) {
-            S2CPacketUtil.sendCooldownSyncPacket(player, TIME_SPARK_COOLDOWN, cooldown);
-            LivingEntity origin = actionOrigin();
-            playSoundIfPossible(self.level(),null, origin.blockPosition(), ModSounds.WHITESNAKE_TIME_SPARK_EVENT,
-                    SoundSource.PLAYERS, 1.0F, 1.0F);
-        }
-    }
-
-    // Disc Steal
     private void discStealClient() {
         if (!meltingMode && canExecuteMoveWithLevel(getDiscStealLevel()) && !onCooldown(PowerIndex.SKILL_1)
                 && canImpale() && !hasBlock() && !hasEntity()) {
@@ -1577,247 +1954,273 @@ public class PowersWhitesnake extends BlockGrabPreset {
         setCooldown(PowerIndex.SKILL_1, cooldown);
     }
 
-    private int getMeltingModeLevel() {
-        return 2;
-    }
-
-    public int getHallucinatoryDisguiseLevel() {
-        return 3;
-    }
-
-    private int getAcidTossLevel() {
-        return 4;
-    }
-
-    public int getImpaleLevel() {
-        return 6;
-    }
-
-    private int getDiscStealLevel() {
-        return 5;
-    }
-
-    private int getTimeSparkLevel() {
-        return 7;
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putByte("WhitesnakeSelectedDisc", selectedDisc);
     }
 
     @Override
-    public byte getMaxLevel() {
-        return 7;
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.contains("WhitesnakeSelectedDisc")) setSelectedDisc(tag.getByte("WhitesnakeSelectedDisc"));
+    }
+
+    // Disc Toss
+    private static boolean isThrowableDisc(ItemStack stack) {
+        Item item = stack.getItem();
+        return item instanceof StandDiscItem || item instanceof AbstractBodyDiscItem
+                || item instanceof CommandDiscItem || item instanceof RecordItem;
     }
 
     @Override
-    public boolean setPowerOther(int move, int lastMove) {
-        if (move == PowerIndex.VAULT) {
-            return vault();
-        } else if (move == DISC_STEAL) {
-            return startDiscSteal();
-        } else if (move == ACID_TOSS) {
-            return startAcidToss();
-        } else if (move == PowerIndex.POWER_1_SNEAK) {
-            return impale();
-        } else if (move == PowerIndex.POWER_2_BLOCK) {
-            return phaseGrab();
-        } else if (move == PowerIndex.SNEAK_ATTACK_CHARGE) {
-            return setPowerFinalAttack();
-        } else if (move == PowerIndex.SNEAK_ATTACK) {
-            return setPowerSuperHit();
-        }
-        return super.setPowerOther(move, lastMove);
+    public boolean canImplantMusicDisc() {
+        return true;
     }
 
     @Override
-    public boolean tryIntPower(int move, boolean forced, int value) {
-        if (move == PowerIndex.SNEAK_ATTACK) chargedFinal = value;
-        if (meltingMode && (move == TIME_SPARK || move == DISC_SELECTION)) return false;
-        if (move == TIME_SPARK) return useTimeSpark(value);
-        if (move == ENTER_CONTROL_MODE) return enterControlModeAtCurrentPosition(value, false);
-        if (move == CONTROL_MODE_FROM_AUTO) return enterControlModeAtCurrentPosition(value, true);
-        if (move == AUTO_MODE_FOLLOW) return setAutoFollow(value != 0);
-        if (move == AUTO_MODE_ATTACK_TOGGLE) return setAutoAttack(value != 0);
-        if (move == AUTO_MODE_ATTACK) {
-            if (!autoMode) return false;
-            Entity target = self.level().getEntity(value);
-            StandEntity stand = getStandEntity(self);
-            double range = getMaxPilotRange() + 2.0D;
-            if (!(target instanceof LivingEntity living) || !living.isAlive() || living.isRemoved()
-                    || target.is(self) || target.is(stand) || self.distanceToSqr(target) > range * range) return false;
-            setAutoFollow(false);
-            autoMoveTarget = null;
-            manualAutoTargetId = target.getId();
-            if (!self.level().isClientSide()) self.setLastHurtMob(null);
-            return true;
+    public void onItemGrab() {
+        if (!self.level().isClientSide() && !isPiloting()
+                && self instanceof Player player
+                && isThrowableDisc(player.getInventory().getItem(grabInventorySlot))
+                && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof PucciVoice voice) {
+            voice.playDiscToss();
         }
-        if (move == AUTO_MODE) {
-            setAutoMode(value != 0);
-            return value == 0 || autoMode;
-        }
-        if (move == MELTING_MODE) {
-            if (value != 0 && !canExecuteMoveWithLevel(getMeltingModeLevel())) return false;
-            setMeltingMode(value != 0, true);
-            return true;
-        }
-        if (move == MELTING_HOVER) {
-            if (!(getStandEntity(self) instanceof WhitesnakeEntity whitesnake)) return false;
-            boolean hovering = value != 0 && meltingMode && isPiloting()
-                    && whitesnake.getMeltingHoverCharge() > 0;
-            whitesnake.setMeltingHovering(hovering);
-            return true;
-        }
-        if (move == MELTING_GRAVITY) {
-            if (!(getStandEntity(self) instanceof WhitesnakeEntity whitesnake)) return false;
-            Direction direction = MainUtil.getDirectionFromInt(Mth.clamp(value, 0, 5));
-            if (direction != Direction.DOWN && (!meltingMode || !isPiloting() || whitesnake.isMeltingHovering())) {
-                return false;
-            }
-            ((IGravityEntity) whitesnake).roundabout$setGravityDirection(direction);
-            return true;
-        }
-        if (move == CONTROL_DASH) return controlDash(value);
-        if (move == WHITESNAKE_INVENTORY) {
-            if (isPiloting()) return false;
-            if (!isClient() && self instanceof ServerPlayer player) {
-                if (isGuarding()) tryPower(PowerIndex.NONE, true);
-                WhitesnakeInventoryMenu.open(player);
-            }
-            return true;
-        }
-        if (move == DISC_SELECTION) {
-            setSelectedDisc(value);
-            if (!isClient() && self instanceof Player) saveDiscAndSync();
-        }
-        return super.tryIntPower(move, forced, value);
     }
 
-    private boolean enterControlModeAtCurrentPosition(int standId, boolean requireAutoMode) {
+    @Override
+    public boolean inventoryGrab() {
+        if (!(self instanceof Player player) || !WhitesnakeControlInventory.isActive(player)) {
+            return super.inventoryGrab();
+        }
+        if (self.level().isClientSide()) {
+            setAttackTimeDuring(0);
+            setActivePower(PowerIndex.POWER_2);
+            return true;
+        }
+
         StandEntity stand = getStandEntity(self);
-        if ((requireAutoMode && !autoMode) || stand == null || stand.getId() != standId) return false;
-        Vec3 position = stand.position();
-        float yaw = stand.getYRot();
-        float pitch = stand.getXRot();
-        setPiloting(standId);
-        restoreStandTransform(stand, position, yaw, pitch);
-        return isPiloting();
+        ItemStack stack = self.getMainHandItem();
+        if (!isUsableStand(stand) || !isThrowableDisc(stack)) {
+            setPowerNone();
+            return false;
+        }
+
+        stand.canAcquireHeldItem = true;
+        stand.setHeldItem(stack.copyWithCount(1));
+        playSoundIfPossible(self.level(),null, self.blockPosition(), ModSounds.BLOCK_GRAB_EVENT,
+                SoundSource.PLAYERS, 1.7F, 1.3F);
+        setActivePower(PowerIndex.POWER_2_SNEAK);
+        setAttackTimeDuring(0);
+        poseStand(OffsetIndex.FOLLOW_NOLEAN);
+        animateStand(StandEntity.ITEM_GRAB);
+        stack.shrink(1);
+        return true;
     }
 
     @Override
-    public void updatePowerInt(byte activePower, int data) {
-        if (activePower == AUTO_MODE_ATTACK_TOGGLE) {
-            autoAttack = autoMode && data != 0;
-            return;
-        }
-        if (activePower == AUTO_MODE_FOLLOW) {
-            autoFollow = autoMode && data != 0;
-            return;
-        }
-        if (activePower == AUTO_MODE) {
-            setAutoMode(data != 0);
-            return;
-        }
-        if (activePower == RETREAT_MODE) {
-            isRetreating = data != 0;
-            if (isRetreating && !getStandUserSelf().roundabout$getActive()) {
-                getStandUserSelf().roundabout$setActive(true);
-            }
-            return;
-        }
-        if (activePower == ENTER_CONTROL_MODE && data == 0) {
-            setPiloting(0);
-            if (self.level().isClientSide()) WhitesnakeControlClient.exit();
-            return;
-        }
-        super.updatePowerInt(activePower, data);
+    public boolean throwObject(ItemStack item) {
+        if (!isPiloting()) return super.throwObject(item);
+        LivingEntity stand = getPilotingStand();
+        if (!(stand instanceof WhitesnakeEntity)) return super.throwObject(item);
+
+        int cooldown = ClientNetworking.getAppropriateConfig().generalStandSettings.objectThrowCooldown;
+        setCooldown(PowerIndex.SKILL_2, cooldown);
+        Vec3 origin = new Vec3(stand.getX(), stand.getEyeY() - 0.1D, stand.getZ());
+        return ThrownObjectEntity.throwAnObject(self, canSnipe(), item, getShotAccuracy(),
+                getBundleAccuracy(), getThrowAngle(), getThrowAngle2(), getThrowAngle3(),
+                getCanPlace(), getThrowStyleType(), stand.getXRot(), stand.getYRot(), origin,
+                true, 1.0F, true);
     }
 
-    @Override
-    public void updateUniqueMoves() {
-        if (getActivePower() == DISC_STEAL) updateDiscSteal();
-        else if (getActivePower() == ACID_TOSS) updateAcidToss();
-        else if (getActivePower() == PowerIndex.POWER_1_SNEAK) updateImpale();
-        else if (getActivePower() == PowerIndex.SNEAK_ATTACK_CHARGE) updateFinalAttackCharge();
-        else if (getActivePower() == PowerIndex.SNEAK_ATTACK) updateFinalAttack();
-        super.updateUniqueMoves();
-    }
-
-    @Override
-    public boolean tryPower(int move, boolean forced) {
+    // Force Insert
+    private boolean startForceInsert() {
+        if (!(self instanceof ServerPlayer player) || meltingMode || autoMode || isRetreating
+                || activePower != PowerIndex.NONE || !canExecuteMoveWithLevel(getForceInsertLevel())
+                || onCooldown(FORCE_INSERT_COOLDOWN) || hasBlock() || hasEntity()
+                || isThrowableDisc(self.getMainHandItem())) return false;
         StandEntity stand = getStandEntity(self);
-        if (move != PowerIndex.POWER_2_BLOCK && stand != null) stand.setFadePercent(100);
-        if (moveStarted) moveStarted = false;
-        if (move == PowerIndex.BARRAGE_CHARGE_2 || move == PowerIndex.BARRAGE_2) return false;
-        if (isControlHovering() && isHoverRestrictedPower(move)) return false;
-        if (meltingMode && isMeltingRestrictedPower(move)) return false;
-        return super.tryPower(move, forced);
+        if (!isUsableStand(stand) || !((StandUser) self).roundabout$getActive()
+                || WhitesnakeControlInventory.get(player).stream().noneMatch(stack ->
+                stack.getItem() instanceof CommandDiscItem || stack.getItem() instanceof RecordItem
+                        || stack.getItem() instanceof MemoryDiscItem || stack.getItem() instanceof StandDiscItem)) return false;
+
+        LivingEntity origin = actionOrigin();
+        forceInsertPiloting = isPiloting();
+        forceInsertDirection = origin.getViewVector(1.0F).normalize();
+        forceInsertOrigin = forceInsertPiloting ? stand.position()
+                : self.position().add(Vec3.directionFromRotation(0, self.getYHeadRot()).scale(1.25D));
+        setActivePower(FORCE_INSERT);
+        setAttackTimeDuring(0);
+        poseStand(OffsetIndex.LOOSE);
+        restoreStandTransform(stand, forceInsertOrigin, origin.getYHeadRot(), origin.getXRot());
+        animateStand(WhitesnakeEntity.FORCE_INSERT_WINDUP);
+        return true;
     }
 
-    private static boolean isHoverRestrictedPower(int move) {
-        return switch (move) {
-            case PowerIndex.ATTACK, PowerIndex.BARRAGE_CHARGE, PowerIndex.BARRAGE,
-                    PowerIndex.SNEAK_ATTACK_CHARGE, PowerIndex.SNEAK_ATTACK,
-                    PowerIndex.POWER_1_SNEAK, DISC_STEAL, ACID_TOSS -> true;
-            default -> false;
-        };
-    }
-
-    private static boolean isMeltingRestrictedPower(int move) {
-        return switch (move) {
-            case PowerIndex.ATTACK, DISC_STEAL,
-                    PowerIndex.BARRAGE_CHARGE, PowerIndex.BARRAGE,
-                    PowerIndex.SNEAK_ATTACK_CHARGE, PowerIndex.SNEAK_ATTACK,
-                    PowerIndex.POWER_1_SNEAK -> true;
-            default -> false;
-        };
-    }
-
-    @Override
-    public void tickPower() {
-        if (self instanceof Player player && self.level().isClientSide() && isPacketPlayer()) {
-            int controlledId = ((IPlayerEntity) player).roundabout$getControlling();
-            Entity controlled = self.level().getEntity(controlledId);
-            if (controlled instanceof LivingEntity living && living.isAlive() && !living.isRemoved()) {
-                if (!isWithinRemoteRange(living)) {
-                    exitControlModeClient();
-                } else {
-                    WhitesnakeControlClient.enforceCamera(living);
-                }
-            } else if (controlledId != 0) {
-                exitControlModeClient();
-            } else {
-                WhitesnakeControlClient.exitIfInactive();
-            }
-        }
-        if (!self.level().isClientSide()) {
-            if (wsvoiceAcidTossCooldown > 0) wsvoiceAcidTossCooldown--;
-            tickTimeSparkCropGrowth();
-            tickControlModeServer();
-            if (autoMode) tickAutoMode();
-            if (isRetreating) tickRetreatMode();
-        }
-        if (forwardBarrage && !isBarrageAttacking()) forwardBarrage = false;
-        super.tickPower();
-    }
-
-    @Override
-    public void tickPowerEnd() {
-        super.tickPowerEnd();
-        if (!self.isAlive() || self.isRemoved()) return;
-        if (forwardBarrage && attackTimeDuring >= 0 && isBarrageAttacking()) {
-            tickForwardBarrage();
-        } else if (activePower == PowerIndex.POWER_2_BLOCK) {
-            tickPhaseGrab();
-        }
-    }
-
-    private void tickForwardBarrage() {
-        if (self.level().isClientSide()) return;
+    private void tickForceInsert() {
         StandEntity stand = getStandEntity(self);
-        if (stand == null) return;
-        double speed = moveStarted ? 0.12D : 0.0075D;
-        stand.setPos(stand.getPosition(1).add(stand.getForward().scale(speed)));
-        if (stand.isTechnicallyInWall()
-                || stand.position().distanceTo(self.position()) > FORWARD_BARRAGE_RANGE) {
+        if (!isUsableStand(stand) || forceInsertOrigin == null || meltingMode || autoMode || isRetreating
+                || forceInsertPiloting != isPiloting() || !((StandUser) self).roundabout$getActive()) {
             ((StandUser) self).roundabout$tryPower(PowerIndex.NONE, true);
+            return;
         }
+        if (forceInsertTarget != null) {
+            if (forceInsertTarget.isAlive() && !forceInsertTarget.isRemoved()
+                    && forceInsertTarget.level() == self.level()
+                    && forceInsertTarget.distanceToSqr(forceInsertGrabPosition) < 9) {
+                forceInsertGrabTicks++;
+                double lift = (0.25D + Math.max(0.0D, 1.8D - forceInsertTarget.getBbHeight()))
+                        * Math.min(forceInsertGrabTicks, FORCE_INSERT_GRAB_TICKS) / FORCE_INSERT_GRAB_TICKS;
+                Vec3 position = forceInsertGrabPosition.add(0, lift, 0);
+                if (forceInsertTarget.distanceToSqr(position) > 0.0001D
+                        && !self.level().getBlockCollisions(forceInsertTarget, forceInsertTarget.getBoundingBox()
+                        .move(position.subtract(forceInsertTarget.position()))).iterator().hasNext()) {
+                    forceInsertTarget.teleportTo(position.x, position.y, position.z);
+                }
+                forceInsertTarget.setDeltaMovement(Vec3.ZERO);
+                forceInsertTarget.resetFallDistance();
+                if (forceInsertGrabTicks == FORCE_INSERT_GRAB_TICKS) animateStand(WhitesnakeEntity.FORCE_INSERT_HOLD);
+                if (forceInsertGrabTicks < FORCE_INSERT_GRAB_TICKS + FORCE_INSERT_HOLD_TICKS) return;
+                tryForceInsertDisc((Player) self, forceInsertTarget);
+            }
+            ((StandUser) self).roundabout$tryPower(PowerIndex.NONE, true);
+            return;
+        }
+        if (attackTimeDuring <= FORCE_INSERT_WINDUP_TICKS) return;
+        double traveled = (attackTimeDuring - FORCE_INSERT_WINDUP_TICKS - 1) * FORCE_INSERT_SPEED;
+        Vec3 next = forceInsertOrigin.add(forceInsertDirection.scale(Math.min(traveled + FORCE_INSERT_SPEED, FORCE_INSERT_RANGE)));
+        if (traveled >= FORCE_INSERT_RANGE || forceInsertPiloting &&
+                (MainUtil.cheapDistanceTo2(next.x, next.z, self.getX(), self.getZ()) > getMaxPilotRange()
+                        || Math.abs(next.y - self.getY()) > getMaxPilotVerticalRange())) {
+            ((StandUser) self).roundabout$tryPower(PowerIndex.NONE, true);
+            return;
+        }
+        AABB sweep = stand.getBoundingBox().expandTowards(next.subtract(stand.position())).inflate(0.6D);
+        stand.setPos(next);
+        animateStand(WhitesnakeEntity.FORCE_INSERT_RUN);
+        LivingEntity target = null;
+        for (LivingEntity living : self.level().getEntitiesOfClass(LivingEntity.class, sweep)) {
+            if (living == self || living instanceof StandEntity || !living.isAlive() || living.isInvulnerable()
+                    || !living.isAttackable() || !living.isPickable() || living.isSpectator()
+                    || living instanceof Player player && (player.isCreative() || !((Player) self).canHarmPlayer(player))
+                    || WhitesnakeDiscUtil.isDiscBlacklisted(living) || !stand.getSensing().hasLineOfSight(living)) continue;
+            if (target == null || living.distanceToSqr(forceInsertOrigin) < target.distanceToSqr(forceInsertOrigin)) target = living;
+        }
+        if (target == null) return;
+        if (target.isBlocking() && target.getViewVector(1.0F).dot(new Vec3(forceInsertDirection.x, 0, forceInsertDirection.z)) <= 0) {
+            self.level().broadcastEntityEvent(target, (byte) 29);
+            ((StandUser) self).roundabout$tryPower(PowerIndex.NONE, true);
+            return;
+        }
+        forceInsertTarget = target;
+        forceInsertGrabPosition = target.position();
+        forceInsertGrabTicks = 0;
+        Vec3 direction = new Vec3(forceInsertDirection.x, 0, forceInsertDirection.z).normalize();
+        if (direction.lengthSqr() < 1.0E-4D) direction = Vec3.directionFromRotation(0, stand.getYRot());
+        Vec3 position = forceInsertGrabPosition.subtract(direction.scale(target.getBbWidth() * 0.5D + 0.5D)).add(0, 0.1D, 0);
+        if (!forceInsertPiloting || (MainUtil.cheapDistanceTo2(position.x, position.z, self.getX(), self.getZ()) <= getMaxPilotRange()
+                && Math.abs(position.y - self.getY()) <= getMaxPilotVerticalRange())) {
+            restoreStandTransform(stand, position, (float) Math.toDegrees(Math.atan2(-direction.x, direction.z)), 0);
+        }
+        animateStand(WhitesnakeEntity.FORCE_INSERT_GRAB);
+        if (((StandUser) target).roundabout$getDazeTime() < FORCE_INSERT_GRAB_TICKS + FORCE_INSERT_HOLD_TICKS) {
+            setDazed(target, (byte) (FORCE_INSERT_GRAB_TICKS + FORCE_INSERT_HOLD_TICKS));
+        }
+        if (target instanceof Mob mob) mob.getNavigation().stop();
+        target.setDeltaMovement(Vec3.ZERO);
+        target.hurtMarked = true;
+    }
+
+    private void tryForceInsertDisc(Player player, LivingEntity target) {
+        List<ItemStack> inventory = WhitesnakeControlInventory.get(player);
+        for (int slot = inventory.size() - 1; slot >= 0; slot--) {
+            ItemStack stack = inventory.get(slot);
+            ItemStack disc = stack.copyWithCount(1);
+            boolean applied;
+            if (stack.getItem() instanceof CommandDiscItem command) {
+                applied = command.applyCommand(target, player, disc);
+            } else if (stack.getItem() instanceof RecordItem) {
+                applied = MusicDiscController.implant(disc, target, player);
+            } else if (stack.getItem() instanceof MemoryDiscItem memory) {
+                applied = !((DiscBearer) target).roundabout$ownsMemoryDisc()
+                        && memory.implantFromThrow(disc, target, player);
+            } else if (stack.getItem() instanceof StandDiscItem standDisc) {
+                StandUser user = (StandUser) target;
+                if (standDisc.canImplantInto(target)) {
+                    applied = StandArrowItem.grantStand(disc, target);
+                } else {
+                    applied = target.addEffect(new MobEffectInstance(ModEffects.STAND_VIRUS, 200, 0), player);
+                    if (applied) {
+                        user.roundabout$setRejectionStandDisc(disc);
+                        standDisc.generateStandPowerRejection(target);
+                    }
+                }
+                if (applied) target.level().playSound(null, target.blockPosition(), ModSounds.WHITESNAKE_DISC_INSERT_EVENT,
+                        SoundSource.PLAYERS, 1.0F, 1.0F);
+            } else continue;
+            if (applied) {
+                stack.shrink(1);
+                return;
+            }
+        }
+    }
+
+    @Override
+    public void setActivePower(byte move) {
+        // Clean up whenever Force Insert ends or interupted.
+        if (activePower == FORCE_INSERT && move != FORCE_INSERT && forceInsertOrigin != null) {
+            endForceInsert();
+        }
+        super.setActivePower(move);
+    }
+
+    private void endForceInsert() {
+        if (self instanceof ServerPlayer player) {
+            StandEntity stand = getStandEntity(self);
+            if (forceInsertPiloting && isUsableStand(stand)) {
+                if (stand.level().getBlockCollisions(stand, stand.getBoundingBox()).iterator().hasNext()) {
+                    stand.setPos(forceInsertOrigin);
+                }
+                S2CPacketUtil.sendBlipPacket(player, (byte) 2, stand.getId(), stand.position().toVector3f());
+            }
+            setCooldown(FORCE_INSERT_COOLDOWN, FORCE_INSERT_COOLDOWN_TICKS);
+            S2CPacketUtil.sendCooldownSyncPacket(player, FORCE_INSERT_COOLDOWN, FORCE_INSERT_COOLDOWN_TICKS);
+        }
+        forceInsertOrigin = null;
+        forceInsertTarget = null;
+    }
+
+    // Phase Grab
+    private void phaseGrabClient() {
+        if (hasBlock() || hasEntity() || activePower == PowerIndex.POWER_2_BLOCK) {
+            return;
+        }
+        if (!onCooldown(PHASE_GRAB_COOLDOWN)) {
+            ((StandUser) self).roundabout$tryPower(PowerIndex.POWER_2_BLOCK, true);
+            tryPowerPacket(PowerIndex.POWER_2_BLOCK);
+        }
+    }
+
+    private boolean phaseGrab() {
+        StandEntity stand = getStandEntity(self);
+        if (stand == null) return false;
+        animateStand(StandEntity.PHASE_GRAB);
+        setAttackTimeDuring(0);
+        stand.setFadePercent(50);
+        setActivePower(PowerIndex.POWER_2_BLOCK);
+        poseStand(OffsetIndex.LOOSE);
+
+        Vec2 playerRotation = new Vec2(self.getYHeadRot() % 360.0F, self.getXRot());
+        Direction gravity = ((IGravityEntity) self).roundabout$getGravityDirection();
+        Vec2 worldRotation = RotationUtil.rotPlayerToWorld(playerRotation, gravity);
+        Vec3 heightOffset = RotationUtil.vecPlayerToWorld(new Vec3(0.0D, 0.25D, 0.0D), gravity);
+        stand.setYRot(playerRotation.x);
+        stand.setXRot(playerRotation.y);
+        phaseGrabOffset = DamageHandler.getRotationVector(worldRotation.y, worldRotation.x)
+                .scale(1.8D).add(heightOffset);
+        stand.setPos(self.position().add(phaseGrabOffset));
+        return true;
     }
 
     private void tickPhaseGrab() {
@@ -1907,413 +2310,109 @@ public class PowersWhitesnake extends BlockGrabPreset {
         }
     }
 
-    private boolean phaseGrab() {
-        StandEntity stand = getStandEntity(self);
-        if (stand == null) return false;
-        animateStand(StandEntity.PHASE_GRAB);
-        setAttackTimeDuring(0);
-        stand.setFadePercent(50);
-        setActivePower(PowerIndex.POWER_2_BLOCK);
-        poseStand(OffsetIndex.LOOSE);
+    // Time Spark
+    private void timeSparkClient() {
+        if (!canExecuteMoveWithLevel(getTimeSparkLevel()) || !canAttack()
+                || onCooldown(TIME_SPARK_COOLDOWN)) return;
+        Entity target = rayCastEntity(actionOrigin(), 1.0F);
+        if (target instanceof LivingEntity) {
+            tryIntPower(TIME_SPARK, true, target.getId());
+            tryIntPowerPacket(TIME_SPARK, target.getId());
+            return;
+        }
+        LivingEntity origin = actionOrigin();
+        Vec3 eye = origin.getEyePosition(1.0F);
+        BlockHitResult hit = self.level().clip(new ClipContext(eye,
+                eye.add(origin.getViewVector(1.0F).scale(2.0D)),
+                ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, origin));
+        if (hit.getType() != HitResult.Type.BLOCK) return;
+        BlockPos pos = hit.getBlockPos();
+        if (!(self.level().getBlockState(pos).getBlock() instanceof CropBlock)) return;
+        tryBlockPosPower(TIME_SPARK, true, pos);
+        tryBlockPosPowerPacket(TIME_SPARK, pos);
+    }
 
-        Vec2 playerRotation = new Vec2(self.getYHeadRot() % 360.0F, self.getXRot());
-        Direction gravity = ((IGravityEntity) self).roundabout$getGravityDirection();
-        Vec2 worldRotation = RotationUtil.rotPlayerToWorld(playerRotation, gravity);
-        Vec3 heightOffset = RotationUtil.vecPlayerToWorld(new Vec3(0.0D, 0.25D, 0.0D), gravity);
-        stand.setYRot(playerRotation.x);
-        stand.setXRot(playerRotation.y);
-        phaseGrabOffset = DamageHandler.getRotationVector(worldRotation.y, worldRotation.x)
-                .scale(1.8D).add(heightOffset);
-        stand.setPos(self.position().add(phaseGrabOffset));
+    private boolean useTimeSpark(int targetId) {
+        if (!canExecuteMoveWithLevel(getTimeSparkLevel())) return false;
+        LivingEntity origin = actionOrigin();
+        Entity target = self.level().getEntity(targetId);
+        if (!(target instanceof LivingEntity living) || target.is(self) || target.is(origin)
+                || !target.isAlive() || origin.distanceToSqr(target) > 4.0D
+                || !origin.hasLineOfSight(target)) return false;
+        if (!self.level().isClientSide()) {
+            if (living instanceof Mob mob) OldEffect.makeAdult(mob);
+            living.addEffect(new MobEffectInstance(ModEffects.OLD, 60, 0), self);
+        }
+        completeTimeSpark();
         return true;
     }
 
-    private void tickControlModeServer() {
-        if (!(self instanceof ServerPlayer player)) return;
-        int controlledId = ((IPlayerEntity) player).roundabout$getControlling();
-        if (controlledId == 0) return;
-        StandEntity stand = getStandEntity(self);
-        Entity controlled = self.level().getEntity(controlledId);
-        boolean valid = stand != null && controlled != null && controlled.is(stand)
-                && stand.isAlive() && !stand.isRemoved()
-                && ((StandUser) self).roundabout$getActive()
-                && isWithinRemoteRange(stand);
-        if (valid) return;
-        setPiloting(0);
-        S2CPacketUtil.sendIntPowerDataPacket(player, ENTER_CONTROL_MODE, 0);
+    private boolean useTimeSparkCrop(BlockPos pos) {
+        if (!canExecuteMoveWithLevel(getTimeSparkLevel())) return false;
+        LivingEntity origin = actionOrigin();
+        if (origin.distanceToSqr(Vec3.atCenterOf(pos)) > 4.0D) return false;
+        BlockState state = self.level().getBlockState(pos);
+        if (!(state.getBlock() instanceof CropBlock growable)
+                || !growable.isValidBonemealTarget(self.level(), pos, state, false)) return false;
+        if (self.level() instanceof ServerLevel) {
+            timeSparkCropPos = pos.immutable();
+            timeSparkCropTicks = 60;
+        }
+        completeTimeSpark();
+        return true;
     }
 
-    private void tickRetreatMode() {
-        if (!(getStandEntity(self) instanceof WhitesnakeEntity stand)
-                || !stand.isAlive() || stand.isRemoved()
-                || !((StandUser) self).roundabout$getActive()) {
+    private void tickTimeSparkCropGrowth() {
+        if (timeSparkCropTicks <= 0 || timeSparkCropPos == null
+                || !(self.level() instanceof ServerLevel serverLevel)) return;
+        timeSparkCropTicks--;
+        BlockState state = serverLevel.getBlockState(timeSparkCropPos);
+        if (!(state.getBlock() instanceof CropBlock crop) || crop.isMaxAge(state)) {
+            timeSparkCropTicks = 0;
+            timeSparkCropPos = null;
             return;
         }
-
-        stand.setTarget(null);
-        double distance = stand.distanceTo(self);
-        boolean sprinting = distance > 3.0D;
-        updateAutoModeSpeed(stand, sprinting);
-
-        retreatTicks++;
-
-        if (distance > 2.5D && retreatTicks < 280) {
-            stand.getNavigation().moveTo(self, sprinting ? 1.5D : 1.0D);
-            stand.getLookControl().setLookAt(self, 30.0F, 30.0F);
-            rotateAutoStandToward(stand, self);
-        } else {
-            stand.getNavigation().stop();
-            stand.setOffsetType(OffsetIndex.FOLLOW);
-            isRetreating = false;
-            resetRemoteStandMovement(stand);
-            stopRetreatModeServer();
-            stand.setRetreatMode(false);
-            retreatTicks = -1;
+        if (timeSparkCropTicks % 10 == 0) {
+            int age = Math.min(crop.getMaxAge(), crop.getAge(state) + 1);
+            serverLevel.setBlock(timeSparkCropPos, crop.getStateForAge(age), 3);
+            serverLevel.levelEvent(1505, timeSparkCropPos, 0);
         }
-
+        if (timeSparkCropTicks == 0) timeSparkCropPos = null;
     }
 
-    // Auto Mode AI
-    private void tickAutoMode() {
-        if (!(getStandEntity(self) instanceof WhitesnakeEntity stand)
-                || !stand.isAlive() || stand.isRemoved()
-                || !((StandUser) self).roundabout$getActive()) {
-            stopAutoModeServer();
-            return;
-        }
-        if (!isWithinRemoteRange(stand)) {
-            stopAutoModeServer();
-            return;
-        }
-
-        LivingEntity target = getAutoAttackTarget(stand);
-        if (target != null) autoMoveTarget = null;
-
-        if (autoMoveTarget != null) {
-            stand.setTarget(null);
-            double distance = stand.position().distanceTo(autoMoveTarget);
-            boolean sprinting = distance > 3.0D;
-            updateAutoModeSpeed(stand, sprinting);
-            if (distance > 1.0D) {
-                stand.getNavigation().moveTo(autoMoveTarget.x, autoMoveTarget.y, autoMoveTarget.z,
-                        sprinting ? 1.5D : 1.0D);
-                stand.getLookControl().setLookAt(autoMoveTarget.x, autoMoveTarget.y + 1.0D,
-                        autoMoveTarget.z, 30.0F, 30.0F);
-                rotateAutoStandToward(stand, autoMoveTarget);
-            } else {
-                stand.getNavigation().stop();
-                stand.setSprinting(false);
-            }
-            return;
-        }
-
-        if (target == null) {
-            stand.setTarget(null);
-            if (autoFollow && stand.distanceTo(self) > 3.0F) {
-                updateAutoModeSpeed(stand, true);
-                stand.getNavigation().moveTo(self, 1.5D);
-            } else {
-                stand.getNavigation().stop();
-                stand.setSprinting(false);
-            }
-            if (autoFollow) {
-                stand.getLookControl().setLookAt(self, 30.0F, 30.0F);
-                rotateAutoStandToward(stand, self);
-            }
-            return;
-        }
-
-        if (autoFollow) setAutoFollow(false);
-        stand.setTarget(target);
-        stand.getLookControl().setLookAt(target, 30.0F, 30.0F);
-        rotateAutoStandToward(stand, target);
-        double distance = stand.distanceTo(target);
-        boolean sprinting = distance > CONTROL_PUNCH_RANGE;
-        updateAutoModeSpeed(stand, sprinting);
-        if (sprinting) {
-            stand.getNavigation().moveTo(target, 1.5D);
-            return;
-        }
-
-        stand.getNavigation().stop();
-        if (stand.hasLineOfSight(target)
-                && (getActivePower() == PowerIndex.NONE || getActivePower() == PowerIndex.ATTACK)) {
-            if (getActivePower() == PowerIndex.NONE && !onCooldown(PowerIndex.SKILL_1_SNEAK) && canImpale()
-                    && self.getRandom().nextFloat() < 0.12F) {
-                tryPower(PowerIndex.POWER_1_SNEAK, true);
-            } else if (canAttack()) {
-                tryPower(PowerIndex.ATTACK, true);
-            }
+    private void completeTimeSpark() {
+        int cooldown = ClientNetworking.getAppropriateConfig().whitesnakeSettings.timeSparkCooldown;
+        setCooldown(TIME_SPARK_COOLDOWN, cooldown);
+        if (self instanceof ServerPlayer player) {
+            S2CPacketUtil.sendCooldownSyncPacket(player, TIME_SPARK_COOLDOWN, cooldown);
+            LivingEntity origin = actionOrigin();
+            playSoundIfPossible(self.level(),null, origin.blockPosition(), ModSounds.WHITESNAKE_TIME_SPARK_EVENT,
+                    SoundSource.PLAYERS, 1.0F, 1.0F);
         }
     }
 
-    private void updateAutoModeSpeed(WhitesnakeEntity stand, boolean sprinting) {
-        stand.setSprinting(sprinting);
-        stand.setSpeed(sprinting ? 0.3F : 0.2F);
-    }
-
-    private LivingEntity getAutoAttackTarget(StandEntity stand) {
-        LivingEntity target = null;
-        if (manualAutoTargetId >= 0) {
-            Entity manual = self.level().getEntity(manualAutoTargetId);
-            if (manual instanceof LivingEntity living && living.isAlive() && !living.isRemoved()) {
-                target = living;
-            } else {
-                manualAutoTargetId = -1;
-            }
-        }
-        if (target == null && manualAutoTargetId < 0 && autoAttack) target = self.getLastHurtMob();
-        if (target == null || stand == null || !target.isAlive() || target.isRemoved()
-                || target.level() != stand.level() || target.is(self) || target.is(stand)
-                || MainUtil.cheapDistanceTo2(target.getX(), target.getZ(), self.getX(), self.getZ()) > getMaxPilotRange()
-                || Math.abs(target.getY() - self.getY()) > getMaxPilotVerticalRange()) {
-            return null;
-        }
-        return target;
-    }
-
-    private void rotateAutoStandToward(WhitesnakeEntity stand, Entity target) {
-        applyAutoStandRotation(stand, getLookAtEntityYaw(stand, target));
-    }
-
-    private void rotateAutoStandToward(WhitesnakeEntity stand, Vec3 target) {
-        applyAutoStandRotation(stand, getLookAtPlaceYaw(stand, target));
-    }
-
-    private static void applyAutoStandRotation(WhitesnakeEntity stand, float targetYaw) {
-        float bodyYaw = Mth.rotLerp(0.3F, stand.yBodyRot, targetYaw);
-        float headYaw = Mth.rotLerp(0.45F, stand.getYHeadRot(), targetYaw);
-        stand.setYRot(bodyYaw);
-        stand.setYBodyRot(bodyYaw);
-        stand.setYHeadRot(headYaw);
-    }
-
-    @Override
-    public boolean isAttackIneptVisually(byte activeP, int slot) {
-        if (isRetreating) {
-            return slot < 3;
-        }
-
-        return super.isAttackIneptVisually(activeP, slot);
-    }
-
-    @Override
-    public boolean isAttackInept(byte activePower) {
-        if (autoMode) return autoModeAttackDisabled();
-        return super.isAttackInept(activePower);
-    }
-
-    @Override
-    public boolean shouldReset(byte activePower) {
-        if (autoMode) return autoModeAttackDisabled();
-        return super.shouldReset(activePower);
-    }
-
-    private boolean autoModeAttackDisabled() {
-        return isDazed(self) || ((TimeStop) self.level()).CanTimeStopEntity(self);
-    }
-
-    @Override
-    public void tickMobAI(LivingEntity attackTarget) {
-        if (mobAbilityDecisionCooldown > 0) mobAbilityDecisionCooldown--;
-        if (getActivePower() == PowerIndex.GUARD) {
-            if (--mobGuardTicks <= 0) ((StandUser) self).roundabout$tryPower(PowerIndex.NONE, true);
-            return;
-        }
-        if (autoMode) {
-            if (attackTarget != null && attackTarget.isAlive()) manualAutoTargetId = attackTarget.getId();
-            if (--mobAutoModeTicks <= 0) setAutoMode(false);
-            return;
-        }
-        if (attackTarget == null || !attackTarget.isAlive() || isDazed(self)) return;
-
-        double distance = attackTarget.distanceTo(self);
-        if (isBarrageAttacking() && distance > 2.0D && attackTimeDuring > 4) {
-            forwardBarrage = true;
-        }
-        if (getActivePower() != PowerIndex.NONE || distance <= 12.0D) rotateMobHead(attackTarget);
-        if (getActivePower() != PowerIndex.NONE || attackTimeDuring > -1 || mobAbilityDecisionCooldown > 0) {
-            return;
-        }
-
-        Entity closeTarget = getTargetEntity(self, impaleRange);
-        boolean closeAndAimed = closeTarget != null && closeTarget.is(attackTarget);
-        double roll = self.getRandom().nextDouble();
-
-        if (distance <= 5.0D && roll < 0.06D) {
-            ((StandUser) self).roundabout$tryPower(PowerIndex.GUARD, true);
-            if (getActivePower() == PowerIndex.GUARD) {
-                mobGuardTicks = 12 + self.getRandom().nextInt(13);
-                mobAbilityDecisionCooldown = mobGuardTicks;
-                return;
-            }
-        }
-        if (distance <= 12.0D && roll >= 0.06D && roll < 0.07D) {
-            setAutoMode(true);
-            if (autoMode) {
-                manualAutoTargetId = attackTarget.getId();
-                mobAutoModeTicks = 120 + self.getRandom().nextInt(121);
-                return;
-            }
-        }
-        if (distance > 4.0D && distance <= 14.0D && self.onGround()
-                && !onCooldown(PowerIndex.GLOBAL_DASH) && roll < 0.20D) {
-            mobDashToward(attackTarget);
-            mobAbilityDecisionCooldown = 24;
-            return;
-        }
-        if (distance <= 12.0D && self.hasLineOfSight(attackTarget)
-                && !onCooldown(PowerIndex.SKILL_2) && roll < 0.34D) {
-            int skillTwoMove = ACID_TOSS;
-            ((StandUser) self).roundabout$tryPower(skillTwoMove, true);
-            if (getActivePower() == skillTwoMove) {
-                mobAbilityDecisionCooldown = 50;
-                return;
-            }
-        }
-        if (closeAndAimed && !onCooldown(PowerIndex.SKILL_1) && roll < 0.46D) {
-            setSelectedDisc(WhitesnakeDiscUtil.randomEnabledDisc(self.getRandom()));
-            ((StandUser) self).roundabout$tryPower(DISC_STEAL, true);
-            if (getActivePower() == DISC_STEAL) {
-                mobAbilityDecisionCooldown = 45;
-                return;
-            }
-        }
-        if (closeAndAimed && !onCooldown(PowerIndex.SKILL_1_SNEAK) && canImpale() && roll < 0.58D) {
-            ((StandUser) self).roundabout$tryPower(PowerIndex.POWER_1_SNEAK, true);
-            if (getActivePower() == PowerIndex.POWER_1_SNEAK) {
-                mobAbilityDecisionCooldown = 40;
-                return;
-            }
-        }
-        if (closeAndAimed && roll < 0.70D) {
-            ((StandUser) self).roundabout$tryPower(PowerIndex.SNEAK_ATTACK_CHARGE, true);
-            if (getActivePower() == PowerIndex.SNEAK_ATTACK_CHARGE) {
-                mobAbilityDecisionCooldown = getMaxSuperHitTime() + 25;
-                return;
-            }
-        }
-        if (closeAndAimed && roll < 0.84D) {
-            ((StandUser) self).roundabout$tryPower(PowerIndex.BARRAGE_CHARGE, true);
-            if (getActivePower() == PowerIndex.BARRAGE_CHARGE) {
-                mobAbilityDecisionCooldown = 35;
-                return;
-            }
-        }
-        if (closeAndAimed) {
-            ((StandUser) self).roundabout$tryPower(PowerIndex.ATTACK, true);
-            mobAbilityDecisionCooldown = 4;
-        }
-    }
-
-    private void mobDashToward(LivingEntity target) {
-        float yaw = getLookAtEntityYaw(self, target);
-        self.setYRot(yaw);
-        self.setYHeadRot(yaw);
-        setCooldown(PowerIndex.GLOBAL_DASH, 40);
-        MainUtil.takeUnresistableKnockbackWithY(self, 0.91F,
-                Mth.sin(yaw * Mth.DEG_TO_RAD), Mth.sin(-20.0F * Mth.DEG_TO_RAD),
-                -Mth.cos(yaw * Mth.DEG_TO_RAD));
-        playSoundIfPossible(self.level(),null, self.blockPosition(), ModSounds.DODGE_EVENT,
-                SoundSource.PLAYERS, 1.5F, 1.0F);
-    }
-
-    @Override
-    public boolean tryBlockPosPower(int move, boolean forced, BlockPos blockPos) {
-        if (meltingMode && move == TIME_SPARK) return false;
-        if (move == AUTO_MODE_MOVE) {
-            double range = getMaxPilotRange() + 2.0D;
-            if (!autoMode || self.distanceToSqr(Vec3.atCenterOf(blockPos)) > range * range) return false;
-            setAutoFollow(false);
-            autoMoveTarget = Vec3.atBottomCenterOf(blockPos);
-            manualAutoTargetId = -1;
-            if (!self.level().isClientSide()) self.setLastHurtMob(null);
-            StandEntity stand = getStandEntity(self);
-            if (stand != null) stand.setTarget(null);
-            return true;
-        }
-        if (move == TIME_SPARK) return useTimeSparkCrop(blockPos);
-        return super.tryBlockPosPower(move, forced, blockPos);
-    }
-
-    @Override
-    public boolean tryBlockPosPower(int move, boolean forced, BlockPos blockPos, BlockHitResult blockHit) {
-        if (move != CONTROL_INTERACT) return super.tryBlockPosPower(move, forced, blockPos, blockHit);
-        if (!isPiloting() || !(self instanceof Player player) || blockHit == null
-                || !blockPos.equals(blockHit.getBlockPos()) || !isControlInteractable(blockPos)) return false;
-        LivingEntity stand = getPilotingStand();
-        if (!(stand instanceof WhitesnakeEntity) || stand.getEyePosition().distanceToSqr(blockHit.getLocation()) > 36.0D) {
+    // Forward Barrage
+    private boolean clientForwardBarrage() {
+        if (!isBarrageAttacking()) {
             return false;
         }
-        Vec3 eye = stand.getEyePosition();
-        BlockHitResult verified = self.level().clip(new ClipContext(eye,
-                blockHit.getLocation().subtract(blockHit.getDirection().getStepX() * 0.01D,
-                        blockHit.getDirection().getStepY() * 0.01D,
-                        blockHit.getDirection().getStepZ() * 0.01D),
-                ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, stand));
-        if (verified.getType() != HitResult.Type.BLOCK
-                || !verified.getBlockPos().equals(blockPos)) return false;
-        self.level().getBlockState(blockPos).use(self.level(), player, InteractionHand.MAIN_HAND, blockHit);
+        if (attackTimeDuring >= 0 && !forwardBarrage) {
+            forwardBarrage = true;
+            C2SPacketUtil.trySingleBytePacket(PacketDataIndex.SINGLE_BYTE_FORWARD_BARRAGE);
+        }
         return true;
     }
 
-    private void stopAutoModeServer() {
-        setAutoMode(false);
-        if (self instanceof ServerPlayer player) {
-            S2CPacketUtil.sendIntPowerDataPacket(player, AUTO_MODE, 0);
-        }
-    }
-    private void stopRetreatModeServer() {
-        if (self instanceof ServerPlayer player) {
-            S2CPacketUtil.sendIntPowerDataPacket(player, RETREAT_MODE, 0);
-        }
-    }
-
-    @Override
-    public void onStandSwitch() {
+    private void tickForwardBarrage() {
+        if (self.level().isClientSide()) return;
         StandEntity stand = getStandEntity(self);
-        boolean hasControlId = self instanceof Player player
-                && ((IPlayerEntity) player).roundabout$getControlling() != 0;
-        if (hasControlId || stand instanceof WhitesnakeEntity whitesnake && whitesnake.isControlModeActive()) {
-            setPiloting(0);
-            if (self.level().isClientSide() && isPacketPlayer()) WhitesnakeControlClient.exit();
+        if (stand == null) return;
+        double speed = moveStarted ? 0.12D : 0.0075D;
+        stand.setPos(stand.getPosition(1).add(stand.getForward().scale(speed)));
+        if (stand.isTechnicallyInWall()
+                || stand.position().distanceTo(self.position()) > FORWARD_BARRAGE_RANGE) {
+            ((StandUser) self).roundabout$tryPower(PowerIndex.NONE, true);
         }
-        if (autoMode) setAutoMode(false);
-        super.onStandSwitch();
-    }
-
-    @Override
-    public void handleStandAttack(Player player, Entity target) {
-        if (getActivePower() == DISC_STEAL) discStealImpact(target);
-        else if (getActivePower() == PowerIndex.POWER_1_SNEAK) impaleImpact(target);
-        else if (getActivePower() == PowerIndex.SNEAK_ATTACK) finalAttackImpact(target);
-        else super.handleStandAttack(player, target);
-    }
-
-    @Override
-    public boolean canInterruptPower(DamageSource source, Entity interrupter) {
-        if (getActivePower() == ACID_TOSS) return false;
-        if (getActivePower() == PowerIndex.POWER_1_SNEAK) {
-            applyImpaleCooldown();
-            return true;
-        }
-        if (getActivePower() == DISC_STEAL) {
-            applyDiscStealCooldown(false);
-            return true;
-        }
-        return super.canInterruptPower(source, interrupter);
-    }
-
-    @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putByte("WhitesnakeSelectedDisc", selectedDisc);
-    }
-
-    @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        if (tag.contains("WhitesnakeSelectedDisc")) setSelectedDisc(tag.getByte("WhitesnakeSelectedDisc"));
     }
 
     @Override
@@ -2486,6 +2585,20 @@ public class PowersWhitesnake extends BlockGrabPreset {
             }
         } else if (!(self instanceof Player)) {
             finalAttackImpact(getTargetEntity(self, -1));
+        }
+    }
+
+    private void impaleClient() {
+        if (!canImpale()) {
+            return;
+        }
+        if (hasBlock() || hasEntity()) {
+            return;
+        }
+        if (!onCooldown(PowerIndex.SKILL_1_SNEAK) && canExecuteMoveWithLevel(getImpaleLevel())) {
+            byte move = activePower == PowerIndex.POWER_1_SNEAK ? PowerIndex.NONE : PowerIndex.POWER_1_SNEAK;
+            ((StandUser) self).roundabout$tryPower(move, true);
+            tryPowerPacket(move);
         }
     }
 
@@ -2713,35 +2826,6 @@ public class PowersWhitesnake extends BlockGrabPreset {
         if (attackTimeDuring == 5) standFinalAttack();
     }
 
-    @Override
-    public void renderAttackHud(GuiGraphics context, Player playerEntity,
-                                int scaledWidth, int scaledHeight, int ticks, int vehicleHeartCount,
-                                float flashAlpha, float otherFlashAlpha) {
-        boolean standOn = PowerTypes.hasStandActive(playerEntity);
-        int j = scaledHeight / 2 - 7 - 4;
-        int k = scaledWidth / 2 - 8;
-        if (this.getActivePower() == PowerIndex.POWER_1_SNEAK || this.getActivePower() == DISC_STEAL){
-            Entity TE = this.getTargetEntity(playerEntity, impaleRange);
-            if (TE != null) {
-                context.blit(StandIcons.JOJO_ICONS, k, j, 193, 0, 15, 6);
-            }
-        }else if (standOn && getActivePower() == PowerIndex.SNEAK_ATTACK_CHARGE) {
-            float charge = (float) attackTimeDuring / getMaxSuperHitTime();
-            int barWidth = Math.min(15, Math.round(charge * 15));
-            context.blit(StandIcons.JOJO_ICONS, k, j, 193, 111, 15, 6);
-            if (charge >= 1.0F) {
-                context.blit(StandIcons.JOJO_ICONS, k, j, 193, 132, barWidth, 6);
-            } else if (charge >= 0.5F) {
-                context.blit(StandIcons.JOJO_ICONS, k, j, 193, 118, barWidth, 6);
-            } else {
-                context.blit(StandIcons.JOJO_ICONS, k, j, 193, 125, barWidth, 6);
-            }
-        } else {
-            super.renderAttackHud(context, playerEntity, scaledWidth, scaledHeight, ticks,
-                    vehicleHeartCount, flashAlpha, otherFlashAlpha);
-        }
-    }
-
     public float getFinalAttackKnockback() {
         float charged = getChargedPercent();
         if (charged >= 1.0F) return charged * 3.0F;
@@ -2906,12 +2990,6 @@ public class PowersWhitesnake extends BlockGrabPreset {
     }
 
     @Override
-    public int getExpForLevelUp(int currentLevel) {
-        int amount = currentLevel == 1 ? 100 : 100 + ((currentLevel - 1) * 100);
-        return (int) (amount * getLevelMultiplier());
-    }
-
-    @Override
     public SoundEvent getPunchLandSound() {
         return getActivePowerPhase() <= 1
                 ? ModSounds.WHITESNAKE_PUNCH_HIT_EVENT
@@ -3019,6 +3097,107 @@ public class PowersWhitesnake extends BlockGrabPreset {
         return super.getSoundEmitter(soundNo, onSelf);
     }
 
+    // Development Levels
+    private int getMeltingModeLevel() {
+        return 2;
+    }
+
+    public int getHallucinatoryDisguiseLevel() {
+        return 3;
+    }
+
+    private int getAcidTossLevel() {
+        return 4;
+    }
+
+    private int getForceInsertLevel() {
+        return 4;
+    }
+
+    private int getDiscStealLevel() {
+        return 5;
+    }
+
+    public int getImpaleLevel() {
+        return 6;
+    }
+
+    private int getTimeSparkLevel() {
+        return 7;
+    }
+
+    @Override
+    public byte getMaxLevel() {
+        return 7;
+    }
+
+    @Override
+    public int getExpForLevelUp(int currentLevel) {
+        int amount = currentLevel == 1 ? 100 : 100 + ((currentLevel - 1) * 100);
+        return (int) (amount * getLevelMultiplier());
+    }
+
+    // HUD
+    @Override
+    public boolean shouldRenderPilotingHud() {
+        return !isMeltingMode();
+    }
+
+    @Override
+    public boolean replaceHudActively() {
+        return isPiloting() && isMeltingMode() || super.replaceHudActively();
+    }
+
+    @Override
+    public void getReplacementHUD(GuiGraphics context, Player cameraPlayer, int screenWidth, int screenHeight,
+                                  int x, boolean removeNum) {
+        if (!isPiloting() || !isMeltingMode()) {
+            super.getReplacementHUD(context, cameraPlayer, screenWidth, screenHeight, x, removeNum);
+            return;
+        }
+        int charge = 0;
+        int maximum = 1;
+        StandEntity stand = getStandEntity(self);
+        if (stand instanceof WhitesnakeEntity whitesnake) {
+            charge = whitesnake.getMeltingHoverCharge();
+            maximum = whitesnake.getMaxMeltingHoverCharge();
+        }
+        int width = Mth.clamp((int) Math.ceil(182.0D * charge
+                / maximum), 0, 182);
+        int y = screenHeight - 29;
+        context.blit(StandIcons.JOJO_ICONS, x, y, 0, 131, 182, 5);
+        if (width > 0) context.blit(StandIcons.JOJO_ICONS, x, y, 0, 136, width, 5);
+    }
+
+    @Override
+    public void renderAttackHud(GuiGraphics context, Player playerEntity,
+                                int scaledWidth, int scaledHeight, int ticks, int vehicleHeartCount,
+                                float flashAlpha, float otherFlashAlpha) {
+        boolean standOn = PowerTypes.hasStandActive(playerEntity);
+        int j = scaledHeight / 2 - 7 - 4;
+        int k = scaledWidth / 2 - 8;
+        if (this.getActivePower() == PowerIndex.POWER_1_SNEAK || this.getActivePower() == DISC_STEAL){
+            Entity TE = this.getTargetEntity(playerEntity, impaleRange);
+            if (TE != null) {
+                context.blit(StandIcons.JOJO_ICONS, k, j, 193, 0, 15, 6);
+            }
+        }else if (standOn && getActivePower() == PowerIndex.SNEAK_ATTACK_CHARGE) {
+            float charge = (float) attackTimeDuring / getMaxSuperHitTime();
+            int barWidth = Math.min(15, Math.round(charge * 15));
+            context.blit(StandIcons.JOJO_ICONS, k, j, 193, 111, 15, 6);
+            if (charge >= 1.0F) {
+                context.blit(StandIcons.JOJO_ICONS, k, j, 193, 132, barWidth, 6);
+            } else if (charge >= 0.5F) {
+                context.blit(StandIcons.JOJO_ICONS, k, j, 193, 118, barWidth, 6);
+            } else {
+                context.blit(StandIcons.JOJO_ICONS, k, j, 193, 125, barWidth, 6);
+            }
+        } else {
+            super.renderAttackHud(context, playerEntity, scaledWidth, scaledHeight, ticks,
+                    vehicleHeartCount, flashAlpha, otherFlashAlpha);
+        }
+    }
+
     @Override
     public List<AbilityIconInstance> drawGUIIcons(GuiGraphics context, float delta, int mouseX, int mouseY,
                                                    int leftPos, int topPos, byte level, boolean bypass) {
@@ -3043,7 +3222,7 @@ public class PowersWhitesnake extends BlockGrabPreset {
                 StandIcons.WHITESNAKE_MELTING_MODE, 2, level, bypass));
         icons.add(drawSingleGUIIcon(context, 18, leftPos + 77, topPos + 99, getImpaleLevel(),
                 "ability.roundabout.impale", "instruction.roundabout.press_skill_crouch",
-                StandIcons.WHITESNAKE_IMPALE, 2, level, bypass));
+                StandIcons.WHITESNAKE_IMPALE, 1, level, bypass));
         icons.add(drawSingleGUIIcon(context, 18, leftPos + 96, topPos + 99, 0,
                 "ability.roundabout.dodge", "instruction.roundabout.press_skill",
                 StandIcons.WHITESNAKE_DASH, 3, level, bypass));
@@ -3051,8 +3230,8 @@ public class PowersWhitesnake extends BlockGrabPreset {
                 "ability.roundabout.whitesnake_disc_steal", "instruction.roundabout.press_skill",
                 StandIcons.WHITESNAKE_DISC_STEAL, 1, level, bypass));
         icons.add(drawSingleGUIIcon(context, 18, leftPos + 58, topPos + 118, 0,
-                "ability.roundabout.whitesnake_inventory", "instruction.roundabout.whitesnake_press_skill_guard",
-                StandIcons.WHITESNAKE_INVENTORY, 1, level, bypass));
+                "ability.roundabout.whitesnake_inventory", "instruction.roundabout.press_skill_crouch",
+                StandIcons.WHITESNAKE_INVENTORY, 2, level, bypass));
         icons.add(drawSingleGUIIcon(context, 18, leftPos + 58, topPos + 99, 0,
                 "ability.roundabout.whitesnake_disc_throw", "instruction.roundabout.press_skill",
                 StandIcons.WHITESNAKE_DISC_THROW, 2, level, bypass));
@@ -3088,6 +3267,9 @@ public class PowersWhitesnake extends BlockGrabPreset {
                 "ability.roundabout.whitesnake_auto_mode_attack_toggle", "instruction.roundabout.press_skill_crouch",
                 autoAttack ? StandIcons.WHITESNAKE_AUTOATTACK_ON : StandIcons.WHITESNAKE_AUTOATTACK_OFF,
                 2, level, bypass));
+        icons.add(drawSingleGUIIcon(context, 18, leftPos + 153, topPos + 80, getForceInsertLevel(),
+                "ability.roundabout.whitesnake_force_insert", "instruction.roundabout.press_skill",
+                StandIcons.WHITESNAKE_FORCE_INSERT, 2, level, bypass));
         return icons;
     }
 
@@ -3105,22 +3287,26 @@ public class PowersWhitesnake extends BlockGrabPreset {
                     ? StandIcons.WHITESNAKE_CONTROL_MODE : StandIcons.WHITESNAKE_CONTROL_MODE_EXIT, PowerIndex.NO_CD);
             return;
         }
-        if (isBarrageAttacking()) {
-            setSkillIcon(context, x, y, 1, StandIcons.WHITESNAKE_FORWARD_BARRAGE, PowerIndex.NO_CD);
-        } else if (meltingMode && !isGuarding()) {
+        if (meltingMode) {
             setSkillIcon(context, x, y, 1, StandIcons.LOCKED, PowerIndex.NO_CD, true);
-        } else {
-            boolean inventoryContext = isGuarding() && !isPiloting();
-            byte discSelection = getSelectedDisc();
-            if (inventoryContext || (canExecuteMoveWithLevel(getDiscStealLevel()) && discSelection >= 0)) {
-                setSkillIcon(context, x, y, 1,
-                        inventoryContext ? StandIcons.WHITESNAKE_INVENTORY
-                                : isHoldingSneak() ? StandIcons.WHITESNAKE_DISC_TYPES[discSelection]
-                                : StandIcons.WHITESNAKE_DISC_STEAL,
-                        inventoryContext ? PowerIndex.NO_CD : PowerIndex.SKILL_1);
+        } else if (isGuarding()) {
+            if (canExecuteMoveWithLevel(getDiscStealLevel()) && getSelectedDisc() >= 0) {
+                setSkillIcon(context, x, y, 1, StandIcons.WHITESNAKE_DISC_TYPES[getSelectedDisc()], PowerIndex.NO_CD);
             } else {
                 setSkillIcon(context, x, y, 1, StandIcons.LOCKED, PowerIndex.NO_CD, true);
             }
+        } else if (isHoldingSneak()) {
+            if (canExecuteMoveWithLevel(getImpaleLevel()) && !isBarrageAttacking()) {
+                setSkillIcon(context, x, y, 1, StandIcons.WHITESNAKE_IMPALE, PowerIndex.SKILL_1_SNEAK);
+            } else {
+                setSkillIcon(context, x, y, 1, StandIcons.LOCKED, PowerIndex.NO_CD, true);
+            }
+        } else if (isBarrageAttacking()) {
+            setSkillIcon(context, x, y, 1, StandIcons.WHITESNAKE_FORWARD_BARRAGE, PowerIndex.NO_CD);
+        } else if (canExecuteMoveWithLevel(getDiscStealLevel()) && getSelectedDisc() >= 0) {
+            setSkillIcon(context, x, y, 1, StandIcons.WHITESNAKE_DISC_STEAL, PowerIndex.SKILL_1);
+        } else {
+            setSkillIcon(context, x, y, 1, StandIcons.LOCKED, PowerIndex.NO_CD, true);
         }
 
         if (isGuarding()) {
@@ -3133,8 +3319,8 @@ public class PowersWhitesnake extends BlockGrabPreset {
             }
             setSkillIcon(context, x, y, 3, StandIcons.WHITESNAKE_DASH, PowerIndex.GLOBAL_DASH);
         } else if (isHoldingSneak()) {
-            if (!meltingMode && canExecuteMoveWithLevel(getImpaleLevel())) {
-                setSkillIcon(context, x, y, 2, StandIcons.WHITESNAKE_IMPALE, PowerIndex.SKILL_1_SNEAK);
+            if (!isPiloting()) {
+                setSkillIcon(context, x, y, 2, StandIcons.WHITESNAKE_INVENTORY, PowerIndex.NO_CD);
             } else {
                 setSkillIcon(context, x, y, 2, StandIcons.LOCKED, PowerIndex.NO_CD, true);
             }
@@ -3144,14 +3330,14 @@ public class PowersWhitesnake extends BlockGrabPreset {
                 setSkillIcon(context, x, y, 3, StandIcons.LOCKED, PowerIndex.NO_CD, true);
             }
         } else {
-            if (isThrowableDisc(self.getMainHandItem())) {
+            if (meltingMode && canExecuteMoveWithLevel(getAcidTossLevel())) {
+                setSkillIcon(context, x, y, 2, StandIcons.WHITESNAKE_ACID_TOSS, PowerIndex.SKILL_2);
+            } else if (isThrowableDisc(self.getMainHandItem())) {
                 setSkillIcon(context, x, y, 2, StandIcons.WHITESNAKE_DISC_THROW, PowerIndex.SKILL_2);
+            } else if (!meltingMode) {
+                LockedOrNot(context, x, y, 2, StandIcons.WHITESNAKE_FORCE_INSERT, FORCE_INSERT_COOLDOWN, getForceInsertLevel());
             } else {
-                if (canExecuteMoveWithLevel(getAcidTossLevel())) {
-                    setSkillIcon(context, x, y, 2, StandIcons.WHITESNAKE_ACID_TOSS, PowerIndex.SKILL_2);
-                } else {
-                    setSkillIcon(context, x, y, 2, StandIcons.LOCKED, PowerIndex.NO_CD, true);
-                }
+                setSkillIcon(context, x, y, 2, StandIcons.LOCKED, PowerIndex.NO_CD, true);
             }
             if (meltingMode) {
                 setSkillIcon(context, x, y, 3, StandIcons.LOCKED, PowerIndex.NO_CD, true);

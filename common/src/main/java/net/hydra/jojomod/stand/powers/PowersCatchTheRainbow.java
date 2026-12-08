@@ -4,6 +4,7 @@ import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.client.hud.StandHudRender;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.entity.substand.CTRbarrierEntity;
@@ -247,8 +248,13 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
     @Override
     public ResourceLocation getIconYes(int slot){
-        if ((slot == 1 || slot == 2 || slot == 3 || slot == 4) && deathTimer == 0 && isInRain()){
-            return StandIcons.SQUARE_CYAN;
+        if (isInRain()) {
+            if ((slot == 1 && deathTimer != 0 && isHoldingSneak() && ctrDodgeTicks == 0 && !onCooldown(PowerIndex.SKILL_1_SNEAK)) ||
+                    (slot == 3 && ctrDodgeTicks != 0) && !isHoldingSneak() && !onCooldown(GLOBAL_DASH)) {
+                return StandIcons.SQUARE_CYAN;
+            } else if (stunTicks == 0 && (slot == 1 || slot == 2 || slot == 3 || slot == 4)) {
+                return StandIcons.SQUARE_RAIN_WALK;
+            }
         }
         return super.getIconYes(slot);
     }
@@ -304,13 +310,18 @@ public class PowersCatchTheRainbow extends NewDashPreset {
             if ((!canUseRainMend() && isHoldingSneak()) || ctrDodgeTicks != 0)
                 return true;
         }
-        if (slot == 2 && ctrDodgeTicks != 0){
+        if ((slot == 2 || slot == 4) && ctrDodgeTicks != 0){
             return true;
         }
 
         return super.isAttackIneptVisually(activeP, slot);
     }
 
+    @Override
+    public void onStandSwitchInto() {
+        super.onStandSwitchInto();
+        deathTimer = (ClientNetworking.getAppropriateConfig().catchTheRainbowSettings.catchTheRainbowLifeClutchCooldown);
+    }
     @Override
     public void onStandSwitch(){
         this.clearArm();
@@ -638,6 +649,8 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
     private int armGoneTicks = 0;
 
+    //life clutch
+
     @Override
     public boolean cheatDeath(DamageSource dsource){
         if (!dsource.is(ModDamageTypes.SUNLIGHT) && !dsource.is(DamageTypes.GENERIC_KILL) && !dsource.is(ModDamageTypes.INFINITE_SPIN)) {
@@ -658,6 +671,15 @@ public class PowersCatchTheRainbow extends NewDashPreset {
             }
         }
         return false;
+    }
+
+    @Override
+    public boolean replaceHudActively() {
+        return deathTimer > 0;
+    }
+    public void getReplacementHUD(GuiGraphics context, Player cameraPlayer, int screenWidth, int screenHeight, int x,
+                                  boolean removeNum){
+        StandHudRender.renderLifeClutchBarr(context,cameraPlayer,screenWidth,screenHeight,x, (int)deathTimer, (int)(ClientNetworking.getAppropriateConfig().catchTheRainbowSettings.catchTheRainbowLifeClutchCooldown));
     }
 
     //rain mend :)
@@ -691,7 +713,16 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
             if (ent instanceof LivingEntity LV && ent.isAlive()) {
                 this.setCooldown(PowerIndex.SKILL_1_SNEAK, (ClientNetworking.getAppropriateConfig().catchTheRainbowSettings.catchTheRainbowRainMendCooldown));
-                LV.heal(3f);
+
+                if (!this.self.level().isClientSide()) {
+                    OffHandReturnServer();
+                }
+
+                if (deathTimer == 0) {
+                    LV.heal(3f);
+                } else {
+                    LV.heal(5f);
+                }
 
                 MobEffectInstance bleed = LV.getEffect(ModEffects.BLEED);
                 if (bleed != null) {
@@ -727,17 +758,19 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
     private void rainWalk(){
         if (!this.self.level().isClientSide()) {
-            canCreatePlatform = false;
-            if (this.self instanceof StandUser su){
-                su.roundabout$setIsRainWalking(true);
+            if (stunTicks == 0) {
+                canCreatePlatform = false;
+                if (this.self instanceof StandUser su) {
+                    su.roundabout$setIsRainWalking(true);
+                }
+
+                soundVariations.removeAll(soundVariations);
+
+                soundVariations.add(ModSounds.CTR_RAIN_STEP_1_EVENT);
+                soundVariations.add(ModSounds.CTR_RAIN_STEP_2_EVENT);
+                soundVariations.add(ModSounds.CTR_RAIN_STEP_3_EVENT);
+                playSoundIfPossible(self.level(), null, this.self.blockPosition(), getRandomSound(soundVariations), SoundSource.PLAYERS, 0.8F, (float) Roundabout.RANDOM.nextDouble(0.9, 1.1));
             }
-
-            soundVariations.removeAll(soundVariations);
-
-            soundVariations.add(ModSounds.CTR_RAIN_STEP_1_EVENT);
-            soundVariations.add(ModSounds.CTR_RAIN_STEP_2_EVENT);
-            soundVariations.add(ModSounds.CTR_RAIN_STEP_3_EVENT);
-            playSoundIfPossible(self.level(), null, this.self.blockPosition(), getRandomSound(soundVariations), SoundSource.PLAYERS, 0.8F, (float)Roundabout.RANDOM.nextDouble(0.9, 1.1));
         }
     }
 
@@ -745,8 +778,8 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
     @Override
     public void onActuallyHurt(DamageSource $$0, float $$1){
-        if ($$1 >= 6.0f) {
-            stunTicks = 10;
+        if ($$1 >= 3.0f) {
+            stunTicks = 40;
         }
     }
 
@@ -988,7 +1021,7 @@ public class PowersCatchTheRainbow extends NewDashPreset {
     public int ctrDodgeTicks = 0;
 
     private void fullDodgeClient(){
-        if (!this.onCooldown(PowerIndex.SKILL_4)) {
+        if (!this.onCooldown(PowerIndex.SKILL_4) && ctrDodgeTicks == 0) {
             this.setCooldown(PowerIndex.SKILL_4, ClientNetworking.getAppropriateConfig().catchTheRainbowSettings.catchTheRainbowFullDodgeCooldown);
             this.tryPower(FULL_DODGE, true);
             tryPowerPacket(FULL_DODGE);
@@ -1024,7 +1057,7 @@ public class PowersCatchTheRainbow extends NewDashPreset {
                 !$$0.is(ModDamageTypes.HAZE_VIRUS) &&
                 !$$0.is(DamageTypes.STARVE) &&
                 !$$0.is(DamageTypes.WITHER)){
-            return ctrDodgeTicks != 0;
+            return ctrDodgeTicks != 0 || dropTimer != 0;
         }
         return false;
     }
@@ -1104,10 +1137,17 @@ public class PowersCatchTheRainbow extends NewDashPreset {
                         }
                     }
                     this.setCooldown(PowerIndex.GLOBAL_DASH, cdTime);
-                    MainUtil.takeUnresistableKnockbackWithY(this.getSelf(), 0.91F,
-                            Mth.sin(degrees * ((float) Math.PI / 180)),
-                            Mth.sin(-20 * ((float) Math.PI / 180)),
-                            -Mth.cos(degrees * ((float) Math.PI / 180)));
+                    if (ctrDodgeTicks == 0) {
+                        MainUtil.takeUnresistableKnockbackWithY(this.getSelf(), 0.91F,
+                                Mth.sin(degrees * ((float) Math.PI / 180)),
+                                Mth.sin(-20 * ((float) Math.PI / 180)),
+                                -Mth.cos(degrees * ((float) Math.PI / 180)));
+                    } else {
+                        MainUtil.takeUnresistableKnockbackWithY(this.getSelf(), 1.365F,
+                                Mth.sin(degrees * ((float) Math.PI / 180)),
+                                Mth.sin(-30 * ((float) Math.PI / 180)),
+                                -Mth.cos(degrees * ((float) Math.PI / 180)));
+                    }
 
                     ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.MOVEMENT, true);
                     tryIntPowerPacket(PowerIndex.MOVEMENT, backwards+buffer);

@@ -62,6 +62,8 @@ public class Config implements Cloneable {
     @NestedOption(group = "modded")
     public VampireSettings vampireSettings;
     @NestedOption(group = "modded")
+    public SpinSettings spinSettings;
+    @NestedOption(group = "modded")
     public PowersSettings powersSettings;
     @NestedOption(group = "modded")
     public StandLevelingSettings standLevelingSettings;
@@ -366,6 +368,14 @@ public class Config implements Cloneable {
         public Boolean antiCheapShot;
         @BooleanOption(group = "inherit", value = true)
         public Boolean enableUVCounter;
+    }
+    public static class SpinSettings {
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean enableStandLeveling;
+        @IntOption(group = "inherit", value = 100, min = 1, max = 72000)
+        public Integer standExperienceNeededForLevelupMultiplier;
+        @IntOption(group = "inherit", value = 0, min = 0, max = 72000)
+        public Integer bonusStandDmgByMaxLevel;
     }
     public static class StandLevelingSettings {
         @BooleanOption(group = "inherit", value = true)
@@ -1140,6 +1150,8 @@ public class Config implements Cloneable {
         public Integer gentlyWeepsLifespanv2;
         @IntOption(group = "inherit", value = 340, min = 0, max = 72000)
         public Integer gentlyWeepsAttachedAddon;
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean whiteAlbumPunches;
     }
     public static class WalkingHeartSettings {
         @BooleanOption(group = "inherit", value = true)
@@ -1276,8 +1288,8 @@ public class Config implements Cloneable {
         public Float mobTrackingRange;
         @FloatOption(group = "inherit", value = 32F)
         public Float blockTrackingRange;
-        @FloatOption(group = "inherit", value = 12F)
-        public Float oreTrackingRange;
+        @FloatOption(group = "inherit", value = 37.5F)
+        public Float xRayRangeReductionPercent;
         @FloatOption(group = "inherit", value = 64F, min = -1F)
         public Float playerTrackingRange;
         @IntOption(group = "inherit", value = 2, min = 1)
@@ -1648,8 +1660,17 @@ public class Config implements Cloneable {
         // @BooleanOption(group = "inherit", value = true)
         // public Boolean silverChariotNoAttackWhileRapierShotIsOnCooldown;
 
+        @FloatOption(group = "inherit", value = 10F, min = 0F, max = 1000.0F)
+        public Float offhandWeaponAttackBaseDamagePlayersSC;
+        @FloatOption(group = "inherit", value = 20F, min = 0F, max = 1000.0F)
+        public Float offhandWeaponAttackBaseDamageMobsSC;
+        @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
+        public Integer offhandWeaponAttackDamageMultiplierPlayersSC;
+        @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
+        public Integer offhandWeaponAttackDamageMultiplierMobsSC;
+
         // Rapier shot
-        @IntOption(group = "inherit", value = 300, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 400, min = 0, max = 72000)
         public Integer cooldownRapierShotSC;
         // @BooleanOption(group = "inherit", value = true)
         // public Boolean silverChariotRapierShotNoAttackDuringCooldown;
@@ -1675,7 +1696,7 @@ public class Config implements Cloneable {
         public Float rapierSpinBaseDamagePlayersSC;
         @FloatOption(group = "inherit", value = 2F, min = 0F, max = 1000.0F)
         public Float rapierSpinBaseDamageMobsSC;
-        @FloatOption(group = "inherit", value = 1.2F, min = 0F, max = 1000.0F)
+        @FloatOption(group = "inherit", value = 1F, min = 0F, max = 1000.0F)
         public Float rapierSpinBaseKnockbackSC;
         @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
         public Integer rapierSpinDamageMultiplierPlayersSC;
@@ -1687,9 +1708,9 @@ public class Config implements Cloneable {
         // Rapier slash
         @IntOption(group = "inherit", value = 120, min = 0, max = 72000)
         public Integer cooldownRapierSlashSC;
-        @FloatOption(group = "inherit", value = 5F, min = 0F, max = 1000F)
+        @FloatOption(group = "inherit", value = 1.75F, min = 0F, max = 1000F)
         public Float rapierSlashBaseDamagePlayersSC;
-        @FloatOption(group = "inherit", value = 10F, min = 0F, max = 1000F)
+        @FloatOption(group = "inherit", value = 5F, min = 0F, max = 1000F)
         public Float rapierSlashBaseDamageMobsSC;
         @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
         public Integer rapierSlashDamageMultiplierPlayersSC;
@@ -1747,33 +1768,33 @@ public class Config implements Cloneable {
         @FloatOption(group = "inherit", value = 1.0F, min = 0.01F, max = 10F)
         public Float cooldownUnarmouredModifierSneakAttackSC;
 
-        @FloatOption(group = "inherit", value = 80.0F, min = -360F, max = 360F)
+        @FloatOption(group = "inherit", value = 0.0F, min = -360F, max = 360F)
         public Float swordRotateX;
         @FloatOption(group = "inherit", value = 0.0F, min = -360F, max = 360F)
         public Float swordRotateY;
-        @FloatOption(group = "inherit", value = 180.0F, min = -360F, max = 360F)
+        @FloatOption(group = "inherit", value = 0.0F, min = -360F, max = 360F)
         public Float swordRotateZ;
 
-        @FloatOption(group = "inherit", value = 0.75F, min = -360F, max = 360F)
+        @FloatOption(group = "inherit", value = 0F, min = -360F, max = 360F)
         public Float swordTranslateX;
-        @FloatOption(group = "inherit", value = -0.2F, min = -360F, max = 360F)
+        @FloatOption(group = "inherit", value = 0F, min = -360F, max = 360F)
         public Float swordTranslateY;
-        @FloatOption(group = "inherit", value = -0.6F, min = -360F, max = 360F)
+        @FloatOption(group = "inherit", value = 0F, min = -360F, max = 360F)
         public Float swordTranslateZ;
 
-        @FloatOption(group = "inherit", value = 0.0F, min = -360F, max = 360F)
-        public Float guardRotateX;
-        @FloatOption(group = "inherit", value = 0.0F, min = -360F, max = 360F)
-        public Float guardRotateY;
-        @FloatOption(group = "inherit", value = 0.0F, min = -360F, max = 360F)
-        public Float guardRotateZ;
+        @FloatOption(group = "inherit", value = 1F, min = -360F, max = 360F)
+        public Float leftScaleX;
+        @FloatOption(group = "inherit", value = 1F, min = -360F, max = 360F)
+        public Float leftScaleY;
+        @FloatOption(group = "inherit", value = 1F, min = -360F, max = 360F)
+        public Float leftScaleZ;
 
-        @FloatOption(group = "inherit", value = 0.0F, min = -360F, max = 360F)
-        public Float guardTranslateX;
-        @FloatOption(group = "inherit", value = 0.0F, min = -360F, max = 360F)
-        public Float guardTranslateY;
-        @FloatOption(group = "inherit", value = 0.0F, min = -360F, max = 360F)
-        public Float guardTranslateZ;
+        @FloatOption(group = "inherit", value = 0F, min = -360F, max = 360F)
+        public Float leftTranslateX;
+        @FloatOption(group = "inherit", value = 0F, min = -360F, max = 360F)
+        public Float leftTranslateY;
+        @FloatOption(group = "inherit", value = 0F, min = -360F, max = 360F)
+        public Float leftTranslateZ;
     }
 
     public static class CatchTheRainbowSettings {
@@ -1865,17 +1886,5 @@ public class Config implements Cloneable {
         public Integer summonPunchTime;
         @IntOption(group = "inherit", value = 10)
         public Integer summonPunchBonusCooldown;
-        @BooleanOption(group = "inherit", value = false)
-        public Boolean whiteAlbumPunches;
-        @IntOption(group = "inherit", value = 20)
-        public Integer whiteAlbumCritPunchCooldown;
-        @BooleanOption(group = "inherit", value = false)
-        public Boolean whiteAlbumTwisterFast;
-        @FloatOption(group = "inherit", value = 0.64F, min = 0, max = 2F)
-        public Float whiteAlbumPunchKnockback;
-        @BooleanOption(group = "inherit", value = false)
-        public Boolean vampireStompNerfs;
-        @IntOption(group = "inherit", value = 10, min = 6)
-        public Integer vampireStompAirtime;
     }
 }

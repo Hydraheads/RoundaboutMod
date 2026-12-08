@@ -29,7 +29,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.ambient.Bat;
@@ -1221,14 +1220,14 @@ public class FabricEntities {
                     BuiltInRegistries.ENTITY_TYPE,
                     new ResourceLocation(Roundabout.MOD_ID, "pw_meteor"),
                     EntityType.Builder.<PWMeteorEntity>of(PWMeteorEntity::new, MobCategory.MISC).
-                            sized(0.9F, 0.9F).clientTrackingRange(15).build(Roundabout.MOD_ID+":pw_meteor")
+                            sized(0.9F, 0.9F).clientTrackingRange(20).build(Roundabout.MOD_ID+":pw_meteor")
             );
     public static final EntityType<PWBigMeteorEntity> PW_BIG_METEOR =
             Registry.register(
                     BuiltInRegistries.ENTITY_TYPE,
                     new ResourceLocation(Roundabout.MOD_ID, "pw_big_meteor"),
                     EntityType.Builder.<PWBigMeteorEntity>of(PWBigMeteorEntity::new, MobCategory.MISC).
-                            sized(15.0F, 15.0F).clientTrackingRange(15).build(Roundabout.MOD_ID+":pw_big_meteor")
+                            sized(3.0F, 3.0F).clientTrackingRange(20).build(Roundabout.MOD_ID+":pw_big_meteor")
             );
     public static final EntityType<VirusSpitEntity> VIRUS_SPIT =
             Registry.register(
@@ -1495,13 +1494,13 @@ public class FabricEntities {
                             sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).
                             clientTrackingRange(10).build(Roundabout.MOD_ID+":zombie_horse_painting")
             );
-    public static final EntityType<NautilusShellPainting> NAUTILUS_SHELL_PAINTING =
+    public static final EntityType<SpiralPainting> SPIRAL_PAINTING =
             Registry.register(
                     BuiltInRegistries.ENTITY_TYPE,
-                    new ResourceLocation(Roundabout.MOD_ID, "nautilus_shell_painting"),
-                    EntityType.Builder.<NautilusShellPainting>of(NautilusShellPainting::new, MobCategory.MISC).
+                    new ResourceLocation(Roundabout.MOD_ID, "spiral_painting"),
+                    EntityType.Builder.<SpiralPainting>of(SpiralPainting::new, MobCategory.MISC).
                             sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).
-                            clientTrackingRange(10).build(Roundabout.MOD_ID+":nautilus_shell_painting")
+                            clientTrackingRange(10).build(Roundabout.MOD_ID+":spiral_painting")
             );
     public static final EntityType<SpinMaster> SPIN_MASTER =
             Registry.register(
@@ -1860,7 +1859,7 @@ public class FabricEntities {
                 ModEntities.MONA_LISA_PAINTING = MONA_LISA_PAINTING;
                 ModEntities.BIRTH_OF_VENUS_PAINTING = VENUS_PAINTING;
                 ModEntities.ZOMBIE_HORSE_PAINTING = ZOMBIE_HORSE_PAINTING;
-        ModEntities.NAUTILUS_SHELL_PAINTING = NAUTILUS_SHELL_PAINTING;
+        ModEntities.SPIRAL_PAINTING = SPIRAL_PAINTING;
 
                 ModEntities.SPIN_MASTER = SPIN_MASTER;
 
@@ -2040,7 +2039,7 @@ public class FabricEntities {
                         .or(BiomeSelectors.tag(BiomeTags.IS_BADLANDS))
                         .or(BiomeSelectors.tag(BiomeTags.IS_SAVANNA)),
                 MobCategory.CREATURE,
-                ModEntities.SNAKE, 4, 1, 2
+                ModEntities.SNAKE, 2, 1, 1
         );
         BiomeModifications.addSpawn(
                 BiomeSelectors.tag(BiomeTags.IS_JUNGLE),

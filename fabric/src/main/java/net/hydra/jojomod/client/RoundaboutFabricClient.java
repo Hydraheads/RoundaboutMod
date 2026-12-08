@@ -13,6 +13,7 @@ import net.hydra.jojomod.client.gui.LyinEyesInventoryScreen;
 import net.hydra.jojomod.item.FancyLighterItem;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.item.StrayCatItem;
+import net.hydra.jojomod.item.WreckingBallItem;
 import net.hydra.jojomod.particles.FabricParticlesClient;
 import net.hydra.jojomod.registry.FabricEntityClient;
 import net.hydra.jojomod.registry.FabricItems;
@@ -67,6 +68,7 @@ public class RoundaboutFabricClient implements ClientModInitializer {
                 ModBlocks.CULTIVATED_CHERRY_SAPLING,
                 ModBlocks.CULTIVATED_OAK_SAPLING,
                 ModBlocks.CULTIVATED_LOCACACA,
+                ModBlocks.CULTIVATED_JUNGLE_SAPLING,
                 ModBlocks.FOG_TRAP,
                 ModBlocks.POISON_TRAIL_MUSHROOM,
                 ModBlocks.GLASS_DOOR,
@@ -133,5 +135,14 @@ public class RoundaboutFabricClient implements ClientModInitializer {
         ColorProviderRegistry.ITEM.register(
                 (stack, tintIndex) -> tintIndex == 0 ? ((DyeableLeatherItem) stack.getItem()).getColor(stack) : -1,
                 ModItems.STEEL_BALL);
+        ColorProviderRegistry.ITEM.register(
+                (stack, tintIndex) -> {
+                    if (stack.getItem() instanceof WreckingBallItem wb) {
+                        if (tintIndex == 0) return wb.getColor(stack);
+                        if (tintIndex == 1) return wb.getSatelliteColor(stack);
+                    }
+                    return -1;
+                },
+                ModItems.WRECKING_BALL);
     }
 }

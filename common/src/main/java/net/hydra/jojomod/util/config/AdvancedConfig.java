@@ -688,7 +688,7 @@ public class AdvancedConfig implements Cloneable {
             )
     );
 
-    public Set<String> kingNothingBlockGroupsV6 = new HashSet<>(
+    public Set<String> kingNothingBlockGroupsV7 = new HashSet<>(
             Arrays.asList(
                     "iron_ore:minecraft:iron_ore",
                     "iron_ore:minecraft:deepslate_iron_ore",
@@ -750,8 +750,8 @@ public class AdvancedConfig implements Cloneable {
                     "melon_stem:minecraft:melon_stem",
                     "melon_stem:minecraft:attached_melon_stem",
                     "pumpkin_stem:minecraft:pumpkin_stem",
-                    "pumpkin_stem:minecraft:attached_pumkin_stem",
-                    "hive:minecraft:bee_hive",
+                    "pumpkin_stem:minecraft:attached_pumpkin_stem",
+                    "hive:minecraft:beehive",
                     "hive:minecraft:bee_nest",
                     "kelp:minecraft:kelp_plant",
                     "kelp:minecraft:kelp"
@@ -817,7 +817,7 @@ public class AdvancedConfig implements Cloneable {
             )
     );
 
-    public Set<String> goldExperienceDropsAndRatesv2 = new HashSet<>(
+    public Set<String> goldExperienceDropsAndRatesv3 = new HashSet<>(
             Arrays.asList(
                     "minecraft:rabbit:minecraft:rabbit:120:adult",
                     "minecraft:beef:minecraft:cow:2400:baby",
@@ -828,7 +828,27 @@ public class AdvancedConfig implements Cloneable {
                     "minecraft:porkchop:minecraft:pig:2000:baby",
                     "minecraft:mutton:minecraft:sheep:2400:baby",
                     "minecraft:goat_horn:minecraft:goat:1500:baby",
-                    "minecraft:scute:minecraft:turtle:1800:baby"
+                    "minecraft:scute:minecraft:turtle:1800:baby",
+                    "minecraft:chicken:minecraft:chicken:180:adult",
+                    "roundabout:cat_remains:minecraft:cat:1000:adult",
+                    "roundabout:mooshroom_remains:minecraft:mooshroom:2400:baby",
+                    "roundabout:goat_remains:minecraft:goat:1500:baby",
+                    "roundabout:ocelot_remains:minecraft:ocelot:1000:adult",
+                    "roundabout:parrot_remains:minecraft:parrot:800:adult",
+                    "roundabout:axolotl_remains:minecraft:axolotl:1000:adult",
+                    "roundabout:chicken_remains:minecraft:chicken:160:adult",
+                    "roundabout:dog_remains:minecraft:wolf:1200:baby",
+                    "roundabout:snake_skin:roundabout:snake:1000:adult",
+                    "roundabout:piranha:roundabout:piranha:1000:adult",
+                    "minecraft:cod:minecraft:cod:160:adult",
+                    "minecraft:salmon:minecraft:salmon:160:adult",
+                    "minecraft:pufferfish:minecraft:pufferfish:160:adult",
+                    "minecraft:tropical_fish:minecraft:tropical_fish:160:adult",
+                    "minecraft:leather:minecraft:cow:2400:baby",
+                    "minecraft:rabbit_hide:minecraft:rabbit:120:adult",
+                    "minecraft:rabbit_foot:minecraft:rabbit:120:adult",
+                    "minecraft:turtle_egg:minecraft:turtle:1800:baby",
+                    "minecraft:frogspawn:minecraft:frog:1200:adult"
             )
     );
     public List<String> goldExperienceDisguiseItemsv1 = new ArrayList<>(
@@ -916,7 +936,7 @@ public class AdvancedConfig implements Cloneable {
             )
     );
 
-    public Set<String> silverChariotRapierSlashBreakableBlocks = new HashSet<>(
+    public Set<String> silverChariotRapierSlashBreakableBlocksV2 = new HashSet<>(
             Arrays.asList(
                     "minecraft:sunflower",
                     "minecraft:lilac",
@@ -927,7 +947,7 @@ public class AdvancedConfig implements Cloneable {
                     "minecraft:tall_grass",
                     "minecraft:large_fern",
                     "minecraft:cactus",
-                    "minecraft:sugarcane",
+                    "minecraft:sugar_cane",
                     "minecraft:bamboo",
                     "minecraft:kelp",
                     "minecraft:kelp_plant",

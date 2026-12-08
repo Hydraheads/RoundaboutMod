@@ -44,23 +44,7 @@ public class BadCompanyTankMisselRenderer extends EntityRenderer<BadCompanyTankM
             poseStack.popPose();
             super.render($$0, $$1, partialTicks, poseStack, $$4, $$5);
 
-            TrailRenderer.Settings settings = TrailRenderer.Settings.RATT;
-            /// bullet trail
-            Vec3 anchor = $$0.getPosition(partialTicks);
-            List<Vec3> points = $$0.getTrailPoints();
-            if (points != null && points.size() >= 2) {
-                poseStack.pushPose();
-                TrailRenderer.drawTrailRaw(
-                        anchor,
-                        points,
-                        poseStack.last(),
-                        $$5,
-                        partialTicks,
-                        settings,
-                        $$4
-                );
-                poseStack.popPose();
-            }
+
         }
     }
 

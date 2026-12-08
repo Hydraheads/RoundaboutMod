@@ -177,6 +177,9 @@ public abstract class RegisterItemRenderer implements IItemRenderer {
         } if (stack.is(ModItems.STEEL_BALL) && renderMode != ItemDisplayContext.GUI && renderMode != ItemDisplayContext.GROUND) {
             return this.itemModelShaper.getModelManager().
                     getModel(ModItemModels.STEEL_BALL_IN_HAND);
+        } if (stack.is(ModItems.WRECKING_BALL) && renderMode != ItemDisplayContext.GUI && renderMode != ItemDisplayContext.GROUND) {
+            return this.itemModelShaper.getModelManager().
+                    getModel(ModItemModels.WRECKING_BALL_IN_HAND);
         } if (stack.is(ModItems.STREET_SIGN_DIO_BLOCK_ITEM) && renderMode != ItemDisplayContext.GUI) {
 
             CompoundTag ct = stack.getOrCreateTagElement("BlockStateTag");

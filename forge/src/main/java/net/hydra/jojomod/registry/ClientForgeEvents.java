@@ -37,8 +37,7 @@ import net.hydra.jojomod.client.models.visages.renderers.*;
 import net.hydra.jojomod.client.models.worn_stand.*;
 import net.hydra.jojomod.client.models.npcs.ZombieAestheticianModel;
 import net.hydra.jojomod.client.models.npcs.renderers.ZombieAestheticianRenderer;
-import net.hydra.jojomod.event.ModParticles;
-import net.hydra.jojomod.menu.DivinationTableMenu;
+import net.hydra.jojomod.item.WreckingBallItem;
 import net.hydra.jojomod.particles.*;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -48,7 +47,6 @@ import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
-import net.minecraft.client.renderer.entity.BoatRenderer;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.world.item.DyeableLeatherItem;
@@ -115,6 +113,7 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.CREAM.get(), CreamRenderer::new);
         event.registerEntityRenderer(ForgeEntities.PEARL_JAM.get(), PearlJamRenderer::new);
         event.registerEntityRenderer(ForgeEntities.GREEN_DAY.get(), GreenDayRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.GREEN_DAY_BETA.get(), GreenDayBetaRenderer::new);
         event.registerEntityRenderer(ForgeEntities.RATT.get(), RattRenderer::new);
         event.registerEntityRenderer(ForgeEntities.REDD.get(), ReddRenderer::new);
         event.registerEntityRenderer(ForgeEntities.CHAIR_RAT.get(), ChairRattRenderer::new);
@@ -302,7 +301,7 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.BIRTH_OF_VENUS_PAINTING.get(), VenusPaintingRenderer::new);
         event.registerEntityRenderer(ForgeEntities.ZOMBIE_HORSE_MURAL.get(), ZombieHorseMuralRenderer::new);
         event.registerEntityRenderer(ForgeEntities.ZOMBIE_HORSE_PAINTING.get(), ZombieHorsePaintingRenderer::new);
-        event.registerEntityRenderer(ForgeEntities.NAUTILUS_SHELL_PAINTING.get(), NautilusShellPaintingRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.SPIRAL_PAINTING.get(), SpiralPaintingRenderer::new);
         event.registerEntityRenderer(ForgeEntities.SPIN_MASTER.get(), SpinMasterRenderer::new);
         event.registerBlockEntityRenderer(ForgeBlocks.CHESS_PIECE_BLOCK_ENTITY.get(), ChessPieceRenderer::new);
         event.registerBlockEntityRenderer(ForgeBlocks.STAND_FIRE_BLOCK_ENTITY.get(), StandFireRenderer::new);
@@ -487,6 +486,7 @@ public class ClientForgeEvents {
         ModStrayModels.MANDOM = new MandomModel();
         ModStrayModels.ANUBIS = new AnubisModel();
         ModStrayModels.SILVER_CHARIOT_SWORD = new SilverChariotSwordModel();
+        ModStrayModels.SILVER_CHARIOT_ANUBIS_SWORD = new SilverChariotAnubisSwordModel();
         ModStrayModels.MANDOM_WATCH = new WatchModel();
         ModStrayModels.MANDOM_WATCH_SMALL = new SmallWatchModel();
         ModStrayModels.kingCrimsonArmsPart = new KingCrimsonArmsPart();
@@ -790,5 +790,14 @@ public class ClientForgeEvents {
         event.register(
                 (stack, tintIndex) -> tintIndex == 0 ? ((DyeableLeatherItem) stack.getItem()).getColor(stack) : -1,
                 ForgeItems.STEEL_BALL.get());
+        event.register(
+                (stack, tintIndex) -> {
+                    if (stack.getItem() instanceof WreckingBallItem wb) {
+                        if (tintIndex == 0) return wb.getColor(stack);
+                        if (tintIndex == 1) return wb.getSatelliteColor(stack);
+                    }
+                    return -1;
+                },
+                ForgeItems.WRECKING_BALL.get());
     }
 }
