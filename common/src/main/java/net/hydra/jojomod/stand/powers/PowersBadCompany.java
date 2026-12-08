@@ -44,7 +44,7 @@ import java.util.List;
 
 public class PowersBadCompany extends NewDashPreset {
     @Override public boolean isWip(){return true;}
-    @Override public Component ifWipListDevStatus(){ return Component.translatable(  "roundabout.dev_status.paused").withStyle(ChatFormatting.YELLOW);}
+    @Override public Component ifWipListDevStatus(){ return Component.translatable(  "roundabout.dev_status.active").withStyle(ChatFormatting.GREEN);}
     @Override public Component ifWipListDev(){ return Component.literal("DOGael Arts").withStyle(ChatFormatting.AQUA);}
 
     public PowersBadCompany(LivingEntity self) { super(self); }
@@ -160,7 +160,7 @@ public class PowersBadCompany extends NewDashPreset {
 
         if (isInfantryMen()) {
             if (isHoldingSneak()) {
-                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_TROOP_DROP, PowerIndex.NO_CD);
+                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_BUNDLE_DROP, PowerIndex.NO_CD);
                 setSkillIcon(context, x, y, 3, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
             }
         }

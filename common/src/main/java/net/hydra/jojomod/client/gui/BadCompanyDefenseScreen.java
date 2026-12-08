@@ -120,7 +120,7 @@ public class BadCompanyDefenseScreen extends Screen {
                 // TODO: command troops to enter formation
             }
         });
-        actionButtons.add(new ActionButton(CLEAR, centerX+XBase+offsetButton, centerY-30-offsetButton-26,Component.translatable("roundabout.troop_formation.clear"), FORMATION_SCREEN) {
+        actionButtons.add(new ActionButton(CLEAR, centerX+XBase+offsetButton, centerY-30-offsetButton-24,Component.translatable("roundabout.troop_formation.clear"), FORMATION_SCREEN) {
             @Override
             public void onPressed() {
                 for (PositionLocation pos : positions) { pos.setValue(EMPTY); }
