@@ -105,7 +105,8 @@ public class PowersKingNothing extends NewDashPreset {
             CHRISTMAS = 9,
             LEGO = 10,
             LOADED = 11,
-            BANANA = 12;
+            BANANA = 12,
+            CREME = 13;
 
     // sounds
     public static final byte
@@ -141,6 +142,7 @@ public class PowersKingNothing extends NewDashPreset {
         VISUAL_INFO.put(CHRISTMAS, new VisualData(0xec4040, 0xe6e1e1, 0xec4040, 0.2f));
         VISUAL_INFO.put(LEGO, new VisualData(0xf6cb02, 0xd00f0f, 0xf6cb02, 0.2f));
         VISUAL_INFO.put(LOADED, new VisualData(0x322e2d, 0xe66a40, 0xe66a40, 0.3f));
+        VISUAL_INFO.put(CREME, new VisualData(0xe6c8f6, 0xa24ade, 0xc997d4, 0.2f));
     }
 
     // item tracking sets
@@ -192,6 +194,7 @@ public class PowersKingNothing extends NewDashPreset {
         $$1.add(CHRISTMAS);
         $$1.add(LEGO);
         $$1.add(LOADED);
+        $$1.add(CREME);
         $$1.add(NOTE);
         $$1.add(WARDEN);
         $$1.add(SNIFFER);
@@ -212,6 +215,7 @@ public class PowersKingNothing extends NewDashPreset {
             case CHRISTMAS -> "christmas";
             case LEGO -> "2x4";
             case LOADED -> "loaded";
+            case CREME -> "creme";
             default -> "manga";
         };
     }
@@ -1331,9 +1335,9 @@ public class PowersKingNothing extends NewDashPreset {
         stand.setPos(0, 0, 0);
         boolean placesfrfr = doubleSlabbinItFr || ((bstate.isAir() || bstate.canBeReplaced()) && canModifyPos(bpos)
                 && stand.level().isFluidAtPosition(bpos, FluidState::isEmpty)
-                && blockItem.place(new DirectionalPlaceContext(stand.level(), bpos, placeDir, held, placeDir))
+                && blockItem.place(new DirectionalPlaceContext(stand.level(), bpos, stand.getDirection(), held, placeDir))
                 != InteractionResult.FAIL) || ((placeState.isAir() || placeState.canBeReplaced()) && canModifyPos(
-                placePos) && blockItem.place(new DirectionalPlaceContext(stand.level(), placePos, placeDir, held, placeDir))
+                placePos) && blockItem.place(new DirectionalPlaceContext(stand.level(), placePos, stand.getDirection(), held, placeDir))
                 != InteractionResult.FAIL);
         if (placesfrfr) {
             if (getCreative()) {
