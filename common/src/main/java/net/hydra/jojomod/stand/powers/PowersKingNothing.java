@@ -1335,9 +1335,9 @@ public class PowersKingNothing extends NewDashPreset {
         stand.setPos(0, 0, 0);
         boolean placesfrfr = doubleSlabbinItFr || ((bstate.isAir() || bstate.canBeReplaced()) && canModifyPos(bpos)
                 && stand.level().isFluidAtPosition(bpos, FluidState::isEmpty)
-                && blockItem.place(new DirectionalPlaceContext(stand.level(), bpos, placeDir, held, placeDir))
+                && blockItem.place(new DirectionalPlaceContext(stand.level(), bpos, stand.getDirection(), held, placeDir))
                 != InteractionResult.FAIL) || ((placeState.isAir() || placeState.canBeReplaced()) && canModifyPos(
-                placePos) && blockItem.place(new DirectionalPlaceContext(stand.level(), placePos, placeDir, held, placeDir))
+                placePos) && blockItem.place(new DirectionalPlaceContext(stand.level(), placePos, stand.getDirection(), held, placeDir))
                 != InteractionResult.FAIL);
         if (placesfrfr) {
             if (getCreative()) {
