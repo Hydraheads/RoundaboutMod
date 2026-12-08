@@ -185,9 +185,10 @@ public class PowersPlanetWaves extends NewDashPreset {
         if (isHoldingSneak()) {
             setSkillIcon(context, x, y, 2, StandIcons.PLANET_WAVES_FORCED_DISINTEGRATION, PowerIndex.SKILL_2_SNEAK);
             if (canExecuteMoveWithLevel(MeteorTrackingLevel())) {
-                //if(!inmeteortracking()){
-                    setSkillIcon(context, x, y, 4, StandIcons.PLANET_WAVES_METEOR_TRACKING, PowerIndex.SKILL_4_SNEAK);
-                //}else setSkillIcon(context, x, y, 4, StandIcons.THE_WORLD_TIME_STOP, PowerIndex.SKILL_4_SNEAK);
+                System.out.println(inmeteortracking());
+                if(!inmeteortracking() && !ClientNetworking.getAppropriateConfig().PlanetWavesSettings.PWtrackingmessage){
+                    setSkillIcon(context, x, y, 4, StandIcons.PLANET_WAVES_METEOR_TRACKING_OFF, PowerIndex.SKILL_4_SNEAK);
+                }else setSkillIcon(context, x, y, 4, StandIcons.PLANET_WAVES_METEOR_TRACKING, PowerIndex.SKILL_4_SNEAK);
             } else {
                 setSkillIcon(context, x, y, 4, StandIcons.LOCKED, PowerIndex.SKILL_4_SNEAK);
             }
@@ -217,7 +218,7 @@ public class PowersPlanetWaves extends NewDashPreset {
 
         if (activeP == PowerIndex.SKILL_4) {
             if (isTravelling || isBlockInvalidForTargeting()) {
-                return true;
+                return !isBuried;
             }
         }
 
@@ -359,14 +360,8 @@ public class PowersPlanetWaves extends NewDashPreset {
             }
             case PowerIndex.POWER_4_SNEAK -> { // Meteor Tracking
                 if (!inmeteortracking()) {
-                    if(this.self instanceof Player PE) {
-                        PE.displayClientMessage(Component.translatable("ON"), true);
-                    }
                     attemptMeteorTracking();
                 } else {
-                    if(this.self instanceof Player PE) {
-                        PE.displayClientMessage(Component.translatable("OFF"), true);
-                    }
                     attemptMeteorNotTracking();
                 }
                 return true;
@@ -498,7 +493,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         meteor.setTargetPos(targetPos);
         meteor.setUser(this.self);
         meteor.setOwner(this.self);
-        meteor.setTrackingUser(inmeteortracking());
+        meteor.setTrackingUser(inmeteortracking() && !instandtargeting());
 
         meteor.absMoveTo(spawnPos.x, spawnPos.y, spawnPos.z);
         if (!level.noCollision(meteor)) {
@@ -1253,11 +1248,11 @@ public class PowersPlanetWaves extends NewDashPreset {
                 PWMeteorEntity.class,
                 this.self.getBoundingBox().inflate(256))) {
 
-            if (meteor.getStandUser() == this.self) {
+            if (meteor.getStandUser() == this.self && !instandtargeting()) {
                 meteor.setTrackingUser(true);
             }
         }
-        if(ClientNetworking.getAppropriateConfig().PlanetWavesSettings.PWtrackingmessage=false) {
+        if(ClientNetworking.getAppropriateConfig().PlanetWavesSettings.PWtrackingmessage) {
             if (!isClient() && this.self instanceof ServerPlayer PE) {
                 PE.displayClientMessage(Component.translatable("text.roundabout.planet_waves.meteor_tracking_message").withStyle(ChatFormatting.RED), true);
             }
@@ -1314,7 +1309,7 @@ public class PowersPlanetWaves extends NewDashPreset {
                 meteor.setTrackingUser(false);
             }
         }
-        if(ClientNetworking.getAppropriateConfig().PlanetWavesSettings.PWtrackingmessage=false) {
+        if(ClientNetworking.getAppropriateConfig().PlanetWavesSettings.PWtrackingmessage) {
             if (!isClient() && this.self instanceof ServerPlayer PE) {
                 PE.displayClientMessage(
                         Component.translatable(

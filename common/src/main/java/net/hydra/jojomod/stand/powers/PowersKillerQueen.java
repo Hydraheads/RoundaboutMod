@@ -4486,11 +4486,17 @@ public class PowersKillerQueen extends NewPunchingStand {
                 LivingEntity.class, wallBox)) {
 
             if (entity.equals(this.self) || entity.equals(bomb)
-                    || (entity instanceof StandEntity) || !entity.isAlive() || entity.isDeadOrDying()
+                    || !entity.isAlive() || entity.isDeadOrDying()
                     || PowerTypes.isInADifferentExistence(entity, bomb)
                     || entity.isAlliedTo(self) || (((entity instanceof TamableAnimal TA) && (TA.getOwner() == self))
             )
             ) {
+                continue;
+            }
+
+            if (!(entity instanceof StandEntity SE&& SE.isAttackable())
+                    || !(entity instanceof FollowingStandEntity FSE && FSE.getOffsetType() != OffsetIndex.LOOSE
+                    && FSE.getOffsetType() != OffsetIndex.LOOSE_STYLE && FSE.getOffsetType() != OffsetIndex.LOOSE_NOLEAN)) {
                 continue;
             }
 

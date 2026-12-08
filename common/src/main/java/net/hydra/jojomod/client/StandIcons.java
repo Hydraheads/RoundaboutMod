@@ -582,6 +582,8 @@ public class StandIcons {
             "textures/gui/icons/planet_waves/desintegration.png");
     public static final ResourceLocation PLANET_WAVES_METEOR_TRACKING= new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/planet_waves/meteor_tracking.png");
+    public static final ResourceLocation PLANET_WAVES_METEOR_TRACKING_OFF= new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/planet_waves/meteor_tracking_off.png");
     public static final ResourceLocation PLANET_WAVES_FORCED_DISINTEGRATION= new ResourceLocation(Roundabout.MOD_ID,
                 "textures/gui/icons/planet_waves/forced_disintegration.png");
     public static final ResourceLocation PLANET_WAVES_GRAB= new ResourceLocation(Roundabout.MOD_ID,

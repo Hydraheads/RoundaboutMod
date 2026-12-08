@@ -88,6 +88,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.animal.allay.Allay;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.*;
@@ -1286,6 +1287,9 @@ public class ClientUtil {
             Entity target = player.level().getEntity(data);
             if (target instanceof ItemEntity IE) {
                 IE.getItem().shrink(1);
+            }
+            else if (target instanceof ItemFrame IF) {
+                IF.getItem().shrink(1);
             }
         } else if (context== PacketDataIndex.S2C_INT_ATD){
             ((StandUser) player).roundabout$getStandPowers().setAttackTimeDuring(data);

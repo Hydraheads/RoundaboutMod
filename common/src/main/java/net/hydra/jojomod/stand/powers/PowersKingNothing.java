@@ -104,7 +104,8 @@ public class PowersKingNothing extends NewDashPreset {
             RAM = 8,
             CHRISTMAS = 9,
             LEGO = 10,
-            LOADED = 11;
+            LOADED = 11,
+            BANANA = 12;
 
     // sounds
     public static final byte
@@ -627,24 +628,21 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public void addItemEntity(int id) {
-        if (isClient()
-                && ConfigManager.getClientConfig().kingNothingSettings.highlightInItemTrack) {
+        if (isClient()) {
             Entity ent = getSelf().level().getEntity(id);
             highlightEntities.add(ent);
         }
     }
 
     public void removeItemEntity(int id) {
-        if (isClient()
-                && ConfigManager.getClientConfig().kingNothingSettings.highlightInItemTrack) {
+        if (isClient()) {
             Entity ent = getSelf().level().getEntity(id);
             highlightEntities.remove(ent);
         }
     }
 
     public void addItemBlockPos(BlockPos pos1, BlockPos pos2) {
-        if (isClient()
-                && ConfigManager.getClientConfig().kingNothingSettings.highlightInItemTrack) {
+        if (isClient()) {
             this.highlightBPosses.add(pos1);
             this.highlightBPosses.add(pos2);
             if (!pos1.equals(pos2)) {
@@ -654,8 +652,7 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public void removeItemBlockPos(BlockPos pos) {
-        if (isClient()
-                && ConfigManager.getClientConfig().kingNothingSettings.highlightInItemTrack) {
+        if (isClient()) {
             this.highlightBPosses.remove(pos);
             highlightBPosPairs.removeIf(pair -> pair.getA().equals(pos) || pair.getB().equals(pos));
         }
@@ -663,8 +660,7 @@ public class PowersKingNothing extends NewDashPreset {
 
     @Override
     public boolean highlightsEntity(Entity ent, Player player) {
-        return highlightEntities.contains(ent) && (isxRayMode() || player.hasLineOfSight(ent))
-                && ConfigManager.getClientConfig().kingNothingSettings.highlightInItemTrack;
+        return highlightEntities.contains(ent) && (isxRayMode() || player.hasLineOfSight(ent));
     }
 
     @Override
@@ -943,9 +939,8 @@ public class PowersKingNothing extends NewDashPreset {
     public boolean itemTrackEnt(float checkRangeEnt, Level level) {
         List<Entity> targets =
                 MainUtil.getEntitiesInRange(getSelf().level(), getSelf().blockPosition(), checkRangeEnt, getSelf());
-        boolean renderHighlights = ConfigManager.getClientConfig().kingNothingSettings.highlightInItemTrack;
         boolean foundTem = false;
-        if (level.isClientSide() && renderHighlights) {
+        if (level.isClientSide()) {
             highlightEntities.removeIf((entity) -> !targets.contains(entity));
         }
         for (int i = 0; i < Math.min(64, targets.size()); i++) {
@@ -953,19 +948,19 @@ public class PowersKingNothing extends NewDashPreset {
             Entity checkedEnt = ent;
             if (!PowerTypes.isInADifferentExistence(getSelf(), ent)) {
                 boolean foundItem = checkedEnt instanceof ItemEntity IE && IE.getItem().getItem().equals(trackedItem);
-                if (foundItem && level.isClientSide() && renderHighlights) {
+                if (foundItem && level.isClientSide()) {
                     highlightEntities.add(ent);
                 }
                 if (ent instanceof ItemFrame IF && IF.getItem().is(trackedItem)) {
                     foundItem = true;
-                    if (level.isClientSide() && renderHighlights) {
+                    if (level.isClientSide()) {
                         highlightEntities.add(ent);
                     }
                 }
                 if (!foundItem && checkedEnt instanceof LivingEntity LE && (LE.getMainHandItem().is(trackedItem)
                         || LE.getOffhandItem().getItem().equals(trackedItem) || LE.getItemBySlot(
                         LivingEntity.getEquipmentSlotForItem(trackedItem.getDefaultInstance())).is(trackedItem))) {
-                    if (level.isClientSide() && renderHighlights) {
+                    if (level.isClientSide()) {
                         highlightEntities.add(ent);
                     }
                     foundItem = true;
@@ -1013,11 +1008,11 @@ public class PowersKingNothing extends NewDashPreset {
                         }
                     }
                 }
-                else if (level.isClientSide() && renderHighlights) {
+                else if (level.isClientSide()) {
                     highlightEntities.remove(ent);
                 }
             }
-            else if (level.isClientSide() && renderHighlights) {
+            else if (level.isClientSide()) {
                 highlightEntities.remove(ent);
             }
         }
@@ -1260,7 +1255,7 @@ public class PowersKingNothing extends NewDashPreset {
             StandEntity stand, ItemStack held) {
         Direction dir = blockHit.getDirection();
         Direction placeDir = dir;
-        if (dir.getAxis() == Direction.Axis.X || dir.getAxis() == Direction.Axis.Z) {
+        if ((dir.getAxis() == Direction.Axis.X || dir.getAxis() == Direction.Axis.Z)) {
             placeDir = dir.getOpposite();
         }
         BlockPos placePos = bpos.relative(dir);
@@ -1748,6 +1743,17 @@ public class PowersKingNothing extends NewDashPreset {
                             gotItem = true;
                         }
                     }
+                    else if ($$4 instanceof ItemFrame IF && !IF.getItem().isEmpty()) {
+                        if (!(IF.getItem().getItem() instanceof BlockItem BI && (
+                                BI.getBlock() instanceof ShulkerBoxBlock
+                                        || BI.getBlock() instanceof FancyLighterBlock))) {
+                            stand.canAcquireHeldItem = true;
+                            stand.setHeldItem(IF.getItem().copyWithCount(1));
+                            IF.getItem().shrink(1);
+                            itemNearby(IF.getId());
+                            gotItem = true;
+                        }
+                    }
                     if (gotItem) {
                         this.getStandUserSelf().roundabout$tryPower(PowerIndex.NONE, true);
                         S2CPacketUtil.sendCooldownSyncPacket(((ServerPlayer) this.getSelf()), PowerIndex.SKILL_2,
@@ -1783,7 +1789,7 @@ public class PowersKingNothing extends NewDashPreset {
                         $$4 instanceof LivingEntity LE && LE.isDeadOrDying())) {
                     ItemStack held = stand.getHeldItem();
                     int cooldown = ClientNetworking.getAppropriateConfig().generalStandSettings.objectPocketCooldown;
-                    boolean didThing = false;
+                    boolean didThing = true;
                     if ($$4 instanceof Bucketable BE && held.is(Items.WATER_BUCKET)) {
                         ItemStack bucketItem = BE.getBucketItemStack();
                         BE.saveToBucketTag(bucketItem);
@@ -1791,18 +1797,19 @@ public class PowersKingNothing extends NewDashPreset {
                         getSelf().level().playSound(null, getSelf().blockPosition(), BE.getPickupSound(),
                                 SoundSource.PLAYERS);
                         $$4.discard();
-                        didThing = true;
                     }
                     else if ($$4 instanceof Cow COW && !COW.isBaby() && held.is(Items.BUCKET)) {
                         stand.setHeldItem(Items.MILK_BUCKET.getDefaultInstance());
                         getSelf().playSound(SoundEvents.COW_MILK, 1.0F, 1.0F);
-                        didThing = true;
                     }
                     else if ($$4 instanceof Mob MB && held.is(Items.LEAD) && getSelf() instanceof Player PE
                             && MB.canBeLeashed(PE)) {
                         MB.setLeashedTo(PE, true);
                         stand.setHeldItem(ItemStack.EMPTY);
-                        didThing = true;
+                    }
+                    else if ($$4 instanceof ItemFrame IF && IF.getItem().isEmpty()) {
+                        IF.setItem(held);
+                        held.shrink(1);
                     }
                     else if ($$4.isAttackable() && $$4.isPickable() && !($$4 instanceof Player PE && (PE.isCreative() || PE.isSpectator()))
                             && !($$4 instanceof OwnableEntity OE && Objects.equals(OE.getOwner(), getSelf())) && !(
@@ -1812,7 +1819,9 @@ public class PowersKingNothing extends NewDashPreset {
                             cooldown += (int) (1F / stand.getAttributeValue(Attributes.ATTACK_SPEED) * 20);
                         }
                         doPhaseAttack(held, stand, self, $$4);
-                        didThing = true;
+                    }
+                    else {
+                        didThing = false;
                     }
                     if (didThing) {
                         this.getStandUserSelf().roundabout$tryPower(PowerIndex.NONE, true);
