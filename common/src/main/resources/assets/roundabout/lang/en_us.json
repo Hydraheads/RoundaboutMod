@@ -2174,6 +2174,7 @@
   "instruction.roundabout.distortion_spit": "While having Haze immunity, Press Skill %1$s while crouching",
   "instruction.roundabout.press_skill_submerged": "Press Skill %1$s While Submerged",
   "instruction.roundabout.press_skill_phase_item": "Press Skill %1$s While using Phase Item",
+  "instruction.roundabout.toggle_in_tracking_config": "Toggled in Tracking Config",
   "instruction.roundabout.press_skill_tracking": "Press Skill %1$s While Tracking",
   "instruction.roundabout.press_skill_item": "Press Skill %1$s With A Compatible Item",
   "instruction.roundabout.press_skill_crouch_block": "Press Skill %1$s While Crouching, and Holding Interact",
@@ -2705,6 +2706,12 @@
   "ability.roundabout.kn_form_predict.desc": "Memorize the scent of the original form of your currently held item.",
   "ability.roundabout.kn_sniff": "Memorize Scent",
   "ability.roundabout.kn_sniff.desc": "Memorize the scent of the Block, Mob, or Player you are currently looking at.",
+  "ability.roundabout.kn_tracking_config": "Tracking Config",
+  "ability.roundabout.kn_tracking_config.desc": "Open a menu that allows you to switch between up to 5 memorized scents and toggle X-Ray and Hidden Mode.",
+  "ability.roundabout.kn_x_ray_mode": "X-Ray Mode",
+  "ability.roundabout.kn_x_ray_mode.desc": "When enabled, allows you to see tracked targets through walls in exchange for a lowered range for detection.",
+  "ability.roundabout.kn_hidden_mode": "Hidden Mode",
+  "ability.roundabout.kn_hidden_mode.desc": "When enabled, hides your stand's body from others while still being able to use your moves. \"You wouldn't tell somebody in your own family where you hide your Diamonds, right...? Stands are the same way.\"",
 
 
 
@@ -5040,6 +5047,8 @@
   "config.roundabout.blockTrackingRange.desc": "The range that King Nothing can detect and track blocks in. Higher values WILL cause lag.",
   "config.roundabout.xRayRangeReductionPercent.name": "X-Ray Mode Range Percentage",
   "config.roundabout.xRayRangeReductionPercent.desc": "The percent of your normal tracking range you will have while using X-Ray mode.",
+  "config.roundabout.trackingConfigFastToggle.name": "Tracking Config Fast Toggle",
+  "config.roundabout.trackingConfigFastToggle.desc": "When enabled, exiting Tracking Config while hovering a button will toggle it.",
 
   "config.roundabout.diverDownAttackMultOnPlayers.name": "Player Damage Multiplier",
   "config.roundabout.diverDownAttackMultOnPlayers.desc": "How much damage the stand deals to players, and potentially stand user mobs. The base of 100 means x1.0, so at 0.5 the damage is halved and at 300 the damage is tripled for instance.",
@@ -5344,7 +5353,7 @@
   "config.roundabout.useOldKeybindIndicator.desc": "When enabled, it will remove the buttons and render the keybinds in the old design.",
   "config.roundabout.abilityKeybindIconHudX.name": "Ability Icon Hud keybind X",
   "config.roundabout.abilityKeybindIconHudX.desc": "The X position of the keybinds of the ability icons that slide in when your stand/powers are active.",
-  "config.roundabout.abilityKeybindIconHudY.name": "Ability Icon Hud keybind X",
+  "config.roundabout.abilityKeybindIconHudY.name": "Ability Icon Hud keybind Y",
   "config.roundabout.abilityKeybindIconHudY.desc": "The Y position of the keybinds of the ability icons that slide in when your stand/powers are active.",
 
 
