@@ -130,9 +130,13 @@ public class SteelBallEntity extends AbstractArrow {
         super(type, level);
     }
 
-    public SteelBallEntity(Level level, LivingEntity shooter, ItemStack stack) {
-        super(ModEntities.STEEL_BALL_PROJECTILE, shooter, level);
+    protected SteelBallEntity(EntityType<? extends SteelBallEntity> type, LivingEntity shooter, Level level, ItemStack stack) {
+        super(type, shooter, level);
         this.setItem(stack);
+    }
+
+    public SteelBallEntity(Level level, LivingEntity shooter, ItemStack stack) {
+        this(ModEntities.STEEL_BALL_PROJECTILE, shooter, level, stack);
     }
 
     public void setItem(ItemStack stack) {

@@ -1,8 +1,11 @@
 package net.hydra.jojomod.item;
 
+import net.hydra.jojomod.entity.projectile.SteelBallEntity;
+import net.hydra.jojomod.entity.projectile.WreckingBallEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -68,5 +71,10 @@ public class WreckingBallItem extends SteelBallItem {
                             Component.translatable(displayTag.getString(TAG_SATELLITE_MINERAL)))
                     .withStyle(ChatFormatting.GRAY));
         }
+    }
+
+    @Override
+    protected SteelBallEntity createProjectile(Level level, Player player, ItemStack itemStack) {
+        return new WreckingBallEntity(level, player, itemStack);
     }
 }

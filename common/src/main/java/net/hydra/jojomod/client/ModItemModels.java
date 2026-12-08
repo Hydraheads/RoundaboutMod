@@ -83,6 +83,7 @@ public class ModItemModels {
     public static JackalRifleModel JACKAL_RIFLE_MODEL;
     public static BerettaPistolModel BERETTA_PISTOL_MODEL;
     public static SteelBallModel STEEL_BALL_MODEL;
+    public static WreckingBallModel WRECKING_BALL_MODEL;
     public static AnubisModel ANUBIS_MODEL;
 
     public static BowlerHatModel BOWLER_HAT_MODEL;
