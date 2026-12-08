@@ -40,7 +40,8 @@ public class KingNothingEntity extends FollowingStandEntity {
             RAM = 8,
             CHRISTMAS = 9,
             LEGO = 10,
-            LOADED = 11;
+            LOADED = 11,
+            BANANA = 12;
 
     @Override
     public void setupAnimationStates() {
