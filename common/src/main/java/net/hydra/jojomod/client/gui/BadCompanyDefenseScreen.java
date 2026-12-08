@@ -123,16 +123,43 @@ public class BadCompanyDefenseScreen extends Screen {
         positions.add(new PositionLocation(PositionLocation.GREEN, MapCenterX+41, MapCenterY-24, "green-B"));
         positions.add(new PositionLocation(PositionLocation.GREEN, MapCenterX-41, MapCenterY+24, "green-C"));
         positions.add(new PositionLocation(PositionLocation.GREEN, MapCenterX+41, MapCenterY+24, "green-D"));
-        positions.add(new PositionLocation(PositionLocation.GREEN, MapCenterX, MapCenterY-49, "green-E"));
-        positions.add(new PositionLocation(PositionLocation.GREEN, MapCenterX, MapCenterY+49, "green-F"));
+        positions.add(new PositionLocation(PositionLocation.GREEN, MapCenterX, MapCenterY-48, "green-E"));
+        positions.add(new PositionLocation(PositionLocation.GREEN, MapCenterX, MapCenterY+48, "green-F"));
 
         // the left attacks!
+        positions.add(new PositionLocation(PositionLocation.PINK, MapCenterX-82, MapCenterY, "left-A"));
+        positions.add(new PositionLocation(PositionLocation.YELLOW, MapCenterX-60, MapCenterY, "left-B"));
+        positions.add(new PositionLocation(PositionLocation.YELLOW, MapCenterX-71, MapCenterY - 19, "left-C"));
+        positions.add(new PositionLocation(PositionLocation.YELLOW, MapCenterX-71, MapCenterY + 19, "left-D"));
 
         // the right attacks!
+        positions.add(new PositionLocation(PositionLocation.PINK, MapCenterX+82, MapCenterY, "right-A"));
+        positions.add(new PositionLocation(PositionLocation.YELLOW, MapCenterX+60, MapCenterY, "right-B"));
+        positions.add(new PositionLocation(PositionLocation.YELLOW, MapCenterX+71, MapCenterY - 19, "right-C"));
+        positions.add(new PositionLocation(PositionLocation.YELLOW, MapCenterX+71, MapCenterY + 19, "right-D"));
 
         // the up attacks!
+        positions.add(new PositionLocation(PositionLocation.PINK, MapCenterX-41, MapCenterY-72, "up_left-A"));
+        positions.add(new PositionLocation(PositionLocation.YELLOW, MapCenterX-41+22, MapCenterY-72, "up_left-B"));
+        positions.add(new PositionLocation(PositionLocation.YELLOW, MapCenterX-41-11, MapCenterY-72+19, "up_left-C"));
+        positions.add(new PositionLocation(PositionLocation.YELLOW, MapCenterX-41+11, MapCenterY-72+19, "up_left-D"));
+
+        positions.add(new PositionLocation(PositionLocation.PINK, MapCenterX+41, MapCenterY-72, "up_right-A"));
+        positions.add(new PositionLocation(PositionLocation.YELLOW, MapCenterX+41-22, MapCenterY-72, "up_right-B"));
+        positions.add(new PositionLocation(PositionLocation.YELLOW, MapCenterX+41+11, MapCenterY-72+19, "up_right-C"));
+        positions.add(new PositionLocation(PositionLocation.YELLOW, MapCenterX+41-11, MapCenterY-72+19, "up_right-D"));
 
         // the down attacks!
+        positions.add(new PositionLocation(PositionLocation.PINK, MapCenterX-41, MapCenterY+72, "down_left-A"));
+        positions.add(new PositionLocation(PositionLocation.YELLOW, MapCenterX-41+22, MapCenterY+72, "down_left-B"));
+        positions.add(new PositionLocation(PositionLocation.YELLOW, MapCenterX-41-11, MapCenterY+72-19, "down_left-C"));
+        positions.add(new PositionLocation(PositionLocation.YELLOW, MapCenterX-41+11, MapCenterY+72-19, "down_left-D"));
+
+        positions.add(new PositionLocation(PositionLocation.PINK, MapCenterX+41, MapCenterY+72, "down_right-A"));
+        positions.add(new PositionLocation(PositionLocation.YELLOW, MapCenterX+41-22, MapCenterY+72, "down_right-B"));
+        positions.add(new PositionLocation(PositionLocation.YELLOW, MapCenterX+41+11, MapCenterY+72-19, "down_right-C"));
+        positions.add(new PositionLocation(PositionLocation.YELLOW, MapCenterX+41-11, MapCenterY+72-19, "down_right-D"));
+
     }
 
     @Override
