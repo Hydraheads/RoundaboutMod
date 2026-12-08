@@ -903,10 +903,12 @@ public class PowersD4C extends NewPunchingStand {
                     continue;
                 }
 
+                //s
                 Vec3 spawnPos = findWorldMergeSpawnPosition(
                         sl,
                         target,
-                        spawnRadiusPlayers
+                        spawnRadiusPlayers,
+                        1
                 );
 
                 if (spawnPos == null) {
@@ -932,7 +934,8 @@ public class PowersD4C extends NewPunchingStand {
             Vec3 spawnPos = findWorldMergeSpawnPosition(
                     sl,
                     target,
-                    spawnRadius
+                    spawnRadius,
+                    4
             );
 
             if (spawnPos == null) {
@@ -1578,7 +1581,8 @@ public class PowersD4C extends NewPunchingStand {
     public Vec3 findWorldMergeSpawnPosition(
             ServerLevel level,
             Entity entity,
-            double radius
+            double radius,
+            int offset
     ) {
         int attempts = 40;
         double minDistance = 3.5D+ (entity.getBbWidth()/2);
@@ -1596,7 +1600,7 @@ public class PowersD4C extends NewPunchingStand {
 
             int baseY = Mth.floor(self.getY());
 
-            for (int yOffset = -4; yOffset <= 4; yOffset++) {
+            for (int yOffset = -offset; yOffset <= offset; yOffset++) {
 
                 double y = baseY + yOffset;
 
@@ -1680,7 +1684,15 @@ public class PowersD4C extends NewPunchingStand {
             if (isEligable() && self instanceof ServerPlayer sp) {
                 if (createParallelPlayerCopy((ServerLevel) sp.level(),
                         sp, sp.getPosition(1f), (byte) 0, true)) {
-                    setCooldown(PowerIndex.SKILL_2,40);
+                    List<D4CCloneEntity> lev = self.level().getNearbyEntities(D4CCloneEntity.class, HURT_BY_TARGETING, self, self.getBoundingBox().inflate(30));
+                    int cloneNum = 0;
+                    if (!lev.isEmpty()) {
+                        for (D4CCloneEntity target : lev)
+                            if (target.getSafeCopy() && target.getPlayerUUID().isPresent() && target.getPlayerUUID().get().equals(self.getUUID())) {
+                                cloneNum++;
+                            }
+                    }
+                    setCooldown(PowerIndex.SKILL_2, 40 + (cloneNum*20));
                     Vector3f color = new Vector3f(0.97F, 1F, 0.3F);
                     MainUtil.sendParticlesIfPossible(self, self.level(),
                             new DustParticleOptions(
@@ -2211,7 +2223,11 @@ public class PowersD4C extends NewPunchingStand {
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
         if (isInSelectionMode){
-            setSkillIcon(context, x, y, 1, StandIcons.NONE, PowerIndex.NO_CD);
+            if (isHoldingSneak()) {
+                setSkillIcon(context, x, y, 1, StandIcons.D4C_CLONE_COMMAND_STOP, PowerIndex.NO_CD);
+            }else {
+                setSkillIcon(context, x, y, 1, StandIcons.D4C_CLONE_COMMAND, PowerIndex.NO_CD);
+            }
         } else if (isGuarding()) {
             setSkillIcon(context, x, y, 1, StandIcons.D4C_BETWEEN_VISION, PowerIndex.NO_CD);
         } else if (PowerTypes.isInD4CWorld(self)){
@@ -2223,7 +2239,11 @@ public class PowersD4C extends NewPunchingStand {
         }
 
         if (isInSelectionMode){
-            setSkillIcon(context, x, y, 2, StandIcons.NONE, PowerIndex.NO_CD);
+            if (isInBlockMode) {
+                setSkillIcon(context, x, y, 2, StandIcons.D4C_BLOCK_SELECTION_EXIT, PowerIndex.NO_CD);
+            }else {
+                setSkillIcon(context, x, y, 2, StandIcons.D4C_BLOCK_SELECTION, PowerIndex.NO_CD);
+            }
         } else if (PowerTypes.isInD4CWorld(self)) {
             LockedOrNot(context, x, y, 2, StandIcons.D4C_PARALLEL_GRAB_2, PowerIndex.SKILL_EXTRA_2, 0);
         } else if (isGuarding()){
@@ -2235,7 +2255,11 @@ public class PowersD4C extends NewPunchingStand {
         }
 
         if (isInSelectionMode){
-            setSkillIcon(context, x, y, 3, StandIcons.NONE, PowerIndex.NO_CD);
+            if (selectedClones != null && selectedClones.isEmpty()) {
+                setSkillIcon(context, x, y, 3, StandIcons.D4C_SELECT_ALL, PowerIndex.NO_CD);
+            }else {
+                setSkillIcon(context, x, y, 3, StandIcons.D4C_DESELECT_ALL, PowerIndex.NO_CD);
+            }
         } else if (isGuarding()){
             setSkillIcon(context, x, y, 3, StandIcons.D4C_MELT_DODGE, PowerIndex.SKILL_EXTRA);
         } else if (canVault()) {
@@ -2260,7 +2284,7 @@ public class PowersD4C extends NewPunchingStand {
         } else if (!isHoldingSneak()) {
             setSkillIcon(context, x, y, 4, StandIcons.D4C_DIMENSION_HOP_2, PowerIndex.SKILL_4);
         } else {
-            setSkillIcon(context, x, y, 4, StandIcons.NONE, PowerIndex.NO_CD);
+            setSkillIcon(context, x, y, 4, StandIcons.D4C_SELECTION_MODE_ENTER, PowerIndex.NO_CD);
         }
     }
     @Override
@@ -3225,7 +3249,7 @@ public class PowersD4C extends NewPunchingStand {
                         addEXP(5, LE);
                         if (MainUtil.getMobBleed(entity)) {
                             MainUtil.bleedCut(LE, self);
-                            MainUtil.makeBleed(entity, 1, 300, this.getSelf());
+                            MainUtil.makeBleed(entity, 0, 300, this.getSelf());
                         }
                     }
                     takeDeterminedKnockback(this.self, entity, knockbackStrength);

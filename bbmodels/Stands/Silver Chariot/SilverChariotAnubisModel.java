@@ -24,7 +24,6 @@ public class unknown<T extends Entity> extends EntityModel<T> {
 	private final ModelPart right_shoulder_ARMOR;
 	private final ModelPart lower_right_arm;
 	private final ModelPart right_sword;
-	private final ModelPart stand3;
 	private final ModelPart right_blade;
 	private final ModelPart right_tip;
 	private final ModelPart right_wrist_ARMOR;
@@ -35,7 +34,6 @@ public class unknown<T extends Entity> extends EntityModel<T> {
 	private final ModelPart left_shoulder_ARMOR;
 	private final ModelPart lower_left_arm;
 	private final ModelPart left_sword;
-	private final ModelPart stand4;
 	private final ModelPart left_blade;
 	private final ModelPart left_tip;
 	private final ModelPart left_wrist_ARMOR;
@@ -82,7 +80,6 @@ public class unknown<T extends Entity> extends EntityModel<T> {
 		this.right_shoulder_ARMOR = this.upper_right_arm.getChild("right_shoulder_ARMOR");
 		this.lower_right_arm = this.right_arm.getChild("lower_right_arm");
 		this.right_sword = this.lower_right_arm.getChild("right_sword");
-		this.stand3 = this.right_sword.getChild("stand3");
 		this.right_blade = this.right_sword.getChild("right_blade");
 		this.right_tip = this.right_blade.getChild("right_tip");
 		this.right_wrist_ARMOR = this.lower_right_arm.getChild("right_wrist_ARMOR");
@@ -93,7 +90,6 @@ public class unknown<T extends Entity> extends EntityModel<T> {
 		this.left_shoulder_ARMOR = this.upper_left_arm.getChild("left_shoulder_ARMOR");
 		this.lower_left_arm = this.left_arm.getChild("lower_left_arm");
 		this.left_sword = this.lower_left_arm.getChild("left_sword");
-		this.stand4 = this.left_sword.getChild("stand4");
 		this.left_blade = this.left_sword.getChild("left_blade");
 		this.left_tip = this.left_blade.getChild("left_tip");
 		this.left_wrist_ARMOR = this.lower_left_arm.getChild("left_wrist_ARMOR");
@@ -180,9 +176,7 @@ public class unknown<T extends Entity> extends EntityModel<T> {
 		.texOffs(91, 114).addBox(-0.5F, -0.6F, -2.75F, 1.0F, 0.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(60, 118).addBox(-5.0F, -0.0714F, -4.1786F, 10.0F, 0.0F, 10.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -0.5F, -2.6595F, 0.0F, 0.0F, -1.5708F));
 
-		PartDefinition stand3 = right_sword.addOrReplaceChild("stand3", CubeListBuilder.create(), PartPose.offset(2.5F, 13.4286F, 29.6619F));
-
-		PartDefinition right_blade = right_sword.addOrReplaceChild("right_blade", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, -5.8167F));
+		PartDefinition right_blade = right_sword.addOrReplaceChild("right_blade", CubeListBuilder.create(), PartPose.offset(0.1F, 0.0F, -5.8167F));
 
 		PartDefinition blade_r1 = right_blade.addOrReplaceChild("blade_r1", CubeListBuilder.create().texOffs(89, 83).addBox(-2.0F, 0.0F, 6.5F, 5.0F, 0.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.25F, -1.1F, -13.5929F, 0.0F, 0.0F, 1.5708F));
 
@@ -216,9 +210,7 @@ public class unknown<T extends Entity> extends EntityModel<T> {
 		.texOffs(91, 114).addBox(-0.5F, -0.6F, -2.75F, 1.0F, 0.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(60, 118).addBox(-5.0F, -0.0714F, -4.1786F, 10.0F, 0.0F, 10.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -0.5F, -2.6595F, 0.0F, 0.0F, -1.5708F));
 
-		PartDefinition stand4 = left_sword.addOrReplaceChild("stand4", CubeListBuilder.create(), PartPose.offset(2.5F, 13.4286F, 29.6619F));
-
-		PartDefinition left_blade = left_sword.addOrReplaceChild("left_blade", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, -5.8167F));
+		PartDefinition left_blade = left_sword.addOrReplaceChild("left_blade", CubeListBuilder.create(), PartPose.offset(0.1F, 0.0F, -5.8167F));
 
 		PartDefinition blade_r2 = left_blade.addOrReplaceChild("blade_r2", CubeListBuilder.create().texOffs(89, 83).addBox(-2.0F, 0.0F, 6.5F, 5.0F, 0.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.25F, -1.1F, -13.5929F, 0.0F, 0.0F, 1.5708F));
 

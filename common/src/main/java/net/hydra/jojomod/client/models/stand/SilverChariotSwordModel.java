@@ -11,6 +11,7 @@ import net.hydra.jojomod.client.models.PsuedoHierarchicalModel;
 import net.hydra.jojomod.client.models.layers.SilverChariotArmsLayer;
 import net.hydra.jojomod.client.models.layers.animations.SilverChariotArmSummonFirstPersonAnimations;
 import net.hydra.jojomod.entity.stand.SilverChariotEntity;
+import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
@@ -58,7 +59,7 @@ public class SilverChariotSwordModel extends PsuedoHierarchicalModel {
         */
 
         PartDefinition sword = partdefinition.addOrReplaceChild("sword", CubeListBuilder.create().texOffs(112, 100).addBox(-1.5F, -1.5F, -2.7667F, 3.0F, 3.0F, 5.0F, new CubeDeformation(0.35F))
-                .texOffs(112, 92).addBox(-0.5F, -0.5F, -4.0667F, 1.0F, 1.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 11.5F, 5.0F, 0.0F, 0.0F, -1.5708F));
+                .texOffs(112, 92).addBox(-0.5F, -0.5F, -4.0667F, 1.0F, 1.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 21.0F, 0.0F, 0.0F, -1.5708F, -1.5708F));
 
         PartDefinition blade = sword.addOrReplaceChild("blade", CubeListBuilder.create().texOffs(92, 107).addBox(0.0F, -2.5F, -5.0F, 0.0F, 5.0F, 5.0F, new CubeDeformation(0.01F)), PartPose.offsetAndRotation(0.0F, 0.0F, -4.0667F, 0.0F, 0.0F, 1.5708F));
 
@@ -98,7 +99,7 @@ public class SilverChariotSwordModel extends PsuedoHierarchicalModel {
     private static final ResourceLocation TURQUOISE = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/turquoise_silver_chariot.png");
     private static final ResourceLocation YELLOW = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/yellow_silver_chariot.png");
     private static final ResourceLocation PHARAOH = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/pharaoh_silver_chariot.png");
-
+    private static final ResourceLocation ANUBIS_CHARIOT = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/anubis_silver_chariot.png");
 
     public ResourceLocation getTextureLocation(byte skin) {
         switch (skin) {
@@ -216,6 +217,30 @@ public class SilverChariotSwordModel extends PsuedoHierarchicalModel {
         return ClientNetworking.getAppropriateConfig().silverChariotSettings.swordTranslateZ;
     }
 
+    public static float getLeftTranslateX() {
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.leftTranslateX;
+    }
+
+    public static float getLeftTranslateY() {
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.leftTranslateX;
+    }
+
+    public static float getLeftTranslateZ() {
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.leftTranslateX;
+    }
+
+    public static float getLeftScaleX() {
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.leftScaleX;
+    }
+
+    public static float getLeftScaleY() {
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.leftScaleY;
+    }
+
+    public static float getLeftScaleZ() {
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.leftScaleZ;
+    }
+
     public void renderFirstPerson(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, LivingEntity entity, float partialTicks) {
         if (((IEntityAndData) entity).roundabout$getTrueInvisibility() > -1 && !ClientUtil.checkIfClientCanSeeInvisAchtung()) return;
         if (!ClientUtil.canSeeStands(ClientUtil.getPlayer())) return;
@@ -249,17 +274,31 @@ public class SilverChariotSwordModel extends PsuedoHierarchicalModel {
         // skin = MainUtil.getWornStandSkinSafe(user, PowersSilverChariot.class);
         skin = user.roundabout$getStandSkin();
 
-        byte anim = user.roundabout$getStandAnimation();
+        AnimationDefinition animDefi = PSC.getArmSummonFirstPersonAnimation((StandUser) entity);
 
-        if (anim == StandPowers.GUARD) {
-            this.animate(user.roundabout$getWornStandActiveAnimation(), SilverChariotArmSummonFirstPersonAnimations.SilverChariotArmSummonGuard, entity.tickCount, 1f);
-        } else if (anim == StandPowers.PUNCH_RIGHT || anim == StandPowers.PUNCH_LEFT) {
-            this.animate(user.roundabout$getWornStandActiveAnimation(), SilverChariotArmSummonFirstPersonAnimations.SilverChariotArmSummonAttack, entity.tickCount, 1f);
+        if (animDefi != null) {
+            user.roundabout$getWornStandAnimation().startIfStopped(entity.tickCount);
+            this.animate(user.roundabout$getWornStandAnimation(), animDefi, partialTicks, 1F);
         }
 
+        /*
+        byte anim = user.roundabout$getStandAnimation();
+
+        user.roundabout$getWornStandAnimation().startIfStopped(entity.tickCount);
+        if (anim == StandPowers.GUARD || anim == PowerIndex.GUARD) {
+            this.animate(user.roundabout$getWornStandAnimation(), SilverChariotArmSummonFirstPersonAnimations.SilverChariotArmSummonGuard, entity.tickCount, 1f);
+        } else if (anim == StandPowers.PUNCH_RIGHT || anim == StandPowers.PUNCH_LEFT || anim == PowerIndex.ATTACK) {
+            this.animate(user.roundabout$getWornStandAnimation(), SilverChariotArmSummonFirstPersonAnimations.SilverChariotArmSummonAttack, entity.tickCount, 1.5f);
+        }
+        */
+
         if (entity.getMainArm() == HumanoidArm.LEFT) { // I need to rotate it slightly inwards in order to make it better
-            poseStack.scale(1, 1, -1);
-            poseStack.translate(0.1, 0, 2);
+            // poseStack.scale(1, -1, 1);
+            poseStack.scale(getLeftScaleX(), getLeftScaleY(), getLeftScaleZ());
+            // poseStack.translate(0.1, 0, 2);
+            poseStack.translate(getLeftTranslateX(), getLeftTranslateY(), getLeftTranslateZ());
+        } else {
+
         }
 
         render(entity,skin,poseStack,bufferSource,packedLight,alpha);

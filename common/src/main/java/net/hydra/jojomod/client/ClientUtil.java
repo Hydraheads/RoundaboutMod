@@ -23,6 +23,7 @@ import net.hydra.jojomod.entity.pathfinding.AnubisPossessorEntity;
 import net.hydra.jojomod.entity.projectile.*;
 import net.hydra.jojomod.entity.stand.BlackSabbathEntity;
 import net.hydra.jojomod.entity.stand.FollowingStandEntity;
+import net.hydra.jojomod.entity.stand.SilverChariotEntity;
 import net.hydra.jojomod.entity.substand.LifeTrackerEntity;
 import net.hydra.jojomod.entity.substand.MoldSporesEntity;
 import net.hydra.jojomod.entity.substand.SeperatedArmEntity;
@@ -87,6 +88,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.animal.allay.Allay;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.*;
@@ -1286,6 +1288,9 @@ public class ClientUtil {
             if (target instanceof ItemEntity IE) {
                 IE.getItem().shrink(1);
             }
+            else if (target instanceof ItemFrame IF) {
+                IF.getItem().shrink(1);
+            }
         } else if (context== PacketDataIndex.S2C_INT_ATD){
             ((StandUser) player).roundabout$getStandPowers().setAttackTimeDuring(data);
         } else if (context == PacketDataIndex.S2C_INT_SEAL){
@@ -1938,7 +1943,7 @@ public class ClientUtil {
     }
     /**Ignore this for now*/
     public static void openMandomClockUI(){
-       // Minecraft.getInstance().setScreen(new MandomClockChangeScreen());
+        Minecraft.getInstance().setScreen(new MandomClockChangeScreen());
     }
     public static void openBombConfigScreen() {Minecraft.getInstance().setScreen(new BombConfigScreen());}
     public static void openSmellConfigScreen(PowersKingNothing PKN) {Minecraft.getInstance().setScreen(new KNSmellConfigScreen(PKN));}
@@ -1963,6 +1968,9 @@ public class ClientUtil {
     //GE UI
     public static void openAnimalSelect(){Minecraft.getInstance().setScreen(new AnimalSelectScreen());}
     public static void openItemImbue(){Minecraft.getInstance().setScreen(new ItemImbueScreen());}
+
+    //Spin UI
+    public static void openThrowSelect(){Minecraft.getInstance().setScreen(new SpinThrowSelectScreen());}
 
     public static void strikePose(Player player, Minecraft C, boolean keyIsDown, Options option) {
         if (keyIsDown){
@@ -2842,7 +2850,12 @@ public class ClientUtil {
                 }
                 stack.popPose();
             } else if (standUser.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.isUsingStand(play) && (PSC.getArmSummonActive() || PowerTypes.hasHandsActive(play))) {
-                ModStrayModels.SILVER_CHARIOT_SWORD.renderFirstPerson(stack,source,light,play,cameraEnt.tickCount + $$4);
+                // ModStrayModels.SILVER_CHARIOT_SWORD.renderFirstPerson(stack,source,light,play,cameraEnt.tickCount + $$4);
+                if (standUser.roundabout$getStandSkin() == SilverChariotEntity.ANUBIS_CHARIOT) {
+                    ModStrayModels.SILVER_CHARIOT_ANUBIS_SWORD.renderFirstPerson(stack,source,light,play,cameraEnt.tickCount + $$4);
+                } else {
+                    ModStrayModels.SILVER_CHARIOT_SWORD.renderFirstPerson(stack,source,light,play,cameraEnt.tickCount + $$4);
+                }
             }
 
 

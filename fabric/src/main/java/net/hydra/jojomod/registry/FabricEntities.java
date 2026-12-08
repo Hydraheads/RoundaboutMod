@@ -1220,14 +1220,14 @@ public class FabricEntities {
                     BuiltInRegistries.ENTITY_TYPE,
                     new ResourceLocation(Roundabout.MOD_ID, "pw_meteor"),
                     EntityType.Builder.<PWMeteorEntity>of(PWMeteorEntity::new, MobCategory.MISC).
-                            sized(0.9F, 0.9F).clientTrackingRange(15).build(Roundabout.MOD_ID+":pw_meteor")
+                            sized(0.9F, 0.9F).clientTrackingRange(20).build(Roundabout.MOD_ID+":pw_meteor")
             );
     public static final EntityType<PWBigMeteorEntity> PW_BIG_METEOR =
             Registry.register(
                     BuiltInRegistries.ENTITY_TYPE,
                     new ResourceLocation(Roundabout.MOD_ID, "pw_big_meteor"),
                     EntityType.Builder.<PWBigMeteorEntity>of(PWBigMeteorEntity::new, MobCategory.MISC).
-                            sized(15.0F, 15.0F).clientTrackingRange(15).build(Roundabout.MOD_ID+":pw_big_meteor")
+                            sized(3.0F, 3.0F).clientTrackingRange(20).build(Roundabout.MOD_ID+":pw_big_meteor")
             );
     public static final EntityType<VirusSpitEntity> VIRUS_SPIT =
             Registry.register(

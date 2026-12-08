@@ -149,6 +149,7 @@
   "item.roundabout.cooked_piranha": "Cooked Piranha",
 
   "item.roundabout.steel_ball": "Steel Ball",
+  "item.roundabout.wrecking_ball": "Wrecking Ball",
 
   "item.roundabout.zombie_horse_thread": "Zombie Horse's Thread",
   "item.roundabout.zombie_horse_mural_item": "Zombie Horse Mural",
@@ -2174,6 +2175,7 @@
   "instruction.roundabout.distortion_spit": "While having Haze immunity, Press Skill %1$s while crouching",
   "instruction.roundabout.press_skill_submerged": "Press Skill %1$s While Submerged",
   "instruction.roundabout.press_skill_phase_item": "Press Skill %1$s While using Phase Item",
+  "instruction.roundabout.toggle_in_tracking_config": "Toggled in Tracking Config",
   "instruction.roundabout.press_skill_tracking": "Press Skill %1$s While Tracking",
   "instruction.roundabout.press_skill_item": "Press Skill %1$s With A Compatible Item",
   "instruction.roundabout.press_skill_crouch_block": "Press Skill %1$s While Crouching, and Holding Interact",
@@ -2705,6 +2707,12 @@
   "ability.roundabout.kn_form_predict.desc": "Memorize the scent of the original form of your currently held item.",
   "ability.roundabout.kn_sniff": "Memorize Scent",
   "ability.roundabout.kn_sniff.desc": "Memorize the scent of the Block, Mob, or Player you are currently looking at.",
+  "ability.roundabout.kn_tracking_config": "Tracking Config",
+  "ability.roundabout.kn_tracking_config.desc": "Open a menu that allows you to switch between up to 5 memorized scents and toggle X-Ray and Hidden Mode.",
+  "ability.roundabout.kn_x_ray_mode": "X-Ray Mode",
+  "ability.roundabout.kn_x_ray_mode.desc": "When enabled, allows you to see tracked targets through walls in exchange for a lowered range for detection.",
+  "ability.roundabout.kn_hidden_mode": "Hidden Mode",
+  "ability.roundabout.kn_hidden_mode.desc": "When enabled, hides your stand's body from others while still being able to use your moves. \"You wouldn't tell somebody in your own family where you hide your Diamonds, right...? Stands are the same way.\"",
 
 
 
@@ -3308,6 +3316,7 @@
   "skins.roundabout.king_nothing.christmas": "Xmas King",
   "skins.roundabout.king_nothing.2x4": "2x4",
   "skins.roundabout.king_nothing.loaded": "Loaded",
+  "skins.roundabout.king_nothing.creme": "Crème King",
 
   "skins.roundabout.star_platinum.base": "Part 3",
   "skins.roundabout.star_platinum.manga": "Manga",
@@ -3555,6 +3564,18 @@
   "skins.roundabout.mandom.sculk": "Sculk",
   "skins.roundabout.mandom.tv": "TV",
   "skins.roundabout.mandom.caps": "Caps",
+
+  "skins.roundabout.watch.main": "Main",
+  "skins.roundabout.watch.rolex": "Rolex",
+  "skins.roundabout.watch.crimson": "Diavolo",
+  "skins.roundabout.watch.trish": "Trish",
+  "skins.roundabout.watch.abbacchio": "Abbacchio",
+  "skins.roundabout.watch.mista": "Mista",
+  "skins.roundabout.watch.ruby": "Ruby",
+  "skins.roundabout.watch.giorno": "Giorno",
+  "skins.roundabout.watch.bucciarati": "Bucciarati",
+  "skins.roundabout.watch.fugo": "Fugo",
+  "skins.roundabout.watch.narancia": "Narancia",
 
   "skins.roundabout.survivor.base": "Part 6",
   "skins.roundabout.survivor.green": "Green",
@@ -4020,6 +4041,24 @@
   "tooltip.roundabout.ge_imbue.tree": "Imbued with Life Energy (Tree)",
   "tooltip.roundabout.ge_imbue.disguise": "(Original Item: %s)",
 
+  "roundabout.spin_config.none": "Throw Selection",
+  "roundabout.spin_config.transfer_strike": "Transfer Strike",
+  "roundabout.spin_config.transfer_strike.desc": "The force of the steel ball is distributed to all close mobs instead of the target you hit, making throws only hurt mobs near the ones you hit.",
+  "roundabout.spin_config.billiard_shot": "Billiard Shot",
+  "roundabout.spin_config.billiard_shot.desc": "Any projectile the steel ball collides with will be punted with great force.",
+  "roundabout.spin_config.medical_ball": "Medical Ball",
+  "roundabout.spin_config.medical_ball.desc": "Touching mobs with the ball spinning in your hand gives them brief speed and regen.",
+  "roundabout.spin_config.nerve_strike": "Nerve Strike",
+  "roundabout.spin_config.nerve_strike.desc": "Dazes mobs struck by the steel ball and hardens them with projectile deflection. The steel balls won't do damage with this on.",
+  "roundabout.spin_config.earth_impact": "Earth Impact",
+  "roundabout.spin_config.earth_impact.desc": "Has various effects after landing on different surfaces when they're struck.",
+  "roundabout.spin_config.reconstructing_throw": "Reconstructing Throw",
+  "roundabout.spin_config.reconstructing_throw.desc": "Makes the balls turn walls and trees into bridges for you to cross.",
+  "roundabout.spin_config.scan_shot": "Scan Shot",
+  "roundabout.spin_config.scan_shot.desc": "The ball will now pause for a while after throwing, before automatically aiming at the nearest enemy.",
+  "roundabout.spin_config.ball_breaker": "Ball Breaker",
+  "roundabout.spin_config.ball_breaker.desc": "Ball Breaker will punt the ball for you after you throw it, making it do more damage and debuffs the opponent.",
+
   "roundabout.pose.giorno": "Requiem",
   "roundabout.pose.joseph": "Bloody Stream",
   "roundabout.pose.koichi": "Bizarre Town",
@@ -4103,6 +4142,8 @@
   "roundabout.hairspray.blue": "Blue",
   "roundabout.hairspray.base": "Hair",
   "roundabout.nail": "Nail",
+
+  "roundabout.mandom.gui.title": "Select Watch",
 
   "power_inventory.roundabout.settings.general": "Stand Settings",
   "power_inventory.roundabout.settings.offset": "Following Position",
@@ -5008,6 +5049,8 @@
   "config.roundabout.blockTrackingRange.desc": "The range that King Nothing can detect and track blocks in. Higher values WILL cause lag.",
   "config.roundabout.xRayRangeReductionPercent.name": "X-Ray Mode Range Percentage",
   "config.roundabout.xRayRangeReductionPercent.desc": "The percent of your normal tracking range you will have while using X-Ray mode.",
+  "config.roundabout.trackingConfigFastToggle.name": "Tracking Config Fast Toggle",
+  "config.roundabout.trackingConfigFastToggle.desc": "When enabled, exiting Tracking Config while hovering a button will toggle it.",
 
   "config.roundabout.diverDownAttackMultOnPlayers.name": "Player Damage Multiplier",
   "config.roundabout.diverDownAttackMultOnPlayers.desc": "How much damage the stand deals to players, and potentially stand user mobs. The base of 100 means x1.0, so at 0.5 the damage is halved and at 300 the damage is tripled for instance.",
@@ -5312,7 +5355,7 @@
   "config.roundabout.useOldKeybindIndicator.desc": "When enabled, it will remove the buttons and render the keybinds in the old design.",
   "config.roundabout.abilityKeybindIconHudX.name": "Ability Icon Hud keybind X",
   "config.roundabout.abilityKeybindIconHudX.desc": "The X position of the keybinds of the ability icons that slide in when your stand/powers are active.",
-  "config.roundabout.abilityKeybindIconHudY.name": "Ability Icon Hud keybind X",
+  "config.roundabout.abilityKeybindIconHudY.name": "Ability Icon Hud keybind Y",
   "config.roundabout.abilityKeybindIconHudY.desc": "The Y position of the keybinds of the ability icons that slide in when your stand/powers are active.",
 
 

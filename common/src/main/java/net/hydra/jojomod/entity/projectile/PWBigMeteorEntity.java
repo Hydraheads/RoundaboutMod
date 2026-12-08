@@ -431,13 +431,23 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
             return;
         }
 
-        if (!isProtectedBlock(state)) {
-            this.level().destroyBlock(pos, false);
-            blocksDisintegrated++;
+        BlockPos center = this.blockPosition();
+        System.out.println(blocksDisintegrated);
 
-            if (blocksDisintegrated >= MAX_BLOCKS_DISINTEGRATED) {
-                explodeAndIgnite();
-            }
+        if (!isProtectedBlock(state)) {
+            for (BlockPos radPos : BlockPos.betweenClosed(
+                    center.offset(-1, -1, -1),
+                    center.offset(1, 1, 1))) {
+                BlockState radState = this.level().getBlockState(radPos);
+                if(!radState.isAir() && !isProtectedBlock(radState)) {
+                    blocksDisintegrated++;
+                }
+                this.level().destroyBlock(radPos, false);
+
+                if (blocksDisintegrated >= MAX_BLOCKS_DISINTEGRATED) {
+                    explodeAndIgnite();
+                }
+        }
         }
     }
 
@@ -488,6 +498,7 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
         if (target == user) return;
 
         if (target instanceof LivingEntity living && user != null) {
+            explodeAndIgnite();
             living.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.CROSSFIRE, user), 8F);
         }
     }

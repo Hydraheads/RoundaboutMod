@@ -32,6 +32,7 @@ public abstract class RegisterModelBakery {
         this.loadTopLevel(ModItemModels.JACKAL_RIFLE_IN_HAND);
         this.loadTopLevel(ModItemModels.BERETTA_PISTOL_IN_HAND);
         this.loadTopLevel(ModItemModels.STEEL_BALL_IN_HAND);
+        this.loadTopLevel(ModItemModels.WRECKING_BALL_IN_HAND);
         this.loadTopLevel(ModItemModels.ANUBIS_IN_HAND);
         this.loadTopLevel(ModItemModels.STAND_BOW);
         this.loadTopLevel(ModItemModels.STAND_BEETLE_BOW);
