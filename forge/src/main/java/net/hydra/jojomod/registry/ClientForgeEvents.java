@@ -485,6 +485,7 @@ public class ClientForgeEvents {
         ModStrayModels.MANDOM = new MandomModel();
         ModStrayModels.ANUBIS = new AnubisModel();
         ModStrayModels.SILVER_CHARIOT_SWORD = new SilverChariotSwordModel();
+        ModStrayModels.SILVER_CHARIOT_ANUBIS_SWORD = new SilverChariotAnubisSwordModel();
         ModStrayModels.MANDOM_WATCH = new WatchModel();
         ModStrayModels.MANDOM_WATCH_SMALL = new SmallWatchModel();
         ModStrayModels.kingCrimsonArmsPart = new KingCrimsonArmsPart();

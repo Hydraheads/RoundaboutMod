@@ -4527,10 +4527,7 @@
   "planet_waves_disintegration": {
     "subtitle": "sounds.roundabout.planet_waves_disintegration",
     "sounds": [
-      {
-        "name": "roundabout:planet_waves_disintegration",
-        "stream": true
-      }
+      "roundabout:planet_waves_disintegration"
     ]
   },
   "planet_waves_target": {
