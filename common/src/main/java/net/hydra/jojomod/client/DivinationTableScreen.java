@@ -74,7 +74,13 @@ public class DivinationTableScreen extends AbstractContainerScreen<DivinationTab
         }
         page = Math.min(page, maxPage());
     }
+    private int pageCount() {
+        return maxPage() + 1;
+    }
 
+    private void changePage(int delta) {
+        page = Math.floorMod(page + delta, pageCount());
+    }
     private int maxPage() {
         return Math.max(0, (shown.size() - 1) / STANDS_PER_PAGE);
     }
@@ -119,6 +125,10 @@ public class DivinationTableScreen extends AbstractContainerScreen<DivinationTab
         }
 
         List<StandDiscItem> all = DivinationTableMenu.getAvailableStands();
+
+        if (selected >= 0 && isDisabled(all.get(selected))) {
+            selected = -1;
+        }
         for (int i = 0; i < STANDS_PER_PAGE; i++) {
             int idx = page * STANDS_PER_PAGE + i;
             if (idx >= shown.size()) break;
@@ -133,14 +143,24 @@ public class DivinationTableScreen extends AbstractContainerScreen<DivinationTab
             if (!cellHover && hoveredId == id) {
                 hoveredId = -1;
             }
-            if (id == selected) {
-                g.fill(x, y, x + CELL_W, y + CELL_H, 0x66FFFFFF);
-            } else if (cellHover) {
-                g.fill(x, y, x + CELL_W, y + CELL_H, 0x33FFFFFF);
+            boolean disabled = isDisabled(stand);
+
+            if (!disabled) {
+                if (id == selected) {
+                    g.fill(x, y, x + CELL_W, y + CELL_H, 0x66FFFFFF);
+                } else if (cellHover) {
+                    g.fill(x, y, x + CELL_W, y + CELL_H, 0x33FFFFFF);
+                }
             }
 
             ItemStack icon = stand.getDefaultInstance();
+            if (disabled) {
+                RenderSystem.setShaderColor(0.35F, 0.35F, 0.35F, 0.8F);
+            }
             g.renderItem(icon, x + 1, y + 1);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+
+            int textColor = disabled ? 0x777777 : 0xFFFFFF;
             String name = stand.getDisplayName2().getString();
             int textX = x + 19;
             int textY = y + (CELL_H - this.font.lineHeight) / 2 + 1;
@@ -183,19 +203,22 @@ public class DivinationTableScreen extends AbstractContainerScreen<DivinationTab
                     int x = GRID_X + (i % 3) * (CELL_W + GAP_X);
                     int y = GRID_Y + (i / 3) * (CELL_H + GAP_Y);
                     if (in(mouseX, mouseY, x, y, CELL_W, CELL_H)) {
+                        if (isDisabled(DivinationTableMenu.getAvailableStands().get(shown.get(idx)))) {
+                            return true;
+                        }
                         selected = shown.get(idx);
                         click();
                         return true;
                     }
                 }
                 // Página anterior o siguiente
-                if (in(mouseX, mouseY, LEFT_X, ARROW_Y, ARROW_W, ARROW_H) && page > 0) {
-                    page--;
+                if (in(mouseX, mouseY, LEFT_X, ARROW_Y, ARROW_W, ARROW_H)) {
+                    changePage(-1);
                     click();
                     return true;
                 }
-                if (in(mouseX, mouseY, RIGHT_X, ARROW_Y, ARROW_W, ARROW_H) && page < maxPage()) {
-                    page++;
+                if (in(mouseX, mouseY, RIGHT_X, ARROW_Y, ARROW_W, ARROW_H)) {
+                    changePage(1);
                     click();
                     return true;
                 }
@@ -211,7 +234,9 @@ public class DivinationTableScreen extends AbstractContainerScreen<DivinationTab
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }
-
+    private boolean isDisabled(StandDiscItem stand) {
+        return hasArrow() && DivinationTableMenu.isStandOnArrow(menu.getSlot(0).getItem(), stand);
+    }
     private void click() {
         if (minecraft != null) {
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
