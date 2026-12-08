@@ -903,10 +903,12 @@ public class PowersD4C extends NewPunchingStand {
                     continue;
                 }
 
+                //s
                 Vec3 spawnPos = findWorldMergeSpawnPosition(
                         sl,
                         target,
-                        spawnRadiusPlayers
+                        spawnRadiusPlayers,
+                        1
                 );
 
                 if (spawnPos == null) {
@@ -932,7 +934,8 @@ public class PowersD4C extends NewPunchingStand {
             Vec3 spawnPos = findWorldMergeSpawnPosition(
                     sl,
                     target,
-                    spawnRadius
+                    spawnRadius,
+                    4
             );
 
             if (spawnPos == null) {
@@ -1578,7 +1581,8 @@ public class PowersD4C extends NewPunchingStand {
     public Vec3 findWorldMergeSpawnPosition(
             ServerLevel level,
             Entity entity,
-            double radius
+            double radius,
+            int offset
     ) {
         int attempts = 40;
         double minDistance = 3.5D+ (entity.getBbWidth()/2);
@@ -1596,7 +1600,7 @@ public class PowersD4C extends NewPunchingStand {
 
             int baseY = Mth.floor(self.getY());
 
-            for (int yOffset = -4; yOffset <= 4; yOffset++) {
+            for (int yOffset = -offset; yOffset <= offset; yOffset++) {
 
                 double y = baseY + yOffset;
 
