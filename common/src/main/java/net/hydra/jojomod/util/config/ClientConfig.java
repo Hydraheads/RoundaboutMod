@@ -244,6 +244,8 @@ public class ClientConfig implements Cloneable {
         public Integer goldExperienceCurrentAnimal;
         @IntOption(group = "inherit", value = 0, min = 0, max = 1)
         public Integer silverChariotSwordProjectileType;
+        @IntOption(group = "inherit", value = 0, min = 0, max = 255)
+        public Integer spinThrowConfig;
     }
     public static class VanillaMCTweaks {
         @BooleanOption(group = "inherit", value = true)

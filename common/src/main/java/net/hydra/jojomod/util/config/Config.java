@@ -62,6 +62,8 @@ public class Config implements Cloneable {
     @NestedOption(group = "modded")
     public VampireSettings vampireSettings;
     @NestedOption(group = "modded")
+    public SpinSettings spinSettings;
+    @NestedOption(group = "modded")
     public PowersSettings powersSettings;
     @NestedOption(group = "modded")
     public StandLevelingSettings standLevelingSettings;
@@ -366,6 +368,14 @@ public class Config implements Cloneable {
         public Boolean antiCheapShot;
         @BooleanOption(group = "inherit", value = true)
         public Boolean enableUVCounter;
+    }
+    public static class SpinSettings {
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean enableStandLeveling;
+        @IntOption(group = "inherit", value = 100, min = 1, max = 72000)
+        public Integer standExperienceNeededForLevelupMultiplier;
+        @IntOption(group = "inherit", value = 0, min = 0, max = 72000)
+        public Integer bonusStandDmgByMaxLevel;
     }
     public static class StandLevelingSettings {
         @BooleanOption(group = "inherit", value = true)
