@@ -283,7 +283,7 @@ public class SeperatedArmEntity extends StandEntity {
                             grabbedEntity = null;
                         }
                         if (isInRain() && grabbedEntity != null && grabbedEntity instanceof LivingEntity) {
-                            this.setPos(rayCastFromGrabbedEntity(0.5).subtract(0, 0.35, 0));
+                            this.setPos(rayCastFromGrabbedEntity(0.5).subtract(0, 0.5, 0));
                             this.lookAt(EntityAnchorArgument.Anchor.EYES, grabbedEntity.getEyePosition());
 
                             if (chokeTimer == 0) {
@@ -820,13 +820,15 @@ public class SeperatedArmEntity extends StandEntity {
                     }
                 } else {
                     if(entity instanceof LivingEntity LE) {
-                        if (breakShield && ((StandUser) LE).roundabout$getStandPowers().interceptGuard()
-                                && LE.isBlocking() && !((StandUser) LE).roundabout$isGuarding()) {
-                            knockShield2(entity, 60);
-                        } else {
-                            knockShield2(entity, 40);
+                        if (!((((StandUser) this.getUser()).roundabout$getStandPowers() instanceof PowersCatchTheRainbow))) {
+                            if (breakShield && ((StandUser) LE).roundabout$getStandPowers().interceptGuard()
+                                    && LE.isBlocking() && !((StandUser) LE).roundabout$isGuarding()) {
+                                knockShield2(entity, 60);
+                            } else {
+                                knockShield2(entity, 40);
+                            }
                         }
-                        if (!((StandUser) LE).roundabout$isGuarding() || LE.isBlocking()) {
+                        if (!((StandUser) LE).roundabout$isGuarding() && !LE.isBlocking()) {
                             Can_activate = false;
                             this.setDeltaMovement(0, 0, 0);
                             Vec3 location = new Vec3(this.getX(), this.getY(), this.getZ());
@@ -850,6 +852,9 @@ public class SeperatedArmEntity extends StandEntity {
                                     this.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
                                 }
                             }
+                        } else if ((((StandUser) this.getUser()).roundabout$getStandPowers() instanceof PowersCatchTheRainbow)) {
+                            Can_activate = false;
+                            this.setDeltaMovement(0, 0, 0);
                         }
                     } else {
                         entity.hurt(ModDamageTypes.of(level(), DamageTypes.PLAYER_ATTACK, this.getUser(), user), (Double.valueOf(this.getAttributeValue(Attributes.ATTACK_DAMAGE)).floatValue()) * 1f);

@@ -282,6 +282,9 @@ public class PowersTheWorld extends TWAndSPSharedPowers {
         } else if (this.getActivePower() == PowerIndex.POWER_1_BONUS && this.getAttackTimeDuring() >= 0 && slot != 1){
             return true;
         }
+        if (slot == 2 && isHoldingSneak() && this.getSelf().getMainHandItem().isEmpty()) {
+            return true;
+        }
         return super.isAttackIneptVisually(activeP,slot);
     }
     @Override

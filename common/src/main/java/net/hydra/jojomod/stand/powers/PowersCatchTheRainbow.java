@@ -248,12 +248,13 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
     @Override
     public ResourceLocation getIconYes(int slot){
-        if (isInRain() &&
-                (slot == 1 && deathTimer != 0 && isHoldingSneak() && ctrDodgeTicks == 0 && !onCooldown(PowerIndex.SKILL_1_SNEAK)) ||
-                (slot == 3 && ctrDodgeTicks != 0) && !isHoldingSneak() && !onCooldown(GLOBAL_DASH)){
-            return StandIcons.SQUARE_CYAN;
-        } else if (stunTicks == 0 && (slot == 1 || slot == 2 || slot == 3 || slot == 4)){
-            return StandIcons.SQUARE_RAIN_WALK;
+        if (isInRain()) {
+            if ((slot == 1 && deathTimer != 0 && isHoldingSneak() && ctrDodgeTicks == 0 && !onCooldown(PowerIndex.SKILL_1_SNEAK)) ||
+                    (slot == 3 && ctrDodgeTicks != 0) && !isHoldingSneak() && !onCooldown(GLOBAL_DASH)) {
+                return StandIcons.SQUARE_CYAN;
+            } else if (stunTicks == 0 && (slot == 1 || slot == 2 || slot == 3 || slot == 4)) {
+                return StandIcons.SQUARE_RAIN_WALK;
+            }
         }
         return super.getIconYes(slot);
     }
@@ -712,6 +713,11 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
             if (ent instanceof LivingEntity LV && ent.isAlive()) {
                 this.setCooldown(PowerIndex.SKILL_1_SNEAK, (ClientNetworking.getAppropriateConfig().catchTheRainbowSettings.catchTheRainbowRainMendCooldown));
+
+                if (!this.self.level().isClientSide()) {
+                    OffHandReturnServer();
+                }
+
                 if (deathTimer == 0) {
                     LV.heal(3f);
                 } else {
