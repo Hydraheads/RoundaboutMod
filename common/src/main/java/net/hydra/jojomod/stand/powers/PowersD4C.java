@@ -3225,7 +3225,7 @@ public class PowersD4C extends NewPunchingStand {
                         addEXP(5, LE);
                         if (MainUtil.getMobBleed(entity)) {
                             MainUtil.bleedCut(LE, self);
-                            MainUtil.makeBleed(entity, 1, 300, this.getSelf());
+                            MainUtil.makeBleed(entity, 0, 300, this.getSelf());
                         }
                     }
                     takeDeterminedKnockback(this.self, entity, knockbackStrength);
