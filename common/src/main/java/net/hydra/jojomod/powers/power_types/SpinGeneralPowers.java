@@ -883,7 +883,7 @@ public class SpinGeneralPowers extends GeneralPowers {
         if (this.getSelf() instanceof Player player) {
             for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
                 ItemStack invStack = player.getInventory().getItem(i);
-                if (invStack.is(ModItems.STEEL_BALL)) {
+                if (invStack.is(ModItems.STEEL_BALL) || invStack.is(ModItems.WRECKING_BALL)) {
                     ItemStack single = invStack.copyWithCount(1);
                     invStack.shrink(1);
                     return single;
@@ -898,7 +898,7 @@ public class SpinGeneralPowers extends GeneralPowers {
         if ((this.getSelf()) instanceof Player PE) {
             for (int i = 0; i < PE.getInventory().getContainerSize(); i++) {
                 ItemStack invStack = PE.getInventory().getItem(i);
-                if (invStack.is(ModItems.STEEL_BALL)) {
+                if (invStack.is(ModItems.STEEL_BALL) || invStack.is(ModItems.WRECKING_BALL)) {
                     return true;
                 }
             }
