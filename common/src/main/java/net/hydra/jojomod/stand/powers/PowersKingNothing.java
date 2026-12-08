@@ -170,7 +170,6 @@ public class PowersKingNothing extends NewDashPreset {
 
     // anim stuff
     private boolean isOut = false;
-    private int returnAnimTicks = 0;
     private int summonAnimTicks = 0;
     private int disintegrateAnimTicks = 0;
 
@@ -695,18 +694,6 @@ public class PowersKingNothing extends NewDashPreset {
             else {
                 summonAnimTicks = 0;
             }
-            if (stand.getAnimation() == KingNothingEntity.RETURN) {
-                if (returnAnimTicks < 26) {
-                    returnAnimTicks++;
-                }
-                else {
-                    animateStand(StandEntity.IDLE);
-                    returnAnimTicks = 0;
-                }
-            }
-            else {
-                returnAnimTicks = 0;
-            }
             if (stand.getAnimation() == KingNothingEntity.DISINTEGRATE) {
                 if (disintegrateAnimTicks < 27) {
                     disintegrateAnimTicks++;
@@ -1050,7 +1037,7 @@ public class PowersKingNothing extends NewDashPreset {
                 else if (this.attackTimeDuring == 108) {
                     ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.NONE, true);
                     playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
-                    animateStand(KingNothingEntity.RETURN);
+                    animateStand(KingNothingEntity.SUMMON);
                 }
                 else if (this.attackTimeDuring >= 0) {
                     StandEntity stand = getStandEntity(this.self);
@@ -1120,7 +1107,7 @@ public class PowersKingNothing extends NewDashPreset {
                                     blk.use(state, PE.level(), bpos, PE, PE.getUsedItemHand(), blockHit);
                                     ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.NONE, true);
                                     playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
-                                    animateStand(KingNothingEntity.RETURN);
+                                    animateStand(KingNothingEntity.SUMMON);
                                     didThings = true;
                                 }
                             }
@@ -1168,7 +1155,7 @@ public class PowersKingNothing extends NewDashPreset {
                             this.setCooldown(PowerIndex.SKILL_2_SNEAK, 5);
                             ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.NONE, true);
                             setPowerNone();
-                            animateStand(KingNothingEntity.RETURN);
+                            animateStand(KingNothingEntity.SUMMON);
                             playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
                         }
                     }
@@ -1218,7 +1205,7 @@ public class PowersKingNothing extends NewDashPreset {
             this.setCooldown(PowerIndex.SKILL_2_SNEAK,
                     ClientNetworking.getAppropriateConfig().kingNothingSettings.kingNothingPhasePlaceCd);
             playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
-            animateStand(KingNothingEntity.RETURN);
+            animateStand(KingNothingEntity.SUMMON);
         }
         return placesNotfr;
     }
@@ -1257,7 +1244,7 @@ public class PowersKingNothing extends NewDashPreset {
             this.setCooldown(PowerIndex.SKILL_2_SNEAK,
                     ClientNetworking.getAppropriateConfig().kingNothingSettings.kingNothingPhaseMineCd);
             playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
-            animateStand(KingNothingEntity.RETURN);
+            animateStand(KingNothingEntity.SUMMON);
         }
         return pickupfrfrfr;
     }
@@ -1319,7 +1306,7 @@ public class PowersKingNothing extends NewDashPreset {
             this.setCooldown(PowerIndex.SKILL_2_SNEAK,
                     ClientNetworking.getAppropriateConfig().kingNothingSettings.kingNothingPhasePlaceCd);
             playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
-            animateStand(KingNothingEntity.RETURN);
+            animateStand(KingNothingEntity.SUMMON);
         }
         else {
             stand.setPos(oldPos);
@@ -1344,7 +1331,7 @@ public class PowersKingNothing extends NewDashPreset {
                     ClientNetworking.getAppropriateConfig().generalStandSettings.objectPocketCooldown);
             S2CPacketUtil.sendCooldownSyncPacket(((ServerPlayer) this.getSelf()), PowerIndex.SKILL_2_SNEAK, cooldown);
             this.setCooldown(PowerIndex.SKILL_2_SNEAK, cooldown);
-            animateStand(KingNothingEntity.RETURN);
+            animateStand(KingNothingEntity.SUMMON);
             playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
         }
         return minesfr;
@@ -1475,8 +1462,7 @@ public class PowersKingNothing extends NewDashPreset {
     private boolean toggleHiddenMode() {
         if (hiddenMode) {
             playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
-            animateStand(KingNothingEntity.RETURN);
-            returnAnimTicks = 0;
+            animateStand(KingNothingEntity.SUMMON);
         }
         else {
             animateStand(KingNothingEntity.DISINTEGRATE);
@@ -1522,7 +1508,7 @@ public class PowersKingNothing extends NewDashPreset {
         poseStand(OffsetIndex.FOLLOW);
         StandEntity stand = getStandEntity(getSelf());
         if (stand != null && getAnimation() == KingNothingEntity.REACH) {
-            animateStand(KingNothingEntity.RETURN);
+            animateStand(KingNothingEntity.SUMMON);
             playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
         }
         if (stand != null && getSelf() instanceof Player) {
@@ -1585,7 +1571,6 @@ public class PowersKingNothing extends NewDashPreset {
             }
             if (!isHiddenMode()) {
                 playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
-                animateStand(KingNothingEntity.RETURN);
             }
             setPowerNone();
         }
@@ -1609,9 +1594,7 @@ public class PowersKingNothing extends NewDashPreset {
             this.theTicker = 0;
             if (!isHiddenMode()) {
                 playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
-                animateStand(KingNothingEntity.RETURN);
             }
-            returnAnimTicks = 0;
             setPowerNone();
         }
         return true;
@@ -1777,7 +1760,7 @@ public class PowersKingNothing extends NewDashPreset {
                                 ClientNetworking.getAppropriateConfig().generalStandSettings.objectPocketCooldown);
                         this.setAttackTimeDuring(0);
                         poseStand(OffsetIndex.FOLLOW_NOLEAN);
-                        animateStand(KingNothingEntity.RETURN);
+                        animateStand(KingNothingEntity.SUMMON);
                         playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
                         return;
                     }
@@ -1842,7 +1825,7 @@ public class PowersKingNothing extends NewDashPreset {
                         this.setCooldown(PowerIndex.SKILL_2_SNEAK, cooldown);
                         this.setAttackTimeDuring(0);
                         poseStand(OffsetIndex.FOLLOW_NOLEAN);
-                        animateStand(KingNothingEntity.RETURN);
+                        animateStand(KingNothingEntity.SUMMON);
                         playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
                         return;
                     }
@@ -2143,7 +2126,7 @@ public class PowersKingNothing extends NewDashPreset {
                 stand.setHeldItem(ItemStack.EMPTY);
             }
             setPowerNone();
-            animateStand(KingNothingEntity.RETURN);
+            animateStand(KingNothingEntity.SUMMON);
             playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
         }
 
@@ -2172,7 +2155,6 @@ public class PowersKingNothing extends NewDashPreset {
         else if (!isOut && canSummonStandAsEntity()) {
             isOut = true;
             summonAnimTicks = 0;
-            returnAnimTicks = 0;
             animateStand(KingNothingEntity.SUMMON);
             justSummoned = true;
         }
