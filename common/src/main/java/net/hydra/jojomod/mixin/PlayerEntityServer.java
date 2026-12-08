@@ -25,7 +25,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
+import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -70,6 +72,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Mixin(ServerPlayer.class)
@@ -587,7 +590,10 @@ public abstract class PlayerEntityServer extends Player implements IPlayerEntity
                 double x = creeper.getX(), y = creeper.getY(), z = creeper.getZ();
                 creeper.discard();
                 roundabout$gerTempEntities.remove(e);
-                sl.explode(null, x, y, z, 3.5F, Level.ExplosionInteraction.NONE);
+                if (this.connection != null) {
+                    this.connection.send(new ClientboundExplodePacket(x, y, z, 3.5F, Collections.emptyList(), Vec3.ZERO));
+                }
+                sl.playSound(null, x, y, z, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 4.0F, (1.0F + (sl.random.nextFloat() - sl.random.nextFloat()) * 0.2F) * 0.7F);
                 this.invulnerableTime = 0;
                 this.hurt(this.damageSources().explosion(null, null), 30.0F);
             }
@@ -622,7 +628,10 @@ public abstract class PlayerEntityServer extends Player implements IPlayerEntity
         }
 
         if (index == 7 && ticks == 50) {
-            sl.explode(null, this.getX(), this.getY() - 0.5, this.getZ(), 6.0F, Level.ExplosionInteraction.NONE);
+            if (this.connection != null) {
+                this.connection.send(new ClientboundExplodePacket(this.getX(), this.getY() - 0.5, this.getZ(), 6.0F, Collections.emptyList(), Vec3.ZERO));
+            }
+            sl.playSound(null, this.getX(), this.getY() - 0.5, this.getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 4.0F, (1.0F + (sl.random.nextFloat() - sl.random.nextFloat()) * 0.2F) * 0.7F);
             this.invulnerableTime = 0;
             this.hurt(this.damageSources().explosion(null, null), 100.0F);
         }
@@ -633,7 +642,11 @@ public abstract class PlayerEntityServer extends Player implements IPlayerEntity
                 bolt.moveTo(this.getX(), this.getY(), this.getZ());
                 bolt.setVisualOnly(true);
                 PowerTypes.setPlaneOfExisting(bolt, (byte) 13);
-                sl.addFreshEntity(bolt);
+                if (this.connection != null) {
+                    this.connection.send(new ClientboundAddEntityPacket(bolt));
+                }
+                sl.playSound(null, this.blockPosition(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 5.0F, 0.8F + sl.random.nextFloat() * 0.2F);
+                sl.playSound(null, this.blockPosition(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.WEATHER, 2.0F, 0.5F + sl.random.nextFloat() * 0.2F);
                 this.invulnerableTime = 0;
                 this.hurt(this.damageSources().lightningBolt(), 12.0F);
             }
