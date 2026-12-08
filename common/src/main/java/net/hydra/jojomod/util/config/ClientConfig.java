@@ -131,6 +131,8 @@ public class ClientConfig implements Cloneable {
     public ClientConfig.LyinEyesSettings lyinEyesSettings;
     @NestedOption(group = "modded")
     public ClientConfig.CatchTheRainbowSettings catchTheRainbowSettings;
+    @NestedOption(group = "modded")
+    public ClientConfig.KingNothingSettings kingNothingSettings;
   /*  @NestedOption(group = "modded")
     public ClientConfig.StandTweakSettings standTweakSettings; */
 
@@ -338,6 +340,10 @@ public class ClientConfig implements Cloneable {
     public static class CatchTheRainbowSettings {
         @BooleanOption(group = "inherit", value = false)
         public Boolean catchTheRainbowAlternateRainWalk;
+    }
+    public static class KingNothingSettings {
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean trackingConfigFastToggle;
     }
     public static class AnubisSettings {
         @BooleanOption(group = "inherit", value = false)

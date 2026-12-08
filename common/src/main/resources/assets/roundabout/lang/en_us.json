@@ -5047,6 +5047,8 @@
   "config.roundabout.blockTrackingRange.desc": "The range that King Nothing can detect and track blocks in. Higher values WILL cause lag.",
   "config.roundabout.xRayRangeReductionPercent.name": "X-Ray Mode Range Percentage",
   "config.roundabout.xRayRangeReductionPercent.desc": "The percent of your normal tracking range you will have while using X-Ray mode.",
+  "config.roundabout.trackingConfigFastToggle.name": "Tracking Config Fast Toggle",
+  "config.roundabout.trackingConfigFastToggle.desc": "When enabled, exiting Tracking Config while hovering a button will toggle it.",
 
   "config.roundabout.diverDownAttackMultOnPlayers.name": "Player Damage Multiplier",
   "config.roundabout.diverDownAttackMultOnPlayers.desc": "How much damage the stand deals to players, and potentially stand user mobs. The base of 100 means x1.0, so at 0.5 the damage is halved and at 300 the damage is tripled for instance.",
