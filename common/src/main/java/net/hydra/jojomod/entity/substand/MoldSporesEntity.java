@@ -213,11 +213,11 @@ public class MoldSporesEntity extends StandEntity {
                                     damage = 4;
                                 }
                                 damage = (int) (damage * (fallDistance * 0.6F));
-                                if (!(fallDistance > ClientNetworking.getAppropriateConfig().greenDaySettings.playerMinFalldistance || !(entity instanceof Player))){
+                                if ((!(fallDistance > ClientNetworking.getAppropriateConfig().greenDaySettings.playerMinFalldistance) && (entity instanceof Player))){
                                     damage=0.1;
                                 }
                                 entity.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.DISINTEGRATION), (float) (damage * (ClientNetworking.getAppropriateConfig().greenDaySettings.moldDMGPlayersMultiplier / 100F)));
-                                ((StandUser)entity).roundabout$setJumpImunityTicks(10);
+                                ((StandUser)entity).roundabout$setJumpImunityTicks(4);
                                 if (!entity.isAlive()) {
                                     range += 2;
                                     if (lifetime_add > 0) {
