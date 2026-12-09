@@ -8,6 +8,7 @@ import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModGamerules;
 import net.hydra.jojomod.event.ModParticles;
+import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.FleshBucketItem;
@@ -713,6 +714,9 @@ public class SeperatedArmEntity extends StandEntity {
             Entity entity = damages.get(j);
             if(entity instanceof EndCrystal){
                 ((EndCrystal)entity).hurt(ModDamageTypes.of(level(), DamageTypes.PLAYER_ATTACK, this.getUser(), user), 1);
+            }
+            if (PowerTypes.isInADifferentExistence(this,entity)){
+                continue;
             }
 
             if ((entity instanceof LivingEntity) && !((entity.equals(this) || entity.equals(user)) || entity instanceof StandEntity || entity instanceof ItemEntity)) {
