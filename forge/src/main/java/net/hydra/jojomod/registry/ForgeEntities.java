@@ -991,6 +991,18 @@ public class ForgeEntities {
                             clientTrackingRange(16).
                             build(new ResourceLocation(Roundabout.MOD_ID, "steel_ball_projectile").toString())
             );
+    public static final RegistryObject<EntityType<WreckingBallEntity>> WRECKING_BALL_PROJECTILE =
+            ENTITY_TYPES.register("wrecking_ball_projectile", () ->
+                    EntityType.Builder.<WreckingBallEntity>of(WreckingBallEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).
+                            clientTrackingRange(16).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "wrecking_ball_projectile").toString())
+            );
+    public static final RegistryObject<EntityType<WreckingBallSatelliteEntity>> WRECKING_BALL_SATELLITE =
+            ENTITY_TYPES.register("wrecking_ball_satellite", () ->
+                    EntityType.Builder.<WreckingBallSatelliteEntity>of(WreckingBallSatelliteEntity::new, MobCategory.MISC).sized(0.3f, 0.3f).
+                            clientTrackingRange(16).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "wrecking_ball_satellite").toString())
+            );
     public static final RegistryObject<EntityType<SpinThrownItemEntity>> SPIN_THROWN_ITEM =
             ENTITY_TYPES.register("spin_thrown_item", () ->
                     EntityType.Builder.<SpinThrownItemEntity>of(SpinThrownItemEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).

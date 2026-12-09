@@ -2799,6 +2799,24 @@ public class ClientUtil {
                 pl.roundabout$getItemAnimation().startIfStopped(cameraEnt.tickCount);
                 ModStrayModels.ANUBIS.renderFirstPerson(stack,source,light,play,cameraEnt.tickCount + $$4);
 
+            } else if (item instanceof WreckingBallItem && PowersGoldExperience.getDisguisedDisplayStack(play.getUseItem()).isEmpty()) {
+                stack.pushPose();
+
+                FirstPersonArmsModel.player = play;
+                FirstPersonArmsSlimModel.player = play;
+
+                pl.roundabout$getItemAnimationActive().stop();
+                pl.roundabout$getItemAnimation().startIfStopped(cameraEnt.tickCount);
+
+                if (slimBoolean) {
+                    ModStrayModels.FirstPersonArmsSlimModel.render(cameraEnt, cameraEnt.tickCount + $$4, stack, source, light);
+                } else {
+                    ModStrayModels.FirstPersonArmsModel.render(cameraEnt, cameraEnt.tickCount + $$4, stack, source, light);
+                }
+
+                ModStrayModels.FirstPersonWreckingBallModel.render(cameraEnt, cameraEnt.tickCount+$$4, stack, source, light);
+
+                stack.popPose();
             } else if (item instanceof SteelBallItem && PowersGoldExperience.getDisguisedDisplayStack(play.getUseItem()).isEmpty()) {
                 stack.pushPose();
 

@@ -4,6 +4,7 @@ import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.item.StandDiscItem;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -120,7 +121,9 @@ public class DivinationTableMenu extends AbstractContainerMenu {
         }
 
         StandDiscItem selected = stands.get(buttonId);
-
+        if (isStandOnArrow(arrow, selected)) {
+            return false;
+        }
         ItemStack disc = selected.getDefaultInstance();
 
         arrow.getOrCreateTagElement("StandDisc")
@@ -191,6 +194,13 @@ public class DivinationTableMenu extends AbstractContainerMenu {
         slot.onTake(player, stack);
 
         return result;
+    }
+
+    public static boolean isStandOnArrow(ItemStack arrow, StandDiscItem stand) {
+        if (arrow.isEmpty()) return false;
+        CompoundTag tag = arrow.getTagElement("StandDisc");
+        if (tag == null || !tag.contains("DiscItem", Tag.TAG_COMPOUND)) return false;
+        return ItemStack.of(tag.getCompound("DiscItem")).is(stand);
     }
 
     @Override
