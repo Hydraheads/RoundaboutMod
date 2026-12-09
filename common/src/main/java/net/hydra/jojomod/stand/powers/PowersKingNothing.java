@@ -13,6 +13,7 @@ import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.KeyInputRegistry;
 import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.client.gui.KNSmellConfigScreen;
 import net.hydra.jojomod.entity.D4CCloneEntity;
 import net.hydra.jojomod.entity.KingCrimsonCloneEntity;
 import net.hydra.jojomod.entity.LifePunchCloneEntity;
@@ -1414,28 +1415,30 @@ public class PowersKingNothing extends NewDashPreset {
     @Override
     public void powerActivate(PowerContext context) {
         super.powerActivate(context);
-        if ((context == PowerContext.SKILL_1_NORMAL || context == PowerContext.SKILL_1_CROUCH)) {
-            if (getActivePower() == PowerIndex.POWER_2_SNEAK && getStandEntity(getSelf()) != null) {
-                tryPhaseDropItem();
-                return;
+        if (!(Minecraft.getInstance().screen instanceof KNSmellConfigScreen)) {
+            if ((context == PowerContext.SKILL_1_NORMAL || context == PowerContext.SKILL_1_CROUCH)) {
+                if (getActivePower() == PowerIndex.POWER_2_SNEAK && getStandEntity(getSelf()) != null) {
+                    tryPhaseDropItem();
+                    return;
+                }
+                else if (isTrackingItem()) {
+                    tryEndItemTrack();
+                    return;
+                }
+                else if (isTrackingMemorizedScent()) {
+                    tryEndMemorizedScentTrack();
+                    return;
+                }
             }
-            else if (isTrackingItem()) {
-                tryEndItemTrack();
-                return;
+            switch (context) {
+                case SKILL_1_NORMAL -> tryTrackMemorizedScent();
+                case SKILL_1_CROUCH -> tryItemTrack();
+                case SKILL_2_NORMAL -> phaseGrabClient();
+                case SKILL_2_CROUCH -> phaseItemClient();
+                case SKILL_3_CROUCH -> this.tryFormPredict();
+                case SKILL_4_NORMAL -> this.tryMemorize();
+                case SKILL_4_CROUCH -> trySwitchMemorySlot();
             }
-            else if (isTrackingMemorizedScent()) {
-                tryEndMemorizedScentTrack();
-                return;
-            }
-        }
-        switch (context) {
-            case SKILL_1_NORMAL -> tryTrackMemorizedScent();
-            case SKILL_1_CROUCH -> tryItemTrack();
-            case SKILL_2_NORMAL -> phaseGrabClient();
-            case SKILL_2_CROUCH -> phaseItemClient();
-            case SKILL_3_CROUCH -> this.tryFormPredict();
-            case SKILL_4_NORMAL -> this.tryMemorize();
-            case SKILL_4_CROUCH -> trySwitchMemorySlot();
         }
     }
 
