@@ -70,12 +70,22 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
         hiddenModeButton.render($$0, $$1, $$2, $$3);
         Component text = Component.translatable("roundabout.king_nothing.tracking_config");
         boolean noHover = true;
+        boolean allowFocus = true;
         for (ScentButton ico : icons) {
             ico.render($$0, $$1, $$2, $$3);
-            if (ico.isHoveredOrFocused()) {
+            if (ico.isHovered() || (ico.isFocused() && allowFocus)) {
                 text = ico.name;
                 hoverIndex = ico.index;
                 noHover = false;
+                if (ico.isHovered()) {
+                    allowFocus = false;
+                    for (int i = 0; i < hoverIndex; i++) {
+                        icons.get(i).setFocused(false);
+                    }
+                }
+            }
+            else if (ico.isFocused() && !allowFocus) {
+                ico.setFocused(false);
             }
         }
         if (noHover) {
