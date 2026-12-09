@@ -105,8 +105,6 @@ public class SheerHeartAttackRenderer extends StandRenderer<SheerHeartAttackEnti
                 return TEAPOT_SKIN;
             } else if (BT == KillerQueenEntity.SPIRIT) {
                 return SPIRIT_SKIN;
-            } else if (BT == KillerQueenEntity.WEAKNESS) {
-                return WEAKNESS_SKIN;
             }
         }
         return PART_4_SKIN;

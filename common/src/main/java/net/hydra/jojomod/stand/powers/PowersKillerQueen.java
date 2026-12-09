@@ -62,6 +62,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.Rabbit;
+import net.minecraft.world.entity.animal.SnowGolem;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.*;
@@ -669,7 +670,8 @@ public class PowersKillerQueen extends NewPunchingStand {
         GREY = 22,
         SAMURAI = 23,
         SPIRIT = 24,
-        BETA = 25;
+        BETA = 25,
+        SNOWY = 26;
 
     @Override
     public List<Byte> getSkinList() {
@@ -714,6 +716,7 @@ public class PowersKillerQueen extends NewPunchingStand {
                 l.add(TAMA);
                 l.add(MEMENTO);
                 l.add(GUNPOWDER);
+                l.add(SNOWY);
             }
             if (Level > 6 || bypass){
                 l.add(STRAY);
@@ -767,6 +770,8 @@ public class PowersKillerQueen extends NewPunchingStand {
             }
         } else if (this.self instanceof Skeleton) {
             user.roundabout$setStandSkin(KillerQueenEntity.NOTW);
+        } else if (this.self instanceof SnowGolem) {
+            user.roundabout$setStandSkin(KillerQueenEntity.SNOWY);
         }
     }
 
@@ -5169,6 +5174,7 @@ public class PowersKillerQueen extends NewPunchingStand {
             case KillerQueenEntity.SAMURAI -> {return Component.translatable("skins.roundabout.killer_queen.samurai");}
             case KillerQueenEntity.SPIRIT -> {return Component.translatable("skins.roundabout.killer_queen.spirit");}
             case KillerQueenEntity.BETA -> {return Component.translatable("skins.roundabout.killer_queen.beta");}
+            case KillerQueenEntity.SNOWY -> {return Component.translatable("skins.roundabout.killer_queen.snowy");}
         }
         return Component.translatable("skins.roundabout.killer_queen.anime");
     }
@@ -5180,7 +5186,7 @@ public class PowersKillerQueen extends NewPunchingStand {
             case KillerQueenEntity.MANGA, KillerQueenEntity.NOTW,
                  KillerQueenEntity.GOGO, KillerQueenEntity.CREEPER -> {return 1;} // Green
             case KillerQueenEntity.LIMBUSMORTIS, KillerQueenEntity.GREY,
-                 KillerQueenEntity.TAMA, KillerQueenEntity.STRAY-> {return 2;} // Cyan
+                 KillerQueenEntity.TAMA, KillerQueenEntity.STRAY, KillerQueenEntity.SNOWY-> {return 2;} // Cyan
             case KillerQueenEntity.FINAL, KillerQueenEntity.YELLOW,
                  KillerQueenEntity.ARTWORK, KillerQueenEntity.GUNPOWDER,
                  KillerQueenEntity.UMBRA, KillerQueenEntity.MINUET,
