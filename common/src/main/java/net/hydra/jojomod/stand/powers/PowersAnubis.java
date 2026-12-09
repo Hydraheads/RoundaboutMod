@@ -19,6 +19,7 @@ import net.hydra.jojomod.entity.projectile.AnubisSlipstreamEntity;
 import net.hydra.jojomod.entity.projectile.ThrownAnubisEntity;
 import net.hydra.jojomod.entity.projectile.ThrownObjectEntity;
 import net.hydra.jojomod.entity.stand.AnubisEntity;
+import net.hydra.jojomod.entity.stand.ManhattanTransferEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.ModGamerules;
@@ -1240,7 +1241,7 @@ public class PowersAnubis extends NewDashPreset {
                 this.attackTimeDuring = -10;
                 if (!entities.isEmpty()){
                     for (Entity entity : entities) {
-                        if (!(entity instanceof StandEntity SE && !SE.isAttackable())) {
+                        if (!(entity instanceof StandEntity SE && !SE.isAttackable()) || entity instanceof ManhattanTransferEntity) {
                             C2SPacketUtil.standPunchPacket(entity.getId(),this.getActivePowerPhase());
                         }
                     }
@@ -1252,7 +1253,7 @@ public class PowersAnubis extends NewDashPreset {
             /*Caps how far out the punch goes*/
             if (!entities.isEmpty()){
                 for (Entity entity : entities) {
-                    if (!(entity instanceof StandEntity SE && !SE.isAttackable())) {
+                    if (!(entity instanceof StandEntity SE && !SE.isAttackable()) || entity instanceof ManhattanTransferEntity) {
                         punchImpact(entity);
                     }
                 }
@@ -2445,7 +2446,7 @@ public class PowersAnubis extends NewDashPreset {
     }
     public List<Entity> doAttackChecks(List<Entity> list) {
         list.remove(this.getSelf());
-        list.removeIf(entity -> !entity.isAttackable() || !entity.isAlive() );
+        list.removeIf(entity -> (!entity.isAttackable() && !(entity instanceof ManhattanTransferEntity)) || !entity.isAlive() );
         list.removeIf(entity -> (entity instanceof TamableAnimal TA && Objects.equals(TA.getOwner(), this.getSelf())) );
         return  list;
     }

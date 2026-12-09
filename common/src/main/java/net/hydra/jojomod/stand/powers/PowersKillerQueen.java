@@ -2297,10 +2297,8 @@ public class PowersKillerQueen extends NewPunchingStand {
                     if (this.self instanceof Player pe && ((IPlayerEntity)pe).roundabout$getVoiceData() instanceof KiraPartFourVoice KV) {
                         if (!KV.inTheMiddleOfTalking()) {
                             KV.forceTalkingTicks(77);
-                            playSoundsIfNearby(BTD_DAY_WINDUP_LINE, 32, false);
+                            playSoundsIfNearby(BTD_DAY_WINDUP_LINE, 32, false, true);
                         }
-                    } else {
-                        playSoundsIfNearby(BTD_DAY_WINDUP_LINE, 32, false);
                     }
                 }
 
