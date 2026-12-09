@@ -961,7 +961,8 @@ public class NewPunchingStand extends NewDashPreset {
     @Override
     public void onStandSummon(boolean desummon) {
         super.onStandSummon(desummon);
-        if (!desummon && ClientNetworking.getAppropriateConfig().experimentalSettings.summonPunch) {
+        if (!desummon
+                && MainUtil.summonPunch) {
             int t = ClientNetworking.getAppropriateConfig().experimentalSettings.summonPunchTime;
             if (this.getActivePowerPhase() != this.getActivePowerPhaseMax() && t > 0) {
                 this.setActivePowerPhase((byte) 2);

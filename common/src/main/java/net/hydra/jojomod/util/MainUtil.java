@@ -123,6 +123,7 @@ import java.util.function.Predicate;
 public class MainUtil {
 
     public static boolean isClient = false;
+    public static boolean summonPunch = false;
 
     public static boolean isClient() {
         return isClient;
