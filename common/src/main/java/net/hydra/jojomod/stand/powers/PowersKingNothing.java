@@ -367,7 +367,7 @@ public class PowersKingNothing extends NewDashPreset {
                 memorizedScentSlots.add(i, new MemorizedScentSlot());
             }
         }
-        if ($$0.contains(ACTIVE_SLOT_TAG)) {
+        if ($$0.contains(ACTIVE_SLOT_TAG) && $$0.getInt(ACTIVE_SLOT_TAG) >= 0 && $$0.getInt(ACTIVE_SLOT_TAG) <= 5) {
             activeSlot = $$0.getInt(ACTIVE_SLOT_TAG);
         }
         else {
