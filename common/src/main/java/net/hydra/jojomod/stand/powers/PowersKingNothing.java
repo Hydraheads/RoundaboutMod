@@ -2416,12 +2416,14 @@ public class PowersKingNothing extends NewDashPreset {
             Entity ent = MainUtil.getTargetEntity(this.getSelf(), SMELL_RANGE, 0);
             if (ent instanceof LivingEntity LE && !MainUtil.isMobSniffBlacklisted(ent.getType())) {
                 setMemorizedScent(LE);
-                if (this.getSelf() instanceof ServerPlayer pl) {
-                    S2CPacketUtil.sendPlaySoundPacket(pl, this.getSelf().getId(), SNIFF);
-                }
-                if (this.getSelf() instanceof Player PE) {
-                    S2CPacketUtil.sendGenericIntToClientPacket(PE, PacketDataIndex.S2C_KN_SYNC_SMELL_ENTITY, ent.getId());
-                    PE.displayClientMessage(LE.getName().copy().withStyle(ChatFormatting.DARK_PURPLE), true);
+                if (this.getSelf() instanceof ServerPlayer PL) {
+                    S2CPacketUtil.sendPlaySoundPacket(PL, this.getSelf().getId(), SNIFF);
+                    S2CPacketUtil.sendGenericIntToClientPacket(PL, PacketDataIndex.S2C_KN_SYNC_SMELL_ENTITY, ent.getId());
+                    Component display = LE.getName();
+                    if (LE instanceof CloneEntity CE) {
+                        display = CE.getPlayer().getName();
+                    }
+                    PL.displayClientMessage(display.copy().withStyle(ChatFormatting.DARK_PURPLE), true);
                 }
             }
         }
