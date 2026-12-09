@@ -3,6 +3,7 @@ package net.hydra.jojomod.client.models.projectile;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.entity.projectile.WreckingBallEntity;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -65,6 +66,10 @@ public class WreckingBallModel<T extends Entity> extends HierarchicalModel<T> {
                        int light, float r, float g, float b, float sr, float sg, float sb, float alpha) {
         VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityTranslucentCull(getTextureLocation()));
         steel_ball.render(poseStack, consumer, light, OverlayTexture.NO_OVERLAY, r, g, b, alpha);
-        satellites.render(poseStack, consumer, light, OverlayTexture.NO_OVERLAY, sr, sg, sb, alpha);
+
+        boolean showSatellites = !(context instanceof WreckingBallEntity wb) || wb.getAttachedSatellites() > 0;
+        if (showSatellites) {
+            satellites.render(poseStack, consumer, light, OverlayTexture.NO_OVERLAY, sr, sg, sb, alpha);
+        }
     }
 }

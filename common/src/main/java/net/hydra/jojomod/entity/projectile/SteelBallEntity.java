@@ -1205,6 +1205,9 @@ public class SteelBallEntity extends AbstractArrow {
         if (proj == null || proj == this || !proj.isAlive() || proj.isRemoved()) {
             return false;
         }
+        if (proj instanceof WreckingBallSatelliteEntity) {
+            return false;
+        }
         if (proj instanceof SteelBallEntity otherBall) {
             if (otherBall.isTechnicianMode() || otherBall.tickCount < this.tickCount) {
                 return false;

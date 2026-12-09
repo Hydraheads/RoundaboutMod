@@ -140,6 +140,7 @@ public class ModEntities {
     public static EntityType<BladedBowlerHatEntity> BLADED_BOWLER_HAT;
     public static EntityType<SteelBallEntity> STEEL_BALL_PROJECTILE;
     public static EntityType<WreckingBallEntity> WRECKING_BALL_PROJECTILE;
+    public static EntityType<WreckingBallSatelliteEntity> WRECKING_BALL_SATELLITE;
     public static EntityType<SpinThrownItemEntity> SPIN_THROWN_ITEM;
     public static EntityType<CarvedBallEntity> CARVED_BALL;
     public static EntityType<AirLensEntity> AIR_LENS;

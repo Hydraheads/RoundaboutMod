@@ -1132,6 +1132,7 @@ public class ForgeEvents {
         ModEntities.BLADED_BOWLER_HAT = ForgeEntities.BLADED_BOWLER_HAT.get();
         ModEntities.STEEL_BALL_PROJECTILE = ForgeEntities.STEEL_BALL_PROJECTILE.get();
         ModEntities.WRECKING_BALL_PROJECTILE = ForgeEntities.WRECKING_BALL_PROJECTILE.get();
+        ModEntities.WRECKING_BALL_SATELLITE = ForgeEntities.WRECKING_BALL_SATELLITE.get();
         ModEntities.SPIN_THROWN_ITEM = ForgeEntities.SPIN_THROWN_ITEM.get();
         ModEntities.CARVED_BALL = ForgeEntities.CARVED_BALL.get();
         ModEntities.AIR_LENS = ForgeEntities.AIR_LENS.get();
