@@ -143,6 +143,7 @@ public class PowersKingNothing extends NewDashPreset {
         VISUAL_INFO.put(LEGO, new VisualData(0xf6cb02, 0xd00f0f, 0xf6cb02, 0.2f));
         VISUAL_INFO.put(LOADED, new VisualData(0x322e2d, 0xe66a40, 0xe66a40, 0.3f));
         VISUAL_INFO.put(CREME, new VisualData(0xe6c8f6, 0xa24ade, 0xc997d4, 0.2f));
+        VISUAL_INFO.put(BANANA, new VisualData(0xd7a106, 0x9f5302, 0xead8ae, 0.2f));
     }
 
     // item tracking sets
@@ -195,6 +196,7 @@ public class PowersKingNothing extends NewDashPreset {
         $$1.add(LEGO);
         $$1.add(LOADED);
         $$1.add(CREME);
+        $$1.add(BANANA);
         $$1.add(NOTE);
         $$1.add(WARDEN);
         $$1.add(SNIFFER);
@@ -216,6 +218,7 @@ public class PowersKingNothing extends NewDashPreset {
             case LEGO -> "2x4";
             case LOADED -> "loaded";
             case CREME -> "creme";
+            case BANANA -> "banana";
             default -> "manga";
         };
     }
