@@ -620,9 +620,8 @@ public class BadCompanyDefenseScreen extends Screen {
         HashMap<String, Integer> loadedPos = new HashMap<>();
 
         for (String list : formation.split("/")) {
-            Roundabout.LOGGER.info("pos: " + list);
             String[] values = list.split(":");
-            if (values.length < 2) {
+            if (values.length < 2 && !list.isEmpty()) {
                 Roundabout.LOGGER.warn("Incorrect Bad Company entry: '" + list + "', expected a 'tag:integer_value'");
                 continue;
             }
