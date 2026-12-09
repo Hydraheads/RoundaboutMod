@@ -2299,8 +2299,6 @@ public class PowersKillerQueen extends NewPunchingStand {
                             KV.forceTalkingTicks(77);
                             playSoundsIfNearby(BTD_DAY_WINDUP_LINE, 32, false);
                         }
-                    } else {
-                        playSoundsIfNearby(BTD_DAY_WINDUP_LINE, 32, false);
                     }
                 }
 
