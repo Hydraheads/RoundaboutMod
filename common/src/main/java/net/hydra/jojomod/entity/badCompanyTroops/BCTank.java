@@ -29,6 +29,8 @@ public class BCTank extends BCTroop{
     private static final EntityDataAccessor<Byte> CURRENT_ANIM = SynchedEntityData.defineId(BCTank.class, EntityDataSerializers.BYTE);
 
 
+    protected int getDirectionToWalkTicks() { return 50; }
+
     public static final byte
             IDLE = 0;
 
