@@ -283,7 +283,7 @@ public class PowersBadCompany extends NewDashPreset {
 
     private void modeSwitchClient(){
         if (!onCooldown(PowerIndex.SKILL_1)){
-            this.self.playSound(ModSounds.BC_UI_SELECT_EVENT, 1F, 1.0F);
+            this.self.playSound(ModSounds.BC_UI_SELECT_EVENT, 0.6F, 1.0F);
             setCooldown(PowerIndex.SKILL_1,7);
             tryPowerPacket(PowerIndex.POWER_1);
         }

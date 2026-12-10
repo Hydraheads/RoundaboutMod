@@ -343,16 +343,18 @@ public class BadCompanyDefenseScreen extends Screen {
             int iconY = j + 4;
             guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, iconX, iconY, 112 + currentlySelected * 16, 224, 16, 16, CANVAS_SIZE, CANVAS_SIZE);
             String value = "";
-            if (currentlyHovered == INFANTRYMEN || currentlyHovered == INFANTRY_BUNDLE) {
+            if (currentlySelected == INFANTRYMEN || currentlySelected == INFANTRY_BUNDLE) {
                 value = infantryMenAmount + "/" + PowersBadCompany.getMaxSoldier();
-            }else if (currentlyHovered == PLANE) {
+            }else if (currentlySelected == PLANE) {
                 value = planeAmount + "/" + PowersBadCompany.getMaxHelicopter();
-            }else if (currentlyHovered == TANK) {
+            }else if (currentlySelected == TANK) {
                 value = tankAmount + "/" + PowersBadCompany.getMaxTanks();
             }
 
             Component comp = Component.literal(value);
-            guiGraphics.drawString(this.font, comp, iconX + 20, iconY, -1);
+            guiGraphics.setColor(0.75f, 1, 0.85f, 1);
+            guiGraphics.drawString(this.font, comp, iconX + 18, iconY+8, -1);
+            guiGraphics.setColor(1, 1, 1, 1);
         }
 
     }
