@@ -616,7 +616,10 @@ public class PowersWhiteAlbum extends NewDashPreset {
     }
 
     public static int getMaxAccelerationTicks(){
-        return Math.max(ClientNetworking.getAppropriateConfig().whiteAlbumSettings.whiteAlbumMaxAcceleration,1);
+        return Math.max(ClientNetworking.getAppropriateConfig().whiteAlbumSettings.whiteAlbumMaxAccelerationv2,1);
+    }
+    public static int getEnemyAccelerationTicks(){
+        return Math.max(ClientNetworking.getAppropriateConfig().whiteAlbumSettings.whiteAlbumEnemyAcceleration,1);
     }
     /**Add Knockback to attacks when appropriate. This replaces the knockback enchant if it is
      * higher than the knockback enchant*/
