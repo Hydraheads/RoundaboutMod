@@ -102,9 +102,9 @@ public class PowersBadCompany extends NewDashPreset {
     }
 
 
-    public int getMaxSoldier() { return 60; }
-    public int getMaxTanks() { return 7; }
-    public int getMaxHelicopter() { return 4; }
+    public static int getMaxSoldier() { return 60; }
+    public static int getMaxTanks() { return 7; }
+    public static int getMaxHelicopter() { return 4; }
 
     @Override public Component getSkinName(byte skinId) {
 

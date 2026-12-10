@@ -87,6 +87,10 @@ public class BadCompanyDefenseScreen extends Screen {
 
     private boolean initiated = false;
 
+    private int infantryMenAmount = 0;
+    private int planeAmount = 0;
+    private int tankAmount = 0;
+
     @Override
     protected void init() {
         super.init();
@@ -94,6 +98,10 @@ public class BadCompanyDefenseScreen extends Screen {
 
         currentlyHovered = -1;
         lastChangedConfig = -1;
+
+        infantryMenAmount = 0;
+        planeAmount = 0;
+        tankAmount = 0;
 
         initiated = false;
 
@@ -128,6 +136,9 @@ public class BadCompanyDefenseScreen extends Screen {
             @Override
             public void onPressed() {
                 for (PositionLocation pos : positions) { pos.setValue(EMPTY); }
+                infantryMenAmount = 0;
+                planeAmount = 0;
+                tankAmount = 0;
             }
         });
         actionButtons.add(new ActionButton(CLOSE, centerX+XBase+offsetButton, centerY-30-offsetButton-26-21,Component.translatable("roundabout.troop_formation.close"), FORMATION_SCREEN) {
@@ -327,10 +338,21 @@ public class BadCompanyDefenseScreen extends Screen {
             soundmanager.play(SimpleSoundInstance.forUI(ModSounds.BC_UI_SELECT_EVENT, (float) (0.95 + (Math.random() * 0.1F))));
         }
 
-        if (currentlySelected != 0) {
+        if (currentlySelected != 0 && currentScreen == FORMATION_SCREEN) {
             int iconX = i + 4;
             int iconY = j + 4;
             guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, iconX, iconY, 112 + currentlySelected * 16, 224, 16, 16, CANVAS_SIZE, CANVAS_SIZE);
+            String value = "";
+            if (currentlyHovered == INFANTRYMEN || currentlyHovered == INFANTRY_BUNDLE) {
+                value = infantryMenAmount + "/" + PowersBadCompany.getMaxSoldier();
+            }else if (currentlyHovered == PLANE) {
+                value = planeAmount + "/" + PowersBadCompany.getMaxHelicopter();
+            }else if (currentlyHovered == TANK) {
+                value = tankAmount + "/" + PowersBadCompany.getMaxTanks();
+            }
+
+            Component comp = Component.literal(value);
+            guiGraphics.drawString(this.font, comp, iconX + 20, iconY, -1);
         }
 
     }
@@ -617,16 +639,27 @@ public class BadCompanyDefenseScreen extends Screen {
 
     public void loadPositionFromString(String formation) {
 
+        infantryMenAmount = 0;
+        planeAmount = 0;
+        tankAmount = 0;
+
         HashMap<String, Integer> loadedPos = new HashMap<>();
 
         for (String list : formation.split("/")) {
             String[] values = list.split(":");
-            if (values.length < 2 && !list.isEmpty()) {
-                Roundabout.LOGGER.warn("Incorrect Bad Company entry: '" + list + "', expected a 'tag:integer_value'");
+            if (values.length < 2 ) {
+                if (!list.isEmpty()) {
+                    Roundabout.LOGGER.warn("Incorrect Bad Company entry: '" + list + "', expected a 'tag:integer_value'");
+                }
                 continue;
             }
 
             int value = Integer.parseInt(values[1]);
+
+            if (value == INFANTRYMEN) { infantryMenAmount += 1; }
+            else if (value == INFANTRY_BUNDLE) { infantryMenAmount += 6; }
+            else if (value == PLANE) { planeAmount++; }
+            else if (value == TANK) { tankAmount++; }
 
             loadedPos.put(values[0], value);
         }
