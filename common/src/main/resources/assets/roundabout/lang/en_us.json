@@ -4807,6 +4807,8 @@
   "config.roundabout.CooldownAfterCombo.name": "Cooldown After Combo",
   "config.roundabout.CooldownAfterCombo.desc": "The amount of ticks the next leaf after a combo will go on cooldown for.",
 
+  "config.roundabout.DivinationTableXPCost.name": "Divination Table XP Cosst",
+  "config.roundabout.DivinationTableXPCost.desc": "The amount of experience levels needed to add a stand to an arrow using the divination table.",
 
   "config.roundabout.silverChariot.name": "",
   "config.roundabout.silverChariot.desc": "",

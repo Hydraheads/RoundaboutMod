@@ -302,6 +302,8 @@ public class Config implements Cloneable {
         public Boolean meleeSwapPenalty;
         @BooleanOption(group = "inherit", value = false)
         public Boolean vampireUsesPotionEffectForNightVision;
+        @IntOption(group = "inherit", value = 5, min = 0, max = 72000)
+        public Integer DivinationTableXPCost;
     }
     public static class VampireSettings {
         @BooleanOption(group = "inherit", value = true)

@@ -15,6 +15,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,6 +38,7 @@ public class DivinationTableScreen extends AbstractContainerScreen<DivinationTab
     private static final int AWAKEN_U = 0, AWAKEN_V = 239, AWAKEN_HOVER_V = 263;
     private static final int LEFT_U = 4, RIGHT_U = 23, ARROW_V = 202, ARROW_HOVER_V = 218;
 
+    private static final int COST_X = 164, COST_Y = 112;
     private static final int STANDS_PER_PAGE = 9;
 
     private EditBox search;
@@ -93,7 +95,8 @@ public class DivinationTableScreen extends AbstractContainerScreen<DivinationTab
     private boolean canAwaken() {
         if (selected < 0 || minecraft == null || minecraft.player == null) return false;
         if (!hasArrow()) return false;
-        return minecraft.player.isCreative() || minecraft.player.experienceLevel >= 5;
+        return minecraft.player.isCreative()
+                || minecraft.player.experienceLevel >= DivinationTableMenu.getAwakenCost();
     }
     private boolean hasArrow() {
         return menu.getSlot(0).hasItem();
@@ -118,6 +121,15 @@ public class DivinationTableScreen extends AbstractContainerScreen<DivinationTab
                 AWAKEN_W, AWAKEN_H, TEX_W, TEX_H);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
+        int cost = DivinationTableMenu.getAwakenCost();
+        boolean affordable = minecraft != null && minecraft.player != null
+                && (minecraft.player.isCreative() || minecraft.player.experienceLevel >= cost);
+
+        g.renderItem(new ItemStack(Items.EXPERIENCE_BOTTLE), leftPos + COST_X, topPos + COST_Y);
+
+        g.drawString(this.font, String.valueOf(cost),
+                leftPos + COST_X + 18, topPos + COST_Y + 4,
+                affordable ? 0x80FF20 : 0xFF5555, true);
         if (!hasArrow()) {
             selected = -1;
             hoveredId = -1;
