@@ -22,6 +22,7 @@ import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.Vec3;
 
@@ -117,7 +118,10 @@ public class BadCompanyDefenseScreen extends Screen {
         actionButtons.add(new ActionButton(ACTIVATE, centerX+XBase+offsetButton, centerY+40-offsetButton-4,Component.translatable("roundabout.troop_formation.activate"), FORMATION_SCREEN) {
             @Override
             public void onPressed() {
-                // TODO: command troops to enter formation
+                Player pl = Minecraft.getInstance().player;
+                if (pl != null && ((StandUser)pl).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
+                    PBC.formationActivate(convertToConfig());
+                }
             }
         });
         actionButtons.add(new ActionButton(CLEAR, centerX+XBase+offsetButton, centerY-30-offsetButton-24,Component.translatable("roundabout.troop_formation.clear"), FORMATION_SCREEN) {
@@ -205,6 +209,11 @@ public class BadCompanyDefenseScreen extends Screen {
         formation2 = ConfigManager.getClientConfig().badCompanyFormations.getFromMemory(2);
         formation3 = ConfigManager.getClientConfig().badCompanyFormations.getFromMemory(3);
         formation4 = ConfigManager.getClientConfig().badCompanyFormations.getFromMemory(4);
+
+        Player pl = Minecraft.getInstance().player;
+        if (pl != null && ((StandUser)pl).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
+            loadPositionFromString(PBC.getLastUsedFormation());
+        }
 
     }
 
@@ -611,9 +620,8 @@ public class BadCompanyDefenseScreen extends Screen {
         HashMap<String, Integer> loadedPos = new HashMap<>();
 
         for (String list : formation.split("/")) {
-            Roundabout.LOGGER.info("pos: " + list);
             String[] values = list.split(":");
-            if (values.length < 2) {
+            if (values.length < 2 && !list.isEmpty()) {
                 Roundabout.LOGGER.warn("Incorrect Bad Company entry: '" + list + "', expected a 'tag:integer_value'");
                 continue;
             }

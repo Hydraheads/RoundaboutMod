@@ -12,6 +12,7 @@ import net.hydra.jojomod.stand.powers.PowersBadCompany;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -29,6 +30,7 @@ import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Random;
@@ -38,12 +40,21 @@ public class BCTroop extends MultipleTypeStand {
         super(entityType, world);
     }
 
-
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
-
     }
+
+    private BlockPos pos;
+
+    public void setTargetPos(BlockPos pos) {
+        this.pos = pos;
+        haveReachedPosition = false;
+    }
+
+    private boolean haveReachedPosition = true;
+
+    private int positionSeekTicks = 0;
 
     public boolean validatePowers(LivingEntity user){
         return (((StandUser)user).roundabout$getStandPowers() instanceof PowersBadCompany);
@@ -52,11 +63,6 @@ public class BCTroop extends MultipleTypeStand {
     @Override
     public boolean hasNoPhysics(){
         return false;
-    }
-
-    @Override
-    public boolean needsActive(){
-        return true;
     }
 
     @Override
@@ -99,6 +105,8 @@ public class BCTroop extends MultipleTypeStand {
             discard();
         }
 
+        tickPositionSeek();
+
         if (fireCooldown > 0) { fireCooldown--; }
         else { performAttack(); }
 
@@ -124,6 +132,24 @@ public class BCTroop extends MultipleTypeStand {
             }
         }
 
+    }
+
+    protected void tickPositionSeek() {
+        if (haveReachedPosition) {return;}
+        if (getNavigation().getTargetPos() == pos && getNavigation().isDone()) {
+            haveReachedPosition = true;
+            return;
+        }
+
+        positionSeekTicks--;
+        if (positionSeekTicks <= 0) {
+            positionSeekTicks += 7;
+            Path path  = getNavigation().createPath(pos, 0);
+            if (path != null) {
+                if (!this.getNavigation().moveTo(path, 1.45f))
+                    positionSeekTicks += 5;
+            }
+        }
     }
 
 

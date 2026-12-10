@@ -11,7 +11,6 @@ import net.hydra.jojomod.client.hud.StandHudRender;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.badCompanyTroops.*;
 import net.hydra.jojomod.entity.stand.StandEntity;
-import net.hydra.jojomod.event.index.BadCompanyTactics;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.index.SoundIndex;
@@ -221,11 +220,11 @@ public class PowersBadCompany extends NewDashPreset {
                 
             }
             case SKILL_2_NORMAL-> {
-                selectedTroop(currentMode);
+                sendTroopClient(currentMode);
             }
             case SKILL_2_CROUCH-> {
                 if (isInfantryMen()) {
-                    selectedTroop(BUNDLE);
+                    sendTroopClient(BUNDLE);
                 }
             }
             case SKILL_3_NORMAL, SKILL_3_CROUCH -> {
@@ -304,12 +303,21 @@ public class PowersBadCompany extends NewDashPreset {
     }
     private void openBadCompanyDefense() { ClientUtil.openBadCompanyDefenseScreen(); }
 
-    public void selectedTroop(int id) {
+    public void sendTroopClient(int id) {
         if (!onCooldown(PowerIndex.SKILL_2)) {
             setCooldown(PowerIndex.SKILL_2,7);
 
             tryIntPowerPacket(PowerIndex.POWER_2, id);
         }
+    }
+
+    private String formation = "";
+
+    public void formationActivate(String formation){
+        this.formation = formation;
+    }
+    public String getLastUsedFormation() {
+        return formation;
     }
 
     private int getTroopLimit() { return 20; }
@@ -403,30 +411,33 @@ public class PowersBadCompany extends NewDashPreset {
             troop = spawnTank();
         }
 
+        if (troop != null) {
+            float range = 6;
 
-        float range = 6;
+            Vec3 vec3d = this.getSelf().getEyePosition(0);
+            Vec3 vec3d2 = this.getSelf().getViewVector(0);
+            Vec3 vec3d3 = vec3d.add(vec3d2.x * range, vec3d2.y * range, vec3d2.z * range);
 
-        Vec3 vec3d = this.getSelf().getEyePosition(0);
-        Vec3 vec3d2 = this.getSelf().getViewVector(0);
-        Vec3 vec3d3 = vec3d.add(vec3d2.x * range, vec3d2.y * range, vec3d2.z * range);
+            BlockHitResult blockHit = this.getSelf().level().clip(new ClipContext(vec3d, vec3d3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.getSelf()));
 
-        BlockHitResult blockHit = this.getSelf().level().clip(new ClipContext(vec3d, vec3d3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.getSelf()));
+            if (blockHit.getType() == HitResult.Type.BLOCK) {
+                BlockPos pos = blockHit.getBlockPos();
+                BlockState state = self.level().getBlockState(pos);
+                if (state.isAir()) {
 
-        if (blockHit.getType() == HitResult.Type.BLOCK) {
-            BlockPos pos = blockHit.getBlockPos();
-            BlockState state = self.level().getBlockState(pos);
-            if (state.isAir()) {
-                Roundabout.LOGGER.info("Air?");
-            }else {
-                BlockState state2 = self.level().getBlockState(pos.above());
-                if (state2.isAir()) {
-                    Roundabout.LOGGER.info("Air :thumbs_up:");
+                } else {
+                    BlockState state2 = self.level().getBlockState(pos.above());
+                    if (state2.isAir()) {
+                        Roundabout.LOGGER.info("Air :thumbs_up:");
+                        //troop.getNavigation().moveTo(troop.getNavigation().createPath(pos.above(), 0), 1.25f);
+
+                        troop.setTargetPos(pos);
+                    }
                 }
+            } else {
+
             }
-        }else {
-
         }
-
         syncTotalTroopsOut();
     }
 

@@ -1880,8 +1880,6 @@ public class Config implements Cloneable {
     }
 
     public static class ExperimentalSettings {
-        @BooleanOption(group = "inherit", value = false)
-        public Boolean summonPunch;
         @IntOption(group = "inherit", value = 16)
         public Integer summonPunchTime;
         @IntOption(group = "inherit", value = 10)

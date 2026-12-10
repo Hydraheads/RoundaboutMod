@@ -1,6 +1,7 @@
 package net.hydra.jojomod.client.gui;
 
 import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.KeyInputRegistry;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.stand.powers.PowersKingNothing;
@@ -69,12 +70,22 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
         hiddenModeButton.render($$0, $$1, $$2, $$3);
         Component text = Component.translatable("roundabout.king_nothing.tracking_config");
         boolean noHover = true;
+        boolean allowFocus = true;
         for (ScentButton ico : icons) {
             ico.render($$0, $$1, $$2, $$3);
-            if (ico.isHoveredOrFocused()) {
+            if (ico.isHovered() || (ico.isFocused() && allowFocus)) {
                 text = ico.name;
                 hoverIndex = ico.index;
                 noHover = false;
+                if (ico.isHovered()) {
+                    allowFocus = false;
+                    for (int i = 0; i < hoverIndex; i++) {
+                        icons.get(i).setFocused(false);
+                    }
+                }
+            }
+            else if (ico.isFocused() && !allowFocus) {
+                ico.setFocused(false);
             }
         }
         if (noHover) {
@@ -194,7 +205,8 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
 
     @Override
     public boolean keyReleased(int $$0, int $$1, int $$2) {
-        if (this.minecraft != null && !(roundabout$sameKeyOne(KeyInputRegistry.abilityFourKey))) {
+        if (this.minecraft != null && !(roundabout$sameKeyOne(KeyInputRegistry.abilityFourKey)
+                && (ClientUtil.isSneakToggleHeld() || minecraft.options.keyShift.isDown()))) {
             this.minecraft.setScreen(null);
             exitConfig();
         }
@@ -247,5 +259,33 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
 
     public static int getVisualWidth(int index) {
         return index % 2 != 0 ? 44 : 30;
+    }
+
+    @Override
+    public boolean keyPressed(int $$0, int $$1, int $$2) {
+        if (this.minecraft != null && (Minecraft.getInstance().options.keyShift.matches($$0, $$1)
+                && ClientUtil.isSneakToggleHeld() || KeyInputRegistry.summonKey.matches($$0, $$1))) {
+            this.minecraft.setScreen(null);
+            exitConfig();
+        }
+        for (int i = 0; i < 5; i++) {
+            if (switchSlotUsingHotbar($$0, $$1, i)) {
+                return true;
+            }
+        }
+        return super.keyPressed($$0, $$1, $$2);
+    }
+
+    private boolean switchSlotUsingHotbar(int keyCode, int scanCode, int index) {
+        boolean toReturn = false;
+        if (Minecraft.getInstance().options.keyHotbarSlots[index].matches(keyCode, scanCode)) {
+            Minecraft.getInstance().options.keyHotbarSlots[index].consumeClick();
+            activeIndex = index;
+            for (ScentButton button : icons) {
+                button.setFocused(button.index == index);
+            }
+            toReturn = true;
+        }
+        return toReturn;
     }
 }

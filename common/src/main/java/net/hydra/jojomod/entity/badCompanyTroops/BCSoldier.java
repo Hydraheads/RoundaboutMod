@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Random;
 
-public class BCSoldier extends BCTroop implements RangedAttackMob {
+public class BCSoldier extends BCTroop {
     public BCSoldier(EntityType<? extends BCTroop> entityType, Level world) {
         super(entityType, world);
     }
@@ -160,7 +160,7 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        goalSelector.addGoal(2, new RangedAttackGoal(this, 0.8, 5, attackRange));
+
     }
 
     public double getAttributeValue(Attribute $$0) {
@@ -180,11 +180,6 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
     @Override  public boolean isPickable() { return true; }
 
     public boolean canStandBeHurt() {return true;}
-
-    @Override
-    public void performRangedAttack(LivingEntity target, float v) {
-        //shootAt(target);
-    }
 
     public boolean shootAt(LivingEntity target) {
         getLookControl().setLookAt(target, 30.0F, 30.0F);
