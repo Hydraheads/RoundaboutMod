@@ -1,6 +1,8 @@
 package net.hydra.jojomod.entity.projectile;
 
 import net.hydra.jojomod.entity.ModEntities;
+import net.hydra.jojomod.event.ModEffects;
+import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.item.WreckingBallItem;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -10,12 +12,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -33,6 +38,9 @@ public class WreckingBallSatelliteEntity extends AbstractArrow {
     private static final int MAX_LIFETIME_TICKS = 120;
     private static final double RETURN_SPEED = 1.15;
     private static final float SATELLITE_DAMAGE = 3.0F;
+
+    private static final double GRAZE_RADIUS = 0.85D;
+    private final Set<UUID> grazedEntities = new HashSet<>();
 
     @Nullable
     private UUID parentBallUUID;
@@ -96,6 +104,8 @@ public class WreckingBallSatelliteEntity extends AbstractArrow {
         if (this.level().isClientSide) {
             return;
         }
+
+        checkGraze();
 
         if (this.tickCount > MAX_LIFETIME_TICKS) {
             this.discard();
@@ -201,6 +211,25 @@ public class WreckingBallSatelliteEntity extends AbstractArrow {
                     0.5F,
                     1.6F
             );
+            if (target instanceof LivingEntity LT) {
+                LT.addEffect(new MobEffectInstance(ModEffects.ATAXIA, 200, 0, false, false, false));
+            }
+        }
+    }
+
+    private void checkGraze() {
+        Vec3 prevPos = new Vec3(this.xo, this.yo, this.zo);
+        Vec3 currPos = this.position();
+        AABB grazeBox = new AABB(prevPos, currPos).inflate(GRAZE_RADIUS);
+
+        Entity owner = this.getOwner();
+        for (LivingEntity target : this.level().getEntitiesOfClass(LivingEntity.class, grazeBox)) {
+            if (!target.isAlive() || target.isSpectator() || PowerTypes.isInADifferentExistence(this, target)) {
+                continue;
+            }
+            if (this.grazedEntities.add(target.getUUID())) {
+                target.addEffect(new MobEffectInstance(ModEffects.ATAXIA, 100, 0, false, false, false));
+            }
         }
     }
 

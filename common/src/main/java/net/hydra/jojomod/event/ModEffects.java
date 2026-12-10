@@ -40,4 +40,6 @@ public class ModEffects {
     public static MobEffect VIRUS_IMMUNITY;
 
     public static MobEffect RECONSTRUCTION;
+
+    public static MobEffect ATAXIA;
 }
