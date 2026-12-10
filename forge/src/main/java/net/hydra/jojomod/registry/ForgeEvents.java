@@ -99,6 +99,8 @@ public class ForgeEvents {
         event.put(ForgeEntities.PLANET_WAVES.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.PLANET_WAVES_SPARTA.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.PLANET_WAVES_COSMIC.get(), StandEntity.createStandAttributes().build());
+        event.put(ForgeEntities.PLANET_WAVES_COCONUT.get(), StandEntity.createStandAttributes().build());
+        event.put(ForgeEntities.PLANET_WAVES_EXILED.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.MANHATTAN_TRANSFER.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.POLLINATION_TRANSFER.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.BLAZE_TRANSFER.get(), StandEntity.createStandAttributes().build());
@@ -1079,6 +1081,8 @@ public class ForgeEvents {
         ModEntities.PLANET_WAVES = ForgeEntities.PLANET_WAVES.get();
         ModEntities.PLANET_WAVES_SPARTA = ForgeEntities.PLANET_WAVES_SPARTA.get();
         ModEntities.PLANET_WAVES_COSMIC = ForgeEntities.PLANET_WAVES_COSMIC.get();
+        ModEntities.PLANET_WAVES_EXILED = ForgeEntities.PLANET_WAVES_EXILED.get();
+        ModEntities.PLANET_WAVES_COCONUT = ForgeEntities.PLANET_WAVES_COCONUT.get();
         ModEntities.MANHATTAN_TRANSFER = ForgeEntities.MANHATTAN_TRANSFER.get();
         ModEntities.POLLINATION_TRANSFER = ForgeEntities.POLLINATION_TRANSFER.get();
         ModEntities.BLAZE_TRANSFER = ForgeEntities.BLAZE_TRANSFER.get();
@@ -1155,6 +1159,8 @@ public class ForgeEvents {
         ModEntities.STAND_FIREBALL = ForgeEntities.STAND_FIREBALL.get();
         ModEntities.PW_BIG_METEOR = ForgeEntities.PW_BIG_METEOR.get();
         ModEntities.PW_METEOR = ForgeEntities.PW_METEOR.get();
+        ModEntities.PW_BIG_STAR = ForgeEntities.PW_BIG_STAR.get();
+        ModEntities.PW_STAR = ForgeEntities.PW_STAR.get();
         ModEntities.COLD_TWISTER = ForgeEntities.COLD_TWISTER.get();
         ModEntities.GENTLY_WEEPS = ForgeEntities.GENTLY_WEEPS.get();
         ModEntities.EVIL_AURA_PROJECTILE = ForgeEntities.EVIL_AURA_PROJECTILE.get();

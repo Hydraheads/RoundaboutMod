@@ -577,6 +577,18 @@ public class ForgeEntities {
                             clientTrackingRange(14).
                             build(new ResourceLocation(Roundabout.MOD_ID, "planet_waves_sparta").toString())
             );
+    public static final RegistryObject<EntityType<PlanetWavesCoconutEntity>> PLANET_WAVES_COCONUT =
+            ENTITY_TYPES.register("planet_waves_coconut", () ->
+                    EntityType.Builder.of(PlanetWavesCoconutEntity::new, MobCategory.MISC).sized(0.75F, 2.05f).
+                            clientTrackingRange(14).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "planet_waves_coconut").toString())
+            );
+    public static final RegistryObject<EntityType<PlanetWavesExiledEntity>> PLANET_WAVES_EXILED =
+            ENTITY_TYPES.register("planet_waves_exiled", () ->
+                    EntityType.Builder.of(PlanetWavesExiledEntity::new, MobCategory.MISC).sized(0.75F, 2.05f).
+                            clientTrackingRange(14).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "planet_waves_exiled").toString())
+            );
     public static final RegistryObject<EntityType<PlanetWavesCosmicEntity>> PLANET_WAVES_COSMIC =
             ENTITY_TYPES.register("planet_waves_cosmic", () ->
                     EntityType.Builder.of(PlanetWavesCosmicEntity::new, MobCategory.MISC).sized(0.75F, 2.05f).
@@ -594,6 +606,18 @@ public class ForgeEntities {
                     EntityType.Builder.<PWBigMeteorEntity>of(PWBigMeteorEntity::new, MobCategory.MISC).sized(3.0F, 3.0F).
                             clientTrackingRange(20).
                             build(new ResourceLocation(Roundabout.MOD_ID, "pw_big_meteor").toString())
+            );
+    public static final RegistryObject<EntityType<PWStarEntity>> PW_STAR =
+            ENTITY_TYPES.register("pw_star", () ->
+                    EntityType.Builder.<PWStarEntity>of(PWStarEntity::new, MobCategory.MISC).sized(0.9F, 0.9F).
+                            clientTrackingRange(20).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "pw_star").toString())
+            );
+    public static final RegistryObject<EntityType<PWBigStarEntity>> PW_BIG_STAR =
+            ENTITY_TYPES.register("pw_big_star", () ->
+                    EntityType.Builder.<PWBigStarEntity>of(PWBigStarEntity::new, MobCategory.MISC).sized(3.0F, 3.0F).
+                            clientTrackingRange(20).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "pw_big_star").toString())
             );
     public static final RegistryObject<EntityType<VirusSpitEntity>> VIRUS_SPIT =
             ENTITY_TYPES.register("virus_spit", () ->
