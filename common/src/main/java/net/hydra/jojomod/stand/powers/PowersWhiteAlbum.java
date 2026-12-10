@@ -1820,7 +1820,7 @@ public class PowersWhiteAlbum extends NewDashPreset {
     }
 
 
-    private final int ATTACK_MAX = 13;
+    private final int ATTACK_MAX = 18;
     public float getAttackCharge() {
         return Mth.clamp(this.getAttackTimeDuring()/(float)this.getAttackTimeMax(),0.3F,1);
     }
@@ -1908,9 +1908,9 @@ public class PowersWhiteAlbum extends NewDashPreset {
     public float getBrawlPunchStrength(Entity entity){
         if (this.getReducedDamage(entity)){
             if (!MainUtil.canFreeze(entity)){
-                return attackChargeMult(levelupDamageMod(multiplyPowerByStandConfigPlayers(1.05F)));
+                return attackChargeMult(levelupDamageMod(multiplyPowerByStandConfigPlayers(0.95F)));
             }
-            return attackChargeMult(levelupDamageMod(multiplyPowerByStandConfigPlayers(0.85F)));
+            return attackChargeMult(levelupDamageMod(multiplyPowerByStandConfigPlayers(0.8F)));
         } else {
             if (!MainUtil.canFreeze(entity)){
                 return attackChargeMult(levelupDamageMod(multiplyPowerByStandConfigMobs(2.5F)));

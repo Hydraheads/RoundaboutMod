@@ -1431,6 +1431,10 @@ public class AbilityScapeBasis {
         return (standent != null && standent.tickCount >= 20);
     }
     public boolean hasTangibleNerf(LivingEntity User, Entity target){
+        if (!(self instanceof Player)){
+            return false;
+        }
+
         boolean test = !standOutLongEnough(User) && ClientNetworking.getAppropriateConfig().miscellaneousSettings.meleeSwapPenalty
                 && getReducedDamage(target)
                 && !MainUtil.summonPunch; // summon punch testing won't conflict with the nerfs
