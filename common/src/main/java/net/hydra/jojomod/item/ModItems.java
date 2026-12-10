@@ -358,6 +358,9 @@ public class ModItems {
     public static Item CHERRIES;
     public static Item ZOMBIE_HORSE_THREAD;
 
+    public static Item BANANA;
+    public static Item BANANA_PEEL;
+
     public static Item GINKGO_BOAT;
     public static Item GINKGO_CHEST_BOAT;
 

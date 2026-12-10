@@ -1,5 +1,6 @@
 package net.hydra.jojomod.menu;
 
+import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.item.StandDiscItem;
 
@@ -87,6 +88,9 @@ public class DivinationTableMenu extends AbstractContainerMenu {
             ));
         }
     }
+    public static int getAwakenCost() {
+        return ClientNetworking.getAppropriateConfig().miscellaneousSettings.DivinationTableXPCost;
+    }
 
     @Override
     public boolean clickMenuButton(Player player, int buttonId) {
@@ -116,7 +120,7 @@ public class DivinationTableMenu extends AbstractContainerMenu {
             return false;
         }
 
-        if (!player.isCreative() && player.experienceLevel < 5) {
+        if (!player.isCreative() && player.experienceLevel < getAwakenCost()) {
             return false;
         }
 
@@ -130,7 +134,7 @@ public class DivinationTableMenu extends AbstractContainerMenu {
                 .put("DiscItem", disc.save(new CompoundTag()));
 
         if (!player.isCreative()) {
-            player.giveExperienceLevels(-5);
+            player.giveExperienceLevels(-getAwakenCost());
         }
 
         player.level().playSound(

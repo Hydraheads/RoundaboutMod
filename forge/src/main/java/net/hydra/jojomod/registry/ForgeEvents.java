@@ -641,6 +641,8 @@ public class ForgeEvents {
 
         ModItems.COFFEE_GUM = ForgeItems.COFFEE_GUM.get();
         ModItems.CHERRIES = ForgeItems.CHERRIES.get();
+        ModItems.BANANA = ForgeItems.BANANA.get();
+        ModItems.BANANA_PEEL = ForgeItems.BANANA_PEEL.get();
 
         ModItems.CHAMOMILE_SEEDS = ForgeItems.CHAMOMILE_SEEDS.get();
         ModItems.MINT_SEEDS = ForgeItems.MINT_SEEDS.get();

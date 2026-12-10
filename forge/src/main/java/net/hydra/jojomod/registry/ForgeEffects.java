@@ -126,6 +126,10 @@ public class ForgeEffects{
                     new Effect(MobEffectCategory.BENEFICIAL, 3137792)
             );
     public static final RegistryObject<MobEffect> RECONSTRUCTION = POTION_EFFECTS.register("reconstruction", ReconstructionEffect::new);
+    public static final RegistryObject<MobEffect> ATAXIA =
+            POTION_EFFECTS.register("ataxia", () ->
+                    new Effect(MobEffectCategory.HARMFUL, 0)
+            );
 
     public static class Effect extends MobEffect{
         public Effect(MobEffectCategory typeIn, int liquidColorIn) {

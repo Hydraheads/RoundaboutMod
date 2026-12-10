@@ -102,9 +102,10 @@ public class PowersBadCompany extends NewDashPreset {
     }
 
 
-    public int getMaxSoldier() { return 60; }
-    public int getMaxTanks() { return 7; }
-    public int getMaxHelicopter() { return 4; }
+    public static int getMaxSoldier() { return 60; }
+    public static int getMaxTanks() { return 7; }
+    public static int getMaxHelicopter() { return 4; }
+    public static int getTroopLimit() { return 20; }
 
     @Override public Component getSkinName(byte skinId) {
 
@@ -283,7 +284,7 @@ public class PowersBadCompany extends NewDashPreset {
 
     private void modeSwitchClient(){
         if (!onCooldown(PowerIndex.SKILL_1)){
-            this.self.playSound(ModSounds.BC_UI_SELECT_EVENT, 1F, 1.0F);
+            this.self.playSound(ModSounds.BC_UI_SELECT_EVENT, 0.6F, 1.0F);
             setCooldown(PowerIndex.SKILL_1,7);
             tryPowerPacket(PowerIndex.POWER_1);
         }
@@ -319,8 +320,6 @@ public class PowersBadCompany extends NewDashPreset {
     public String getLastUsedFormation() {
         return formation;
     }
-
-    private int getTroopLimit() { return 20; }
 
     private boolean detectTroopLimit(int value) {
         if (totalTroopsOut >= getTroopLimit()){
@@ -422,20 +421,16 @@ public class PowersBadCompany extends NewDashPreset {
 
             if (blockHit.getType() == HitResult.Type.BLOCK) {
                 BlockPos pos = blockHit.getBlockPos();
-                BlockState state = self.level().getBlockState(pos);
+                BlockState state = self.level().getBlockState(pos.above());
                 if (state.isAir()) {
-
-                } else {
-                    BlockState state2 = self.level().getBlockState(pos.above());
-                    if (state2.isAir()) {
-                        Roundabout.LOGGER.info("Air :thumbs_up:");
-                        //troop.getNavigation().moveTo(troop.getNavigation().createPath(pos.above(), 0), 1.25f);
-
-                        troop.setTargetPos(pos);
-                    }
+                    troop.setTargetPos(pos);
+                }else {
+                    double rot = (this.getSelf().getYHeadRot() % 360);
+                    troop.setDirection(rot);
                 }
             } else {
-
+                double rot = (this.getSelf().getYHeadRot() % 360);
+                troop.setDirection(rot);
             }
         }
         syncTotalTroopsOut();

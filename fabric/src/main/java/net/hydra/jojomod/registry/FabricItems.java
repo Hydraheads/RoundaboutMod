@@ -520,6 +520,9 @@ public class FabricItems {
             .build();
     public static Item CHERRIES = registerItem("cherries", new Item(new Item.Properties().food(CHERRY)));
 
+    public static Item BANANA = registerItem("banana", new BananaItem(new Item.Properties().food(ModFoodComponents.BANANA)));
+    public static Item BANANA_PEEL = registerItem("banana_peel", new BananaPeelItem(new Item.Properties().stacksTo(16)));
+
     public static Item PAINTING_BIRTH_OF_VENUS = registerItem("painting_venus", new BirthOfVenusPaintingItem(new Item.Properties().stacksTo(1)));
     public static Item PAINTING_VAN_GOUGH = registerItem("painting_van_gough", new VanGoughPaintingItem(new Item.Properties().stacksTo(1)));
     public static Item PAINTING_MONA_LISA = registerItem("painting_mona_lisa", new MonaLisaPaintingItem(new Item.Properties().stacksTo(1)));
@@ -1023,6 +1026,9 @@ public class FabricItems {
                         entries.accept(ZOMBIE_HORSE_THREAD);
                         entries.accept(ZOMBIE_HORSE_MURAL);
                         entries.accept(PAINTING_ZOMBIE_HORSE);
+
+                        entries.accept(BANANA);
+                        entries.accept(BANANA_PEEL);
                     }).build());
     public static final CreativeModeTab FOG_BLOCK_ITEMS = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB,
             new ResourceLocation(Roundabout.MOD_ID, "justice_fog_items"),
@@ -1378,6 +1384,8 @@ public class FabricItems {
      //   ModItems.INTERDIMENSIONAL_KEY = INTERDIMENSIONAL_KEY;
         ModItems.FLESH_BUCKET = FLESH_BUCKET;
         ModItems.CHERRIES = CHERRIES;
+        ModItems.BANANA = BANANA;
+        ModItems.BANANA_PEEL = BANANA_PEEL;
 
         ModItems.ULTRAVIOLET_BLASTER = ULTRAVIOLET_BLASTER;
 

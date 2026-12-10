@@ -87,6 +87,11 @@ public class BadCompanyDefenseScreen extends Screen {
 
     private boolean initiated = false;
 
+    private int infantryMenAmount = 0;
+    private int planeAmount = 0;
+    private int tankAmount = 0;
+    private int totalTroops = 0;
+
     @Override
     protected void init() {
         super.init();
@@ -94,6 +99,11 @@ public class BadCompanyDefenseScreen extends Screen {
 
         currentlyHovered = -1;
         lastChangedConfig = -1;
+
+        infantryMenAmount = 0;
+        planeAmount = 0;
+        tankAmount = 0;
+        totalTroops = 0;
 
         initiated = false;
 
@@ -128,6 +138,10 @@ public class BadCompanyDefenseScreen extends Screen {
             @Override
             public void onPressed() {
                 for (PositionLocation pos : positions) { pos.setValue(EMPTY); }
+                infantryMenAmount = 0;
+                planeAmount = 0;
+                tankAmount = 0;
+                totalTroops = 0;
             }
         });
         actionButtons.add(new ActionButton(CLOSE, centerX+XBase+offsetButton, centerY-30-offsetButton-26-21,Component.translatable("roundabout.troop_formation.close"), FORMATION_SCREEN) {
@@ -272,6 +286,11 @@ public class BadCompanyDefenseScreen extends Screen {
 
         guiGraphics.drawCenteredString(this.font, str , k, l - 104, -1);
 
+        Component limit = Component.literal(totalTroops + "/" + PowersBadCompany.getTroopLimit());
+        guiGraphics.setColor(0.75f, 1, 0.85f, 1);
+        guiGraphics.drawString(this.font, limit, k - 114 + 160, l-75, -1);
+        guiGraphics.setColor(1, 1, 1, 1);
+
         int lastState = currentlyHovered;
         int lastActionState = currentlyActionHovered;
 
@@ -327,10 +346,23 @@ public class BadCompanyDefenseScreen extends Screen {
             soundmanager.play(SimpleSoundInstance.forUI(ModSounds.BC_UI_SELECT_EVENT, (float) (0.95 + (Math.random() * 0.1F))));
         }
 
-        if (currentlySelected != 0) {
+        if (currentlySelected != 0 && currentScreen == FORMATION_SCREEN) {
             int iconX = i + 4;
             int iconY = j + 4;
             guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, iconX, iconY, 112 + currentlySelected * 16, 224, 16, 16, CANVAS_SIZE, CANVAS_SIZE);
+            String value = "";
+            if (currentlySelected == INFANTRYMEN || currentlySelected == INFANTRY_BUNDLE) {
+                value = infantryMenAmount + "/" + PowersBadCompany.getMaxSoldier();
+            }else if (currentlySelected == PLANE) {
+                value = planeAmount + "/" + PowersBadCompany.getMaxHelicopter();
+            }else if (currentlySelected == TANK) {
+                value = tankAmount + "/" + PowersBadCompany.getMaxTanks();
+            }
+
+            Component comp = Component.literal(value);
+            guiGraphics.setColor(0.75f, 1, 0.85f, 1);
+            guiGraphics.drawString(this.font, comp, iconX + 18, iconY+8, -1);
+            guiGraphics.setColor(1, 1, 1, 1);
         }
 
     }
@@ -470,8 +502,71 @@ public class BadCompanyDefenseScreen extends Screen {
             this.defaultButtonNarrationText(narrationElementOutput);
         }
 
-        public void setValue(int value) { context = value; }
+        public boolean limitCheck(int value) {
+
+            if (context != EMPTY) {
+                if (context == INFANTRYMEN) {
+                    infantryMenAmount--;
+                }else if (context == INFANTRY_BUNDLE) {
+                    infantryMenAmount -= 6;
+                }else if (context == PLANE) {
+                    planeAmount--;
+                }else if (context == TANK) {
+                    tankAmount--;
+                }
+                totalTroops--;
+            }
+
+            if (value == EMPTY) { return true;}
+
+            if (totalTroops + 1 > PowersBadCompany.getTroopLimit()) { return false; }
+
+            if (value == INFANTRYMEN || value == INFANTRY_BUNDLE) {
+
+                if (infantryMenAmount + (value == INFANTRY_BUNDLE ? 6 : 1) > PowersBadCompany.getMaxSoldier()) {
+                    return false;
+                }
+
+                infantryMenAmount += (value == INFANTRY_BUNDLE ? 6 : 1);
+            } else if (value == PLANE) {
+                if (planeAmount + 1 > PowersBadCompany.getMaxHelicopter()) {
+                    return false;
+                }
+                planeAmount++;
+            }
+            else if (value == TANK) {
+                if (tankAmount + 1 > PowersBadCompany.getMaxTanks()) {
+                    return false;
+                }
+                tankAmount++;
+            }
+
+            totalTroops++;
+
+            return true;
+        }
+
+        private int getValueConsideringSelf(int value) {
+            if (context == INFANTRY_BUNDLE) {
+                return value - 6;
+            }else if (context == INFANTRYMEN) {
+                return value - 1;
+            }else if (context == PLANE) {
+                return value - 1;
+            }else if (context == TANK) {
+                return value - 1;
+            }
+            return value;
+        }
+
+        public void setValue(int value) {
+            if (limitCheck(value)) {
+                context = value;
+            }
+        }
     }
+
+
 
     public class ActionButton extends AbstractWidget {
         public int context = EMPTY;
@@ -617,12 +712,18 @@ public class BadCompanyDefenseScreen extends Screen {
 
     public void loadPositionFromString(String formation) {
 
+        infantryMenAmount = 0;
+        planeAmount = 0;
+        tankAmount = 0;
+
         HashMap<String, Integer> loadedPos = new HashMap<>();
 
         for (String list : formation.split("/")) {
             String[] values = list.split(":");
-            if (values.length < 2 && !list.isEmpty()) {
-                Roundabout.LOGGER.warn("Incorrect Bad Company entry: '" + list + "', expected a 'tag:integer_value'");
+            if (values.length < 2 ) {
+                if (!list.isEmpty()) {
+                    Roundabout.LOGGER.warn("Incorrect Bad Company entry: '" + list + "', expected a 'tag:integer_value'");
+                }
                 continue;
             }
 

@@ -1,6 +1,7 @@
 package net.hydra.jojomod.entity.gold_experience;
 
 import net.hydra.jojomod.entity.stand.StandEntity;
+import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandUser;
@@ -137,7 +138,9 @@ public class GEBrambleEntity extends Entity {
 
         for (LivingEntity target : targets) {
             LivingEntity actualVictim = target;
-
+            if (PowerTypes.isInADifferentExistence(this,target)) {
+                continue;
+            }
             if (target instanceof StandEntity stand) {
                 if (stand.getUser() != null) {
                     actualVictim = stand.getUser();
