@@ -507,6 +507,10 @@ public class ForgeItems {
             addToWIPTab(ITEMS.register("divination_table",
                     () -> new BlockItem(ForgeBlocks.DIVINATION_TABLE.get(),
                             new Item.Properties())));
+    public static final RegistryObject<BlockItem> SUPERFLY_BLOCK_ITEM =
+            addToWIPTab(ITEMS.register("superfly_block",
+                    () -> new BlockItem(ForgeBlocks.SUPERFLY_BLOCK.get(),
+                            new Item.Properties())));
     public static final RegistryObject<BlockItem> CULTIVATION_POT_ITEM = addToBuildingTab(ITEMS.register("cultivation_pot",
             () -> new BlockItem(ForgeBlocks.CULTIVATION_POT.get(),
                     new Item.Properties()

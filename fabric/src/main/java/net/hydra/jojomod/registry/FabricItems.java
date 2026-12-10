@@ -355,6 +355,7 @@ public class FabricItems {
             new GinkgoBoatItem(true, new Item.Properties().stacksTo(1)));
     public static Item GINKGO_FALLEN_LEAVES = ModBlocks.GINKGO_FALLEN_LEAVES.asItem();
     public static Item DIVINATION_TABLE = ModBlocks.DIVINATION_TABLE.asItem();
+    public static Item SUPERFLY_BLOCK = ModBlocks.SUPERFLY_BLOCK.asItem();
 
     public static Item CHAMOMILE_SEEDS = registerItem("chamomile_seeds", new ItemNameBlockItem(ModBlocks.CHAMOMILE, new Item.Properties()));
     public static Item CHAMOMILE = registerItem("chamomile", new Item(new Item.Properties()
@@ -958,6 +959,7 @@ public class FabricItems {
                         //Add all items from the Jojo mod tab here
                     	//entries.accept(ModBlocks.CHESSBOARD_BLOCK);
                         entries.accept(ModBlocks.DIVINATION_TABLE);
+                        entries.accept(ModBlocks.SUPERFLY_BLOCK);
                         entries.accept(STAND_ARROW_SHARD);
                         entries.accept(FALCON_SPAWN_EGG);
                         entries.accept(STAND_DISC_D4C);
@@ -1226,6 +1228,7 @@ public class FabricItems {
         ModItems.GINKGO_CHEST_BOAT = GINKGO_CHEST_BOAT;
         ModItems.GINKGO_FALLEN_LEAVES = GINKGO_FALLEN_LEAVES ;
         ModItems.DIVINATION_TABLE = DIVINATION_TABLE ;
+        ModItems.SUPERFLY_BLOCK = SUPERFLY_BLOCK;
 
 
 
