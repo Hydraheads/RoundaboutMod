@@ -1806,7 +1806,7 @@ public class PowersWhiteAlbum extends NewDashPreset {
                     this.tryPowerPacket(PowerIndex.POWER_4_BONUS);
                 } else if (isHoldingSneak() && activePowerPhase == 0) {
                     this.tryPower(PowerIndex.ATTACK);
-                } else if (!prevKey) {
+                } else if (!prevKey && canAttack3()) {
                     this.tryPower(PowerIndex.SNEAK_ATTACK_CHARGE);
                     this.tryPowerPacket(PowerIndex.SNEAK_ATTACK_CHARGE);
                 }
@@ -1820,7 +1820,7 @@ public class PowersWhiteAlbum extends NewDashPreset {
     }
 
 
-    private final int ATTACK_MAX = 18;
+    private final int ATTACK_MAX = 14;
     public float getAttackCharge() {
         return Mth.clamp(this.getAttackTimeDuring()/(float)this.getAttackTimeMax(),0.3F,1);
     }

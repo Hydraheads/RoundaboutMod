@@ -1843,6 +1843,9 @@ public class AbilityScapeBasis {
         return false;
     }
 
+    public boolean canAttack3(){
+        return this.attackTime >= this.attackTimeMax || attackTime <= 0;
+    }
     public boolean canAttack2(){
         if (this.attackTimeDuring <= -1) {
             return this.activePowerPhase < this.activePowerPhaseMax || this.attackTime >= this.attackTimeMax;
