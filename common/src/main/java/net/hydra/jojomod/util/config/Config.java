@@ -1116,8 +1116,10 @@ public class Config implements Cloneable {
         public Float sunArmorDamage;
         @FloatOption(group = "inherit", value = 0.0115F, min = 0F, max = 100F)
         public Float whiteAlbumAccelerationAmountv3;
-        @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
-        public Integer whiteAlbumMaxAcceleration;
+        @IntOption(group = "inherit", value = 80, min = 0, max = 72000)
+        public Integer whiteAlbumMaxAccelerationv2;
+        @IntOption(group = "inherit", value = 50, min = 0, max = 72000)
+        public Integer whiteAlbumEnemyAcceleration;
         @IntOption(group = "inherit", value = 4, min = 0, max = 50)
         public Integer blockFreezeRadius;
         @BooleanOption(group = "inherit", value = true)
