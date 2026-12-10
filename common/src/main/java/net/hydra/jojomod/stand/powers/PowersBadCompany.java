@@ -320,7 +320,7 @@ public class PowersBadCompany extends NewDashPreset {
         return formation;
     }
 
-    private int getTroopLimit() { return 20; }
+    private static int getTroopLimit() { return 20; }
 
     private boolean detectTroopLimit(int value) {
         if (totalTroopsOut >= getTroopLimit()){

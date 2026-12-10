@@ -494,8 +494,53 @@ public class BadCompanyDefenseScreen extends Screen {
             this.defaultButtonNarrationText(narrationElementOutput);
         }
 
-        public void setValue(int value) { context = value; }
+        public boolean limitCheck(int value) {
+            if (value == EMPTY) {
+                if (context != EMPTY) {
+                    if (context == INFANTRYMEN) {
+                        infantryMenAmount--;
+                    }else if (context == INFANTRY_BUNDLE) {
+                        infantryMenAmount -= 6;
+                    }else if (context == PLANE) {
+                        planeAmount--;
+                    }else if (context == TANK) {
+                        tankAmount--;
+                    }
+                }
+                return true;
+            }
+
+
+            if (value == INFANTRYMEN || value == INFANTRY_BUNDLE) {
+                if (infantryMenAmount + (value == INFANTRY_BUNDLE ? 6 : 1) > PowersBadCompany.getMaxSoldier()) {
+                    return false;
+                }
+
+                infantryMenAmount += (value == INFANTRY_BUNDLE ? 6 : 1);
+            } else if (value == PLANE) {
+                if (infantryMenAmount + 1 > PowersBadCompany.getMaxHelicopter()) {
+                    return false;
+                }
+                planeAmount++;
+            }
+            else if (value == TANK) {
+                if (tankAmount + 1 > PowersBadCompany.getMaxTanks()) {
+                    return false;
+                }
+                tankAmount++;
+            }
+
+            return true;
+        }
+
+        public void setValue(int value) {
+            if (limitCheck(value)) {
+                context = value;
+            }
+        }
     }
+
+
 
     public class ActionButton extends AbstractWidget {
         public int context = EMPTY;
@@ -657,11 +702,6 @@ public class BadCompanyDefenseScreen extends Screen {
             }
 
             int value = Integer.parseInt(values[1]);
-
-            if (value == INFANTRYMEN) { infantryMenAmount += 1; }
-            else if (value == INFANTRY_BUNDLE) { infantryMenAmount += 6; }
-            else if (value == PLANE) { planeAmount++; }
-            else if (value == TANK) { tankAmount++; }
 
             loadedPos.put(values[0], value);
         }
