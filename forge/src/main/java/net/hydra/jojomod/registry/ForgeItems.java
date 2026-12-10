@@ -41,6 +41,13 @@ public class ForgeItems {
                             .build())
             )));
 
+    public static final RegistryObject<Item> BANANA = addToWIPTab(ITEMS.register("banana",
+            () -> new BananaItem(new Item.Properties()
+                    .food(ModFoodComponents.BANANA)
+            )));
+    public static final RegistryObject<Item> BANANA_PEEL = addToWIPTab(ITEMS.register("banana_peel",
+            () -> new BananaPeelItem(new Item.Properties().stacksTo(16))));
+
     public static final RegistryObject<Item> SNAKE_SKIN = addToTab(ITEMS.register("snake_skin",
             () -> new Item(new Item.Properties())));
     public static final RegistryObject<Item> SNAKE_OIL = addToTab(ITEMS.register("snake_oil",
