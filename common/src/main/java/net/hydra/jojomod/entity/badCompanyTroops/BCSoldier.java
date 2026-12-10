@@ -38,7 +38,8 @@ public class BCSoldier extends BCTroop {
     public static final byte
             IDLE_GUN = 0,
             WALK_GUN = 1,
-            SHOOT_GUN = 2;
+            SHOOT_GUN = 2,
+            RUN_GUN = 3;
 
     @Override
     protected void defineSynchedData() {
@@ -94,6 +95,12 @@ public class BCSoldier extends BCTroop {
                 walkWithGun.stop();
             }
 
+            if (animation == RUN_GUN) {
+                runWithGun.startIfStopped(tickCount);
+            }else {
+                runWithGun.stop();
+            }
+
             if (animation == IDLE_GUN) {
                 idleWithGun.startIfStopped(tickCount);
             }else {
@@ -131,7 +138,11 @@ public class BCSoldier extends BCTroop {
 
         if (!level().isClientSide) {
             if (getNavigation().isInProgress()) {
-                setAnim(WALK_GUN);
+                if (getMoveControl().getSpeedModifier() > 1 || directionToWalkTicks > 0) {
+                    setAnim(RUN_GUN);
+                }else {
+                    setAnim(WALK_GUN);
+                }
             } else {
                 if (shootingTicks > 0) {
                     setAnim(SHOOT_GUN);
