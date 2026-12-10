@@ -145,12 +145,12 @@ public class DivinationTableScreen extends AbstractContainerScreen<DivinationTab
             }
             boolean disabled = isDisabled(stand);
 
-            if (!disabled) {
-                if (id == selected) {
-                    g.fill(x, y, x + CELL_W, y + CELL_H, 0x66FFFFFF);
-                } else if (cellHover) {
-                    g.fill(x, y, x + CELL_W, y + CELL_H, 0x33FFFFFF);
-                }
+            if (disabled) {
+                g.fill(x, y, x + CELL_W, y + CELL_H, 0x88000000);
+            } else if (id == selected) {
+                g.fill(x, y, x + CELL_W, y + CELL_H, 0x66FFFFFF);
+            } else if (cellHover) {
+                g.fill(x, y, x + CELL_W, y + CELL_H, 0x33FFFFFF);
             }
 
             ItemStack icon = stand.getDefaultInstance();
@@ -168,7 +168,7 @@ public class DivinationTableScreen extends AbstractContainerScreen<DivinationTab
             int textW = this.font.width(name);
 
             if (textW <= availW) {
-                g.drawString(this.font, name, textX, textY, 0xFFFFFF, true);
+                g.drawString(this.font, name, textX, textY, textColor, true);
             } else {
                 int offset = 0;
                 if (cellHover) {
@@ -183,7 +183,7 @@ public class DivinationTableScreen extends AbstractContainerScreen<DivinationTab
                     offset = (int) Mth.lerp(phase, 0.0, (double) overflow);
                 }
                 g.enableScissor(textX, y, textX + availW, y + CELL_H);
-                g.drawString(this.font, name, textX - offset, textY, 0xFFFFFF, true);
+                g.drawString(this.font, name, textX - offset, textY, textColor, true);
                 g.disableScissor();
             }
         }
