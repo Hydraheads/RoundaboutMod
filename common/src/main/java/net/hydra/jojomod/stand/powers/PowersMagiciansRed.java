@@ -3132,7 +3132,9 @@ public class PowersMagiciansRed extends NewPunchingStand {
                     for (int i = 0; i< listE.size(); i++){
                         if (!(targetEntity != null && listE.get(i).is(targetEntity)) && listE.get(i).distanceTo(this.self) < distMax) {
                             if (!(listE.get(i) instanceof StandEntity)) {
-                                C2SPacketUtil.standPunchPacket(listE.get(i).getId(), (byte) (this.activePowerPhase + 50));
+                                if (!PowerTypes.isInADifferentExistence(listE.get(i),self)) {
+                                    C2SPacketUtil.standPunchPacket(listE.get(i).getId(), (byte) (this.activePowerPhase + 50));
+                                }
                             }
                         }
                     }
@@ -3156,8 +3158,10 @@ public class PowersMagiciansRed extends NewPunchingStand {
                 for (int i = 0; i< listE.size(); i++){
                     if (!(storeEnt != null && listE.get(i).is(storeEnt) && listE.get(i).distanceTo(this.self) < distMax)) {
                         if (!(listE.get(i) instanceof StandEntity)) {
-                            this.setActivePowerPhase((byte) (this.getActivePowerPhase()+50));
-                            punchImpact(listE.get(i));
+                            if (!PowerTypes.isInADifferentExistence(listE.get(i),self)) {
+                                this.setActivePowerPhase((byte) (this.getActivePowerPhase() + 50));
+                                punchImpact(listE.get(i));
+                            }
                         }
                     }
                 }
