@@ -6,6 +6,7 @@ import net.hydra.jojomod.entity.projectile.BadCompanyBulletEntity;
 import net.hydra.jojomod.entity.stand.MultipleTypeStand;
 import net.hydra.jojomod.event.index.BadCompanyTactics;
 import net.hydra.jojomod.event.index.PacketDataIndex;
+import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersBadCompany;
@@ -20,10 +21,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 
 import net.minecraft.world.entity.animal.IronGolem;
@@ -52,9 +51,19 @@ public class BCTroop extends MultipleTypeStand {
         haveReachedPosition = false;
     }
 
-    private boolean haveReachedPosition = true;
+    protected double directionToWalk = 0;
+    protected Vec3 directionToWalkVec3 = Vec3.ZERO;
+    protected double directionToWalkTicks = 0;
 
-    private int positionSeekTicks = 0;
+    public void setDirection(double dir) {
+        directionToWalkTicks = getDirectionToWalkTicks();
+        directionToWalk = dir;
+        directionToWalkVec3 = DamageHandler.getRotationVector(0, (float)dir).normalize();
+    }
+
+    protected boolean haveReachedPosition = true;
+
+    protected int positionSeekTicks = 0;
 
     public boolean validatePowers(LivingEntity user){
         return (((StandUser)user).roundabout$getStandPowers() instanceof PowersBadCompany);
@@ -106,6 +115,7 @@ public class BCTroop extends MultipleTypeStand {
         }
 
         tickPositionSeek();
+        tickWalk();
 
         if (fireCooldown > 0) { fireCooldown--; }
         else { performAttack(); }
@@ -134,6 +144,9 @@ public class BCTroop extends MultipleTypeStand {
 
     }
 
+    protected float getGoToPositionSpeed() { return 1.35f; }
+    protected int getDirectionToWalkTicks() { return 30; }
+
     protected void tickPositionSeek() {
         if (haveReachedPosition) {return;}
         if (getNavigation().getTargetPos() == pos && getNavigation().isDone()) {
@@ -146,12 +159,22 @@ public class BCTroop extends MultipleTypeStand {
             positionSeekTicks += 7;
             Path path  = getNavigation().createPath(pos, 0);
             if (path != null) {
-                if (!this.getNavigation().moveTo(path, 1.45f))
+                if (!this.getNavigation().moveTo(path, getGoToPositionSpeed()))
                     positionSeekTicks += 5;
             }
         }
     }
 
+    protected void tickWalk() {
+        if (directionToWalkTicks > 0) {
+            Vec3 currentPos = getPosition(1);
+            Vec3 target = currentPos.add(directionToWalkVec3.scale(1));
+
+            getMoveControl().setWantedPosition(target.x, target.y, target.z, getGoToPositionSpeed());
+
+            directionToWalkTicks--;
+        }
+    }
 
     public int getBulletsAmount() { return 12; }
     protected int chargeTicks = -1;

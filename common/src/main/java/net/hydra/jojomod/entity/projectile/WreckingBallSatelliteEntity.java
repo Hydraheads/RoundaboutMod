@@ -224,7 +224,7 @@ public class WreckingBallSatelliteEntity extends AbstractArrow {
 
         Entity owner = this.getOwner();
         for (LivingEntity target : this.level().getEntitiesOfClass(LivingEntity.class, grazeBox)) {
-            if (!target.isAlive() || target.isSpectator() || PowerTypes.isInADifferentExistence(this, target)) {
+            if (target == owner || !target.isAlive() || target.isSpectator() || PowerTypes.isInADifferentExistence(this, target)) {
                 continue;
             }
             if (this.grazedEntities.add(target.getUUID())) {

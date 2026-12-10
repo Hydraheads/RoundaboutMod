@@ -422,20 +422,16 @@ public class PowersBadCompany extends NewDashPreset {
 
             if (blockHit.getType() == HitResult.Type.BLOCK) {
                 BlockPos pos = blockHit.getBlockPos();
-                BlockState state = self.level().getBlockState(pos);
+                BlockState state = self.level().getBlockState(pos.above());
                 if (state.isAir()) {
-
-                } else {
-                    BlockState state2 = self.level().getBlockState(pos.above());
-                    if (state2.isAir()) {
-                        Roundabout.LOGGER.info("Air :thumbs_up:");
-                        //troop.getNavigation().moveTo(troop.getNavigation().createPath(pos.above(), 0), 1.25f);
-
-                        troop.setTargetPos(pos);
-                    }
+                    troop.setTargetPos(pos);
+                }else {
+                    double rot = (this.getSelf().getYHeadRot() % 360);
+                    troop.setDirection(rot);
                 }
             } else {
-
+                double rot = (this.getSelf().getYHeadRot() % 360);
+                troop.setDirection(rot);
             }
         }
         syncTotalTroopsOut();
