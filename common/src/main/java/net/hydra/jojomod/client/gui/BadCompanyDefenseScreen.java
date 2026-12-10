@@ -131,6 +131,7 @@ public class BadCompanyDefenseScreen extends Screen {
                 Player pl = Minecraft.getInstance().player;
                 if (pl != null && ((StandUser)pl).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
                     PBC.formationActivate(convertToConfig());
+                    exitDefenseScreen();
                 }
             }
         });
@@ -267,6 +268,11 @@ public class BadCompanyDefenseScreen extends Screen {
     }
 
     public void exitDefenseScreen() {
+        Player pl = Minecraft.getInstance().player;
+        if (pl != null && ((StandUser)pl).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
+            PBC.setLastAccessedFormation(convertToConfig());
+        }
+
         //selectCurrentHoveredTroop(true);
         this.minecraft.setScreen(null);
     }

@@ -312,13 +312,17 @@ public class PowersBadCompany extends NewDashPreset {
         }
     }
 
-    private String formation = "";
+    private String lastAccessedFormation = "";
+    private String activeFormation = "";
 
     public void formationActivate(String formation){
-        this.formation = formation;
+        activeFormation = formation;
+    }
+    public void setLastAccessedFormation(String formation){
+        lastAccessedFormation = formation;
     }
     public String getLastUsedFormation() {
-        return formation;
+        return lastAccessedFormation;
     }
 
     private boolean detectTroopLimit(int value) {
