@@ -427,6 +427,8 @@ public class ForgeEvents {
         ModItems.GINKGO_CHEST_BOAT = ForgeItems.GINKGO_CHEST_BOAT.get();
         ModBlocks.DIVINATION_TABLE  = ForgeBlocks.DIVINATION_TABLE.get();
         ModBlocks.DIVINATION_TABLE_BLOCK_ENTITY = ForgeBlocks.DIVINATION_TABLE_BLOCK_ENTITY.get();
+        ModBlocks.SUPERFLY_BLOCK  = ForgeBlocks.SUPERFLY_BLOCK.get();
+        ModBlocks.SUPERFLY_BLOCK_ENTITY = ForgeBlocks.SUPERFLY_BLOCK_ENTITY.get();
 
         ModBlocks.ORANGE_FIRE = ForgeBlocks.ORANGE_FIRE.get();
         ModBlocks.BLUE_FIRE = ForgeBlocks.BLUE_FIRE.get();

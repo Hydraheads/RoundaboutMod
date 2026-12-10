@@ -1028,6 +1028,7 @@
   "block.roundabout.ginkgo_fallen_leaves": "Ginkgo Fallen Leaves",
   "block.roundabout.ge_bush": "Bramble Bush",
   "block.roundabout.divination_table": "Divination Table",
+  "block.roundabout.superfly_block": "Superfly Block",
 
   "itemgroup.jojo": "Roundabout",
   "itemgroup.jojo_discs": "Stand Discs",
@@ -4807,6 +4808,8 @@
   "config.roundabout.CooldownAfterCombo.name": "Cooldown After Combo",
   "config.roundabout.CooldownAfterCombo.desc": "The amount of ticks the next leaf after a combo will go on cooldown for.",
 
+  "config.roundabout.DivinationTableXPCost.name": "Divination Table XP Cost",
+  "config.roundabout.DivinationTableXPCost.desc": "The amount of experience levels needed to add a stand to an arrow using the divination table.",
 
   "config.roundabout.silverChariot.name": "",
   "config.roundabout.silverChariot.desc": "",

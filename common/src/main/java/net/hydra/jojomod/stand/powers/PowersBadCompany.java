@@ -105,6 +105,7 @@ public class PowersBadCompany extends NewDashPreset {
     public static int getMaxSoldier() { return 60; }
     public static int getMaxTanks() { return 7; }
     public static int getMaxHelicopter() { return 4; }
+    public static int getTroopLimit() { return 20; }
 
     @Override public Component getSkinName(byte skinId) {
 
@@ -319,8 +320,6 @@ public class PowersBadCompany extends NewDashPreset {
     public String getLastUsedFormation() {
         return formation;
     }
-
-    private int getTroopLimit() { return 20; }
 
     private boolean detectTroopLimit(int value) {
         if (totalTroopsOut >= getTroopLimit()){
