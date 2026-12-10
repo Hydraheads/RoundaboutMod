@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Random;
 
-public class BCSoldier extends BCTroop implements RangedAttackMob {
+public class BCSoldier extends BCTroop {
     public BCSoldier(EntityType<? extends BCTroop> entityType, Level world) {
         super(entityType, world);
     }
@@ -38,7 +38,8 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
     public static final byte
             IDLE_GUN = 0,
             WALK_GUN = 1,
-            SHOOT_GUN = 2;
+            SHOOT_GUN = 2,
+            RUN_GUN = 3;
 
     @Override
     protected void defineSynchedData() {
@@ -94,6 +95,12 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
                 walkWithGun.stop();
             }
 
+            if (animation == RUN_GUN) {
+                runWithGun.startIfStopped(tickCount);
+            }else {
+                runWithGun.stop();
+            }
+
             if (animation == IDLE_GUN) {
                 idleWithGun.startIfStopped(tickCount);
             }else {
@@ -131,7 +138,11 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
 
         if (!level().isClientSide) {
             if (getNavigation().isInProgress()) {
-                setAnim(WALK_GUN);
+                if (getMoveControl().getSpeedModifier() > 1 || directionToWalkTicks > 0) {
+                    setAnim(RUN_GUN);
+                }else {
+                    setAnim(WALK_GUN);
+                }
             } else {
                 if (shootingTicks > 0) {
                     setAnim(SHOOT_GUN);
@@ -160,7 +171,7 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        goalSelector.addGoal(2, new RangedAttackGoal(this, 0.8, 5, attackRange));
+
     }
 
     public double getAttributeValue(Attribute $$0) {
@@ -180,11 +191,6 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
     @Override  public boolean isPickable() { return true; }
 
     public boolean canStandBeHurt() {return true;}
-
-    @Override
-    public void performRangedAttack(LivingEntity target, float v) {
-        //shootAt(target);
-    }
 
     public boolean shootAt(LivingEntity target) {
         getLookControl().setLookAt(target, 30.0F, 30.0F);

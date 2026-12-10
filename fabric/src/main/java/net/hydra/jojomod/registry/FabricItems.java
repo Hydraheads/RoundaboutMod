@@ -355,6 +355,7 @@ public class FabricItems {
             new GinkgoBoatItem(true, new Item.Properties().stacksTo(1)));
     public static Item GINKGO_FALLEN_LEAVES = ModBlocks.GINKGO_FALLEN_LEAVES.asItem();
     public static Item DIVINATION_TABLE = ModBlocks.DIVINATION_TABLE.asItem();
+    public static Item SUPERFLY_BLOCK = ModBlocks.SUPERFLY_BLOCK.asItem();
 
     public static Item CHAMOMILE_SEEDS = registerItem("chamomile_seeds", new ItemNameBlockItem(ModBlocks.CHAMOMILE, new Item.Properties()));
     public static Item CHAMOMILE = registerItem("chamomile", new Item(new Item.Properties()
@@ -518,6 +519,9 @@ public class FabricItems {
             .effect(new MobEffectInstance(ModEffects.WARDING, 2400, 0), 1.0F)
             .build();
     public static Item CHERRIES = registerItem("cherries", new Item(new Item.Properties().food(CHERRY)));
+
+    public static Item BANANA = registerItem("banana", new BananaItem(new Item.Properties().food(ModFoodComponents.BANANA)));
+    public static Item BANANA_PEEL = registerItem("banana_peel", new BananaPeelItem(new Item.Properties().stacksTo(16)));
 
     public static Item PAINTING_BIRTH_OF_VENUS = registerItem("painting_venus", new BirthOfVenusPaintingItem(new Item.Properties().stacksTo(1)));
     public static Item PAINTING_VAN_GOUGH = registerItem("painting_van_gough", new VanGoughPaintingItem(new Item.Properties().stacksTo(1)));
@@ -958,6 +962,7 @@ public class FabricItems {
                         //Add all items from the Jojo mod tab here
                     	//entries.accept(ModBlocks.CHESSBOARD_BLOCK);
                         entries.accept(ModBlocks.DIVINATION_TABLE);
+                        entries.accept(ModBlocks.SUPERFLY_BLOCK);
                         entries.accept(STAND_ARROW_SHARD);
                         entries.accept(FALCON_SPAWN_EGG);
                         entries.accept(STAND_DISC_D4C);
@@ -1021,6 +1026,9 @@ public class FabricItems {
                         entries.accept(ZOMBIE_HORSE_THREAD);
                         entries.accept(ZOMBIE_HORSE_MURAL);
                         entries.accept(PAINTING_ZOMBIE_HORSE);
+
+                        entries.accept(BANANA);
+                        entries.accept(BANANA_PEEL);
                     }).build());
     public static final CreativeModeTab FOG_BLOCK_ITEMS = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB,
             new ResourceLocation(Roundabout.MOD_ID, "justice_fog_items"),
@@ -1226,6 +1234,7 @@ public class FabricItems {
         ModItems.GINKGO_CHEST_BOAT = GINKGO_CHEST_BOAT;
         ModItems.GINKGO_FALLEN_LEAVES = GINKGO_FALLEN_LEAVES ;
         ModItems.DIVINATION_TABLE = DIVINATION_TABLE ;
+        ModItems.SUPERFLY_BLOCK = SUPERFLY_BLOCK;
 
 
 
@@ -1375,6 +1384,8 @@ public class FabricItems {
      //   ModItems.INTERDIMENSIONAL_KEY = INTERDIMENSIONAL_KEY;
         ModItems.FLESH_BUCKET = FLESH_BUCKET;
         ModItems.CHERRIES = CHERRIES;
+        ModItems.BANANA = BANANA;
+        ModItems.BANANA_PEEL = BANANA_PEEL;
 
         ModItems.ULTRAVIOLET_BLASTER = ULTRAVIOLET_BLASTER;
 

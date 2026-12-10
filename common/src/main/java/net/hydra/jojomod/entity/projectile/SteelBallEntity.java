@@ -130,9 +130,13 @@ public class SteelBallEntity extends AbstractArrow {
         super(type, level);
     }
 
-    public SteelBallEntity(Level level, LivingEntity shooter, ItemStack stack) {
-        super(ModEntities.STEEL_BALL_PROJECTILE, shooter, level);
+    protected SteelBallEntity(EntityType<? extends SteelBallEntity> type, LivingEntity shooter, Level level, ItemStack stack) {
+        super(type, shooter, level);
         this.setItem(stack);
+    }
+
+    public SteelBallEntity(Level level, LivingEntity shooter, ItemStack stack) {
+        this(ModEntities.STEEL_BALL_PROJECTILE, shooter, level, stack);
     }
 
     public void setItem(ItemStack stack) {
@@ -1199,6 +1203,9 @@ public class SteelBallEntity extends AbstractArrow {
 
     private boolean canBilliardPuntProjectile(Projectile proj) {
         if (proj == null || proj == this || !proj.isAlive() || proj.isRemoved()) {
+            return false;
+        }
+        if (proj instanceof WreckingBallSatelliteEntity) {
             return false;
         }
         if (proj instanceof SteelBallEntity otherBall) {

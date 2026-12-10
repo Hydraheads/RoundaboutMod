@@ -41,6 +41,13 @@ public class ForgeItems {
                             .build())
             )));
 
+    public static final RegistryObject<Item> BANANA = addToWIPTab(ITEMS.register("banana",
+            () -> new BananaItem(new Item.Properties()
+                    .food(ModFoodComponents.BANANA)
+            )));
+    public static final RegistryObject<Item> BANANA_PEEL = addToWIPTab(ITEMS.register("banana_peel",
+            () -> new BananaPeelItem(new Item.Properties().stacksTo(16))));
+
     public static final RegistryObject<Item> SNAKE_SKIN = addToTab(ITEMS.register("snake_skin",
             () -> new Item(new Item.Properties())));
     public static final RegistryObject<Item> SNAKE_OIL = addToTab(ITEMS.register("snake_oil",
@@ -506,6 +513,10 @@ public class ForgeItems {
     public static final RegistryObject<BlockItem> DIVNATION_TABLE_ITEM =
             addToWIPTab(ITEMS.register("divination_table",
                     () -> new BlockItem(ForgeBlocks.DIVINATION_TABLE.get(),
+                            new Item.Properties())));
+    public static final RegistryObject<BlockItem> SUPERFLY_BLOCK_ITEM =
+            addToWIPTab(ITEMS.register("superfly_block",
+                    () -> new BlockItem(ForgeBlocks.SUPERFLY_BLOCK.get(),
                             new Item.Properties())));
     public static final RegistryObject<BlockItem> CULTIVATION_POT_ITEM = addToBuildingTab(ITEMS.register("cultivation_pot",
             () -> new BlockItem(ForgeBlocks.CULTIVATION_POT.get(),

@@ -262,7 +262,7 @@ public class PurpleSmokeEntity extends StandEntity {
             BlockState decayed = getDecayedState(state);
 
             if (decayed != null) {
-                sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state),
+                MainUtil.sendParticlesIfPossible(this,this.level(),new BlockParticleOption(ParticleTypes.BLOCK, state),
                         pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                         20, 0.3, 0.3, 0.3, 0.08);
 
@@ -300,7 +300,7 @@ public class PurpleSmokeEntity extends StandEntity {
             double dirY = y;
             double dirZ = Math.sin(theta) * ring;
 
-            sl.sendParticles(ModParticles.DISTORTION_SMOKE,
+            MainUtil.sendParticlesIfPossible(this,this.level(),ModParticles.DISTORTION_SMOKE,
                     cx + dirX * radius * 0.5, cy + dirY * radius * 0.5, cz + dirZ * radius * 0.5,
                     0, dirX, dirY, dirZ, speed);
         }
@@ -342,7 +342,7 @@ public class PurpleSmokeEntity extends StandEntity {
             double dy = (this.random.nextDouble() * 2 - 1) * radius;
             double dz = (this.random.nextDouble() * 2 - 1) * radius;
             if (dx * dx + dy * dy + dz * dz > radius * radius) continue;
-            sl.sendParticles(options, cx + dx, cy + dy, cz + dz, 1, 0, 0, 0, 0.01);
+            MainUtil.sendParticlesIfPossible(this,this.level(),options, cx + dx, cy + dy, cz + dz, 1, 0, 0, 0, 0.01);
             spawned++;
         }
 
@@ -359,7 +359,7 @@ public class PurpleSmokeEntity extends StandEntity {
             double dy = y * r;
             double dz = Math.sin(theta) * ring * r;
 
-            sl.sendParticles(options, cx + dx, cy + dy, cz + dz, 1, 0, 0, 0, 0);
+            MainUtil.sendParticlesIfPossible(this,this.level(),options, cx + dx, cy + dy, cz + dz, 1, 0, 0, 0, 0);
         }
     }
     private List<Entity> getEntitiesInField() {
@@ -376,6 +376,9 @@ public class PurpleSmokeEntity extends StandEntity {
 
             if (dx * dx + dy * dy + dz * dz > r2) continue;
 
+            if (PowerTypes.isInADifferentExistenceNoTE(this,e)) {
+                continue;
+            }
             inside.add(e);
         }
         return inside;

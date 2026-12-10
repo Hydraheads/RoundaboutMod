@@ -15,6 +15,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,6 +38,7 @@ public class DivinationTableScreen extends AbstractContainerScreen<DivinationTab
     private static final int AWAKEN_U = 0, AWAKEN_V = 239, AWAKEN_HOVER_V = 263;
     private static final int LEFT_U = 4, RIGHT_U = 23, ARROW_V = 202, ARROW_HOVER_V = 218;
 
+    private static final int COST_X = 164, COST_Y = 112;
     private static final int STANDS_PER_PAGE = 9;
 
     private EditBox search;
@@ -74,7 +76,13 @@ public class DivinationTableScreen extends AbstractContainerScreen<DivinationTab
         }
         page = Math.min(page, maxPage());
     }
+    private int pageCount() {
+        return maxPage() + 1;
+    }
 
+    private void changePage(int delta) {
+        page = Math.floorMod(page + delta, pageCount());
+    }
     private int maxPage() {
         return Math.max(0, (shown.size() - 1) / STANDS_PER_PAGE);
     }
@@ -87,7 +95,8 @@ public class DivinationTableScreen extends AbstractContainerScreen<DivinationTab
     private boolean canAwaken() {
         if (selected < 0 || minecraft == null || minecraft.player == null) return false;
         if (!hasArrow()) return false;
-        return minecraft.player.isCreative() || minecraft.player.experienceLevel >= 5;
+        return minecraft.player.isCreative()
+                || minecraft.player.experienceLevel >= DivinationTableMenu.getAwakenCost();
     }
     private boolean hasArrow() {
         return menu.getSlot(0).hasItem();
@@ -112,6 +121,15 @@ public class DivinationTableScreen extends AbstractContainerScreen<DivinationTab
                 AWAKEN_W, AWAKEN_H, TEX_W, TEX_H);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
+        int cost = DivinationTableMenu.getAwakenCost();
+        boolean affordable = minecraft != null && minecraft.player != null
+                && (minecraft.player.isCreative() || minecraft.player.experienceLevel >= cost);
+
+        g.renderItem(new ItemStack(Items.EXPERIENCE_BOTTLE), leftPos + COST_X, topPos + COST_Y);
+
+        g.drawString(this.font, String.valueOf(cost),
+                leftPos + COST_X + 18, topPos + COST_Y + 4,
+                affordable ? 0x80FF20 : 0xFF5555, true);
         if (!hasArrow()) {
             selected = -1;
             hoveredId = -1;
@@ -119,6 +137,10 @@ public class DivinationTableScreen extends AbstractContainerScreen<DivinationTab
         }
 
         List<StandDiscItem> all = DivinationTableMenu.getAvailableStands();
+
+        if (selected >= 0 && isDisabled(all.get(selected))) {
+            selected = -1;
+        }
         for (int i = 0; i < STANDS_PER_PAGE; i++) {
             int idx = page * STANDS_PER_PAGE + i;
             if (idx >= shown.size()) break;
@@ -130,42 +152,23 @@ public class DivinationTableScreen extends AbstractContainerScreen<DivinationTab
             int y = topPos + GRID_Y + (i / 3) * (CELL_H + GAP_Y);
 
             boolean cellHover = mouseX >= x && mouseX < x + CELL_W && mouseY >= y && mouseY < y + CELL_H;
-            if (!cellHover && hoveredId == id) {
-                hoveredId = -1;
-            }
-            if (id == selected) {
+            boolean disabled = isDisabled(stand);
+
+            if (disabled) {
+                g.fill(x, y, x + CELL_W, y + CELL_H, 0x88000000);
+            } else if (id == selected) {
                 g.fill(x, y, x + CELL_W, y + CELL_H, 0x66FFFFFF);
             } else if (cellHover) {
                 g.fill(x, y, x + CELL_W, y + CELL_H, 0x33FFFFFF);
             }
+            int iconX = x + (CELL_W - 16) / 2;
+            int iconY = y + (CELL_H - 16) / 2;
 
-            ItemStack icon = stand.getDefaultInstance();
-            g.renderItem(icon, x + 1, y + 1);
-            String name = stand.getDisplayName2().getString();
-            int textX = x + 19;
-            int textY = y + (CELL_H - this.font.lineHeight) / 2 + 1;
-            int availW = CELL_W - 21;
-            int textW = this.font.width(name);
-
-            if (textW <= availW) {
-                g.drawString(this.font, name, textX, textY, 0xFFFFFF, true);
-            } else {
-                int offset = 0;
-                if (cellHover) {
-                    if (hoveredId != id) {
-                        hoveredId = id;
-                        hoverStart = Util.getMillis();
-                    }
-                    int overflow = textW - availW;
-                    double seconds = (Util.getMillis() - hoverStart) / 1000.0;
-                    double period = Math.max(overflow * 0.5, 3.0);
-                    double phase = Math.sin((Math.PI / 2) * Math.sin((Math.PI * 2) * seconds / period - Math.PI / 2)) / 2.0 + 0.5;
-                    offset = (int) Mth.lerp(phase, 0.0, (double) overflow);
-                }
-                g.enableScissor(textX, y, textX + availW, y + CELL_H);
-                g.drawString(this.font, name, textX - offset, textY, 0xFFFFFF, true);
-                g.disableScissor();
+            if (disabled) {
+                RenderSystem.setShaderColor(0.35F, 0.35F, 0.35F, 0.8F);
             }
+            g.renderItem(stand.getDefaultInstance(), iconX, iconY);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
     }
 
@@ -183,19 +186,22 @@ public class DivinationTableScreen extends AbstractContainerScreen<DivinationTab
                     int x = GRID_X + (i % 3) * (CELL_W + GAP_X);
                     int y = GRID_Y + (i / 3) * (CELL_H + GAP_Y);
                     if (in(mouseX, mouseY, x, y, CELL_W, CELL_H)) {
+                        if (isDisabled(DivinationTableMenu.getAvailableStands().get(shown.get(idx)))) {
+                            return true;
+                        }
                         selected = shown.get(idx);
                         click();
                         return true;
                     }
                 }
                 // Página anterior o siguiente
-                if (in(mouseX, mouseY, LEFT_X, ARROW_Y, ARROW_W, ARROW_H) && page > 0) {
-                    page--;
+                if (in(mouseX, mouseY, LEFT_X, ARROW_Y, ARROW_W, ARROW_H)) {
+                    changePage(-1);
                     click();
                     return true;
                 }
-                if (in(mouseX, mouseY, RIGHT_X, ARROW_Y, ARROW_W, ARROW_H) && page < maxPage()) {
-                    page++;
+                if (in(mouseX, mouseY, RIGHT_X, ARROW_Y, ARROW_W, ARROW_H)) {
+                    changePage(1);
                     click();
                     return true;
                 }
@@ -211,7 +217,9 @@ public class DivinationTableScreen extends AbstractContainerScreen<DivinationTab
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }
-
+    private boolean isDisabled(StandDiscItem stand) {
+        return hasArrow() && DivinationTableMenu.isStandOnArrow(menu.getSlot(0).getItem(), stand);
+    }
     private void click() {
         if (minecraft != null) {
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));

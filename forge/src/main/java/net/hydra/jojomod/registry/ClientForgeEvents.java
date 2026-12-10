@@ -187,6 +187,8 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.THROWN_HARPOON.get(), HarpoonRenderer::new);
         event.registerEntityRenderer(ForgeEntities.BLADED_BOWLER_HAT.get(), BladedBowlerHatRenderer::new);
         event.registerEntityRenderer(ForgeEntities.STEEL_BALL_PROJECTILE.get(), SteelBallRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.WRECKING_BALL_PROJECTILE.get(), WreckingBallRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.WRECKING_BALL_SATELLITE.get(), WreckingBallSatelliteRenderer::new);
         event.registerEntityRenderer(ForgeEntities.SPIN_THROWN_ITEM.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ForgeEntities.CARVED_BALL.get(), CarvedBallRenderer::new);
         event.registerEntityRenderer(ForgeEntities.AIR_LENS.get(), AirLensRenderer::new);
@@ -625,11 +627,14 @@ public class ClientForgeEvents {
         ModStrayModels.JACKAL_RIFLE_MODEL = new JackalRifleModel();
         ModStrayModels.BERETTA_PISTOL_MODEL = new BerettaPistolModel();
         ModStrayModels.STEEL_BALL_MODEL = new SteelBallModel();
+        ModStrayModels.WRECKING_BALL_MODEL = new WreckingBallModel();
+        ModStrayModels.WRECKING_BALL_SATELLITE_MODEL = new WreckingBallSatelliteModel();
         ModStrayModels.FirstPersonSnubnoseModel = new FirstPersonSnubnoseModel();
         ModStrayModels.FirstPersonTommyGunModel = new FirstPersonTommyGunModel();
         ModStrayModels.FirstPersonColtRevolverModel = new FirstPersonColtRevolverModel();
         ModStrayModels.FirstPersonBerettaPistolModel = new FirstPersonBerettaPistolModel();
         ModStrayModels.FirstPersonSteelBallModel = new FirstPersonSteelBallModel();
+        ModStrayModels.FirstPersonWreckingBallModel = new FirstPersonWreckingBallModel();
         //BlockEntityRenderers.register(ModBlocks.STAND_FIRE_BLOCK_ENTITY, StandFireRenderer::new);
     }
     @SubscribeEvent

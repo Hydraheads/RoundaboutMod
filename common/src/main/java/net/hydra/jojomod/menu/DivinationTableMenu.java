@@ -1,9 +1,11 @@
 package net.hydra.jojomod.menu;
 
+import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.item.StandDiscItem;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -86,6 +88,9 @@ public class DivinationTableMenu extends AbstractContainerMenu {
             ));
         }
     }
+    public static int getAwakenCost() {
+        return ClientNetworking.getAppropriateConfig().miscellaneousSettings.DivinationTableXPCost;
+    }
 
     @Override
     public boolean clickMenuButton(Player player, int buttonId) {
@@ -115,19 +120,21 @@ public class DivinationTableMenu extends AbstractContainerMenu {
             return false;
         }
 
-        if (!player.isCreative() && player.experienceLevel < 5) {
+        if (!player.isCreative() && player.experienceLevel < getAwakenCost()) {
             return false;
         }
 
         StandDiscItem selected = stands.get(buttonId);
-
+        if (isStandOnArrow(arrow, selected)) {
+            return false;
+        }
         ItemStack disc = selected.getDefaultInstance();
 
         arrow.getOrCreateTagElement("StandDisc")
                 .put("DiscItem", disc.save(new CompoundTag()));
 
         if (!player.isCreative()) {
-            player.giveExperienceLevels(-5);
+            player.giveExperienceLevels(-getAwakenCost());
         }
 
         player.level().playSound(
@@ -191,6 +198,13 @@ public class DivinationTableMenu extends AbstractContainerMenu {
         slot.onTake(player, stack);
 
         return result;
+    }
+
+    public static boolean isStandOnArrow(ItemStack arrow, StandDiscItem stand) {
+        if (arrow.isEmpty()) return false;
+        CompoundTag tag = arrow.getTagElement("StandDisc");
+        if (tag == null || !tag.contains("DiscItem", Tag.TAG_COMPOUND)) return false;
+        return ItemStack.of(tag.getCompound("DiscItem")).is(stand);
     }
 
     @Override

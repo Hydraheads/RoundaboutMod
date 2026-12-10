@@ -101,9 +101,9 @@ public class IceTwisterEntity extends WhiteAlbumFreezingEntity {
                 }
             }
 
-            if (tickCount > 6) {
+            if (tickCount > 4) {
                 int range = 0;
-                if (tickCount > 9) {
+                if (tickCount > 7) {
                     range = 1;
                 }
                 for (int y = 0; y < 3; y++) {

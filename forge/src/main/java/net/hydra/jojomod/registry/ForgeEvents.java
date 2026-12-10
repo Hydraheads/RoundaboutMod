@@ -429,6 +429,8 @@ public class ForgeEvents {
         ModItems.GINKGO_CHEST_BOAT = ForgeItems.GINKGO_CHEST_BOAT.get();
         ModBlocks.DIVINATION_TABLE  = ForgeBlocks.DIVINATION_TABLE.get();
         ModBlocks.DIVINATION_TABLE_BLOCK_ENTITY = ForgeBlocks.DIVINATION_TABLE_BLOCK_ENTITY.get();
+        ModBlocks.SUPERFLY_BLOCK  = ForgeBlocks.SUPERFLY_BLOCK.get();
+        ModBlocks.SUPERFLY_BLOCK_ENTITY = ForgeBlocks.SUPERFLY_BLOCK_ENTITY.get();
 
         ModBlocks.ORANGE_FIRE = ForgeBlocks.ORANGE_FIRE.get();
         ModBlocks.BLUE_FIRE = ForgeBlocks.BLUE_FIRE.get();
@@ -641,6 +643,8 @@ public class ForgeEvents {
 
         ModItems.COFFEE_GUM = ForgeItems.COFFEE_GUM.get();
         ModItems.CHERRIES = ForgeItems.CHERRIES.get();
+        ModItems.BANANA = ForgeItems.BANANA.get();
+        ModItems.BANANA_PEEL = ForgeItems.BANANA_PEEL.get();
 
         ModItems.CHAMOMILE_SEEDS = ForgeItems.CHAMOMILE_SEEDS.get();
         ModItems.MINT_SEEDS = ForgeItems.MINT_SEEDS.get();
@@ -1135,6 +1139,8 @@ public class ForgeEvents {
         ModEntities.THROWN_HARPOON = ForgeEntities.THROWN_HARPOON.get();
         ModEntities.BLADED_BOWLER_HAT = ForgeEntities.BLADED_BOWLER_HAT.get();
         ModEntities.STEEL_BALL_PROJECTILE = ForgeEntities.STEEL_BALL_PROJECTILE.get();
+        ModEntities.WRECKING_BALL_PROJECTILE = ForgeEntities.WRECKING_BALL_PROJECTILE.get();
+        ModEntities.WRECKING_BALL_SATELLITE = ForgeEntities.WRECKING_BALL_SATELLITE.get();
         ModEntities.SPIN_THROWN_ITEM = ForgeEntities.SPIN_THROWN_ITEM.get();
         ModEntities.CARVED_BALL = ForgeEntities.CARVED_BALL.get();
         ModEntities.AIR_LENS = ForgeEntities.AIR_LENS.get();

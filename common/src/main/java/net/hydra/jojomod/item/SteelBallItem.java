@@ -85,7 +85,7 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
         player.getCooldowns().addCooldown(this, 10);
 
         if (!level.isClientSide) {
-            SteelBallEntity steelBall = new SteelBallEntity(level, player, itemStack);
+            SteelBallEntity steelBall = this.createProjectile(level, player, itemStack);
             steelBall.isThrown = true;
             steelBall.setThrowType(throwType);
             if (spinPowers != null) {
@@ -113,6 +113,10 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
 
             itemStack.shrink(1);
         }
+    }
+
+    protected SteelBallEntity createProjectile(Level level, Player player, ItemStack itemStack) {
+        return new SteelBallEntity(level, player, itemStack);
     }
 
     @Override

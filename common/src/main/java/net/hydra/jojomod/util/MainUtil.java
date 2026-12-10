@@ -123,6 +123,7 @@ import java.util.function.Predicate;
 public class MainUtil {
 
     public static boolean isClient = false;
+    public static boolean summonPunch = false;
 
     public static boolean isClient() {
         return isClient;
@@ -1486,7 +1487,15 @@ public class MainUtil {
         }
         return stack;
     }
+    public static boolean hasSuit(Entity mob) {
+        if (mob instanceof LivingEntity LE
+                && ((StandUser) LE).roundabout$getStandPowers() instanceof PowersWhiteAlbum PWA &&
+                PWA.hasStandActive(LE)) {
+            return true;
+        }
 
+        return false;
+    }
     public static boolean canFreeze(Entity mob) {
         if (mob instanceof LivingEntity LE
                 && ((StandUser) LE).roundabout$getStandPowers() instanceof PowersWhiteAlbum PWA &&

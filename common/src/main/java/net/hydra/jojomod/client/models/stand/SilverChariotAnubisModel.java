@@ -7,6 +7,7 @@ package net.hydra.jojomod.client.models.stand;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.hydra.jojomod.client.models.stand.animations.SilverChariotAnimations;
+import net.hydra.jojomod.client.models.stand.animations.SilverChariotAnubisAnimations;
 import net.hydra.jojomod.client.models.stand.animations.StandAnimations;
 import net.hydra.jojomod.client.models.stand.renderers.SilverChariotBaseRenderer;
 import net.hydra.jojomod.client.models.substand.zsabbathsouls.animations.MobSoulAnimation;
@@ -501,12 +502,12 @@ public class SilverChariotAnubisModel<T extends SilverChariotEntity> extends Sta
 		*/
 
         this.animate(pEntity.scFallBrace, SilverChariotAnimations.FallBrace(), pAgeInTicks, 1f);
-        this.animate(pEntity.scGuardLeftBreak, SilverChariotAnimations.LeftGuardBreak(), pAgeInTicks, 2.4f);
-        this.animate(pEntity.scGuardLeftStart, SilverChariotAnimations.LeftGuardStart(), pAgeInTicks, 1f);
-        this.animate(pEntity.scGuardLeftHit, SilverChariotAnimations.LeftGuardHit(), pAgeInTicks, 1.3f);
-        this.animate(pEntity.scGuardRightBreak, SilverChariotAnimations.RightGuardBreak(), pAgeInTicks, 2.4f);
-        this.animate(pEntity.scGuardRightStart, SilverChariotAnimations.RightGuardStart(), pAgeInTicks, 1f);
-        this.animate(pEntity.scGuardRightHit, SilverChariotAnimations.RightGuardHit(), pAgeInTicks, 1f);
+        this.animate(pEntity.scGuardLeftBreak, SilverChariotAnubisAnimations.LeftGuardBreak(), pAgeInTicks, 2.4f);
+        this.animate(pEntity.scGuardLeftStart, SilverChariotAnubisAnimations.LeftGuardStart(), pAgeInTicks, 1f);
+        this.animate(pEntity.scGuardLeftHit, SilverChariotAnubisAnimations.LeftGuardHit(), pAgeInTicks, 1.3f);
+        this.animate(pEntity.scGuardRightBreak, SilverChariotAnubisAnimations.RightGuardBreak(), pAgeInTicks, 2.4f);
+        this.animate(pEntity.scGuardRightStart, SilverChariotAnubisAnimations.RightGuardStart(), pAgeInTicks, 1f);
+        this.animate(pEntity.scGuardRightHit, SilverChariotAnubisAnimations.RightGuardHit(), pAgeInTicks, 1f);
         this.animate(pEntity.scBarrageDamage, StandAnimations.BARRAGEDAMAGE, pAgeInTicks, 2.5f);
         this.animate(pEntity.scLeftHit1, SilverChariotAnimations.LeftHit1(), pAgeInTicks, partial);
         this.animate(pEntity.scLeftHit2, SilverChariotAnimations.LeftHit2(), pAgeInTicks, full);

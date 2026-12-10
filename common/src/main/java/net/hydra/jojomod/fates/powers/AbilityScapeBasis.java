@@ -1428,12 +1428,16 @@ public class AbilityScapeBasis {
     }
     public boolean standOutLongEnough(LivingEntity User){
         StandEntity standent = this.getUserData(User).roundabout$getStand();
-        return (standent != null && standent.tickCount >= 17);
+        return (standent != null && standent.tickCount >= 20);
     }
     public boolean hasTangibleNerf(LivingEntity User, Entity target){
+        if (!(self instanceof Player)){
+            return false;
+        }
+
         boolean test = !standOutLongEnough(User) && ClientNetworking.getAppropriateConfig().miscellaneousSettings.meleeSwapPenalty
                 && getReducedDamage(target)
-                && !ClientNetworking.getAppropriateConfig().experimentalSettings.summonPunch; // summon punch testing won't conflict with the nerfs
+                && !MainUtil.summonPunch; // summon punch testing won't conflict with the nerfs
                 ;
         //Roundabout.LOGGER.info("test"+test);
         return test;
@@ -1839,6 +1843,9 @@ public class AbilityScapeBasis {
         return false;
     }
 
+    public boolean canAttack3(){
+        return this.attackTime >= this.attackTimeMax || attackTime <= 0;
+    }
     public boolean canAttack2(){
         if (this.attackTimeDuring <= -1) {
             return this.activePowerPhase < this.activePowerPhaseMax || this.attackTime >= this.attackTimeMax;

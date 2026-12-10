@@ -2343,29 +2343,6 @@ public class PowersMagiciansRed extends NewPunchingStand {
         }
     }
 
-    public boolean crossfireDamageEntityAttack(Entity target, float pow, float knockbackStrength, Entity attacker){
-        if (attacker instanceof TamableAnimal TA){
-            if (target instanceof TamableAnimal TT && TT.getOwner() != null
-                    && TA.getOwner() != null && TT.getOwner().is(TA.getOwner())){
-                return false;
-            }
-        } else if (attacker instanceof AbstractVillager){
-            if (target instanceof AbstractVillager){
-                return false;
-            }
-        }
-        if (DamageHandler.CrossfireDamageEntity(target,pow, attacker)){
-            if (attacker instanceof LivingEntity LE){
-                LE.setLastHurtMob(target);
-            }
-            if (target instanceof LivingEntity && knockbackStrength > 0) {
-                ((LivingEntity) target).knockback(knockbackStrength * 0.5f, Mth.sin(attacker.getYRot() * ((float) Math.PI / 180)), -Mth.cos(attacker.getYRot() * ((float) Math.PI / 180)));
-            }
-            return true;
-        }
-        return false;
-    }
-
 
     private float getRangedBarrage2HitStrength(Entity entity){
 
@@ -3132,7 +3109,9 @@ public class PowersMagiciansRed extends NewPunchingStand {
                     for (int i = 0; i< listE.size(); i++){
                         if (!(targetEntity != null && listE.get(i).is(targetEntity)) && listE.get(i).distanceTo(this.self) < distMax) {
                             if (!(listE.get(i) instanceof StandEntity)) {
-                                C2SPacketUtil.standPunchPacket(listE.get(i).getId(), (byte) (this.activePowerPhase + 50));
+                                if (!PowerTypes.isInADifferentExistence(listE.get(i),self)) {
+                                    C2SPacketUtil.standPunchPacket(listE.get(i).getId(), (byte) (this.activePowerPhase + 50));
+                                }
                             }
                         }
                     }
@@ -3156,8 +3135,10 @@ public class PowersMagiciansRed extends NewPunchingStand {
                 for (int i = 0; i< listE.size(); i++){
                     if (!(storeEnt != null && listE.get(i).is(storeEnt) && listE.get(i).distanceTo(this.self) < distMax)) {
                         if (!(listE.get(i) instanceof StandEntity)) {
-                            this.setActivePowerPhase((byte) (this.getActivePowerPhase()+50));
-                            punchImpact(listE.get(i));
+                            if (!PowerTypes.isInADifferentExistence(listE.get(i),self)) {
+                                this.setActivePowerPhase((byte) (this.getActivePowerPhase() + 50));
+                                punchImpact(listE.get(i));
+                            }
                         }
                     }
                 }
@@ -3170,7 +3151,11 @@ public class PowersMagiciansRed extends NewPunchingStand {
     public boolean setPowerGuard() {
         return super.setPowerGuard();
     }
-
+    @Override
+    public boolean standOutLongEnough(LivingEntity User){
+        StandEntity standent = this.getUserData(User).roundabout$getStand();
+        return (standent != null && standent.tickCount >= 8);
+    }
     public int drillTime = -1;
     public boolean drillT = false;
     public boolean doRedBindAttack(){

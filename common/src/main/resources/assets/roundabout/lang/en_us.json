@@ -130,6 +130,8 @@
   "item.roundabout.lucky_lipstick.desc": "For better trades, apply until you sleep",
   "item.roundabout.sacrificial_dagger": "Sacrificial Dagger",
   "item.roundabout.cherries": "Cherries",
+  "item.roundabout.banana": "Banana",
+  "item.roundabout.banana_peel": "Banana Peel",
   "item.roundabout.chamomile_seeds": "Chamomile Seeds",
   "item.roundabout.mint_seeds": "Mint Seeds",
   "item.roundabout.chamomile": "Chamomile",
@@ -681,6 +683,7 @@
   "effect.roundabout.sleeping": "Sleeping",
   "effect.roundabout.old": "Old",
   "effect.roundabout.reconstruction": "Reconstruction",
+  "effect.roundabout.ataxia": "Ataxia",
 
 
   "item.roundabout.creative_only.info": "Creative Only",
@@ -1029,6 +1032,7 @@
   "block.roundabout.ginkgo_fallen_leaves": "Ginkgo Fallen Leaves",
   "block.roundabout.ge_bush": "Bramble Bush",
   "block.roundabout.divination_table": "Divination Table",
+  "block.roundabout.superfly_block": "Superfly Block",
 
   "itemgroup.jojo": "Roundabout",
   "itemgroup.jojo_discs": "Stand Discs",
@@ -3320,6 +3324,7 @@
   "skins.roundabout.king_nothing.christmas": "Xmas King",
   "skins.roundabout.king_nothing.2x4": "2x4",
   "skins.roundabout.king_nothing.loaded": "Loaded",
+  "skins.roundabout.king_nothing.banana": "Banana Man",
   "skins.roundabout.king_nothing.creme": "Crème King",
 
   "skins.roundabout.star_platinum.base": "Part 3",
@@ -3651,7 +3656,7 @@
   "skins.roundabout.killer_queen.samurai": "Samurai",
   "skins.roundabout.killer_queen.spirit": "Spirit",
   "skins.roundabout.killer_queen.beta": "Beta",
-  "skins.roundabout.killer_queen.weakness": "Weakness",
+  "skins.roundabout.killer_queen.snowy": "Jollyness",
 
   "skins.roundabout.diver_down.base": "Part 6",
   "skins.roundabout.diver_down.betadiver": "Beta",
@@ -4809,6 +4814,8 @@
   "config.roundabout.CooldownAfterCombo.name": "Cooldown After Combo",
   "config.roundabout.CooldownAfterCombo.desc": "The amount of ticks the next leaf after a combo will go on cooldown for.",
 
+  "config.roundabout.DivinationTableXPCost.name": "Divination Table XP Cost",
+  "config.roundabout.DivinationTableXPCost.desc": "The amount of experience levels needed to add a stand to an arrow using the divination table.",
 
   "config.roundabout.silverChariot.name": "",
   "config.roundabout.silverChariot.desc": "",
@@ -5386,8 +5393,10 @@
   "config.roundabout.whiteAlbumAccelerationAmountv3.name": "Acceleration",
   "config.roundabout.whiteAlbumAccelerationAmountv3.desc": "How much speed is gained per acceleration build tick? The default caps you off at just beneath the maximum wild horse speed.",
 
-  "config.roundabout.whiteAlbumMaxAcceleration.name": "Max Acceleration",
-  "config.roundabout.whiteAlbumMaxAcceleration.desc": "How many ticks of building speed? 100 ticks = 5 seconds of uninterrupted running.",
+  "config.roundabout.whiteAlbumMaxAccelerationv2.name": "Max Acceleration",
+  "config.roundabout.whiteAlbumMaxAccelerationv2.desc": "How many ticks of building speed? 100 ticks = 5 seconds of uninterrupted running.",
+  "config.roundabout.whiteAlbumEnemyAcceleration.name": "Enemy Acceleration",
+  "config.roundabout.whiteAlbumEnemyAcceleration.desc": "How many ticks of building speed for nonusers? 100 ticks = 5 seconds of uninterrupted running.",
 
   "config.roundabout.sunArmorDamage.name": "Sun Armor Damage",
   "config.roundabout.sunArmorDamage.desc": "White Album's suit lets vampires temporarily exist under the sun. Lower this to make it last longer, or raise it very high to make the suit shatter under sunlight immediately.",
