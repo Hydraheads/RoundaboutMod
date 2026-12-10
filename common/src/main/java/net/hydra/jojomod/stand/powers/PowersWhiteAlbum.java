@@ -1806,9 +1806,13 @@ public class PowersWhiteAlbum extends NewDashPreset {
                     this.tryPowerPacket(PowerIndex.POWER_4_BONUS);
                 } else if (isHoldingSneak() && activePowerPhase == 0) {
                     this.tryPower(PowerIndex.ATTACK);
-                } else if (!prevKey && canAttack3()) {
-                    this.tryPower(PowerIndex.SNEAK_ATTACK_CHARGE);
-                    this.tryPowerPacket(PowerIndex.SNEAK_ATTACK_CHARGE);
+                } else if (!prevKey) {
+                    if (canAttack3()) {
+                        this.tryPower(PowerIndex.SNEAK_ATTACK_CHARGE);
+                        this.tryPowerPacket(PowerIndex.SNEAK_ATTACK_CHARGE);
+                    } else {
+                        return;
+                    }
                 }
             }
         } else if (this.getActivePower() == PowerIndex.SNEAK_ATTACK_CHARGE && this.getAttackTimeDuring() > attackTimeMa) {
