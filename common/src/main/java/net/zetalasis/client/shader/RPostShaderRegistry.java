@@ -1,5 +1,6 @@
 package net.zetalasis.client.shader;
 
+import com.mojang.blaze3d.pipeline.TextureTarget;
 import net.hydra.jojomod.Roundabout;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.PostChain;
@@ -23,6 +24,9 @@ public class RPostShaderRegistry {
     public static IPostChainAccessor EPITAPH = null;
     public static IPostChainAccessor D4C_DIM_MERGE = null;
     public static IPostChainAccessor D4C_DIM_MERGE_LEAVE = null;
+    public static IPostChainAccessor ATAXIA = null;
+    public static TextureTarget ATAXIA_SKY_BUFFER = null;
+    public static TextureTarget ATAXIA_BLOCK_BUFFER = null;
 
     /** Super Secret Shaders */
     public static IPostChainAccessor DESATURATE = null;
@@ -40,6 +44,7 @@ public class RPostShaderRegistry {
         EPITAPH = register("epitaph");
         D4C_DIM_MERGE = register("d4cdimmerge");
         D4C_DIM_MERGE_LEAVE = register("d4cdimmerge_leave");
+        ATAXIA = register("ataxia");
 
         /** Super Secret Shaders */
         DESATURATE = register("desaturate");
