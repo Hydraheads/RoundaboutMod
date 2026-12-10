@@ -2343,29 +2343,6 @@ public class PowersMagiciansRed extends NewPunchingStand {
         }
     }
 
-    public boolean crossfireDamageEntityAttack(Entity target, float pow, float knockbackStrength, Entity attacker){
-        if (attacker instanceof TamableAnimal TA){
-            if (target instanceof TamableAnimal TT && TT.getOwner() != null
-                    && TA.getOwner() != null && TT.getOwner().is(TA.getOwner())){
-                return false;
-            }
-        } else if (attacker instanceof AbstractVillager){
-            if (target instanceof AbstractVillager){
-                return false;
-            }
-        }
-        if (DamageHandler.CrossfireDamageEntity(target,pow, attacker)){
-            if (attacker instanceof LivingEntity LE){
-                LE.setLastHurtMob(target);
-            }
-            if (target instanceof LivingEntity && knockbackStrength > 0) {
-                ((LivingEntity) target).knockback(knockbackStrength * 0.5f, Mth.sin(attacker.getYRot() * ((float) Math.PI / 180)), -Mth.cos(attacker.getYRot() * ((float) Math.PI / 180)));
-            }
-            return true;
-        }
-        return false;
-    }
-
 
     private float getRangedBarrage2HitStrength(Entity entity){
 
