@@ -376,7 +376,7 @@ public class PurpleSmokeEntity extends StandEntity {
 
             if (dx * dx + dy * dy + dz * dz > r2) continue;
 
-            if (PowerTypes.isInADifferentExistence(this,e)) {
+            if (PowerTypes.isInADifferentExistenceNoTE(this,e)) {
                 continue;
             }
             inside.add(e);

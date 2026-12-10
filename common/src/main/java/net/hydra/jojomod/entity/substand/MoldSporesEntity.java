@@ -117,7 +117,7 @@ public class MoldSporesEntity extends StandEntity {
             if (Objects.nonNull(this.getUser())) {
                 Entity entity = damages.get(j);
                 if (entity instanceof LivingEntity LV) {
-                    if (PowerTypes.isInADifferentExistence(this,LV)) {
+                    if (PowerTypes.isInADifferentExistenceNoTE(this,LV)) {
                         continue;
                     }
                 byte skin = PowersGreenDay.PART_FIVE_GREEN_DAY;
@@ -174,9 +174,6 @@ public class MoldSporesEntity extends StandEntity {
                 boolean isBoss = (MainUtil.isBossMob(entity));
 
                 if (entity instanceof LivingEntity LV && User != null) {
-                    if (PowerTypes.isInADifferentExistence(this,LV)) {
-                        continue;
-                    }
 
                     if (!((StandUser) entity).roundabout$getStandPowers().isStoppingTime()
                             && !((StandUser) entity).roundabout$isBubbleEncased()
