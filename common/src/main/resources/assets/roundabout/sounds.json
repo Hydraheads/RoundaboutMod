@@ -848,7 +848,36 @@
   "king_nothing_sniff": {
     "subtitle": "sounds.roundabout.king_nothing_sniff",
     "sounds": [
-      "roundabout:king_nothing_sniff"
+      "roundabout:king_nothing_sniff",
+      "roundabout:king_nothing_sniff_2"
+    ]
+  },
+  "king_nothing_hidden_track_start": {
+    "subtitle": "sounds.roundabout.king_nothing_hidden_track_start",
+    "sounds": [
+      "roundabout:king_nothing_hidden_track_start"
+    ]
+  },
+  "king_nothing_hidden_track_end": {
+    "subtitle": "sounds.roundabout.king_nothing_hidden_track_end",
+    "sounds": [
+      "roundabout:king_nothing_hidden_track_end"
+    ]
+  },
+  "king_nothing_hidden_mode": {
+    "subtitle": "sounds.roundabout.king_nothing_hidden_mode",
+    "sounds": [
+      "roundabout:king_nothing_hidden_mode"
+    ]
+  },
+  "king_nothing_gui_hover": {
+    "sounds": [
+      "roundabout:king_nothing_gui_hover"
+    ]
+  },
+  "king_nothing_gui_confirm": {
+    "sounds": [
+      "roundabout:king_nothing_gui_confirm"
     ]
   },
   "ice_blast_charge": {
@@ -921,6 +950,12 @@
     "subtitle": "sounds.roundabout.ice_wall",
     "sounds": [
       "roundabout:ice_wall"
+    ]
+  },
+  "jackal_shoot": {
+    "subtitle": "sounds.roundabout.sniper_shoot",
+    "sounds": [
+
     ]
   },
   "emperor_impact": {
@@ -1715,7 +1750,10 @@
   "snubnose_fire": {
     "subtitle": "sounds.roundabout.snubnose_fire",
     "sounds": [
-      "roundabout:snubnose_fire"
+      "roundabout:snubnose1",
+      "roundabout:snubnose2",
+      "roundabout:snubnose3",
+      "roundabout:snubnose4"
     ]
   },
   "snubnose_dry_fire": {
@@ -1727,13 +1765,16 @@
   "snubnose_reload": {
     "subtitle": "sounds.roundabout.snubnose_reload",
     "sounds": [
-      "roundabout:snubnose_reload"
+      "roundabout:snubnosereload"
     ]
   },
   "tommy_fire": {
     "subtitle": "sounds.roundabout.tommy_gun_fire",
     "sounds": [
-      "roundabout:tommy_gun_fire"
+      "roundabout:tommy1",
+      "roundabout:tommy2",
+      "roundabout:tommy3",
+      "roundabout:tommy4"
     ]
   },
   "hair_sharpen": {
@@ -1745,19 +1786,22 @@
   "tommy_reload": {
     "subtitle": "sounds.roundabout.tommy_reload",
     "sounds": [
-      "roundabout:tommy_reload"
+      "roundabout:tommyreload"
     ]
   },
   "jackal_fire": {
     "subtitle": "sounds.roundabout.jackal_fire",
     "sounds": [
-      "roundabout:jackal_fire"
+      "roundabout:jackal1",
+      "roundabout:jackal2",
+      "roundabout:jackal3",
+      "roundabout:jackal4"
     ]
   },
   "jackal_reload": {
     "subtitle": "sounds.roundabout.jackal_reload",
     "sounds": [
-      "roundabout:jackal_reload"
+      "roundabout:jackalreload"
     ]
   },
   "colt_fire": {

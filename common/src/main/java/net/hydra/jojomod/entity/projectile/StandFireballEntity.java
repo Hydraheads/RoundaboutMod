@@ -4,6 +4,7 @@ import net.hydra.jojomod.entity.FireProjectile;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.UnburnableProjectile;
 import net.hydra.jojomod.entity.stand.MagiciansRedEntity;
+import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandUser;
@@ -268,6 +269,9 @@ public class StandFireballEntity extends AbstractHurtingProjectile implements Un
 
     public void getEntity(Entity gotten, PowersMagiciansRed PMR, LivingEntity user){
         if (gotten !=null && gotten.getId() != getUserID()) {
+            if (PowerTypes.isInADifferentExistence(gotten,this)) {
+                return;
+            }
             float dmg = PMR.getFireballDamage(gotten);
             float strength = 0.85F;
             if (!(user instanceof Player) && !(user instanceof Monster)){

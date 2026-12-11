@@ -130,6 +130,8 @@
   "item.roundabout.lucky_lipstick.desc": "For better trades, apply until you sleep",
   "item.roundabout.sacrificial_dagger": "Sacrificial Dagger",
   "item.roundabout.cherries": "Cherries",
+  "item.roundabout.banana": "Banana",
+  "item.roundabout.banana_peel": "Banana Peel",
   "item.roundabout.chamomile_seeds": "Chamomile Seeds",
   "item.roundabout.mint_seeds": "Mint Seeds",
   "item.roundabout.chamomile": "Chamomile",
@@ -756,6 +758,10 @@
   "entity.roundabout.silver_chariot_pharaoh": "Pharaoh Chariot",
   "entity.roundabout.green_day": "Green Day",
   "entity.roundabout.planet_waves": "Planet Waves",
+  "entity.roundabout.planet_waves_sparta": "Planet Waves",
+  "entity.roundabout.planet_waves_cosmic": "Cosmic Waves",
+  "entity.roundabout.planet_waves_coconut": "Coconut Waves",
+  "entity.roundabout.planet_waves_exiled": "Exiled Wave",
   "entity.roundabout.purple_haze": "Purple Haze",
   "entity.roundabout.manhattan_transfer": "Manhattan Transfer",
   "entity.roundabout.pollination_transfer": "Pollination Transfer",
@@ -1028,6 +1034,7 @@
   "block.roundabout.ge_bush": "Bramble Bush",
   "block.roundabout.ge_vine": "Vines",
   "block.roundabout.divination_table": "Divination Table",
+  "block.roundabout.superfly_block": "Superfly Block",
 
   "itemgroup.jojo": "Roundabout",
   "itemgroup.jojo_discs": "Stand Discs",
@@ -1960,11 +1967,14 @@
   "sounds.roundabout.btd_full_reset": "Bites the Dust Day",
   "sounds.roundabout.btd_arrow": "Bites the Dust obtainment",
 
-  "sounds.roundabout.king_nothing_phase": "King Nothing Phases",
-  "sounds.roundabout.king_nothing_desummon": "King Nothing Disintegrates",
+  "sounds.roundabout.king_nothing_phase": "Stand Phases",
+  "sounds.roundabout.king_nothing_desummon": "King Nothing Breaks Apart",
   "sounds.roundabout.king_nothing_detect": "Scent Detected",
   "sounds.roundabout.king_nothing_fail": "Scent Lost",
-  "sounds.roundabout.king_nothing_sniff": "King Nothing Sniffs",
+  "sounds.roundabout.king_nothing_sniff": "Stand Sniffs",
+  "sounds.roundabout.king_nothing_hidden_mode": "King Nothing Hides",
+  "sounds.roundabout.king_nothing_hidden_track_start": "Hidden Tracking Starts",
+  "sounds.roundabout.king_nothing_hidden_track_end": "Hidden Tracking Ends",
 
   "sounds.roundabout.levelup": "Development Level Up!",
 
@@ -3177,6 +3187,9 @@
   "leveling.roundabout.levelup.max.memory": "Max Development: New Memory Slot!",
   "leveling.roundabout.requiem_failed": "You're still not worthy...",
 
+  "leveling.roundabout.levelup.max.both_and_troop_limit": "Max Development: New Ability, Skin & Troop Amount!",
+  "leveling.roundabout.levelup.both_and_troop_limit": "Stand Development: New Ability, Skin & Troop Amount!",
+
   "leveling.roundabout.levelup.vampire": "You Became Stronger, Skill Point Unlocked!",
 
   "leveling.roundabout.spin_select_path": "Select A Path",
@@ -3321,6 +3334,7 @@
   "skins.roundabout.king_nothing.loaded": "Loaded",
   "skins.roundabout.king_nothing.banana": "Banana Man",
   "skins.roundabout.king_nothing.creme": "Crème King",
+  "skins.roundabout.king_nothing.diamond": "Shiny Diamond",
 
   "skins.roundabout.star_platinum.base": "Part 3",
   "skins.roundabout.star_platinum.manga": "Manga",
@@ -3489,6 +3503,8 @@
   "skins.roundabout.planet_waves.halloween": "Pumpkin",
   "skins.roundabout.planet_waves.cosmic": "Cosmic Waves",
   "skins.roundabout.planet_waves.grapesoda": "Grape Soda",
+  "skins.roundabout.planet_waves.coconut": "Coconut",
+  "skins.roundabout.planet_waves.exiled": "Exiled Wave",
 
   "skins.roundabout.ratt.anime" : "Part 4",
   "skins.roundabout.ratt.manga" : "Manga",
@@ -4807,6 +4823,8 @@
   "config.roundabout.CooldownAfterCombo.name": "Cooldown After Combo",
   "config.roundabout.CooldownAfterCombo.desc": "The amount of ticks the next leaf after a combo will go on cooldown for.",
 
+  "config.roundabout.DivinationTableXPCost.name": "Divination Table XP Cost",
+  "config.roundabout.DivinationTableXPCost.desc": "The amount of experience levels needed to add a stand to an arrow using the divination table.",
 
   "config.roundabout.silverChariot.name": "",
   "config.roundabout.silverChariot.desc": "",
@@ -5384,8 +5402,10 @@
   "config.roundabout.whiteAlbumAccelerationAmountv3.name": "Acceleration",
   "config.roundabout.whiteAlbumAccelerationAmountv3.desc": "How much speed is gained per acceleration build tick? The default caps you off at just beneath the maximum wild horse speed.",
 
-  "config.roundabout.whiteAlbumMaxAcceleration.name": "Max Acceleration",
-  "config.roundabout.whiteAlbumMaxAcceleration.desc": "How many ticks of building speed? 100 ticks = 5 seconds of uninterrupted running.",
+  "config.roundabout.whiteAlbumMaxAccelerationv2.name": "Max Acceleration",
+  "config.roundabout.whiteAlbumMaxAccelerationv2.desc": "How many ticks of building speed? 100 ticks = 5 seconds of uninterrupted running.",
+  "config.roundabout.whiteAlbumEnemyAcceleration.name": "Enemy Acceleration",
+  "config.roundabout.whiteAlbumEnemyAcceleration.desc": "How many ticks of building speed for nonusers? 100 ticks = 5 seconds of uninterrupted running.",
 
   "config.roundabout.sunArmorDamage.name": "Sun Armor Damage",
   "config.roundabout.sunArmorDamage.desc": "White Album's suit lets vampires temporarily exist under the sun. Lower this to make it last longer, or raise it very high to make the suit shatter under sunlight immediately.",

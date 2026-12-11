@@ -89,13 +89,6 @@ public class DamageHandler {
         }
         return bool;
     }
-    public static boolean CrossfireDamageEntity(Entity entity, float power, Entity attacker){
-        boolean bool =  entity.hurt(ModDamageTypes.of(entity.level(), ModDamageTypes.CROSSFIRE, attacker), power);
-        if (bool && attacker instanceof LivingEntity LE){
-            LE.setLastHurtMob(entity);
-        }
-        return bool;
-    }
     public static boolean CorpseDamageEntity(Entity entity, float power, Entity attacker){
         boolean bool =  entity.hurt(ModDamageTypes.of(entity.level(), ModDamageTypes.CORPSE, attacker), power);
         if (bool && attacker instanceof LivingEntity LE){

@@ -4721,7 +4721,11 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 && ((dsource.is(ModDamageTypes.BLOOD_DRAIN)) || (dsource.getDirectEntity() instanceof BaseMinion))
                 && FateTypes.isHuman(pl)) {
             if (ClientNetworking.getAppropriateConfig().vampireSettings.enableZombification) {
-                pl.setHealth(pl.getMaxHealth() / 2);
+                if (dsource.getEntity() instanceof Mob mb){
+                    pl.setHealth(pl.getMaxHealth() / 2);
+                } else {
+                    pl.setHealth(pl.getMaxHealth() / 5);
+                }
                 cir.setReturnValue(true);
                 FateTypes.setZombie(pl);
                 pl.displayClientMessage(Component.translatable("item.roundabout.stand_arrow.acquireZombie1")
@@ -5185,7 +5189,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             BlockState state2 = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement().above());
             if (state.is(ModBlocks.WHITE_ALBUM_ICE_BLOCK) || state.is(ModBlocks.WHITE_ALBUM_ICE_SLAB) ||
                     state2.is(ModBlocks.WHITE_ALBUM_ICE_SLAB)) {
-                if (rdbt$stickyIceAcceleration < (float)PowersWhiteAlbum.getMaxAccelerationTicks()*0.4) {
+                if (rdbt$stickyIceAcceleration < (float)PowersWhiteAlbum.getEnemyAccelerationTicks()) {
                     rdbt$stickyIceAcceleration++;
                 }
             } else {
@@ -5228,8 +5232,8 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 if (!(powers instanceof PowersWhiteAlbum PW && (PW.hasSkatesActivated() || rdbt$this() instanceof Animal))
                         && !powers.isGuardInput()) {
                     basis *= (1.3f +
-                            ((((float) rdbt$stickyIceAcceleration) / ((float) PowersWhiteAlbum.getMaxAccelerationTicks()*0.4)) *
-                                    (PowersWhiteAlbum.getMaxAccelerationTicks()
+                            ((((float) rdbt$stickyIceAcceleration) / ((float) PowersWhiteAlbum.getEnemyAccelerationTicks())) *
+                                    (PowersWhiteAlbum.getEnemyAccelerationTicks()
                                             * ClientNetworking.getAppropriateConfig().whiteAlbumSettings.whiteAlbumAccelerationAmountv3)));
                 }
             }

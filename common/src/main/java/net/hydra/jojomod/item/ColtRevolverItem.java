@@ -26,7 +26,7 @@ public class ColtRevolverItem extends FirearmItem implements Vanishable {
     public int getReloadCooldown() { return 60; }
 
     @Override
-    public byte getReloadSound() { return SoundIndex.REVOLVER_RELOAD; }
+    public byte getReloadSound() { return SoundIndex.COLT_RELOAD; }
 
     @Override
     public int getFireCooldown() { return 15; }

@@ -18,6 +18,7 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersD4C;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.Util;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -198,6 +199,14 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         }
     }
     public SimpleContainer inventory;
+
+    //Selection Task Block
+    public BlockPos altStartBlockPos = null;
+    //Selection Task Block END
+    public BlockPos altEndBlockPos = null;
+
+    //Whatever is stored here on the server will be fed to subsequent clones given via packets
+    public byte storedTask = 0;
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
@@ -216,6 +225,22 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         }
 
         tag.put("Items", listTag);
+        if (altStartBlockPos != null && altEndBlockPos != null){
+            tag.putInt("altStartBlockPosX",altStartBlockPos.getX());
+            tag.putInt("altStartBlockPosY",altStartBlockPos.getY());
+            tag.putInt("altStartBlockPosZ",altStartBlockPos.getZ());
+            tag.putInt("altEndBlockPosX",altEndBlockPos.getX());
+            tag.putInt("altEndBlockPosY",altEndBlockPos.getY());
+            tag.putInt("altEndBlockPosZ",altEndBlockPos.getZ());
+        } else {
+            tag.remove("altStartBlockPosX");
+            tag.remove("altStartBlockPosY");
+            tag.remove("altStartBlockPosZ");
+            tag.remove("altEndBlockPosX");
+            tag.remove("altEndBlockPosY");
+            tag.remove("altEndBlockPosZ");
+        }
+        tag.putByte("storedTask",storedTask);
     }
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
@@ -231,6 +256,20 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
             if (j < this.inventory.getContainerSize()) {
                 this.inventory.setItem(j, ItemStack.of(compoundTag2));
             }
+        }
+        storedTask = tag.getByte("storedTask");
+
+        if (tag.contains("altStartBlockPosX") && tag.contains("altEndBlockPosX")) {
+            altStartBlockPos = new BlockPos(
+                    tag.getInt("altStartBlockPosX"),
+                    tag.getInt("altStartBlockPosY"),
+                    tag.getInt("altStartBlockPosZ")
+            );
+            altEndBlockPos = new BlockPos(
+                    tag.getInt("altEndBlockPosX"),
+                    tag.getInt("altEndBlockPosY"),
+                    tag.getInt("altEndBlockPosZ")
+            );
         }
     }
     public SlotAccess getSlot(int i) {

@@ -12,4 +12,5 @@ public class ModFoodComponents {
             .build();
     public static final FoodProperties LOCACACA = new FoodProperties.Builder().nutrition(4).saturationMod(0.1f)
             .alwaysEat().build();
+    public static final FoodProperties BANANA = new FoodProperties.Builder().nutrition(3).saturationMod(0.3f).build();
 }

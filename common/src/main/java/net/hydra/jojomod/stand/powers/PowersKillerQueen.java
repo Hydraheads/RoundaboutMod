@@ -2910,8 +2910,8 @@ public class PowersKillerQueen extends NewPunchingStand {
                 this.bombBlock.discard();
                 this.bombBlock = null;
             }
-            //int cooldownAmount = ClientNetworking.getAppropriateConfig().killerQueenSettings.blockPlantCooldown;
-            int cooldownAmount = 20;
+            int cooldownAmount = ClientNetworking.getAppropriateConfig().killerQueenSettings.blockPlantCooldown/2 + 20;
+            //int cooldownAmount = 20;
             this.setCooldown(PowerIndex.SKILL_1, cooldownAmount);
             if (this.getSelf() instanceof Player P) {
                 S2CPacketUtil.sendCooldownSyncPacket(P, PowerIndex.SKILL_1, cooldownAmount);

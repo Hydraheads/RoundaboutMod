@@ -147,7 +147,8 @@ public class GentlyWeepsEntity extends WhiteAlbumFreezingEntity {
                         if (mob instanceof Projectile pj){
                             dealWithProjectile(pj,this);
                         } else {
-                            if (!getBled() && mob instanceof LivingEntity LE && LE.hasEffect(ModEffects.BLEED)){
+                            if (!getBled() && mob instanceof LivingEntity LE && LE.hasEffect(ModEffects.BLEED)
+                            && !MainUtil.hasSuit(LE)){
                                 setBled(true);
                             }
                             if (!getAttachedToEntity()){
