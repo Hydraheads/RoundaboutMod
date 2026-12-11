@@ -1920,6 +1920,9 @@ public class PowersD4C extends NewPunchingStand {
     }
     public void taskMinion(D4CCloneEntity d4CCloneEntity){
         Roundabout.LOGGER.info("yeah this works");
+        d4CCloneEntity.altStartBlockPos = altStartBlockPos;
+        d4CCloneEntity.altEndBlockPos = altEndBlockPos;
+        d4CCloneEntity.storedTask = storedTask;
     }
 
 
