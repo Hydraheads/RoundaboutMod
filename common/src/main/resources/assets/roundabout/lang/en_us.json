@@ -758,6 +758,10 @@
   "entity.roundabout.silver_chariot_pharaoh": "Pharaoh Chariot",
   "entity.roundabout.green_day": "Green Day",
   "entity.roundabout.planet_waves": "Planet Waves",
+  "entity.roundabout.planet_waves_sparta": "Planet Waves",
+  "entity.roundabout.planet_waves_cosmic": "Cosmic Waves",
+  "entity.roundabout.planet_waves_coconut": "Coconut Waves",
+  "entity.roundabout.planet_waves_exiled": "Exiled Wave",
   "entity.roundabout.purple_haze": "Purple Haze",
   "entity.roundabout.manhattan_transfer": "Manhattan Transfer",
   "entity.roundabout.pollination_transfer": "Pollination Transfer",
@@ -1028,6 +1032,7 @@
   "block.roundabout.ginkgo_fallen_leaves": "Ginkgo Fallen Leaves",
   "block.roundabout.ge_bush": "Bramble Bush",
   "block.roundabout.divination_table": "Divination Table",
+  "block.roundabout.superfly_block": "Superfly Block",
 
   "itemgroup.jojo": "Roundabout",
   "itemgroup.jojo_discs": "Stand Discs",
@@ -3177,6 +3182,9 @@
   "leveling.roundabout.levelup.max.memory": "Max Development: New Memory Slot!",
   "leveling.roundabout.requiem_failed": "You're still not worthy...",
 
+  "leveling.roundabout.levelup.max.both_and_troop_limit": "Max Development: New Ability, Skin & Troop Amount!",
+  "leveling.roundabout.levelup.both_and_troop_limit": "Stand Development: New Ability, Skin & Troop Amount!",
+
   "leveling.roundabout.levelup.vampire": "You Became Stronger, Skill Point Unlocked!",
 
   "leveling.roundabout.spin_select_path": "Select A Path",
@@ -3489,6 +3497,8 @@
   "skins.roundabout.planet_waves.halloween": "Pumpkin",
   "skins.roundabout.planet_waves.cosmic": "Cosmic Waves",
   "skins.roundabout.planet_waves.grapesoda": "Grape Soda",
+  "skins.roundabout.planet_waves.coconut": "Coconut",
+  "skins.roundabout.planet_waves.exiled": "Exiled Wave",
 
   "skins.roundabout.ratt.anime" : "Part 4",
   "skins.roundabout.ratt.manga" : "Manga",
@@ -4807,6 +4817,8 @@
   "config.roundabout.CooldownAfterCombo.name": "Cooldown After Combo",
   "config.roundabout.CooldownAfterCombo.desc": "The amount of ticks the next leaf after a combo will go on cooldown for.",
 
+  "config.roundabout.DivinationTableXPCost.name": "Divination Table XP Cost",
+  "config.roundabout.DivinationTableXPCost.desc": "The amount of experience levels needed to add a stand to an arrow using the divination table.",
 
   "config.roundabout.silverChariot.name": "",
   "config.roundabout.silverChariot.desc": "",

@@ -646,6 +646,20 @@ public class FabricEntities {
                         EntityType.Builder.of(PlanetWavesSpartaEntity::new, MobCategory.MISC).
                                 sized(0.75F, 2.05f).clientTrackingRange(14).build(Roundabout.MOD_ID+":planet_waves_sparta")
                 );
+    public static final EntityType<PlanetWavesCoconutEntity> PLANET_WAVES_COCONUT =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "planet_waves_coconut"),
+                    EntityType.Builder.of(PlanetWavesCoconutEntity::new, MobCategory.MISC).
+                            sized(0.75F, 2.05f).clientTrackingRange(14).build(Roundabout.MOD_ID+":planet_waves_coconut")
+            );
+    public static final EntityType<PlanetWavesExiledEntity> PLANET_WAVES_EXILED =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "planet_waves_exiled"),
+                    EntityType.Builder.of(PlanetWavesExiledEntity::new, MobCategory.MISC).
+                            sized(0.75F, 2.05f).clientTrackingRange(14).build(Roundabout.MOD_ID+":planet_waves_exiled")
+            );
 
         public static final EntityType<PearlJamEntity> PEARL_JAM =
                 Registry.register(
@@ -1243,6 +1257,20 @@ public class FabricEntities {
                     EntityType.Builder.<PWBigMeteorEntity>of(PWBigMeteorEntity::new, MobCategory.MISC).
                             sized(3.0F, 3.0F).clientTrackingRange(20).build(Roundabout.MOD_ID+":pw_big_meteor")
             );
+    public static final EntityType<PWStarEntity> PW_STAR =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "pw_star"),
+                    EntityType.Builder.<PWStarEntity>of(PWStarEntity::new, MobCategory.MISC).
+                            sized(0.9F, 0.9F).clientTrackingRange(20).build(Roundabout.MOD_ID+":pw_star")
+            );
+    public static final EntityType<PWBigStarEntity> PW_BIG_STAR =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "pw_big_star"),
+                    EntityType.Builder.<PWBigStarEntity>of(PWBigStarEntity::new, MobCategory.MISC).
+                            sized(3F, 3F).clientTrackingRange(20).build(Roundabout.MOD_ID+":pw_big_star")
+            );
     public static final EntityType<VirusSpitEntity> VIRUS_SPIT =
             Registry.register(
                     BuiltInRegistries.ENTITY_TYPE,
@@ -1700,6 +1728,8 @@ public class FabricEntities {
                 ModEntities.PLANET_WAVES = PLANET_WAVES;
                 ModEntities.PLANET_WAVES_SPARTA = PLANET_WAVES_SPARTA;
                 ModEntities.PLANET_WAVES_COSMIC = PLANET_WAVES_COSMIC;
+                ModEntities.PLANET_WAVES_COCONUT = PLANET_WAVES_COCONUT;
+                ModEntities.PLANET_WAVES_EXILED = PLANET_WAVES_EXILED;
                 ModEntities.MANHATTAN_TRANSFER = MANHATTAN_TRANSFER;
                 ModEntities.POLLINATION_TRANSFER = POLLINATION_TRANSFER;
                 ModEntities.BLAZE_TRANSFER = BLAZE_TRANSFER;
@@ -1793,6 +1823,8 @@ public class FabricEntities {
                 ModEntities.IRON_BALL = IRON_BALL;
                 ModEntities.PW_METEOR = PW_METEOR;
                 ModEntities.PW_BIG_METEOR = PW_BIG_METEOR;
+                ModEntities.PW_STAR = PW_STAR;
+                ModEntities.PW_BIG_STAR = PW_BIG_STAR;
                 ModEntities.COLD_TWISTER = COLD_TWISTER;
                 ModEntities.GENTLY_WEEPS = GENTLY_WEEPS;
 
@@ -1996,6 +2028,8 @@ public class FabricEntities {
                 FabricDefaultAttributeRegistry.register(PLANET_WAVES, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(PLANET_WAVES_SPARTA, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(PLANET_WAVES_COSMIC, StandEntity.createStandAttributes());
+                FabricDefaultAttributeRegistry.register(PLANET_WAVES_COCONUT, StandEntity.createStandAttributes());
+                FabricDefaultAttributeRegistry.register(PLANET_WAVES_EXILED, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(MANHATTAN_TRANSFER, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(POLLINATION_TRANSFER, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(BLAZE_TRANSFER, StandEntity.createStandAttributes());

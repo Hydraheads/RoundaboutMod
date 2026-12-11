@@ -132,6 +132,11 @@ public class BadCompanyBulletEntity extends AbstractArrow implements ITrailedEnt
             if (didDamage) {
                 livingEntity.invulnerableTime = 10;
                 livingEntity.hurtTime = 10;
+                if (getOwner() != null && Math.random() < 0.75) {
+                    if (((StandUser) getOwner()).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
+                        PBC.addEXP(1, livingEntity);
+                    }
+                }
             }
 
         }else if (entity instanceof GentlyWeepsEntity gwe){
@@ -151,8 +156,7 @@ public class BadCompanyBulletEntity extends AbstractArrow implements ITrailedEnt
     }
 
     ResourceKey<DamageType> getDamageType(){
-
-        return ModDamageTypes.STAND;
+        return ModDamageTypes.BAD_COMPANY_BULLET;
     }
 
     protected void onHitBlock2(BlockHitResult $$0) {

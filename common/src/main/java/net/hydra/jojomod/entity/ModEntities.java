@@ -81,6 +81,8 @@ public class ModEntities {
     public static EntityType<PlanetWavesEntity> PLANET_WAVES;
     public static EntityType<PlanetWavesSpartaEntity> PLANET_WAVES_SPARTA;
     public static EntityType<PlanetWavesCosmicEntity> PLANET_WAVES_COSMIC;
+    public static EntityType<PlanetWavesCoconutEntity> PLANET_WAVES_COCONUT;
+    public static EntityType<PlanetWavesExiledEntity> PLANET_WAVES_EXILED;
     public static EntityType<ManhattanTransferEntity> MANHATTAN_TRANSFER;
     public static EntityType<PollinationTransferEntity> POLLINATION_TRANSFER;
     public static EntityType<BlazeTransferEntity> BLAZE_TRANSFER;
@@ -163,6 +165,8 @@ public class ModEntities {
     public static EntityType<ColdBlastProjectile> COLD_BLAST_PROJECTILE;
     public static EntityType<PWMeteorEntity> PW_METEOR;
     public static EntityType<PWBigMeteorEntity> PW_BIG_METEOR;
+    public static EntityType<PWBigStarEntity> PW_BIG_STAR;
+    public static EntityType<PWStarEntity> PW_STAR;
     public static EntityType<FakeItemEntity> FAKE_ITEM;
     public static EntityType<FakeExperienceOrb> FAKE_EXP;
     public static EntityType<HallucinatoryAcidProjectile> HALLUCINATORY_ACID_PROJECTILE;

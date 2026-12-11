@@ -170,6 +170,7 @@ public class ModItems {
     public static Item GINKGO_BUTTON;
     public static Item GINKGO_FALLEN_LEAVES;
     public static Item DIVINATION_TABLE;
+    public static Item SUPERFLY_BLOCK;
 
     public static Item CAT_REMAINS;
     public static Item OCELOT_REMAINS;

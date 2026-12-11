@@ -302,6 +302,8 @@ public class Config implements Cloneable {
         public Boolean meleeSwapPenalty;
         @BooleanOption(group = "inherit", value = false)
         public Boolean vampireUsesPotionEffectForNightVision;
+        @IntOption(group = "inherit", value = 5, min = 0, max = 72000)
+        public Integer DivinationTableXPCost;
     }
     public static class VampireSettings {
         @BooleanOption(group = "inherit", value = true)
@@ -522,7 +524,7 @@ public class Config implements Cloneable {
         public Float SheerHeartAttackMaxDamage;
         @FloatOption(group = "inherit", value = 2.5F, min = 0, max = 200F)
         public Float StrayCatAirBubblesDamage;
-        @IntOption(group = "inherit", value = 70, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 85, min = 0, max = 72000)
         public Integer blockPlantCooldown;
         @IntOption(group = "inherit", value = 180, min = 0, max = 72000)
         public Integer bubbleShootCooldown;
