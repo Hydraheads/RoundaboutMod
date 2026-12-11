@@ -32,6 +32,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Objects;
 import java.util.Random;
 
 public class BCTroop extends MultipleTypeStand {
@@ -44,9 +45,9 @@ public class BCTroop extends MultipleTypeStand {
         super.defineSynchedData();
     }
 
-    private BlockPos pos;
+    private Vec3 pos;
 
-    public void setTargetPos(BlockPos pos) {
+    public void setTargetPos(Vec3 pos) {
         this.pos = pos;
         haveReachedPosition = false;
     }
@@ -149,7 +150,7 @@ public class BCTroop extends MultipleTypeStand {
 
     protected void tickPositionSeek() {
         if (haveReachedPosition) {return;}
-        if (getNavigation().getTargetPos() == pos && getNavigation().isDone()) {
+        if (Objects.equals(getNavigation().getTargetPos(), BlockPos.containing(pos)) && getNavigation().isDone()) {
             haveReachedPosition = true;
             return;
         }
@@ -157,7 +158,7 @@ public class BCTroop extends MultipleTypeStand {
         positionSeekTicks--;
         if (positionSeekTicks <= 0) {
             positionSeekTicks += 7;
-            Path path  = getNavigation().createPath(pos, 0);
+            Path path  = getNavigation().createPath(pos.x, pos.y, pos.z, 0);
             if (path != null) {
                 if (!this.getNavigation().moveTo(path, getGoToPositionSpeed()))
                     positionSeekTicks += 5;

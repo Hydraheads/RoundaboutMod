@@ -421,6 +421,12 @@ public class C2SPacketUtil {
                 name
         );
     }
+    public static void badCompanyFormation(String formation) {
+        ModMessageEvents.sendToServer(
+                ClientToServerPackets.StandPowerPackets.MESSAGES.BadCompanyFormation.value,
+                formation
+        );
+    }
 
     public static void whitesnakeGunReload() {
         ModMessageEvents.sendToServer(
