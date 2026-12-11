@@ -227,7 +227,7 @@ public class PowersCatchTheRainbow extends NewDashPreset {
     public void renderIcons(GuiGraphics context, int x, int y) {
         if (!isInRain())
             setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
-        else if (isHoldingSneak() && !self.onGround())
+        else if (this.self.isCrouching() && !self.onGround())
             setSkillIcon(context, x, y, 3, StandIcons.CATCH_THE_RAINBOW_DROP_DOWN, PowerIndex.GLOBAL_DASH);
         else
             setSkillIcon(context, x, y, 3, StandIcons.CATCH_THE_RAINBOW_RAIN_DASH, PowerIndex.GLOBAL_DASH);
@@ -250,7 +250,7 @@ public class PowersCatchTheRainbow extends NewDashPreset {
     public ResourceLocation getIconYes(int slot){
         if (isInRain()) {
             if ((slot == 1 && deathTimer != 0 && isHoldingSneak() && ctrDodgeTicks == 0 && !onCooldown(PowerIndex.SKILL_1_SNEAK)) ||
-                    (slot == 3 && ctrDodgeTicks != 0) && !isHoldingSneak() && !onCooldown(GLOBAL_DASH)) {
+                    (slot == 3 && ctrDodgeTicks != 0) && !this.self.isCrouching() && !onCooldown(GLOBAL_DASH)) {
                 return StandIcons.SQUARE_CYAN;
             } else if (stunTicks == 0 && (slot == 1 || slot == 2 || slot == 3 || slot == 4)) {
                 return StandIcons.SQUARE_RAIN_WALK;
@@ -357,17 +357,19 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
             case SKILL_1_NORMAL -> barrierClient();
 
-            case SKILL_3_NORMAL -> {
+            case SKILL_3_NORMAL, SKILL_3_CROUCH -> {
                 if (!isInRain())
                 {dash();}
+                else if (!this.getSelf().onGround() && this.self.isCrouching())
+                {dropDownClient();}
                 else
                 {rainDash();}
             }
 
-            case SKILL_3_CROUCH -> {
+            /*case SKILL_3_CROUCH -> {
                 if  (!this.getSelf().onGround() && isInRain())
                 {dropDownClient();}
-            }
+            }*/
 
             case SKILL_2_NORMAL -> {
                 if (isInRain())
@@ -496,7 +498,7 @@ public class PowersCatchTheRainbow extends NewDashPreset {
     @Override
     public int getJumpHeightAddon(){
         if (isInRain() && PowerTypes.hasStandActive(self)){
-            if (!isHoldingSneak()) return 1;
+            if (!this.self.isCrouching()) return 1;
         }
         return super.getJumpHeightAddon();
     }
@@ -532,7 +534,7 @@ public class PowersCatchTheRainbow extends NewDashPreset {
         }
 
         if (isInRain() && PowerTypes.hasStandActive(self)) {
-            if (isHoldingSneak()) {
+            if (this.self.isCrouching()) {
                 if (dropTimer == 0){
                     canCreatePlatform = true;
                     if (this.self instanceof StandUser su){
@@ -548,19 +550,25 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
         if (dropTimer > 0) {
             dropTimer--;
+            if (this.self instanceof StandUser su){
+                su.roundabout$setIsRainWalking(false);
+            }
+            MainUtil.takeUnresistableKnockbackWithY(this.getSelf(), 2F,
+                    0,
+                    3,
+                    0);
 
             List<Entity> getNearEntity = MainUtil.getEntitiesInRange(this.self.level(), this.getSelf().blockPosition(), 2F, this.self);
-            AABB dropHitbox = this.self.getBoundingBox().move(0,0.4,0).inflate(0.4F);
-
             for (Entity ent : getNearEntity) {
                 if (ent instanceof LivingEntity && !(ent instanceof StandEntity)) {
-                    if (dropHitbox.intersects(ent.getBoundingBox())) {
+                    //                                                                                                    1 block margin of error  v
+                    if (MainUtil.cheapDistanceTo(self.getX(), self.getY(), self.getZ(), ent.getX(), ent.getY(), ent.getZ()) < ent.getBbWidth()/2 + 1) {
                         if (this.ctrDodgeTicks == 0) {
                             MainUtil.takeUnresistableKnockbackWithY(this.getSelf(), 0.8F,
                                     0,
                                     -1,
                                     0);
-                            ent.hurt(ModDamageTypes.of(this.self.level(), ModDamageTypes.SHARP_RAINDROP, self, self), 5);
+                            ent.hurt(ModDamageTypes.of(this.self.level(), ModDamageTypes.SHARP_RAINDROP, self, self), 7);
                             dropTimer = 0;
                         }
                     }

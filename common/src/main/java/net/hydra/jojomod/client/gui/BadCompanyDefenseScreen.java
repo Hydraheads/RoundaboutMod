@@ -4,8 +4,6 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.client.KeyInputRegistry;
-import net.hydra.jojomod.event.index.AnubisMemory;
-import net.hydra.jojomod.event.index.AnubisMoment;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersBadCompany;
@@ -20,12 +18,9 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.List;
@@ -132,7 +127,7 @@ public class BadCompanyDefenseScreen extends Screen {
             public void onPressed() {
                 Player pl = Minecraft.getInstance().player;
                 if (pl != null && ((StandUser)pl).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
-                    PBC.formationActivate(convertToConfig());
+                    PBC.formationActivateClient(convertToConfig());
                     exitDefenseScreen();
                 }
             }

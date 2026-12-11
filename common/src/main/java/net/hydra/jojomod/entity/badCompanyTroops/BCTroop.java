@@ -32,6 +32,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Objects;
 import java.util.Random;
 
 public class BCTroop extends MultipleTypeStand {
@@ -44,9 +45,9 @@ public class BCTroop extends MultipleTypeStand {
         super.defineSynchedData();
     }
 
-    private BlockPos pos;
+    private Vec3 pos;
 
-    public void setTargetPos(BlockPos pos) {
+    public void setTargetPos(Vec3 pos) {
         this.pos = pos;
         haveReachedPosition = false;
     }
@@ -149,7 +150,7 @@ public class BCTroop extends MultipleTypeStand {
 
     protected void tickPositionSeek() {
         if (haveReachedPosition) {return;}
-        if (getNavigation().getTargetPos() == pos && getNavigation().isDone()) {
+        if (Objects.equals(getNavigation().getTargetPos(), BlockPos.containing(pos)) && getNavigation().isDone()) {
             haveReachedPosition = true;
             return;
         }
@@ -157,7 +158,7 @@ public class BCTroop extends MultipleTypeStand {
         positionSeekTicks--;
         if (positionSeekTicks <= 0) {
             positionSeekTicks += 7;
-            Path path  = getNavigation().createPath(pos, 0);
+            Path path  = getNavigation().createPath(pos.x, pos.y, pos.z, 0);
             if (path != null) {
                 if (!this.getNavigation().moveTo(path, getGoToPositionSpeed()))
                     positionSeekTicks += 5;
@@ -216,10 +217,6 @@ public class BCTroop extends MultipleTypeStand {
         return 5;
     }
 
-    public boolean performAttack() {
-        return false;
-    }
-
     public boolean isRecharging() {return chargeTicks > 0;}
 
     protected boolean rechargingClient = false;
@@ -276,6 +273,7 @@ public class BCTroop extends MultipleTypeStand {
         level().addFreshEntity(bullet);
         bullet.absMoveTo(positionShoot.x, positionShoot.y, positionShoot.z);
         bullet.setInitialPos(positionShoot);
+        bullet.setMaxDistance(getMaxShootDistance());
         bullet.shoot(targetPosition.x - positionShoot.x, targetPosition.y - positionShoot.y, targetPosition.z - positionShoot.z, 3.5F, 1.25F);
         level().playSound(null, this.blockPosition(), getFireSound(), SoundSource.PLAYERS, getFireSoundVolume(), getFireSoundPitch());
     }
@@ -289,5 +287,18 @@ public class BCTroop extends MultipleTypeStand {
     public SoundEvent getFireSound() { return ModSounds.TOMMY_FIRE_EVENT; }
 
     public float getFireSoundVolume() { return 5.0F; }
+
+    public boolean performAttack() {
+        if (getTarget() != null) {
+            if (distanceTo(getTarget()) <= getMaxShootDistance()) {
+                return shootAt(getTarget());
+            }
+        }
+        return false;
+    }
+
+    public float getMaxShootDistance() {
+        return 4.5F;
+    }
 
 }
