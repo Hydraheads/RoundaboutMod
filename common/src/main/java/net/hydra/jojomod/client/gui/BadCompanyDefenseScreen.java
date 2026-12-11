@@ -10,6 +10,7 @@ import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersBadCompany;
 import net.hydra.jojomod.util.config.ConfigManager;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -28,6 +29,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
 
 public class BadCompanyDefenseScreen extends Screen {
     //Check out GamemodeSwitcherScreen
@@ -369,6 +371,30 @@ public class BadCompanyDefenseScreen extends Screen {
             guiGraphics.setColor(0.75f, 1, 0.85f, 1);
             guiGraphics.drawString(this.font, comp, iconX + 18, iconY+8, -1);
             guiGraphics.setColor(1, 1, 1, 1);
+        }
+
+        Component toolTip = null;
+        if (currentlyHovered != -1) {
+             for (TroopSelect slot : selectionButtons) {
+                 if (currentlyHovered == slot.context) {
+                     toolTip = slot.name;
+                     break;
+                 }
+             }
+        }
+        if (currentlyActionHovered != -1) {
+            for (ActionButton slot : actionButtons) {
+                if (currentlyActionHovered == slot.context) {
+                    toolTip = slot.name;
+                    break;
+                }
+            }
+        }
+
+        if (toolTip != null) {
+            List<Component> compList = Lists.newArrayList();
+            compList.add(toolTip.copy().withStyle(ChatFormatting.GREEN));
+            guiGraphics.renderTooltip(font, compList, Optional.empty(), i, j);
         }
 
     }
