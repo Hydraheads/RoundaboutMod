@@ -20,6 +20,7 @@ import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
+import net.hydra.jojomod.util.DebugParticles;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.ChatFormatting;
@@ -41,7 +42,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 
@@ -380,8 +383,33 @@ public class PowersBadCompany extends NewDashPreset {
     private String lastAccessedFormation = "";
     private String activeFormation = "";
 
+    private HashMap<String, Integer> activeFormationPositions = new HashMap<>();
+    private void saveInitActivateFormations() {
+        if (activeFormationPositions == null) {
+            activeFormationPositions = new HashMap<>();
+        }
+    }
+
+    private void clearActivateFormation() {
+        saveInitActivateFormations();
+        activeFormationPositions.clear();
+    }
+
     public void formationActivate(String formation){
+        debugTicks = 120;
         activeFormation = formation;
+        clearActivateFormation();
+
+        for (String list : formation.split("/")) {
+            String[] values = list.split(":");
+            if (values.length < 2 ) {
+                continue;
+            }
+
+            int value = Integer.parseInt(values[1]);
+
+            activeFormationPositions.put(values[0], value);
+        }
     }
     public void setLastAccessedFormation(String formation){
         lastAccessedFormation = formation;
@@ -688,6 +716,100 @@ public class PowersBadCompany extends NewDashPreset {
                                   boolean removeNum) {
         StandHudRender.renderNumberHUD(context, Minecraft.getInstance(), screenWidth, screenHeight, x, totalTroopsOut, getTroopLimit(), StandIcons.JOJO_ICONS_3, 0, 20, 0x7fd355);
 
+    }
+
+    private HashMap<String, Vec3> positions = new HashMap<>();
+
+    private Vec3 translatePos(int x, int y) {
+        float formationScale = 0.95f;
+        return new Vec3(((float) x / 22.0f) * formationScale, 0, ((float) y / 22.0f) * formationScale);
+    }
+
+    private void initFormationPositions() {
+        if (positions == null) { positions = new HashMap<>(); }
+
+        // center:
+        positions.put("center-A", Vec3.ZERO);
+        positions.put("center-B", translatePos(-22, 0));
+        positions.put("center-C", translatePos(22, 0));
+        positions.put("center-D", translatePos(-11, -19));
+        positions.put("center-E", translatePos(11, -19));
+        positions.put("center-F", translatePos(-11, 19));
+        positions.put("center-G", translatePos(11, 19));
+
+        // the green seperated ones
+        positions.put("green-A", translatePos(-41, -24));
+        positions.put("green-B", translatePos(+41, -24));
+        positions.put("green-C", translatePos(-41, +24));
+        positions.put("green-D", translatePos(+41, +24));
+        positions.put("green-E", translatePos(0, -48));
+        positions.put("green-F", translatePos(0, 48));
+
+        // the left attacks!
+        positions.put("left-A", translatePos(-82, 0));
+        positions.put("left-B", translatePos(-60, 0));
+        positions.put("left-C", translatePos(-71, -19));
+        positions.put("left-D", translatePos(-71, 19));
+
+        // the right attacks!
+        positions.put("right-A", translatePos(82, 0));
+        positions.put("right-B", translatePos(60, 0));
+        positions.put("right-C", translatePos(71, -19));
+        positions.put("right-D", translatePos(71, 19));
+
+        // up attacks!
+        positions.put("up_left-A", translatePos(-41, -72));
+        positions.put("up_left-B", translatePos(-41+22, -72));
+        positions.put("up_left-C", translatePos(-41-11, -72+19));
+        positions.put("up_left-D", translatePos(-41+11, -72+19));
+
+        positions.put("up_right-A", translatePos(+41, -72));
+        positions.put("up_right-B", translatePos(+41-22, -72));
+        positions.put("up_right-C", translatePos(+41+11, -72+19));
+        positions.put("up_right-D", translatePos(+41-11, -72+19));
+
+        // down attacks!
+        positions.put("down_left-A", translatePos(-41, 72));
+        positions.put("down_left-B", translatePos(-41+22, 72));
+        positions.put("down_left-C", translatePos(-41-11, 72-19));
+        positions.put("down_left-D", translatePos(-41+11, 72-19));
+
+        positions.put("down_right-A", translatePos(+41, 72));
+        positions.put("down_right-B", translatePos(+41-22, 72));
+        positions.put("down_right-C", translatePos(+41+11, 72-19));
+        positions.put("down_right-D", translatePos(+41-11, 72-19));
+    }
+
+    private Vec3 getFormationPositionFromTag(String tag) {
+        if (positions == null || positions.isEmpty()) {
+            initFormationPositions();
+        }
+        if (positions.containsKey(tag)) { return positions.get(tag); }
+        return Vec3.ZERO;
+    }
+
+    int debugTicks = 0;
+
+    public void tickPower() {
+        super.tickPower();
+
+        if (debugTicks > 0 && isClient()) {
+            if (positions == null || positions.isEmpty()) { initFormationPositions(); }
+            debugTicks--;
+            saveInitActivateFormations();
+            Vec3 pos = self.position().add(0, 1, 0);
+            for (String value : positions.keySet()) {
+                Vector3f color = new Vector3f(0.8f, 0.6f, 0.6f);
+
+                if (value.contains("center")) {
+                    color = new Vector3f(0.5f, 0.5f, 0.8f);
+                }else if (value.contains("green")) {
+                    color =  new Vector3f(0.6f, 0.8f, 0.6f);
+                }
+
+                DebugParticles.drawPoint(self.level(), pos.add(getFormationPositionFromTag(value)), color);
+            }
+        }
     }
 
 }
