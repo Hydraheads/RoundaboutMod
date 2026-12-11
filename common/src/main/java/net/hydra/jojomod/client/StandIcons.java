@@ -557,6 +557,12 @@ public class StandIcons {
             "textures/gui/icons/bad_company/bundle_summon.png");
     public static final ResourceLocation BAD_COMPANY_TANK_DROP = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/bad_company/tank_summon.png");
+    public static final ResourceLocation BAD_COMPANY_TROOP_SELECTED = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/bad_company/troop_selected.png");
+    public static final ResourceLocation BAD_COMPANY_TANK_SELECTED = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/bad_company/tank_selected.png");
+    public static final ResourceLocation BAD_COMPANY_PLANE_SELECTED = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/bad_company/plane_selected.png");
     public static final ResourceLocation BAD_COMPANY_WIP = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/bad_company/wip.png");
     public static final ResourceLocation BAD_COMPANY_TROOP_RECALL = new ResourceLocation(Roundabout.MOD_ID,
@@ -565,10 +571,12 @@ public class StandIcons {
             "textures/gui/icons/bad_company/pilot_mode.png");
     public static final ResourceLocation BAD_COMPANY_PILOT_MODE_EXIT = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/bad_company/pilot_mode_exit.png");
-    public static final ResourceLocation BAD_COMPANY_TACTICAL_OPTIONS = new ResourceLocation(Roundabout.MOD_ID,
+    public static final ResourceLocation BAD_COMPANY_FORMATION_MAKER = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/bad_company/tactical_options.png");
     public static final ResourceLocation BAD_COMPANY_AMMUNITION = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/bad_company/recharge.png");
+    public static final ResourceLocation BAD_COMPANY_MINE_PLANT = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/bad_company/mine_plant.png");
 
     public static final ResourceLocation PLANET_WAVES_METEOR_SHOWER = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/planet_waves/meteor_shower.png");

@@ -29,6 +29,8 @@ public class BCTank extends BCTroop{
     private static final EntityDataAccessor<Byte> CURRENT_ANIM = SynchedEntityData.defineId(BCTank.class, EntityDataSerializers.BYTE);
 
 
+    protected int getDirectionToWalkTicks() { return 50; }
+
     public static final byte
             IDLE = 0;
 
@@ -51,7 +53,6 @@ public class BCTank extends BCTroop{
     @Override
     public void setupAnimationStates() {
 
-
     }
 
     @Override
@@ -60,34 +61,22 @@ public class BCTank extends BCTroop{
 
     }
 
+    public float getMaxShootDistance() { return 6.5F; }
+
     public void shootSingleBulletAtPosition(Vec3 positionShoot, Vec3 targetPosition) {
         BadCompanyTankMisselEntity bullet = new BadCompanyTankMisselEntity(level(), getUser());
         level().addFreshEntity(bullet);
         bullet.absMoveTo(positionShoot.x, positionShoot.y, positionShoot.z);
         bullet.setInitialPos(positionShoot);
+        bullet.setMaxDistance(getMaxShootDistance());
         bullet.shoot(targetPosition.x - positionShoot.x, targetPosition.y - positionShoot.y, targetPosition.z - positionShoot.z, 3.5F, 1.25F);
         level().playSound(null, this.blockPosition(), getFireSound(), SoundSource.PLAYERS, getFireSoundVolume(), getFireSoundPitch());
     }
 
-    public SoundEvent getFireSound() {
-        return ModSounds.BC_BUNDLE_SHOT_EVENT;
-    }
+    public SoundEvent getFireSound() { return ModSounds.BC_BUNDLE_SHOT_EVENT; }
 
-    public float getFireSoundVolume() {
-
-        return 1.2F;
-    }
-
-    public int getFireCooldownMax() {
-        return 6;
-    }
-
-    public float getFireSoundPitch() {
-        return 1f;
-
-    }
-
-    protected int getRechargeTime() {
-        return 70;
-    }
+    public float getFireSoundVolume() { return 1.2F; }
+    public int getFireCooldownMax() { return 6; }
+    public float getFireSoundPitch() { return 1f; }
+    protected int getRechargeTime() { return 70; }
 }

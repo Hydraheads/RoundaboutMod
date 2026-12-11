@@ -8,7 +8,9 @@ import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModGamerules;
 import net.hydra.jojomod.event.ModParticles;
+import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
+import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.FleshBucketItem;
 import net.hydra.jojomod.item.GlaiveItem;
@@ -621,6 +623,7 @@ public class SeperatedArmEntity extends StandEntity {
                                 3);
                     }
                     if (!level().isClientSide()) {
+                        User.resetFallDistance();
                         User.teleportTo(this.getX(), this.getY(), this.getZ());
                         level().playSound(null, this.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.0F, 1.0F);
                         level().playSound(null, this.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.0F);
@@ -715,6 +718,9 @@ public class SeperatedArmEntity extends StandEntity {
             if(entity instanceof EndCrystal){
                 ((EndCrystal)entity).hurt(ModDamageTypes.of(level(), DamageTypes.PLAYER_ATTACK, this.getUser(), user), 1);
             }
+            if (PowerTypes.isInADifferentExistence(this,entity)){
+                continue;
+            }
 
             if ((entity instanceof LivingEntity) && !((entity.equals(this) || entity.equals(user)) || entity instanceof StandEntity || entity instanceof ItemEntity)) {
                 if (!(SpinTicks > 0)) {
@@ -723,13 +729,22 @@ public class SeperatedArmEntity extends StandEntity {
                     }
                 }
                 if ( SpinTicks > 0) {
+                    if(((StandUser)this.getUser()).roundabout$getStandPowers() instanceof  PowersGreenDay PGD)
                     if (Math.abs(this.getY()-(entity.getOnPos().getY())) < 2 ) {
-                        entity.addDeltaMovement(new Vec3(0, 0.17, 0));
-                        ((ServerLevel) this.level()).sendParticles(ParticleTypes.CRIT, this.getX(),
-                                this.getY(), this.getZ(),
-                                16,
-                                0.85, 0, 0.85,
-                                0.1);
+                        MainUtil.takeUnresistableKnockbackWithY2(entity,0,1.0,0);
+
+                        double diameter = 0.6d;
+                        //ColorParticleOptions.fromPackedColor(ModParticles.MOLD_DUST, PGD.getMoldDustParticleColor())
+                        for (int i = 0; i < 11; i = i + 1) {
+                            double xspawn = this.getX() + (diameter * Math.sin(i * 4));
+                            double yspawn = this.getY() + 0.2;
+                            double zspawn = this.getZ() + (diameter * Math.cos(i * 4));
+                                    ((ServerLevel)this.level()).sendParticles(new DustParticleOptions(PGD.getFloatDustParticleColor(),2F),
+                                     xspawn,
+                                     yspawn,
+                                     zspawn,
+                                    0, (this.getX() - xspawn) * 0.4, 0,(this.getZ() - zspawn) * 0.4,0);
+                        }
                     }
                 }
 

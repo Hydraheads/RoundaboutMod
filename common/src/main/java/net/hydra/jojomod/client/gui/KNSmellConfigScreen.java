@@ -1,16 +1,21 @@
 package net.hydra.jojomod.client.gui;
 
 import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.KeyInputRegistry;
 import net.hydra.jojomod.event.index.PowerIndex;
+import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersKingNothing;
 import net.hydra.jojomod.util.config.ClientConfig;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.apache.commons.compress.utils.Lists;
@@ -46,6 +51,14 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
         return false;
     }
 
+    public void changeActiveIndex(int index) {
+        if (index != activeIndex) {
+            SoundManager soundmanager = Minecraft.getInstance().getSoundManager();
+            soundmanager.play(SimpleSoundInstance.forUI(ModSounds.KING_NOTHING_GUI_CONFIRM_EVENT, 1f));
+        }
+        activeIndex = index;
+    }
+
     @Override
     protected void init() {
         super.init();
@@ -68,22 +81,53 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
         hiddenModeButton.render($$0, $$1, $$2, $$3);
         Component text = Component.translatable("roundabout.king_nothing.tracking_config");
         boolean noHover = true;
+        boolean allowFocus = true;
+        int prevHovered = hoverIndex;
         for (ScentButton ico : icons) {
             ico.render($$0, $$1, $$2, $$3);
-            if (ico.isHoveredOrFocused()) {
+            if (ico.isHovered() || (ico.isFocused() && allowFocus)) {
                 text = ico.name;
                 hoverIndex = ico.index;
                 noHover = false;
+                if (ico.isHovered()) {
+                    allowFocus = false;
+                    for (int i = 0; i < hoverIndex; i++) {
+                        icons.get(i).setFocused(false);
+                    }
+                }
+            }
+            else if (ico.isFocused() && !allowFocus) {
+                ico.setFocused(false);
             }
         }
+        SoundManager soundmanager = Minecraft.getInstance().getSoundManager();
         if (noHover) {
             hoverIndex = -1;
         }
+        else if (prevHovered != hoverIndex) {
+            soundmanager.play(SimpleSoundInstance.forUI(ModSounds.KING_NOTHING_GUI_HOVER_EVENT, 1f));
+        }
         if (hiddenModeButton.isHoveredOrFocused()) {
             text = hiddenModeButton.name;
+            if (!hiddenModeButton.hasBeenHovered) {
+                soundmanager.play(SimpleSoundInstance.forUI(ModSounds.KING_NOTHING_GUI_HOVER_EVENT, 1f));
+            }
+            hiddenModeButton.hasBeenHovered = true;
+        }
+        else {
+            hiddenModeButton.hasBeenClicked = false;
+            hiddenModeButton.hasBeenHovered = false;
         }
         if (xRayModeButton.isHoveredOrFocused()) {
             text = xRayModeButton.name;
+            if (!xRayModeButton.hasBeenHovered) {
+                soundmanager.play(SimpleSoundInstance.forUI(ModSounds.KING_NOTHING_GUI_HOVER_EVENT, 1f));
+            }
+            xRayModeButton.hasBeenHovered = true;
+        }
+        else {
+            xRayModeButton.hasBeenClicked = false;
+            xRayModeButton.hasBeenHovered = false;
         }
         $$0.drawString(this.minecraft.font, text, this.width / 2 - this.minecraft.font.width(text) / 2,
                 this.height * 4 / 14 - this.minecraft.font.lineHeight / 2, 0x884488, false);
@@ -138,6 +182,8 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
         int iconOnY;
         int iconOffX;
         int iconOffY;
+        boolean hasBeenClicked;
+        boolean hasBeenHovered;
 
         public ToggleButton(int x, int y, int iconOnX, int iconOnY, int iconOffX, int iconOffY, Component name, boolean initialState) {
             super(x, y, 20, 20, name);
@@ -147,6 +193,8 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
             this.iconOnY = iconOnY;
             this.iconOffX = iconOffX;
             this.iconOffY = iconOffY;
+            this.hasBeenClicked = false;
+            this.hasBeenHovered = false;
         }
 
         @Override
@@ -167,7 +215,11 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
         }
 
         public void toggle() {
+            SoundManager soundmanager = Minecraft.getInstance().getSoundManager();
+            soundmanager.play(SimpleSoundInstance.forUI(ModSounds.KING_NOTHING_GUI_CONFIRM_EVENT, 1f));
+            hasBeenClicked = true;
             on = !on;
+
         }
 
         @Override
@@ -184,7 +236,8 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
 
     @Override
     public boolean keyReleased(int $$0, int $$1, int $$2) {
-        if (this.minecraft != null && !(roundabout$sameKeyOne(KeyInputRegistry.abilityFourKey))) {
+        if (this.minecraft != null && !(roundabout$sameKeyOne(KeyInputRegistry.abilityFourKey)
+                && (ClientUtil.isSneakToggleHeld() || minecraft.options.keyShift.isDown()))) {
             this.minecraft.setScreen(null);
             exitConfig();
         }
@@ -194,12 +247,12 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
     public void exitConfig() {
         if (ClientConfig.getLocalInstance().kingNothingSettings.trackingConfigFastToggle) {
             if (hoverIndex != -1) {
-                activeIndex = hoverIndex;
+                changeActiveIndex(hoverIndex);
             }
-            if (hiddenModeButton.isHoveredOrFocused()) {
+            if (hiddenModeButton.isHoveredOrFocused() && !hiddenModeButton.hasBeenClicked) {
                 hiddenModeButton.toggle();
             }
-            if (xRayModeButton.isHoveredOrFocused()) {
+            if (xRayModeButton.isHoveredOrFocused() && !xRayModeButton.hasBeenClicked) {
                 xRayModeButton.toggle();
             }
         }
@@ -220,7 +273,7 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
     @Override
     public boolean mouseClicked(double $$0, double $$1, int $$2) {
         if ($$2 == 0 && hoverIndex != -1) {
-            activeIndex = hoverIndex;
+            changeActiveIndex(hoverIndex);
         }
         if ($$2 == 0 && hiddenModeButton.isHoveredOrFocused()) {
             hiddenModeButton.toggle();
@@ -237,5 +290,33 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
 
     public static int getVisualWidth(int index) {
         return index % 2 != 0 ? 44 : 30;
+    }
+
+    @Override
+    public boolean keyPressed(int $$0, int $$1, int $$2) {
+        if (this.minecraft != null && (Minecraft.getInstance().options.keyShift.matches($$0, $$1)
+                && ClientUtil.isSneakToggleHeld() || KeyInputRegistry.summonKey.matches($$0, $$1))) {
+            this.minecraft.setScreen(null);
+            exitConfig();
+        }
+        for (int i = 0; i < 5; i++) {
+            if (switchSlotUsingHotbar($$0, $$1, i)) {
+                return true;
+            }
+        }
+        return super.keyPressed($$0, $$1, $$2);
+    }
+
+    private boolean switchSlotUsingHotbar(int keyCode, int scanCode, int index) {
+        boolean toReturn = false;
+        if (Minecraft.getInstance().options.keyHotbarSlots[index].matches(keyCode, scanCode)) {
+            Minecraft.getInstance().options.keyHotbarSlots[index].consumeClick();
+            changeActiveIndex(index);
+            for (ScentButton button : icons) {
+                button.setFocused(button.index == index);
+            }
+            toReturn = true;
+        }
+        return toReturn;
     }
 }

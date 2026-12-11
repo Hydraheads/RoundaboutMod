@@ -1,6 +1,7 @@
 package net.hydra.jojomod.entity.gold_experience;
 
 import net.hydra.jojomod.entity.stand.StandEntity;
+import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandUser;
@@ -15,10 +16,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.AnimationState;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
@@ -137,7 +135,11 @@ public class GEBrambleEntity extends Entity {
 
         for (LivingEntity target : targets) {
             LivingEntity actualVictim = target;
-
+            if (PowerTypes.isInADifferentExistence(this,target)) {
+                continue;
+            }
+            // pet exclusion
+            if (target instanceof TamableAnimal TA && TA.getOwner() != null && TA.getOwner().is(caster)) continue;
             if (target instanceof StandEntity stand) {
                 if (stand.getUser() != null) {
                     actualVictim = stand.getUser();

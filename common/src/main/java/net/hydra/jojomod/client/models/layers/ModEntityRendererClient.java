@@ -64,6 +64,8 @@ public class ModEntityRendererClient {
     public static final ModelLayerLocation PLANET_WAVES_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "planet_waves"), "main");
     public static final ModelLayerLocation PLANET_WAVES_SPARTA_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "planet_waves_sparta"), "main");
     public static final ModelLayerLocation PLANET_WAVES_COSMIC_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "planet_waves_cosmic"), "main");
+    public static final ModelLayerLocation PLANET_WAVES_COCONUT_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "planet_waves_coconut"), "main");
+    public static final ModelLayerLocation PLANET_WAVES_EXILED_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "planet_waves_exiled"), "main");
     public static final ModelLayerLocation MANHATTAN_TRANSFER_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "manhattan_transfer"), "main");
     public static final ModelLayerLocation POLLINATION_TRANSFER_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "pollination_transfer"), "main");
     public static final ModelLayerLocation BLAZE_TRANSFER_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "blaze_transfer"), "main");
@@ -100,6 +102,8 @@ public class ModEntityRendererClient {
     public static final ModelLayerLocation SILVER_CHARIOT_PHARAOH_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "silver_chariot_pharaoh"), "main");
     public static final ModelLayerLocation SILVER_CHARIOT_ANUBIS_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "silver_chariot_anubis"), "main");
     public static final ModelLayerLocation SILVER_CHARIOT_SWORD_PROJECTILE_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "silver_chariot_sword_projectile"), "main");
+    public static final ModelLayerLocation SILVER_CHARIOT_PHARAOH_SWORD_PROJECTILE_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "silver_chariot_pharaoh_sword_projectile"), "main");
+    public static final ModelLayerLocation SILVER_CHARIOT_ANUBIS_SWORD_PROJECTILE_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "silver_chariot_anubis_sword_projectile"), "main");
     public static final ModelLayerLocation SILVER_CHARIOT_RAPIER_PLATFORM_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "silver_chariot_rapier_platform"), "main");
     public static final ModelLayerLocation HARPOON_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "harpoon"), "main");
     //public static final ModelLayerLocation CHESSBOARD_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "chessboard"), "main");
@@ -124,6 +128,8 @@ public class ModEntityRendererClient {
     public static final ModelLayerLocation STAND_FIREBALL_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "stand_fireball"), "main");
     public static final ModelLayerLocation PW_METEOR_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "pw_meteor"), "main");
     public static final ModelLayerLocation PW_BIG_METEOR_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "pw_big_meteor"), "main");
+    public static final ModelLayerLocation PW_STAR_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "pw_star"), "main");
+    public static final ModelLayerLocation PW_BIG_STAR_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "pw_big_star"), "main");
     public static final ModelLayerLocation VIRUS_SPIT_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "virus_spit"), "main");
     public static final ModelLayerLocation IRON_BALL_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "iron_ball"), "main");
     public static final ModelLayerLocation RIPPER_EYES_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "ripper_eyes"), "main");

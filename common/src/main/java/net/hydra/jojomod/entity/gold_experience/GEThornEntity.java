@@ -13,10 +13,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.AnimationState;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -76,6 +73,9 @@ public class GEThornEntity extends Entity {
                             if (casterUUID != null && casterUUID.equals(standUser.getUUID())) continue;
                         }
                     }
+
+                    // pet exclusion
+                    if (target instanceof TamableAnimal TA && TA.getOwner() != null && TA.getOwner().is(caster)) continue;
 
                     LivingEntity actualVictim = (target instanceof StandEntity stand && stand.getUser() != null)
                             ? stand.getUser()

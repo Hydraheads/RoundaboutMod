@@ -222,11 +222,11 @@ public class SilverChariotSwordModel extends PsuedoHierarchicalModel {
     }
 
     public static float getLeftTranslateY() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.leftTranslateX;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.leftTranslateY;
     }
 
     public static float getLeftTranslateZ() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.leftTranslateX;
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.leftTranslateZ;
     }
 
     public static float getLeftScaleX() {

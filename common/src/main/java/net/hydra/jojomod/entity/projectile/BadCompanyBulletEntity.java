@@ -51,6 +51,7 @@ public class BadCompanyBulletEntity extends AbstractArrow implements ITrailedEnt
     private float maxDistance = 4.5f;
 
     public void setInitialPos(Vec3 pos) { initialPos = pos; }
+    public void setMaxDistance(float value) { maxDistance = value; }
 
     public BadCompanyBulletEntity(EntityType<? extends BadCompanyBulletEntity> type, Level level) {
         super(type, level);
@@ -127,11 +128,16 @@ public class BadCompanyBulletEntity extends AbstractArrow implements ITrailedEnt
 
             }
 
-            boolean didDamage = livingEntity.hurt(ModDamageTypes.of(level(), getDamageType(), null, this.getOwner()), damage);
+            boolean didDamage = livingEntity.hurt(ModDamageTypes.of(level(), getDamageType(), this.getOwner()), damage);
 
             if (didDamage) {
                 livingEntity.invulnerableTime = 10;
                 livingEntity.hurtTime = 10;
+                if (getOwner() != null && Math.random() < 0.35) {
+                    if (((StandUser) getOwner()).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
+                        PBC.addEXP(1, livingEntity);
+                    }
+                }
             }
 
         }else if (entity instanceof GentlyWeepsEntity gwe){
@@ -151,8 +157,7 @@ public class BadCompanyBulletEntity extends AbstractArrow implements ITrailedEnt
     }
 
     ResourceKey<DamageType> getDamageType(){
-
-        return ModDamageTypes.STAND;
+        return ModDamageTypes.BAD_COMPANY_BULLET;
     }
 
     protected void onHitBlock2(BlockHitResult $$0) {

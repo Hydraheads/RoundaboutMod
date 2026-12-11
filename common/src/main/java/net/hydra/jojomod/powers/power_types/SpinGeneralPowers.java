@@ -14,6 +14,7 @@ import net.hydra.jojomod.entity.UnburnableProjectile;
 import net.hydra.jojomod.entity.projectile.GasolineCanEntity;
 import net.hydra.jojomod.entity.projectile.GasolineSplatterEntity;
 import net.hydra.jojomod.entity.projectile.SteelBallEntity;
+import net.hydra.jojomod.entity.projectile.WreckingBallEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.SpinData;
@@ -25,6 +26,7 @@ import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.item.SteelBallItem;
+import net.hydra.jojomod.item.WreckingBallItem;
 import net.hydra.jojomod.powers.GeneralPowers;
 import net.hydra.jojomod.powers.power_types.spin.SpinThrowRegistry;
 import net.hydra.jojomod.sound.ModSounds;
@@ -861,7 +863,9 @@ public class SpinGeneralPowers extends GeneralPowers {
 
         ItemStack ballStack = takeSteelBallFromInventory();
         if (!ballStack.isEmpty()) {
-            SteelBallEntity steelBall = new SteelBallEntity(this.self.level(), this.self, ballStack);
+            SteelBallEntity steelBall = ballStack.getItem() instanceof WreckingBallItem
+                    ? new WreckingBallEntity(this.self.level(), this.self, ballStack)
+                    : new SteelBallEntity(this.self.level(), this.self, ballStack);
             steelBall.setTechnicianMode(true);
             steelBall.isThrown = true;
             steelBall.shootFromRotation(this.self, this.self.getXRot(), this.self.getYRot(), 0.0F, 1.35F, 0.25F);
@@ -897,6 +901,7 @@ public class SpinGeneralPowers extends GeneralPowers {
     private boolean hasSteelBallInInventory() {
         if ((this.getSelf()) instanceof Player PE) {
             for (int i = 0; i < PE.getInventory().getContainerSize(); i++) {
+                // gets the inventory slet and checks if it's a steel ball
                 ItemStack invStack = PE.getInventory().getItem(i);
                 if (invStack.is(ModItems.STEEL_BALL) || invStack.is(ModItems.WRECKING_BALL)) {
                     return true;

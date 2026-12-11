@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IPlayerEntity;
+import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.StandIndicatorsRenderer;
@@ -11,7 +12,6 @@ import net.hydra.jojomod.client.hud.StandHudRender;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.badCompanyTroops.*;
 import net.hydra.jojomod.entity.stand.StandEntity;
-import net.hydra.jojomod.event.index.BadCompanyTactics;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.index.SoundIndex;
@@ -20,6 +20,7 @@ import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
+import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -27,10 +28,12 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
@@ -44,7 +47,7 @@ import java.util.List;
 
 public class PowersBadCompany extends NewDashPreset {
     @Override public boolean isWip(){return true;}
-    @Override public Component ifWipListDevStatus(){ return Component.translatable(  "roundabout.dev_status.paused").withStyle(ChatFormatting.YELLOW);}
+    @Override public Component ifWipListDevStatus(){ return Component.translatable(  "roundabout.dev_status.active").withStyle(ChatFormatting.GREEN);}
     @Override public Component ifWipListDev(){ return Component.literal("DOGael Arts").withStyle(ChatFormatting.AQUA);}
 
     public PowersBadCompany(LivingEntity self) { super(self); }
@@ -102,10 +105,72 @@ public class PowersBadCompany extends NewDashPreset {
         }
     }
 
+    /**Override to decide how much experience is needed to levelup in general*/
+    @Override
+    public int getExpForLevelUp(int currentLevel){
+        int amt;
+        if (currentLevel == 1){
+            amt = 130;
+        } else {
+            amt = (150+((currentLevel-1)*70));
+        }
+        amt= (int) (amt*(getLevelMultiplier()));
+        return amt;
+    }
 
-    public int getMaxSoldier() { return 60; }
-    public int getMaxTanks() { return 7; }
-    public int getMaxHelicopter() { return 4; }
+    /**The maximum level of this particular stand, use your own discretion it can be any number*/
+    @Override public byte getMaxLevel(){ return 5; }
+    /**Override this in general with leveling stands so you can display generic messages of what each level unlocks*/
+    @Override
+    public void levelUp(){
+        if (!this.getSelf().level().isClientSide() && this.getSelf() instanceof Player PE){
+            IPlayerEntity ipe = ((IPlayerEntity) PE);
+            byte level = ipe.roundabout$getStandLevel();
+            if ( level == 5){
+                ((ServerPlayer) this.self).displayClientMessage(Component.translatable(
+                                "leveling.roundabout.levelup.max.both_and_troop_limit").
+                        withStyle(ChatFormatting.AQUA), true);
+            } else if (level == 2 || level == 3 || level == 4){
+                ((ServerPlayer) this.self).displayClientMessage(Component.translatable("leveling.roundabout.levelup.both_and_troop_limit").
+                        withStyle(ChatFormatting.AQUA), true);
+            }
+        }
+        super.levelUp();
+    }
+
+
+    public static int getMaxSoldier() { return 60; }
+    public static int getMaxTanks() { return 7; }
+    public static int getMaxHelicopter() { return 4; }
+    public static int getMaximunTroopLimit() {return 20;} // possible config
+
+    public int getTroopLimit() {
+        if (!ClientNetworking.getAppropriateConfig().standLevelingSettings.enableStandLeveling) {
+            return 20;
+        }
+        if (self instanceof Player pl) {
+            int level;
+            boolean skipsCheck = hasGoldenDisc() || pl.isCreative();
+            if (!skipsCheck){
+                level = ((IPlayerEntity)pl).roundabout$getStandLevel();
+            } else {
+                level = getMaxLevel();
+            }
+
+            if (level == 5) {
+                return getMaximunTroopLimit();
+            } else if (level == 4) {
+                return getMaximunTroopLimit() - 2;
+            } else if (level == 3) {
+                return getMaximunTroopLimit() - 5;
+            } else if (level == 2) {
+                return getMaximunTroopLimit() - 8;
+            }
+
+            return getMaximunTroopLimit() - 10;
+        }
+        return getMaximunTroopLimit();
+    }
 
     @Override public Component getSkinName(byte skinId) {
 
@@ -150,39 +215,44 @@ public class PowersBadCompany extends NewDashPreset {
             setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
         }else {
             if (isInfantryMen()) {
-                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TROOP_DROP, PowerIndex.SKILL_1);
+                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TROOP_SELECTED, PowerIndex.SKILL_1);
             }else if (isHelicopter()){
-                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_PILOT_MODE, PowerIndex.SKILL_1);
+                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_PLANE_SELECTED, PowerIndex.SKILL_1);
             }else if (isTank()) {
-                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TANK_DROP, PowerIndex.SKILL_1);
+                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TANK_SELECTED, PowerIndex.SKILL_1);
             }
         }
 
         if (isInfantryMen()) {
             if (isHoldingSneak()) {
-                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_TROOP_DROP, PowerIndex.NO_CD);
+                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_BUNDLE_DROP, PowerIndex.NO_CD);
                 setSkillIcon(context, x, y, 3, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
+            }else {
+                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_TROOP_DROP, PowerIndex.SKILL_2);
             }
         }
         if (isTank()) {
             if (isHoldingSneak()) {
-                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
+                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_MINE_PLANT, PowerIndex.NO_CD);
                 setSkillIcon(context, x, y, 3, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
+            }else {
+                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_TANK_DROP, PowerIndex.SKILL_2);
             }
         }
         if (isHelicopter()) {
             if (isHoldingSneak()) {
                 setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
                 setSkillIcon(context, x, y, 3, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
+            }else {
+                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_PILOT_MODE, PowerIndex.SKILL_2);
             }
         }
 
         if (!isHoldingSneak()) {
             setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.NO_CD);
-            setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_TROOP_RECALL, PowerIndex.SKILL_2);
         }
 
-        setSkillIcon(context, x, y, 4, StandIcons.BAD_COMPANY_PILOT_MODE, PowerIndex.NO_CD);
+        setSkillIcon(context, x, y, 4, StandIcons.BAD_COMPANY_FORMATION_MAKER, PowerIndex.NO_CD);
 
         super.renderIcons(context, x, y);
     }
@@ -216,11 +286,11 @@ public class PowersBadCompany extends NewDashPreset {
                 
             }
             case SKILL_2_NORMAL-> {
-                selectedTroop(currentMode);
+                sendTroopClient(currentMode);
             }
             case SKILL_2_CROUCH-> {
                 if (isInfantryMen()) {
-                    selectedTroop(BUNDLE);
+                    sendTroopClient(BUNDLE);
                 }
             }
             case SKILL_3_NORMAL, SKILL_3_CROUCH -> {
@@ -279,7 +349,7 @@ public class PowersBadCompany extends NewDashPreset {
 
     private void modeSwitchClient(){
         if (!onCooldown(PowerIndex.SKILL_1)){
-            this.self.playSound(ModSounds.BC_UI_SELECT_EVENT, 1F, 1.0F);
+            this.self.playSound(ModSounds.BC_UI_SELECT_EVENT, 0.6F, 1.0F);
             setCooldown(PowerIndex.SKILL_1,7);
             tryPowerPacket(PowerIndex.POWER_1);
         }
@@ -299,7 +369,7 @@ public class PowersBadCompany extends NewDashPreset {
     }
     private void openBadCompanyDefense() { ClientUtil.openBadCompanyDefenseScreen(); }
 
-    public void selectedTroop(int id) {
+    public void sendTroopClient(int id) {
         if (!onCooldown(PowerIndex.SKILL_2)) {
             setCooldown(PowerIndex.SKILL_2,7);
 
@@ -307,7 +377,18 @@ public class PowersBadCompany extends NewDashPreset {
         }
     }
 
-    private int getTroopLimit() { return 20; }
+    private String lastAccessedFormation = "";
+    private String activeFormation = "";
+
+    public void formationActivate(String formation){
+        activeFormation = formation;
+    }
+    public void setLastAccessedFormation(String formation){
+        lastAccessedFormation = formation;
+    }
+    public String getLastUsedFormation() {
+        return lastAccessedFormation;
+    }
 
     private boolean detectTroopLimit(int value) {
         if (totalTroopsOut >= getTroopLimit()){
@@ -398,30 +479,29 @@ public class PowersBadCompany extends NewDashPreset {
             troop = spawnTank();
         }
 
+        if (troop != null) {
+            float range = 6;
 
-        float range = 6;
+            Vec3 vec3d = this.getSelf().getEyePosition(0);
+            Vec3 vec3d2 = this.getSelf().getViewVector(0);
+            Vec3 vec3d3 = vec3d.add(vec3d2.x * range, vec3d2.y * range, vec3d2.z * range);
 
-        Vec3 vec3d = this.getSelf().getEyePosition(0);
-        Vec3 vec3d2 = this.getSelf().getViewVector(0);
-        Vec3 vec3d3 = vec3d.add(vec3d2.x * range, vec3d2.y * range, vec3d2.z * range);
+            BlockHitResult blockHit = this.getSelf().level().clip(new ClipContext(vec3d, vec3d3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.getSelf()));
 
-        BlockHitResult blockHit = this.getSelf().level().clip(new ClipContext(vec3d, vec3d3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.getSelf()));
-
-        if (blockHit.getType() == HitResult.Type.BLOCK) {
-            BlockPos pos = blockHit.getBlockPos();
-            BlockState state = self.level().getBlockState(pos);
-            if (state.isAir()) {
-                Roundabout.LOGGER.info("Air?");
-            }else {
-                BlockState state2 = self.level().getBlockState(pos.above());
-                if (state2.isAir()) {
-                    Roundabout.LOGGER.info("Air :thumbs_up:");
+            if (blockHit.getType() == HitResult.Type.BLOCK) {
+                BlockPos pos = blockHit.getBlockPos();
+                BlockState state = self.level().getBlockState(pos.above());
+                if (state.isAir()) {
+                    troop.setTargetPos(pos);
+                }else {
+                    double rot = (this.getSelf().getYHeadRot() % 360);
+                    troop.setDirection(rot);
                 }
+            } else {
+                double rot = (this.getSelf().getYHeadRot() % 360);
+                troop.setDirection(rot);
             }
-        }else {
-
         }
-
         syncTotalTroopsOut();
     }
 

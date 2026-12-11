@@ -71,6 +71,16 @@ public class C2SPacketUtil {
         );
     }
 
+
+    public static void d4cTaskDefine(BlockPos start, BlockPos end, byte taskNo){
+        ModMessageEvents.sendToServer(
+                ClientToServerPackets.StandPowerPackets.MESSAGES.D4CTaskDefine.value,
+                start,
+                end,
+                taskNo
+        );
+    }
+
     public static void tryTripleIntPacket(byte packet, int in1, int in2, int in3){
         ModMessageEvents.sendToServer(
                 ClientToServerPackets.StandPowerPackets.MESSAGES.TryTripleIntPower.value,

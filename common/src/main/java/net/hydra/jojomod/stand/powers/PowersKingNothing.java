@@ -13,6 +13,7 @@ import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.KeyInputRegistry;
 import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.client.gui.KNSmellConfigScreen;
 import net.hydra.jojomod.entity.D4CCloneEntity;
 import net.hydra.jojomod.entity.KingCrimsonCloneEntity;
 import net.hydra.jojomod.entity.LifePunchCloneEntity;
@@ -22,6 +23,7 @@ import net.hydra.jojomod.entity.projectile.GasolineCanEntity;
 import net.hydra.jojomod.entity.projectile.KnifeEntity;
 import net.hydra.jojomod.entity.projectile.MatchEntity;
 import net.hydra.jojomod.entity.stand.FollowingStandEntity;
+import net.hydra.jojomod.entity.stand.KillerQueenEntity;
 import net.hydra.jojomod.entity.stand.KingNothingEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.entity.substand.TrackingCloudEntity;
@@ -38,6 +40,7 @@ import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.config.ClientConfig;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.ChatFormatting;
@@ -62,11 +65,17 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Bucketable;
 import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.entity.animal.SnowGolem;
+import net.minecraft.world.entity.animal.goat.Goat;
+import net.minecraft.world.entity.animal.sniffer.Sniffer;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.*;
@@ -106,7 +115,8 @@ public class PowersKingNothing extends NewDashPreset {
             LEGO = 10,
             LOADED = 11,
             BANANA = 12,
-            CREME = 13;
+            CREME = 13,
+            DIAMOND = 14;
 
     // sounds
     public static final byte
@@ -114,7 +124,10 @@ public class PowersKingNothing extends NewDashPreset {
             PHASE = 33,
             FOUND_ITEM = 34,
             SNIFF = 35,
-            LOST_ITEM = 36;
+            LOST_ITEM = 36,
+            HIDE_START = 37,
+            HIDE_TRACK_START = 38,
+            HIDE_TRACK_END = 39;
 
     // tags
     public static final String
@@ -130,6 +143,16 @@ public class PowersKingNothing extends NewDashPreset {
     public static final Map<Byte, VisualData> VISUAL_INFO = new HashMap<>();
     private static final float SMELL_RANGE = 5f;
 
+    // totally not just stolen from lyin eyes
+    // what are you talking about?
+    private static final AttributeModifier DETECTION_BOOST =
+            new AttributeModifier(
+                    UUID.fromString("d8f3b2a0-4e2a-4b9d-8f2c-1a2b3c4d5e6f"),
+                    "Lyin Eyes Range Boost",
+                    10.0D,
+                    AttributeModifier.Operation.ADDITION
+            );
+
     static {
         VISUAL_INFO.put(MANGA, new VisualData(0xb982df, 0xe959b1, 0xb982df, 0.2f));
         VISUAL_INFO.put(SPINE, new VisualData(0xff7abc, 0xececec, 0xff7abc, 0.15f));
@@ -143,6 +166,8 @@ public class PowersKingNothing extends NewDashPreset {
         VISUAL_INFO.put(LEGO, new VisualData(0xf6cb02, 0xd00f0f, 0xf6cb02, 0.2f));
         VISUAL_INFO.put(LOADED, new VisualData(0x322e2d, 0xe66a40, 0xe66a40, 0.3f));
         VISUAL_INFO.put(CREME, new VisualData(0xe6c8f6, 0xa24ade, 0xc997d4, 0.2f));
+        VISUAL_INFO.put(BANANA, new VisualData(0xd7a106, 0x9f5302, 0xead8ae, 0.2f));
+        VISUAL_INFO.put(DIAMOND, new VisualData(0x63f5e3, 0x9dffee, 0x63f5e3, 0.2f));
     }
 
     // item tracking sets
@@ -195,6 +220,8 @@ public class PowersKingNothing extends NewDashPreset {
         $$1.add(LEGO);
         $$1.add(LOADED);
         $$1.add(CREME);
+        $$1.add(BANANA);
+        $$1.add(DIAMOND);
         $$1.add(NOTE);
         $$1.add(WARDEN);
         $$1.add(SNIFFER);
@@ -216,6 +243,8 @@ public class PowersKingNothing extends NewDashPreset {
             case LEGO -> "2x4";
             case LOADED -> "loaded";
             case CREME -> "creme";
+            case BANANA -> "banana";
+            case DIAMOND -> "diamond";
             default -> "manga";
         };
     }
@@ -299,8 +328,38 @@ public class PowersKingNothing extends NewDashPreset {
                     default -> ModSounds.KING_NOTHING_SNIFF_EVENT;
                 };
             }
+            case HIDE_START -> {
+                return ModSounds.KING_NOTHING_HIDDEN_MODE_EVENT;
+            }
+            case HIDE_TRACK_START -> {
+                return ModSounds.KING_NOTHING_HIDDEN_TRACK_START_EVENT;
+            }
+            case HIDE_TRACK_END -> {
+                return ModSounds.KING_NOTHING_HIDDEN_TRACK_END_EVENT;
+            }
         }
         return super.getSoundFromByte(soundChoice);
+    }
+
+    @Override
+    public void rollSkin() {
+        StandUser user = getUserData(self);
+        if (this.self instanceof Sniffer) {
+            user.roundabout$setStandSkin(SNIFFER);
+        }
+        else if (this.self instanceof Warden) {
+            user.roundabout$setStandSkin(WARDEN);
+        }
+        else if (this.self instanceof Goat) {
+            user.roundabout$setStandSkin(RAM);
+        }
+        else if (this.self instanceof SnowGolem) {
+            user.roundabout$setStandSkin(CHRISTMAS);
+        }
+        else if (this.self instanceof Creeper) {
+            user.roundabout$setStandSkin(SOMETHING);
+        }
+        super.rollSkin();
     }
 
     @Override
@@ -363,7 +422,7 @@ public class PowersKingNothing extends NewDashPreset {
                 memorizedScentSlots.add(i, new MemorizedScentSlot());
             }
         }
-        if ($$0.contains(ACTIVE_SLOT_TAG)) {
+        if ($$0.contains(ACTIVE_SLOT_TAG) && $$0.getInt(ACTIVE_SLOT_TAG) >= 0 && $$0.getInt(ACTIVE_SLOT_TAG) <= 5) {
             activeSlot = $$0.getInt(ACTIVE_SLOT_TAG);
         }
         else {
@@ -450,7 +509,7 @@ public class PowersKingNothing extends NewDashPreset {
         switch (slot) {
             case 1 -> {
                 if (getActivePower() == PowerIndex.POWER_2 || isHoldingSneak() && !isGrabbable(self.getMainHandItem(),
-                        (Player) self) && !(isTrackingMemorizedScent() || isTrackingItem())) {
+                        (Player) self) && !(isTrackingMemorizedScent() || isTrackingItem() || getActivePower() == PowerIndex.POWER_2_SNEAK)) {
                     return true;
                 }
             }
@@ -593,7 +652,6 @@ public class PowersKingNothing extends NewDashPreset {
                 context.drawString(renderer, specialKey, x-1, y+11, 0xffffff, true);
                 context.pose().popPose();
             } else {
-                /// TODO: check InputConstants for each keybind and give it the proper icon :>
                 int keyValue = ((IAccessKeyMapping)key).roundabout$getKeyMapKey();
                 if (keyValue == 0) { buttonType = 2; } // left click
                 else if (keyValue == 2) { buttonType = 3; } // middle click
@@ -764,7 +822,7 @@ public class PowersKingNothing extends NewDashPreset {
         boolean foundTem = false;
         if (getSelf().isAlive() && !getSelf().isRemoved() && isTrackingItem()) {
             Level level = getSelf().level();
-            float checkRangeEnt = 22;
+            float checkRangeEnt = 32;
             int checkRangeChest = 16;
             foundTem = itemTrackEnt(checkRangeEnt, level);
             // chest code!!
@@ -867,7 +925,6 @@ public class PowersKingNothing extends NewDashPreset {
                         tc.setUser(this.getSelf());
                             Vec3 vec = getSelf().getBoundingBox().getCenter().add(
                                 DamageHandler.getRotationVector(0, getSelf().getYRot()));
-                        BlockPos pos = new BlockPos(Mth.floor(vec.x), Mth.floor(vec.y), Mth.floor(vec.z));
                         tc.setPos(vec);
                         if (!this.getSelf().level().addFreshEntity(tc)) {
                             vec = getSelf().getBoundingBox().getCenter();
@@ -1189,9 +1246,9 @@ public class PowersKingNothing extends NewDashPreset {
                             if (!isHoldingItem) {
                                 tryPhaseItemGrab(stand, BB1, BB2);
                             }
-                            else {
-                                tryPhaseInteractMob(stand, BB1, BB2);
-                            }
+                        }
+                        if (isHoldingItem) {
+                            tryPhaseInteractMob(stand, BB1, BB2);
                         }
 
                         if (stand.isTechnicallyInImpassableWall() || (isHoldingItem && stand.isTechnicallyInWall())
@@ -1231,6 +1288,48 @@ public class PowersKingNothing extends NewDashPreset {
                 }
             }
             getSelf().setDeltaMovement(getSelf().getDeltaMovement().scale(0.1));
+        }
+    }
+
+    @Override
+    public void tickMobAI(LivingEntity attackTarget){
+        if (!this.self.level().isClientSide()) {
+            net.minecraft.world.entity.ai.attributes.AttributeInstance followRangeAttr =
+                    this.self.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
+
+            if (followRangeAttr != null && !followRangeAttr.hasModifier(DETECTION_BOOST)) {
+                followRangeAttr.addTransientModifier(DETECTION_BOOST);
+            }
+
+            if (attackTarget == null && hiddenMode) {
+                toggleHiddenMode(false);
+            }
+            if (attackTarget != null && attackTarget.distanceTo(getSelf()) <= 42 && !PowerTypes.isInADifferentExistence(
+                    getSelf(), attackTarget)) {
+                if (!hiddenMode) {
+                    toggleHiddenMode(false);
+                }
+                VisualData pdata = getVisualInfo();
+                if (spawnsParticlesThisTick()) {
+                    for (int i = 0; i < 2; i++) {
+                        int color = getParticleColor(pdata);
+                        MainUtil.sendParticlesIfPossible(getSelf(), getSelf().level(),
+                                ColorParticleOptions.fromPackedColor(ModParticles.PUZZLE_PARTICLE, color),
+                                attackTarget.getX(), attackTarget.getY() + attackTarget.getEyeHeight() + 0.5,
+                                attackTarget.getZ(), 1, 0.1, 0.05, 0.1, 0.01);
+                    }
+                }
+                if ((ClientNetworking.getAppropriateConfig().kingNothingSettings.kingNothingParticleSpawnInterval <= 5 ?
+                        this.getSelf().tickCount % 5 == 0 : spawnsParticlesThisTick())) {
+                    for (int i = 0; i < 2; i++) {
+                        int color = getParticleColor(pdata);
+                        Vec3 offset = getSelf().getEyePosition().offsetRandom(this.getSelf().getRandom(), 5);
+                        MainUtil.sendParticlesIfPossible(getSelf(), getSelf().level(),
+                                ColorParticleOptions.fromPackedColor(ModParticles.PUZZLE_PARTICLE, color),
+                                offset.x(), offset.y(), offset.z(), 1, 0.5, 0.5, 0.5, 0.05);
+                    }
+                }
+            }
         }
     }
 
@@ -1411,28 +1510,30 @@ public class PowersKingNothing extends NewDashPreset {
     @Override
     public void powerActivate(PowerContext context) {
         super.powerActivate(context);
-        if ((context == PowerContext.SKILL_1_NORMAL || context == PowerContext.SKILL_1_CROUCH)) {
-            if (getActivePower() == PowerIndex.POWER_2_SNEAK && getStandEntity(getSelf()) != null) {
-                tryPhaseDropItem();
-                return;
+        if (!(Minecraft.getInstance().screen instanceof KNSmellConfigScreen)) {
+            if ((context == PowerContext.SKILL_1_NORMAL || context == PowerContext.SKILL_1_CROUCH)) {
+                if (getActivePower() == PowerIndex.POWER_2_SNEAK && getStandEntity(getSelf()) != null) {
+                    tryPhaseDropItem();
+                    return;
+                }
+                else if (isTrackingItem()) {
+                    tryEndItemTrack();
+                    return;
+                }
+                else if (isTrackingMemorizedScent()) {
+                    tryEndMemorizedScentTrack();
+                    return;
+                }
             }
-            else if (isTrackingItem()) {
-                tryEndItemTrack();
-                return;
+            switch (context) {
+                case SKILL_1_NORMAL -> tryTrackMemorizedScent();
+                case SKILL_1_CROUCH -> tryItemTrack();
+                case SKILL_2_NORMAL -> phaseGrabClient();
+                case SKILL_2_CROUCH -> phaseItemClient();
+                case SKILL_3_CROUCH -> this.tryFormPredict();
+                case SKILL_4_NORMAL -> this.tryMemorize();
+                case SKILL_4_CROUCH -> trySwitchMemorySlot();
             }
-            else if (isTrackingMemorizedScent()) {
-                tryEndMemorizedScentTrack();
-                return;
-            }
-        }
-        switch (context) {
-            case SKILL_1_NORMAL -> tryTrackMemorizedScent();
-            case SKILL_1_CROUCH -> tryItemTrack();
-            case SKILL_2_NORMAL -> phaseGrabClient();
-            case SKILL_2_CROUCH -> phaseItemClient();
-            case SKILL_3_CROUCH -> this.tryFormPredict();
-            case SKILL_4_NORMAL -> this.tryMemorize();
-            case SKILL_4_CROUCH -> trySwitchMemorySlot();
         }
     }
 
@@ -1500,26 +1601,32 @@ public class PowersKingNothing extends NewDashPreset {
             }
             case PowerIndex.POWER_4_EXTRA -> {
                 xRayMode = !xRayMode;
+                saveDiscAndSync();
                 return true;
             }
             case PowerIndex.POWER_4_SNEAK_EXTRA -> {
-                return toggleHiddenMode();
+                return toggleHiddenMode(true);
             }
         }
         return super.setPowerOther(move, lastMove);
     }
 
-    private boolean toggleHiddenMode() {
+    private boolean toggleHiddenMode(boolean sync) {
         if (hiddenMode) {
             playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
             animateStand(KingNothingEntity.SUMMON);
         }
         else {
             animateStand(KingNothingEntity.DISINTEGRATE);
-            playSoundsIfNearby(DISINTEGRATE, 27, false);
+            if (getSelf() instanceof ServerPlayer SP) {
+                S2CPacketUtil.sendPlaySoundPacket(SP, this.getSelf().getId(), HIDE_START);
+            }
             disintegrateAnimTicks = 0;
         }
         hiddenMode = !hiddenMode;
+        if (sync) {
+            saveDiscAndSync();
+        }
         return false;
     }
 
@@ -1543,6 +1650,11 @@ public class PowersKingNothing extends NewDashPreset {
             if (!isHiddenMode()) {
                 animateStand(KingNothingEntity.DISINTEGRATE);
                 playSoundsIfNearby(DISINTEGRATE, 27, false);
+            }
+            else {
+                if (getSelf() instanceof ServerPlayer SP) {
+                    S2CPacketUtil.sendPlaySoundPacket(SP, this.getSelf().getId(), HIDE_TRACK_START);
+                }
             }
             isTrackingMemorizedScent = true;
             disintegrateAnimTicks = 0;
@@ -1622,6 +1734,11 @@ public class PowersKingNothing extends NewDashPreset {
             if (!isHiddenMode()) {
                 playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
             }
+            else {
+                if (getSelf() instanceof ServerPlayer SP) {
+                    S2CPacketUtil.sendPlaySoundPacket(SP, this.getSelf().getId(), HIDE_TRACK_END);
+                }
+            }
             setPowerNone();
         }
         return true;
@@ -1644,6 +1761,11 @@ public class PowersKingNothing extends NewDashPreset {
             this.theTicker = 0;
             if (!isHiddenMode()) {
                 playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
+            }
+            else {
+                if (getSelf() instanceof ServerPlayer SP) {
+                    S2CPacketUtil.sendPlaySoundPacket(SP, this.getSelf().getId(), HIDE_TRACK_END);
+                }
             }
             setPowerNone();
         }
@@ -1831,7 +1953,7 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public void tryPhaseInteractMob(StandEntity stand, AABB bb1, AABB bb2) {
-        double yShrink = 0.6;
+        double yShrink = 0.4;
         bb1 = bb1.contract(0, yShrink, 0).contract(0, -yShrink, 0);
         bb2 = bb2.contract(0, yShrink, 0).contract(0, -yShrink, 0);
 
@@ -2400,6 +2522,11 @@ public class PowersKingNothing extends NewDashPreset {
                 playSoundsIfNearby(DISINTEGRATE, 27, true);
                 animateStand(KingNothingEntity.DISINTEGRATE);
             }
+            else {
+                if (getSelf() instanceof ServerPlayer SP) {
+                    S2CPacketUtil.sendPlaySoundPacket(SP, this.getSelf().getId(), HIDE_TRACK_START);
+                }
+            }
             disintegrateAnimTicks = 0;
         }
         return true;
@@ -2410,12 +2537,14 @@ public class PowersKingNothing extends NewDashPreset {
             Entity ent = MainUtil.getTargetEntity(this.getSelf(), SMELL_RANGE, 0);
             if (ent instanceof LivingEntity LE && !MainUtil.isMobSniffBlacklisted(ent.getType())) {
                 setMemorizedScent(LE);
-                if (this.getSelf() instanceof ServerPlayer pl) {
-                    S2CPacketUtil.sendPlaySoundPacket(pl, this.getSelf().getId(), SNIFF);
-                }
-                if (this.getSelf() instanceof Player PE) {
-                    S2CPacketUtil.sendGenericIntToClientPacket(PE, PacketDataIndex.S2C_KN_SYNC_SMELL_ENTITY, ent.getId());
-                    PE.displayClientMessage(LE.getName().copy().withStyle(ChatFormatting.DARK_PURPLE), true);
+                if (this.getSelf() instanceof ServerPlayer PL) {
+                    S2CPacketUtil.sendPlaySoundPacket(PL, this.getSelf().getId(), SNIFF);
+                    S2CPacketUtil.sendGenericIntToClientPacket(PL, PacketDataIndex.S2C_KN_SYNC_SMELL_ENTITY, ent.getId());
+                    Component display = LE.getName();
+                    if (LE instanceof CloneEntity CE) {
+                        display = CE.getPlayer().getName();
+                    }
+                    PL.displayClientMessage(display.copy().withStyle(ChatFormatting.DARK_PURPLE), true);
                 }
             }
         }

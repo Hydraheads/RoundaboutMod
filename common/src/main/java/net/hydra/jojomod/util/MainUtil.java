@@ -123,6 +123,7 @@ import java.util.function.Predicate;
 public class MainUtil {
 
     public static boolean isClient = false;
+    public static boolean summonPunch = false;
 
     public static boolean isClient() {
         return isClient;
@@ -1486,7 +1487,15 @@ public class MainUtil {
         }
         return stack;
     }
+    public static boolean hasSuit(Entity mob) {
+        if (mob instanceof LivingEntity LE
+                && ((StandUser) LE).roundabout$getStandPowers() instanceof PowersWhiteAlbum PWA &&
+                PWA.hasStandActive(LE)) {
+            return true;
+        }
 
+        return false;
+    }
     public static boolean canFreeze(Entity mob) {
         if (mob instanceof LivingEntity LE
                 && ((StandUser) LE).roundabout$getStandPowers() instanceof PowersWhiteAlbum PWA &&
@@ -2873,7 +2882,7 @@ public class MainUtil {
     public static boolean isArmorBypassingButNotShieldBypassing(DamageSource sauce, Entity target) {
         if (sauce.is(ModDamageTypes.STAND) || sauce.is(ModDamageTypes.CORPSE)
                 || sauce.is(ModDamageTypes.RIPPER_EYES)
-                || sauce.is(ModDamageTypes.STAND_BRAWL)
+                || sauce.is(ModDamageTypes.STAND_BRAWL) || sauce.is(ModDamageTypes.BAD_COMPANY_BULLET)
                 || sauce.is(ModDamageTypes.VAMPIRE) || sauce.is(ModDamageTypes.HAMON) ||
                 (sauce.is(ModDamageTypes.MARTIAL_ARTS) && getReducedDamage(target))
                 || sauce.is(ModDamageTypes.EXPLOSIVE_STAND) || sauce.is(ModDamageTypes.EXPLOSIVE_STAND_SNEAK) || sauce.is(ModDamageTypes.HEEL_SPIKE) ||
@@ -4452,6 +4461,14 @@ public class MainUtil {
             ((StandUser) player).roundabout$setJumpImunityTicks(data);
         } else if (context == PacketDataIndex.INT_MOLD_GOING_DOWN) {
             ((StandUser) player).roundabout$setGoingDown(data == 1);
+        } else if (context == PacketDataIndex.D4C_ORDER_MINION) {
+            if (((StandUser) player).roundabout$getStandPowers() instanceof
+            PowersD4C powersD4C){
+                Entity entity = player.level().getEntity(data);
+                if (entity instanceof D4CCloneEntity d4CClone){
+                    powersD4C.taskMinion(d4CClone);
+                }
+            }
         } else if (context == PacketDataIndex.INT_VAMPIRE_SKILL_BUY) {
             VampireData vdata = ((IPlayerEntity) player).rdbt$getVampireData();
             if (vdata.getPoints() > 0) {

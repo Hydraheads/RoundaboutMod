@@ -116,7 +116,10 @@ public class MoldSporesEntity extends StandEntity {
         for (int j = 0; j < damages.size(); j++) {
             if (Objects.nonNull(this.getUser())) {
                 Entity entity = damages.get(j);
-                if (entity instanceof LivingEntity) {
+                if (entity instanceof LivingEntity LV) {
+                    if (PowerTypes.isInADifferentExistenceNoTE(this,LV)) {
+                        continue;
+                    }
                 byte skin = PowersGreenDay.PART_FIVE_GREEN_DAY;
                 if (StandUU.roundabout$getStandPowers() instanceof PowersGreenDay PGD) {
                     skin = PGD.standSkin;
@@ -135,13 +138,13 @@ public class MoldSporesEntity extends StandEntity {
                 color = PGD.getMoldParticleColor();
                 dustColor = PGD.getFloatDustParticleColor();
             }
-            ((ServerLevel) this.level()).sendParticles(ColorParticleOptions.fromPackedColor(ModParticles.MOLD_DUST, color),
+            MainUtil.sendParticlesIfPossible(this,this.level(),ColorParticleOptions.fromPackedColor(ModParticles.MOLD_DUST, color),
                     this.getX(),
                     this.getY(),
                     this.getZ(),
                     (int) (((int) range ^ 3) * 0.5) + 1, range / 2, range / 2, range / 2, 0.005);
 
-            ((ServerLevel) this.level()).sendParticles(new DustParticleOptions(dustColor, 2f),
+            MainUtil.sendParticlesIfPossible(this,this.level(),new DustParticleOptions(dustColor, 2f),
                     this.getX(),
                     this.getY(),
                     this.getZ(),
@@ -170,7 +173,7 @@ public class MoldSporesEntity extends StandEntity {
                 boolean isStand = (entity instanceof StandEntity);
                 boolean isBoss = (MainUtil.isBossMob(entity));
 
-                if (entity instanceof LivingEntity && User != null) {
+                if (entity instanceof LivingEntity LV && User != null) {
 
                     if (!((StandUser) entity).roundabout$getStandPowers().isStoppingTime()
                             && !((StandUser) entity).roundabout$isBubbleEncased()
@@ -196,7 +199,7 @@ public class MoldSporesEntity extends StandEntity {
                             int color = ((PowersGreenDay) ((StandUser) User).roundabout$getStandPowers()).getMoldParticleColor();
                             double width = entity.getBbWidth() / 2;
                             double height = entity.getBbHeight() / 2;
-                            ((ServerLevel) level()).sendParticles(
+                            MainUtil.sendParticlesIfPossible(this,this.level(),
                                     ColorParticleOptions.fromPackedColor(ModParticles.MOLD, color), entity.getX(),
                                     (entity.getY() + height / 2), entity.getZ(), 13, width, height, width, 0);
 
@@ -213,11 +216,11 @@ public class MoldSporesEntity extends StandEntity {
                                     damage = 4;
                                 }
                                 damage = (int) (damage * (fallDistance * 0.6F));
-                                if (!(fallDistance > ClientNetworking.getAppropriateConfig().greenDaySettings.playerMinFalldistance || !(entity instanceof Player))){
+                                if ((!(fallDistance > ClientNetworking.getAppropriateConfig().greenDaySettings.playerMinFalldistance) && (entity instanceof Player))){
                                     damage=0.1;
                                 }
                                 entity.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.DISINTEGRATION), (float) (damage * (ClientNetworking.getAppropriateConfig().greenDaySettings.moldDMGPlayersMultiplier / 100F)));
-                                ((StandUser)entity).roundabout$setJumpImunityTicks(10);
+                                ((StandUser)entity).roundabout$setJumpImunityTicks(4);
                                 if (!entity.isAlive()) {
                                     range += 2;
                                     if (lifetime_add > 0) {

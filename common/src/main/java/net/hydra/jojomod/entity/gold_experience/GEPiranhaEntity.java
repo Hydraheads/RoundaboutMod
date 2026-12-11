@@ -135,15 +135,6 @@ public class GEPiranhaEntity extends Piranha implements GELifeform {
         return closestTarget;
     }
 
-    private boolean isValidTarget(LivingEntity entity) {
-        return entity != this
-                && (this.creatorUUID != null && !this.creatorUUID.equals(entity.getUUID()))
-                && entity.isAlive()
-                && (entity instanceof Mob || entity instanceof Player)
-                && !(entity instanceof GELifeform)
-                && !(entity instanceof StandEntity);
-    }
-
     @Override
     public boolean doHurtTarget(Entity target) {
         if (super.doHurtTarget(target)) {

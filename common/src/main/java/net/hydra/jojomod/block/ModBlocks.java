@@ -239,6 +239,8 @@ public class ModBlocks {
     public static Block GINKGO_FALLEN_LEAVES;
     public static Block DIVINATION_TABLE;
     public static BlockEntityType<DivinationTableBlockEntity> DIVINATION_TABLE_BLOCK_ENTITY;
+    public static Block SUPERFLY_BLOCK;
+    public static BlockEntityType<SuperflyBlockEntity> SUPERFLY_BLOCK_ENTITY;
 
     public static Block GAMBLING_TABLE;
     public static final EnumProperty<GamblingTablePart> GAMBLING_TABLE_PART = EnumProperty.create("part", GamblingTablePart.class);
@@ -1311,6 +1313,14 @@ public class ModBlocks {
                     .sound(SoundType.WOOD)
                     .noOcclusion()
                     .ignitedByLava()
+    );
+
+    public static Block SUPERFLY_BLOCK_PROPERTIES = new SuperflyBlock(
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(2.0F)
+                    .sound(SoundType.STONE)
+                    .noOcclusion()
     );
 
     public static List<String> dontGenState = new ArrayList<String>();
