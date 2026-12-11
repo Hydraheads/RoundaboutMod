@@ -1700,20 +1700,20 @@ public class PowersPlanetWaves extends NewDashPreset {
         byte skn = ((StandUser) getSelf()).roundabout$getStandSkin();
 
         return switch (skn) {
-            case PlanetWavesEntity.EXILED -> 10;
-            case PlanetWavesEntity.COCONUT -> 9;
-            case PlanetWavesEntity.GRAPESODA -> 8;
-            case PlanetWavesEntity.COSMIC -> 7;
-            case PlanetWavesEntity.OCEAN_WAVES -> 6;
-            case PlanetWavesEntity.SYMPHONY_WAVES -> 11;
-            case PlanetWavesEntity.GREEN_SKIN -> 5;
-            case PlanetWavesEntity.PURPLE_SKIN -> 4;
-            case PlanetWavesEntity.BLUE_SKIN -> 12;
-            case PlanetWavesEntity.SPARTA2 -> 3;//StandFireType.BLUE.id;
-            case PlanetWavesEntity.MANGA_SKIN -> 13;
-            case PlanetWavesEntity.HALLOWEEN -> 14;
-            case PlanetWavesEntity.SPARTA -> 2;
-            default -> 1;
+            case PlanetWavesEntity.EXILED -> 10;//
+            case PlanetWavesEntity.COCONUT -> 9;//
+            case PlanetWavesEntity.GRAPESODA -> 8;//
+            case PlanetWavesEntity.COSMIC -> 7;//
+            case PlanetWavesEntity.OCEAN_WAVES -> 6;//
+            case PlanetWavesEntity.SYMPHONY_WAVES -> 11;//
+            case PlanetWavesEntity.GREEN_SKIN -> 5;//
+            case PlanetWavesEntity.PURPLE_SKIN -> 4;//
+            case PlanetWavesEntity.BLUE_SKIN -> 12;//
+            case PlanetWavesEntity.SPARTA2 -> 3;//
+            case PlanetWavesEntity.MANGA_SKIN -> 13;//
+            case PlanetWavesEntity.HALLOWEEN -> 14;//
+            case PlanetWavesEntity.SPARTA -> 2;//
+            default -> 1;//
         };
     }
 }

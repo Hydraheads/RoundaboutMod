@@ -349,30 +349,15 @@ public class ForgeParticles {
             "black_sabbath_idle_ripple",
             () -> new SimpleParticleType(true)
     );
-    public static final RegistryObject<SimpleParticleType> PW_FIREBALL_EXPLOSION = PARTICLES.register(
+    public static final RegistryObject<ParticleType<ColorParticleOptions>> PW_FIREBALL_EXPLOSION = PARTICLES.register(
             "pw_fireball_explosion",
-            () -> new SimpleParticleType(true)
-    );
-    public static final RegistryObject<SimpleParticleType> PW_BLASTWAVE_EXPLOSION = PARTICLES.register(
+            () -> createColorParticleType(true));
+    public static final RegistryObject<ParticleType<ColorParticleOptions>> PW_BLASTWAVE_EXPLOSION = PARTICLES.register(
             "pw_blastwave_explosion",
-            () -> new SimpleParticleType(true)
-    );
-    public static final RegistryObject<SimpleParticleType> PW_MUSHROOM_EXPLOSION = PARTICLES.register(
+            () -> createColorParticleType(true));
+    public static final RegistryObject<ParticleType<ColorParticleOptions>> PW_MUSHROOM_EXPLOSION = PARTICLES.register(
             "pw_mushroom_explosion",
-            () -> new SimpleParticleType(true)
-    );
-    public static final RegistryObject<SimpleParticleType> PW_BLUE_FIREBALL_EXPLOSION = PARTICLES.register(
-            "pw_blue_fireball_explosion",
-            () -> new SimpleParticleType(true)
-    );
-    public static final RegistryObject<SimpleParticleType> PW_BLUE_BLASTWAVE_EXPLOSION = PARTICLES.register(
-            "pw_blue_blastwave_explosion",
-            () -> new SimpleParticleType(true)
-    );
-    public static final RegistryObject<SimpleParticleType> PW_BLUE_MUSHROOM_EXPLOSION = PARTICLES.register(
-            "pw_blue_mushroom_explosion",
-            () -> new SimpleParticleType(true)
-    );
+            () -> createColorParticleType(true));
 
     public static final RegistryObject<ParticleType<ColorParticleOptions>> PURPLE_HAZE_SMOKE =
             PARTICLES.register("purple_haze_smoke", () -> createColorParticleType(true));

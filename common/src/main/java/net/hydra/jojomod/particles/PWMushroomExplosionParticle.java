@@ -2,6 +2,7 @@ package net.hydra.jojomod.particles;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
+import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 
 public class PWMushroomExplosionParticle extends SimpleAnimatedParticle {
@@ -29,13 +30,18 @@ public class PWMushroomExplosionParticle extends SimpleAnimatedParticle {
         return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
     }
 
-    public static class Provider implements ParticleProvider<SimpleParticleType> {
+    public static class Provider implements ParticleProvider<ColorParticleOptions> {
         private final SpriteSet sprites;
 
         public Provider(SpriteSet $$0) { this.sprites = $$0;}
 
-        public Particle createParticle(SimpleParticleType $$0, ClientLevel $$1, double $$2, double $$3, double $$4, double $$5, double $$6, double $$7) {
-            return new PWMushroomExplosionParticle($$1, $$2, $$3, $$4, $$5, $$6, $$7, this.sprites);
+        @Override
+        public Particle createParticle(ColorParticleOptions options, ClientLevel level,
+                                       double x, double y, double z, double xd, double yd, double zd) {
+            PWMushroomExplosionParticle particle = new PWMushroomExplosionParticle(level, x, y, z, xd, yd, zd, sprites);
+            particle.setColor(options.getR(), options.getG(), options.getB());
+            particle.setFadeColor(0x1A1A1A);
+            return particle;
         }
     }
 }

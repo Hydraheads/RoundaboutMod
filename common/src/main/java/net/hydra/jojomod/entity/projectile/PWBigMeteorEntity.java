@@ -6,11 +6,14 @@ import net.hydra.jojomod.entity.FireProjectile;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.UnburnableProjectile;
 import net.hydra.jojomod.entity.stand.PlanetWavesEntity;
+import net.hydra.jojomod.entity.stand.PurpleHazeEntity;
+import net.hydra.jojomod.entity.substand.PurpleSmokeEntity;
 import net.hydra.jojomod.event.ModGamerules;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.particles.ColorParticleOptions;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersMagiciansRed;
 import net.hydra.jojomod.stand.powers.PowersPlanetWaves;
@@ -18,12 +21,10 @@ import net.hydra.jojomod.util.ExplosionUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.gravity.GravityAPI;
 import net.hydra.jojomod.util.gravity.RotationUtil;
+import net.minecraft.client.particle.SplashParticle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.particles.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -40,6 +41,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
+import org.joml.Vector3f;
 
 import java.util.List;
 import java.util.UUID;
@@ -58,6 +60,25 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
     public boolean canBeHitByProjectile() {
         return false;
     }
+
+    public static final java.util.Map<Byte, Integer> SKIN_COLORS = new java.util.HashMap<>();
+    static {
+        SKIN_COLORS.put((byte) 1, 0xffa200);//
+        SKIN_COLORS.put((byte) 2, 0x01bdff);
+        SKIN_COLORS.put((byte) 3, 0x01bdff);
+        SKIN_COLORS.put((byte) 4, 0xe926ff);//
+        SKIN_COLORS.put((byte) 5, 0x00ffae);//
+        SKIN_COLORS.put((byte) 6, 0x61efe8);
+        SKIN_COLORS.put((byte) 7, 0x2713b9);//
+        SKIN_COLORS.put((byte) 8, 0xe926ff);//
+        SKIN_COLORS.put((byte) 9, 0x61efe8);//
+        SKIN_COLORS.put((byte) 10, 0xededed);//
+        SKIN_COLORS.put((byte) 11, 0x61efe8);//
+        SKIN_COLORS.put((byte) 12, 0x01bdff);//
+        SKIN_COLORS.put((byte) 13, 0xffa200);//
+        SKIN_COLORS.put((byte) 14, 0xcbe122);//
+    }
+    public static final int DEFAULT_WAVE_COLOR = 0xffa200;
 
     private static final EntityDataAccessor<Integer> USER_ID = SynchedEntityData.defineId(PWBigMeteorEntity.class, EntityDataSerializers.INT);
 
@@ -547,19 +568,27 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
                 );
 
                 if (!slowing) {
-                    //ExplosionUtil.explodeEffects(this.position(), this.level(), ModParticles.PW_FIREBALL_EXPLOSION, 0.35f);
+                    byte skn = this.getSkin();
+                    int color = SKIN_COLORS.getOrDefault(skn, DEFAULT_WAVE_COLOR);
+
                     ((ServerLevel) this.level()).sendParticles(
-                            this.getFireballEXPLOSIONParticle(),
+                            ColorParticleOptions.fromPackedColor(getFireballEXPLOSIONParticle(), color),
                             this.getX(), this.getY(), this.getZ(),
                             1, 0.005, 0.01, 0.005, 0.02
                     );
-                    //ExplosionUtil.explodeEffects(this.position(), this.level(), ModParticles.PW_BLASTWAVE_EXPLOSION, 0.35f);
                     ((ServerLevel) this.level()).sendParticles(
-                            this.getBlastwaveEXPLOSIONParticle(),
+                            ColorParticleOptions.fromPackedColor(getBlastwaveEXPLOSIONParticle(), color),
                             this.getX(), this.getY(), this.getZ(),
                             1, 0.005, 0.01, 0.005, 0.02
                     );
-                    ExplosionUtil.explodeEffects(this.position(), this,  this.getMushroomEXPLOSIONParticle(), 1.75f);
+                    ((ServerLevel) this.level()).sendParticles(
+                            ColorParticleOptions.fromPackedColor(getMushroomEXPLOSIONParticle(), color),
+                            this.getX(), this.getY(), this.getZ(),
+                            1, 0.005, 0.01, 0.005, 0.02
+                    );
+                        MainUtil.sendParticlesIfPossible(this, this.level(), new DustParticleOptions(new Vector3f(0.02F, 0.02F, 0.04F), 2f),
+                                this.getX(), this.getY() + 1.0f, this.getZ(),
+                                (int) Math.floor(18 * 0.66), 1.75f, 1.75f + 0.9, 1.75f, 0.001);
                 }
 
 
@@ -745,13 +774,13 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
         }
         return standUser;
     }
-    public SimpleParticleType getFireballEXPLOSIONParticle(){
+    public ParticleType getFireballEXPLOSIONParticle(){
        return ModParticles.PW_FIREBALL_EXPLOSION;
     }
-    public SimpleParticleType getBlastwaveEXPLOSIONParticle(){
+    public ParticleType getBlastwaveEXPLOSIONParticle(){
         return ModParticles.PW_BLASTWAVE_EXPLOSION;
     }
-    public SimpleParticleType getMushroomEXPLOSIONParticle(){
+    public ParticleType getMushroomEXPLOSIONParticle(){
         return ModParticles.PW_MUSHROOM_EXPLOSION;
     }
 }
