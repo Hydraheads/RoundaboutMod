@@ -116,18 +116,18 @@ public class BadCompanyDefenseScreen extends Screen {
         int XBase = 40;
 
         //selectionButtons.add(new TroopSelect(EMPTY, centerX, centerY-85,Component.translatable("roundabout.troop_formation.remove")));
-        selectionButtons.add(new TroopSelect(INFANTRYMEN, centerX+XBase, centerY+40,Component.translatable("roundabout.troop_formation.infantrymen")));
-        selectionButtons.add(new TroopSelect(INFANTRY_BUNDLE, centerX+XBase+offsetButton, centerY+40,Component.translatable("roundabout.troop_formation.infantry_bundle")));
-        selectionButtons.add(new TroopSelect(TANK, centerX+XBase, centerY+40+offsetButton,Component.translatable("roundabout.troop_formation.tank")));
-        selectionButtons.add(new TroopSelect(PLANE, centerX+XBase+offsetButton, centerY+40+offsetButton,Component.translatable("roundabout.troop_formation.plane")));
+        selectionButtons.add(new TroopSelect(INFANTRYMEN, centerX+XBase, centerY+40,Component.translatable("roundabout.troop_formation.infantrymen").withStyle(ChatFormatting.GREEN)));
+        selectionButtons.add(new TroopSelect(INFANTRY_BUNDLE, centerX+XBase+offsetButton, centerY+40,Component.translatable("roundabout.troop_formation.infantry_bundle").withStyle(ChatFormatting.GREEN)));
+        selectionButtons.add(new TroopSelect(TANK, centerX+XBase, centerY+40+offsetButton,Component.translatable("roundabout.troop_formation.tank").withStyle(ChatFormatting.GREEN)));
+        selectionButtons.add(new TroopSelect(PLANE, centerX+XBase+offsetButton, centerY+40+offsetButton,Component.translatable("roundabout.troop_formation.plane").withStyle(ChatFormatting.GREEN)));
 
-        actionButtons.add(new ActionButton(SAVE, centerX+XBase+offsetButton, centerY-18,Component.translatable("roundabout.troop_formation.save"), FORMATION_SCREEN) {
+        actionButtons.add(new ActionButton(SAVE, centerX+XBase+offsetButton, centerY-18,Component.translatable("roundabout.troop_formation.save").withStyle(ChatFormatting.GOLD), FORMATION_SCREEN) {
             @Override public void onPressed() { currentScreen = SAVE_SCREEN; }
         });
-        actionButtons.add(new ActionButton(LOAD, centerX+XBase+offsetButton, centerY-18-offsetButton,Component.translatable("roundabout.troop_formation.save"), FORMATION_SCREEN) {
+        actionButtons.add(new ActionButton(LOAD, centerX+XBase+offsetButton, centerY-18-offsetButton,Component.translatable("roundabout.troop_formation.load").withStyle(ChatFormatting.GOLD), FORMATION_SCREEN) {
             @Override public void onPressed() { currentScreen = LOAD_SCREEN; }
         });
-        actionButtons.add(new ActionButton(ACTIVATE, centerX+XBase+offsetButton, centerY+40-offsetButton-4,Component.translatable("roundabout.troop_formation.activate"), FORMATION_SCREEN) {
+        actionButtons.add(new ActionButton(ACTIVATE, centerX+XBase+offsetButton, centerY+40-offsetButton-4,Component.translatable("roundabout.troop_formation.activate").withStyle(ChatFormatting.GOLD), FORMATION_SCREEN) {
             @Override
             public void onPressed() {
                 Player pl = Minecraft.getInstance().player;
@@ -137,7 +137,7 @@ public class BadCompanyDefenseScreen extends Screen {
                 }
             }
         });
-        actionButtons.add(new ActionButton(CLEAR, centerX+XBase+offsetButton, centerY-30-offsetButton-24,Component.translatable("roundabout.troop_formation.clear"), FORMATION_SCREEN) {
+        actionButtons.add(new ActionButton(CLEAR, centerX+XBase+offsetButton, centerY-30-offsetButton-24,Component.translatable("roundabout.troop_formation.clear").withStyle(ChatFormatting.RED), FORMATION_SCREEN) {
             @Override
             public void onPressed() {
                 for (PositionLocation pos : positions) { pos.setValue(EMPTY); }
@@ -147,7 +147,7 @@ public class BadCompanyDefenseScreen extends Screen {
                 totalTroops = 0;
             }
         });
-        actionButtons.add(new ActionButton(CLOSE, centerX+XBase+offsetButton, centerY-30-offsetButton-26-21,Component.translatable("roundabout.troop_formation.close"), FORMATION_SCREEN) {
+        actionButtons.add(new ActionButton(CLOSE, centerX+XBase+offsetButton, centerY-30-offsetButton-26-21,Component.translatable("roundabout.troop_formation.close").withStyle(ChatFormatting.RED), FORMATION_SCREEN) {
             @Override
             public void onPressed() { exitDefenseScreen(); }
         });
@@ -157,15 +157,15 @@ public class BadCompanyDefenseScreen extends Screen {
         int pos3 = (this.width / 2)+10-10;
         int pos4 = (this.width / 2)+31-10;
 
-        saveButtons.add(new ActionButton(SAVE, pos1, centerY-14,Component.translatable("roundabout.troop_formation.save"), 1, SAVE_SCREEN));
-        saveButtons.add(new ActionButton(SAVE, pos2, centerY-14,Component.translatable("roundabout.troop_formation.save"), 2, SAVE_SCREEN));
-        saveButtons.add(new ActionButton(SAVE, pos3, centerY-14,Component.translatable("roundabout.troop_formation.save"), 3, SAVE_SCREEN));
-        saveButtons.add(new ActionButton(SAVE, pos4, centerY-14,Component.translatable("roundabout.troop_formation.save"), 4, SAVE_SCREEN));
+        saveButtons.add(new ActionButton(SAVE, pos1, centerY-14,Component.translatable("roundabout.troop_formation.save_1").withStyle(ChatFormatting.GOLD), 1, SAVE_SCREEN));
+        saveButtons.add(new ActionButton(SAVE, pos2, centerY-14,Component.translatable("roundabout.troop_formation.save_2").withStyle(ChatFormatting.GOLD), 2, SAVE_SCREEN));
+        saveButtons.add(new ActionButton(SAVE, pos3, centerY-14,Component.translatable("roundabout.troop_formation.save_3").withStyle(ChatFormatting.GOLD), 3, SAVE_SCREEN));
+        saveButtons.add(new ActionButton(SAVE, pos4, centerY-14,Component.translatable("roundabout.troop_formation.save_4").withStyle(ChatFormatting.GOLD), 4, SAVE_SCREEN));
 
-        loadButtons.add(new ActionButton(LOAD, pos1, centerY-14,Component.translatable("roundabout.troop_formation.load"), 1, LOAD_SCREEN));
-        loadButtons.add(new ActionButton(LOAD, pos2, centerY-14,Component.translatable("roundabout.troop_formation.load"), 2, LOAD_SCREEN));
-        loadButtons.add(new ActionButton(LOAD, pos3, centerY-14,Component.translatable("roundabout.troop_formation.load"), 3, LOAD_SCREEN));
-        loadButtons.add(new ActionButton(LOAD, pos4, centerY-14,Component.translatable("roundabout.troop_formation.load"), 4, LOAD_SCREEN));
+        loadButtons.add(new ActionButton(LOAD, pos1, centerY-14,Component.translatable("roundabout.troop_formation.load_1").withStyle(ChatFormatting.GOLD), 1, LOAD_SCREEN));
+        loadButtons.add(new ActionButton(LOAD, pos2, centerY-14,Component.translatable("roundabout.troop_formation.load_2").withStyle(ChatFormatting.GOLD), 2, LOAD_SCREEN));
+        loadButtons.add(new ActionButton(LOAD, pos3, centerY-14,Component.translatable("roundabout.troop_formation.load_3").withStyle(ChatFormatting.GOLD), 3, LOAD_SCREEN));
+        loadButtons.add(new ActionButton(LOAD, pos4, centerY-14,Component.translatable("roundabout.troop_formation.load_4").withStyle(ChatFormatting.GOLD), 4, LOAD_SCREEN));
 
         closeOptions = new CloseActions((this.width / 2)+45, (this.height / 2) - 22);
 
@@ -393,7 +393,7 @@ public class BadCompanyDefenseScreen extends Screen {
 
         if (toolTip != null) {
             List<Component> compList = Lists.newArrayList();
-            compList.add(toolTip.copy().withStyle(ChatFormatting.GREEN));
+            compList.add(toolTip.copy());
             guiGraphics.renderTooltip(font, compList, Optional.empty(), i, j);
         }
 
@@ -630,7 +630,9 @@ public class BadCompanyDefenseScreen extends Screen {
             this.id = id;
         }
 
-        public Component getName() {return name; }
+        public Component getName() {
+            return name;
+        }
 
         @Override
         protected void renderWidget(GuiGraphics guiGraphics, int i, int i1, float v) {
