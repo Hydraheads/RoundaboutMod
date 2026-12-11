@@ -3182,6 +3182,9 @@
   "leveling.roundabout.levelup.max.memory": "Max Development: New Memory Slot!",
   "leveling.roundabout.requiem_failed": "You're still not worthy...",
 
+  "leveling.roundabout.levelup.max.both_and_troop_limit": "Max Development: New Ability, Skin & Troop Amount!",
+  "leveling.roundabout.levelup.both_and_troop_limit": "Stand Development: New Ability, Skin & Troop Amount!",
+
   "leveling.roundabout.levelup.vampire": "You Became Stronger, Skill Point Unlocked!",
 
   "leveling.roundabout.spin_select_path": "Select A Path",

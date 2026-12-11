@@ -292,7 +292,7 @@ public class BadCompanyDefenseScreen extends Screen {
 
         guiGraphics.drawCenteredString(this.font, str , k, l - 104, -1);
 
-        Component limit = Component.literal(totalTroops + "/" + PowersBadCompany.getTroopLimit());
+        Component limit = Component.literal(totalTroops + "/" + getTroopLimit());
         guiGraphics.setColor(0.75f, 1, 0.85f, 1);
         guiGraphics.drawString(this.font, limit, k - 114 + 160, l-75, -1);
         guiGraphics.setColor(1, 1, 1, 1);
@@ -371,6 +371,13 @@ public class BadCompanyDefenseScreen extends Screen {
             guiGraphics.setColor(1, 1, 1, 1);
         }
 
+    }
+
+    private int getTroopLimit() {
+        if (((StandUser)Minecraft.getInstance().player).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
+            return PBC.getTroopLimit();
+        }
+        return 20;
     }
 
     private void selectCurrentHoveredTroop(boolean safeSelect) {
@@ -525,7 +532,7 @@ public class BadCompanyDefenseScreen extends Screen {
 
             if (value == EMPTY) { return true;}
 
-            if (totalTroops + 1 > PowersBadCompany.getTroopLimit()) { return false; }
+            if (totalTroops + 1 > getTroopLimit()) { return false; }
 
             if (value == INFANTRYMEN || value == INFANTRY_BUNDLE) {
 

@@ -276,7 +276,7 @@ public class BadCompanyTankMisselEntity extends AbstractArrow  implements ITrail
         }
 
         float degrees = MainUtil.getLookAtEntityYaw(this, $$1);
-        float force = 1.5F;
+        float force = 1.15F;
 
 
         Entity $$4 = this.getOwner();
@@ -286,7 +286,7 @@ public class BadCompanyTankMisselEntity extends AbstractArrow  implements ITrail
         }
 
 
-        float damage =  1.5f;
+        float damage =  1.25f;
 
 
         if ($$1.hurt($$5,damage)) {
@@ -318,8 +318,14 @@ public class BadCompanyTankMisselEntity extends AbstractArrow  implements ITrail
                 }
 
                 this.doPostHurtEffects($$7);
+                if (getOwner() != null && Math.random() < 0.75) {
+                    if (((StandUser) getOwner()).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
+                        PBC.addEXP(2, $$7);
+                    }
+                }
             }
-            this.playSound(ModSounds.RATT_DART_IMPACT_EVENT, 1.0F, (this.random.nextFloat() * 0.2F + 0.9F));
+
+            //this.playSound(ModSounds.RATT_DART_IMPACT_EVENT, 1.0F, (this.random.nextFloat() * 0.2F + 0.9F));
         } else {
             //Force is halved if blocked
             force *= 0.6F;
