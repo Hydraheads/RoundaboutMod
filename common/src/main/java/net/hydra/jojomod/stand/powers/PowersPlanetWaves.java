@@ -4,6 +4,8 @@ import com.google.common.collect.Lists;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
+import net.hydra.jojomod.entity.projectile.PWBigStarEntity;
+import net.hydra.jojomod.entity.projectile.PWStarEntity;
 import net.hydra.jojomod.entity.stand.*;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.item.MaxStandDiscItem;
@@ -64,6 +66,10 @@ public class PowersPlanetWaves extends NewDashPreset {
             byte skin = ((StandUser) PE).roundabout$getStandSkin();
             if (skin == PlanetWavesEntity.COSMIC) {
                 return ModEntities.PLANET_WAVES_COSMIC.create(this.getSelf().level());
+            } else if (skin == PlanetWavesEntity.COCONUT){
+                return ModEntities.PLANET_WAVES_COCONUT.create(this.getSelf().level());
+            }else if (skin == PlanetWavesEntity.EXILED){
+                return ModEntities.PLANET_WAVES_EXILED.create(this.getSelf().level());
             }
         }
         return ModEntities.PLANET_WAVES.create(this.getSelf().level());
@@ -114,37 +120,21 @@ public class PowersPlanetWaves extends NewDashPreset {
                     $$1.add(PlanetWavesEntity.PURPLE_SKIN);
                     $$1.add(PlanetWavesEntity.GREEN_SKIN);
                     $$1.add(PlanetWavesEntity.HALLOWEEN);
+                    $$1.add(PlanetWavesEntity.GRAPESODA);
                 }
                 if (Level > 2 || bypass) {
-                    $$1.add(PlanetWavesEntity.GRAPESODA);
                     $$1.add(PlanetWavesEntity.OCEAN_WAVES);
                     $$1.add(PlanetWavesEntity.SYMPHONY_WAVES);
+                    $$1.add(PlanetWavesEntity.COCONUT);
                 }
                 if (Level > 3 || bypass) {
                     $$1.add(PlanetWavesEntity.SPARTA);
                     $$1.add(PlanetWavesEntity.SPARTA2);
+                    $$1.add(PlanetWavesEntity.EXILED);
                 }
                 if (((IPlayerEntity) PE).roundabout$getUnlockedBonusSkin() || bypass) {
                     $$1.add(PlanetWavesEntity.COSMIC);
-                }/* if (Level > 4 || bypass){
-                $$1.add(MagiciansRedEntity.GREEN_SKIN);
-                $$1.add(MagiciansRedEntity.GREEN_ABLAZE);
-            } if (Level > 5 || bypass){
-                $$1.add(MagiciansRedEntity.BLUE_SKIN);
-                $$1.add(MagiciansRedEntity.BLUE_ABLAZE);
-                $$1.add(MagiciansRedEntity.BLUE_ACE_SKIN);
-                $$1.add(MagiciansRedEntity.SKELETAL);
-            } if (Level > 6 || bypass){
-                $$1.add(MagiciansRedEntity.JOJONIUM);
-                $$1.add(MagiciansRedEntity.JOJONIUM_ABLAZE);
-                $$1.add(MagiciansRedEntity.MAGMA_SKIN);
-                $$1.add(MagiciansRedEntity.DEBUT_SKIN);
-                $$1.add(MagiciansRedEntity.BETA);
-            } if (((IPlayerEntity)PE).roundabout$getUnlockedBonusSkin() || bypass){
-                $$1.add(MagiciansRedEntity.DREAD_BEAST_SKIN);
-                $$1.add(MagiciansRedEntity.DREAD_SKIN);
-                $$1.add(MagiciansRedEntity.DREAD_ABLAZE);
-            }*/
+                }
             }
 
             return $$1;
@@ -167,6 +157,8 @@ public class PowersPlanetWaves extends NewDashPreset {
             case HALLOWEEN  -> {return Component.translatable("skins.roundabout.planet_waves.halloween");}
             case COSMIC  -> {return Component.translatable("skins.roundabout.planet_waves.cosmic");}
             case GRAPESODA  -> {return Component.translatable("skins.roundabout.planet_waves.grapesoda");}
+            case COCONUT  -> {return Component.translatable("skins.roundabout.planet_waves.coconut");}
+            case EXILED  -> {return Component.translatable("skins.roundabout.planet_waves.exiled");}
         }
         return Component.translatable("skins.roundabout.planet_waves.base");
 
@@ -489,6 +481,10 @@ public class PowersPlanetWaves extends NewDashPreset {
         Vec3 direction = targetPos.subtract(spawnPos).normalize();
 
         PWMeteorEntity meteor = new PWMeteorEntity(this.self, level);
+        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+        if(skn == PlanetWavesEntity.EXILED){
+            meteor = new PWStarEntity(this.self, level);
+        }
         meteor.setTargetPos(targetPos);
         meteor.setUser(this.self);
         meteor.setOwner(this.self);
@@ -540,6 +536,12 @@ public class PowersPlanetWaves extends NewDashPreset {
         Vec3 direction = targetPos.subtract(spawnPos).normalize();
 
         PWMeteorEntity meteor = new PWMeteorEntity(this.self, level);
+        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+        if(skn == PlanetWavesEntity.EXILED){
+            meteor = new PWStarEntity(this.self, level);
+        }
+        System.out.println(meteor);
+
         meteor.setTargetPos(targetPos);
         meteor.setUser(this.self);
         meteor.setOwner(this.self);
@@ -604,6 +606,12 @@ public class PowersPlanetWaves extends NewDashPreset {
         Vec3 direction = targetPos.subtract(spawnPos).normalize();
 
         PWBigMeteorEntity meteor = new PWBigMeteorEntity(this.self, level);
+        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+        if(skn == PlanetWavesEntity.EXILED){
+            meteor = new PWBigStarEntity(this.self, level);
+        }
+
+        System.out.println(meteor);
 
         meteor.absMoveTo(spawnPos.x, spawnPos.y, spawnPos.z);
 
@@ -1692,6 +1700,8 @@ public class PowersPlanetWaves extends NewDashPreset {
             case PlanetWavesEntity.GREEN_SKIN, PlanetWavesEntity.GREEN_ABLAZE -> StandFireType.GREEN.id;
             case PlanetWavesEntity.DREAD_SKIN, PlanetWavesEntity.DREAD_ABLAZE, PlanetWavesEntity.DREAD_BEAST_SKIN -> StandFireType.DREAD.id;
             case PlanetWavesEntity.JOJONIUM, PlanetWavesEntity.JOJONIUM_ABLAZE -> StandFireType.CREAM.id;*/
+            case PlanetWavesEntity.EXILED -> 10;
+            case PlanetWavesEntity.COCONUT -> 9;
             case PlanetWavesEntity.GRAPESODA-> 8;
             case PlanetWavesEntity.COSMIC-> 7;
             case PlanetWavesEntity.OCEAN_WAVES,PlanetWavesEntity.SYMPHONY_WAVES -> 6;//ParticleTypes.SPLASH;
@@ -1709,7 +1719,7 @@ public class PowersPlanetWaves extends NewDashPreset {
     }
 
     public float getFireballDamage(Entity entity){
-        return 4F;
+        return 2.5F;
     }
 
     public float getBigMeteorDamage(Entity entity){
@@ -1720,12 +1730,11 @@ public class PowersPlanetWaves extends NewDashPreset {
         byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
 
         return switch (skn) {
-            //case PlanetWavesEntity.SPARTA
-            case PlanetWavesEntity.OCEAN_WAVES,PlanetWavesEntity.SYMPHONY_WAVES -> ParticleTypes.SPLASH;
+            case PlanetWavesEntity.OCEAN_WAVES,PlanetWavesEntity.SYMPHONY_WAVES, PlanetWavesEntity.COCONUT -> ParticleTypes.SPLASH;
             case PlanetWavesEntity.GREEN_SKIN,PlanetWavesEntity.HALLOWEEN -> ModParticles.GREEN_FLAME;
             case PlanetWavesEntity.PURPLE_SKIN, PlanetWavesEntity.GRAPESODA -> ModParticles.PURPLE_FLAME;
             case PlanetWavesEntity.BLUE_SKIN,PlanetWavesEntity.SPARTA,PlanetWavesEntity.SPARTA2 -> ModParticles.BLUE_FLAME;
-            case PlanetWavesEntity.MANGA_SKIN -> ModParticles.CREAM_FLAME;
+            case PlanetWavesEntity.MANGA_SKIN, PlanetWavesEntity.EXILED -> ModParticles.CREAM_FLAME;
             default -> ModParticles.ORANGE_FLAME;
         };
     }
@@ -1734,12 +1743,12 @@ public class PowersPlanetWaves extends NewDashPreset {
 
         return switch (skn) {
 
-           /* case PlanetWavesEntity.OCEAN_WAVES,PlanetWavesEntity.SYMPHONY_WAVES -> ParticleTypes.SPLASH;
+          /*  case PlanetWavesEntity.OCEAN_WAVES,PlanetWavesEntity.SYMPHONY_WAVES -> ParticleTypes.SPLASH;
             case PlanetWavesEntity.GREEN_SKIN,PlanetWavesEntity.HALLOWEEN -> ModParticles.GREEN_FLAME;
             case PlanetWavesEntity.PURPLE_SKIN, PlanetWavesEntity.GRAPESODA -> ModParticles.PURPLE_FLAME;
-            case PlanetWavesEntity.BLUE_SKIN,PlanetWavesEntity.SPARTA,PlanetWavesEntity.SPARTA2 -> ModParticles.BLUE_FLAME;
             case PlanetWavesEntity.MANGA_SKIN -> ModParticles.CREAM_FLAME;*/
-            case PlanetWavesEntity.BLUE_SKIN -> ModParticles.PW_BLUE_FIREBALL_EXPLOSION;
+
+            case PlanetWavesEntity.BLUE_SKIN,PlanetWavesEntity.SPARTA,PlanetWavesEntity.SPARTA2 -> ModParticles.PW_BLUE_FIREBALL_EXPLOSION;
             default -> ModParticles.PW_FIREBALL_EXPLOSION;
         };
     }
@@ -1751,9 +1760,9 @@ public class PowersPlanetWaves extends NewDashPreset {
             /*case PlanetWavesEntity.OCEAN_WAVES,PlanetWavesEntity.SYMPHONY_WAVES -> ParticleTypes.SPLASH;
             case PlanetWavesEntity.GREEN_SKIN,PlanetWavesEntity.HALLOWEEN -> ModParticles.GREEN_FLAME;
             case PlanetWavesEntity.PURPLE_SKIN, PlanetWavesEntity.GRAPESODA -> ModParticles.PURPLE_FLAME;
-            case PlanetWavesEntity.BLUE_SKIN,PlanetWavesEntity.SPARTA,PlanetWavesEntity.SPARTA2 -> ModParticles.BLUE_FLAME;
             case PlanetWavesEntity.MANGA_SKIN -> ModParticles.CREAM_FLAME;*/
-            case PlanetWavesEntity.BLUE_SKIN -> ModParticles.PW_BLUE_BLASTWAVE_EXPLOSION;
+
+            case PlanetWavesEntity.BLUE_SKIN,PlanetWavesEntity.SPARTA,PlanetWavesEntity.SPARTA2 -> ModParticles.PW_BLUE_BLASTWAVE_EXPLOSION;
             default -> ModParticles.PW_BLASTWAVE_EXPLOSION;
         };
     }
@@ -1762,12 +1771,12 @@ public class PowersPlanetWaves extends NewDashPreset {
 
         return switch (skn) {
 
-            /*case PlanetWavesEntity.OCEAN_WAVES,PlanetWavesEntity.SYMPHONY_WAVES -> ParticleTypes.SPLASH;
+           /* case PlanetWavesEntity.OCEAN_WAVES,PlanetWavesEntity.SYMPHONY_WAVES -> ParticleTypes.SPLASH;
             case PlanetWavesEntity.GREEN_SKIN,PlanetWavesEntity.HALLOWEEN -> ModParticles.GREEN_FLAME;
             case PlanetWavesEntity.PURPLE_SKIN, PlanetWavesEntity.GRAPESODA -> ModParticles.PURPLE_FLAME;
-//            case PlanetWavesEntity.BLUE_SKIN,PlanetWavesEntity.SPARTA,PlanetWavesEntity.SPARTA2 -> ModParticles.BLUE_FLAME;
             case PlanetWavesEntity.MANGA_SKIN -> ModParticles.CREAM_FLAME;*/
-            case PlanetWavesEntity.BLUE_SKIN -> ModParticles.PW_BLUE_MUSHROOM_EXPLOSION;
+
+            case PlanetWavesEntity.BLUE_SKIN,PlanetWavesEntity.SPARTA,PlanetWavesEntity.SPARTA2 -> ModParticles.PW_BLUE_MUSHROOM_EXPLOSION;
             default -> ModParticles.PW_MUSHROOM_EXPLOSION;
         };
     }

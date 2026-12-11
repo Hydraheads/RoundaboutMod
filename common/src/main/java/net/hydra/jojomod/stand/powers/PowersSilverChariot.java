@@ -45,6 +45,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -278,7 +279,7 @@ public class PowersSilverChariot extends NewPunchingStand {
     public float getOffhandWeaponAttackStrength(Entity entity) {
         if (this.getReducedDamage(entity)) {
             return levelupDamageMod(
-                    multiplyPowerByStandConfigPlayers(damageFromItem <= 0 ? getPunchStrength(entity) : damageFromItem * 0.75F)
+                    multiplyPowerByStandConfigPlayers(damageFromItem <= 0 ? getPunchStrength(entity) : damageFromItem)
             );
         } else {
             return levelupDamageMod(
@@ -3830,7 +3831,24 @@ public class PowersSilverChariot extends NewPunchingStand {
                 pow += this.getOffhandWeaponAttackStrength(target);
             }
             */
-            knockbackStrength = 0.5F;
+            knockbackStrength = 0.75F;
+            boolean bool = target.hurt(ModDamageTypes.of(self.level(), DamageTypes.PLAYER_ATTACK, self, self), pow);
+            if (bool) {
+                if (target instanceof LivingEntity LE) {
+                    if (this.chargedFinal >= getMaxOffhandWeaponHitTime()) {
+                        // addEXP(5, LE);
+                    }
+                    addEXP(5, LE);
+                }
+                takeDeterminedKnockbackWithY(origin, target, knockbackStrength);
+                ItemStack itemStack = this.self.getMainHandItem();
+                if (!itemStack.isEmpty()) {
+                    if (itemStack.isDamageableItem()) {
+                        itemStack.setDamageValue(itemStack.getDamageValue() + 1);
+                    }
+                }
+            }
+            /*
             if (StandDamageEntityAttack(target, pow, 0, this.self)) {
                 if (target instanceof LivingEntity LE) {
                     if (this.chargedFinal >= getMaxOffhandWeaponHitTime()) {
@@ -3846,6 +3864,7 @@ public class PowersSilverChariot extends NewPunchingStand {
                     }
                 }
             }
+            */
         } else {
             float distMax = this.getDistanceOut(origin, this.getReach(), false);
             float halfReach = (float) (distMax * 0.5);
@@ -4415,20 +4434,33 @@ public class PowersSilverChariot extends NewPunchingStand {
                 }
 
                 bonusLeapCount = 3;
-                freezeAttackInput = 20;
+                freezeAttackInput = 0;
                 if (!this.self.level().isClientSide()) {
-                    if (this.self instanceof Player player) {
+                    if (this.self instanceof ServerPlayer player) {
                         S2CPacketUtil.sendCooldownSyncPacket((ServerPlayer) player, PowerIndex.SKILL_3, cdr);
                     }
                     this.setCooldown(PowerIndex.SKILL_3, cdr);
                 }
+
+                ((StandUser) this.getSelf()).roundabout$setLeapTicks(((StandUser) this.getSelf()).roundabout$getMaxLeapTicks());
+                ((StandUser) this.getSelf()).roundabout$setLeapIntentionally(true);
+                animateStand(SilverChariotEntity.SC_USER_THROW);
+                poseStand(OffsetIndex.LOOSE_NOLEAN);
+                if (this.getSelf() instanceof ServerPlayer player && !this.self.level().isClientSide()) {
+                    S2CPacketUtil.sendGenericIntToClientPacket(((ServerPlayer) player),
+                            PacketDataIndex.S2C_INT_ATD, -10);
+                }
+                this.setAttackTimeDuring(-10);
+
                 bigLeap(this.getSelf(), 20, 1);
 
+                /*
                 int degrees = (int) (this.getSelf().getYHeadRot() % 360);
                 int degreesY = (int) (this.getSelf().getXRot());
                 float ybias = 1F;
-                // float ybias = (90F - Math.abs(degreesY)) / 90F;
+                float ybias = (90F - Math.abs(degreesY)) / 90F;
                 float strength = 1.0F;
+                */
 
                 /*
                 MainUtil.takeUnresistableKnockbackWithY2(self,
@@ -4667,14 +4699,17 @@ public class PowersSilverChariot extends NewPunchingStand {
     @Override
     public boolean setPowerGuard() {
         // return super.setPowerGuard();
-        if (isUsableMountEntity(mountEntity) || this.getActivePower() == SILVER_CHARIOT_SELF_GRAB) {
+        if (this.getActivePower() == SILVER_CHARIOT_SELF_GRAB) {
             if (isUsableMountEntity(mountEntity)) {
                 mountEntity.ejectPassengers();
                 mountEntity.discard();
+                mountEntity = null;
             }
 
-            animateStand(StandEntity.IDLE);
+            // animateStand(StandEntity.IDLE);
+            poseStand(OffsetIndex.FOLLOW);
 
+            /*
             if (this.getSelf() instanceof Player) {
                 if (!this.getSelf().level().isClientSide) {
                     S2CPacketUtil.sendGenericIntToClientPacket(((ServerPlayer) this.getSelf()),
@@ -4682,18 +4717,19 @@ public class PowersSilverChariot extends NewPunchingStand {
                 }
             }
             this.setAttackTimeDuring(-10);
+            */
             this.setCooldown(PowerIndex.SKILL_4, 10);
-            this.syncActivePower();
-            return true;
+            // this.syncActivePower();
+            // return true;
         }
         if (PowerTypes.hasHandsActive(self)){
             if (!self.level().isClientSide()) {
                 if (!((StandUser) this.self).roundabout$getGuardBroken()) {
-                    // getStandUserSelf().roundabout$setStandAnimation(GUARD);
-                    setAnimation(PowerIndex.GUARD);
+                    getStandUserSelf().roundabout$setStandAnimation(GUARD);
+                    // setAnimation(PowerIndex.GUARD);
                 } else {
-                    // getStandUserSelf().roundabout$setStandAnimation(NONE);
-                    setAnimation(PowerIndex.NONE);
+                    getStandUserSelf().roundabout$setStandAnimation(NONE);
+                    // setAnimation(PowerIndex.NONE);
                 }
                 // setAnimation(PowerIndex.GUARD);
                 refreshArms();

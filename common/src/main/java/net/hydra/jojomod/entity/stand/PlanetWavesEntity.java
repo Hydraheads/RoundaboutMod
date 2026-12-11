@@ -29,7 +29,9 @@ public class PlanetWavesEntity extends FollowingStandEntity {
             SPARTA2 = 9,
             HALLOWEEN=10,
             COSMIC=11,
-            GRAPESODA=12;
+            GRAPESODA=12,
+            COCONUT = 13,
+            EXILED = 14;
 
     public final AnimationState floating_pw = new AnimationState();
     public final AnimationState bury_horizontal = new AnimationState();

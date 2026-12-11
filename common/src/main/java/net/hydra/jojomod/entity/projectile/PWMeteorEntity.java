@@ -58,13 +58,6 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
     }
 
 
-    public boolean isWip(){return true;}
-
-    public Component ifWipListDevStatus(){ return Component.translatable(  "roundabout.dev_status.active").withStyle(ChatFormatting.AQUA);}
-
-    public Component ifWipListDev(){ return Component.literal("Lloyd10").withStyle(ChatFormatting.YELLOW);}
-
-
     @Override
     public boolean canBeHitByProjectile() {
         return false;
@@ -297,6 +290,9 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
             chainSpawnDelay = CHAIN_CHILD_INTERVAL;
 
             PWMeteorEntity extra = new PWMeteorEntity(this.standUser, this.level());
+            if(this instanceof PWStarEntity){
+                extra = new PWStarEntity(this.standUser, this.level());
+            }
 
             extra.setUser(this.standUser);
             extra.setOwner(this.standUser);
@@ -664,7 +660,7 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
                     PPW.addEXP(5, LE);
                     MainUtil.makeBleed(LE, 1, 100, gotten);
 
-                    LE.setSecondsOnFire(5);
+                    LE.setSecondsOnFire(4);
                 }
             }
         }

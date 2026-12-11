@@ -6,8 +6,6 @@ import net.hydra.jojomod.block.handBlock.HandBlockEntity;
 import net.hydra.jojomod.item.FogBlockItem;
 import net.hydra.jojomod.item.FogCoatBlockItem;
 import net.minecraft.Util;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.item.Item;
@@ -29,8 +27,6 @@ import java.util.*;
 
 import static net.hydra.jojomod.block.ModBlocks.*;
 import static net.hydra.jojomod.registry.ForgeCreativeTab.FOG_TAB_ITEMS;
-import static net.hydra.jojomod.registry.ForgeCreativeTab.addToFogTab;
-import static net.hydra.jojomod.registry.ForgeItems.ITEMS;
 
 @Mod.EventBusSubscriber(modid = Roundabout.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class ForgeBlocks {
@@ -476,6 +472,11 @@ public class ForgeBlocks {
             () -> DIVINATION_TABLE_PROPERTIES);
     public static final RegistryObject<BlockEntityType<DivinationTableBlockEntity>> DIVINATION_TABLE_BLOCK_ENTITY =
             BLOCK_ENTITIES.register("divination_table", () -> BlockEntityType.Builder.of(DivinationTableBlockEntity::new, DIVINATION_TABLE.get()).build(null));
+
+    public static final RegistryObject<Block> SUPERFLY_BLOCK = BLOCKS.register("superfly_block",
+            () -> SUPERFLY_BLOCK_PROPERTIES);
+    public static final RegistryObject<BlockEntityType<SuperflyBlockEntity>> SUPERFLY_BLOCK_ENTITY =
+            BLOCK_ENTITIES.register("superfly_block", () -> BlockEntityType.Builder.of(SuperflyBlockEntity::new, SUPERFLY_BLOCK.get()).build(null));
 
     public static final RegistryObject<BlockEntityType<OasisMudBlockEntity>> OASIS_MUD_BLOCK_ENTITY = BLOCK_ENTITIES.register("oasis_mud_block",
             () -> BlockEntityType.Builder.of(OasisMudBlockEntity::new, OASIS_MUD_BLOCK.get()).build(Util.fetchChoiceType(References.BLOCK_ENTITY, "oasis_mud_block")));
