@@ -4721,7 +4721,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 && ((dsource.is(ModDamageTypes.BLOOD_DRAIN)) || (dsource.getDirectEntity() instanceof BaseMinion))
                 && FateTypes.isHuman(pl)) {
             if (ClientNetworking.getAppropriateConfig().vampireSettings.enableZombification) {
-                pl.setHealth(pl.getMaxHealth() / 2);
+                pl.setHealth(pl.getMaxHealth() / 5);
                 cir.setReturnValue(true);
                 FateTypes.setZombie(pl);
                 pl.displayClientMessage(Component.translatable("item.roundabout.stand_arrow.acquireZombie1")
