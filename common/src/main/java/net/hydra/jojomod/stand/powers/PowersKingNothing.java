@@ -115,7 +115,8 @@ public class PowersKingNothing extends NewDashPreset {
             LEGO = 10,
             LOADED = 11,
             BANANA = 12,
-            CREME = 13;
+            CREME = 13,
+            DIAMOND = 14;
 
     // sounds
     public static final byte
@@ -166,6 +167,7 @@ public class PowersKingNothing extends NewDashPreset {
         VISUAL_INFO.put(LOADED, new VisualData(0x322e2d, 0xe66a40, 0xe66a40, 0.3f));
         VISUAL_INFO.put(CREME, new VisualData(0xe6c8f6, 0xa24ade, 0xc997d4, 0.2f));
         VISUAL_INFO.put(BANANA, new VisualData(0xd7a106, 0x9f5302, 0xead8ae, 0.2f));
+        VISUAL_INFO.put(DIAMOND, new VisualData(0x63f5e3, 0x9dffee, 0x63f5e3, 0.2f));
     }
 
     // item tracking sets
@@ -219,6 +221,7 @@ public class PowersKingNothing extends NewDashPreset {
         $$1.add(LOADED);
         $$1.add(CREME);
         $$1.add(BANANA);
+        $$1.add(DIAMOND);
         $$1.add(NOTE);
         $$1.add(WARDEN);
         $$1.add(SNIFFER);
@@ -241,6 +244,7 @@ public class PowersKingNothing extends NewDashPreset {
             case LOADED -> "loaded";
             case CREME -> "creme";
             case BANANA -> "banana";
+            case DIAMOND -> "diamond";
             default -> "manga";
         };
     }
