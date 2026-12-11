@@ -1748,6 +1748,12 @@ public class Config implements Cloneable {
 
         // Debugging, please do not remove it yet, I will remove it later
         /*
+        @FloatOption(group = "inherit", value = 1F, min = -10F, max = 10F)
+        public Float swordProjScaleX;
+        @FloatOption(group = "inherit", value = 1F, min = -10F, max = 10F)
+        public Float swordProjScaleY;
+        @FloatOption(group = "inherit", value = 1F, min = -10F, max = 10F)
+        public Float swordProjScaleZ;
         */
         @FloatOption(group = "inherit", value = 0.85F, min = 0.01F, max = 10F)
         public Float cooldownArmouredModifierPunchSC;
