@@ -831,6 +831,7 @@
   "entity.roundabout.ge_piranha": "Piranha",
   "entity.roundabout.ge_butterfly": "Butterfly",
   "entity.roundabout.ge_bramble": "Bramble",
+  "entity.roundabout.ge_thorn": "Thorns",
   "entity.roundabout.dna_creation_spawner": "Growing Lifeform",
 
   "entity.roundabout.sheer_heart_attack": "Sheer Heart Attack",
@@ -1025,6 +1026,7 @@
   "entity.roundabout.ginkgo_chest_boat": "Ginkgo Boat with Chest",
   "block.roundabout.ginkgo_fallen_leaves": "Ginkgo Fallen Leaves",
   "block.roundabout.ge_bush": "Bramble Bush",
+  "block.roundabout.ge_vine": "Vines",
   "block.roundabout.divination_table": "Divination Table",
 
   "itemgroup.jojo": "Roundabout",
@@ -3035,7 +3037,7 @@
   "ability.roundabout.gold_experience_double_punch": "Double Punch",
   "ability.roundabout.gold_experience_double_punch.desc": "Throw out a 1-2 punch. This does as much damage as the last hit in a punch string, but deals more knockback.",
   "ability.roundabout.gold_experience_requiem": "Gold Experience Requiem",
-  "ability.roundabout.gold_experience_requiem.desc": "Fill up your resolve bar by performing various tasks in order to evolve your stand to a temporary higher form. Repeating the same task has a limit per day. It's abilities are unknown even to you, the user.",
+  "ability.roundabout.gold_experience_requiem.desc": "Fill up your resolve bar by performing various tasks in order to evolve your stand to a temporary higher form. Repeating the same task has a limit per day. The resolve bar replaces the stand EXP bar at max level. It's abilities are unknown even to you, the user.",
   "ability.roundabout.gold_experience_ground_barrage": "Ground Barrage",
   "ability.roundabout.gold_experience_ground_barrage.desc": "Barrage the ground in order to make thorns that travel forward.",
 

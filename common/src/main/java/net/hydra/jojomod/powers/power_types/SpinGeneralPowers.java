@@ -901,6 +901,7 @@ public class SpinGeneralPowers extends GeneralPowers {
     private boolean hasSteelBallInInventory() {
         if ((this.getSelf()) instanceof Player PE) {
             for (int i = 0; i < PE.getInventory().getContainerSize(); i++) {
+                // gets the inventory slet and checks if it's a steel ball
                 ItemStack invStack = PE.getInventory().getItem(i);
                 if (invStack.is(ModItems.STEEL_BALL) || invStack.is(ModItems.WRECKING_BALL)) {
                     return true;
