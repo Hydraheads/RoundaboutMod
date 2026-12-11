@@ -1902,7 +1902,7 @@ public class PowersD4C extends NewPunchingStand {
     //Whatever is stored here on the server will be fed to subsequent clones given via packets
     public byte storedTask = 0;
 
-    public void sendTaskToServer(byte tas){
+    public boolean sendTaskToServer(byte tas){
         if (altStartBlockPos != null && altEndBlockPos != null && selectedClones != null
         && !selectedClones.isEmpty()) {
             C2SPacketUtil.d4cTaskDefine(altStartBlockPos, altEndBlockPos, tas);
@@ -1910,7 +1910,13 @@ public class PowersD4C extends NewPunchingStand {
                 C2SPacketUtil.intToServerPacket(PacketDataIndex.D4C_ORDER_MINION,
                         value.getId());
             }
+            altStartBlockPos = null;
+            altEndBlockPos = null;
+            selectedClones.clear();
+            this.self.playSound(ModSounds.D4C_MENU_CLONE_TASK_EVENT, 200F, 1.5F);
+            return true;
         }
+        return false;
     }
     public void receiveTaskFromServer(BlockPos start, BlockPos end, byte taskType){
         altStartBlockPos = start;
