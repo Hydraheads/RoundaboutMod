@@ -19,7 +19,7 @@ public class RPostShaderRegistry {
 
     public static IPostChainAccessor D4C_DIMENSION_TRANSITION = null;
     public static IPostChainAccessor D4C_ALT_DIMENSION = null;
-    public static IPostChainAccessor TIMESTOP = register("timestop");
+    public static IPostChainAccessor TIMESTOP = null;
     public static IPostChainAccessor WIND_VISION = null;
     public static IPostChainAccessor EPITAPH = null;
     public static IPostChainAccessor D4C_DIM_MERGE = null;
@@ -45,6 +45,7 @@ public class RPostShaderRegistry {
         D4C_DIM_MERGE = register("d4cdimmerge");
         D4C_DIM_MERGE_LEAVE = register("d4cdimmerge_leave");
         ATAXIA = register("ataxia");
+        TIMESTOP = register("timestop");
 
         /** Super Secret Shaders */
         DESATURATE = register("desaturate");
