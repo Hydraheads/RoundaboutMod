@@ -784,6 +784,16 @@ public class ForgeSounds {
             register(ModSounds.KING_NOTHING_DETECT, ModSounds.KING_NOTHING_DETECT_ID);
     public static final RegistryObject<SoundEvent> KING_NOTHING_FAIL_EVENT =
             register(ModSounds.KING_NOTHING_FAIL, ModSounds.KING_NOTHING_FAIL_ID);
+    public static final RegistryObject<SoundEvent> KING_NOTHING_HIDDEN_MODE_EVENT =
+            register(ModSounds.KING_NOTHING_HIDDEN_MODE, ModSounds.KING_NOTHING_HIDDEN_MODE_ID);
+    public static final RegistryObject<SoundEvent> KING_NOTHING_HIDDEN_TRACK_START_EVENT =
+            register(ModSounds.KING_NOTHING_HIDDEN_TRACK_START, ModSounds.KING_NOTHING_HIDDEN_TRACK_START_ID);
+    public static final RegistryObject<SoundEvent> KING_NOTHING_HIDDEN_TRACK_END_EVENT =
+            register(ModSounds.KING_NOTHING_HIDDEN_TRACK_END, ModSounds.KING_NOTHING_HIDDEN_TRACK_END_ID);
+    public static final RegistryObject<SoundEvent> KING_NOTHING_GUI_HOVER_EVENT =
+            register(ModSounds.KING_NOTHING_GUI_HOVER, ModSounds.KING_NOTHING_GUI_HOVER_ID);
+    public static final RegistryObject<SoundEvent> KING_NOTHING_GUI_CONFIRM_EVENT =
+            register(ModSounds.KING_NOTHING_GUI_CONFIRM, ModSounds.KING_NOTHING_GUI_CONFIRM_ID);
 
     public static final RegistryObject<SoundEvent> RATT_SUMMON_EVENT =
             register(ModSounds.RATT_SUMMON, ModSounds.RATT_SUMMON_ID);

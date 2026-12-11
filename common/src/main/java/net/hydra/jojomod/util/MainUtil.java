@@ -4461,6 +4461,14 @@ public class MainUtil {
             ((StandUser) player).roundabout$setJumpImunityTicks(data);
         } else if (context == PacketDataIndex.INT_MOLD_GOING_DOWN) {
             ((StandUser) player).roundabout$setGoingDown(data == 1);
+        } else if (context == PacketDataIndex.D4C_ORDER_MINION) {
+            if (((StandUser) player).roundabout$getStandPowers() instanceof
+            PowersD4C powersD4C){
+                Entity entity = player.level().getEntity(data);
+                if (entity instanceof D4CCloneEntity d4CClone){
+                    powersD4C.taskMinion(d4CClone);
+                }
+            }
         } else if (context == PacketDataIndex.INT_VAMPIRE_SKILL_BUY) {
             VampireData vdata = ((IPlayerEntity) player).rdbt$getVampireData();
             if (vdata.getPoints() > 0) {

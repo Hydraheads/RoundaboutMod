@@ -50,6 +50,7 @@ public class PacketDataIndex {
     public static final byte INT_WHITE_ALBUM_ACCELERATION = 20;
     public static final byte INT_MOLD_JUMP_TICKS = 21;
     public static final byte INT_MOLD_GOING_DOWN = 22;
+    public static final byte D4C_ORDER_MINION = 23;
 
     /**Single Byte packets*/
     public static final byte SINGLE_BYTE_GLAIVE_START_SOUND = 1;

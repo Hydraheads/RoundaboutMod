@@ -28,6 +28,7 @@ public class KingNothingRenderer extends StandRenderer<KingNothingEntity> {
     private static final ResourceLocation LOADED = Roundabout.location("textures/stand/king_nothing/loaded.png");
     private static final ResourceLocation CREME = Roundabout.location("textures/stand/king_nothing/king_creme.png");
     private static final ResourceLocation BANANA = Roundabout.location("textures/stand/king_nothing/banana.png");
+    private static final ResourceLocation DIAMOND = Roundabout.location("textures/stand/king_nothing/diamond.png");
 
     public KingNothingRenderer(EntityRendererProvider.Context context) {
         super(context, new KingNothingModel<>(context.bakeLayer(ModEntityRendererClient.KING_NOTHING_LAYER)), 0f);
@@ -48,6 +49,7 @@ public class KingNothingRenderer extends StandRenderer<KingNothingEntity> {
             case KingNothingEntity.LOADED -> LOADED;
             case KingNothingEntity.CREME -> CREME;
             case KingNothingEntity.BANANA -> BANANA;
+            case KingNothingEntity.DIAMOND -> DIAMOND;
             default -> MANGA;
         };
     }
