@@ -485,6 +485,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         if(skn == PlanetWavesEntity.EXILED){
             meteor = new PWStarEntity(this.self, level);
         }
+        meteor.setSkin(getFireballColor());
         meteor.setTargetPos(targetPos);
         meteor.setUser(this.self);
         meteor.setOwner(this.self);
@@ -540,8 +541,8 @@ public class PowersPlanetWaves extends NewDashPreset {
         if(skn == PlanetWavesEntity.EXILED){
             meteor = new PWStarEntity(this.self, level);
         }
-        System.out.println(meteor);
-
+        meteor.setSkin(skn);
+      //  meteor.setFlameParticle(this.getFlameParticle());
         meteor.setTargetPos(targetPos);
         meteor.setUser(this.self);
         meteor.setOwner(this.self);
@@ -611,8 +612,7 @@ public class PowersPlanetWaves extends NewDashPreset {
             meteor = new PWBigStarEntity(this.self, level);
         }
 
-        System.out.println(meteor);
-
+        meteor.setSkin(getFireballColor());
         meteor.absMoveTo(spawnPos.x, spawnPos.y, spawnPos.z);
 
 
@@ -1691,95 +1691,31 @@ public class PowersPlanetWaves extends NewDashPreset {
 
 
     }
-    public byte getFireballColor(){
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-
-        return switch (skn) {
-            /*case PlanetWavesEntity.BLUE_SKIN, PlanetWavesEntity.BLUE_ACE_SKIN, PlanetWavesEntity.BLUE_ABLAZE, PlanetWavesEntity.SKELETAL -> StandFireType.BLUE.id;
-            case PlanetWavesEntity.PURPLE_SKIN, PlanetWavesEntity.PURPLE_ABLAZE -> StandFireType.PURPLE.id;
-            case PlanetWavesEntity.GREEN_SKIN, PlanetWavesEntity.GREEN_ABLAZE -> StandFireType.GREEN.id;
-            case PlanetWavesEntity.DREAD_SKIN, PlanetWavesEntity.DREAD_ABLAZE, PlanetWavesEntity.DREAD_BEAST_SKIN -> StandFireType.DREAD.id;
-            case PlanetWavesEntity.JOJONIUM, PlanetWavesEntity.JOJONIUM_ABLAZE -> StandFireType.CREAM.id;*/
-            case PlanetWavesEntity.EXILED -> 10;
-            case PlanetWavesEntity.COCONUT -> 9;
-            case PlanetWavesEntity.GRAPESODA-> 8;
-            case PlanetWavesEntity.COSMIC-> 7;
-            case PlanetWavesEntity.OCEAN_WAVES,PlanetWavesEntity.SYMPHONY_WAVES -> 6;//ParticleTypes.SPLASH;
-            case PlanetWavesEntity.GREEN_SKIN-> 5; //ModParticles.GREEN_FLAME;
-            case PlanetWavesEntity.PURPLE_SKIN -> 4;//StandFireType.PURPLE.id;
-            case PlanetWavesEntity.BLUE_SKIN,PlanetWavesEntity.SPARTA2 -> 3;//StandFireType.BLUE.id;
-            case PlanetWavesEntity.MANGA_SKIN,PlanetWavesEntity.HALLOWEEN,PlanetWavesEntity.SPARTA -> 1;//StandFireType.CREAM.id;
-            default -> 1; //StandFireType.ORANGE.id;
-        };
-    }
-    public void createStandFire(BlockPos pos){
-        if (pos != null && tryPlaceBlock(pos)){
-            createStandFire(pos);
-        }
-    }
 
     public float getFireballDamage(Entity entity){
         return 2.5F;
     }
 
-    public float getBigMeteorDamage(Entity entity){
-        return 8F;
-    }
-
-    public SimpleParticleType getFlameParticle(){
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+    public byte getFireballColor() {
+        byte skn = ((StandUser) getSelf()).roundabout$getStandSkin();
 
         return switch (skn) {
-            case PlanetWavesEntity.OCEAN_WAVES,PlanetWavesEntity.SYMPHONY_WAVES, PlanetWavesEntity.COCONUT -> ParticleTypes.SPLASH;
-            case PlanetWavesEntity.GREEN_SKIN,PlanetWavesEntity.HALLOWEEN -> ModParticles.GREEN_FLAME;
-            case PlanetWavesEntity.PURPLE_SKIN, PlanetWavesEntity.GRAPESODA -> ModParticles.PURPLE_FLAME;
-            case PlanetWavesEntity.BLUE_SKIN,PlanetWavesEntity.SPARTA,PlanetWavesEntity.SPARTA2 -> ModParticles.BLUE_FLAME;
-            case PlanetWavesEntity.MANGA_SKIN, PlanetWavesEntity.EXILED -> ModParticles.CREAM_FLAME;
-            default -> ModParticles.ORANGE_FLAME;
+            case PlanetWavesEntity.EXILED -> 10;
+            case PlanetWavesEntity.COCONUT -> 9;
+            case PlanetWavesEntity.GRAPESODA -> 8;
+            case PlanetWavesEntity.COSMIC -> 7;
+            case PlanetWavesEntity.OCEAN_WAVES -> 6;
+            case PlanetWavesEntity.SYMPHONY_WAVES -> 11;
+            case PlanetWavesEntity.GREEN_SKIN -> 5;
+            case PlanetWavesEntity.PURPLE_SKIN -> 4;
+            case PlanetWavesEntity.BLUE_SKIN -> 12;
+            case PlanetWavesEntity.SPARTA2 -> 3;//StandFireType.BLUE.id;
+            case PlanetWavesEntity.MANGA_SKIN -> 13;
+            case PlanetWavesEntity.HALLOWEEN -> 14;
+            case PlanetWavesEntity.SPARTA -> 2;
+            default -> 1;
         };
     }
-    public SimpleParticleType getFireballEXPLOSIONParticle(){
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-
-        return switch (skn) {
-
-          /*  case PlanetWavesEntity.OCEAN_WAVES,PlanetWavesEntity.SYMPHONY_WAVES -> ParticleTypes.SPLASH;
-            case PlanetWavesEntity.GREEN_SKIN,PlanetWavesEntity.HALLOWEEN -> ModParticles.GREEN_FLAME;
-            case PlanetWavesEntity.PURPLE_SKIN, PlanetWavesEntity.GRAPESODA -> ModParticles.PURPLE_FLAME;
-            case PlanetWavesEntity.MANGA_SKIN -> ModParticles.CREAM_FLAME;*/
-
-            case PlanetWavesEntity.BLUE_SKIN,PlanetWavesEntity.SPARTA,PlanetWavesEntity.SPARTA2 -> ModParticles.PW_BLUE_FIREBALL_EXPLOSION;
-            default -> ModParticles.PW_FIREBALL_EXPLOSION;
-        };
-    }
-    public SimpleParticleType getBlastwaveEXPLOSIONParticle(){
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-
-        return switch (skn) {
-
-            /*case PlanetWavesEntity.OCEAN_WAVES,PlanetWavesEntity.SYMPHONY_WAVES -> ParticleTypes.SPLASH;
-            case PlanetWavesEntity.GREEN_SKIN,PlanetWavesEntity.HALLOWEEN -> ModParticles.GREEN_FLAME;
-            case PlanetWavesEntity.PURPLE_SKIN, PlanetWavesEntity.GRAPESODA -> ModParticles.PURPLE_FLAME;
-            case PlanetWavesEntity.MANGA_SKIN -> ModParticles.CREAM_FLAME;*/
-
-            case PlanetWavesEntity.BLUE_SKIN,PlanetWavesEntity.SPARTA,PlanetWavesEntity.SPARTA2 -> ModParticles.PW_BLUE_BLASTWAVE_EXPLOSION;
-            default -> ModParticles.PW_BLASTWAVE_EXPLOSION;
-        };
-    }
-    public SimpleParticleType getMushroomEXPLOSIONParticle(){
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-
-        return switch (skn) {
-
-           /* case PlanetWavesEntity.OCEAN_WAVES,PlanetWavesEntity.SYMPHONY_WAVES -> ParticleTypes.SPLASH;
-            case PlanetWavesEntity.GREEN_SKIN,PlanetWavesEntity.HALLOWEEN -> ModParticles.GREEN_FLAME;
-            case PlanetWavesEntity.PURPLE_SKIN, PlanetWavesEntity.GRAPESODA -> ModParticles.PURPLE_FLAME;
-            case PlanetWavesEntity.MANGA_SKIN -> ModParticles.CREAM_FLAME;*/
-
-            case PlanetWavesEntity.BLUE_SKIN,PlanetWavesEntity.SPARTA,PlanetWavesEntity.SPARTA2 -> ModParticles.PW_BLUE_MUSHROOM_EXPLOSION;
-            default -> ModParticles.PW_MUSHROOM_EXPLOSION;
-        };
-    }
-    }
+}
 
 

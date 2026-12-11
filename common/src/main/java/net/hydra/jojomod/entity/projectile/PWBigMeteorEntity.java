@@ -5,6 +5,7 @@ import net.hydra.jojomod.client.models.projectile.PWMeteorModel;
 import net.hydra.jojomod.entity.FireProjectile;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.UnburnableProjectile;
+import net.hydra.jojomod.entity.stand.PlanetWavesEntity;
 import net.hydra.jojomod.event.ModGamerules;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.powers.DamageHandler;
@@ -22,6 +23,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -190,6 +192,15 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
     }
     public float getMeteorScale() {
         return this.entityData.get(BIG_METEOR_SCALE);
+    }
+
+
+    private static final EntityDataAccessor<Byte> PLANET_SKIN = SynchedEntityData.defineId(PWBigMeteorEntity.class, EntityDataSerializers.BYTE);
+    public byte getSkin() {
+        return this.entityData.get(PLANET_SKIN);
+    }
+    public void setSkin(byte scale) {
+        this.entityData.set(PLANET_SKIN, scale);
     }
     @Override
     public void tick() {
@@ -522,9 +533,7 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
 
             LivingEntity user = this.getStandUser();
 
-            if (user != null &&
-                    ((StandUser) user).roundabout$getStandPowers()
-                            instanceof PowersPlanetWaves PPW) {
+            if (user != null) {
 
                 this.level().playSound(
                         null,
@@ -540,17 +549,17 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
                 if (!slowing) {
                     //ExplosionUtil.explodeEffects(this.position(), this.level(), ModParticles.PW_FIREBALL_EXPLOSION, 0.35f);
                     ((ServerLevel) this.level()).sendParticles(
-                            PPW.getFireballEXPLOSIONParticle(),
+                            this.getFireballEXPLOSIONParticle(),
                             this.getX(), this.getY(), this.getZ(),
                             1, 0.005, 0.01, 0.005, 0.02
                     );
                     //ExplosionUtil.explodeEffects(this.position(), this.level(), ModParticles.PW_BLASTWAVE_EXPLOSION, 0.35f);
                     ((ServerLevel) this.level()).sendParticles(
-                            PPW.getBlastwaveEXPLOSIONParticle(),
+                            this.getBlastwaveEXPLOSIONParticle(),
                             this.getX(), this.getY(), this.getZ(),
                             1, 0.005, 0.01, 0.005, 0.02
                     );
-                    ExplosionUtil.explodeEffects(this.position(), this,  PPW.getMushroomEXPLOSIONParticle(), 1.75f);
+                    ExplosionUtil.explodeEffects(this.position(), this,  this.getMushroomEXPLOSIONParticle(), 1.75f);
                 }
 
 
@@ -558,7 +567,7 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
 
 
                     if (mainTarget != user) {
-                        getEntity(mainTarget, PPW, user);
+                        getEntity(mainTarget, user);
                     }
                 }
 
@@ -587,7 +596,7 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
                     if (value.isPassengerOfSameVehicle(user)) continue;
 
                     if (value.isPickable()) {
-                        getEntity(value, PPW, user);
+                        getEntity(value, user);
                     }
                 }
             }
@@ -624,12 +633,12 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
                 Math.sqrt(dir.x * dir.x + dir.z * dir.z)
         ) * (180F / Math.PI)));
     }
-    public void getEntity(Entity gotten, PowersPlanetWaves PPW, LivingEntity user) {
+    public void getEntity(Entity gotten, LivingEntity user) {
         if (gotten == standUser || gotten == this.getOwner()) {
             return;
         }
         if (gotten != null && gotten.getId() != getUserID()) {
-            float dmg = PPW.getBigMeteorDamage(gotten);
+            float dmg = 8f;
             float strength = 0.85F;
             if (!(user instanceof Player) && !(user instanceof Monster)) {
                 if (!(gotten instanceof Monster)) {
@@ -647,7 +656,11 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
                         Mth.sin(-17 * ((float) Math.PI / 180)),
                         -Mth.cos(degrees * ((float) Math.PI / 180)));
                 if (gotten instanceof LivingEntity LE) {
-                    PPW.addEXP(15, LE);
+                    if (user != null &&
+                            ((StandUser) user).roundabout$getStandPowers()
+                                    instanceof PowersPlanetWaves PPW) {
+                        PPW.addEXP(15, LE);
+                    }
                     MainUtil.makeBleed(LE, 2, 100, gotten);
 
                     LE.setSecondsOnFire(5);
@@ -668,12 +681,8 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
         }
 
         LivingEntity user = this.getStandUser();
-        if (user != null && ((StandUser) user).roundabout$getStandPowers() instanceof PowersPlanetWaves PPW) {
-            ParticleOptions particle = PPW.getFlameParticle();
+            ParticleOptions particle = this.getFlameParticle();
             return particle != null ? particle : ParticleTypes.SMOKE;
-        }
-
-        return ParticleTypes.SMOKE;
     }
 
 
@@ -683,6 +692,20 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
 
         this.entityData.define(USER_ID, -1);
         this.entityData.define(BIG_METEOR_SCALE, 1.0F);
+        this.entityData.define(PLANET_SKIN, (byte) 0);
+    }
+
+    public SimpleParticleType getFlameParticle(){
+        byte skn = this.getSkin();
+
+        return switch (skn) {
+                case 5, 14 -> ModParticles.GREEN_FLAME;
+                case 6, 11, 9 -> ParticleTypes.SPLASH;
+                case 4, 8 -> ModParticles.PURPLE_FLAME;
+                case 2, 3, 12 -> ModParticles.BLUE_FLAME;
+                case 10, 13 -> ModParticles.CREAM_FLAME;
+                default -> ModParticles.ORANGE_FLAME;
+        };
     }
 
     @Override
@@ -721,5 +744,14 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
             standUser = LE;
         }
         return standUser;
+    }
+    public SimpleParticleType getFireballEXPLOSIONParticle(){
+       return ModParticles.PW_FIREBALL_EXPLOSION;
+    }
+    public SimpleParticleType getBlastwaveEXPLOSIONParticle(){
+        return ModParticles.PW_BLASTWAVE_EXPLOSION;
+    }
+    public SimpleParticleType getMushroomEXPLOSIONParticle(){
+        return ModParticles.PW_MUSHROOM_EXPLOSION;
     }
 }
