@@ -13,6 +13,7 @@ import net.hydra.jojomod.entity.mobs.StrayCatEntity;
 import net.hydra.jojomod.entity.npcs.Aesthetician;
 import net.hydra.jojomod.entity.objects.FallingBannerEntity;
 import net.hydra.jojomod.entity.objects.IceTwisterEntity;
+import net.hydra.jojomod.entity.projectile.CrossfireHurricaneEntity;
 import net.hydra.jojomod.entity.stand.D4CEntity;
 import net.hydra.jojomod.entity.stand.KingCrimsonEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
@@ -1902,8 +1903,13 @@ public class PowersD4C extends NewPunchingStand {
     public byte storedTask = 0;
 
     public void sendTaskToServer(byte tas){
-        if (altStartBlockPos != null && altEndBlockPos != null) {
+        if (altStartBlockPos != null && altEndBlockPos != null && selectedClones != null
+        && !selectedClones.isEmpty()) {
             C2SPacketUtil.d4cTaskDefine(altStartBlockPos, altEndBlockPos, tas);
+            for (D4CCloneEntity value : selectedClones) {
+                C2SPacketUtil.intToServerPacket(PacketDataIndex.D4C_ORDER_MINION,
+                        value.getId());
+            }
         }
     }
     public void receiveTaskFromServer(BlockPos start, BlockPos end, byte taskType){
@@ -1911,6 +1917,9 @@ public class PowersD4C extends NewPunchingStand {
         altEndBlockPos = end;
         storedTask = taskType;
         Roundabout.LOGGER.info(""+taskType);
+    }
+    public void taskMinion(D4CCloneEntity d4CCloneEntity){
+        Roundabout.LOGGER.info("yeah this works");
     }
 
 
