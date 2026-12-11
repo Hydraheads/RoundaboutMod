@@ -5,6 +5,7 @@ import net.hydra.jojomod.access.AccessCropBlock;
 import net.hydra.jojomod.access.IEntityAndData;
 import net.hydra.jojomod.access.IItemEntityAccess;
 import net.hydra.jojomod.access.IPlayerEntityServer;
+import net.hydra.jojomod.block.CultivationPotBlock;
 import net.hydra.jojomod.block.LocacacaBlock;
 import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.block.NewLocacacaBlock;
@@ -335,6 +336,24 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
             if (seedStack.isEmpty()) {
                 drops.remove(seedSlot);
             }
+        } else if (block instanceof SweetBerryBushBlock) {
+            int berries = 1 + serverLevel.random.nextInt(2);
+            drops.clear();
+            drops.add(new ItemStack(Items.SWEET_BERRIES, berries));
+        } else if (block instanceof CultivationPotBlock pot) {
+            drops.clear();
+            drops.add(new ItemStack(pot.getFruitType(state), 3));
+        }else if (block instanceof NewLocacacaBlock) {
+            int berries = 1 + serverLevel.random.nextInt(2);
+            drops.clear();
+            drops.add(new ItemStack(ModItems.NEW_LOCACACA, berries));
+        }else if (block instanceof LocacacaBlock) {
+            int berries = 1 + serverLevel.random.nextInt(2);
+            drops.clear();
+            drops.add(new ItemStack(ModItems.LOCACACA, berries));
+        } else if (state.hasProperty(BlockStateProperties.BERRIES)) {
+            drops.clear();
+            drops.add(new ItemStack(Items.GLOW_BERRIES, 1));
         }
 
         SimpleContainer inv =
@@ -365,19 +384,19 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
                     state.setValue(SweetBerryBushBlock.AGE, 1),
                     3
             );
+        } else if (block instanceof CultivationPotBlock) {
+            level().setBlock(
+                    pos,
+                    state.setValue(CultivationPotBlock.AGE, 0),
+                    3
+            );
     }else if (block instanceof NewLocacacaBlock) {
-            int berries = 1 + serverLevel.random.nextInt(2);
-            drops.clear();
-            drops.add(new ItemStack(ModItems.NEW_LOCACACA, berries));
             level().setBlock(
                     pos,
                     state.setValue(NewLocacacaBlock.AGE, 3),
                     3
             );
         }else if (block instanceof LocacacaBlock) {
-            int berries = 1 + serverLevel.random.nextInt(2);
-            drops.clear();
-            drops.add(new ItemStack(ModItems.LOCACACA, berries));
                 level().setBlock(
                         pos,
                         state.setValue(LocacacaBlock.AGE, 3),
@@ -398,9 +417,6 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
             );
 
         } else if (state.hasProperty(BlockStateProperties.BERRIES)) {
-            drops.clear();
-            drops.add(new ItemStack(Items.GLOW_BERRIES, 1));
-
             level().setBlock(
                     pos,
                     state.setValue(BlockStateProperties.BERRIES, false),
@@ -525,6 +541,11 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         }
         if (state.hasProperty(BlockStateProperties.BERRIES)) {
             return state.getValue(BlockStateProperties.BERRIES);
+        }
+        if (state.is(ModBlocks.CULTIVATED_CHERRY_SAPLING)
+                || state.is(ModBlocks.CULTIVATED_OAK_SAPLING)
+                || state.is(ModBlocks.CULTIVATED_LOCACACA)) {
+            return state.getValue(CultivationPotBlock.AGE) > 0;
         }
 
         return false;
