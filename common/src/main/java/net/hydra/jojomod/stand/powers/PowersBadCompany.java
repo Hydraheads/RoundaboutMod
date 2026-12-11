@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IPlayerEntity;
+import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.StandIndicatorsRenderer;
@@ -19,6 +20,7 @@ import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
+import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -26,10 +28,12 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
@@ -101,11 +105,72 @@ public class PowersBadCompany extends NewDashPreset {
         }
     }
 
+    /**Override to decide how much experience is needed to levelup in general*/
+    @Override
+    public int getExpForLevelUp(int currentLevel){
+        int amt;
+        if (currentLevel == 1){
+            amt = 45;
+        } else {
+            amt = (80+((currentLevel-1)*70));
+        }
+        amt= (int) (amt*(getLevelMultiplier()));
+        return amt;
+    }
+
+    /**The maximum level of this particular stand, use your own discretion it can be any number*/
+    @Override public byte getMaxLevel(){ return 5; }
+    /**Override this in general with leveling stands so you can display generic messages of what each level unlocks*/
+    @Override
+    public void levelUp(){
+        if (!this.getSelf().level().isClientSide() && this.getSelf() instanceof Player PE){
+            IPlayerEntity ipe = ((IPlayerEntity) PE);
+            byte level = ipe.roundabout$getStandLevel();
+            if ( level == 5){
+                ((ServerPlayer) this.self).displayClientMessage(Component.translatable(
+                                "leveling.roundabout.levelup.max.both_and_troop_limit").
+                        withStyle(ChatFormatting.AQUA), true);
+            } else if (level == 2 || level == 3 || level == 4){
+                ((ServerPlayer) this.self).displayClientMessage(Component.translatable("leveling.roundabout.levelup.both_and_troop_limit").
+                        withStyle(ChatFormatting.AQUA), true);
+            }
+        }
+        super.levelUp();
+    }
+
 
     public static int getMaxSoldier() { return 60; }
     public static int getMaxTanks() { return 7; }
     public static int getMaxHelicopter() { return 4; }
-    public static int getTroopLimit() { return 20; }
+    public static int getMaximunTroopLimit() {return 20;} // possible config
+
+    public int getTroopLimit() {
+        if (!ClientNetworking.getAppropriateConfig().standLevelingSettings.enableStandLeveling) {
+            return 20;
+        }
+        if (self instanceof Player pl) {
+            int level;
+            boolean skipsCheck = hasGoldenDisc() || pl.isCreative();
+            if (!skipsCheck){
+                level = ((IPlayerEntity)pl).roundabout$getStandLevel();
+            } else {
+                level = getMaxLevel();
+            }
+
+            if (level == 5) {
+                return getMaximunTroopLimit();
+            } else if (level == 4) {
+                return getMaximunTroopLimit() - 2;
+            } else if (level == 3) {
+                return getMaximunTroopLimit() - 5;
+            } else if (level == 2) {
+                return getMaximunTroopLimit() - 8;
+            }
+
+            return getMaximunTroopLimit() - 10;
+        }
+        return getMaximunTroopLimit();
+    }
 
     @Override public Component getSkinName(byte skinId) {
 
@@ -312,13 +377,17 @@ public class PowersBadCompany extends NewDashPreset {
         }
     }
 
-    private String formation = "";
+    private String lastAccessedFormation = "";
+    private String activeFormation = "";
 
     public void formationActivate(String formation){
-        this.formation = formation;
+        activeFormation = formation;
+    }
+    public void setLastAccessedFormation(String formation){
+        lastAccessedFormation = formation;
     }
     public String getLastUsedFormation() {
-        return formation;
+        return lastAccessedFormation;
     }
 
     private boolean detectTroopLimit(int value) {

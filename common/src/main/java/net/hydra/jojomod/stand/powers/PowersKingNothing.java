@@ -115,7 +115,8 @@ public class PowersKingNothing extends NewDashPreset {
             LEGO = 10,
             LOADED = 11,
             BANANA = 12,
-            CREME = 13;
+            CREME = 13,
+            DIAMOND = 14;
 
     // sounds
     public static final byte
@@ -123,7 +124,10 @@ public class PowersKingNothing extends NewDashPreset {
             PHASE = 33,
             FOUND_ITEM = 34,
             SNIFF = 35,
-            LOST_ITEM = 36;
+            LOST_ITEM = 36,
+            HIDE_START = 37,
+            HIDE_TRACK_START = 38,
+            HIDE_TRACK_END = 39;
 
     // tags
     public static final String
@@ -163,6 +167,7 @@ public class PowersKingNothing extends NewDashPreset {
         VISUAL_INFO.put(LOADED, new VisualData(0x322e2d, 0xe66a40, 0xe66a40, 0.3f));
         VISUAL_INFO.put(CREME, new VisualData(0xe6c8f6, 0xa24ade, 0xc997d4, 0.2f));
         VISUAL_INFO.put(BANANA, new VisualData(0xd7a106, 0x9f5302, 0xead8ae, 0.2f));
+        VISUAL_INFO.put(DIAMOND, new VisualData(0x63f5e3, 0x9dffee, 0x63f5e3, 0.2f));
     }
 
     // item tracking sets
@@ -216,6 +221,7 @@ public class PowersKingNothing extends NewDashPreset {
         $$1.add(LOADED);
         $$1.add(CREME);
         $$1.add(BANANA);
+        $$1.add(DIAMOND);
         $$1.add(NOTE);
         $$1.add(WARDEN);
         $$1.add(SNIFFER);
@@ -238,6 +244,7 @@ public class PowersKingNothing extends NewDashPreset {
             case LOADED -> "loaded";
             case CREME -> "creme";
             case BANANA -> "banana";
+            case DIAMOND -> "diamond";
             default -> "manga";
         };
     }
@@ -320,6 +327,15 @@ public class PowersKingNothing extends NewDashPreset {
                     case SNIFFER -> SoundEvents.SNIFFER_SEARCHING;
                     default -> ModSounds.KING_NOTHING_SNIFF_EVENT;
                 };
+            }
+            case HIDE_START -> {
+                return ModSounds.KING_NOTHING_HIDDEN_MODE_EVENT;
+            }
+            case HIDE_TRACK_START -> {
+                return ModSounds.KING_NOTHING_HIDDEN_TRACK_START_EVENT;
+            }
+            case HIDE_TRACK_END -> {
+                return ModSounds.KING_NOTHING_HIDDEN_TRACK_END_EVENT;
             }
         }
         return super.getSoundFromByte(soundChoice);
@@ -1230,9 +1246,9 @@ public class PowersKingNothing extends NewDashPreset {
                             if (!isHoldingItem) {
                                 tryPhaseItemGrab(stand, BB1, BB2);
                             }
-                            else {
-                                tryPhaseInteractMob(stand, BB1, BB2);
-                            }
+                        }
+                        if (isHoldingItem) {
+                            tryPhaseInteractMob(stand, BB1, BB2);
                         }
 
                         if (stand.isTechnicallyInImpassableWall() || (isHoldingItem && stand.isTechnicallyInWall())
@@ -1286,7 +1302,7 @@ public class PowersKingNothing extends NewDashPreset {
             }
 
             if (attackTarget == null && hiddenMode) {
-                toggleHiddenMode(false  );
+                toggleHiddenMode(false);
             }
             if (attackTarget != null && attackTarget.distanceTo(getSelf()) <= 42 && !PowerTypes.isInADifferentExistence(
                     getSelf(), attackTarget)) {
@@ -1602,7 +1618,9 @@ public class PowersKingNothing extends NewDashPreset {
         }
         else {
             animateStand(KingNothingEntity.DISINTEGRATE);
-            playSoundsIfNearby(DISINTEGRATE, 27, false);
+            if (getSelf() instanceof ServerPlayer SP) {
+                S2CPacketUtil.sendPlaySoundPacket(SP, this.getSelf().getId(), HIDE_START);
+            }
             disintegrateAnimTicks = 0;
         }
         hiddenMode = !hiddenMode;
@@ -1632,6 +1650,11 @@ public class PowersKingNothing extends NewDashPreset {
             if (!isHiddenMode()) {
                 animateStand(KingNothingEntity.DISINTEGRATE);
                 playSoundsIfNearby(DISINTEGRATE, 27, false);
+            }
+            else {
+                if (getSelf() instanceof ServerPlayer SP) {
+                    S2CPacketUtil.sendPlaySoundPacket(SP, this.getSelf().getId(), HIDE_TRACK_START);
+                }
             }
             isTrackingMemorizedScent = true;
             disintegrateAnimTicks = 0;
@@ -1711,6 +1734,11 @@ public class PowersKingNothing extends NewDashPreset {
             if (!isHiddenMode()) {
                 playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
             }
+            else {
+                if (getSelf() instanceof ServerPlayer SP) {
+                    S2CPacketUtil.sendPlaySoundPacket(SP, this.getSelf().getId(), HIDE_TRACK_END);
+                }
+            }
             setPowerNone();
         }
         return true;
@@ -1733,6 +1761,11 @@ public class PowersKingNothing extends NewDashPreset {
             this.theTicker = 0;
             if (!isHiddenMode()) {
                 playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
+            }
+            else {
+                if (getSelf() instanceof ServerPlayer SP) {
+                    S2CPacketUtil.sendPlaySoundPacket(SP, this.getSelf().getId(), HIDE_TRACK_END);
+                }
             }
             setPowerNone();
         }
@@ -1920,7 +1953,7 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public void tryPhaseInteractMob(StandEntity stand, AABB bb1, AABB bb2) {
-        double yShrink = 0.6;
+        double yShrink = 0.4;
         bb1 = bb1.contract(0, yShrink, 0).contract(0, -yShrink, 0);
         bb2 = bb2.contract(0, yShrink, 0).contract(0, -yShrink, 0);
 
@@ -2488,6 +2521,11 @@ public class PowersKingNothing extends NewDashPreset {
             if (!isHiddenMode()) {
                 playSoundsIfNearby(DISINTEGRATE, 27, true);
                 animateStand(KingNothingEntity.DISINTEGRATE);
+            }
+            else {
+                if (getSelf() instanceof ServerPlayer SP) {
+                    S2CPacketUtil.sendPlaySoundPacket(SP, this.getSelf().getId(), HIDE_TRACK_START);
+                }
             }
             disintegrateAnimTicks = 0;
         }

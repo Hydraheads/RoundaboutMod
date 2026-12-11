@@ -848,7 +848,36 @@
   "king_nothing_sniff": {
     "subtitle": "sounds.roundabout.king_nothing_sniff",
     "sounds": [
-      "roundabout:king_nothing_sniff"
+      "roundabout:king_nothing_sniff",
+      "roundabout:king_nothing_sniff_2"
+    ]
+  },
+  "king_nothing_hidden_track_start": {
+    "subtitle": "sounds.roundabout.king_nothing_hidden_track_start",
+    "sounds": [
+      "roundabout:king_nothing_hidden_track_start"
+    ]
+  },
+  "king_nothing_hidden_track_end": {
+    "subtitle": "sounds.roundabout.king_nothing_hidden_track_end",
+    "sounds": [
+      "roundabout:king_nothing_hidden_track_end"
+    ]
+  },
+  "king_nothing_hidden_mode": {
+    "subtitle": "sounds.roundabout.king_nothing_hidden_mode",
+    "sounds": [
+      "roundabout:king_nothing_hidden_mode"
+    ]
+  },
+  "king_nothing_gui_hover": {
+    "sounds": [
+      "roundabout:king_nothing_gui_hover"
+    ]
+  },
+  "king_nothing_gui_confirm": {
+    "sounds": [
+      "roundabout:king_nothing_gui_confirm"
     ]
   },
   "ice_blast_charge": {

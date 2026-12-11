@@ -837,6 +837,7 @@
   "entity.roundabout.ge_piranha": "Piranha",
   "entity.roundabout.ge_butterfly": "Butterfly",
   "entity.roundabout.ge_bramble": "Bramble",
+  "entity.roundabout.ge_thorn": "Thorns",
   "entity.roundabout.dna_creation_spawner": "Growing Lifeform",
 
   "entity.roundabout.sheer_heart_attack": "Sheer Heart Attack",
@@ -1031,6 +1032,7 @@
   "entity.roundabout.ginkgo_chest_boat": "Ginkgo Boat with Chest",
   "block.roundabout.ginkgo_fallen_leaves": "Ginkgo Fallen Leaves",
   "block.roundabout.ge_bush": "Bramble Bush",
+  "block.roundabout.ge_vine": "Vines",
   "block.roundabout.divination_table": "Divination Table",
   "block.roundabout.superfly_block": "Superfly Block",
 
@@ -1965,11 +1967,14 @@
   "sounds.roundabout.btd_full_reset": "Bites the Dust Day",
   "sounds.roundabout.btd_arrow": "Bites the Dust obtainment",
 
-  "sounds.roundabout.king_nothing_phase": "King Nothing Phases",
-  "sounds.roundabout.king_nothing_desummon": "King Nothing Disintegrates",
+  "sounds.roundabout.king_nothing_phase": "Stand Phases",
+  "sounds.roundabout.king_nothing_desummon": "King Nothing Breaks Apart",
   "sounds.roundabout.king_nothing_detect": "Scent Detected",
   "sounds.roundabout.king_nothing_fail": "Scent Lost",
-  "sounds.roundabout.king_nothing_sniff": "King Nothing Sniffs",
+  "sounds.roundabout.king_nothing_sniff": "Stand Sniffs",
+  "sounds.roundabout.king_nothing_hidden_mode": "King Nothing Hides",
+  "sounds.roundabout.king_nothing_hidden_track_start": "Hidden Tracking Starts",
+  "sounds.roundabout.king_nothing_hidden_track_end": "Hidden Tracking Ends",
 
   "sounds.roundabout.levelup": "Development Level Up!",
 
@@ -3042,7 +3047,7 @@
   "ability.roundabout.gold_experience_double_punch": "Double Punch",
   "ability.roundabout.gold_experience_double_punch.desc": "Throw out a 1-2 punch. This does as much damage as the last hit in a punch string, but deals more knockback.",
   "ability.roundabout.gold_experience_requiem": "Gold Experience Requiem",
-  "ability.roundabout.gold_experience_requiem.desc": "Fill up your resolve bar by performing various tasks in order to evolve your stand to a temporary higher form. Repeating the same task has a limit per day. It's abilities are unknown even to you, the user.",
+  "ability.roundabout.gold_experience_requiem.desc": "Fill up your resolve bar by performing various tasks in order to evolve your stand to a temporary higher form. Repeating the same task has a limit per day. The resolve bar replaces the stand EXP bar at max level. It's abilities are unknown even to you, the user.",
   "ability.roundabout.gold_experience_ground_barrage": "Ground Barrage",
   "ability.roundabout.gold_experience_ground_barrage.desc": "Barrage the ground in order to make thorns that travel forward.",
 
@@ -3181,6 +3186,9 @@
   "leveling.roundabout.levelup.memory_and_ability": "Stand Development: New Ability and Memory Slot!",
   "leveling.roundabout.levelup.max.memory": "Max Development: New Memory Slot!",
   "leveling.roundabout.requiem_failed": "You're still not worthy...",
+
+  "leveling.roundabout.levelup.max.both_and_troop_limit": "Max Development: New Ability, Skin & Troop Amount!",
+  "leveling.roundabout.levelup.both_and_troop_limit": "Stand Development: New Ability, Skin & Troop Amount!",
 
   "leveling.roundabout.levelup.vampire": "You Became Stronger, Skill Point Unlocked!",
 
@@ -3326,6 +3334,7 @@
   "skins.roundabout.king_nothing.loaded": "Loaded",
   "skins.roundabout.king_nothing.banana": "Banana Man",
   "skins.roundabout.king_nothing.creme": "Crème King",
+  "skins.roundabout.king_nothing.diamond": "Shiny Diamond",
 
   "skins.roundabout.star_platinum.base": "Part 3",
   "skins.roundabout.star_platinum.manga": "Manga",

@@ -524,7 +524,7 @@ public class Config implements Cloneable {
         public Float SheerHeartAttackMaxDamage;
         @FloatOption(group = "inherit", value = 2.5F, min = 0, max = 200F)
         public Float StrayCatAirBubblesDamage;
-        @IntOption(group = "inherit", value = 70, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 85, min = 0, max = 72000)
         public Integer blockPlantCooldown;
         @IntOption(group = "inherit", value = 180, min = 0, max = 72000)
         public Integer bubbleShootCooldown;
@@ -1851,7 +1851,7 @@ public class Config implements Cloneable {
         public Integer additionalCooldownPerSecondsUsed;
         @IntOption(group = "inherit", value = 300, min = 0, max = 72000)
         public Integer timeStopBonusActionsCooldown;
-        @IntOption(group = "inherit", value = 170, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 220, min = 0, max = 72000)
         public Integer timeStopInterruptedCooldownv2;
         @IntOption(group = "inherit", value = 60, min = 0, max = 72000)
         public Integer timeStopInterruptedCooldownMobs;
