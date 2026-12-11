@@ -1459,6 +1459,21 @@ public class ModSounds {
     public static final String KING_NOTHING_FAIL = "king_nothing_fail";
     public static final ResourceLocation KING_NOTHING_FAIL_ID = Roundabout.location(KING_NOTHING_FAIL);
     public static SoundEvent KING_NOTHING_FAIL_EVENT = SoundEvent.createVariableRangeEvent(KING_NOTHING_FAIL_ID);
+    public static final String KING_NOTHING_HIDDEN_MODE = "king_nothing_hidden_mode";
+    public static final ResourceLocation KING_NOTHING_HIDDEN_MODE_ID = Roundabout.location(KING_NOTHING_HIDDEN_MODE);
+    public static SoundEvent KING_NOTHING_HIDDEN_MODE_EVENT = SoundEvent.createVariableRangeEvent(KING_NOTHING_HIDDEN_MODE_ID);
+    public static final String KING_NOTHING_HIDDEN_TRACK_START = "king_nothing_hidden_track_start";
+    public static final ResourceLocation KING_NOTHING_HIDDEN_TRACK_START_ID = Roundabout.location(KING_NOTHING_HIDDEN_TRACK_START);
+    public static SoundEvent KING_NOTHING_HIDDEN_TRACK_START_EVENT = SoundEvent.createVariableRangeEvent(KING_NOTHING_HIDDEN_TRACK_START_ID);
+    public static final String KING_NOTHING_HIDDEN_TRACK_END = "king_nothing_hidden_track_end";
+    public static final ResourceLocation KING_NOTHING_HIDDEN_TRACK_END_ID = Roundabout.location(KING_NOTHING_HIDDEN_TRACK_END);
+    public static SoundEvent KING_NOTHING_HIDDEN_TRACK_END_EVENT = SoundEvent.createVariableRangeEvent(KING_NOTHING_HIDDEN_TRACK_END_ID);
+    public static final String KING_NOTHING_GUI_HOVER = "king_nothing_gui_hover";
+    public static final ResourceLocation KING_NOTHING_GUI_HOVER_ID = Roundabout.location(KING_NOTHING_GUI_HOVER);
+    public static SoundEvent KING_NOTHING_GUI_HOVER_EVENT = SoundEvent.createVariableRangeEvent(KING_NOTHING_GUI_HOVER_ID);
+    public static final String KING_NOTHING_GUI_CONFIRM = "king_nothing_gui_confirm";
+    public static final ResourceLocation KING_NOTHING_GUI_CONFIRM_ID = Roundabout.location(KING_NOTHING_GUI_CONFIRM);
+    public static SoundEvent KING_NOTHING_GUI_CONFIRM_EVENT = SoundEvent.createVariableRangeEvent(KING_NOTHING_GUI_CONFIRM_ID);
 
 
     public static final String PLANET_WAVES_SUMMON = "planet_waves_summon";

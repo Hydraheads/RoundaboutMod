@@ -1965,11 +1965,14 @@
   "sounds.roundabout.btd_full_reset": "Bites the Dust Day",
   "sounds.roundabout.btd_arrow": "Bites the Dust obtainment",
 
-  "sounds.roundabout.king_nothing_phase": "King Nothing Phases",
-  "sounds.roundabout.king_nothing_desummon": "King Nothing Disintegrates",
+  "sounds.roundabout.king_nothing_phase": "Stand Phases",
+  "sounds.roundabout.king_nothing_desummon": "King Nothing Breaks Apart",
   "sounds.roundabout.king_nothing_detect": "Scent Detected",
   "sounds.roundabout.king_nothing_fail": "Scent Lost",
-  "sounds.roundabout.king_nothing_sniff": "King Nothing Sniffs",
+  "sounds.roundabout.king_nothing_sniff": "Stand Sniffs",
+  "sounds.roundabout.king_nothing_hidden_mode": "King Nothing Hides",
+  "sounds.roundabout.king_nothing_hidden_track_start": "Hidden Tracking Starts",
+  "sounds.roundabout.king_nothing_hidden_track_end": "Hidden Tracking Ends",
 
   "sounds.roundabout.levelup": "Development Level Up!",
 
