@@ -110,9 +110,9 @@ public class PowersBadCompany extends NewDashPreset {
     public int getExpForLevelUp(int currentLevel){
         int amt;
         if (currentLevel == 1){
-            amt = 45;
+            amt = 130;
         } else {
-            amt = (80+((currentLevel-1)*70));
+            amt = (150+((currentLevel-1)*70));
         }
         amt= (int) (amt*(getLevelMultiplier()));
         return amt;

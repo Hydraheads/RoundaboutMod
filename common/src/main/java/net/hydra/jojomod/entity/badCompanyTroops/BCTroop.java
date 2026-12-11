@@ -216,10 +216,6 @@ public class BCTroop extends MultipleTypeStand {
         return 5;
     }
 
-    public boolean performAttack() {
-        return false;
-    }
-
     public boolean isRecharging() {return chargeTicks > 0;}
 
     protected boolean rechargingClient = false;
@@ -276,6 +272,7 @@ public class BCTroop extends MultipleTypeStand {
         level().addFreshEntity(bullet);
         bullet.absMoveTo(positionShoot.x, positionShoot.y, positionShoot.z);
         bullet.setInitialPos(positionShoot);
+        bullet.setMaxDistance(getMaxShootDistance());
         bullet.shoot(targetPosition.x - positionShoot.x, targetPosition.y - positionShoot.y, targetPosition.z - positionShoot.z, 3.5F, 1.25F);
         level().playSound(null, this.blockPosition(), getFireSound(), SoundSource.PLAYERS, getFireSoundVolume(), getFireSoundPitch());
     }
@@ -289,5 +286,18 @@ public class BCTroop extends MultipleTypeStand {
     public SoundEvent getFireSound() { return ModSounds.TOMMY_FIRE_EVENT; }
 
     public float getFireSoundVolume() { return 5.0F; }
+
+    public boolean performAttack() {
+        if (getTarget() != null) {
+            if (distanceTo(getTarget()) <= getMaxShootDistance()) {
+                return shootAt(getTarget());
+            }
+        }
+        return false;
+    }
+
+    public float getMaxShootDistance() {
+        return 4.5F;
+    }
 
 }
