@@ -435,7 +435,7 @@ public class PowersBadCompany extends NewDashPreset {
         Vec3 pos = self.position();
 
         for (String tag : activeFormationPositions.keySet()) {
-            int id = activeFormationPositions.get(tag) - 1;
+            int id = activeFormationPositions.get(tag) ;
             Vec3 targetPosition = pos.add(getFormationPositionFromTag(tag));
 
             if (id == 1) {
@@ -444,7 +444,7 @@ public class PowersBadCompany extends NewDashPreset {
                     soldier = infantrymen.get(0);
                     infantrymen.remove(0);
                 }else {
-                    soldier = spawnSoldier(false);
+                    soldier = spawnSoldier(false, false);
                 }
                 soldier.setTargetPos(targetPosition);
             }else if (id == 2) {
@@ -453,7 +453,7 @@ public class PowersBadCompany extends NewDashPreset {
                     soldier = infantry_bundle.get(0);
                     infantry_bundle.remove(0);
                 }else {
-                    soldier = spawnSoldier(true);
+                    soldier = spawnSoldier(true, false);
                 }
                 soldier.setTargetPos(targetPosition);
             }else if (id == 3) {
@@ -657,17 +657,21 @@ public class PowersBadCompany extends NewDashPreset {
         return tank;
     }
     public BCSoldier spawnSoldier(boolean bundle) {
+        return spawnSoldier(bundle, true);
+    }
+    public BCSoldier spawnSoldier(boolean bundle, boolean sound) {
         if (isClient() || detectTroopLimit(BCSoldier.getTroopValue()) || detectSoldierLimit(bundle)) { return null; }
 
         initActiveTroops();
         BCSoldier soldier = getSoldierEntity(bundle);
         if (soldier != null) {
             addTroop(soldier);
-
-            if (bundle) {
-                playStandUserOnlySoundsIfNearby(BUNDLE_SUMMON, 8, false, false);
-            }else {
-                playStandUserOnlySoundsIfNearby(SOLDIER_SUMMON, 8, false, false);
+            if (sound) {
+                if (bundle) {
+                    playStandUserOnlySoundsIfNearby(BUNDLE_SUMMON, 8, false, false);
+                } else {
+                    playStandUserOnlySoundsIfNearby(SOLDIER_SUMMON, 8, false, false);
+                }
             }
         }
         return soldier;
