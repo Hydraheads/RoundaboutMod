@@ -1845,7 +1845,7 @@ public class Config implements Cloneable {
         public Integer additionalCooldownPerSecondsUsed;
         @IntOption(group = "inherit", value = 300, min = 0, max = 72000)
         public Integer timeStopBonusActionsCooldown;
-        @IntOption(group = "inherit", value = 200, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 220, min = 0, max = 72000)
         public Integer timeStopInterruptedCooldownv2;
         @IntOption(group = "inherit", value = 60, min = 0, max = 72000)
         public Integer timeStopInterruptedCooldownMobs;
