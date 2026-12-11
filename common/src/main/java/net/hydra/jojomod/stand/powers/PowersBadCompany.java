@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IPlayerEntity;
+import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.StandIndicatorsRenderer;
@@ -19,6 +20,8 @@ import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
+import net.hydra.jojomod.util.DebugParticles;
+import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -26,10 +29,12 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
@@ -37,7 +42,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 
@@ -101,11 +108,72 @@ public class PowersBadCompany extends NewDashPreset {
         }
     }
 
+    /**Override to decide how much experience is needed to levelup in general*/
+    @Override
+    public int getExpForLevelUp(int currentLevel){
+        int amt;
+        if (currentLevel == 1){
+            amt = 130;
+        } else {
+            amt = (150+((currentLevel-1)*70));
+        }
+        amt= (int) (amt*(getLevelMultiplier()));
+        return amt;
+    }
+
+    /**The maximum level of this particular stand, use your own discretion it can be any number*/
+    @Override public byte getMaxLevel(){ return 5; }
+    /**Override this in general with leveling stands so you can display generic messages of what each level unlocks*/
+    @Override
+    public void levelUp(){
+        if (!this.getSelf().level().isClientSide() && this.getSelf() instanceof Player PE){
+            IPlayerEntity ipe = ((IPlayerEntity) PE);
+            byte level = ipe.roundabout$getStandLevel();
+            if ( level == 5){
+                ((ServerPlayer) this.self).displayClientMessage(Component.translatable(
+                                "leveling.roundabout.levelup.max.both_and_troop_limit").
+                        withStyle(ChatFormatting.AQUA), true);
+            } else if (level == 2 || level == 3 || level == 4){
+                ((ServerPlayer) this.self).displayClientMessage(Component.translatable("leveling.roundabout.levelup.both_and_troop_limit").
+                        withStyle(ChatFormatting.AQUA), true);
+            }
+        }
+        super.levelUp();
+    }
+
 
     public static int getMaxSoldier() { return 60; }
     public static int getMaxTanks() { return 7; }
     public static int getMaxHelicopter() { return 4; }
-    public static int getTroopLimit() { return 20; }
+    public static int getMaximunTroopLimit() {return 20;} // possible config
+
+    public int getTroopLimit() {
+        if (!ClientNetworking.getAppropriateConfig().standLevelingSettings.enableStandLeveling) {
+            return 20;
+        }
+        if (self instanceof Player pl) {
+            int level;
+            boolean skipsCheck = hasGoldenDisc() || pl.isCreative();
+            if (!skipsCheck){
+                level = ((IPlayerEntity)pl).roundabout$getStandLevel();
+            } else {
+                level = getMaxLevel();
+            }
+
+            if (level == 5) {
+                return getMaximunTroopLimit();
+            } else if (level == 4) {
+                return getMaximunTroopLimit() - 2;
+            } else if (level == 3) {
+                return getMaximunTroopLimit() - 5;
+            } else if (level == 2) {
+                return getMaximunTroopLimit() - 8;
+            }
+
+            return getMaximunTroopLimit() - 10;
+        }
+        return getMaximunTroopLimit();
+    }
 
     @Override public Component getSkinName(byte skinId) {
 
@@ -312,13 +380,42 @@ public class PowersBadCompany extends NewDashPreset {
         }
     }
 
-    private String formation = "";
+    private String lastAccessedFormation = "";
+    private String activeFormation = "";
+
+    private HashMap<String, Integer> activeFormationPositions = new HashMap<>();
+    private void saveInitActivateFormations() {
+        if (activeFormationPositions == null) {
+            activeFormationPositions = new HashMap<>();
+        }
+    }
+
+    private void clearActivateFormation() {
+        saveInitActivateFormations();
+        activeFormationPositions.clear();
+    }
 
     public void formationActivate(String formation){
-        this.formation = formation;
+        debugTicks = 120;
+        activeFormation = formation;
+        clearActivateFormation();
+
+        for (String list : formation.split("/")) {
+            String[] values = list.split(":");
+            if (values.length < 2 ) {
+                continue;
+            }
+
+            int value = Integer.parseInt(values[1]);
+
+            activeFormationPositions.put(values[0], value);
+        }
+    }
+    public void setLastAccessedFormation(String formation){
+        lastAccessedFormation = formation;
     }
     public String getLastUsedFormation() {
-        return formation;
+        return lastAccessedFormation;
     }
 
     private boolean detectTroopLimit(int value) {
@@ -619,6 +716,100 @@ public class PowersBadCompany extends NewDashPreset {
                                   boolean removeNum) {
         StandHudRender.renderNumberHUD(context, Minecraft.getInstance(), screenWidth, screenHeight, x, totalTroopsOut, getTroopLimit(), StandIcons.JOJO_ICONS_3, 0, 20, 0x7fd355);
 
+    }
+
+    private HashMap<String, Vec3> positions = new HashMap<>();
+
+    private Vec3 translatePos(int x, int y) {
+        float formationScale = 0.95f;
+        return new Vec3(((float) x / 22.0f) * formationScale, 0, ((float) y / 22.0f) * formationScale);
+    }
+
+    private void initFormationPositions() {
+        if (positions == null) { positions = new HashMap<>(); }
+
+        // center:
+        positions.put("center-A", Vec3.ZERO);
+        positions.put("center-B", translatePos(-22, 0));
+        positions.put("center-C", translatePos(22, 0));
+        positions.put("center-D", translatePos(-11, -19));
+        positions.put("center-E", translatePos(11, -19));
+        positions.put("center-F", translatePos(-11, 19));
+        positions.put("center-G", translatePos(11, 19));
+
+        // the green seperated ones
+        positions.put("green-A", translatePos(-41, -24));
+        positions.put("green-B", translatePos(+41, -24));
+        positions.put("green-C", translatePos(-41, +24));
+        positions.put("green-D", translatePos(+41, +24));
+        positions.put("green-E", translatePos(0, -48));
+        positions.put("green-F", translatePos(0, 48));
+
+        // the left attacks!
+        positions.put("left-A", translatePos(-82, 0));
+        positions.put("left-B", translatePos(-60, 0));
+        positions.put("left-C", translatePos(-71, -19));
+        positions.put("left-D", translatePos(-71, 19));
+
+        // the right attacks!
+        positions.put("right-A", translatePos(82, 0));
+        positions.put("right-B", translatePos(60, 0));
+        positions.put("right-C", translatePos(71, -19));
+        positions.put("right-D", translatePos(71, 19));
+
+        // up attacks!
+        positions.put("up_left-A", translatePos(-41, -72));
+        positions.put("up_left-B", translatePos(-41+22, -72));
+        positions.put("up_left-C", translatePos(-41-11, -72+19));
+        positions.put("up_left-D", translatePos(-41+11, -72+19));
+
+        positions.put("up_right-A", translatePos(+41, -72));
+        positions.put("up_right-B", translatePos(+41-22, -72));
+        positions.put("up_right-C", translatePos(+41+11, -72+19));
+        positions.put("up_right-D", translatePos(+41-11, -72+19));
+
+        // down attacks!
+        positions.put("down_left-A", translatePos(-41, 72));
+        positions.put("down_left-B", translatePos(-41+22, 72));
+        positions.put("down_left-C", translatePos(-41-11, 72-19));
+        positions.put("down_left-D", translatePos(-41+11, 72-19));
+
+        positions.put("down_right-A", translatePos(+41, 72));
+        positions.put("down_right-B", translatePos(+41-22, 72));
+        positions.put("down_right-C", translatePos(+41+11, 72-19));
+        positions.put("down_right-D", translatePos(+41-11, 72-19));
+    }
+
+    private Vec3 getFormationPositionFromTag(String tag) {
+        if (positions == null || positions.isEmpty()) {
+            initFormationPositions();
+        }
+        if (positions.containsKey(tag)) { return positions.get(tag); }
+        return Vec3.ZERO;
+    }
+
+    int debugTicks = 0;
+
+    public void tickPower() {
+        super.tickPower();
+
+        if (debugTicks > 0 && isClient()) {
+            if (positions == null || positions.isEmpty()) { initFormationPositions(); }
+            debugTicks--;
+            saveInitActivateFormations();
+            Vec3 pos = self.position().add(0, 1, 0);
+            for (String value : positions.keySet()) {
+                Vector3f color = new Vector3f(0.8f, 0.6f, 0.6f);
+
+                if (value.contains("center")) {
+                    color = new Vector3f(0.5f, 0.5f, 0.8f);
+                }else if (value.contains("green")) {
+                    color =  new Vector3f(0.6f, 0.8f, 0.6f);
+                }
+
+                DebugParticles.drawPoint(self.level(), pos.add(getFormationPositionFromTag(value)), color);
+            }
+        }
     }
 
 }

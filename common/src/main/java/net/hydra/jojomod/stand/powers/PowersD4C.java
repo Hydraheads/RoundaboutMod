@@ -13,6 +13,7 @@ import net.hydra.jojomod.entity.mobs.StrayCatEntity;
 import net.hydra.jojomod.entity.npcs.Aesthetician;
 import net.hydra.jojomod.entity.objects.FallingBannerEntity;
 import net.hydra.jojomod.entity.objects.IceTwisterEntity;
+import net.hydra.jojomod.entity.projectile.CrossfireHurricaneEntity;
 import net.hydra.jojomod.entity.stand.D4CEntity;
 import net.hydra.jojomod.entity.stand.KingCrimsonEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
@@ -122,6 +123,10 @@ public class PowersD4C extends NewPunchingStand {
     public static final byte DOJONE = 112;
     public static final byte DOJTWO = 113;
     public static final byte D4C_CLONE = 114;
+
+
+    public static final byte FARMING = 1;
+
     @Override
     public float getSoundPitchFromByte(byte soundChoice){
         if (soundChoice == IMPALE_NOISE) {
@@ -1888,8 +1893,46 @@ public class PowersD4C extends NewPunchingStand {
     }
 
     public BlockPos altBlockPos = null;
+
+    //Selection Task Block
     public BlockPos altStartBlockPos = null;
+    //Selection Task Block END
     public BlockPos altEndBlockPos = null;
+
+    //Whatever is stored here on the server will be fed to subsequent clones given via packets
+    public byte storedTask = 0;
+
+    public boolean sendTaskToServer(byte tas){
+        if (altStartBlockPos != null && altEndBlockPos != null && selectedClones != null
+        && !selectedClones.isEmpty()) {
+            C2SPacketUtil.d4cTaskDefine(altStartBlockPos, altEndBlockPos, tas);
+            for (D4CCloneEntity value : selectedClones) {
+                C2SPacketUtil.intToServerPacket(PacketDataIndex.D4C_ORDER_MINION,
+                        value.getId());
+            }
+            altStartBlockPos = null;
+            altEndBlockPos = null;
+            altBlockPhase = 0;
+            selectedClones.clear();
+            this.self.playSound(ModSounds.D4C_MENU_CLONE_TASK_EVENT, 200F, 1.5F);
+            return true;
+        }
+        return false;
+    }
+    public void receiveTaskFromServer(BlockPos start, BlockPos end, byte taskType){
+        altStartBlockPos = start;
+        altEndBlockPos = end;
+        storedTask = taskType;
+        Roundabout.LOGGER.info(""+taskType);
+    }
+    public void taskMinion(D4CCloneEntity d4CCloneEntity){
+        Roundabout.LOGGER.info("yeah this works");
+        d4CCloneEntity.altStartBlockPos = altStartBlockPos;
+        d4CCloneEntity.altEndBlockPos = altEndBlockPos;
+        d4CCloneEntity.storedTask = storedTask;
+    }
+
+
     public int altBlockPhase = 0;
     BlockState altState = null;
     @SuppressWarnings("deprecation")
@@ -1979,6 +2022,7 @@ public class PowersD4C extends NewPunchingStand {
     public void worldMergingClient(){
 
         if (isInSelectionMode){
+            sendTaskToServer(FARMING);
             return;
         }
         if (PowerTypes.isInD4CWorld(self)){

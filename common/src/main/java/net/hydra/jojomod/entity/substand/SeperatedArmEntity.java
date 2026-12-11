@@ -243,7 +243,8 @@ public class SeperatedArmEntity extends StandEntity {
             return true;
         }else {
             BlockPos $$0 = this.blockPosition();
-            return this.level().isRainingAt($$0)
+            Level $$1 = this.level();
+            return $$1.isRainingAt($$0) || $$1.isRainingAt($$0.west()) || $$1.isRainingAt($$0.east()) || $$1.isRainingAt($$0.north()) || $$1.isRainingAt($$0.south())
                     || this.level().isRainingAt(BlockPos.containing((double) $$0.getX(), this.getBoundingBox().maxY, (double) $$0.getZ()));
         }
     }

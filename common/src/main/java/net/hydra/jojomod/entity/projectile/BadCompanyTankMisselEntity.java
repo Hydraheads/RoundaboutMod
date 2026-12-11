@@ -56,7 +56,13 @@ public class BadCompanyTankMisselEntity extends AbstractArrow  implements ITrail
 
     private Vec3 initialPos = null;
     private float maxDistance = 6.5f;
+    private boolean isMiningBullet = false;
+    public void setIsMiningBullet(boolean value) {
+        isMiningBullet = value;
+    }
+
     public void setInitialPos(Vec3 pos) { initialPos = pos; }
+    public void setMaxDistance(float value) { maxDistance = value; }
 
     private static final EntityDataAccessor<Integer> ROUNDABOUT$SUPER_THROWN = SynchedEntityData.defineId(BadCompanyTankMisselEntity.class, EntityDataSerializers.INT);
 
@@ -153,16 +159,16 @@ public class BadCompanyTankMisselEntity extends AbstractArrow  implements ITrail
             }
 
 
-            /*if (getBlockBreak() && getOwner() instanceof Player pl && MainUtil.getIsGamemodeApproriateForGrief(pl) && MainUtil.canPlaceOnClaim(pl,$$0)) {
+            if (isMiningBullet && getOwner() instanceof Player pl && MainUtil.getIsGamemodeApproriateForGrief(pl) && MainUtil.canPlaceOnClaim(pl,$$0)) {
                 BlockState BSS = this.level().getBlockState($$0.getBlockPos());
                 if (MainUtil.isDestructible(level(),$$0.getBlockPos(), BSS) && !MainUtil.isBlockDestructionBlacklisted(BSS)){
                     level().destroyBlock($$0.getBlockPos(), false, pl);
                 }
                 discard();
                 return;
-            } else {*/
+            } else {
                 onHitBlock2($$0);
-            //}
+            }
         }
         this.setSuperthrowTicks(0);
     }
@@ -276,7 +282,7 @@ public class BadCompanyTankMisselEntity extends AbstractArrow  implements ITrail
         }
 
         float degrees = MainUtil.getLookAtEntityYaw(this, $$1);
-        float force = 1.5F;
+        float force = 1.15F;
 
 
         Entity $$4 = this.getOwner();
@@ -286,7 +292,7 @@ public class BadCompanyTankMisselEntity extends AbstractArrow  implements ITrail
         }
 
 
-        float damage =  1.5f;
+        float damage =  1.25f;
 
 
         if ($$1.hurt($$5,damage)) {
@@ -318,8 +324,14 @@ public class BadCompanyTankMisselEntity extends AbstractArrow  implements ITrail
                 }
 
                 this.doPostHurtEffects($$7);
+                if (getOwner() != null && Math.random() < 0.75) {
+                    if (((StandUser) getOwner()).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
+                        PBC.addEXP(2, $$7);
+                    }
+                }
             }
-            this.playSound(ModSounds.RATT_DART_IMPACT_EVENT, 1.0F, (this.random.nextFloat() * 0.2F + 0.9F));
+
+            //this.playSound(ModSounds.RATT_DART_IMPACT_EVENT, 1.0F, (this.random.nextFloat() * 0.2F + 0.9F));
         } else {
             //Force is halved if blocked
             force *= 0.6F;
