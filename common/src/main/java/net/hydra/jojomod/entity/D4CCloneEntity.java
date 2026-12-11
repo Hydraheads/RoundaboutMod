@@ -1,19 +1,22 @@
 package net.hydra.jojomod.entity;
 
 import com.google.common.collect.Lists;
+import net.hydra.jojomod.access.AccessCropBlock;
 import net.hydra.jojomod.access.IEntityAndData;
 import net.hydra.jojomod.access.IItemEntityAccess;
 import net.hydra.jojomod.access.IPlayerEntityServer;
+import net.hydra.jojomod.block.LocacacaBlock;
+import net.hydra.jojomod.block.ModBlocks;
+import net.hydra.jojomod.block.NewLocacacaBlock;
 import net.hydra.jojomod.client.ClientNetworking;
-import net.hydra.jojomod.entity.corpses.FallenMob;
 import net.hydra.jojomod.entity.goals.AvoidLearnedAnnihilatorGoal;
 import net.hydra.jojomod.entity.goals.D4CCloneLookAtMaster;
 import net.hydra.jojomod.entity.goals.D4CCloneObeyMasterGoal;
 import net.hydra.jojomod.entity.goals.D4CMeleeAttackGoal;
-import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.entity.visages.CloneEntity;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersD4C;
 import net.hydra.jojomod.util.MainUtil;
@@ -26,8 +29,8 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.world.*;
 import net.minecraft.world.damagesource.DamageSource;
@@ -38,20 +41,19 @@ import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
-import net.minecraft.world.entity.animal.horse.AbstractHorse;
-import net.minecraft.world.entity.animal.horse.Donkey;
-import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -60,7 +62,6 @@ import org.spongepowered.asm.mixin.Unique;
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Predicate;
 
 public class D4CCloneEntity extends CloneEntity implements ContainerListener,HasCustomInventoryScreen {
     @Unique
@@ -133,7 +134,20 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
 
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
-        this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0D, 0.0F));
+        this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(
+                this, 1.0D, 0.0F) {
+
+            @Override
+            public boolean canUse() {
+                return storedTask != 1 && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return storedTask != 1 && super.canContinueToUse();
+            }
+        });
+
         addBehaviourGoals();
     }
 
@@ -199,6 +213,359 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         }
     }
     public SimpleContainer inventory;
+
+    /**D4C Farming
+     * This is certainly more steps than I expected it to take*/
+
+    //This exists so it doesn't lag the server by scanning the whole selection in 1 tick:
+    //rather, it scanes in increments of... well, 100? per tick until the task is done
+    private static final int MAX_BLOCK_SCAN = 100;
+
+    //How many ticks until it is retries searching for blocks to farm? Performance choice.
+    private static final int SCAN_DELAY_TICKS = 40;
+
+    //Counts down from ^
+    private int scanCooldown = 0;
+
+    //What block into scanning its in (like for instance, it is 300 blocks into scanning a
+    //67000 <o> block big selection
+    private long scanCurrentPoint = 0;
+
+    //67000 blocks
+    private long scanTotalBlocks = 0;
+
+    //This is where the clone is going (the place the crop is)
+    @Nullable
+    private BlockPos farmTarget = null;
+
+    //If it is trying TOO hard to reach a block, it should stop. Otherwise it may get stuck
+    //in a corner forever and that would suck
+    private int farmTargetTicks = 0;
+
+    private void tickFarmTarget() {
+        if (farmTarget == null) {
+            return;
+        }
+
+        farmTargetTicks++;
+
+        // 20 ticks in a second, 60 seconds = 1200 ticks
+        if (farmTargetTicks > 1200) {
+            clearFarmTarget(20);
+            return;
+        }
+
+        // If outside interferance happens to the block being farmed
+        if (!level().hasChunkAt(farmTarget) ||
+                !isHarvestable(level().getBlockState(farmTarget))) {
+            clearFarmTarget(0);
+            return;
+        }
+
+        Vec3 targetCenter = Vec3.atCenterOf(farmTarget);
+
+        if (this.distanceToSqr(targetCenter) <= 3.0D) {
+            getNavigation().stop();
+            harvestFarmBlock(farmTarget);
+            clearFarmTarget(10);
+            return;
+        }
+
+        if (getNavigation().isDone()) {
+            boolean success = getNavigation().moveTo(
+                    targetCenter.x,
+                    targetCenter.y,
+                    targetCenter.z,
+                    1
+            );
+
+            if (!success) {
+                clearFarmTarget(20);
+            }
+        }
+    }
+    private void clearFarmTarget(int cooldown) {
+        farmTarget = null;
+        farmTargetTicks = 0;
+        scanCooldown = cooldown;
+        getNavigation().stop();
+    }
+    private void faceBlock(BlockPos pos) {
+        Vec3 target = Vec3.atCenterOf(pos);
+        Vec3 look = target.subtract(this.getEyePosition());
+
+        float yaw = (float)(Mth.atan2(look.z, look.x)
+                * (180F / Math.PI)) - 90.0F;
+
+        float pitch = (float)-(Mth.atan2(
+                look.y,
+                Math.sqrt(look.x * look.x + look.z * look.z)
+        ) * (180F / Math.PI));
+
+        this.setYRot(yaw);
+        this.setYHeadRot(yaw);
+        this.setYBodyRot(yaw);
+
+        this.yRotO = yaw;
+        this.setXRot(pitch);
+    }
+    private void harvestFarmBlock(BlockPos pos) {
+        if (!(level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+
+        BlockState state = level().getBlockState(pos);
+        if (!isHarvestable(state)) {
+            return;
+        }
+        Block block = state.getBlock();
+
+        //One interesting consequence of the break method is seed efficiency (since replanting doesn't consume seeds)
+        //So I used the Achtung mixin to CropBlock to access seeds to use one up
+        List<ItemStack> drops = Block.getDrops(state, serverLevel, pos,
+                level().getBlockEntity(pos), this, ItemStack.EMPTY);
+
+        if (block instanceof CropBlock crop) {
+            ItemLike seed = ((AccessCropBlock) crop).rdbt$getSeed();
+            if (seed == null) {return;}
+            int seedSlot = invContains(seed.asItem(), drops);
+            if (seedSlot == -1) {return;}
+            ItemStack seedStack = drops.get(seedSlot);
+            seedStack.shrink(1);
+            if (seedStack.isEmpty()) {
+                drops.remove(seedSlot);
+            }
+        }
+
+        SimpleContainer inv =
+                new SimpleContainer(inventory.getContainerSize());
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            inv.setItem(i, inventory.getItem(i).copy());
+        }
+
+
+        for (ItemStack drop : drops) {
+            ItemStack remainder = inv.addItem(drop.copy());
+            if (!remainder.isEmpty()) {
+                return;
+            }
+        }
+
+
+
+        if (block instanceof CropBlock) {
+            level().setBlock(pos, state.setValue(CropBlock.AGE, 0), 3);
+        } else if (block instanceof SweetBerryBushBlock) {
+            int berries = 1 + serverLevel.random.nextInt(2);
+            drops.clear();
+            drops.add(new ItemStack(Items.SWEET_BERRIES, berries));
+
+            level().setBlock(
+                    pos,
+                    state.setValue(SweetBerryBushBlock.AGE, 1),
+                    3
+            );
+    }else if (block instanceof NewLocacacaBlock) {
+            int berries = 1 + serverLevel.random.nextInt(2);
+            drops.clear();
+            drops.add(new ItemStack(ModItems.NEW_LOCACACA, berries));
+            level().setBlock(
+                    pos,
+                    state.setValue(NewLocacacaBlock.AGE, 3),
+                    3
+            );
+        }else if (block instanceof LocacacaBlock) {
+            int berries = 1 + serverLevel.random.nextInt(2);
+            drops.clear();
+            drops.add(new ItemStack(ModItems.LOCACACA, berries));
+                level().setBlock(
+                        pos,
+                        state.setValue(LocacacaBlock.AGE, 3),
+                        3
+                );
+        } else if (block instanceof NetherWartBlock) {
+            level().setBlock(
+                    pos,
+                    state.setValue(NetherWartBlock.AGE, 0),
+                    3
+            );
+
+        } else if (block instanceof CocoaBlock) {
+            level().setBlock(
+                    pos,
+                    state.setValue(CocoaBlock.AGE, 0),
+                    3
+            );
+
+        } else if (state.hasProperty(BlockStateProperties.BERRIES)) {
+            drops.clear();
+            drops.add(new ItemStack(Items.GLOW_BERRIES, 1));
+
+            level().setBlock(
+                    pos,
+                    state.setValue(BlockStateProperties.BERRIES, false),
+                    3
+            );
+        } else {
+            return;
+        }
+
+        for (ItemStack drop : drops) {
+            inventory.addItem(drop);
+        }
+        faceBlock(pos);
+        swing(InteractionHand.MAIN_HAND);
+        if (state.getBlock() instanceof BushBlock){
+            this.level().playSound(
+                    null,
+                    farmTarget,
+                    SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES,
+                    SoundSource.NEUTRAL,
+                    1.0F,
+                    1.0F
+            );
+        } else {
+            this.level().playSound(
+                    null,
+                    farmTarget,
+                    SoundEvents.CROP_BREAK,
+                    SoundSource.NEUTRAL,
+                    1.0F,
+                    1.0F
+            );
+        }
+    }
+    private int invContains(Item item, List<ItemStack> list) {
+        for (int i = 0; i < list.size(); i++) {
+            if (list.get(i).is(item)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+    private void tickFarmTask() {
+        if (altStartBlockPos == null || altEndBlockPos == null) {
+            getNavigation().stop();
+            return;
+        }
+
+        if (scanCooldown > 0) {
+            scanCooldown--;
+            return;
+        }
+
+        if (farmTarget != null) {
+            tickFarmTarget();
+            return;
+        }
+        if (scanTotalBlocks == 0) {
+            beginFarmScan();
+        }
+        if (scanTotalBlocks == 0) {
+            return;
+        }
+
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+
+        int scanned = 0;
+
+        while (scanned < MAX_BLOCK_SCAN
+                && scanCurrentPoint < scanTotalBlocks) {
+
+            BlockPos pos = getFarmScanPosition(scanCurrentPoint++);
+            scanned++;
+
+            if (!level().hasChunkAt(pos)) {
+                continue;
+            }
+
+            BlockState state = level().getBlockState(pos);
+
+            if (!isHarvestable(state)) {
+                continue;
+            }
+
+            if (farmTarget == null ||
+                    this.distanceToSqr(Vec3.atCenterOf(pos))
+                            < this.distanceToSqr(Vec3.atCenterOf(farmTarget))) {
+
+                farmTarget = pos.immutable();
+            }
+        }
+
+        if (scanCurrentPoint >= scanTotalBlocks) {
+            scanCurrentPoint = 0;
+            scanTotalBlocks = 0;
+            if (farmTarget == null) {
+                scanCooldown = SCAN_DELAY_TICKS + (int)(Math.random()*4);
+            } else {
+                tickFarmTarget();
+            }
+        }
+    }
+
+    private boolean isHarvestable(BlockState state) {
+        if (state.getBlock() instanceof CropBlock crop) {
+            return crop.isMaxAge(state);
+        }
+        if (state.is(Blocks.SWEET_BERRY_BUSH)) {
+            return state.getValue(SweetBerryBushBlock.AGE) >= 3;
+        }
+        if (state.is(ModBlocks.LOCACACA_BLOCK)) {
+            return state.getValue(LocacacaBlock.AGE) >= 4;
+        }
+        if (state.is(ModBlocks.NEW_LOCACACA_BLOCK)) {
+            return state.getValue(NewLocacacaBlock.AGE) >= 4;
+        }
+        if (state.is(Blocks.NETHER_WART)) {
+            return state.getValue(NetherWartBlock.AGE) >= 3;
+        }
+        if (state.is(Blocks.COCOA)) {
+            return state.getValue(CocoaBlock.AGE) >= 2;
+        }
+        if (state.hasProperty(BlockStateProperties.BERRIES)) {
+            return state.getValue(BlockStateProperties.BERRIES);
+        }
+
+        return false;
+    }
+
+    private void beginFarmScan() {
+        int minX = Math.min(altStartBlockPos.getX(), altEndBlockPos.getX());
+        int minY = Math.min(altStartBlockPos.getY(), altEndBlockPos.getY());
+        int minZ = Math.min(altStartBlockPos.getZ(), altEndBlockPos.getZ());
+
+        int maxX = Math.max(altStartBlockPos.getX(), altEndBlockPos.getX());
+        int maxY = Math.max(altStartBlockPos.getY(), altEndBlockPos.getY());
+        int maxZ = Math.max(altStartBlockPos.getZ(), altEndBlockPos.getZ());
+
+        long width = (long) maxX - minX + 1;
+        long height = (long) maxY - minY + 1;
+        long depth = (long) maxZ - minZ + 1;
+
+        scanTotalBlocks = width * height * depth;
+        scanCurrentPoint = 0;
+        farmTarget = null;
+    }
+
+
+    private BlockPos getFarmScanPosition(long index) {
+        int minX = Math.min(altStartBlockPos.getX(), altEndBlockPos.getX());
+        int minY = Math.min(altStartBlockPos.getY(), altEndBlockPos.getY());
+        int minZ = Math.min(altStartBlockPos.getZ(), altEndBlockPos.getZ());
+
+        long width = (long) Math.max(altStartBlockPos.getX(), altEndBlockPos.getX()) - minX + 1;
+        long depth = (long) Math.max(altStartBlockPos.getZ(), altEndBlockPos.getZ()) - minZ + 1;
+
+        int x = minX + (int)(index % width);
+        long yz = index / width;
+
+        int z = minZ + (int)(yz % depth);
+        int y = minY + (int)(yz / depth);
+
+        return new BlockPos(x, y, z);
+    }
+    /** Farming Code ends here*/
 
     //Selection Task Block
     public BlockPos altStartBlockPos = null;
@@ -469,6 +836,15 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
 
         annihilationTicks = 0;
         setStrategy(STRATEGY_NORMAL);
+
+        if (storedTask == 1 && getTarget() == null) {
+            tickFarmTask();
+        } else if (storedTask != 1) {
+            farmTarget = null;
+            scanCurrentPoint = 0;
+            scanTotalBlocks = 0;
+            farmTargetTicks = 0;
+        }
     }
 
     public boolean figuredItOut(){
