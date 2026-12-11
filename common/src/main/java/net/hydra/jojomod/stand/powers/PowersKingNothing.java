@@ -1242,9 +1242,9 @@ public class PowersKingNothing extends NewDashPreset {
                             if (!isHoldingItem) {
                                 tryPhaseItemGrab(stand, BB1, BB2);
                             }
-                            else {
-                                tryPhaseInteractMob(stand, BB1, BB2);
-                            }
+                        }
+                        if (isHoldingItem) {
+                            tryPhaseInteractMob(stand, BB1, BB2);
                         }
 
                         if (stand.isTechnicallyInImpassableWall() || (isHoldingItem && stand.isTechnicallyInWall())
@@ -1949,7 +1949,7 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public void tryPhaseInteractMob(StandEntity stand, AABB bb1, AABB bb2) {
-        double yShrink = 0.6;
+        double yShrink = 0.4;
         bb1 = bb1.contract(0, yShrink, 0).contract(0, -yShrink, 0);
         bb2 = bb2.contract(0, yShrink, 0).contract(0, -yShrink, 0);
 
