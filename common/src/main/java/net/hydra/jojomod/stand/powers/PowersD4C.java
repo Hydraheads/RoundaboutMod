@@ -1912,6 +1912,7 @@ public class PowersD4C extends NewPunchingStand {
             }
             altStartBlockPos = null;
             altEndBlockPos = null;
+            altBlockPhase = 0;
             selectedClones.clear();
             this.self.playSound(ModSounds.D4C_MENU_CLONE_TASK_EVENT, 200F, 1.5F);
             return true;
