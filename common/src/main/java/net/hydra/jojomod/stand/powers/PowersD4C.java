@@ -122,6 +122,10 @@ public class PowersD4C extends NewPunchingStand {
     public static final byte DOJONE = 112;
     public static final byte DOJTWO = 113;
     public static final byte D4C_CLONE = 114;
+
+
+    public static final byte FARMING = 1;
+
     @Override
     public float getSoundPitchFromByte(byte soundChoice){
         if (soundChoice == IMPALE_NOISE) {
@@ -1888,8 +1892,28 @@ public class PowersD4C extends NewPunchingStand {
     }
 
     public BlockPos altBlockPos = null;
+
+    //Selection Task Block
     public BlockPos altStartBlockPos = null;
+    //Selection Task Block END
     public BlockPos altEndBlockPos = null;
+
+    //Whatever is stored here on the server will be fed to subsequent clones given via packets
+    public byte storedTask = 0;
+
+    public void sendTaskToServer(byte tas){
+        if (altStartBlockPos != null && altEndBlockPos != null) {
+            C2SPacketUtil.d4cTaskDefine(altStartBlockPos, altEndBlockPos, tas);
+        }
+    }
+    public void receiveTaskFromServer(BlockPos start, BlockPos end, byte taskType){
+        altStartBlockPos = start;
+        altEndBlockPos = end;
+        storedTask = taskType;
+        Roundabout.LOGGER.info(""+taskType);
+    }
+
+
     public int altBlockPhase = 0;
     BlockState altState = null;
     @SuppressWarnings("deprecation")
@@ -1979,6 +2003,7 @@ public class PowersD4C extends NewPunchingStand {
     public void worldMergingClient(){
 
         if (isInSelectionMode){
+            sendTaskToServer(FARMING);
             return;
         }
         if (PowerTypes.isInD4CWorld(self)){
