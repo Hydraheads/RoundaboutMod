@@ -2,6 +2,7 @@ package net.hydra.jojomod.entity.projectile;
 
 import net.hydra.jojomod.access.*;
 import net.hydra.jojomod.client.ClientNetworking;
+import net.hydra.jojomod.entity.BlockWallEntity;
 import net.hydra.jojomod.entity.UnburnableProjectile;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.ModParticles;
@@ -261,11 +262,11 @@ public class StrayCatAirBubble extends AbstractHurtingProjectile implements Unbu
 
             if (getTarget() != null && getTarget().isAlive()) {
                 if (this.redirectCooldown <= 0) {
-                    if (!this.isKillerQueenBubble || ((LivingEntity) this.getOwner()).hasLineOfSight(this)
+                    if (!this.isKillerQueenBubble || this.getOwner() instanceof LivingEntity User && User.hasLineOfSight(this)
                             && !(MainUtil.getEntityIsTrulyInvisible(target) || (target instanceof LivingEntity LE && LE.getEffect(MobEffects.INVISIBILITY) != null))) {
                         this.bubbleRedirect();
                         this.redirectCooldown = redirectCooldownMax;
-                        if (((StandUser)getOwner()).roundabout$getStandPowers() instanceof PowersKillerQueen PKQ && PKQ.getBombSize() == 0) {
+                        if (getOwner() instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersKillerQueen PKQ && PKQ.getBombSize() == 0) {
                             this.redirectCooldown = redirectCooldownMax-10;
                         }
                     }
@@ -291,7 +292,7 @@ public class StrayCatAirBubble extends AbstractHurtingProjectile implements Unbu
     }
 
     protected boolean canHitEntity(Entity ent) {
-        return super.canHitEntity(ent) && (ent == target || target == null) && ent != getOwner()
+        return super.canHitEntity(ent) && (ent == target || target == null || ent instanceof BlockWallEntity) && ent != getOwner()
                 && (!(getOwner() != null && getOwner().getVehicle() == ent));
     }
 
@@ -358,7 +359,7 @@ public class StrayCatAirBubble extends AbstractHurtingProjectile implements Unbu
     protected void doPostHurtEffects(LivingEntity $$0) {
         Entity user = this.getOwner();
         if (this.isKillerQueenBubble) {
-            if (user != null && ((StandUser) user).roundabout$getStandPowers() instanceof PowersKillerQueen KQ
+            if (user instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersKillerQueen KQ
             && KQ.isContactModeEnabled()) {
                 return;
             }
@@ -380,7 +381,7 @@ public class StrayCatAirBubble extends AbstractHurtingProjectile implements Unbu
     @Override
     protected void onHitBlock(BlockHitResult $$0) {
         if (!this.level().isClientSide()) {
-            if (this.getOwner() != null && ((StandUser) this.getOwner()).roundabout$getStandPowers() instanceof PowersKillerQueen KQ && this.isPlanted) {
+            if (this.getOwner() instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersKillerQueen KQ && this.isPlanted) {
                 if (KQ.detonateTimer > -1) {
                     KQ.explode();
                     return;
@@ -401,6 +402,21 @@ public class StrayCatAirBubble extends AbstractHurtingProjectile implements Unbu
         }
         if (!this.level().isClientSide()) {
             Entity hitTarget = $$0.getEntity();
+            if (hitTarget instanceof BlockWallEntity BW) {
+                if (this.getOwner() instanceof LivingEntity LE && ((StandUser) LE).roundabout$getStandPowers() instanceof PowersKillerQueen KQ && this.isPlanted) {
+                    if (KQ.detonateTimer > -1) {
+                        KQ.explode();
+                        return;
+                    }
+                    KQ.bubbleFailed();
+                }
+                ((ServerLevel) this.level()).sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, BW.getBlockState()),
+                        $$0.getLocation().x, $$0.getLocation().y, $$0.getLocation().z,
+                        30, 0.2, 0.05, 0.2, 0.3);
+                popBubble();
+                return;
+            }
+
             Entity user = this.getOwner();
 
             if (hitTarget instanceof EnderMan em) {
@@ -411,7 +427,7 @@ public class StrayCatAirBubble extends AbstractHurtingProjectile implements Unbu
             if ((user != null && hitTarget.is(user)) || (user != null && hitTarget instanceof StandEntity SE && user.is(SE.getUser()))) {
                 return;
             }
-            if (user != null && ((StandUser) user).roundabout$getStandPowers() instanceof PowersKillerQueen KQ && this.isKillerQueenBubble && this.target != null) {
+            if (user instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersKillerQueen KQ && this.isKillerQueenBubble && this.target != null) {
                 if (!this.target.is(hitTarget) && !KQ.isContactModeEnabled()) {
                     return;
                 }
@@ -420,10 +436,10 @@ public class StrayCatAirBubble extends AbstractHurtingProjectile implements Unbu
             DamageSource dmg = ModDamageTypes.of(hitTarget.level(), ModDamageTypes.STAND);
             float damage = getDamagePoints();
 
-            if (user != null) {
+            if (user instanceof LivingEntity LE) {
                 dmg = ModDamageTypes.of(hitTarget.level(), ModDamageTypes.STAND, this, user);
 
-                if (((StandUser) user).roundabout$getStandPowers() instanceof PowersKillerQueen KQ && this.isKillerQueenBubble) {
+                if (((StandUser) LE).roundabout$getStandPowers() instanceof PowersKillerQueen KQ && this.isKillerQueenBubble) {
                     damage = KQ.getAirBubbleDamage(hitTarget);
                 }
             }
@@ -451,10 +467,6 @@ public class StrayCatAirBubble extends AbstractHurtingProjectile implements Unbu
                     } else {
                         $$7 = ((EnderDragonPart) hitTarget).parentMob;
                     }
-
-                    Vec3 launchVec = this.getDeltaMovement();
-                    Vec3 vec3d2 = launchVec.normalize().scale(0.6F);
-                    vec3d2 = vec3d2.add(0, 0.4F, 0);
 
                     double $$11 = Math.max(0.0, 1.0 - $$7.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
                     Vec3 $$12 = this.getDeltaMovement().multiply(1.0, 0.0, 1.0).normalize().scale((double) 0.2 * $$11);
