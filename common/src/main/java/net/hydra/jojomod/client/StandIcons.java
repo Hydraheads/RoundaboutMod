@@ -545,6 +545,14 @@ public class StandIcons {
     public static final ResourceLocation KING_NOTHING_FORM_PREDICT = Roundabout.location("textures/gui/icons/king_nothing/form_predict.png");
     public static final ResourceLocation KING_NOTHING_DROP_ITEM = Roundabout.location(
             "textures/gui/icons/king_nothing/item_drop.png");
+    public static final ResourceLocation KING_NOTHING_XRAY_MODE = Roundabout.location(
+            "textures/gui/icons/king_nothing/xray_mode.png");
+    public static final ResourceLocation KING_NOTHING_TRACKING_CONFIG = Roundabout.location(
+            "textures/gui/icons/king_nothing/tracking_config.png");
+    public static final ResourceLocation KING_NOTHING_SNIFF = Roundabout.location(
+            "textures/gui/icons/king_nothing/sniff.png");
+    public static final ResourceLocation KING_NOTHING_HIDDEN_MODE = Roundabout.location(
+            "textures/gui/icons/king_nothing/hidden_mode.png");
 
     public static final ResourceLocation BITES_THE_DUST_PLANTED = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/killer_queen/bites_the_dust_planted.png");
