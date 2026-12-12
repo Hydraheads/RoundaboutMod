@@ -27,6 +27,7 @@ public class ForgeCreativeTab {
     public static final List<Supplier<? extends ItemLike>> EXAMPLE_TAB_ITEMS = new ArrayList<>();
     public static final List<Supplier<? extends ItemLike>> DISC_TAB_ITEMS = new ArrayList<>();
     public static final List<Supplier<? extends ItemLike>> BUILDING_TAB_ITEMS = new ArrayList<>();
+    public static final List<Supplier<? extends ItemLike>> VISAGE_TAB_ITEMS = new ArrayList<>();
     public static final List<Supplier<? extends ItemLike>> WIP_TAB_ITEMS = new ArrayList<>();
     public static final List<Supplier<? extends ItemLike>> FOG_TAB_ITEMS = new ArrayList<>();
 
@@ -54,6 +55,15 @@ public class ForgeCreativeTab {
                     .icon(ForgeItems.GODDESS_STATUE_ITEM.get()::getDefaultInstance)
                     .displayItems((displayParams, output) ->
                             BUILDING_TAB_ITEMS.forEach(itemLike -> output.accept(itemLike.get())))
+                    .withSearchBar()
+                    .build()
+    );
+    public static final RegistryObject<CreativeModeTab> JOJO_VISAGE_GROUP = TABS.register("jojo_visage",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemgroup.jojo_visage")).hideTitle()
+                    .icon(ForgeItems.BLANK_MASK.get()::getDefaultInstance)
+                    .displayItems((displayParams, output) ->
+                            VISAGE_TAB_ITEMS.forEach(itemLike -> output.accept(itemLike.get())))
                     .withSearchBar()
                     .build()
     );
@@ -95,6 +105,11 @@ public class ForgeCreativeTab {
 
     public static <T extends Item> RegistryObject<T> addToBuildingTab(RegistryObject<T> itemLike) {
         BUILDING_TAB_ITEMS.add(itemLike);
+        return itemLike;
+    }
+
+    public static <T extends Item> RegistryObject<T> addToVisageTab(RegistryObject<T> itemLike) {
+        VISAGE_TAB_ITEMS.add(itemLike);
         return itemLike;
     }
 
