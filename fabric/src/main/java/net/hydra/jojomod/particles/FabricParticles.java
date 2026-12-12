@@ -107,9 +107,9 @@ public class FabricParticles {
     public static final SimpleParticleType GOLDEN_SPIRAL = FabricParticleTypes.simple();
     public static final SimpleParticleType INFINITE_SPIN = FabricParticleTypes.simple();
     public static final SimpleParticleType KILLER_QUEEN_EXPLOSION = FabricParticleTypes.simple();
-    public static final SimpleParticleType PW_FIREBALL_EXPLOSION = FabricParticleTypes.simple();
-    public static final SimpleParticleType PW_BLASTWAVE_EXPLOSION = FabricParticleTypes.simple();
-    public static final SimpleParticleType PW_MUSHROOM_EXPLOSION = FabricParticleTypes.simple();
+    public static final ParticleType<ColorParticleOptions> PW_FIREBALL_EXPLOSION = createColorParticleType(true);
+    public static final ParticleType<ColorParticleOptions> PW_BLASTWAVE_EXPLOSION = createColorParticleType(true);
+    public static final ParticleType<ColorParticleOptions> PW_MUSHROOM_EXPLOSION = createColorParticleType(true);
     public static final SimpleParticleType PW_BLUE_FIREBALL_EXPLOSION = FabricParticleTypes.simple();
     public static final SimpleParticleType PW_BLUE_BLASTWAVE_EXPLOSION = FabricParticleTypes.simple();
     public static final SimpleParticleType PW_BLUE_MUSHROOM_EXPLOSION = FabricParticleTypes.simple();
@@ -256,9 +256,6 @@ public class FabricParticles {
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("pw_fireball_explosion"), PW_FIREBALL_EXPLOSION);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("pw_blastwave_explosion"), PW_BLASTWAVE_EXPLOSION);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("pw_mushroom_explosion"), PW_MUSHROOM_EXPLOSION);
-        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("pw_blue_fireball_explosion"), PW_BLUE_FIREBALL_EXPLOSION);
-        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("pw_blue_blastwave_explosion"), PW_BLUE_BLASTWAVE_EXPLOSION);
-        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("pw_blue_mushroom_explosion"), PW_BLUE_MUSHROOM_EXPLOSION);
 
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("purple_haze_smoke"), PURPLE_HAZE_SMOKE);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("distortion_smoke"), DISTORTION_SMOKE);
@@ -395,9 +392,6 @@ public class FabricParticles {
         ModParticles.PW_FIREBALL_EXPLOSION = PW_FIREBALL_EXPLOSION;
         ModParticles.PW_BLASTWAVE_EXPLOSION = PW_BLASTWAVE_EXPLOSION;
         ModParticles.PW_MUSHROOM_EXPLOSION = PW_MUSHROOM_EXPLOSION;
-        ModParticles.PW_BLUE_FIREBALL_EXPLOSION = PW_BLUE_FIREBALL_EXPLOSION;
-        ModParticles.PW_BLUE_BLASTWAVE_EXPLOSION = PW_BLUE_BLASTWAVE_EXPLOSION;
-        ModParticles.PW_BLUE_MUSHROOM_EXPLOSION = PW_BLUE_MUSHROOM_EXPLOSION;
         ModParticles.BLACK_SABBATH_MOVING_RIPPLE = BLACK_SABBATH_MOVING_RIPPLE;
         ModParticles.BLACK_SABBATH_IDLE_RIPPLE = BLACK_SABBATH_IDLE_RIPPLE;
 

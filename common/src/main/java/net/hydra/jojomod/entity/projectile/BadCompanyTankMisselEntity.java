@@ -56,7 +56,13 @@ public class BadCompanyTankMisselEntity extends AbstractArrow  implements ITrail
 
     private Vec3 initialPos = null;
     private float maxDistance = 6.5f;
+    private boolean isMiningBullet = false;
+    public void setIsMiningBullet(boolean value) {
+        isMiningBullet = value;
+    }
+
     public void setInitialPos(Vec3 pos) { initialPos = pos; }
+    public void setMaxDistance(float value) { maxDistance = value; }
 
     private static final EntityDataAccessor<Integer> ROUNDABOUT$SUPER_THROWN = SynchedEntityData.defineId(BadCompanyTankMisselEntity.class, EntityDataSerializers.INT);
 
@@ -153,16 +159,16 @@ public class BadCompanyTankMisselEntity extends AbstractArrow  implements ITrail
             }
 
 
-            /*if (getBlockBreak() && getOwner() instanceof Player pl && MainUtil.getIsGamemodeApproriateForGrief(pl) && MainUtil.canPlaceOnClaim(pl,$$0)) {
+            if (isMiningBullet && getOwner() instanceof Player pl && MainUtil.getIsGamemodeApproriateForGrief(pl) && MainUtil.canPlaceOnClaim(pl,$$0)) {
                 BlockState BSS = this.level().getBlockState($$0.getBlockPos());
                 if (MainUtil.isDestructible(level(),$$0.getBlockPos(), BSS) && !MainUtil.isBlockDestructionBlacklisted(BSS)){
                     level().destroyBlock($$0.getBlockPos(), false, pl);
                 }
                 discard();
                 return;
-            } else {*/
+            } else {
                 onHitBlock2($$0);
-            //}
+            }
         }
         this.setSuperthrowTicks(0);
     }

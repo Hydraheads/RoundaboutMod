@@ -227,14 +227,6 @@ public class BCSoldier extends BCTroop {
         shootSingleBulletAtPosition(positionShoot, target.getEyePosition(1));
     }
 
-    public void shootSingleBulletAtPosition(Vec3 positionShoot, Vec3 targetPosition) {
-        BadCompanyBulletEntity bullet = new BadCompanyBulletEntity(level(), getUser());
-        level().addFreshEntity(bullet);
-        bullet.absMoveTo(positionShoot.x, positionShoot.y, positionShoot.z);
-        bullet.shoot(targetPosition.x - positionShoot.x, targetPosition.y - positionShoot.y, targetPosition.z - positionShoot.z, 3.5F, 1.25F);
-        level().playSound(null, this.blockPosition(), getFireSound(), SoundSource.PLAYERS, getFireSoundVolume(), getFireSoundPitch());
-    }
-
     public SoundEvent getFireSound() {
         if (getBundle()) { return ModSounds.BC_BUNDLE_SHOT_EVENT; }
         return ModSounds.BC_SOLDIER_SHOT_EVENT;
@@ -268,14 +260,6 @@ public class BCSoldier extends BCTroop {
 
     public int shootingTicks = 0;
 
-    @Override
-    public boolean performAttack() {
-        if (getTarget() != null) {
-
-            return shootAt(getTarget());
-        }
-        return false;
-    }
 
 
 }
