@@ -1155,6 +1155,12 @@ public class ForgeEntities {
                             clientTrackingRange(10).
                             build(new ResourceLocation(Roundabout.MOD_ID, "blood_splatter").toString())
             );
+    public static final RegistryObject<EntityType<BananaPeelEntity>> BANANA_PEEL =
+            ENTITY_TYPES.register("banana_peel", () ->
+                    EntityType.Builder.<BananaPeelEntity>of(BananaPeelEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).
+                            clientTrackingRange(10).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "banana_peel").toString())
+            );
     public static final RegistryObject<EntityType<StandArrowEntity>> STAND_ARROW =
             ENTITY_TYPES.register("stand_arrow", () ->
                     EntityType.Builder.<StandArrowEntity>of(StandArrowEntity::new, MobCategory.MISC).sized(0.7f, 0.7f).
