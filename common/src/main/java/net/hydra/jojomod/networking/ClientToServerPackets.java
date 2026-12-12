@@ -18,6 +18,7 @@ import net.hydra.jojomod.menu.GamblingGame;
 import net.hydra.jojomod.menu.GamblingTableMenu;
 import net.hydra.jojomod.powers.power_types.PunchingGeneralPowers;
 import net.hydra.jojomod.sound.ModSounds;
+import net.hydra.jojomod.stand.powers.PowersBadCompany;
 import net.hydra.jojomod.stand.powers.PowersD4C;
 import net.hydra.jojomod.stand.powers.PowersKingCrimson;
 import net.hydra.jojomod.util.MainUtil;
@@ -104,6 +105,7 @@ public class ClientToServerPackets {
             GunRecoil("gun_recoil"),
             ZombieMinionTactic("zombie_minion_tactics"),
             DimensionHopD4C("thread_hop_d4c_request_dimension_hop"),
+            BadCompanyFormation("bad_company_formation"),
             GamblingAction( "gambling_action ");
 
             public final String value;
@@ -697,6 +699,11 @@ public class ClientToServerPackets {
                 }
                 if (message.equals(MESSAGES.WhitesnakeDisguise.value)) {
                     WhitesnakeDisguiseService.request(sender, (String) vargs[0]);
+                }
+                if (message.equals(MESSAGES.BadCompanyFormation.value)) {
+                    if (((StandUser)sender).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
+                        PBC.formationActivateServer((String) vargs[0]);
+                    }
                 }
                 if (message.equals(MESSAGES.WhitesnakeGunReload.value)) {
                     WhitesnakeControlInventory.reload(sender);
