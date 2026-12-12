@@ -69,12 +69,10 @@ public class SilverChariotMountEntity extends LivingEntity {
         return false;
     }
 
-    /*
     @Override
     public boolean isInvisible() {
         return true;
     }
-    */
 
     @Override
     public boolean isPickable() {
