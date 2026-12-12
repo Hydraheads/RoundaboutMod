@@ -85,8 +85,7 @@ public class PWBigMeteorRenderer extends EntityRenderer<PWBigMeteorEntity> {
     @Override
     public ResourceLocation getTextureLocation(PWBigMeteorEntity entity) {
         LivingEntity user = entity.getUser();
-        if (user != null && ((StandUser) user).roundabout$getStandPowers() instanceof PowersPlanetWaves PPW) {
-            byte sft = PPW.getFireballColor();
+            byte sft = entity.getSkin();
             if (sft == 3) {
                 //return PW_METEOR_BLUE_TEXTURE;
             } else if (sft == 4) {
@@ -102,7 +101,6 @@ public class PWBigMeteorRenderer extends EntityRenderer<PWBigMeteorEntity> {
             } else if (sft == 10){
                 return PW_BIG_STAR_TEXTURE;
             }
-        }
         return PW_BIG_METEOR_TEXTURE;
     }
 }

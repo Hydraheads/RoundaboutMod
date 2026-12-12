@@ -5,7 +5,10 @@ import net.hydra.jojomod.client.models.projectile.PWMeteorModel;
 import net.hydra.jojomod.entity.FireProjectile;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.UnburnableProjectile;
+import net.hydra.jojomod.entity.stand.BlackSabbathEntity;
+import net.hydra.jojomod.entity.stand.PlanetWavesEntity;
 import net.hydra.jojomod.event.ModGamerules;
+import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandUser;
@@ -21,6 +24,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -131,6 +135,16 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
     public void setRenderRotation(double rotation) {
         lastRenderRotation = renderRotation;
         renderRotation = rotation;
+    }
+
+    private static final EntityDataAccessor<Byte> PLANET_SKIN = SynchedEntityData.defineId(PWMeteorEntity.class, EntityDataSerializers.BYTE);
+
+    public byte getSkin() {
+        return this.entityData.get(PLANET_SKIN);
+    }
+
+    public void setSkin(byte scale) {
+        this.entityData.set(PLANET_SKIN, scale);
     }
 
     public float getMeteorScale() {
@@ -293,7 +307,7 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
             if(this instanceof PWStarEntity){
                 extra = new PWStarEntity(this.standUser, this.level());
             }
-
+            extra.setSkin(getSkin());
             extra.setUser(this.standUser);
             extra.setOwner(this.standUser);
             extra.setTrackingUser(this.trackingUser);
@@ -566,7 +580,7 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
 
                 if (!slowing) {
                     ((ServerLevel) this.level()).sendParticles(
-                            PPW.getFlameParticle(),
+                            this.getFlameParticle(),
                             this.getX(), this.getY(), this.getZ(),
                             100, 0.005, 0.01, 0.005, 0.02
                     );
@@ -678,22 +692,17 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
         if (stopParticles) {
             return ParticleTypes.EXPLOSION;
         }
-
-        LivingEntity user = this.getStandUser();
-        if (user != null && ((StandUser) user).roundabout$getStandPowers() instanceof PowersPlanetWaves PPW) {
-            ParticleOptions particle = PPW.getFlameParticle();
-            return particle != null ? particle : ParticleTypes.SMOKE;
-        }
-
-        return ParticleTypes.SMOKE;
+        ParticleOptions particle = getFlameParticle();
+        return particle != null ? particle : ParticleTypes.SMOKE;
     }
 
 
     @Override
     protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(USER_ID, -1);
-        this.entityData.define(METEOR_SCALE, 1.0F);
+            super.defineSynchedData();
+            this.entityData.define(PLANET_SKIN,(byte) 0);
+            this.entityData.define(USER_ID, -1);
+            this.entityData.define(METEOR_SCALE, 1.0F);
     }
 
     @Override
@@ -733,5 +742,16 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
         }
         return standUser;
     }
-}
+    public SimpleParticleType getFlameParticle(){
+        byte skn = getSkin();
 
+        return switch (skn) {
+            case 5, 14 -> ModParticles.GREEN_FLAME;
+            case 6, 11, 9 -> ParticleTypes.SPLASH;
+            case 4, 8 -> ModParticles.PURPLE_FLAME;
+            case 2, 3, 12 -> ModParticles.BLUE_FLAME;
+            case 10, 13 -> ModParticles.CREAM_FLAME;
+            default -> ModParticles.ORANGE_FLAME;
+        };
+    }
+}
