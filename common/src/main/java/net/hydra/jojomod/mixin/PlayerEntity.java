@@ -303,6 +303,21 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
         ((StandUser)this).roundabout$getStandPowers().onSpinAttackStart();
     }
 
+    // public EntityDimensions getDimensions(Pose $$0) {
+
+    @Inject(
+            method = "getDimensions(Lnet/minecraft/world/entity/Pose;)Lnet/minecraft/world/entity/EntityDimensions;",
+            at = @At("HEAD"),
+            cancellable = true, require = 0
+    )
+    public EntityDimensions rdbt$getDimensions(Pose pose, CallbackInfoReturnable<EntityDimensions> cir){
+        if (((StandUser)this).roundabout$getStandPowers() != null && ((StandUser)this).roundabout$getStandPowers().changingEntityDimensions(pose)) {
+            EntityDimensions dimen = ((StandUser)this).roundabout$getStandPowers().getEntityDimensions(pose);
+            if (dimen != null) { cir.setReturnValue(dimen); }
+        }
+
+        return null;
+    }
 
     //0.00392156862
     @Unique

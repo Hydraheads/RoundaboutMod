@@ -145,12 +145,13 @@ public class BCTroop extends MultipleTypeStand {
 
     }
 
-    protected float getGoToPositionSpeed() { return 1.35f; }
+    protected float getGoToPositionSpeed() { return 1.45f; }
     protected int getDirectionToWalkTicks() { return 30; }
 
     protected void tickPositionSeek() {
         if (haveReachedPosition) {return;}
-        if (Objects.equals(getNavigation().getTargetPos(), BlockPos.containing(pos)) && getNavigation().isDone()) {
+        if ((Objects.equals(getNavigation().getTargetPos(), BlockPos.containing(pos)) || getNavigation().isStuck()) && getNavigation().isDone()) {
+            absMoveTo(pos.x, getPosition(1).y, pos.z);
             haveReachedPosition = true;
             return;
         }

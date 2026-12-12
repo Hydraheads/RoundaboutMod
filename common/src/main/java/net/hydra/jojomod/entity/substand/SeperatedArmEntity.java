@@ -61,9 +61,11 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -243,9 +245,20 @@ public class SeperatedArmEntity extends StandEntity {
             return true;
         }else {
             BlockPos $$0 = this.blockPosition();
-            Level $$1 = this.level();
-            return $$1.isRainingAt($$0) || $$1.isRainingAt($$0.west()) || $$1.isRainingAt($$0.east()) || $$1.isRainingAt($$0.north()) || $$1.isRainingAt($$0.south())
-                    || this.level().isRainingAt(BlockPos.containing((double) $$0.getX(), this.getBoundingBox().maxY, (double) $$0.getZ()));
+            return this.isRainingOrSnowingAt($$0) || this.isRainingOrSnowingAt($$0.west()) || this.isRainingOrSnowingAt($$0.east()) || this.isRainingOrSnowingAt($$0.north()) || this.isRainingOrSnowingAt($$0.south())
+                    || this.isRainingOrSnowingAt(BlockPos.containing((double) $$0.getX(), this.getBoundingBox().maxY, (double) $$0.getZ()));
+        }
+    }
+    private boolean isRainingOrSnowingAt(BlockPos $$0) {
+        if (!this.level().isRaining()) {
+            return false;
+        } else if (!this.level().canSeeSky($$0)) {
+            return false;
+        } else if (this.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, $$0).getY() > $$0.getY()) {
+            return false;
+        } else {
+            Biome biome = this.level().getBiome($$0).value();
+            return biome.getPrecipitationAt($$0) == Biome.Precipitation.RAIN || biome.getPrecipitationAt($$0) == Biome.Precipitation.SNOW;
         }
     }
 

@@ -320,6 +320,38 @@ public class ClientConfig implements Cloneable {
         public Float silverChariotAfterimageBaseOscillationSpeed;
         @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
         public Integer silverChariotAfterimageOscillationSpeedMultiplier;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean shouldAlwaysRenderItemInOffhandSC;
+
+        // Debugging, please do not remove it yet, I will remove it later
+
+        @FloatOption(group = "inherit", value = 0.0F, min = -360F, max = 360F)
+        public Float swordRotateX;
+        @FloatOption(group = "inherit", value = 0.0F, min = -360F, max = 360F)
+        public Float swordRotateY;
+        @FloatOption(group = "inherit", value = 0.0F, min = -360F, max = 360F)
+        public Float swordRotateZ;
+
+        @FloatOption(group = "inherit", value = 0F, min = -360F, max = 360F)
+        public Float swordTranslateX;
+        @FloatOption(group = "inherit", value = 0F, min = -360F, max = 360F)
+        public Float swordTranslateY;
+        @FloatOption(group = "inherit", value = 0F, min = -360F, max = 360F)
+        public Float swordTranslateZ;
+
+        @FloatOption(group = "inherit", value = 1F, min = -360F, max = 360F)
+        public Float leftScaleX;
+        @FloatOption(group = "inherit", value = 1F, min = -360F, max = 360F)
+        public Float leftScaleY;
+        @FloatOption(group = "inherit", value = 1F, min = -360F, max = 360F)
+        public Float leftScaleZ;
+
+        @FloatOption(group = "inherit", value = 0F, min = -360F, max = 360F)
+        public Float leftTranslateX;
+        @FloatOption(group = "inherit", value = 0F, min = -360F, max = 360F)
+        public Float leftTranslateY;
+        @FloatOption(group = "inherit", value = 0F, min = -360F, max = 360F)
+        public Float leftTranslateZ;
     }
     public static class LyinEyesSettings {
         @BooleanOption(group = "inherit", value = false)
