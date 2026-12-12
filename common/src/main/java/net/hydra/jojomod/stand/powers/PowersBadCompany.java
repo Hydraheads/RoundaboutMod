@@ -145,6 +145,12 @@ public class PowersBadCompany extends NewDashPreset {
     public static int getMaxHelicopter() { return 4; }
     public static int getMaximunTroopLimit() {return 20;} // possible config
 
+    public static int getInfantryMenBundleLevel() {return 2;}
+    public static int getShrankTrapLevel() {return 2;}
+    public static int getTankLevel() {return 3;}
+    public static int getMineAndAutoMineLevel() {return 4;}
+    public static int getPlaneLevel() {return 5;}
+
     public int getTroopLimit() {
         if (!ClientNetworking.getAppropriateConfig().standLevelingSettings.enableStandLeveling) {
             return 20;
@@ -413,7 +419,6 @@ public class PowersBadCompany extends NewDashPreset {
             activeFormationPositions.put(values[0], value);
         }
 
-        //HashSet<BC>
         List<BCSoldier> infantrymen = Lists.newArrayList();
         List<BCSoldier> infantry_bundle = Lists.newArrayList();
         List<BCTank> tank = Lists.newArrayList();
@@ -438,6 +443,8 @@ public class PowersBadCompany extends NewDashPreset {
             int id = activeFormationPositions.get(tag) ;
             Vec3 targetPosition = pos.add(getFormationPositionFromTag(tag));
 
+            BCTroop troop = null;
+
             if (id == 1) {
                 BCSoldier soldier;
                 if (!infantrymen.isEmpty()) {
@@ -446,7 +453,7 @@ public class PowersBadCompany extends NewDashPreset {
                 }else {
                     soldier = spawnSoldier(false, false);
                 }
-                soldier.setTargetPos(targetPosition);
+                troop = soldier;
             }else if (id == 2) {
                 BCSoldier soldier;
                 if (!infantry_bundle.isEmpty()) {
@@ -455,17 +462,19 @@ public class PowersBadCompany extends NewDashPreset {
                 }else {
                     soldier = spawnSoldier(true, false);
                 }
-                soldier.setTargetPos(targetPosition);
+                troop = soldier;
             }else if (id == 3) {
                 BCTank soldier;
                 if (!tank.isEmpty()) {
                     soldier = tank.get(0);
                     tank.remove(0);
                 }else {
-                    soldier = spawnTank();
+                    soldier = spawnTank(false);
                 }
-                soldier.setTargetPos(targetPosition);
+                troop = soldier;
             }
+
+            if (troop != null) { troop.setTargetPos(targetPosition); }
         }
 
         infantrymen.forEach(Entity::discard);
@@ -645,7 +654,8 @@ public class PowersBadCompany extends NewDashPreset {
         activeTroops.add(troop);
     }
 
-    public BCTank spawnTank() {
+    public BCTank spawnTank() { return spawnTank(true); }
+    public BCTank spawnTank(boolean sound) {
         if (isClient() || detectTroopLimit(BCTank.getTroopValue()) || detectTankLimit()) { return null; }
 
         initActiveTroops();
@@ -656,6 +666,7 @@ public class PowersBadCompany extends NewDashPreset {
         }
         return tank;
     }
+
     public BCSoldier spawnSoldier(boolean bundle) {
         return spawnSoldier(bundle, true);
     }
@@ -786,7 +797,7 @@ public class PowersBadCompany extends NewDashPreset {
     private HashMap<String, Vec3> positions = new HashMap<>();
 
     private Vec3 translatePos(int x, int y) {
-        float formationScale = 0.95f;
+        float formationScale = 1.05f;
         return new Vec3(((float) x / 22.0f) * formationScale, 0, ((float) y / 22.0f) * formationScale);
     }
 
@@ -858,7 +869,7 @@ public class PowersBadCompany extends NewDashPreset {
     public void tickPower() {
         super.tickPower();
 
-        if (debugTicks > 0 && isClient()) {
+        if (debugTicks > 0 && isClient() && self.isCrouching()) {
             if (positions == null || positions.isEmpty()) { initFormationPositions(); }
             debugTicks--;
             saveInitActivateFormations();
