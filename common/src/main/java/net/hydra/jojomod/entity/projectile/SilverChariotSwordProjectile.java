@@ -516,8 +516,8 @@ public class SilverChariotSwordProjectile extends AbstractArrow implements Unbur
     @Override
     public void addAdditionalSaveData(CompoundTag $$0) {
         super.addAdditionalSaveData($$0);
-        if ($$0.contains("bounces")) {
-            $$0.putInt("bounces", this.entityData.get(ROUNDABOUT$MOVEMENT));
+        if ($$0.contains("movement")) {
+            $$0.putInt("movement", this.entityData.get(ROUNDABOUT$MOVEMENT));
         }
 
         /*

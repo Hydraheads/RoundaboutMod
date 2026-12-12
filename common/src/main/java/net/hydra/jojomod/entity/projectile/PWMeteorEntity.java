@@ -34,13 +34,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -211,11 +209,29 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
 
         this.chainSpawnDelay = CHAIN_CHILD_INTERVAL;
     }
+    int prepTime = 0;
+    int getPrepTime(){
+        return prepTime;
+    }
+
+    public Vec3 shootDirection = null;
+
     @Override
     public void tick() {
         super.tick();
-
-
+        if(getPrepTime() < 40){
+            prepTime++;
+            setMeteorScale((float) 0.025 * getPrepTime());
+            if(getPrepTime() == 39){
+                if(shootDirection != null) {
+                    this.shoot(shootDirection.x, shootDirection.y, shootDirection.z, 1.8F, 0.0F);
+                }
+            } else {
+                if(getPrepTime() <= 1){
+                    setDeltaMovement(this.getDeltaMovement().scale(0.1));
+                }
+            }
+        }
         Vec3 vel = this.getDeltaMovement();
         if (vel.lengthSqr() > 1.0E-7) {
             float newYaw   = (float) (Mth.atan2(vel.x, vel.z) * (180F / Math.PI));
@@ -333,6 +349,7 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
                     : new Vec3(0, -1, 0);
 
             extra.shoot(dir.x, dir.y, dir.z, 1.8F, 0.0F);
+            extra.shootDirection = new Vec3(dir.x, dir.y, dir.z);
 
             this.level().addFreshEntity(extra);
 
@@ -357,8 +374,10 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
             double distance = this.distanceTo(user);
 
             if (!punishesOwner && !slowing && distance <= 7.2 && approachDot > 0.9) {
-                slowing = true;
-                disintegrationSoundPlayed = false;
+                if(getPrepTime() == 40) {
+                    slowing = true;
+                    disintegrationSoundPlayed = false;
+                }
             }
         }
 
@@ -420,6 +439,7 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
     @Override
     protected void onHitBlock(BlockHitResult hit) {
         if (this.level().isClientSide()) return;
+        if(prepTime  < 40) return;
 
         LivingEntity user = this.getStandUser();
 
@@ -536,8 +556,8 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
 
     @Override
     protected void onHitEntity(EntityHitResult hit) {
-
         if (this.level().isClientSide()) return;
+        if(prepTime  < 40) return;
 
         Entity target = hit.getEntity();
         LivingEntity user = this.standUser;
@@ -604,36 +624,6 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
 
         processingExplosion = false;
     }
-    public void shootTowardLookTarget(LivingEntity user, float speed) {
-
-        Vec3 targetPos;
-
-        if (user.isShiftKeyDown()) {
-
-            targetPos = new Vec3(
-                    user.getX(),
-                    user.getY() - 2.0D,
-                    user.getZ()
-            );
-        } else {
-
-            HitResult hit = user.pick(120.0D, 0.0F, false);
-            targetPos = hit.getLocation();
-        }
-
-        Vec3 dir = targetPos.subtract(this.position()).normalize();
-
-        this.shoot(dir.x, dir.y, dir.z, speed, 0.0F);
-
-        this.forcedDeltaMovement = dir.scale(speed);
-
-        this.setYRot((float)(Mth.atan2(dir.x, dir.z) * (180F / Math.PI)));
-
-        this.setXRot((float)(Mth.atan2(
-                dir.y,
-                Math.sqrt(dir.x * dir.x + dir.z * dir.z)
-        ) * (180F / Math.PI)));
-    }
     private boolean trackingUser = false;
     private boolean wasEverTracked = false;
 
@@ -653,7 +643,7 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
             if (wasEverTracked) {
                 dmg = dmg / 3F;
             }
-            float strength = METEOR_HIT_KNOCKBACK;
+            float strength = 0.9f;
             if (!(user instanceof Player) && !(user instanceof Monster) && !punishesOwner) {
                 if (!(gotten instanceof Monster)) {
                     if (!(user instanceof Mob mb && mb.getTarget() != null && mb.getTarget().is(gotten))) {
@@ -680,7 +670,6 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
         }
     }
     private boolean missedPlayer = false;
-    public static final float METEOR_HIT_KNOCKBACK = 0.0F;
 
     @Override
     public boolean fireImmune() {
@@ -702,7 +691,7 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
             super.defineSynchedData();
             this.entityData.define(PLANET_SKIN,(byte) 0);
             this.entityData.define(USER_ID, -1);
-            this.entityData.define(METEOR_SCALE, 1.0F);
+            this.entityData.define(METEOR_SCALE, 0.025F);
     }
 
     @Override
