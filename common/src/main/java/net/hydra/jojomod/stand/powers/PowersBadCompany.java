@@ -400,7 +400,6 @@ public class PowersBadCompany extends NewDashPreset {
     }
 
     public void formationActivateClient(String formation) {
-        debugTicks = 120;
         activeFormation = formation;
         C2SPacketUtil.badCompanyFormation(formation);
     }
@@ -864,14 +863,12 @@ public class PowersBadCompany extends NewDashPreset {
         return Vec3.ZERO;
     }
 
-    int debugTicks = 0;
-
     public void tickPower() {
         super.tickPower();
 
-        if (debugTicks > 0 && isClient() && self.isCrouching()) {
+        /*if (isClient() && self.isCrouching()) {
             if (positions == null || positions.isEmpty()) { initFormationPositions(); }
-            debugTicks--;
+
             saveInitActivateFormations();
             Vec3 pos = self.position().add(0, 1, 0);
             for (String value : positions.keySet()) {
@@ -885,7 +882,7 @@ public class PowersBadCompany extends NewDashPreset {
 
                 DebugParticles.drawPoint(self.level(), pos.add(getFormationPositionFromTag(value)), color);
             }
-        }
+        }*/
     }
 
 }
