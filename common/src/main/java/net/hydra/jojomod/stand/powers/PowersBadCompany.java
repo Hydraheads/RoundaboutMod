@@ -21,6 +21,7 @@ import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
 import net.hydra.jojomod.util.C2SPacketUtil;
 import net.hydra.jojomod.util.DebugParticles;
+import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -217,6 +218,8 @@ public class PowersBadCompany extends NewDashPreset {
     private boolean isHelicopter() { return currentMode == HELICOPTER;}
     private boolean isTank() { return currentMode == TANK;}
 
+    private BCTank selectedTank = null;
+
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
 
@@ -234,7 +237,7 @@ public class PowersBadCompany extends NewDashPreset {
 
         if (isInfantryMen()) {
             if (isHoldingSneak()) {
-                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_BUNDLE_DROP, PowerIndex.NO_CD);
+                LockedOrNot(context, x, y, 2, StandIcons.BAD_COMPANY_BUNDLE_DROP, PowerIndex.NO_CD, getInfantryMenBundleLevel());
                 setSkillIcon(context, x, y, 3, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
             }else {
                 setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_TROOP_DROP, PowerIndex.SKILL_2);
@@ -242,10 +245,21 @@ public class PowersBadCompany extends NewDashPreset {
         }
         if (isTank()) {
             if (isHoldingSneak()) {
-                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_MINE_PLANT, PowerIndex.NO_CD);
-                setSkillIcon(context, x, y, 3, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
+                Entity target  = MainUtil.getTargetEntity(self,8);
+                BCTank targetTank = null;
+                if (target instanceof BCTank tank) { targetTank = tank; }
+
+                if (selectedTank == null || targetTank != null && targetTank != selectedTank) {
+                    LockedOrNot(context, x, y, 2, StandIcons.BAD_COMPANY_TANK_MINE_SELECT, PowerIndex.NO_CD, getMineAndAutoMineLevel());
+                }else if (selectedTank == targetTank) {
+                    LockedOrNot(context, x, y, 2, StandIcons.BAD_COMPANY_TANK_MINE_DESELECT, PowerIndex.NO_CD, getMineAndAutoMineLevel());
+                }else {
+                    LockedOrNot(context, x, y, 2, StandIcons.BAD_COMPANY_TANK_MINE_AIM, PowerIndex.NO_CD, getMineAndAutoMineLevel());
+                }
+
+                setSkillIcon(context, x, y, 3, StandIcons.BAD_COMPANY_MINE_PLANT, PowerIndex.NO_CD);
             }else {
-                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_TANK_DROP, PowerIndex.SKILL_2);
+                LockedOrNot(context, x, y, 2, StandIcons.BAD_COMPANY_TANK_DROP, PowerIndex.SKILL_2, getTankLevel());
             }
         }
         if (isHelicopter()) {
@@ -253,7 +267,7 @@ public class PowersBadCompany extends NewDashPreset {
                 setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
                 setSkillIcon(context, x, y, 3, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
             }else {
-                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_PILOT_MODE, PowerIndex.SKILL_2);
+                LockedOrNot(context, x, y, 2, StandIcons.BAD_COMPANY_PILOT_MODE, PowerIndex.SKILL_2, getPlaneLevel());
             }
         }
 
@@ -265,6 +279,16 @@ public class PowersBadCompany extends NewDashPreset {
 
         super.renderIcons(context, x, y);
     }
+    public boolean isAttackIneptVisually(byte activeP, int slot){
+        if (isTank() && slot == 2) {
+            if (isHoldingSneak()) {
+                Entity target  = MainUtil.getTargetEntity(self,8);
+                if (selectedTank == null && !(target instanceof BCTank)) { return true; }
+            }
+        }
+        return super.isAttackIneptVisually(activeP, slot);
+    }
+
 
     public boolean shouldRenderIconEntity(LivingEntity LE) {
         if (LE instanceof BCTroop Troop && Troop.isRechargingClient()) {
@@ -657,13 +681,15 @@ public class PowersBadCompany extends NewDashPreset {
 
     public BCTank spawnTank() { return spawnTank(true); }
     public BCTank spawnTank(boolean sound) {
-        if (isClient() || detectTroopLimit(BCTank.getTroopValue()) || detectTankLimit()) { return null; }
+        if (isClient() || detectTroopLimit(BCTank.getTroopValue()) || detectTankLimit() || !canExecuteMoveWithLevel(getTankLevel())) { return null; }
 
         initActiveTroops();
         BCTank tank = ModEntities.BAD_COMPANY_TANK.create(self.level());
         if (tank != null) {
             addTroop(tank);
-            playStandUserOnlySoundsIfNearby(TANK_SUMMON, 8, false, false);
+            if (sound) {
+                playStandUserOnlySoundsIfNearby(TANK_SUMMON, 8, false, false);
+            }
         }
         return tank;
     }
@@ -672,7 +698,8 @@ public class PowersBadCompany extends NewDashPreset {
         return spawnSoldier(bundle, true);
     }
     public BCSoldier spawnSoldier(boolean bundle, boolean sound) {
-        if (isClient() || detectTroopLimit(BCSoldier.getTroopValue()) || detectSoldierLimit(bundle)) { return null; }
+        if (isClient() || detectTroopLimit(BCSoldier.getTroopValue())
+                || detectSoldierLimit(bundle) || (bundle && !canExecuteMoveWithLevel(getInfantryMenBundleLevel()))) { return null; }
 
         initActiveTroops();
         BCSoldier soldier = getSoldierEntity(bundle);
