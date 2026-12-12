@@ -234,8 +234,11 @@ public class AbilityScapeBasis {
         );
     }
 
+    /// for collision changing and such
+    public boolean changingEntityDimensions(Pose pose) { return false; }
 
-
+    /// is called when the variable up there returns true, Override it to return a static EntityDimension
+    public EntityDimensions getEntityDimensions(Pose pose) {return null; }
 
     public boolean isInAttackString(){
         int attackTimeMax = getStandUserSelf().roundabout$getAttackTimeMax();

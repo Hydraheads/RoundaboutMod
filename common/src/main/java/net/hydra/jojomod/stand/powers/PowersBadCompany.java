@@ -2,7 +2,6 @@ package net.hydra.jojomod.stand.powers;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
@@ -20,6 +19,7 @@ import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
+import net.hydra.jojomod.util.C2SPacketUtil;
 import net.hydra.jojomod.util.DebugParticles;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
@@ -29,13 +29,14 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
@@ -147,6 +148,12 @@ public class PowersBadCompany extends NewDashPreset {
     public static int getMaxHelicopter() { return 4; }
     public static int getMaximunTroopLimit() {return 20;} // possible config
 
+    public static int getInfantryMenBundleLevel() {return 2;}
+    public static int getShrankTrapLevel() {return 2;}
+    public static int getTankLevel() {return 3;}
+    public static int getMineAndAutoMineLevel() {return 4;}
+    public static int getPlaneLevel() {return 5;}
+
     public int getTroopLimit() {
         if (!ClientNetworking.getAppropriateConfig().standLevelingSettings.enableStandLeveling) {
             return 20;
@@ -211,6 +218,8 @@ public class PowersBadCompany extends NewDashPreset {
     private boolean isHelicopter() { return currentMode == HELICOPTER;}
     private boolean isTank() { return currentMode == TANK;}
 
+    private BCTank selectedTank = null;
+
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
 
@@ -228,7 +237,7 @@ public class PowersBadCompany extends NewDashPreset {
 
         if (isInfantryMen()) {
             if (isHoldingSneak()) {
-                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_BUNDLE_DROP, PowerIndex.NO_CD);
+                LockedOrNot(context, x, y, 2, StandIcons.BAD_COMPANY_BUNDLE_DROP, PowerIndex.NO_CD, getInfantryMenBundleLevel());
                 setSkillIcon(context, x, y, 3, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
             }else {
                 setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_TROOP_DROP, PowerIndex.SKILL_2);
@@ -236,10 +245,21 @@ public class PowersBadCompany extends NewDashPreset {
         }
         if (isTank()) {
             if (isHoldingSneak()) {
-                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_MINE_PLANT, PowerIndex.NO_CD);
-                setSkillIcon(context, x, y, 3, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
+                Entity target  = MainUtil.getTargetEntity(self,8);
+                BCTank targetTank = null;
+                if (target instanceof BCTank tank) { targetTank = tank; }
+
+                if (selectedTank == null || targetTank != null && targetTank != selectedTank) {
+                    LockedOrNot(context, x, y, 2, StandIcons.BAD_COMPANY_TANK_MINE_SELECT, PowerIndex.NO_CD, getMineAndAutoMineLevel());
+                }else if (selectedTank == targetTank) {
+                    LockedOrNot(context, x, y, 2, StandIcons.BAD_COMPANY_TANK_MINE_DESELECT, PowerIndex.NO_CD, getMineAndAutoMineLevel());
+                }else {
+                    LockedOrNot(context, x, y, 2, StandIcons.BAD_COMPANY_TANK_MINE_AIM, PowerIndex.NO_CD, getMineAndAutoMineLevel());
+                }
+
+                setSkillIcon(context, x, y, 3, StandIcons.BAD_COMPANY_MINE_PLANT, PowerIndex.NO_CD);
             }else {
-                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_TANK_DROP, PowerIndex.SKILL_2);
+                LockedOrNot(context, x, y, 2, StandIcons.BAD_COMPANY_TANK_DROP, PowerIndex.SKILL_2, getTankLevel());
             }
         }
         if (isHelicopter()) {
@@ -247,7 +267,7 @@ public class PowersBadCompany extends NewDashPreset {
                 setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
                 setSkillIcon(context, x, y, 3, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
             }else {
-                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_PILOT_MODE, PowerIndex.SKILL_2);
+                LockedOrNot(context, x, y, 2, StandIcons.BAD_COMPANY_PILOT_MODE, PowerIndex.SKILL_2, getPlaneLevel());
             }
         }
 
@@ -259,6 +279,16 @@ public class PowersBadCompany extends NewDashPreset {
 
         super.renderIcons(context, x, y);
     }
+    public boolean isAttackIneptVisually(byte activeP, int slot){
+        if (isTank() && slot == 2) {
+            if (isHoldingSneak()) {
+                Entity target  = MainUtil.getTargetEntity(self,8);
+                if (selectedTank == null && !(target instanceof BCTank)) { return true; }
+            }
+        }
+        return super.isAttackIneptVisually(activeP, slot);
+    }
+
 
     public boolean shouldRenderIconEntity(LivingEntity LE) {
         if (LE instanceof BCTroop Troop && Troop.isRechargingClient()) {
@@ -395,9 +425,12 @@ public class PowersBadCompany extends NewDashPreset {
         activeFormationPositions.clear();
     }
 
-    public void formationActivate(String formation){
-        debugTicks = 120;
+    public void formationActivateClient(String formation) {
         activeFormation = formation;
+        C2SPacketUtil.badCompanyFormation(formation);
+    }
+
+    public void formationActivateServer(String formation) {
         clearActivateFormation();
 
         for (String list : formation.split("/")) {
@@ -410,6 +443,68 @@ public class PowersBadCompany extends NewDashPreset {
 
             activeFormationPositions.put(values[0], value);
         }
+
+        List<BCSoldier> infantrymen = Lists.newArrayList();
+        List<BCSoldier> infantry_bundle = Lists.newArrayList();
+        List<BCTank> tank = Lists.newArrayList();
+
+        initActiveTroops();
+
+        for (BCTroop troop : activeTroops) {
+            if (troop instanceof BCSoldier BCS) {
+                if (BCS.getBundle()) {
+                    infantry_bundle.add(BCS);
+                }else {
+                    infantrymen.add(BCS);
+                }
+            }else if (troop instanceof BCTank T) {
+                tank.add(T);
+            }
+        }
+
+        Vec3 pos = self.position();
+
+        for (String tag : activeFormationPositions.keySet()) {
+            int id = activeFormationPositions.get(tag) ;
+            Vec3 targetPosition = pos.add(getFormationPositionFromTag(tag));
+
+            BCTroop troop = null;
+
+            if (id == 1) {
+                BCSoldier soldier;
+                if (!infantrymen.isEmpty()) {
+                    soldier = infantrymen.get(0);
+                    infantrymen.remove(0);
+                }else {
+                    soldier = spawnSoldier(false, false);
+                }
+                troop = soldier;
+            }else if (id == 2) {
+                BCSoldier soldier;
+                if (!infantry_bundle.isEmpty()) {
+                    soldier = infantry_bundle.get(0);
+                    infantry_bundle.remove(0);
+                }else {
+                    soldier = spawnSoldier(true, false);
+                }
+                troop = soldier;
+            }else if (id == 3) {
+                BCTank soldier;
+                if (!tank.isEmpty()) {
+                    soldier = tank.get(0);
+                    tank.remove(0);
+                }else {
+                    soldier = spawnTank(false);
+                }
+                troop = soldier;
+            }
+
+            if (troop != null) { troop.setTargetPos(targetPosition); }
+        }
+
+        infantrymen.forEach(Entity::discard);
+        infantry_bundle.forEach(Entity::discard);
+        tank.forEach(Entity::discard);
     }
     public void setLastAccessedFormation(String formation){
         lastAccessedFormation = formation;
@@ -520,7 +615,7 @@ public class PowersBadCompany extends NewDashPreset {
                 BlockPos pos = blockHit.getBlockPos();
                 BlockState state = self.level().getBlockState(pos.above());
                 if (state.isAir()) {
-                    troop.setTargetPos(pos);
+                    troop.setTargetPos(blockHit.getLocation());
                 }else {
                     double rot = (this.getSelf().getYHeadRot() % 360);
                     troop.setDirection(rot);
@@ -584,29 +679,38 @@ public class PowersBadCompany extends NewDashPreset {
         activeTroops.add(troop);
     }
 
-    public BCTroop spawnTank() {
-        if (isClient() || detectTroopLimit(BCTank.getTroopValue()) || detectTankLimit()) { return null; }
+    public BCTank spawnTank() { return spawnTank(true); }
+    public BCTank spawnTank(boolean sound) {
+        if (isClient() || detectTroopLimit(BCTank.getTroopValue()) || detectTankLimit() || !canExecuteMoveWithLevel(getTankLevel())) { return null; }
 
         initActiveTroops();
         BCTank tank = ModEntities.BAD_COMPANY_TANK.create(self.level());
         if (tank != null) {
             addTroop(tank);
-            playStandUserOnlySoundsIfNearby(TANK_SUMMON, 8, false, false);
+            if (sound) {
+                playStandUserOnlySoundsIfNearby(TANK_SUMMON, 8, false, false);
+            }
         }
         return tank;
     }
-    public BCTroop spawnSoldier(boolean bundle) {
-        if (isClient() || detectTroopLimit(BCSoldier.getTroopValue()) || detectSoldierLimit(bundle)) { return null; }
+
+    public BCSoldier spawnSoldier(boolean bundle) {
+        return spawnSoldier(bundle, true);
+    }
+    public BCSoldier spawnSoldier(boolean bundle, boolean sound) {
+        if (isClient() || detectTroopLimit(BCSoldier.getTroopValue())
+                || detectSoldierLimit(bundle) || (bundle && !canExecuteMoveWithLevel(getInfantryMenBundleLevel()))) { return null; }
 
         initActiveTroops();
         BCSoldier soldier = getSoldierEntity(bundle);
         if (soldier != null) {
             addTroop(soldier);
-
-            if (bundle) {
-                playStandUserOnlySoundsIfNearby(BUNDLE_SUMMON, 8, false, false);
-            }else {
-                playStandUserOnlySoundsIfNearby(SOLDIER_SUMMON, 8, false, false);
+            if (sound) {
+                if (bundle) {
+                    playStandUserOnlySoundsIfNearby(BUNDLE_SUMMON, 8, false, false);
+                } else {
+                    playStandUserOnlySoundsIfNearby(SOLDIER_SUMMON, 8, false, false);
+                }
             }
         }
         return soldier;
@@ -721,7 +825,7 @@ public class PowersBadCompany extends NewDashPreset {
     private HashMap<String, Vec3> positions = new HashMap<>();
 
     private Vec3 translatePos(int x, int y) {
-        float formationScale = 0.95f;
+        float formationScale = 1.05f;
         return new Vec3(((float) x / 22.0f) * formationScale, 0, ((float) y / 22.0f) * formationScale);
     }
 
@@ -788,14 +892,12 @@ public class PowersBadCompany extends NewDashPreset {
         return Vec3.ZERO;
     }
 
-    int debugTicks = 0;
-
     public void tickPower() {
         super.tickPower();
 
-        if (debugTicks > 0 && isClient()) {
+        /*if (isClient() && self.isCrouching()) {
             if (positions == null || positions.isEmpty()) { initFormationPositions(); }
-            debugTicks--;
+
             saveInitActivateFormations();
             Vec3 pos = self.position().add(0, 1, 0);
             for (String value : positions.keySet()) {
@@ -809,7 +911,13 @@ public class PowersBadCompany extends NewDashPreset {
 
                 DebugParticles.drawPoint(self.level(), pos.add(getFormationPositionFromTag(value)), color);
             }
-        }
+        }*/
     }
+
+
+    private static final EntityDimensions pilotDimensions = EntityDimensions.fixed(0.5F, 0.5F);
+
+    /// future pilot system:
+    public EntityDimensions getEntityDimensions(Pose pose) {return pilotDimensions; }
 
 }

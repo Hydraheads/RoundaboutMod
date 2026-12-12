@@ -545,6 +545,14 @@ public class StandIcons {
     public static final ResourceLocation KING_NOTHING_FORM_PREDICT = Roundabout.location("textures/gui/icons/king_nothing/form_predict.png");
     public static final ResourceLocation KING_NOTHING_DROP_ITEM = Roundabout.location(
             "textures/gui/icons/king_nothing/item_drop.png");
+    public static final ResourceLocation KING_NOTHING_XRAY_MODE = Roundabout.location(
+            "textures/gui/icons/king_nothing/xray_mode.png");
+    public static final ResourceLocation KING_NOTHING_TRACKING_CONFIG = Roundabout.location(
+            "textures/gui/icons/king_nothing/tracking_config.png");
+    public static final ResourceLocation KING_NOTHING_SNIFF = Roundabout.location(
+            "textures/gui/icons/king_nothing/sniff.png");
+    public static final ResourceLocation KING_NOTHING_HIDDEN_MODE = Roundabout.location(
+            "textures/gui/icons/king_nothing/hidden_mode.png");
 
     public static final ResourceLocation BITES_THE_DUST_PLANTED = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/killer_queen/bites_the_dust_planted.png");
@@ -577,6 +585,12 @@ public class StandIcons {
             "textures/gui/icons/bad_company/recharge.png");
     public static final ResourceLocation BAD_COMPANY_MINE_PLANT = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/bad_company/mine_plant.png");
+    public static final ResourceLocation BAD_COMPANY_TANK_MINE_SELECT = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/bad_company/tank_mine_select.png");
+    public static final ResourceLocation BAD_COMPANY_TANK_MINE_DESELECT = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/bad_company/tank_mine_deselect.png");
+    public static final ResourceLocation BAD_COMPANY_TANK_MINE_AIM = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/bad_company/tank_mine_aim.png");
 
     public static final ResourceLocation PLANET_WAVES_METEOR_SHOWER = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/planet_waves/meteor_shower.png");

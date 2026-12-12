@@ -2,10 +2,7 @@ package net.hydra.jojomod.entity.gold_experience;
 
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.index.PowerTypes;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
@@ -58,6 +55,6 @@ public interface GELifeform {
                 && !(entity instanceof GELifeform)
                 && !(entity instanceof StandEntity)
                 && !(PowerTypes.isInADifferentExistence((Entity) this, entity))
-                && !(entity instanceof TamableAnimal TA && TA.getOwner() != null && TA.getOwner().is(getCreator()));
+                && !(entity instanceof OwnableEntity TA && TA.getOwner() != null && TA.getOwner().is(getCreator()));
     }
 }

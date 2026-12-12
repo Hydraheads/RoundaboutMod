@@ -9,9 +9,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -32,7 +34,12 @@ public class DivinationTableBlockEntity extends BlockEntity
             Inventory inventory,
             Player player
     ) {
-        return new DivinationTableMenu(containerId, inventory, this);
+        return new DivinationTableMenu(
+                containerId,
+                inventory,
+                new SimpleContainer(1),
+                ContainerLevelAccess.create(level, worldPosition)
+        );
     }
 
     @Override

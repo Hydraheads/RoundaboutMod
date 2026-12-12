@@ -131,12 +131,9 @@ public class ModParticles {
     public static SimpleParticleType INFINITE_SPIN;
     public static SimpleParticleType KILLER_QUEEN_EXPLOSION;
 
-    public static SimpleParticleType PW_FIREBALL_EXPLOSION;
-    public static SimpleParticleType PW_BLASTWAVE_EXPLOSION;
-    public static SimpleParticleType PW_MUSHROOM_EXPLOSION;
-    public static SimpleParticleType PW_BLUE_FIREBALL_EXPLOSION;
-    public static SimpleParticleType PW_BLUE_BLASTWAVE_EXPLOSION;
-    public static SimpleParticleType PW_BLUE_MUSHROOM_EXPLOSION;
+    public static ParticleType<ColorParticleOptions> PW_FIREBALL_EXPLOSION;
+    public static ParticleType<ColorParticleOptions> PW_BLASTWAVE_EXPLOSION;
+    public static ParticleType<ColorParticleOptions> PW_MUSHROOM_EXPLOSION;
 
     public static ParticleType<ColorParticleOptions> PURPLE_HAZE_SMOKE;
     public static SimpleParticleType DISTORTION_SMOKE;
