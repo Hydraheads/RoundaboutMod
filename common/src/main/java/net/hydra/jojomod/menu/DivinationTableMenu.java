@@ -1,5 +1,6 @@
 package net.hydra.jojomod.menu;
 
+import net.hydra.jojomod.block.DivinationTableBlock;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.item.StandDiscItem;
@@ -11,6 +12,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -20,6 +22,7 @@ import java.util.List;
 public class DivinationTableMenu extends AbstractContainerMenu {
 
     private final Container container;
+    private final ContainerLevelAccess access;
     public static List<StandDiscItem> getAvailableStands() {
         List<StandDiscItem> stands = new ArrayList<>();
 
@@ -30,18 +33,20 @@ public class DivinationTableMenu extends AbstractContainerMenu {
     }
     // Client constructor
     public DivinationTableMenu(int containerId, Inventory inventory) {
-        this(containerId, inventory, new SimpleContainer(1));
+        this(containerId, inventory, new SimpleContainer(1), ContainerLevelAccess.NULL);
     }
 
     // Server constructor
     public DivinationTableMenu(
             int containerId,
             Inventory inventory,
-            Container container
+            Container container,
+            ContainerLevelAccess access
     ) {
         super(ModMenus.DIVINATION_TABLE, containerId);
 
         this.container = container;
+        this.access = access;
 
         checkContainerSize(container, 1);
         container.startOpen(inventory.player);
@@ -155,7 +160,10 @@ public class DivinationTableMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return container.stillValid(player);
+        return access.evaluate((level, pos) ->
+                        level.getBlockState(pos).getBlock() instanceof DivinationTableBlock
+                                && player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64.0,
+                true);
     }
 
     @Override
