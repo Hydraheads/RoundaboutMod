@@ -48,8 +48,6 @@ import java.util.List;
 public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEntity {
     private final TrailData trailData = new TrailData(16, new Vec3(0, 0.1, 0), 12);
     private Vec3 spawnPos = null;
-    // trail length
-    private static final int MAX_TRAIL_POINTS = 16;
 
     public RoundaboutBulletEntity(EntityType<? extends RoundaboutBulletEntity> type, Level level) {
         super(type, level);
@@ -172,9 +170,6 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
             }
         }
 
-        if (getOwner() instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersKillerQueen KQ && KQ.bombEntity == this && KQ.getCurrentBombStatus() == 10) {
-            KQ.bulletContacted(target);
-        }
     }
 
     boolean timeStopShot = false;
@@ -297,6 +292,7 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
                 if (didDamage) {
                     applyEffect(livingEntity);
                     PowersGoldExperience.applyTreeImbueOnProjectileHit(this, livingEntity);
+                    PowersKillerQueen.handleProjectileContact(this, livingEntity);
                 }
 
                 if (didDamage && getAmmoType() == SNUBNOSE || getAmmoType() == BERETTA && outsideOfTimeStop == 0) {
@@ -322,6 +318,7 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
 
         this.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), ModSounds.BULLET_PENTRATION_EVENT, this.getSoundSource(), 1.0F, 1.0F);
         this.discard();
+        PowersKillerQueen.handleProjectileFail(this);
     }
 
     ResourceKey<DamageType> getDamageType(){

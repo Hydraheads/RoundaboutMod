@@ -621,8 +621,7 @@ public class PowersKillerQueen extends NewPunchingStand {
     public boolean isEntityBomb(byte bStatus) {
         return bStatus == BOMB_ENTITY || bStatus == BUBBLE_CONTACT
                 || bStatus == BLOCK_CONTACT || bStatus == ITEM_CONTACT
-                || bStatus == BULLET_CONTACT || bStatus == ARROW_CONTACT
-                || bStatus == ARROW_BOMB || bStatus == ENTITY_CONTACT;
+                || bStatus == ENTITY_CONTACT || isItemSpecialBombOnly(bStatus);
     }
 
     public boolean isItemSpecialBombOnly(byte bStatus) {
@@ -2402,9 +2401,7 @@ public class PowersKillerQueen extends NewPunchingStand {
             this.setAttackTimeMax(30);
             this.setAttackTime(0);
             this.setActivePowerPhase(this.getActivePowerPhaseMax());
-            if (!isClient()) {
-                itemThrow();
-            }
+            if (!isClient()) { itemThrow(); }
         }
     }
 
@@ -4182,6 +4179,29 @@ public class PowersKillerQueen extends NewPunchingStand {
                 }
             }
         }
+    }
+
+    public static void handleProjectileContact(Projectile proj, LivingEntity target) {
+        if (!(proj.getOwner() instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersKillerQueen PKQ && LE != target
+            && proj == PKQ.bombEntity && PKQ.getCurrentBombStatus() == ARROW_BOMB)) {
+            return;
+        }
+        if (PKQ.isContactModeEnabled() || PKQ.detonateTimer != -1) {
+            if (proj instanceof RoundaboutBulletEntity) {
+                PKQ.bulletContacted(target);
+            } else if (proj instanceof KnifeEntity) {
+                PKQ.contactDetonate(target);
+            }
+        }
+    }
+
+    public static void handleProjectileFail(Projectile proj) {
+        if (!(proj.getOwner() instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersKillerQueen PKQ
+            && proj == PKQ.bombEntity && PKQ.getCurrentBombStatus() == ARROW_BOMB)) {
+            return;
+        }
+
+        PKQ.defuseServer();
     }
 
     @Override
