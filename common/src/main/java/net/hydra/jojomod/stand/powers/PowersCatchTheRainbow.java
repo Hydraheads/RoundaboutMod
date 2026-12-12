@@ -44,10 +44,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.AirItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import com.google.common.collect.Lists;
@@ -479,8 +482,21 @@ public class PowersCatchTheRainbow extends NewDashPreset {
             return true;
         }else{
             BlockPos $$0 = this.self.blockPosition();
-            return this.self.level().isRainingAt($$0)
-                    || this.self.level().isRainingAt(BlockPos.containing((double) $$0.getX(), this.self.getBoundingBox().maxY, (double) $$0.getZ()));
+            return this.isRainingOrSnowingAt($$0)
+                    || this.isRainingOrSnowingAt(BlockPos.containing((double) $$0.getX(), this.self.getBoundingBox().maxY, (double) $$0.getZ()));
+        }
+    }
+
+    private boolean isRainingOrSnowingAt(BlockPos $$0) {
+        if (!this.self.level().isRaining()) {
+            return false;
+        } else if (!this.self.level().canSeeSky($$0)) {
+            return false;
+        } else if (this.self.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, $$0).getY() > $$0.getY()) {
+            return false;
+        } else {
+            Biome biome = this.self.level().getBiome($$0).value();
+            return biome.getPrecipitationAt($$0) == Biome.Precipitation.RAIN || biome.getPrecipitationAt($$0) == Biome.Precipitation.SNOW;
         }
     }
 
@@ -545,6 +561,14 @@ public class PowersCatchTheRainbow extends NewDashPreset {
                 }
             } else if (canCreatePlatform && !self.onGround()) {
                 rainWalk();
+            }
+        }
+
+        if (self instanceof Player) {
+            if (((Player) self).getAbilities().flying) {
+                if (this.self instanceof StandUser su){
+                    su.roundabout$setIsRainWalking(false);
+                }
             }
         }
 
