@@ -44,6 +44,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.AirItem;
 import net.minecraft.world.item.ItemStack;
@@ -545,6 +546,14 @@ public class PowersCatchTheRainbow extends NewDashPreset {
                 }
             } else if (canCreatePlatform && !self.onGround()) {
                 rainWalk();
+            }
+        }
+
+        if (self instanceof Player) {
+            if (((Player) self).getAbilities().flying) {
+                if (this.self instanceof StandUser su){
+                    su.roundabout$setIsRainWalking(false);
+                }
             }
         }
 
