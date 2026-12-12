@@ -33,7 +33,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
@@ -884,5 +886,11 @@ public class PowersBadCompany extends NewDashPreset {
             }
         }*/
     }
+
+
+    private static final EntityDimensions pilotDimensions = EntityDimensions.fixed(0.5F, 0.5F);
+
+    /// future pilot system:
+    public EntityDimensions getEntityDimensions(Pose pose) {return pilotDimensions; }
 
 }

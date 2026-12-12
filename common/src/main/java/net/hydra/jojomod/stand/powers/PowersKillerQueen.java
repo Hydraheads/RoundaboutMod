@@ -5507,7 +5507,7 @@ public class PowersKillerQueen extends NewPunchingStand {
 
                         self.resetFallDistance();
                         self.hurt(self.damageSources().fall(), 5.0F);
-                        S2CPacketUtil.shatterIce(target.getId());
+                        target.discard();
                     }
                 }
             }
@@ -5515,7 +5515,11 @@ public class PowersKillerQueen extends NewPunchingStand {
             if(target != null && !target.isRemoved() && !target.isAlive()
                     || (target instanceof Projectile)){
                 if (!MainUtil.isBossMob(target)) {
-                    S2CPacketUtil.shatterIce(target.getId());
+                    if (target instanceof Projectile) {
+                        target.discard();
+                    }else {
+                        S2CPacketUtil.shatterIce(target.getId());
+                    }
                 }
             }
 
