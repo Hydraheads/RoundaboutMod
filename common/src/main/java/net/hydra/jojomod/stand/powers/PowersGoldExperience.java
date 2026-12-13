@@ -471,8 +471,14 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     @Override
     public void onStandSwitch() {
-        if (!this.self.level().isClientSide() && standArrow != null && !standArrow.isEmpty()) {
-            giveStandArrowBack();
+        if (!this.self.level().isClientSide()) {
+            if (this.activeImbuedItemId != null) {
+                clearPreviousImbuedItem(this.activeImbuedItemId);
+                this.activeImbuedItemId = null;
+            }
+            if (standArrow != null && !standArrow.isEmpty()) {
+                giveStandArrowBack();
+            }
         }
         super.onStandSwitch();
     }
