@@ -171,8 +171,8 @@ public class SteelBallEntity extends AbstractArrow {
         Entity owner = this.getOwner();
         double returnSpeed = 1.4D;
 
-        boolean isSpiral = getThrowType() == SpinGeneralPowers.THROW_SPIRAL;
-        boolean isBoomerang = getThrowType() == SpinGeneralPowers.THROW_BOOMERANG;
+        boolean isSpiral = getFlightThrowType() == SpinGeneralPowers.THROW_SPIRAL;
+        boolean isBoomerang = getFlightThrowType() == SpinGeneralPowers.THROW_BOOMERANG;
         int maxFlightTicks = isSpiral ? 28 : 15;
 
         if (isBoomerang && owner instanceof Player player
@@ -331,8 +331,8 @@ public class SteelBallEntity extends AbstractArrow {
         }
         this.playSound(ModSounds.HARPOON_GROUND_EVENT, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
 
-        if (getThrowType() != SpinGeneralPowers.THROW_STRAIGHT || bounceCount >= MAX_BOUNCES) {
-            if (getThrowType() == SpinGeneralPowers.THROW_BOOMERANG) {
+        if (getFlightThrowType() != SpinGeneralPowers.THROW_STRAIGHT || bounceCount >= MAX_BOUNCES) {
+            if (getFlightThrowType() == SpinGeneralPowers.THROW_BOOMERANG) {
                 this.boomerangWallReset = true;
                 this.boomerangPhase = 2;
             }
@@ -386,7 +386,7 @@ public class SteelBallEntity extends AbstractArrow {
         if (isTechnicianMode()) {
             return null;
         }
-        byte throwType = getThrowType();
+        byte throwType = getFlightThrowType();
         if ((throwType == SpinGeneralPowers.THROW_SPIRAL || throwType == SpinGeneralPowers.THROW_BOOMERANG) && !this.isNoPhysics()) {
             return super.findHitEntity(start, end);
         }
@@ -408,7 +408,7 @@ public class SteelBallEntity extends AbstractArrow {
             return;
         }
 
-        byte throwType = getThrowType();
+        byte throwType = getFlightThrowType();
         boolean isSpiral = throwType == SpinGeneralPowers.THROW_SPIRAL;
         boolean isBoomerang = throwType == SpinGeneralPowers.THROW_BOOMERANG;
 
@@ -1307,7 +1307,7 @@ public class SteelBallEntity extends AbstractArrow {
 
     @Override
     protected boolean canHitEntity(Entity entity) {
-        byte throwType = getThrowType();
+        byte throwType = getFlightThrowType();
         if (throwType == SpinGeneralPowers.THROW_SPIRAL && this.spiralHitEntityIds.contains(entity.getId())) {
             return false;
         }
@@ -1394,7 +1394,7 @@ public class SteelBallEntity extends AbstractArrow {
     }
 
     public boolean isBoomerangControllable() {
-        return getThrowType() == SpinGeneralPowers.THROW_BOOMERANG
+        return getFlightThrowType() == SpinGeneralPowers.THROW_BOOMERANG
                 && !this.boomerangWallReset
                 && !this.isNoPhysics()
                 && getBoomerangPhase() == 0;
@@ -1418,6 +1418,10 @@ public class SteelBallEntity extends AbstractArrow {
 
     public boolean isBilliardShotEnabled() {
         return SpinThrowOptions.BILLIARD_SHOT.isEnabled(getThrowConfigMask());
+    }
+
+    protected byte getFlightThrowType() {
+        return this.getThrowType();
     }
 
     @Override

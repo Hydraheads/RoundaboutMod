@@ -2,6 +2,7 @@ package net.hydra.jojomod.entity.projectile;
 
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.item.WreckingBallItem;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -136,5 +137,10 @@ public class WreckingBallEntity extends SteelBallEntity {
 
     public void setSatelliteColor(int color) {
         this.entityData.set(DATA_SATELLITE_COLOR, color);
+    }
+
+    @Override
+    protected byte getFlightThrowType() {
+        return SpinGeneralPowers.THROW_STRAIGHT;
     }
 }
