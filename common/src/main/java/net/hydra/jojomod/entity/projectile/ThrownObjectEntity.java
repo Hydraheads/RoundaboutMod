@@ -1,6 +1,7 @@
 package net.hydra.jojomod.entity.projectile;
 
 import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.access.IGEProjectile;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.access.ISuperThrownAbstractArrow;
 import net.hydra.jojomod.access.ITrailedEntity;
@@ -371,6 +372,7 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
                     thrownBlockOrItem.starThrowInit();
                 }
                 thrownBlockOrItem.setStyle(styleType);
+                PowersGoldExperience.transferTreeImbueToProjectile(thrower.level(), item, thrownBlockOrItem);
                 thrower.level().addFreshEntity(thrownBlockOrItem);
 
                 if (playSounds) {
@@ -395,6 +397,7 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
                 thrownBlockOrItem.starThrowInit();
             }
             thrownBlockOrItem.setStyle(styleType);
+            PowersGoldExperience.transferTreeImbueToProjectile(thrower.level(), item, thrownBlockOrItem);
             thrower.level().addFreshEntity(thrownBlockOrItem);
 
             if (playSounds) {
@@ -521,10 +524,19 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
     //@SuppressWarnings("deprecation")
     @Override
     protected void onHitBlock(BlockHitResult $$0) {
+        boolean hadTreeImbue = ((IGEProjectile) this).roundabout$hasGETreeImbue();
+        boolean treeGrew = hadTreeImbue && PowersGoldExperience.applyTreeImbueOnBlockHit(this, $$0);
         super.onHitBlock($$0);
 
 
         if (!this.level().isClientSide) {
+            if (hadTreeImbue) {
+                if (!treeGrew && !this.getItem().isEmpty()) {
+                    dropItem($$0.getBlockPos().relative($$0.getDirection()));
+                }
+                this.discard();
+                return;
+            }
             if (!this.getItem().isEmpty()) {
                 // gold experience transformation thing
                 if (tryTransformIntoLifeform($$0)) {
@@ -800,6 +812,11 @@ private void bridgePlace(BlockHitResult $$0,Player P) {
             return;
         }
 
+        boolean hadTreeImbue = ((IGEProjectile) this).roundabout$hasGETreeImbue();
+        if (hadTreeImbue) {
+            PowersGoldExperience.applyTreeImbueOnProjectileHit(this, $$0.getEntity());
+        }
+
         boolean isGEThrow = this.getStyle() == GETHROW || this.getStyle() == GERTHROW;
 
         if (!isGEThrow && handleDiscImpact($$0)) return;
@@ -1035,7 +1052,7 @@ private void bridgePlace(BlockHitResult $$0,Player P) {
                 }
             }
         }
-        if (isGEThrow) {
+        if (isGEThrow && !hadTreeImbue) {
             if (!tryTransformIntoLifeform($$0.getEntity().position())) {
                 this.dropItem($$1.getOnPos());
             }

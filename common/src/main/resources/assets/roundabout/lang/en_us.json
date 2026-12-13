@@ -4063,7 +4063,7 @@
   "roundabout.gold_experience_item_imbue.animal": "Animal Imbue",
   "roundabout.gold_experience_item_imbue.animal.desc": "Transforms into an animal when used.",
   "roundabout.gold_experience_item_imbue.tree": "Tree Imbue",
-  "roundabout.gold_experience_item_imbue.tree.desc": "Roots enemies when used.",
+  "roundabout.gold_experience_item_imbue.tree.desc": "Roots enemies when used. Projectiles can also be thrown or shot to grow trees.",
   "roundabout.gold_experience_item_imbue.disguise": "Disguise: %s",
   "roundabout.gold_experience_item_imbue.disguise.desc": "Disguises the held item as this item.",
 

@@ -31,7 +31,7 @@ public class GESnakeEntity extends Snake implements GELifeform {
     private int lifespan = 600;
 
     private static final EntityDataAccessor<ItemStack> DATA_SOURCE_ITEM =
-            SynchedEntityData.defineId(GEFoxEntity.class, EntityDataSerializers.ITEM_STACK);
+            SynchedEntityData.defineId(GESnakeEntity.class, EntityDataSerializers.ITEM_STACK);
 
     @Override
     protected void defineSynchedData() {
