@@ -2046,11 +2046,8 @@ public class PowersKillerQueen extends NewPunchingStand {
             case BTD_TICKS_DESACTIVATED -> {
                 if (data < 0) {
                     btdTicks = -1;
-                    //btdTicks = 0;
-                    //disabledBTDTicks = data;
                 }else {
                     btdTicks = data;
-                    //disabledBTDTicks = 0;
                 }
             }
             case BTD_ACTIVATIONS -> {
@@ -3007,8 +3004,12 @@ public class PowersKillerQueen extends NewPunchingStand {
         }
     }
     public void contactDetonate(Entity ent) {
-        syncBombStatus(ARROW_CONTACT);
         setBombEntityAndSync(ent);
+        syncBombStatus(ARROW_CONTACT);
+
+        if (bombEntity == ent) {
+            Roundabout.LOGGER.info("why?");
+        }
 
         if (this.isContactModeEnabled()) {
             if (this.detonateTimer == -1) {
@@ -3031,11 +3032,6 @@ public class PowersKillerQueen extends NewPunchingStand {
     public void bulletContacted(Entity ent) {
         setBombEntityAndSync(ent);
         syncBombStatus(BULLET_CONTACT);
-
-        if (this.self instanceof Player) {
-            S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(),
-                    PowersKillerQueen.ENTITY_BOMB, bombEntity.getId());
-        }
 
         if (this.isContactModeEnabled() || this.detonateTimer > -1) {
             if (this.detonateTimer == -1) {
@@ -3411,12 +3407,22 @@ public class PowersKillerQueen extends NewPunchingStand {
             else if (this.bombBlock.isRemoved()) {this.defuseServer();}
         }
         else if (isEntityBomb(currentBombStatus)) {
-            if (currentBombStatus == ARROW_BOMB || currentBombStatus == ARROW_CONTACT) {
-                Roundabout.LOGGER.info("Bomb got defused? status: " + currentBombStatus);
+            if (this.bombEntity == null) {
+                if (currentBombStatus == ARROW_BOMB || currentBombStatus == ARROW_CONTACT) {
+                    Roundabout.LOGGER.info("Bomb got defused NULL status: " + currentBombStatus);
+                }
+                this.defuseServer();
             }
-            if (this.bombEntity == null) { this.defuseServer(); }
-            else if (!this.bombEntity.isAlive()) { this.defuseServer(); }
+            else if (!this.bombEntity.isAlive()) {
+                if (currentBombStatus == ARROW_BOMB || currentBombStatus == ARROW_CONTACT) {
+                    Roundabout.LOGGER.info("Bomb got defused isAlive status: " + currentBombStatus);
+                }
+                this.defuseServer();
+            }
             else if (this.bombEntity instanceof LivingEntity LE && LE.isDeadOrDying()) {
+                if (currentBombStatus == ARROW_BOMB || currentBombStatus == ARROW_CONTACT) {
+                    Roundabout.LOGGER.info("Bomb got defused DeadOrDying status: " + currentBombStatus);
+                }
                 this.defuseServer();
             }
             else if (this.bombEntity.level() != this.getSelf().level()) {
@@ -3619,6 +3625,7 @@ public class PowersKillerQueen extends NewPunchingStand {
             if (bombEntity != null) {
                 id = bombEntity.getId();
             }
+            bombEntityID = id;
             S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(),
                     PowersKillerQueen.ENTITY_BOMB, id);
         }
@@ -3685,12 +3692,17 @@ public class PowersKillerQueen extends NewPunchingStand {
             && proj == PKQ.bombEntity && PKQ.getCurrentBombStatus() == ARROW_BOMB)) {
             return;
         }
+        Roundabout.LOGGER.info("bomb contact handlering");
         if (PKQ.isContactModeEnabled() || PKQ.detonateTimer != -1) {
             if (proj instanceof RoundaboutBulletEntity) {
+                Roundabout.LOGGER.info("bomb contact handlering: Bullet, bomb status:" + PKQ.getCurrentBombStatus());
                 PKQ.bulletContacted(target);
             } else if (proj instanceof KnifeEntity) {
+                Roundabout.LOGGER.info("bomb contact handlering: Knife, bomb status:" + PKQ.getCurrentBombStatus());
                 PKQ.contactDetonate(target);
             }
+            Roundabout.LOGGER.info("bomb contact handlering: bomb status after:" + PKQ.getCurrentBombStatus());
+
         }
     }
 
@@ -3699,6 +3711,7 @@ public class PowersKillerQueen extends NewPunchingStand {
             && proj == PKQ.bombEntity && PKQ.getCurrentBombStatus() == ARROW_BOMB)) {
             return;
         }
+        Roundabout.LOGGER.info("bomb defuse handlering");
 
         PKQ.defuseServer();
     }
@@ -3754,7 +3767,6 @@ public class PowersKillerQueen extends NewPunchingStand {
                 }
             }
 
-            this.detectIfShouldDefuse();
             this.updateDetonate();
 
             if (this.SHA != null && !this.SHA.isRemoved()) {
@@ -3795,6 +3807,7 @@ public class PowersKillerQueen extends NewPunchingStand {
     @Override
     public void tickPowerEnd() {
         super.tickPowerEnd();
+        this.detectIfShouldDefuse();
         if (!isClient() && this.getSelf().isAlive() && !this.getSelf().isRemoved()) {
             if (this.getActivePower() == BITES_THE_DUST_CHASE) {
                 if (this.attackTimeDuring >= 70) {
