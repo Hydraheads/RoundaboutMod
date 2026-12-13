@@ -9,6 +9,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.item.BoatItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -17,12 +18,12 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-public class GinkgoBoatItem extends Item {
+public class GinkgoBoatItem extends BoatItem {
 
     private final boolean hasChest;
 
     public GinkgoBoatItem(boolean hasChest, Properties properties) {
-        super(properties);
+        super(hasChest, Boat.Type.BIRCH, properties);
         this.hasChest = hasChest;
     }
 
