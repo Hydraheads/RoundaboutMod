@@ -2310,14 +2310,38 @@ public class ModSounds {
     public static final String RTZ_SHORT = "rtz_short";
     public static final ResourceLocation RTZ_SHORT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+RTZ_SHORT);
     public static SoundEvent RTZ_SHORT_EVENT = SoundEvent.createVariableRangeEvent(RTZ_SHORT_ID);
+    public static final String GE_REQUIEM_ARROW = "ge_requiem_obtain";
+    public static final ResourceLocation GE_REQUIEM_ARROW_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GE_REQUIEM_ARROW);
+    public static SoundEvent GE_REQUIEM_ARROW_EVENT = SoundEvent.createVariableRangeEvent(GE_REQUIEM_ARROW_ID);
+    public static final String GER_BLOCK_GRAB = "ger_block_grab";
+    public static final ResourceLocation GER_BLOCK_GRAB_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GER_BLOCK_GRAB);
+    public static SoundEvent GER_BLOCK_GRAB_EVENT = SoundEvent.createVariableRangeEvent(GER_BLOCK_GRAB_ID);
+    public static final String GER_BLOCK_THROW = "ger_block_throw";
+    public static final ResourceLocation GER_BLOCK_THROW_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GER_BLOCK_THROW);
+    public static SoundEvent GER_BLOCK_THROW_EVENT = SoundEvent.createVariableRangeEvent(GER_BLOCK_THROW_ID);
+
+    public static final String GIORNO_IDLE = "giorno_idle";
+    public static final ResourceLocation GIORNO_IDLE_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GIORNO_IDLE);
+    public static SoundEvent GIORNO_IDLE_EVENT = SoundEvent.createVariableRangeEvent(GIORNO_IDLE_ID);
+    public static final String GIORNO_KILL = "giorno_kill";
+    public static final ResourceLocation GIORNO_KILL_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GIORNO_KILL);
+    public static SoundEvent GIORNO_KILL_EVENT = SoundEvent.createVariableRangeEvent(GIORNO_KILL_ID);
+    public static final String GIORNO_DEATH = "giorno_death";
+    public static final ResourceLocation GIORNO_DEATH_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GIORNO_DEATH);
+    public static SoundEvent GIORNO_DEATH_EVENT = SoundEvent.createVariableRangeEvent(GIORNO_DEATH_ID);
+    public static final String GIORNO_HURT = "giorno_hurt";
+    public static final ResourceLocation GIORNO_HURT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GIORNO_HURT);
+    public static SoundEvent GIORNO_HURT_EVENT = SoundEvent.createVariableRangeEvent(GIORNO_HURT_ID);
+    public static final String GIORNO_SUMMON = "giorno_summon";
+    public static final ResourceLocation GIORNO_SUMMON_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GIORNO_SUMMON);
+    public static SoundEvent GIORNO_SUMMON_EVENT = SoundEvent.createVariableRangeEvent(GIORNO_SUMMON_ID);
+    public static final String GIORNO_LIFE = "giorno_life";
+    public static final ResourceLocation GIORNO_LIFE_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GIORNO_LIFE);
+    public static SoundEvent GIORNO_LIFE_EVENT = SoundEvent.createVariableRangeEvent(GIORNO_LIFE_ID);
 
     public static final String SPIN_ITEM_THROW = "spin_item_throw";
     public static final ResourceLocation SPIN_ITEM_THROW_ID = new ResourceLocation(Roundabout.MOD_ID+":"+SPIN_ITEM_THROW);
     public static SoundEvent SPIN_ITEM_THROW_EVENT = SoundEvent.createVariableRangeEvent(SPIN_ITEM_THROW_ID);
-
-    public static final String GE_REQUIEM_ARROW = "ge_requiem_obtain";
-    public static final ResourceLocation GE_REQUIEM_ARROW_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GE_REQUIEM_ARROW);
-    public static SoundEvent GE_REQUIEM_ARROW_EVENT = SoundEvent.createVariableRangeEvent(GE_REQUIEM_ARROW_ID);
 
     public static final String SUMMON_GREEN_DAY = "summon_green_day";
     public static final ResourceLocation SUMMON_GREEN_DAY_ID = new ResourceLocation(Roundabout.MOD_ID+":"+SUMMON_GREEN_DAY);

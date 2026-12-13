@@ -4,6 +4,7 @@ import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.access.IPowersPlayer;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.entity.projectile.SteelBallEntity;
+import net.hydra.jojomod.entity.projectile.WreckingBallEntity;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
@@ -90,6 +91,10 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
             steelBall.setThrowType(throwType);
             if (spinPowers != null) {
                 steelBall.setThrowConfigMask(spinPowers.getThrowConfig());
+            }
+
+            if (steelBall instanceof WreckingBallEntity) {
+                throwType = SpinGeneralPowers.THROW_STRAIGHT;
             }
 
             switch (throwType) {

@@ -107,6 +107,8 @@ public class StandIcons {
             "textures/gui/move_square_rain_walk.png");
     public static final ResourceLocation SQUARE_GREEN = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/move_square_green.png");
+    public static final ResourceLocation SQUARE_ORANGE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/move_square_orange.png");
     public static final ResourceLocation LOCKED_SQUARE_ICON = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/move_square3.png");
     public static final ResourceLocation UNLOCK_SQUARE_ICON = new ResourceLocation(Roundabout.MOD_ID,
@@ -1341,6 +1343,14 @@ public class StandIcons {
             "textures/gui/icons/powers/spin/boomerang_throw.png");
     public static final ResourceLocation SPIN_SPIRAL_THROW = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/powers/spin/spiral_throw.png");
+    public static final ResourceLocation WB_SURFACE_THROW = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/wb_surface_throw.png");
+    public static final ResourceLocation WB_MOB_THROW = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/wb_mob_throw.png");
+    public static final ResourceLocation SPIN_THROW_MENU = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/throw_menu.png");
+    public static final ResourceLocation WB_THROW_MENU = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/wb_throw_menu.png");
 
     // spin icons end
 

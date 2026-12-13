@@ -11,7 +11,9 @@ import net.hydra.jojomod.entity.projectile.CinderellaVisageDisplayEntity;
 import net.hydra.jojomod.entity.projectile.CrossfireHurricaneEntity;
 import net.hydra.jojomod.entity.stand.BlackSabbathEntity;
 import net.hydra.jojomod.entity.stand.FollowingStandEntity;
+import net.hydra.jojomod.entity.stand.PlanetWavesEntity;
 import net.hydra.jojomod.event.ModEffects;
+import net.hydra.jojomod.event.index.OffsetIndex;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.fates.powers.VampiricFate;
@@ -601,9 +603,11 @@ public abstract class GravityEntityMixin implements IGravityEntity {
             if (vehicle != null) {
                 roundabout$setGravityDirection(GravityAPI.getGravityDirection(vehicle));
                 roundabout$currGravityStrength = GravityAPI.getGravityStrength(vehicle);
-            } else if (rdbt$this() instanceof FollowingStandEntity SE && SE.getFollowingAggressive() != null) {
-                roundabout$setGravityDirection(GravityAPI.getGravityDirection(SE.getFollowingAggressive()));
-                roundabout$currGravityStrength = GravityAPI.getGravityStrength(SE.getFollowingAggressive());
+            } else if (rdbt$this() instanceof PlanetWavesEntity PW && PW.getOffsetType() == OffsetIndex.LOOSE){
+                roundabout$setGravityDirection(Direction.DOWN);
+            }  else if (rdbt$this() instanceof FollowingStandEntity SE && SE.getFollowingAggressive() != null) {
+                    roundabout$setGravityDirection(GravityAPI.getGravityDirection(SE.getFollowingAggressive()));
+                    roundabout$currGravityStrength = GravityAPI.getGravityStrength(SE.getFollowingAggressive());
             } else if (rdbt$this() instanceof CinderellaVisageDisplayEntity CD && CD.getStandUser() != null) {
                 roundabout$setGravityDirection(GravityAPI.getGravityDirection(CD.getStandUser()));
                 roundabout$currGravityStrength = GravityAPI.getGravityStrength(CD.getStandUser());
@@ -616,7 +620,7 @@ public abstract class GravityEntityMixin implements IGravityEntity {
                     roundabout$setGravityDirection(GravityAPI.getGravityDirection(BE.getUser()));
                     roundabout$currGravityStrength = GravityAPI.getGravityStrength(BE.getUser());
                 }
-            } else if (rdbt$this() instanceof LivingEntity LE && LE.isSleeping()) {
+            }else if (rdbt$this() instanceof LivingEntity LE && LE.isSleeping()) {
                 roundabout$setGravityDirection(Direction.DOWN);
             } else {
                 if (!this.level.isClientSide()) {

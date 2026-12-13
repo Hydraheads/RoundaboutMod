@@ -7,7 +7,7 @@ import net.minecraft.world.level.Level;
 
 public class HeyYaEntity extends FollowingStandEntity {
 
-    /**BLACK SABBATH EXCLUSIVE!!!*/
+    /**DOGAEL, IF YOU WANT YOU CAN MODIFY THE CODE FOR HEY YA'S POTENTIAL REWORK*/
 
     public HeyYaEntity(EntityType<? extends Mob> entityType, Level world) {
         super(entityType, world);

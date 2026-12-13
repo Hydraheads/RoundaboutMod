@@ -2,6 +2,7 @@ package net.hydra.jojomod.event.powers.visagedata;
 
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.visages.JojoNPC;
+import net.hydra.jojomod.event.powers.visagedata.voicedata.GiornoVoice;
 import net.hydra.jojomod.event.powers.visagedata.voicedata.VoiceData;
 import net.hydra.jojomod.item.ModItems;
 import net.minecraft.core.Vec3i;
@@ -47,12 +48,13 @@ public class GiornoBossVisage extends VisageData {
         return true;
     }
 
-    /*@Override
+    @Override
     public boolean hasVoices(){
         return true;
     }
+
     @Override
     public VoiceData voiceData(LivingEntity self){
-        return new GiornoBossVoice(self);
-    }*/
+        return new GiornoVoice(self);
+    }
 }

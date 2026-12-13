@@ -9,9 +9,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 
 public class BadCompanyClone extends CloneEntity {
-    protected BadCompanyClone(EntityType<? extends PathfinderMob> $$0, Level $$1) {
-        super($$0, $$1);
-    }
 
     /** note, I need help with other people, since it seen that, making a clone of player has some issues,
      * it implies that the user will be treated as a mob and not even as a stand user, it also needs to keep
@@ -26,8 +23,9 @@ public class BadCompanyClone extends CloneEntity {
      * question: can we have a util like the KC clone cloning stuff but for any type of CloneEntity?
      */
 
-    public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, 0.281).add(Attributes.MAX_HEALTH, 20)
-                .add(Attributes.ATTACK_DAMAGE, 0);
+    public BadCompanyClone(EntityType<? extends CloneEntity> $$0, Level $$1) {
+        super($$0, $$1);
     }
+
+    public boolean shouldBeTreatedAsPlayer() { return true; }
 }
