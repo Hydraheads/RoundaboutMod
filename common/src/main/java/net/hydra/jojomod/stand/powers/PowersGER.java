@@ -525,6 +525,13 @@ public class PowersGER extends PowersGoldExperience {
         return super.getSoundFromByte(soundChoice);
     }
 
+    @Override
+    public SoundEvent getGrabNoise() {
+        return ModSounds.GER_BLOCK_GRAB_EVENT;
+    }
+
+
+
     // for sounds end
 
     // for skins start
