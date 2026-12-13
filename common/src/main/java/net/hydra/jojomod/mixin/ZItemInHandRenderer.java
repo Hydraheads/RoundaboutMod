@@ -287,7 +287,7 @@ public abstract class ZItemInHandRenderer {
         }
 
         if (standUser.roundabout$getStandPowers() instanceof PowersSilverChariot PSC) {
-            if (PowerTypes.hasStandActive(abstractClientPlayer) && PSC.hasHandsOut()) {
+            if (PowerTypes.hasStandActive(abstractClientPlayer) && (PSC.hasHandsOut() || PSC.getArmSummonActive())) {
                 ci.cancel();
                 return;
             }

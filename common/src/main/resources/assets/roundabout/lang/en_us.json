@@ -4932,10 +4932,10 @@
 
   "config.roundabout.attackMaxTicksArmSummonSC.name": "Ticks between Arm Summon Attack",
   "config.roundabout.attackMaxTicksArmSummonSC.desc": "Amount of ticks between attacks in Arm Summon mode.",
-  "config.roundabout.bonusPlayerDMGArmSummonSC.name": "Bonus damage from Arm Summon against players",
-  "config.roundabout.bonusPlayerDMGArmSummonSC.desc": "This % melee damage increase from Arm Summon against players.",
-  "config.roundabout.bonusMobDMGArmSummonSC.name": "Bonus damage from Arm Summon against mobs",
-  "config.roundabout.bonusMobDMGArmSummonSC.desc": "This % melee damage increase from Arm Summon against players.",
+  "config.roundabout.basePlayerDMGArmSummonSC.name": "Bonus damage from Arm Summon against players",
+  "config.roundabout.basePlayerDMGArmSummonSC.desc": "This % melee damage increase from Arm Summon against players.",
+  "config.roundabout.baseMobDMGArmSummonSC.name": "Bonus damage from Arm Summon against mobs",
+  "config.roundabout.baseMobDMGArmSummonSC.desc": "This % melee damage increase from Arm Summon against players.",
 
   "config.roundabout.silverChariotForceThirdPersonInControlMode.name": "Force Third Person in Control Mode",
   "config.roundabout.silverChariotForceThirdPersonInControlMode.desc": "Automatically switches to third person while controlling Silver Chariot.",
