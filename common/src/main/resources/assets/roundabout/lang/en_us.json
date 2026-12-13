@@ -2711,7 +2711,7 @@
 
 
   "ability.roundabout.kn_smell_track": "Track Scent",
-  "ability.roundabout.kn_smell_track.desc": "Send out King Nothing to track the scent of the Block, Mob, or Player you currently have memorized.",
+  "ability.roundabout.kn_smell_track.desc": "Send out King Nothing to track the scent of the Block, Mob, or Player you currently have memorized. Tracking range is decreased while using X-Ray mode or tracking an ore.",
   "ability.roundabout.kn_track_item": "Track Item",
   "ability.roundabout.kn_track_item.desc": "King Nothing smells your held item and detects other Players or Chests which have that item.",
   "ability.roundabout.kn_phase_item": "Phase Item",
