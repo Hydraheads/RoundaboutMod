@@ -641,6 +641,57 @@
       "roundabout:rtz_short"
     ]
   },
+  "giorno_idle": {
+    "subtitle": "sounds.roundabout.giorno_idle",
+    "sounds": [
+      "roundabout:giorno_idle1",
+      "roundabout:giorno_idle2",
+      "roundabout:giorno_idle3",
+      "roundabout:giorno_idle4",
+      "roundabout:giorno_idle5",
+      "roundabout:giorno_idle6"
+    ]
+  },
+  "giorno_kill": {
+    "subtitle": "sounds.roundabout.giorno_idle",
+    "sounds": [
+      "roundabout:giorno_visage_kill1",
+      "roundabout:giorno_visage_kill2",
+      "roundabout:giorno_visage_kill3",
+      "roundabout:giorno_visage_kill4"
+    ]
+  },
+  "giorno_death": {
+    "subtitle": "sounds.roundabout.giorno_idle",
+    "sounds": [
+      "roundabout:giorno_visage_die1",
+      "roundabout:giorno_visage_die2",
+      "roundabout:giorno_visage_die3"
+    ]
+  },
+  "giorno_hurt": {
+    "subtitle": "sounds.roundabout.giorno_idle",
+    "sounds": [
+      "roundabout:giorno_visage_hurt1",
+      "roundabout:giorno_visage_hurt2",
+      "roundabout:giorno_visage_hurt3",
+      "roundabout:giorno_visage_hurt4"
+    ]
+  },
+  "giorno_summon": {
+    "subtitle": "sounds.roundabout.giorno_idle",
+    "sounds": [
+      "roundabout:giorno_visage_summon1",
+      "roundabout:giorno_visage_summon2"
+    ]
+  },
+  "giorno_life": {
+    "subtitle": "sounds.roundabout.giorno_idle",
+    "sounds": [
+      "roundabout:giorno_visage_createlife1",
+      "roundabout:giorno_visage_createlife2"
+    ]
+  },
   "summon_king_crimson": {
     "subtitle": "sounds.roundabout.summon_king_crimson",
     "sounds": [

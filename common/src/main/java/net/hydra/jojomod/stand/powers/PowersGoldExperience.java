@@ -27,6 +27,9 @@ import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
+import net.hydra.jojomod.event.powers.visagedata.voicedata.GiornoVoice;
+import net.hydra.jojomod.event.powers.visagedata.voicedata.JotaroVoice;
+import net.hydra.jojomod.event.powers.visagedata.voicedata.KiraPartFourVoice;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.access.IGEProjectile;
 import net.hydra.jojomod.particles.GESkinCrackParticleOptions;
@@ -2867,6 +2870,11 @@ public class PowersGoldExperience extends BlockGrabPreset {
             this.setAttackTimeDuring(-7);
             return false;
         }
+
+        if (self instanceof Player player && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof GiornoVoice voice) {
+            voice.playLifeCreation();
+        }
+
         return true;
     }
 
@@ -3276,6 +3284,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
                     setCooldown(PowerIndex.SKILL_2, getAnimalCreationCooldown());
                     if (!isMob || !handItem.isEmpty()) {
                         handItem.shrink(1);
+                    }
+                    if (self instanceof Player player && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof GiornoVoice voice) {
+                        voice.playLifeCreation();
                     }
                     return true;
                 }
@@ -4449,6 +4460,20 @@ public class PowersGoldExperience extends BlockGrabPreset {
         return super.getSoundCancelingGroupByte(soundChoice);
     }
 
+    // visage stuff i guess?
+
+    @Override
+    public void playSummonSound() {
+        if (this.self.isCrouching() || hasHandsOut()){
+            return;
+        }
+
+        if (this.self instanceof Player pe && ((IPlayerEntity)pe).roundabout$getVoiceData() instanceof GiornoVoice GV){
+            GV.playSummon();
+        }
+        playStandUserOnlySoundsIfNearby(this.getSummonSound(), 10, false,false);
+    }
+
     // sounds end
 
     // skins and entity start
@@ -4515,7 +4540,6 @@ public class PowersGoldExperience extends BlockGrabPreset {
             }
             if (Level > 4 || bypass) {
                 l.add(GoldExperienceEntity.DIAMOND);
-                //l.add(GoldExperienceEntity.YELLOW_EVENT);
             }
             if (Level > 5 || bypass) {
                 l.add(GoldExperienceEntity.CATERPILLAR);
