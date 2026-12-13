@@ -2313,6 +2313,12 @@ public class ModSounds {
     public static final String GE_REQUIEM_ARROW = "ge_requiem_obtain";
     public static final ResourceLocation GE_REQUIEM_ARROW_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GE_REQUIEM_ARROW);
     public static SoundEvent GE_REQUIEM_ARROW_EVENT = SoundEvent.createVariableRangeEvent(GE_REQUIEM_ARROW_ID);
+    public static final String GER_BLOCK_GRAB = "ger_block_grab";
+    public static final ResourceLocation GER_BLOCK_GRAB_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GER_BLOCK_GRAB);
+    public static SoundEvent GER_BLOCK_GRAB_EVENT = SoundEvent.createVariableRangeEvent(GER_BLOCK_GRAB_ID);
+    public static final String GER_BLOCK_THROW = "ger_block_throw";
+    public static final ResourceLocation GER_BLOCK_THROW_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GER_BLOCK_THROW);
+    public static SoundEvent GER_BLOCK_THROW_EVENT = SoundEvent.createVariableRangeEvent(GER_BLOCK_THROW_ID);
 
     public static final String GIORNO_IDLE = "giorno_idle";
     public static final ResourceLocation GIORNO_IDLE_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GIORNO_IDLE);
