@@ -170,8 +170,8 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
         this.setOwner($$1);
     }
 
-    private boolean isProtectedBlock(BlockState state) {
-        return MainUtil.confirmIsOre(state) || ExplosionUtil.isBlockBlackListed(state);
+    private boolean isProtectedBlock(BlockState state, BlockPos pos) {
+        return MainUtil.confirmIsOre(state) || ExplosionUtil.isBlockBlackListed(state) || state.is(Blocks.BARRIER) || !MainUtil.isDestructible2(level(), pos, state);
     }
 
     public PWBigMeteorEntity(LivingEntity $$1, Level $$2) {
@@ -420,7 +420,7 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
                 if (state.is(Blocks.BEDROCK)) continue;
                 if (state.is(Blocks.BARRIER)) continue;
 
-                if (isProtectedBlock(state)) continue;
+                if (isProtectedBlock(state, pos)) continue;
 
                 this.level().destroyBlock(pos, false);
             }
@@ -507,12 +507,12 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
         BlockPos center = this.blockPosition();
         System.out.println(blocksDisintegrated);
 
-        if (!isProtectedBlock(state)) {
+        if (!isProtectedBlock(state, pos)) {
             for (BlockPos radPos : BlockPos.betweenClosed(
                     center.offset(-1, -1, -1),
                     center.offset(1, 1, 1))) {
                 BlockState radState = this.level().getBlockState(radPos);
-                if(!radState.isAir() && !isProtectedBlock(radState)) {
+                if(!radState.isAir() && !isProtectedBlock(radState, radPos)) {
                     blocksDisintegrated++;
                 }
                 this.level().destroyBlock(radPos, false);
