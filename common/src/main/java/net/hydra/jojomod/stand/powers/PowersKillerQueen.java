@@ -380,7 +380,7 @@ public class PowersKillerQueen extends NewPunchingStand {
 
     public static final float mobPlantRange = 3.5F;
     public static final float impaleRange = 3.5F;
-    public static final float blockPlantRange = 3.5f;
+    public static final float blockPlantRange = 4.25f;
 
     public float getRange(float range) {
         return hasArmsOut ? range - 0.75f : range;
