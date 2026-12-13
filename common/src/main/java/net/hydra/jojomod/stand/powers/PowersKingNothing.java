@@ -189,7 +189,7 @@ public class PowersKingNothing extends NewDashPreset {
 
     // config stuff
     private boolean hiddenMode = false;
-    private boolean xRayMode = false;
+    private boolean xRayMode = true;
 
     private Item trackedItem = null;
 
