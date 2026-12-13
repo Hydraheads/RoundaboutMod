@@ -2348,7 +2348,7 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
     @Unique
     private boolean roundabout$SilverChariotForceLeftArm() {
         StandUser SU = (StandUser) this;
-        if (SU.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.hasStandActive(this) && PSC.hasHandsOut() && SilverChariotEntity.isPart5Skin(SU.roundabout$getStandSkin())) {
+        if (SU.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.hasStandActive(this) && (PSC.hasHandsOut() || PSC.getArmSummonActive()) && SilverChariotEntity.isPart5Skin(SU.roundabout$getStandSkin())) {
             return true;
         }
         return false;

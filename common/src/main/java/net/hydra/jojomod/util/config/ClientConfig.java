@@ -325,18 +325,18 @@ public class ClientConfig implements Cloneable {
 
         // Debugging, please do not remove it yet, I will remove it later
 
-        @FloatOption(group = "inherit", value = 0.0F, min = -360F, max = 360F)
+        @FloatOption(group = "inherit", value = 180.0F, min = -360F, max = 360F)
         public Float swordRotateX;
-        @FloatOption(group = "inherit", value = 0.0F, min = -360F, max = 360F)
+        @FloatOption(group = "inherit", value = 180.0F, min = -360F, max = 360F)
         public Float swordRotateY;
         @FloatOption(group = "inherit", value = 0.0F, min = -360F, max = 360F)
         public Float swordRotateZ;
 
-        @FloatOption(group = "inherit", value = 0F, min = -360F, max = 360F)
+        @FloatOption(group = "inherit", value = 1F, min = -360F, max = 360F)
         public Float swordTranslateX;
-        @FloatOption(group = "inherit", value = 0F, min = -360F, max = 360F)
+        @FloatOption(group = "inherit", value = 0.7F, min = -360F, max = 360F)
         public Float swordTranslateY;
-        @FloatOption(group = "inherit", value = 0F, min = -360F, max = 360F)
+        @FloatOption(group = "inherit", value = -1.3F, min = -360F, max = 360F)
         public Float swordTranslateZ;
 
         @FloatOption(group = "inherit", value = 1F, min = -360F, max = 360F)
