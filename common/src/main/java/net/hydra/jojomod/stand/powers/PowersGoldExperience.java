@@ -2449,7 +2449,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
     }
 
     public void onPlayerHurt(Player PL, DamageSource src, float damage) {
-        if (damage > 0.0F) {
+        if (damage > 0.0F && PL != this.getSelf()) {
             grantResolve(ResolveSource.DEAL_PLAYER_DAMAGE, damage * ResolveSource.DEAL_PLAYER_DAMAGE.amount);
         }
     }
