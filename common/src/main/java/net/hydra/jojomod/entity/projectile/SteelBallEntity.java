@@ -112,7 +112,7 @@ public class SteelBallEntity extends AbstractArrow {
     private final Set<Integer> spiralHitEntityIds = new HashSet<>();
 
     // for boomerang throw
-    private static final int BOOMERANG_BASE_TICKS = 10;
+    private static final int BOOMERANG_BASE_TICKS = 7;
     private static final int BOOMERANG_MAX_HOLD_TICKS = 45;
     private static final int BOOMERANG_HANG_TICKS = 64;
 
