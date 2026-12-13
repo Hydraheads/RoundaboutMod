@@ -5,6 +5,7 @@ import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.entity.stand.FollowingStandEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModParticles;
@@ -498,19 +499,26 @@ public class NewPunchingStand extends NewDashPreset {
                         pow += getPunchStrengthBase(entity) * 2;
                     }
                 }
-                knockbackStrength = getKnockbackOrNot(1F,entity);
+                knockbackStrength = 1F;
                 lasthit = true;
             } else {
                 pow = getPunchStrengthBase(entity);
-                knockbackStrength = getKnockbackOrNot(0.2F,entity);
+                knockbackStrength = 0.2F;
             }
+            Vec3 vector = entity.getDeltaMovement();
             if (StandDamageEntityAttack(entity, pow, 0, this.self)) {
                 if (entity instanceof LivingEntity LE){
 
                     if (lasthit){addEXP(2,LE);} else {addEXP(1,LE);}
                 }
 
-                takeDeterminedKnockback(this.self, entity, knockbackStrength);
+                if (hasTangibleNerf(self,entity)){
+                    entity.hurtMarked = true;
+                    entity.hasImpulse = true;
+                    entity.setDeltaMovement(vector);
+                } else {
+                    takeDeterminedKnockback(this.self, entity, knockbackStrength);
+                }
             } else {
                 if (this.activePowerPhase >= this.activePowerPhaseMax) {
                     if (entity instanceof LivingEntity LE) {
@@ -854,6 +862,7 @@ public class NewPunchingStand extends NewDashPreset {
             context.blit(StandIcons.JOJO_ICONS, k, j, 193, 30, ClashTime, 6);
 
         } else {
+
             int barTexture = 0;
             Entity TE = standUser.roundabout$getStandPowers().getTargetEntity(playerEntity, -1, getPunchAngle());
             float attackTimeMax = standUser.roundabout$getAttackTimeMax();
@@ -901,6 +910,13 @@ public class NewPunchingStand extends NewDashPreset {
                             context.blit(StandIcons.JOJO_ICONS, k, j, 193, 82, 15, 6);
                         }
                     }
+                }
+            }
+
+            StandEntity stand = getStandEntity(this.self);
+            if (stand instanceof FollowingStandEntity fse){
+                if (fse.getSwappedNerf()){
+                    context.blit(StandIcons.JOJO_ICONS, k, j, 221, 0, 15, 6);
                 }
             }
         }
