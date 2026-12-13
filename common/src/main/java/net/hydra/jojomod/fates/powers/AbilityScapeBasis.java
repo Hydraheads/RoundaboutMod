@@ -1429,9 +1429,10 @@ public class AbilityScapeBasis {
         StandEntity standent = this.getUserData(User).roundabout$getStand();
         return (standent != null && standent.getFadeOut() >= standent.MaxFade);
     }
+    public static int standOutDuration = 28;
     public boolean standOutLongEnough(LivingEntity User){
         StandEntity standent = this.getUserData(User).roundabout$getStand();
-        return (standent != null && standent.tickCount >= 23);
+        return (standent != null && standent.tickCount >= standOutDuration);
     }
     public boolean hasTangibleNerf(LivingEntity User, Entity target){
         if (!(self instanceof Player)){
@@ -3405,6 +3406,7 @@ public class AbilityScapeBasis {
         }
         Vec3 vec3d2 = defaultKnockbackAngle(user,target,knockbackStrength);
         target.setDeltaMovement(vec3d2);
+        target.hurtMarked = true;
         target.hasImpulse = true;
     }
 
