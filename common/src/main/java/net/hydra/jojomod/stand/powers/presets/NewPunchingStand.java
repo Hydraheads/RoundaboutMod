@@ -471,6 +471,13 @@ public class NewPunchingStand extends NewDashPreset {
         this.playStandUserOnlySoundsIfNearby(LastHitSound, 15, false,
                 true);
     }
+
+    public float getKnockbackOrNot(float kb,Entity entity){
+        if (hasTangibleNerf(self,entity)){
+            return 0.03F;
+        }
+        return kb;
+    }
     @Override
     public void punchImpact(Entity entity){
         this.setAttackTimeDuring(-10);
@@ -491,11 +498,11 @@ public class NewPunchingStand extends NewDashPreset {
                         pow += getPunchStrengthBase(entity) * 2;
                     }
                 }
-                knockbackStrength = 1F;
+                knockbackStrength = getKnockbackOrNot(1F,entity);
                 lasthit = true;
             } else {
                 pow = getPunchStrengthBase(entity);
-                knockbackStrength = 0.2F;
+                knockbackStrength = getKnockbackOrNot(0.2F,entity);
             }
             if (StandDamageEntityAttack(entity, pow, 0, this.self)) {
                 if (entity instanceof LivingEntity LE){

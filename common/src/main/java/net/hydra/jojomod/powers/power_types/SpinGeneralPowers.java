@@ -374,7 +374,7 @@ public class SpinGeneralPowers extends GeneralPowers {
     // throw config start
 
     private void tryOpenThrowSelect() {
-        ClientUtil.openThrowSelect();
+        ClientUtil.openThrowSelect(isHoldingWreckingBallSpecifically());
     }
 
     public void spinConfigPacket() {
@@ -661,6 +661,12 @@ public class SpinGeneralPowers extends GeneralPowers {
         return this.self != null
                 && (this.self.getMainHandItem().getItem() instanceof SteelBallItem
                 || this.self.getOffhandItem().getItem() instanceof SteelBallItem);
+    }
+
+    public boolean isHoldingWreckingBallSpecifically() {
+        return this.self != null
+                && (this.self.getMainHandItem().getItem() instanceof WreckingBallItem
+                || this.self.getOffhandItem().getItem() instanceof WreckingBallItem);
     }
 
     public void setBallSpinning(boolean spinning) {
@@ -1183,7 +1189,11 @@ public class SpinGeneralPowers extends GeneralPowers {
             if (slot == 1 && this.selectedThrowType == THROW_STRAIGHT && isBallSpinning()
                 || slot == 2 && this.selectedThrowType == THROW_BOOMERANG && isBallSpinning()
                 || slot == 3 && this.selectedThrowType == THROW_SPIRAL && isBallSpinning()) {
-                    return StandIcons.SQUARE_GREEN;
+                    if(isHoldingWreckingBallSpecifically()) {
+                        return StandIcons.SQUARE_ORANGE;
+                    } else {
+                        return StandIcons.SQUARE_GREEN;
+                    }
             }
         }
         return super.getIconYes(slot);
@@ -1202,13 +1212,29 @@ public class SpinGeneralPowers extends GeneralPowers {
     public void renderIcons(GuiGraphics context, int x, int y) {
         if (isBallSpinning()) {
             // Z: Straight throw
-            setSkillIcon(context, x, y, 1, StandIcons.SPIN_STRAIGHT_THROW, PowerIndex.NO_CD);
+            if(isHoldingWreckingBallSpecifically()) {
+                setSkillIcon(context, x, y, 1, StandIcons.WB_SURFACE_THROW, PowerIndex.NO_CD);
+            } else {
+                setSkillIcon(context, x, y, 1, StandIcons.SPIN_STRAIGHT_THROW, PowerIndex.NO_CD);
+            }
             // X: Boomerang throw
-            setSkillIcon(context, x, y, 2, StandIcons.SPIN_BOOMERANG_THROW, PowerIndex.NO_CD);
+            if(isHoldingWreckingBallSpecifically()) {
+                setSkillIcon(context, x, y, 2, StandIcons.WB_MOB_THROW, PowerIndex.NO_CD);
+            } else {
+                setSkillIcon(context, x, y, 2, StandIcons.SPIN_BOOMERANG_THROW, PowerIndex.NO_CD);
+            }
             // C: Spiral throw
-            setSkillIcon(context, x, y, 3, StandIcons.SPIN_SPIRAL_THROW, PowerIndex.NO_CD);
+            if(isHoldingWreckingBallSpecifically()) {
+                setSkillIcon(context, x, y, 3, StandIcons.SPIN_PLACEHOLDER, PowerIndex.NO_CD);
+            } else {
+                setSkillIcon(context, x, y, 3, StandIcons.SPIN_SPIRAL_THROW, PowerIndex.NO_CD);
+            }
             // V: Menu
-            setSkillIcon(context, x, y, 4, StandIcons.SPIN_PLACEHOLDER, PowerIndex.NO_CD);
+            if(isHoldingWreckingBallSpecifically()) {
+                setSkillIcon(context, x, y, 4, StandIcons.WB_THROW_MENU, PowerIndex.NO_CD);
+            } else {
+                setSkillIcon(context, x, y, 4, StandIcons.SPIN_THROW_MENU, PowerIndex.NO_CD);
+            }
             return;
         }
 

@@ -9,6 +9,7 @@ import net.hydra.jojomod.entity.projectile.PWStarEntity;
 import net.hydra.jojomod.entity.stand.*;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.item.MaxStandDiscItem;
+import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.resources.ResourceLocation;
@@ -24,9 +25,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.*;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.projectile.PWBigMeteorEntity;
@@ -50,7 +49,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.Arrays;
 import java.util.List;
@@ -474,8 +472,10 @@ public class PowersPlanetWaves extends NewDashPreset {
 
         } else {
 
-
-            targetPos = this.self.getEyePosition(1.0F);
+            targetPos = new Vec3(
+                    this.self.getEyePosition(1.0F).x,
+                    this.self.getEyePosition(1.0F).y - 0.15,
+                    this.self.getEyePosition(1.0F).z);
         }
 
         Vec3 direction = targetPos.subtract(spawnPos).normalize();
@@ -601,8 +601,10 @@ public class PowersPlanetWaves extends NewDashPreset {
             );
 
         } else {
-
-            targetPos = this.self.getEyePosition(1.0F);
+            targetPos = new Vec3(this.self.getEyePosition(1.0F).x,
+                    this.self.getEyePosition(1.0F).y - 0.15,
+                    this.self.getEyePosition(1.0F).z);
+           // targetPos = this.self.getEyePosition(1.0F);
         }
 
         Vec3 direction = targetPos.subtract(spawnPos).normalize();
@@ -695,6 +697,7 @@ public class PowersPlanetWaves extends NewDashPreset {
 
     private float standTargetYaw = 0f;
     private float standTargetYawAligned = 0f;
+    private int startWindUp = 0;
     private float currentStandYawDeg = 0f;
     private float preSinkStartYawDeg = 0f;
 
@@ -750,7 +753,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         if (isHorizontal) {
             StandEntity standForHeight = this.getStandEntity(this.self);
             float standHeight = (standForHeight != null) ? standForHeight.getBbHeight() : 1.95f;
-            visualFaceCenter = faceCenter.subtract(0, standHeight / 2.0, 0);
+            visualFaceCenter = faceCenter.subtract(0, (standHeight / 2.0) - 0.2f, 0);
         }
 
         this.standSurfacePos = faceCenter;
@@ -779,13 +782,22 @@ public class PowersPlanetWaves extends NewDashPreset {
         isTravelling   = true;
         isSinking      = false;
         buryEffectTick = 0;
-
         StandEntity stand = this.getStandEntity(this.self);
-        if (stand != null) {
-            setStandYaw(stand, this.standTargetYaw);
-        }
+        startWindUp = 1;
+        Vec2 rotation = new Vec2((this.getSelf().getYHeadRot() % 360), this.getSelf().getXRot());
         if (stand instanceof FollowingStandEntity FSE) {
             FSE.setOffsetType(OffsetIndex.LOOSE);
+        }
+        Vec3 buryStartPos = self.getPosition(1).add(new Vec3(
+                Mth.sin(rotation.x * ((float) Math.PI / 180)),
+                0,
+                -Mth.cos(rotation.x * ((float) Math.PI / 180)))
+                .scale(-1.25f));
+
+        stand.absMoveTo(buryStartPos.x, buryStartPos.y, buryStartPos.z, rotation.x, rotation.y);
+        if (stand != null) {
+           // rotation = new Vec2((this.getSelf().getYHeadRot() % 360), this.getSelf().getXRot());
+           // setStandYaw(stand, rotation.x);
         }
 
         syncStandMode();
@@ -807,32 +819,11 @@ public class PowersPlanetWaves extends NewDashPreset {
     private static final int GRAB_COOLDOWN = 60;
     private boolean isSinking = false;
     private Vec3 sinkTarget = null;
-    private boolean wasSinking = false;
-    private boolean wasTravelling = false;
     private int restrainHoldTicks = 0;
     private int preSinkTicks = 0;
     private static final int PRE_SINK_DURATION = 10; // 0.5 segundos = 10 ticks
     private boolean isPreSinking = false;
 
-    private float currentStandPitchDeg = 0f;
-    private float preSinkStartPitchDeg = 0f;
-    private float preSinkTargetPitchDeg = 0f;
-
-    private void setStandPitch(StandEntity stand, float pitchDeg) {
-        this.currentStandPitchDeg = pitchDeg;
-        if (stand != null) {
-            stand.setStandRotationX(pitchDeg * Mth.DEG_TO_RAD);
-        }
-    }
-
-    private float getBurialPitchDeg() {
-        if (standHitDirection == null) return 0f;
-        return switch (standHitDirection) {
-            case NORTH, SOUTH, EAST, WEST -> -90.0f;
-            case DOWN  -> 180.0f;
-            default    -> 0.0f; // UP
-        };
-    }
     private void setStandYaw(StandEntity stand, float yawDeg) {
         this.currentStandYawDeg = yawDeg;
         if (stand != null) {
@@ -848,21 +839,6 @@ public class PowersPlanetWaves extends NewDashPreset {
             case WEST  -> Mth.wrapDegrees(westFacingYaw + 180f);
             default    -> rawYaw;
         };
-    }
-    private void clientTickVisualYaw() {
-        if (!isPreSinking) return;
-        StandEntity stand = this.getStandEntity(this.self);
-        if (stand == null) return;
-
-        if (clientPreSinkTicks > 0) {
-            clientPreSinkTicks--;
-            float progress = 1.0f - (clientPreSinkTicks / (float) PRE_SINK_DURATION);
-            float delta = Mth.wrapDegrees(syncedTargetYaw - clientPreSinkStartYaw);
-            setStandYaw(stand, clientPreSinkStartYaw + delta * progress);
-            System.out.println("CLIENT-yawTick ticks=" + clientPreSinkTicks + " yaw=" + currentStandYawDeg);
-        } else {
-            setStandYaw(stand, syncedTargetYaw);
-        }
     }
     private BlockPos getBuriedBlockPos() {
         if (standTargetPos == null || standHitDirection == null) return null;
@@ -916,6 +892,50 @@ public class PowersPlanetWaves extends NewDashPreset {
         );
     }
 
+    private float whichWayShouldItRotate(){
+        Direction dir = standHitDirection;
+
+        if(dir != Direction.UP && dir != Direction.DOWN) {
+            if (dir == Direction.NORTH){
+                return southFacingYaw;
+            } else if (dir == Direction.SOUTH){
+                return northFacingYaw;
+            } else if (dir == Direction.EAST){
+                return westFacingYaw;
+            }else if (dir == Direction.WEST){
+                return eastFacingYaw;
+            }
+        } else {
+            return verticalFacingRot();
+        }
+        return 0;
+    }
+
+    private float verticalFacingRot(){
+        float mdist = 0;
+        if(this.getStandEntity(self) != null) {
+            float yRod = this.getStandEntity(self).getYRot();
+            if(yRod > -45 && yRod < 45){
+                mdist = 0;
+            } else if (yRod > 45 && yRod < 135){
+                mdist = 90;
+            }else if (yRod > 135 || yRod < -135){
+                mdist = 180;
+            }else if (yRod > -135 && yRod < -45){
+                mdist = -90;
+            }
+            return mdist;
+        }
+        return mdist;
+    }
+
+    void applyRotationFRFR(StandEntity stand){
+        stand.setYRot(whichWayShouldItRotate());
+        stand.setYBodyRot(whichWayShouldItRotate());
+        stand.yRotO = whichWayShouldItRotate();
+        stand.yBodyRotO = whichWayShouldItRotate();
+    }
+
     @Override
     public void tickPowerEnd() {
         super.tickPowerEnd();
@@ -932,18 +952,22 @@ public class PowersPlanetWaves extends NewDashPreset {
                 i--;
             }
         }
+        if(!targetingstand){
+            startWindUp = 0;
+        } else{
+            if(startWindUp >= 1 && startWindUp < 10){
+                startWindUp++;
+            }
+        }
+
 
         if (grabCooldownTicks > 0) grabCooldownTicks--;
         StandEntity stand = this.getStandEntity(this.self);
-        if (targetingstand && this.getSelf() instanceof Player p) {
-            /*String side = self.level().isClientSide() ? "CLIENT" : "SERVER";
-            System.out.println(side + " travel=" + isTravelling + " preSink=" + isPreSinking + "(" + preSinkTicks + ") sinking=" + isSinking + " yaw=" + currentStandYawDeg);*/
-        }
-        if (targetingstand && stand != null) {
-            stand.setYRot(0f);
-            stand.setYBodyRot(0f);
-            stand.yRotO = 0f;
-            stand.yBodyRotO = 0f;
+        if (targetingstand && isBuried && stand != null) {
+            stand.setYRot(whichWayShouldItRotate());
+            stand.setYBodyRot(whichWayShouldItRotate());
+            stand.yRotO = whichWayShouldItRotate();
+            stand.yBodyRotO = whichWayShouldItRotate();
         }
         // ── 0. CHECK IF BLOCK WAS DESTROYED ────────────────────────────────────
         if (targetingstand && !isTravelling && !isSinking && standTargetPos != null) {
@@ -982,15 +1006,15 @@ public class PowersPlanetWaves extends NewDashPreset {
             } else {
                 animateStand(PlanetWavesEntity.FLOATING);
 
-                setStandYaw(stand, this.standTargetYaw);
-
                 double speed = Math.min(dist, 0.5);
                 Vec3   step  = dir.normalize().scale(speed);
-                stand.setPos(
-                        current.x + step.x,
-                        current.y + step.y,
-                        current.z + step.z
-                );
+                if(startWindUp >= 10) {
+                    stand.setPos(
+                            current.x + step.x,
+                            current.y + step.y,
+                            current.z + step.z
+                    );
+                }
             }
         }
 
@@ -1009,8 +1033,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         // ── 1b. PHASE 2 — sink into block, fully centered/aligned ───────────
 
         if (isSinking && sinkTarget != null && stand != null) {
-
-            applyBurialRotation(stand);
+            applyRotationFRFR(stand);
 
             Vec3   current = stand.position();
             Vec3   dir     = sinkTarget.subtract(current);
@@ -1028,7 +1051,7 @@ public class PowersPlanetWaves extends NewDashPreset {
                 stand.setPos(sinkTarget.x, sinkTarget.y, sinkTarget.z);
                 isSinking = false;
                 buryEffectTick = 0;
-                applyBurialRotation(stand);
+                applyRotationFRFR(stand);
                 syncStandMode();
             } else {
                 double speed = Math.min(dist, 0.25);
@@ -1044,7 +1067,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         // ── 2. BURIED — keep rotation locked to the wall every tick ──────────
 
         if (!isTravelling && !isSinking && !isPreSinking && targetingstand && stand != null) {
-            applyBurialRotation(stand);
+            applyRotationFRFR(stand);
         }
 
         // ── 2. BURIED — GRAB DETECTION ───────────────────────────────────────
@@ -1189,13 +1212,6 @@ public class PowersPlanetWaves extends NewDashPreset {
         syncStandMode();
     }
 
-    private void applyBurialRotation(StandEntity stand) {
-        if (standHitDirection == null || stand == null) return;
-        System.out.println("APPLY yaw=" + this.standTargetYawAligned + " dir=" + standHitDirection);
-        applyBurialPitch(stand);
-        setStandYaw(stand, this.standTargetYawAligned);
-    }
-
     private void applyBurialPitch(StandEntity stand) {
         if (standHitDirection == null || stand == null) return;
         float extraX;
@@ -1206,14 +1222,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         }
         stand.setStandRotationX(extraX);
     }
-    private void applyTravelRotation(StandEntity stand) {
-        if (stand == null) return;
-        stand.setStandRotationX(0.0F);
-        setStandYaw(stand, this.standTargetYaw);
-    }
-
     private boolean isBuried= false;
-    private Vec3 buriedStandPos= null;
     private void usertargeting() {
         Level level = this.self.level();
         if (this.onCooldown(PowerIndex.SKILL_4)) return;
@@ -1292,7 +1301,7 @@ public class PowersPlanetWaves extends NewDashPreset {
             StandEntity stand = this.getStandEntity(this.self);
             boolean interrupted = super.canInterruptPower(sauce, interrupter);
             if (interrupted && stand != null && standHitDirection != null) {
-                applyBurialRotation(stand);
+                applyRotationFRFR(stand);
                 byte burialAnim = switch (standHitDirection) {
                     case UP   -> PlanetWavesEntity.BURY_UPWARDS;
                     case DOWN -> PlanetWavesEntity.BURY_DOWNWARDS;
@@ -1505,7 +1514,7 @@ public class PowersPlanetWaves extends NewDashPreset {
             }
 
             if (stand != null && !isTravelling && !isSinking && !isPreSinking && standHitDirection != null) {
-                applyBurialRotation(stand);
+                applyRotationFRFR(stand);
                 byte burialAnim = switch (standHitDirection) {
                     case UP   -> PlanetWavesEntity.BURY_UPWARDS;
                     case DOWN -> PlanetWavesEntity.BURY_DOWNWARDS;
@@ -1566,7 +1575,7 @@ public class PowersPlanetWaves extends NewDashPreset {
             }
             if (stand != null && sinkTarget != null) {
                 stand.setPos(sinkTarget.x, sinkTarget.y, sinkTarget.z);
-                applyBurialRotation(stand);
+                applyRotationFRFR(stand);
 
                 if (restrainedEntity != null) {
                     byte grabAnim = switch (standHitDirection) {
@@ -1590,7 +1599,6 @@ public class PowersPlanetWaves extends NewDashPreset {
             syncStandMode();
         }
     }
-    private Vec3 standApproachOrigin = null;
     @Override
     public void serverQueried() {
         if (self instanceof ServerPlayer pl) {
@@ -1635,17 +1643,8 @@ public class PowersPlanetWaves extends NewDashPreset {
         standHitDirection        = net.minecraft.core.Direction.values()[dirOrdinal];
         isPreSinking             = (integer & 512) != 0;
 
-        int yawEncoded = (integer >> 10) & 0xFFFF;
-        this.syncedTargetYaw = yawEncoded / 100f;
 
         StandEntity stand = this.getStandEntity(this.self);
-        if (targetingstand && stand != null) {
-            if (isTravelling) {
-                setStandYaw(stand, this.syncedTargetYaw);
-            } else {
-                setStandYaw(stand, computeAlignedYaw(standHitDirection, this.syncedTargetYaw));
-            }
-        }
 
         if (wasTravel && !isTravelling) {
             applyBurialPitch(stand);
@@ -1691,10 +1690,6 @@ public class PowersPlanetWaves extends NewDashPreset {
         return $$1;
 
 
-    }
-
-    public float getFireballDamage(Entity entity){
-        return 2.5F;
     }
 
     public byte getFireballColor() {

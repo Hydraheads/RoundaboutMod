@@ -2242,6 +2242,9 @@ public class PowersKillerQueen extends NewPunchingStand {
                                 vec.x, vec.y, vec.z,
                                 4, 0.3, 0.1, 0.3, 0.01);
                     }
+                    if (bombEntity instanceof Projectile){
+                        bombEntity.discard();
+                    }
                 }
             }
 

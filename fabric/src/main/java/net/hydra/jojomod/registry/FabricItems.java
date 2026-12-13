@@ -597,6 +597,7 @@ public class FabricItems {
 
                         entries.accept(STAND_ARROW);
                         entries.accept(STAND_BEETLE_ARROW);
+                        entries.accept(STAND_ARROW_SHARD);
                         entries.accept(STAND_DISC);
 
                         entries.accept(ModBlocks.EQUIPPABLE_STONE_MASK_BLOCK);
@@ -666,6 +667,7 @@ public class FabricItems {
                         entries.accept(AJA);
                         entries.accept(ULTRAVIOLET_BLASTER);
                         entries.accept(ANUBIS_ITEM);
+                        entries.accept(ModBlocks.DIVINATION_TABLE);
 
                         entries.accept(MUSIC_DISC_TORTURE_DANCE);
                         entries.accept(MUSIC_DISC_HALLELUJAH);
@@ -970,9 +972,7 @@ public class FabricItems {
                     .icon(() -> new ItemStack(AJA)).displayItems((displayContext, entries) -> {
                         //Add all items from the Jojo mod tab here
                     	//entries.accept(ModBlocks.CHESSBOARD_BLOCK);
-                        entries.accept(ModBlocks.DIVINATION_TABLE);
                         entries.accept(ModBlocks.SUPERFLY_BLOCK);
-                        entries.accept(STAND_ARROW_SHARD);
                         entries.accept(FALCON_SPAWN_EGG);
                         entries.accept(STAND_DISC_D4C);
                         entries.accept(MAX_STAND_DISC_D4C);
@@ -1242,6 +1242,7 @@ public class FabricItems {
         ModItems.GINKGO_BOAT = GINKGO_BOAT;
         ModItems.GINKGO_CHEST_BOAT = GINKGO_CHEST_BOAT;
         ModItems.GINKGO_FALLEN_LEAVES = GINKGO_FALLEN_LEAVES ;
+        FuelRegistry.INSTANCE.add(ModItems.GINKGO_FALLEN_LEAVES,100);
         ModItems.DIVINATION_TABLE = DIVINATION_TABLE ;
         ModItems.SUPERFLY_BLOCK = SUPERFLY_BLOCK;
 

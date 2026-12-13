@@ -1431,7 +1431,7 @@ public class AbilityScapeBasis {
     }
     public boolean standOutLongEnough(LivingEntity User){
         StandEntity standent = this.getUserData(User).roundabout$getStand();
-        return (standent != null && standent.tickCount >= 20);
+        return (standent != null && standent.tickCount >= 22);
     }
     public boolean hasTangibleNerf(LivingEntity User, Entity target){
         if (!(self instanceof Player)){

@@ -27,6 +27,9 @@ import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
+import net.hydra.jojomod.event.powers.visagedata.voicedata.GiornoVoice;
+import net.hydra.jojomod.event.powers.visagedata.voicedata.JotaroVoice;
+import net.hydra.jojomod.event.powers.visagedata.voicedata.KiraPartFourVoice;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.access.IGEProjectile;
 import net.hydra.jojomod.particles.GESkinCrackParticleOptions;
@@ -468,8 +471,14 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     @Override
     public void onStandSwitch() {
-        if (!this.self.level().isClientSide() && standArrow != null && !standArrow.isEmpty()) {
-            giveStandArrowBack();
+        if (!this.self.level().isClientSide()) {
+            if (this.activeImbuedItemId != null) {
+                clearPreviousImbuedItem(this.activeImbuedItemId);
+                this.activeImbuedItemId = null;
+            }
+            if (standArrow != null && !standArrow.isEmpty()) {
+                giveStandArrowBack();
+            }
         }
         super.onStandSwitch();
     }
@@ -1621,9 +1630,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
         }
     }
 
-    public static void applyTreeImbueOnBlockHit(Projectile projectile, BlockHitResult result) {
-        if (projectile.level().isClientSide() || !(projectile.level() instanceof ServerLevel serverLevel)) return;
-        if (!(projectile instanceof IGEProjectile geProj) || !geProj.roundabout$hasGETreeImbue()) return;
+    public static boolean applyTreeImbueOnBlockHit(Projectile projectile, BlockHitResult result) {
+        if (projectile.level().isClientSide() || !(projectile.level() instanceof ServerLevel serverLevel)) return false;
+        if (!(projectile instanceof IGEProjectile geProj) || !geProj.roundabout$hasGETreeImbue()) return false;
 
         geProj.roundabout$setGETreeImbue(false);
 
@@ -1637,17 +1646,18 @@ public class PowersGoldExperience extends BlockGrabPreset {
             gePowers = powers;
         }
 
-        if (gePowers == null) return;
+        if (gePowers == null) return false;
 
         BlockPos hitPos = result.getBlockPos();
         Direction face = result.getDirection();
         BlockPos placePos = hitPos.relative(face);
 
         if (face == Direction.UP) {
-            gePowers.growGETreeAt(placePos, false);
+            return gePowers.growGETreeAt(placePos, false);
         } else if (face.getAxis().isHorizontal()) {
-            gePowers.growGEWallBranchAt(placePos, face);
+            return gePowers.growGEWallBranchAt(placePos, face);
         }
+        return false;
     }
 
     // item imbue tree interactions end
@@ -2439,7 +2449,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
     }
 
     public void onPlayerHurt(Player PL, DamageSource src, float damage) {
-        if (damage > 0.0F) {
+        if (damage > 0.0F && PL != this.getSelf()) {
             grantResolve(ResolveSource.DEAL_PLAYER_DAMAGE, damage * ResolveSource.DEAL_PLAYER_DAMAGE.amount);
         }
     }
@@ -2867,10 +2877,15 @@ public class PowersGoldExperience extends BlockGrabPreset {
             this.setAttackTimeDuring(-7);
             return false;
         }
+
+        if (self instanceof Player player && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof GiornoVoice voice) {
+            voice.playLifeCreation();
+        }
+
         return true;
     }
 
-    public boolean growGETreeAt(BlockPos centerPos, boolean fromSkill) {
+    private boolean growGETreeAt(BlockPos centerPos, boolean fromSkill) {
         Level level = this.self.level();
 
         boolean isSafe = false;
@@ -2986,7 +3001,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
         return true;
     }
 
-    public boolean growGEWallBranchAt(BlockPos placePos, Direction outwardDir) {
+    private boolean growGEWallBranchAt(BlockPos placePos, Direction outwardDir) {
         Level level = this.self.level();
         if (level.isClientSide() || !outwardDir.getAxis().isHorizontal()) return false;
 
@@ -3277,6 +3292,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
                     if (!isMob || !handItem.isEmpty()) {
                         handItem.shrink(1);
                     }
+                    if (self instanceof Player player && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof GiornoVoice voice) {
+                        voice.playLifeCreation();
+                    }
                     return true;
                 }
             }
@@ -3546,7 +3564,10 @@ public class PowersGoldExperience extends BlockGrabPreset {
         Direction wallFace = facing.getOpposite();
 
         BlockPos startPos = this.self.blockPosition().below();
+        BlockState vineState = ModBlocks.GE_VINE.defaultBlockState()
+                .setValue(VineBlock.getPropertyForFace(facing), true);
         boolean createdAny = false;
+        int lowestVineOffset = Integer.MAX_VALUE;
 
         // loop for 30 blocks, or until you hit a non-valid block. whichever happens first.
         for (int i = 0; i < 30; i++) {
@@ -3557,15 +3578,44 @@ public class PowersGoldExperience extends BlockGrabPreset {
             BlockState wallState = level.getBlockState(wallPos);
 
             if (airState.canBeReplaced() && VineBlock.isAcceptableNeighbour(level, wallPos, facing)) {
-                BlockState vineState = ModBlocks.GE_VINE.defaultBlockState()
-                        .setValue(VineBlock.getPropertyForFace(facing), true);
-
                 if (level.setBlock(currentAirPos, vineState, 3)) {
                     // Schedule despawn tick on the custom GE_VINE block
                     level.scheduleTick(currentAirPos, ModBlocks.GE_VINE, 600);
                     createdAny = true;
+                    if (i < lowestVineOffset) {
+                        lowestVineOffset = i;
+                    }
                 }
             } else if (i > 2) {
+                break;
+            }
+        }
+
+        // extend down up to 20 blocks
+        int downStart = (lowestVineOffset != Integer.MAX_VALUE) ? (lowestVineOffset - 1) : 2;
+        for (int i = downStart; i >= -20; i--) {
+            BlockPos currentAirPos = startPos.above(i);
+            BlockState airState = level.getBlockState(currentAirPos);
+
+            if (airState.is(ModBlocks.GE_VINE)) {
+                continue;
+            }
+            if (!airState.canBeReplaced()) {
+                break;
+            }
+
+            BlockPos wallPos = currentAirPos.relative(facing);
+            BlockState aboveState = level.getBlockState(currentAirPos.above());
+            boolean hasWallSupport = VineBlock.isAcceptableNeighbour(level, wallPos, facing);
+            boolean hasVineAbove = aboveState.is(ModBlocks.GE_VINE)
+                    && aboveState.getValue(VineBlock.getPropertyForFace(facing));
+
+            if (hasWallSupport || hasVineAbove) {
+                if (level.setBlock(currentAirPos, vineState, 3)) {
+                    level.scheduleTick(currentAirPos, ModBlocks.GE_VINE, 600);
+                    createdAny = true;
+                }
+            } else if (i <= 0) {
                 break;
             }
         }
@@ -4449,6 +4499,20 @@ public class PowersGoldExperience extends BlockGrabPreset {
         return super.getSoundCancelingGroupByte(soundChoice);
     }
 
+    // visage stuff i guess?
+
+    @Override
+    public void playSummonSound() {
+        if (this.self.isCrouching() || hasHandsOut()){
+            return;
+        }
+
+        if (this.self instanceof Player pe && ((IPlayerEntity)pe).roundabout$getVoiceData() instanceof GiornoVoice GV){
+            GV.playSummon();
+        }
+        playStandUserOnlySoundsIfNearby(this.getSummonSound(), 10, false,false);
+    }
+
     // sounds end
 
     // skins and entity start
@@ -4515,7 +4579,6 @@ public class PowersGoldExperience extends BlockGrabPreset {
             }
             if (Level > 4 || bypass) {
                 l.add(GoldExperienceEntity.DIAMOND);
-                //l.add(GoldExperienceEntity.YELLOW_EVENT);
             }
             if (Level > 5 || bypass) {
                 l.add(GoldExperienceEntity.CATERPILLAR);
