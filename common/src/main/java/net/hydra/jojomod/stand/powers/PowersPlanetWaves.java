@@ -754,7 +754,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         if (isHorizontal) {
             StandEntity standForHeight = this.getStandEntity(this.self);
             float standHeight = (standForHeight != null) ? standForHeight.getBbHeight() : 1.95f;
-            visualFaceCenter = faceCenter.subtract(0, standHeight / 2.0, 0);
+            visualFaceCenter = faceCenter.subtract(0, (standHeight / 2.0) - 0.2f, 0);
         }
 
         this.standSurfacePos = faceCenter;
