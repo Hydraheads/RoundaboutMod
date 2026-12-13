@@ -474,8 +474,10 @@ public class PowersPlanetWaves extends NewDashPreset {
 
         } else {
 
-
-            targetPos = this.self.getEyePosition(1.0F);
+            targetPos = new Vec3(
+                    this.self.getEyePosition(1.0F).x,
+                    this.self.getEyePosition(1.0F).y - 0.15,
+                    this.self.getEyePosition(1.0F).z);
         }
 
         Vec3 direction = targetPos.subtract(spawnPos).normalize();
@@ -601,8 +603,10 @@ public class PowersPlanetWaves extends NewDashPreset {
             );
 
         } else {
-
-            targetPos = this.self.getEyePosition(1.0F);
+            targetPos = new Vec3(this.self.getEyePosition(1.0F).x,
+                    this.self.getEyePosition(1.0F).y - 0.15,
+                    this.self.getEyePosition(1.0F).z);
+           // targetPos = this.self.getEyePosition(1.0F);
         }
 
         Vec3 direction = targetPos.subtract(spawnPos).normalize();
