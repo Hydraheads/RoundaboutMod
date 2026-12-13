@@ -1242,6 +1242,7 @@ public class FabricItems {
         ModItems.GINKGO_BOAT = GINKGO_BOAT;
         ModItems.GINKGO_CHEST_BOAT = GINKGO_CHEST_BOAT;
         ModItems.GINKGO_FALLEN_LEAVES = GINKGO_FALLEN_LEAVES ;
+        FuelRegistry.INSTANCE.add(ModItems.GINKGO_FALLEN_LEAVES,100);
         ModItems.DIVINATION_TABLE = DIVINATION_TABLE ;
         ModItems.SUPERFLY_BLOCK = SUPERFLY_BLOCK;
 
