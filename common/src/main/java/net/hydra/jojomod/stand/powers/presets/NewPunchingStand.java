@@ -471,6 +471,13 @@ public class NewPunchingStand extends NewDashPreset {
         this.playStandUserOnlySoundsIfNearby(LastHitSound, 15, false,
                 true);
     }
+
+    public float getKnockbackOrNot(float kb,Entity entity){
+        if (hasTangibleNerf(self,entity)){
+            return 0;
+        }
+        return kb;
+    }
     @Override
     public void punchImpact(Entity entity){
         this.setAttackTimeDuring(-10);
