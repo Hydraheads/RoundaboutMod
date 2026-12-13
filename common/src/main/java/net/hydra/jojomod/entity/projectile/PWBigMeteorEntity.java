@@ -36,6 +36,7 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.tags.BlockTags;
@@ -223,9 +224,31 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
     public void setSkin(byte scale) {
         this.entityData.set(PLANET_SKIN, scale);
     }
+
+    int prepTime = 0;
+    int getPrepTime(){
+        return prepTime;
+    }
+
+    public Vec3 shootDirection = null;
     @Override
     public void tick() {
         super.tick();
+        if(getPrepTime() < 40){
+            if(!level().isClientSide()) {
+                setBigMeteorScale((float) 0.025 * getPrepTime());
+            }
+            prepTime++;
+            if(getPrepTime() == 39){
+                    if(shootDirection != null) {
+                        this.shoot(shootDirection.x, shootDirection.y, shootDirection.z, 1.8F, 0.0F);
+                    }
+            } else {
+                if(getPrepTime() <= 1){
+                    setDeltaMovement(this.getDeltaMovement().scale(0.1));
+                }
+            }
+        }
         Vec3 vel = this.getDeltaMovement();
         if (vel.lengthSqr() > 1.0E-7) {
             float newYaw   = (float) (Mth.atan2(vel.x, vel.z) * (180F / Math.PI));
@@ -283,17 +306,34 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
                     && distance <= 7.2    //osea que tanto te perdona
                     && approachDot > 0.9) {//0.9 = casi golpe directo
                 //0.5 = more forgiving cone
-
-                slowing = true;
-                disintegrationSoundPlayed = false;
+                if(getPrepTime() == 40) {
+                    slowing = true;
+                    disintegrationSoundPlayed = false;
+                }
             }
         }
 
 
         if (!slowing) {
+            if(getPrepTime() < 40) return;
+
             if (forcedDeltaMovement != null) {
                 this.setDeltaMovement(forcedDeltaMovement);
             }
+                Vec3 currentPos = this.position();
+                Vec3 nextPos = currentPos.add(this.getDeltaMovement());
+                AABB sweptBox = this.getBoundingBox()
+                        .expandTowards(this.getDeltaMovement())
+                        .inflate(3); // Adjust as needed
+
+                EntityHitResult entityHitResult = ProjectileUtil.getEntityHitResult(
+                        this.level(), this, currentPos, nextPos, sweptBox,
+                        this::canHitEntity
+                );
+
+                if (entityHitResult != null) {
+                    this.onHitEntity(entityHitResult);
+                }
             return;
         }
 
@@ -429,6 +469,7 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
     @Override
     protected void onHitBlock(BlockHitResult hit) {
         if (this.level().isClientSide()) return;
+        if(getPrepTime() < 30) return;
 
         LivingEntity user = this.getStandUser();
 
@@ -490,29 +531,6 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
         return null;
     }
 
-    public void shootFromRotationDeltaAgnostic(Entity $$0, float $$1, float $$2, float $$3, float $$4, float $$5) {
-        Direction gravityDirection = GravityAPI.getGravityDirection($$0);
-        if (gravityDirection != Direction.DOWN) {
-            Vec2 vecMagic = RotationUtil.rotPlayerToWorld($$0.getYRot(), $$0.getXRot(), gravityDirection);
-            $$1 = vecMagic.y;
-            $$2 = vecMagic.x;
-        }
-        float $$6 = -Mth.sin($$2 * (float) (Math.PI / 180.0)) * Mth.cos($$1 * (float) (Math.PI / 180.0));
-        float $$7 = -Mth.sin(($$1 + $$3) * (float) (Math.PI / 180.0));
-        float $$8 = Mth.cos($$2 * (float) (Math.PI / 180.0)) * Mth.cos($$1 * (float) (Math.PI / 180.0));
-        this.shoot((double) $$6, (double) $$7, (double) $$8, $$4, $$5);
-        Vec3 force = new Vec3($$6, $$7, $$8)
-                .normalize()
-                .add(
-                        this.random.triangle(0.0, 0.0172275 * (double) $$4),
-                        this.random.triangle(0.0, 0.0172275 * (double) $$4),
-                        this.random.triangle(0.0, 0.0172275 * (double) $$4)
-                )
-                .scale((double) $$3);
-        forcedDeltaMovement = force;
-        Vec3 $$9 = $$0.getDeltaMovement();
-    }
-
     public Vec3 forcedDeltaMovement = null;
     private Vec3 targetPos;
     private boolean fixedTarget = false;
@@ -528,8 +546,10 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
         LivingEntity user = this.standUser;
 
         if (target == user) return;
+        if (this.slowing) return;
 
         if (target instanceof LivingEntity living && user != null) {
+            getEntity(living, user);
             explodeAndIgnite();
             living.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.CROSSFIRE, user), 8F);
         }
@@ -633,42 +653,13 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
 
         processingExplosion = false;
     }
-    public void shootTowardLookTarget(LivingEntity user, float speed) {
-
-        Vec3 targetPos;
-
-        if (user.isShiftKeyDown()) {
-
-            BlockPos feetPos = user.blockPosition().below();
-
-            targetPos = Vec3.atCenterOf(feetPos);
-
-        } else {
-
-            HitResult hit = user.pick(120.0D, 0.0F, false);
-            targetPos = hit.getLocation();
-        }
-
-        Vec3 dir = targetPos.subtract(this.position()).normalize();
-
-        this.shoot(dir.x, dir.y, dir.z, speed, 0.0F);
-
-        this.forcedDeltaMovement = dir.scale(speed);
-
-        this.setYRot((float)(Mth.atan2(dir.x, dir.z) * (180F / Math.PI)));
-
-        this.setXRot((float)(Mth.atan2(
-                dir.y,
-                Math.sqrt(dir.x * dir.x + dir.z * dir.z)
-        ) * (180F / Math.PI)));
-    }
     public void getEntity(Entity gotten, LivingEntity user) {
         if (gotten == standUser || gotten == this.getOwner()) {
             return;
         }
         if (gotten != null && gotten.getId() != getUserID()) {
-            float dmg = 8f;
-            float strength = 0.85F;
+            float dmg = 7f;
+            float strength = 1.55F;
             if (!(user instanceof Player) && !(user instanceof Monster)) {
                 if (!(gotten instanceof Monster)) {
                     if (!(user instanceof Mob mb && mb.getTarget() != null && mb.getTarget().is(gotten))) {
@@ -720,7 +711,7 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
         super.defineSynchedData();
 
         this.entityData.define(USER_ID, -1);
-        this.entityData.define(BIG_METEOR_SCALE, 1.0F);
+        this.entityData.define(BIG_METEOR_SCALE, 0.025F);
         this.entityData.define(PLANET_SKIN, (byte) 0);
     }
 

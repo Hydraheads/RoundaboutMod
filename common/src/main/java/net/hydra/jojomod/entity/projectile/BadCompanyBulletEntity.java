@@ -73,7 +73,7 @@ public class BadCompanyBulletEntity extends AbstractArrow implements ITrailedEnt
     }
 
     private float getBulletDamage() {
-        return 0.1f;
+        return 0.08f;
     }
 
     @Override
@@ -120,9 +120,9 @@ public class BadCompanyBulletEntity extends AbstractArrow implements ITrailedEnt
             float damage = getBulletDamage();
 
 
-            if (livingEntity instanceof Player) {
+            if (MainUtil.getReducedDamage(livingEntity)) {
                 //damage = (float) (damage * (ClientNetworking.getAppropriateConfig().itemSettings.gunDamageOnPlayers * 0.01));
-                damage *= 0.85F;
+                damage *= 0.55F;
             } else {
                 //damage = (float) (damage * (ClientNetworking.getAppropriateConfig().itemSettings.gunDamageOnMobs * 0.01));
 

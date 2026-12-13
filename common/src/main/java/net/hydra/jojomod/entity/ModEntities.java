@@ -186,6 +186,7 @@ public class ModEntities {
 
     public static EntityType<GasolineSplatterEntity> GASOLINE_SPLATTER;
     public static EntityType<BloodSplatterEntity> BLOOD_SPLATTER;
+    public static EntityType<BananaPeelEntity> BANANA_PEEL;
 
     public static EntityType<StandArrowEntity> STAND_ARROW;
     public static EntityType<IronBallEntity> IRON_BALL;
@@ -287,6 +288,7 @@ public class ModEntities {
     public static final ResourceLocation KNIFE_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/entity/projectile/thrown_knife.png");
     public static final ResourceLocation RATT_DART_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/entity/projectile/ratt_dart.png");
     public static final ResourceLocation GASOLINE_CAN_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/entity/projectile/thrown_gasoline_can.png");
+    public static final ResourceLocation BANANA_PEEL_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/entity/projectile/banana_peel.png");
 
     public static final ResourceLocation ROAD_ROLLER_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/entity/road_roller.png");
     public static final ResourceLocation ROAD_ROLLER_TEXTURE_CRACKED_MEDIUM = new ResourceLocation(Roundabout.MOD_ID,"textures/entity/road_roller_cracked_medium.png");
