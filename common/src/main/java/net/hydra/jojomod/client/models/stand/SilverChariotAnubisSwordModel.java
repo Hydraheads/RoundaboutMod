@@ -18,6 +18,7 @@ import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.stand.powers.PowersSilverChariot;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.config.ConfigManager;
 import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -128,51 +129,51 @@ public class SilverChariotAnubisSwordModel extends PsuedoHierarchicalModel {
     }
 
     public static float getRotateX() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.swordRotateX;
+        return ConfigManager.getClientConfig().silverChariotSettings.swordRotateX;
     }
 
     public static float getRotateY() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.swordRotateY;
+        return ConfigManager.getClientConfig().silverChariotSettings.swordRotateY;
     }
 
     public static float getRotateZ() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.swordRotateZ;
+        return ConfigManager.getClientConfig().silverChariotSettings.swordRotateZ;
     }
 
     public static float getTranslateX() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.swordTranslateX;
+        return ConfigManager.getClientConfig().silverChariotSettings.swordTranslateX;
     }
 
     public static float getTranslateY() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.swordTranslateY;
+        return ConfigManager.getClientConfig().silverChariotSettings.swordTranslateY;
     }
 
     public static float getTranslateZ() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.swordTranslateZ;
+        return ConfigManager.getClientConfig().silverChariotSettings.swordTranslateZ;
     }
 
     public static float getLeftTranslateX() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.leftTranslateX;
+        return ConfigManager.getClientConfig().silverChariotSettings.leftTranslateX;
     }
 
     public static float getLeftTranslateY() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.leftTranslateY;
+        return ConfigManager.getClientConfig().silverChariotSettings.leftTranslateY;
     }
 
     public static float getLeftTranslateZ() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.leftTranslateZ;
+        return ConfigManager.getClientConfig().silverChariotSettings.leftTranslateZ;
     }
 
     public static float getLeftScaleX() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.leftScaleX;
+        return ConfigManager.getClientConfig().silverChariotSettings.leftScaleX;
     }
 
     public static float getLeftScaleY() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.leftScaleY;
+        return ConfigManager.getClientConfig().silverChariotSettings.leftScaleY;
     }
 
     public static float getLeftScaleZ() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.leftScaleZ;
+        return ConfigManager.getClientConfig().silverChariotSettings.leftScaleZ;
     }
 
     public void renderFirstPerson(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, LivingEntity entity, float partialTicks) {

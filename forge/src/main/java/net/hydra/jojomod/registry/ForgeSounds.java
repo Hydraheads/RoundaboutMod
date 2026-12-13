@@ -1233,6 +1233,23 @@ public class ForgeSounds {
             register(ModSounds.RTZ_SHORT, ModSounds.RTZ_SHORT_ID);
     public static final RegistryObject<SoundEvent> GE_REQUIEM_ARROW =
             register(ModSounds.GE_REQUIEM_ARROW, ModSounds.GE_REQUIEM_ARROW_ID);
+    public static final RegistryObject<SoundEvent> GER_BLOCK_GRAB =
+            register(ModSounds.GER_BLOCK_GRAB, ModSounds.GER_BLOCK_GRAB_ID);
+    public static final RegistryObject<SoundEvent> GER_BLOCK_THROW =
+            register(ModSounds.GER_BLOCK_THROW, ModSounds.GER_BLOCK_THROW_ID);
+
+    public static final RegistryObject<SoundEvent> GIORNO_IDLE =
+            register(ModSounds.GIORNO_IDLE, ModSounds.GIORNO_IDLE_ID);
+    public static final RegistryObject<SoundEvent> GIORNO_KILL =
+            register(ModSounds.GIORNO_KILL, ModSounds.GIORNO_KILL_ID);
+    public static final RegistryObject<SoundEvent> GIORNO_DEATH =
+            register(ModSounds.GIORNO_DEATH, ModSounds.GIORNO_DEATH_ID);
+    public static final RegistryObject<SoundEvent> GIORNO_HURT =
+            register(ModSounds.GIORNO_HURT, ModSounds.GIORNO_HURT_ID);
+    public static final RegistryObject<SoundEvent> GIORNO_SUMMON =
+            register(ModSounds.GIORNO_SUMMON, ModSounds.GIORNO_SUMMON_ID);
+    public static final RegistryObject<SoundEvent> GIORNO_LIFE =
+            register(ModSounds.GIORNO_LIFE, ModSounds.GIORNO_LIFE_ID);
 
     public static final RegistryObject<SoundEvent> SPIN_ITEM_THROW =
             register(ModSounds.SPIN_ITEM_THROW, ModSounds.SPIN_ITEM_THROW_ID);

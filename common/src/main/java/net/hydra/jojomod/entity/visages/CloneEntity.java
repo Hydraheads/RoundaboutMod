@@ -1,29 +1,40 @@
 package net.hydra.jojomod.entity.visages;
 
 import com.mojang.authlib.GameProfile;
+import net.hydra.jojomod.access.ILivingEntityAccess;
+import net.hydra.jojomod.access.IMob;
+import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.entity.navigation.ActiveCloneManager;
+import net.hydra.jojomod.entity.stand.FollowingStandEntity;
+import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.entity.stand.StarPlatinumEntity;
 import net.hydra.jojomod.entity.stand.WhitesnakeEntity;
+import net.hydra.jojomod.event.index.FateTypes;
+import net.hydra.jojomod.event.powers.StandPowers;
+import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.visagedata.VisageData;
 import net.hydra.jojomod.item.MaskItem;
+import net.hydra.jojomod.stand.powers.PowersDiverDown;
+import net.hydra.jojomod.util.HeatUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RestrictSunGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Unique;
 
 import java.util.Comparator;
@@ -262,4 +273,90 @@ public class CloneEntity extends PathfinderMob {
                 .add(Attributes.ATTACK_DAMAGE, 1).
                 add(Attributes.FOLLOW_RANGE, 48.0D);
     }
+
+    public void deepClonningPlayer(Player self) {
+        StandPowers powers = ((StandUser)self).roundabout$getStandPowers();
+
+        Entity mount = self.getVehicle();
+        if (mount != null && mount.getId() != self.getId()){ self.stopRiding(); }
+
+        roundabout$setWidthFactor(((IPlayerEntity)self).roundabout$getWidthFactor());
+
+        setVisage(((IPlayerEntity)self).roundabout$getMaskSlot());
+        boolean hadSpringLegs = ((StandUser) self).roundabout$hasSpringLegs();
+        boolean hadRibcageTrap = ((StandUser) self).roundabout$hasRibcageTrap();
+        setPlayer(self);
+        copyPosition(self);
+        // Position
+        setPos(self.getX(), self.getY(), self.getZ());
+        setYRot(self.getYRot());
+        yRotO = self.yRotO;
+
+        setXRot(self.getXRot());
+        xRotO = self.xRotO;
+
+        yBodyRot = self.yBodyRot;
+        yBodyRotO = self.yBodyRotO;
+
+        yHeadRot = self.yHeadRot;
+        yHeadRotO = self.yHeadRotO;
+        getNavigation().stop();
+
+        if (mount != null && mount.getId() != self.getId()){ self.startRiding(mount); }
+
+        setLeftHanded(self.getMainArm() == HumanoidArm.LEFT);
+
+        setHealth(self.getHealth());
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue( self.getMaxHealth() );
+
+        for (MobEffectInstance effect : self.getActiveEffects()) { addEffect(new MobEffectInstance(effect)); }
+
+        setSilent(self.isSilent());
+        setArrowCount(self.getArrowCount());
+        setStingerCount(self.getStingerCount());
+        setSharedFlagOnFire(self.isOnFire());
+        setRemainingFireTicks(self.getRemainingFireTicks());
+        setAirSupply(self.getAirSupply());
+        setItemSlot(EquipmentSlot.HEAD, self.getItemBySlot(EquipmentSlot.HEAD).copy());
+        setItemSlot(EquipmentSlot.CHEST, self.getItemBySlot(EquipmentSlot.CHEST).copy());
+        setItemSlot(EquipmentSlot.LEGS, self.getItemBySlot(EquipmentSlot.LEGS).copy());
+        setItemSlot(EquipmentSlot.FEET, self.getItemBySlot(EquipmentSlot.FEET).copy());
+        setItemSlot(EquipmentSlot.MAINHAND, self.getMainHandItem().copy());
+        setItemSlot(EquipmentSlot.OFFHAND, self.getOffhandItem().copy());
+
+        for (EquipmentSlot slot : EquipmentSlot.values()) { setDropChance(slot, 0.0F); }
+
+        this.hurtTime = self.hurtTime;
+        this.fallDistance = self.fallDistance;
+        StandUser activeCloneUser = ((StandUser) this);
+        ((IMob)this).roundabout$setFate(((IPlayerEntity) player).roundabout$getFate());
+
+        StandUser thisUser = powers.getStandUserSelf();
+
+        if (hadSpringLegs) {
+            activeCloneUser.roundabout$setSpringLegs(true);
+            thisUser.roundabout$setSpringLegs(false);
+            PowersDiverDown springPlacer = ((StandUser) self).rdbt$getSpringPlacer();
+            if (springPlacer != null) springPlacer.springTarget = this;
+
+        }
+        if (hadRibcageTrap) {
+            activeCloneUser.roundabout$setRibcageTrap(true);
+            thisUser.roundabout$setRibcageTrap(false);
+            PowersDiverDown ribcagePlacer = ((StandUser) self).rdbt$getRibcagePlacer();
+            if (ribcagePlacer != null) ribcagePlacer.ribcageTarget = this;
+        }
+
+        activeCloneUser.roundabout$setDazeTime(thisUser.roundabout$getDazeTime());
+        activeCloneUser.roundabout$setOnStandFire(thisUser.roundabout$getOnStandFire());
+        activeCloneUser.roundabout$setRemainingStandFireTicks(
+                thisUser.roundabout$getRemainingFireTicks());
+        activeCloneUser.roundabout$setBubbleEncased(thisUser.roundabout$getBubbleEncased());
+        HeatUtil.setHeat(this,HeatUtil.getHeat(self));
+        activeCloneUser.roundabout$setLocacacaCurse(thisUser.roundabout$getLocacacaCurse());
+        activeCloneUser.roundabout$setGasolineTime(thisUser.roundabout$getGasolineTime());
+        activeCloneUser.roundabout$setLeapTicks(thisUser.roundabout$getLeapTicks());
+    }
+
+    public boolean shouldBeTreatedAsPlayer() { return false; }
 }

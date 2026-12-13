@@ -437,8 +437,8 @@ public class PowersPlanetWaves extends NewDashPreset {
         Vec3 eyePos = this.self.getEyePosition(1.0F);
         Vec3 lookVec = this.self.getViewVector(1.0F).normalize();
 
-        double spawnDistance = ClientNetworking.getAppropriateConfig()
-                .PlanetWavesSettings.meteorshowerDistance;
+        double spawnDistance = 30/*ClientNetworking.getAppropriateConfig()
+                .PlanetWavesSettings.meteorshowerDistance*/;
 
         Vec3 spawnPos = eyePos.add(lookVec.scale(spawnDistance));
 
@@ -474,8 +474,10 @@ public class PowersPlanetWaves extends NewDashPreset {
 
         } else {
 
-
-            targetPos = this.self.getEyePosition(1.0F);
+            targetPos = new Vec3(
+                    this.self.getEyePosition(1.0F).x,
+                    this.self.getEyePosition(1.0F).y - 0.15,
+                    this.self.getEyePosition(1.0F).z);
         }
 
         Vec3 direction = targetPos.subtract(spawnPos).normalize();
@@ -498,7 +500,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         meteor.storeVec = spawnPos;
         meteor.setOldPosAndRot2();
         meteor.shoot(direction.x, direction.y, direction.z, 1.8F, 0.0F);
-
+        meteor.shootDirection = new Vec3(direction.x, direction.y, direction.z);
         meteor.setChain(0, true);
         PowerTypes.copyPlaneOfExisting(self,meteor);
         level.addFreshEntity(meteor);
@@ -549,6 +551,7 @@ public class PowersPlanetWaves extends NewDashPreset {
 
         meteor.absMoveTo(spawnPos.x, spawnPos.y, spawnPos.z);
         meteor.shoot(direction.x, direction.y, direction.z, 1.8F, 0.0F);
+        meteor.shootDirection = new Vec3(direction.x, direction.y, direction.z);
         PowerTypes.copyPlaneOfExisting(self,meteor);
         level.addFreshEntity(meteor);
     }
@@ -563,8 +566,8 @@ public class PowersPlanetWaves extends NewDashPreset {
         Vec3 eyePos = this.self.getEyePosition(1.0F);
         Vec3 lookVec = this.self.getViewVector(1.0F).normalize();
 
-        double spawnDistance = ClientNetworking.getAppropriateConfig()
-                .PlanetWavesSettings.bigmeteorDistance;
+        double spawnDistance = 35/*ClientNetworking.getAppropriateConfig()
+                .PlanetWavesSettings.bigmeteorDistance*/;
 
         Vec3 spawnPos = eyePos.add(lookVec.scale(spawnDistance));
 
@@ -600,8 +603,10 @@ public class PowersPlanetWaves extends NewDashPreset {
             );
 
         } else {
-
-            targetPos = this.self.getEyePosition(1.0F);
+            targetPos = new Vec3(this.self.getEyePosition(1.0F).x,
+                    this.self.getEyePosition(1.0F).y - 0.15,
+                    this.self.getEyePosition(1.0F).z);
+           // targetPos = this.self.getEyePosition(1.0F);
         }
 
         Vec3 direction = targetPos.subtract(spawnPos).normalize();
@@ -626,8 +631,8 @@ public class PowersPlanetWaves extends NewDashPreset {
 
         boolean targetingActive = instandtargeting();
         meteor.setCraterMultiplier(targetingActive ? 1.35F : 1.0F);
-
         meteor.shoot(direction.x, direction.y, direction.z, 1.8F, 0.0F);
+        meteor.shootDirection = new Vec3(direction.x, direction.y, direction.z);
         PowerTypes.copyPlaneOfExisting(self,meteor);
         level.addFreshEntity(meteor);
 

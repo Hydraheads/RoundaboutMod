@@ -11,6 +11,7 @@ import net.hydra.jojomod.entity.KingCrimsonCloneEntity;
 import net.hydra.jojomod.entity.projectile.BloodSplatterEntity;
 import net.hydra.jojomod.entity.stand.FollowingStandEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
+import net.hydra.jojomod.entity.visages.CloneEntity;
 import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
@@ -204,6 +205,9 @@ public enum PowerTypes {
         return false;
     }
 
+    public static boolean shouldTreatAsPlayer(LivingEntity LE) {
+        return LE instanceof Player || LE instanceof CloneEntity CE && CE.shouldBeTreatedAsPlayer();
+    }
 
     public static boolean isUsingPower(Entity ent){
         if (ent instanceof Player pl){

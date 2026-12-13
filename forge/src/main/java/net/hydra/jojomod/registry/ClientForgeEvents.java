@@ -229,6 +229,7 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.COLD_TWISTER.get(), IceTwisterRenderer::new);
         event.registerEntityRenderer(ForgeEntities.GENTLY_WEEPS.get(), GentlyWeepsRenderer::new);
         event.registerEntityRenderer(ForgeEntities.BLOOD_SPLATTER.get(), BloodSplatterRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.BANANA_PEEL.get(), BananaPeelRenderer::new);
         event.registerEntityRenderer(ForgeEntities.GASOLINE_CAN.get(), GasolineCanRenderer::new);
         event.registerEntityRenderer(ForgeEntities.TOTEM_OF_DOOM.get(), TotemOfDoomRenderer::new);
         event.registerEntityRenderer(ForgeEntities.THROWN_OBJECT.get(), ThrownObjectRenderer::new);
@@ -474,6 +475,7 @@ public class ClientForgeEvents {
         event.registerLayerDefinition(ModEntityRendererClient.GREEN_DAY_LAYER, GreenDayModel::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.GREEN_DAY_BETA_LAYER, GreenDayBetaModel::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.ROAD_ROLLER_LAYER, RoadRollerModel::createBodyLayer);
+        event.registerLayerDefinition(ModEntityRendererClient.BANANA_PEEL_LAYER, BananaPeelModel::createBodyLayer);
         event.registerLayerDefinition(ModEntityRendererClient.RATT_LAYER, RattModel::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.REDD_LAYER, ReddModel::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.CHAIR_RATT_LAYER, ChairRattModel::getTexturedModelData);
