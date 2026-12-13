@@ -903,7 +903,9 @@ public class MainUtil {
     public static double getStandUserOdds(Mob mob) {
         if ((isBossMob(mob)
                 && !ClientNetworking.getAppropriateConfig().generalStandUserMobSettings.bossMobsCanNaturallyHaveStands)
-                || mob instanceof JojoNPC || mob instanceof StrayCatEntity || mob instanceof FallenMob || mob instanceof CloneEntity || mob instanceof ZombieAesthetician
+                || mob instanceof JojoNPC || mob instanceof StrayCatEntity
+                || mob instanceof FallenMob || mob instanceof CloneEntity
+                || mob instanceof ZombieAesthetician
                 || isMobStandUserBlacklisted(mob) || mob instanceof GELifeform) {
             return 0;
         } else if (mob instanceof AbstractVillager) {

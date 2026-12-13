@@ -1429,7 +1429,7 @@ public class AbilityScapeBasis {
         StandEntity standent = this.getUserData(User).roundabout$getStand();
         return (standent != null && standent.getFadeOut() >= standent.MaxFade);
     }
-    public static int standOutDuration = 28;
+    public static int standOutDuration = 24;
     public boolean standOutLongEnough(LivingEntity User){
         StandEntity standent = this.getUserData(User).roundabout$getStand();
         return (standent != null && standent.tickCount >= standOutDuration);
