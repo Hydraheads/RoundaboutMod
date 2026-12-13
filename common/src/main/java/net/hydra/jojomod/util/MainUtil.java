@@ -4239,7 +4239,8 @@ public class MainUtil {
      */
     public static void handleFloatPacketC2S(Player player, float data, byte context) {
         if (context == PacketDataIndex.FLOAT_VELOCITY_BARBED_WIRE) {
-            data = Math.min(data, 10F);
+            data*=0.5F;
+            data = Math.min(data, 12F);
             if (player.getVehicle() != null) {
                 if (player.getVehicle().hurt(ModDamageTypes.of(player.level(), ModDamageTypes.BARBED_WIRE), data)) {
                     MainUtil.makeBleed(player.getVehicle(), 0, 200, null);
