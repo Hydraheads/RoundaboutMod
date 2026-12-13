@@ -1970,7 +1970,7 @@ public class ClientUtil {
     public static void openItemImbue(){Minecraft.getInstance().setScreen(new ItemImbueScreen());}
 
     //Spin UI
-    public static void openThrowSelect(){Minecraft.getInstance().setScreen(new SpinThrowSelectScreen());}
+    public static void openThrowSelect(boolean isWreckingBall){Minecraft.getInstance().setScreen(new SpinThrowSelectScreen(isWreckingBall));}
 
     public static void strikePose(Player player, Minecraft C, boolean keyIsDown, Options option) {
         if (keyIsDown){

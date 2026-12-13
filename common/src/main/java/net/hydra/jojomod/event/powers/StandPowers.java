@@ -511,13 +511,13 @@ public class StandPowers extends AbilityScapeBasis {
     public float getPunchStrengthBase(Entity entity){
         float ps = getPunchStrength(entity);
         if (hasTangibleNerf(self,entity)){
-            ps*=0.5F;
+            ps*=0.45F;
         }
         return ps;
     }public float getHeavyPunchStrengthBase(Entity entity){
         float ps = getHeavyPunchStrength(entity);
         if (hasTangibleNerf(self,entity)){
-            ps*=0.5F;
+            ps*=0.45F;
         }
         return ps;
     }

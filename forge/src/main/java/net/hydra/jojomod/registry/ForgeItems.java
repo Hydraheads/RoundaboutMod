@@ -71,7 +71,7 @@ public class ForgeItems {
             () -> new StandArrowItem(new Item.Properties().stacksTo(1).durability(5))));
     public static final RegistryObject<Item> STAND_BEETLE_ARROW = addToTab(ITEMS.register("stand_beetle_arrow",
             () -> new StandArrowItem(new Item.Properties().stacksTo(1).durability(5))));
-    public static final RegistryObject<Item> STAND_ARROW_SHARD = addToWIPTab(ITEMS.register("stand_arrow_shard",
+    public static final RegistryObject<Item> STAND_ARROW_SHARD = addToTab(ITEMS.register("stand_arrow_shard",
             () -> new StandArrowShardItem(new Item.Properties().stacksTo(1).durability(1))));
 
     public static final RegistryObject<BlockItem> EQUIPPABLE_STONE_MASK_ITEM = addToTab(ITEMS.register("stone_mask",
@@ -511,7 +511,7 @@ public class ForgeItems {
                     () -> new BlockItem(ForgeBlocks.GINKGO_FALLEN_LEAVES.get(),
                             new Item.Properties())));
     public static final RegistryObject<BlockItem> DIVNATION_TABLE_ITEM =
-            addToWIPTab(ITEMS.register("divination_table",
+            addToTab(ITEMS.register("divination_table",
                     () -> new BlockItem(ForgeBlocks.DIVINATION_TABLE.get(),
                             new Item.Properties())));
     public static final RegistryObject<BlockItem> SUPERFLY_BLOCK_ITEM =
