@@ -2566,8 +2566,8 @@ public class PowersDiverDown extends NewPunchingStand {
             if (this.self.level().isClientSide() && isPacketPlayer() && GravityAPI.getGravityDirection(this.self) == Direction.DOWN) {
                 StandEntity stand = getStandEntity(this.self);
                 if (stand != null && stand.isAlive()) {
-                    DiverDownControlsClient.enter(stand);
                     setPiloting(stand.getId());
+                    DiverDownControlsClient.enter(stand);
                     this.setActivePower(GROUND_DIVE_START);
                     tryPowerPacket(GROUND_DIVE_START);
                     // the 0.05 is there to fix the pilot enter bug, so it can enter pilot inside
