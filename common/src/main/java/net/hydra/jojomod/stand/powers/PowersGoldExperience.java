@@ -1624,9 +1624,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
         }
     }
 
-    public static void applyTreeImbueOnBlockHit(Projectile projectile, BlockHitResult result) {
-        if (projectile.level().isClientSide() || !(projectile.level() instanceof ServerLevel serverLevel)) return;
-        if (!(projectile instanceof IGEProjectile geProj) || !geProj.roundabout$hasGETreeImbue()) return;
+    public static boolean applyTreeImbueOnBlockHit(Projectile projectile, BlockHitResult result) {
+        if (projectile.level().isClientSide() || !(projectile.level() instanceof ServerLevel serverLevel)) return false;
+        if (!(projectile instanceof IGEProjectile geProj) || !geProj.roundabout$hasGETreeImbue()) return false;
 
         geProj.roundabout$setGETreeImbue(false);
 
@@ -1640,17 +1640,18 @@ public class PowersGoldExperience extends BlockGrabPreset {
             gePowers = powers;
         }
 
-        if (gePowers == null) return;
+        if (gePowers == null) return false;
 
         BlockPos hitPos = result.getBlockPos();
         Direction face = result.getDirection();
         BlockPos placePos = hitPos.relative(face);
 
         if (face == Direction.UP) {
-            gePowers.growGETreeAt(placePos, false);
+            return gePowers.growGETreeAt(placePos, false);
         } else if (face.getAxis().isHorizontal()) {
-            gePowers.growGEWallBranchAt(placePos, face);
+            return gePowers.growGEWallBranchAt(placePos, face);
         }
+        return false;
     }
 
     // item imbue tree interactions end
@@ -2878,7 +2879,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
         return true;
     }
 
-    public boolean growGETreeAt(BlockPos centerPos, boolean fromSkill) {
+    private boolean growGETreeAt(BlockPos centerPos, boolean fromSkill) {
         Level level = this.self.level();
 
         boolean isSafe = false;
@@ -2994,7 +2995,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
         return true;
     }
 
-    public boolean growGEWallBranchAt(BlockPos placePos, Direction outwardDir) {
+    private boolean growGEWallBranchAt(BlockPos placePos, Direction outwardDir) {
         Level level = this.self.level();
         if (level.isClientSide() || !outwardDir.getAxis().isHorizontal()) return false;
 
