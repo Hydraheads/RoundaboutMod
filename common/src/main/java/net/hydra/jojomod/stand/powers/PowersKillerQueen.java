@@ -3,6 +3,7 @@ package net.hydra.jojomod.stand.powers;
 import com.google.common.collect.Lists;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.*;
 import net.hydra.jojomod.block.FancyLighterBlock;
 import net.hydra.jojomod.client.*;
@@ -25,6 +26,7 @@ import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.*;
 import net.hydra.jojomod.event.powers.visagedata.voicedata.KiraPartFourVoice;
 import net.hydra.jojomod.item.*;
+import net.hydra.jojomod.mixin.access.AccessAbstractArrow;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewPunchingStand;
@@ -627,10 +629,6 @@ public class PowersKillerQueen extends NewPunchingStand {
     public boolean isItemSpecialBombOnly(byte bStatus) {
         return bStatus == ARROW_BOMB || bStatus == ARROW_CONTACT
                 || bStatus == BULLET_CONTACT;
-    }
-
-    public boolean inBitesTheDustMode() {
-        return this.currentBombStatus == BITES_THE_DUST || this.currentBombStatus == BITES_THE_DUST_BIGGER;
     }
 
     // Level stufff
@@ -1905,8 +1903,6 @@ public class PowersKillerQueen extends NewPunchingStand {
         } else if (move == STRAY_CAT_ADD) {
             boolean attempt = addStrayCatto();
             if (attempt && !isClient() && self instanceof Player PE) {
-                IPlayerEntity ipe = ((IPlayerEntity) PE);
-                //byte level = ipe.roundabout$getStandLevel();
                 ((ServerPlayer) this.self).displayClientMessage(Component.translatable("leveling.roundabout.levelup.moves").
                         withStyle(ChatFormatting.AQUA), true);
 
@@ -3010,19 +3006,6 @@ public class PowersKillerQueen extends NewPunchingStand {
             syncBombStatus(NONE);
         }
     }
-   public void contactExplodeKnife(Entity ent) {
-        if (this.isContactModeEnabled() || this.detonateTimer > -1) {
-            setBombEntityAndSync(ent);
-            syncBombStatus(ARROW_CONTACT);
-            if (this.detonateTimer == -1) {
-                this.explode();
-            }
-        }else {
-            //defuseServer();
-            syncBombStatus(NONE);
-        }
-    }
-
     public void contactDetonate(Entity ent) {
         syncBombStatus(ARROW_CONTACT);
         setBombEntityAndSync(ent);
@@ -3032,23 +3015,6 @@ public class PowersKillerQueen extends NewPunchingStand {
                 detonate();
             }
         }
-        /*if (this.isContactModeEnabled() || this.detonateTimer > -1) {
-            syncBombStatus(ARROW_CONTACT);
-            setBombEntityAndSync(ent);
-
-            if (this.self instanceof Player) {
-                S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(),
-                        PowersKillerQueen.ENTITY_BOMB, bombEntity.getId());
-            }
-
-
-            if (this.detonateTimer == -1) {
-                detonate();
-            }
-        } else {
-            defuseServer();
-            syncBombStatus(NONE);
-        }*/
     }
 
     public void blockContact(Entity ent) {
@@ -3155,474 +3121,6 @@ public class PowersKillerQueen extends NewPunchingStand {
             }
         }
     }
-
-    public void updateMaxBtdTicks(boolean dayMode) {
-        int record = 0;
-        if (dayMode) {
-            dayBitedTheDustinit();
-
-            if (!dayBitedTheDust.isEmpty()) {
-                for (int v : dayBitedTheDust.values()) {
-                    if (v > record) { record = v; }
-                }
-            }
-        } else {
-            bitedTheDustInit();
-
-            if (!bitedTheDust.isEmpty()) {
-                for (int v : bitedTheDust.values()) {
-                    if (v > record) { record = v; }
-                }
-            }
-        }
-
-        syncBTDMaxTicks(record);
-    }
-
-    public int timeOfPlanting = 0;
-
-    public void tryBitesTheDustPlant(StandEntity stand, AABB bb1, AABB bb2) {
-        bb1 = bb1.inflate(0.8F);
-        bb2 = bb2.inflate(0.8F);
-
-        AABB $$2 = bb1.minmax(bb2);
-        List<Entity> $$3 = stand.level().getEntities(stand, $$2);
-
-        float distRecord = 3.0f;
-        LivingEntity target = null;
-
-        for (Entity ent : $$3) {
-            float dist = ent.distanceTo(stand);
-            if (canBitesTheDustPlant(ent) && (dist < distRecord)) {
-                distRecord = dist;
-                target = (LivingEntity)ent;
-            }
-        }
-
-        if (target != null && stand instanceof KillerQueenEntity KQE) {
-            KQE.setPlantedBitesTheDust(true);
-
-            timeOfPlanting = (int)(self.level().getLevelData()).getDayTime();
-
-            if ( self instanceof Player player
-                    && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof KiraPartFourVoice voice) {
-                voice.playTertiaryBomb();
-            }
-
-            bitesTheDustPlantedEntity = target;
-            ((StandUser)target).rdbt$SetBtdPlantedUser(this);
-            saveCombatEntitiesSeconds(target.getPosition(1));
-            btdTicks = 0;
-            btdTicksMax = 0;
-
-
-            this.syncBombStatus(BITES_THE_DUST);
-
-            int cooldown = ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustCombatActivationCooldown;
-
-            if (!(onCooldown(PowerIndex.SKILL_EXTRA_2) && getCooldown(PowerIndex.SKILL_EXTRA_2).time > cooldown)) {
-                this.setCooldown(PowerIndex.SKILL_EXTRA_2, cooldown);
-            }
-            if (!(onCooldown(PowerIndex.SKILL_EXTRA) && getCooldown(PowerIndex.SKILL_EXTRA).time > cooldown)) {
-                this.setCooldown(PowerIndex.SKILL_EXTRA, cooldown);
-            }
-
-            this.setPowerNone();
-            syncActivePower();
-            if (self instanceof ServerPlayer pl) {
-                //S2CPacketUtil.sendCancelSoundPacket(pl, this.self.getId(), BTD_NOISE);
-                S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), BTD_PLANT);
-                S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(), PowersKillerQueen.BTD_ENTITY, bitesTheDustPlantedEntity.getId());
-            }
-
-        }
-    }
-
-    public void saveCombatEntitiesSeconds(Vec3 pos) {
-        float range = ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustRewindRange;
-        combatSavedBTDinit();
-        clearEntitiesSeconds();
-
-        List<Entity> entities = MainUtil.genHitbox(this.self.level(),
-                pos.x(), pos.y(), pos.z(), range, range, range);
-
-        for (Entity ent : entities) {
-            int id = ent.getId();
-            if (ent instanceof StandEntity || !ent.isAlive() || ent.isRemoved()
-                    || this.combatSavedBTD.containsKey(id)) { continue; }
-            SavedSecond second = SavedSecond.saveEntitySecond(ent);
-
-            this.combatSavedBTD.putIfAbsent(ent.getId(), second);
-        }
-    }
-
-    public HashSet<Entity> getDayEntities(Vec3 pos) {
-        float range = ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustRewindRange;
-        combatSavedBTDinit();
-        clearEntitiesSeconds();
-
-        List<Entity> entities = MainUtil.genHitbox(this.self.level(),
-                pos.x(), pos.y(), pos.z(), range, range, range);
-        HashSet<Entity> approved = new HashSet<>();
-        HashSet<Integer> players = new HashSet<>();
-
-        for (Entity ent : entities) {
-            int id = ent.getId();
-            if (ent instanceof StandEntity || !ent.isAlive() || ent.isRemoved()
-                    || approved.contains(id)) { continue; }
-
-            if (ent instanceof Player) {
-                players.add(ent.getId());
-            }
-
-            approved.add(ent);
-        }
-
-        if (ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustDayGlobalRewind) {
-            ServerLevel serverWorld = ((ServerLevel) this.self.level());
-            for (int j = 0; j < serverWorld.players().size(); ++j) {
-                ServerPlayer serverPlayerEntity = ((ServerLevel) this.self.level()).players().get(j);
-
-                if (((ServerLevel) serverPlayerEntity.level()) != serverWorld) { continue; }
-
-                if (!players.contains(serverPlayerEntity.getId())) {
-                    approved.add(serverPlayerEntity);
-                }
-            }
-        }
-
-        return approved;
-    }
-
-    public void clearEntitiesSeconds() {
-        combatSavedBTDinit();
-        this.combatSavedBTD.clear();
-    }
-
-    public int getMaxBitesTheDustDetonations() {
-        return ClientNetworking.getAppropriateConfig().killerQueenSettings.maximunBiteTheDustCombatActivations;
-    }
-
-    public int combatActivations = 0;
-
-    public void bitesTheDustCombatActivateSafe() {
-        if (!onCooldown(PowerIndex.SKILL_EXTRA_2)) {
-            bitesTheDustCombatActivate();
-        }
-    }
-
-    public boolean bitesTheDustCombatActivate() {
-        if (!canBitesTheDustCombat() || !inBitesTheDustMode()) { return false; }
-
-        if (this.isClient()) {
-            btdTicks = 0;
-            return true;
-        }
-
-        if (disabledBTDTicks < 0) { return false; }
-
-        if (combatActivations < getMaxBitesTheDustDetonations() || getMaxBitesTheDustDetonations() == 0)  {
-            combatActivations++;
-            if (self instanceof ServerPlayer PL) {
-                S2CPacketUtil.sendIntPowerDataPacket(PL, BTD_ACTIVATIONS, combatActivations);
-            }
-        }else {return false;}
-
-        int btdCombatActivationCooldown = ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustCombatActivationCooldown;
-        int btdCombatExtraCooldown = ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustCombatCooldownBonus;
-
-        int btdDayCooldown = ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustCombatActivationCooldown;
-
-        this.setCooldown(PowerIndex.SKILL_EXTRA_2, btdCombatActivationCooldown + btdCombatExtraCooldown * combatActivations);
-        this.setCooldown(PowerIndex.SKILL_EXTRA, btdDayCooldown);
-
-        combatSavedBTDinit();
-
-        Entity target = bitesTheDustPlantedEntity;
-
-        if (target == null || target.isRemoved()) {
-            btdDefuseServer();
-            return false;
-        }
-
-        detectWhoBitedTheDust(target, false);
-
-        if (!bitedTheDust.isEmpty()) {
-            if ( self instanceof Player player
-                    && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof KiraPartFourVoice voice) {
-                voice.playBtdActivation();
-            }
-        }
-
-        int rewind = btdTicks;
-
-        btdTicks = 0;
-
-        if (!combatSavedBTD.isEmpty()) {
-            int mandomRewindCooldown = ClientNetworking.getAppropriateConfig().mandomSettings.timeRewindCooldownv2;
-
-            for (int id : this.combatSavedBTD.keySet()) {
-                Entity ent = this.self.level().getEntity(id);
-                if (ent != null && MainUtil.canRewindInTime(ent, this.self)) {
-                    if (ent instanceof PurpleSmokeEntity PSE) {
-                        PSE.timeRewindInteraction(rewind);
-                    }
-
-                    SavedSecond second = combatSavedBTD.get(id);
-
-                    if (second != null) {
-                        Vector3f posPacket = new Vector3f(
-                                (float) second.position.x,
-                                (float) second.position.y,
-                                (float) second.position.z
-                        );
-                        second.loadTime(ent);
-
-                        if (SavedSecond.canTeleportTo(ent.level(), second.position, ent)) {
-                            packetNearby(posPacket, id);
-                        }
-                    }
-
-                    if (ent instanceof LivingEntity LE && LE.isUsingItem()){ LE.stopUsingItem(); }
-
-                    if (ent instanceof Mob mb && !MainUtil.isBossMob(mb)){
-                        mb.getNavigation().stop();
-                        if (!MainUtil.blockConfusionTicks(mb)) {
-                            ((IMob) mb).roundabout$setConfusionTicks(7);
-                        }
-                    }
-
-                    if (!ent.is(this.self) && ent instanceof LivingEntity LE){
-                        StandUser user = ((StandUser)LE);
-                        StandPowers powers = user.roundabout$getStandPowers();
-                        if (powers instanceof PowersMandom PM && !(PM.onCooldown(PowerIndex.SKILL_2) && PM.getCooldown(PowerIndex.SKILL_2).time > mandomRewindCooldown)){
-                            PM.setCooldown(PowerIndex.SKILL_2,mandomRewindCooldown);
-                        } else if (powers instanceof PowersKillerQueen PKQ){
-                            if (!(PKQ.onCooldown(PowerIndex.SKILL_EXTRA_2) && PKQ.getCooldown(PowerIndex.SKILL_EXTRA_2).time > (btdCombatActivationCooldown + (btdCombatExtraCooldown * PKQ.combatActivations)))) {
-                                PKQ.setCooldown(PowerIndex.SKILL_EXTRA_2,(btdCombatActivationCooldown + (btdCombatExtraCooldown * PKQ.combatActivations)));
-                            }
-                            if (!(PKQ.onCooldown(PowerIndex.SKILL_EXTRA) && PKQ.getCooldown(PowerIndex.SKILL_EXTRA).time > btdDayCooldown)) {
-                                PKQ.setCooldown(PowerIndex.SKILL_EXTRA, btdDayCooldown);
-                            }
-
-                            PKQ.translateBitesTheDustTime(btdTicks);
-                        }
-                    }
-
-                    if (ent instanceof Player PL) {
-                        S2CPacketUtil.sendPlaySoundPacket(PL, self.getId(), getBitesTheDustCombatByte());
-                    }
-                }
-            }
-            packetNearby2();
-        }
-
-        this.stopSoundsIfNearby(BTD_PLANT, 100, true);
-
-        if (!target.isAlive()) {
-            btdDefuseServer();
-        }else {
-            saveCombatEntitiesSeconds(target.getPosition(1));
-        }
-
-        return true;
-    }
-
-    public boolean bitesTheDustDayActivate() {
-        if (!canExecuteMoveWithLevel(getBitesTheDustDayLevel()) || !canBitesTheDustDay()) { return false; }
-
-        if (this.isClient()) {
-            btdTicks = 0;
-            return true;
-        }
-
-        Entity target = bitesTheDustPlantedEntity;
-
-        if (target == null || target.isRemoved() || !target.isAlive()) {
-            btdDefuseServer();
-            return false;
-        }
-
-        dayBitedTheDustinit();
-        convertBitedTheDustCombatToDay();
-        detectWhoBitedTheDust(target, true);
-        HashSet<Entity> list = getDayEntities(target.getPosition(1));
-
-        btdTicks = 0;
-
-        int btdCombatActivationCooldown = ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustCombatActivationCooldown;
-        int btdCombatExtraCooldown = ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustCombatCooldownBonus;
-
-        int btdDayCooldown = ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustCombatActivationCooldown +
-                ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustDayCooldownBonus;
-
-
-        this.setCooldown(PowerIndex.SKILL_EXTRA_2, btdCombatActivationCooldown + btdCombatExtraCooldown * combatActivations);
-        this.setCooldown(PowerIndex.SKILL_EXTRA, btdDayCooldown);
-
-        if (!list.isEmpty()) {
-            if ( self instanceof Player player
-                    && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof KiraPartFourVoice voice) {
-                voice.playBtdActivation();
-            }
-
-            int mandomRewindCooldown = ClientNetworking.getAppropriateConfig().mandomSettings.timeRewindCooldownv2;
-
-            for (Entity ent : list) {
-                if (ent != null && MainUtil.canRewindInTime(ent, this.self)) {
-
-                    SavedSecond second = ((IEntityAndData)ent).roundabout$getInitialDaySec();
-
-                    if (second != null) {
-                        Vector3f posPacket = new Vector3f(
-                                (float) second.position.x,
-                                (float) second.position.y,
-                                (float) second.position.z
-                        );
-                        second.loadTime(ent);
-
-                        if (SavedSecond.canTeleportTo(ent.level(), second.position, ent)) {
-                            packetNearby(posPacket, ent.getId());
-                        }
-                    }
-
-                    if (ent instanceof LivingEntity LE && LE.isUsingItem()){ LE.stopUsingItem(); }
-
-                    if (ent instanceof Mob mb && !MainUtil.isBossMob(mb)){
-                        mb.getNavigation().stop();
-                        if (!MainUtil.blockConfusionTicks(mb)) {
-                            ((IMob) mb).roundabout$setConfusionTicks(10);
-                        }
-                    }
-
-                    if (!ent.is(this.self) && ent instanceof LivingEntity LE){
-                        StandUser user = ((StandUser)LE);
-                        StandPowers powers = user.roundabout$getStandPowers();
-                        if (powers instanceof PowersMandom PM && !(PM.onCooldown(PowerIndex.SKILL_2) && PM.getCooldown(PowerIndex.SKILL_2).time > mandomRewindCooldown)){
-                            PM.setCooldown(PowerIndex.SKILL_2,mandomRewindCooldown);
-                        } else if (powers instanceof PowersKillerQueen PKQ){
-                            if (!(PKQ.onCooldown(PowerIndex.SKILL_EXTRA_2) && PKQ.getCooldown(PowerIndex.SKILL_EXTRA_2).time > (btdCombatActivationCooldown + (btdCombatExtraCooldown * PKQ.combatActivations)))) {
-                                PKQ.setCooldown(PowerIndex.SKILL_EXTRA_2,(btdCombatActivationCooldown + (btdCombatExtraCooldown * PKQ.combatActivations)));
-                            }
-                            if (!(PKQ.onCooldown(PowerIndex.SKILL_EXTRA) && PKQ.getCooldown(PowerIndex.SKILL_EXTRA).time > btdDayCooldown)) {
-                                PKQ.setCooldown(PowerIndex.SKILL_EXTRA, btdDayCooldown);
-                            }
-                            PKQ.translateBitesTheDustTime(btdTicks);
-                        }
-                    }
-
-                    if (ent instanceof ServerPlayer SP) {
-                        packetDayMode(SP);
-                        S2CPacketUtil.sendPlaySoundPacket(SP, this.self.getId(), getBitesTheDustDayByte());
-                    }
-                }
-            }
-
-        }
-
-        long dayTime = ((ServerLevel) this.self.level()).getDayTime();
-        long targetDayTime = dayTime - (dayTime % 24000);
-
-        if (ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustDayModeAffectGlobalTime) {
-            ((ServerLevel) this.self.level()).setDayTime(targetDayTime);
-        }
-
-        this.stopSoundsIfNearby(BTD_PLANT, 100, true);
-
-        syncBombStatus(BITES_THE_DUST_BIGGER);
-
-        return true;
-    }
-
-    public int disabledBTDTicks = 0;
-
-    public void translateBitesTheDustTime(int otherBitesTheDust) {
-        if (currentBombStatus == BITES_THE_DUST) {
-
-            int difference = btdTicks - otherBitesTheDust;
-            if (difference >= 0) {
-                btdTicks = difference;
-            }else {
-                //disabledBTDTicks = difference;
-                //btdTicks = 0;
-                btdDefuseServer();
-                btdTicks = -1;
-            }
-
-            if (self instanceof ServerPlayer PL) {
-                S2CPacketUtil.sendIntPowerDataPacket(PL, BTD_TICKS_DESACTIVATED, btdTicks + disabledBTDTicks);
-            }
-        }
-    }
-
-    public void convertBitedTheDustCombatToDay() {
-        bitedTheDustInit();
-        dayBitedTheDustinit();
-        int dayTime = ((int)this.self.level().getDayTime()) % 24000;
-        if (!bitedTheDust.isEmpty()) {
-            for (int id : bitedTheDust.keySet()) {
-                int convert = this.btdTicks - bitedTheDust.get(id);
-                int conversionResult = dayTime + convert;
-                dayBitedTheDust.put(id, conversionResult);
-            }
-            bitedTheDust.clear();
-        }
-    }
-
-    public void mandomInteraction() {
-        if (inBitesTheDustMode()) {
-            int difference = btdTicks - 120 + disabledBTDTicks;
-            if (difference >= 0) {
-                btdTicks = difference;
-            }else {
-                //disabledBTDTicks = difference;
-                //btdTicks = 0;
-                btdTicks = -1;
-                btdDefuseServer();
-            }
-            if (self instanceof ServerPlayer PL) {
-                S2CPacketUtil.sendIntPowerDataPacket(PL, BTD_TICKS_DESACTIVATED, btdTicks + disabledBTDTicks);
-            }
-        }
-    }
-
-    public void detectWhoBitedTheDust(Entity target, boolean dayMode) {
-        Vec3 pos = target.getPosition(1);
-
-        List<Entity> entities = MainUtil.genHitbox(target.level(),
-                pos.x(), pos.y(), pos.z(), btdRange, btdRange, btdRange);
-
-        for (Entity ent : entities) {
-            if (ent instanceof Mob || ent instanceof Player) {
-                LivingEntity LE = (LivingEntity) ent;
-                if (LE.isAlive() && !LE.isRemoved() && LE != target
-                        && !(LE instanceof StandEntity) && LE != this.getSelf() && LE.hasLineOfSight(target)) {
-
-                    int id = LE.getId();
-                    if (dayMode) {
-                        int dayTime = ((int)this.self.level().getDayTime()) % 24000;
-                        dayBitedTheDustinit();
-                        if (dayBitedTheDust.containsKey(id)) {
-                            dayBitedTheDust.replace(id, dayTime);
-                        } else {
-                            dayBitedTheDust.put(id, dayTime);
-                        }
-                    }else{
-                        bitedTheDustInit();
-                        if (bitedTheDust.containsKey(id)) {
-                            bitedTheDust.replace(id, this.btdTicks);
-                        } else {
-                            bitedTheDust.put(id, this.btdTicks);
-                        }
-                    }
-
-                    updateMaxBtdTicks(dayMode);
-                }
-            }
-        }
-    }
-
-
 
     boolean hasArmsOut = false;
     boolean isRenderingArms = false;
@@ -3913,6 +3411,9 @@ public class PowersKillerQueen extends NewPunchingStand {
             else if (this.bombBlock.isRemoved()) {this.defuseServer();}
         }
         else if (isEntityBomb(currentBombStatus)) {
+            if (currentBombStatus == ARROW_BOMB || currentBombStatus == ARROW_CONTACT) {
+                Roundabout.LOGGER.info("Bomb got defused? status: " + currentBombStatus);
+            }
             if (this.bombEntity == null) { this.defuseServer(); }
             else if (!this.bombEntity.isAlive()) { this.defuseServer(); }
             else if (this.bombEntity instanceof LivingEntity LE && LE.isDeadOrDying()) {
@@ -4138,16 +3639,14 @@ public class PowersKillerQueen extends NewPunchingStand {
             }else if (this.currentBombStatus == BOMB_ENTITY || this.currentBombStatus == ARROW_BOMB) {
                 if(Objects.nonNull(this.getBombEntity()) && activePower != PowerIndex.POWER_2 && !(bombEntity instanceof BombPlantedEnderpearl)) {
                     if (!(
-                            this.getBombEntity() instanceof AbstractArrow A && !A.onGround() || getBombEntity() instanceof KnifeEntity KE && !KE.onGround()
+                            ((getBombEntity() instanceof AbstractArrow KE) && !((IAbstractArrowAccess) KE).roundabout$GetInGround()) || (getBombEntity() instanceof RoundaboutBulletEntity)
                     )) {
                         Entity contact = detectContact(this.bombEntity, 0.1);
                         if (contact != null) {
                             if (this.currentBombStatus == ARROW_BOMB) {
-                                if (bombEntity instanceof RoundaboutBulletEntity) {
-                                    this.syncBombStatus(BULLET_CONTACT);
-                                }else {
-                                    this.syncBombStatus(ARROW_CONTACT);
-                                }
+
+                                this.syncBombStatus(ARROW_CONTACT);
+
                             }
                             if (this.getBombEntity() instanceof AbstractArrow AR && AR.pickup == AbstractArrow.Pickup.DISALLOWED) {
                                 if (self instanceof Player PL && PL.getAbilities().instabuild) {
@@ -4377,13 +3876,11 @@ public class PowersKillerQueen extends NewPunchingStand {
                     this.btdDefuseServer();
                 }
 
-                //if (disabledBTDTicks >= 0) {
-                    if (this.currentBombStatus == BITES_THE_DUST) {
-                        detectBitedTheDustCombat();
-                    } else if (this.currentBombStatus == BITES_THE_DUST_BIGGER) {
-                        detectBitedTheDustDay();
-                    }
-                //}
+                if (this.currentBombStatus == BITES_THE_DUST) {
+                    detectBitedTheDustCombat();
+                } else if (this.currentBombStatus == BITES_THE_DUST_BIGGER) {
+                    detectBitedTheDustDay();
+                }
             }
         }
     }
@@ -5272,6 +4769,25 @@ public class PowersKillerQueen extends NewPunchingStand {
         }
     }
 
+    private float getDamageModifier(byte bStatus) {
+        float explosionSizeModifier = (bombSize == 0 ? 0.35f : (0.7f + (0.3f*bombSize)));
+
+        if (bStatus == ARROW_CONTACT || bStatus == BLOCK_CONTACT || bStatus == ENTITY_CONTACT) {
+            explosionSizeModifier *= 0.8f;
+        }else if (bStatus == BULLET_CONTACT || bStatus == ITEM_CONTACT) {
+            explosionSizeModifier *= 0.6f;
+        }
+
+        return explosionSizeModifier;
+    }
+
+    private float getRangeModifier(byte bStatus) {
+        if (bStatus == BULLET_CONTACT || bStatus == ITEM_CONTACT || bStatus == BOMB_ITEM || bStatus == ARROW_BOMB) {
+            return 0.7f;
+        }
+        return 1.0f;
+    }
+
     public boolean explode() {
         if (!this.isClient()) {
 
@@ -5412,23 +4928,8 @@ public class PowersKillerQueen extends NewPunchingStand {
 
             Config.KillerQueenSettings config = ClientNetworking.getAppropriateConfig().killerQueenSettings;
 
-            float damage = config.explosionDetonateMaxDamage;
-            float rangeModifier = 1.0f;
-
-            damage = damage * (bombSize == 0 ? 0.35f : (0.7f + (0.3f*bombSize)));
-
-            if (bStatus == ARROW_CONTACT || bStatus == BLOCK_CONTACT || bStatus == ENTITY_CONTACT) {
-                damage = damage * 0.8f;
-            }
-
-            if (bStatus == BULLET_CONTACT || bStatus == ITEM_CONTACT) {
-                damage = damage * 0.6f;
-                rangeModifier = 0.7f;
-            }
-
-            if (bStatus == BOMB_ITEM || bStatus == ARROW_BOMB) {
-                rangeModifier = 0.7f;
-            }
+            float damage = config.explosionDetonateMaxDamage * getDamageModifier(bStatus);
+            float rangeModifier = getRangeModifier(bStatus);
 
             if (canDestroyBlocks) {
                 float range = 0.2f + bombSize * 0.85f;
@@ -5548,7 +5049,7 @@ public class PowersKillerQueen extends NewPunchingStand {
 
             ExplosionUtil.explodeEffects(vPos, target != null ? target : self, getExplosionParticle(), new Vec3(hRange * rangeModifier, vRange * rangeModifier, hRange * rangeModifier),
                     4 + 13*bombSize);
-            //ExplosionUtil.explodeEffects(vPos, level, getExplosionParticle(), 0.55f);
+
             if (this.self instanceof ServerPlayer pl) {
                 S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), getExplosionByteSound());
             }
@@ -5636,56 +5137,6 @@ public class PowersKillerQueen extends NewPunchingStand {
         }
     }
 
-    private final float maximunBtdShieldPoints = getNormalMaxGuardPoints() + 2.5f;
-    public float btdShieldPoints = maximunBtdShieldPoints;
-    public int btdShieldRegenTicks = 0;
-    public boolean btdShieldBroken = false;
-    public int btdShieldCooldown = 0;
-
-    public void btdGuardDamage(float amount) {
-        if (btdShieldCooldown > 0) { return; }
-        bitesTheDustPlantedEntity.level().playSound(null,bitesTheDustPlantedEntity.blockPosition(),SoundEvents.SHIELD_BLOCK,SoundSource.NEUTRAL,1F,1F);
-        bitesTheDustCombatActivateSafe();
-        float finalValue = btdShieldPoints - amount;
-        if (finalValue <= 0) {
-            btdShieldPoints = 0;
-            btdShieldRegenTicks = 20;
-            btdShieldBroken = true;
-        }else {
-            btdShieldCooldown = 10;
-            btdShieldPoints = finalValue;
-            btdShieldRegenTicks = 16;
-        }
-    }
-
-    public void tickBtdGuard() {
-
-        if (btdShieldPoints < maximunBtdShieldPoints) {
-            if (btdShieldBroken) {
-                btdShieldPoints += (maximunBtdShieldPoints / 100f);
-                if (btdShieldPoints > maximunBtdShieldPoints) {
-                    btdShieldPoints = maximunBtdShieldPoints;
-                    btdShieldBroken = false;
-                }
-            }else {
-                if (btdShieldRegenTicks <= 0) {
-                    btdShieldPoints += (maximunBtdShieldPoints / 220f);
-                    if (btdShieldPoints > maximunBtdShieldPoints) { btdShieldPoints = maximunBtdShieldPoints; }
-                }else {
-                    btdShieldRegenTicks--;
-                }
-            }
-        }
-
-        if (btdShieldCooldown > 0) {
-            btdShieldCooldown--;
-        }
-    }
-
-    public boolean catBtdShield() {
-        return !btdShieldBroken && btdShieldPoints > 0;
-    }
-
     // charges resolutions:
     public boolean setPowerKick() {
         this.attackTimeDuring = 0;
@@ -5749,4 +5200,528 @@ public class PowersKillerQueen extends NewPunchingStand {
 
         return true;
     }
- }
+
+    // Bites the dust stuff down here
+
+
+    public void updateMaxBtdTicks(boolean dayMode) {
+        int record = 0;
+        if (dayMode) {
+            dayBitedTheDustinit();
+
+            if (!dayBitedTheDust.isEmpty()) {
+                for (int v : dayBitedTheDust.values()) {
+                    if (v > record) { record = v; }
+                }
+            }
+        } else {
+            bitedTheDustInit();
+
+            if (!bitedTheDust.isEmpty()) {
+                for (int v : bitedTheDust.values()) {
+                    if (v > record) { record = v; }
+                }
+            }
+        }
+
+        syncBTDMaxTicks(record);
+    }
+
+    public int timeOfPlanting = 0;
+
+    public void tryBitesTheDustPlant(StandEntity stand, AABB bb1, AABB bb2) {
+        bb1 = bb1.inflate(0.8F);
+        bb2 = bb2.inflate(0.8F);
+
+        AABB $$2 = bb1.minmax(bb2);
+        List<Entity> $$3 = stand.level().getEntities(stand, $$2);
+
+        float distRecord = 3.0f;
+        LivingEntity target = null;
+
+        for (Entity ent : $$3) {
+            float dist = ent.distanceTo(stand);
+            if (canBitesTheDustPlant(ent) && (dist < distRecord)) {
+                distRecord = dist;
+                target = (LivingEntity)ent;
+            }
+        }
+
+        if (target != null && stand instanceof KillerQueenEntity KQE) {
+            KQE.setPlantedBitesTheDust(true);
+
+            timeOfPlanting = (int)(self.level().getLevelData()).getDayTime();
+
+            if ( self instanceof Player player
+                    && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof KiraPartFourVoice voice) {
+                voice.playTertiaryBomb();
+            }
+
+            bitesTheDustPlantedEntity = target;
+            ((StandUser)target).rdbt$SetBtdPlantedUser(this);
+            saveCombatEntitiesSeconds(target.getPosition(1));
+            btdTicks = 0;
+            btdTicksMax = 0;
+
+
+            this.syncBombStatus(BITES_THE_DUST);
+
+            int cooldown = ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustCombatActivationCooldown;
+
+            if (!(onCooldown(PowerIndex.SKILL_EXTRA_2) && getCooldown(PowerIndex.SKILL_EXTRA_2).time > cooldown)) {
+                this.setCooldown(PowerIndex.SKILL_EXTRA_2, cooldown);
+            }
+            if (!(onCooldown(PowerIndex.SKILL_EXTRA) && getCooldown(PowerIndex.SKILL_EXTRA).time > cooldown)) {
+                this.setCooldown(PowerIndex.SKILL_EXTRA, cooldown);
+            }
+
+            this.setPowerNone();
+            syncActivePower();
+            if (self instanceof ServerPlayer pl) {
+                //S2CPacketUtil.sendCancelSoundPacket(pl, this.self.getId(), BTD_NOISE);
+                S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), BTD_PLANT);
+                S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(), PowersKillerQueen.BTD_ENTITY, bitesTheDustPlantedEntity.getId());
+            }
+
+        }
+    }
+
+    public void saveCombatEntitiesSeconds(Vec3 pos) {
+        float range = ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustRewindRange;
+        combatSavedBTDinit();
+        clearEntitiesSeconds();
+
+        List<Entity> entities = MainUtil.genHitbox(this.self.level(),
+                pos.x(), pos.y(), pos.z(), range, range, range);
+
+        for (Entity ent : entities) {
+            int id = ent.getId();
+            if (ent instanceof StandEntity || !ent.isAlive() || ent.isRemoved()
+                    || this.combatSavedBTD.containsKey(id)) { continue; }
+            SavedSecond second = SavedSecond.saveEntitySecond(ent);
+
+            this.combatSavedBTD.putIfAbsent(ent.getId(), second);
+        }
+    }
+
+    public HashSet<Entity> getDayEntities(Vec3 pos) {
+        float range = ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustRewindRange;
+        combatSavedBTDinit();
+        clearEntitiesSeconds();
+
+        List<Entity> entities = MainUtil.genHitbox(this.self.level(),
+                pos.x(), pos.y(), pos.z(), range, range, range);
+        HashSet<Entity> approved = new HashSet<>();
+        HashSet<Integer> players = new HashSet<>();
+
+        for (Entity ent : entities) {
+            int id = ent.getId();
+            if (ent instanceof StandEntity || !ent.isAlive() || ent.isRemoved()
+                    || approved.contains(id)) { continue; }
+
+            if (ent instanceof Player) {
+                players.add(ent.getId());
+            }
+
+            approved.add(ent);
+        }
+
+        if (ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustDayGlobalRewind) {
+            ServerLevel serverWorld = ((ServerLevel) this.self.level());
+            for (int j = 0; j < serverWorld.players().size(); ++j) {
+                ServerPlayer serverPlayerEntity = ((ServerLevel) this.self.level()).players().get(j);
+
+                if (((ServerLevel) serverPlayerEntity.level()) != serverWorld) { continue; }
+
+                if (!players.contains(serverPlayerEntity.getId())) {
+                    approved.add(serverPlayerEntity);
+                }
+            }
+        }
+
+        return approved;
+    }
+
+    public void clearEntitiesSeconds() {
+        combatSavedBTDinit();
+        this.combatSavedBTD.clear();
+    }
+
+    public int getMaxBitesTheDustDetonations() {
+        return ClientNetworking.getAppropriateConfig().killerQueenSettings.maximunBiteTheDustCombatActivations;
+    }
+
+    public int combatActivations = 0;
+
+    public void bitesTheDustCombatActivateSafe() {
+        if (!onCooldown(PowerIndex.SKILL_EXTRA_2)) {
+            bitesTheDustCombatActivate();
+        }
+    }
+
+    public boolean bitesTheDustCombatActivate() {
+        if (!canBitesTheDustCombat() || !inBitesTheDustMode()) { return false; }
+
+        if (this.isClient()) {
+            btdTicks = 0;
+            return true;
+        }
+
+        if (disabledBTDTicks < 0) { return false; }
+
+        if (combatActivations < getMaxBitesTheDustDetonations() || getMaxBitesTheDustDetonations() == 0)  {
+            combatActivations++;
+            if (self instanceof ServerPlayer PL) {
+                S2CPacketUtil.sendIntPowerDataPacket(PL, BTD_ACTIVATIONS, combatActivations);
+            }
+        }else {return false;}
+
+        int btdCombatActivationCooldown = ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustCombatActivationCooldown;
+        int btdCombatExtraCooldown = ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustCombatCooldownBonus;
+
+        int btdDayCooldown = ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustCombatActivationCooldown;
+
+        this.setCooldown(PowerIndex.SKILL_EXTRA_2, btdCombatActivationCooldown + btdCombatExtraCooldown * combatActivations);
+        this.setCooldown(PowerIndex.SKILL_EXTRA, btdDayCooldown);
+
+        combatSavedBTDinit();
+
+        Entity target = bitesTheDustPlantedEntity;
+
+        if (target == null || target.isRemoved()) {
+            btdDefuseServer();
+            return false;
+        }
+
+        detectWhoBitedTheDust(target, false);
+
+        if (!bitedTheDust.isEmpty()) {
+            if ( self instanceof Player player
+                    && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof KiraPartFourVoice voice) {
+                voice.playBtdActivation();
+            }
+        }
+
+        int rewind = btdTicks;
+
+        btdTicks = 0;
+
+        if (!combatSavedBTD.isEmpty()) {
+            int mandomRewindCooldown = ClientNetworking.getAppropriateConfig().mandomSettings.timeRewindCooldownv2;
+
+            for (int id : this.combatSavedBTD.keySet()) {
+                Entity ent = this.self.level().getEntity(id);
+                if (ent != null && MainUtil.canRewindInTime(ent, this.self)) {
+                    if (ent instanceof PurpleSmokeEntity PSE) {
+                        PSE.timeRewindInteraction(rewind);
+                    }
+
+                    SavedSecond second = combatSavedBTD.get(id);
+
+                    if (second != null) {
+                        Vector3f posPacket = new Vector3f(
+                                (float) second.position.x,
+                                (float) second.position.y,
+                                (float) second.position.z
+                        );
+                        second.loadTime(ent);
+
+                        if (SavedSecond.canTeleportTo(ent.level(), second.position, ent)) {
+                            packetNearby(posPacket, id);
+                        }
+                    }
+
+                    if (ent instanceof LivingEntity LE && LE.isUsingItem()){ LE.stopUsingItem(); }
+
+                    if (ent instanceof Mob mb && !MainUtil.isBossMob(mb)){
+                        mb.getNavigation().stop();
+                        if (!MainUtil.blockConfusionTicks(mb)) {
+                            ((IMob) mb).roundabout$setConfusionTicks(7);
+                        }
+                    }
+
+                    if (!ent.is(this.self) && ent instanceof LivingEntity LE){
+                        StandUser user = ((StandUser)LE);
+                        StandPowers powers = user.roundabout$getStandPowers();
+                        if (powers instanceof PowersMandom PM && !(PM.onCooldown(PowerIndex.SKILL_2) && PM.getCooldown(PowerIndex.SKILL_2).time > mandomRewindCooldown)){
+                            PM.setCooldown(PowerIndex.SKILL_2,mandomRewindCooldown);
+                        } else if (powers instanceof PowersKillerQueen PKQ){
+                            if (!(PKQ.onCooldown(PowerIndex.SKILL_EXTRA_2) && PKQ.getCooldown(PowerIndex.SKILL_EXTRA_2).time > (btdCombatActivationCooldown + (btdCombatExtraCooldown * PKQ.combatActivations)))) {
+                                PKQ.setCooldown(PowerIndex.SKILL_EXTRA_2,(btdCombatActivationCooldown + (btdCombatExtraCooldown * PKQ.combatActivations)));
+                            }
+                            if (!(PKQ.onCooldown(PowerIndex.SKILL_EXTRA) && PKQ.getCooldown(PowerIndex.SKILL_EXTRA).time > btdDayCooldown)) {
+                                PKQ.setCooldown(PowerIndex.SKILL_EXTRA, btdDayCooldown);
+                            }
+
+                            PKQ.translateBitesTheDustTime(btdTicks);
+                        }
+                    }
+
+                    if (ent instanceof Player PL) {
+                        S2CPacketUtil.sendPlaySoundPacket(PL, self.getId(), getBitesTheDustCombatByte());
+                    }
+                }
+            }
+            packetNearby2();
+        }
+
+        this.stopSoundsIfNearby(BTD_PLANT, 100, true);
+
+        if (!target.isAlive()) {
+            btdDefuseServer();
+        }else {
+            saveCombatEntitiesSeconds(target.getPosition(1));
+        }
+
+        return true;
+    }
+
+    public boolean bitesTheDustDayActivate() {
+        if (!canExecuteMoveWithLevel(getBitesTheDustDayLevel()) || !canBitesTheDustDay()) { return false; }
+
+        if (this.isClient()) {
+            btdTicks = 0;
+            return true;
+        }
+
+        Entity target = bitesTheDustPlantedEntity;
+
+        if (target == null || target.isRemoved() || !target.isAlive()) {
+            btdDefuseServer();
+            return false;
+        }
+
+        dayBitedTheDustinit();
+        convertBitedTheDustCombatToDay();
+        detectWhoBitedTheDust(target, true);
+        HashSet<Entity> list = getDayEntities(target.getPosition(1));
+
+        btdTicks = 0;
+
+        int btdCombatActivationCooldown = ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustCombatActivationCooldown;
+        int btdCombatExtraCooldown = ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustCombatCooldownBonus;
+
+        int btdDayCooldown = ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustCombatActivationCooldown +
+                ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustDayCooldownBonus;
+
+
+        this.setCooldown(PowerIndex.SKILL_EXTRA_2, btdCombatActivationCooldown + btdCombatExtraCooldown * combatActivations);
+        this.setCooldown(PowerIndex.SKILL_EXTRA, btdDayCooldown);
+
+        if (!list.isEmpty()) {
+            if ( self instanceof Player player
+                    && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof KiraPartFourVoice voice) {
+                voice.playBtdActivation();
+            }
+
+            int mandomRewindCooldown = ClientNetworking.getAppropriateConfig().mandomSettings.timeRewindCooldownv2;
+
+            for (Entity ent : list) {
+                if (ent != null && MainUtil.canRewindInTime(ent, this.self)) {
+
+                    SavedSecond second = ((IEntityAndData)ent).roundabout$getInitialDaySec();
+
+                    if (second != null) {
+                        Vector3f posPacket = new Vector3f(
+                                (float) second.position.x,
+                                (float) second.position.y,
+                                (float) second.position.z
+                        );
+                        second.loadTime(ent);
+
+                        if (SavedSecond.canTeleportTo(ent.level(), second.position, ent)) {
+                            packetNearby(posPacket, ent.getId());
+                        }
+                    }
+
+                    if (ent instanceof LivingEntity LE && LE.isUsingItem()){ LE.stopUsingItem(); }
+
+                    if (ent instanceof Mob mb && !MainUtil.isBossMob(mb)){
+                        mb.getNavigation().stop();
+                        if (!MainUtil.blockConfusionTicks(mb)) {
+                            ((IMob) mb).roundabout$setConfusionTicks(10);
+                        }
+                    }
+
+                    if (!ent.is(this.self) && ent instanceof LivingEntity LE){
+                        StandUser user = ((StandUser)LE);
+                        StandPowers powers = user.roundabout$getStandPowers();
+                        if (powers instanceof PowersMandom PM && !(PM.onCooldown(PowerIndex.SKILL_2) && PM.getCooldown(PowerIndex.SKILL_2).time > mandomRewindCooldown)){
+                            PM.setCooldown(PowerIndex.SKILL_2,mandomRewindCooldown);
+                        } else if (powers instanceof PowersKillerQueen PKQ){
+                            if (!(PKQ.onCooldown(PowerIndex.SKILL_EXTRA_2) && PKQ.getCooldown(PowerIndex.SKILL_EXTRA_2).time > (btdCombatActivationCooldown + (btdCombatExtraCooldown * PKQ.combatActivations)))) {
+                                PKQ.setCooldown(PowerIndex.SKILL_EXTRA_2,(btdCombatActivationCooldown + (btdCombatExtraCooldown * PKQ.combatActivations)));
+                            }
+                            if (!(PKQ.onCooldown(PowerIndex.SKILL_EXTRA) && PKQ.getCooldown(PowerIndex.SKILL_EXTRA).time > btdDayCooldown)) {
+                                PKQ.setCooldown(PowerIndex.SKILL_EXTRA, btdDayCooldown);
+                            }
+                            PKQ.translateBitesTheDustTime(btdTicks);
+                        }
+                    }
+
+                    if (ent instanceof ServerPlayer SP) {
+                        packetDayMode(SP);
+                        S2CPacketUtil.sendPlaySoundPacket(SP, this.self.getId(), getBitesTheDustDayByte());
+                    }
+                }
+            }
+
+        }
+
+        long dayTime = ((ServerLevel) this.self.level()).getDayTime();
+        long targetDayTime = dayTime - (dayTime % 24000);
+
+        if (ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustDayModeAffectGlobalTime) {
+            ((ServerLevel) this.self.level()).setDayTime(targetDayTime);
+        }
+
+        this.stopSoundsIfNearby(BTD_PLANT, 100, true);
+
+        syncBombStatus(BITES_THE_DUST_BIGGER);
+
+        return true;
+    }
+
+    public int disabledBTDTicks = 0;
+
+    public void translateBitesTheDustTime(int otherBitesTheDust) {
+        if (currentBombStatus == BITES_THE_DUST) {
+
+            int difference = btdTicks - otherBitesTheDust;
+            if (difference >= 0) {
+                btdTicks = difference;
+            }else {
+                btdDefuseServer();
+                btdTicks = -1;
+            }
+
+            if (self instanceof ServerPlayer PL) {
+                S2CPacketUtil.sendIntPowerDataPacket(PL, BTD_TICKS_DESACTIVATED, btdTicks + disabledBTDTicks);
+            }
+        }
+    }
+
+    public void mandomInteraction() {
+        if (inBitesTheDustMode()) {
+            int difference = btdTicks - 120 + disabledBTDTicks;
+            if (difference >= 0) {
+                btdTicks = difference;
+            }else {
+                btdTicks = -1;
+                btdDefuseServer();
+            }
+            if (self instanceof ServerPlayer PL) {
+                S2CPacketUtil.sendIntPowerDataPacket(PL, BTD_TICKS_DESACTIVATED, btdTicks + disabledBTDTicks);
+            }
+        }
+    }
+
+    public void convertBitedTheDustCombatToDay() {
+        bitedTheDustInit();
+        dayBitedTheDustinit();
+        int dayTime = ((int)this.self.level().getDayTime()) % 24000;
+        if (!bitedTheDust.isEmpty()) {
+            for (int id : bitedTheDust.keySet()) {
+                int convert = this.btdTicks - bitedTheDust.get(id);
+                int conversionResult = dayTime + convert;
+                dayBitedTheDust.put(id, conversionResult);
+            }
+            bitedTheDust.clear();
+        }
+    }
+
+
+    public void detectWhoBitedTheDust(Entity target, boolean dayMode) {
+        Vec3 pos = target.getPosition(1);
+
+        List<Entity> entities = MainUtil.genHitbox(target.level(),
+                pos.x(), pos.y(), pos.z(), btdRange, btdRange, btdRange);
+
+        for (Entity ent : entities) {
+            if (ent instanceof Mob || ent instanceof Player) {
+                LivingEntity LE = (LivingEntity) ent;
+                if (LE.isAlive() && !LE.isRemoved() && LE != target
+                        && !(LE instanceof StandEntity) && LE != this.getSelf() && LE.hasLineOfSight(target)) {
+
+                    int id = LE.getId();
+                    if (dayMode) {
+                        int dayTime = ((int)this.self.level().getDayTime()) % 24000;
+                        dayBitedTheDustinit();
+                        if (dayBitedTheDust.containsKey(id)) {
+                            dayBitedTheDust.replace(id, dayTime);
+                        } else {
+                            dayBitedTheDust.put(id, dayTime);
+                        }
+                    }else{
+                        bitedTheDustInit();
+                        if (bitedTheDust.containsKey(id)) {
+                            bitedTheDust.replace(id, this.btdTicks);
+                        } else {
+                            bitedTheDust.put(id, this.btdTicks);
+                        }
+                    }
+
+                    updateMaxBtdTicks(dayMode);
+                }
+            }
+        }
+    }
+
+
+
+
+
+    public boolean inBitesTheDustMode() {
+        return this.currentBombStatus == BITES_THE_DUST || this.currentBombStatus == BITES_THE_DUST_BIGGER;
+    }
+
+
+    // bites the dust guarding system
+    private final float maximunBtdShieldPoints = getNormalMaxGuardPoints() + 2.5f;
+    public float btdShieldPoints = maximunBtdShieldPoints;
+    public int btdShieldRegenTicks = 0;
+    public boolean btdShieldBroken = false;
+    public int btdShieldCooldown = 0;
+
+    public void btdGuardDamage(float amount) {
+        if (btdShieldCooldown > 0) { return; }
+        bitesTheDustPlantedEntity.level().playSound(null,bitesTheDustPlantedEntity.blockPosition(),SoundEvents.SHIELD_BLOCK,SoundSource.NEUTRAL,1F,1F);
+        bitesTheDustCombatActivateSafe();
+        float finalValue = btdShieldPoints - amount;
+        if (finalValue <= 0) {
+            btdShieldPoints = 0;
+            btdShieldRegenTicks = 20;
+            btdShieldBroken = true;
+        }else {
+            btdShieldCooldown = 10;
+            btdShieldPoints = finalValue;
+            btdShieldRegenTicks = 16;
+        }
+    }
+
+    public void tickBtdGuard() {
+
+        if (btdShieldPoints < maximunBtdShieldPoints) {
+            if (btdShieldBroken) {
+                btdShieldPoints += (maximunBtdShieldPoints / 100f);
+                if (btdShieldPoints > maximunBtdShieldPoints) {
+                    btdShieldPoints = maximunBtdShieldPoints;
+                    btdShieldBroken = false;
+                }
+            }else {
+                if (btdShieldRegenTicks <= 0) {
+                    btdShieldPoints += (maximunBtdShieldPoints / 220f);
+                    if (btdShieldPoints > maximunBtdShieldPoints) { btdShieldPoints = maximunBtdShieldPoints; }
+                }else {
+                    btdShieldRegenTicks--;
+                }
+            }
+        }
+
+        if (btdShieldCooldown > 0) {
+            btdShieldCooldown--;
+        }
+    }
+
+    public boolean catBtdShield() { return !btdShieldBroken && btdShieldPoints > 0;}
+}
