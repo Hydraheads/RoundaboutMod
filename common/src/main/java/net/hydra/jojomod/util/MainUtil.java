@@ -1986,7 +1986,7 @@ public class MainUtil {
     }
 
     public static float gasDamageMultiplier() {
-        return (float) (0.82F * (ClientNetworking.getAppropriateConfig().itemSettings.gasolineExplosionDamage * 0.01));
+        return (float) (0.87F * (ClientNetworking.getAppropriateConfig().itemSettings.gasolineExplosionDamage * 0.01));
     }
 
     public static void makeBleed(Entity entity, int level, int ticks, Entity source) {

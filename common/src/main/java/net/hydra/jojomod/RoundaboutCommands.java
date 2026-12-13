@@ -10,12 +10,14 @@ import net.hydra.jojomod.event.index.PacketDataIndex;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.SpinUser;
+import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.fates.powers.AbilityScapeBasis;
 import net.hydra.jojomod.fates.powers.ZombieFate;
 import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.stand.powers.PowersJustice;
+import net.hydra.jojomod.stand.powers.PowersKingCrimson;
 import net.hydra.jojomod.stand.powers.PowersTheWorld;
 import net.hydra.jojomod.item.MaxStandDiscItem;
 import net.hydra.jojomod.item.ModItems;
@@ -486,6 +488,10 @@ public class RoundaboutCommands {
                     ((IPlayerEntity) PE).roundabout$setPurpleHazePods((byte) 6);
                     S2CPacketUtil.syncPurpleHazePods((ServerPlayer) PE, (byte) 6);
 
+                    StandPowers powers = ((StandUser) PE).roundabout$getStandPowers();
+                    if (powers instanceof PowersKingCrimson pcc){
+                        pcc.skipFatigue = 0;
+                    }
                 }
 
             }
