@@ -103,10 +103,10 @@ public class PowersSilverChariot extends NewPunchingStand {
             SILVER_CHARIOT_ARMOURED = 94,
             SILVER_CHARIOT_HAS_RAPIER = 95,
             SILVER_CHARIOT_REGAINING_ARMOUR_FROM_DESUMMON = 96,
-            SILVER_CHARIOT_PILOT_DODGE = 98,
-            SILVER_CHARIOT_STATUE_CUTTING_UPDATE_COMPLETE = 100,
-            SILVER_CHARIOT_ARM_SUMMON = 102,
-            SILVER_CHARIOT_ARM_SUMMON_ATTACK = 103;
+            SILVER_CHARIOT_PILOT_DODGE = 97,
+            SILVER_CHARIOT_STATUE_CUTTING_UPDATE_COMPLETE = 98,
+            SILVER_CHARIOT_ARM_SUMMON = 99,
+            SILVER_CHARIOT_WALL_JUMP = 100;
 
     public static final byte
             SKILL_SILVER_CHARIOT_SWORD_SHOOT_INDEX = PowerIndex.SKILL_4;
@@ -1211,7 +1211,11 @@ public class PowersSilverChariot extends NewPunchingStand {
 
     @Override
     public void playSummonSound() {
-        super.playSummonSound();
+        // super.playSummonSound();
+        if (this.self.isCrouching() || hasHandsOut() || getArmSummonActive()){
+            return;
+        }
+        playStandUserOnlySoundsIfNearby(this.getSummonSound(), 10, false,false);
     }
 
     @Override
@@ -1812,7 +1816,7 @@ public class PowersSilverChariot extends NewPunchingStand {
 
     @Override
     public boolean canSummonStandAsEntity() {
-        if (hasArmsOut) {
+        if (hasArmsOut || armSummonActive) {
             return false;
         }
         return super.canSummonStandAsEntity();
@@ -2555,7 +2559,8 @@ public class PowersSilverChariot extends NewPunchingStand {
             }
             case SKILL_3_CROUCH_GUARD -> {
                 // Might implement another ability here
-                tryToDashClient();
+                // tryToDashClient();
+                armSummonClient();
             }
             case SKILL_4_NORMAL -> {
                 // TODO: Implement rapier shot ability
@@ -2934,7 +2939,7 @@ public class PowersSilverChariot extends NewPunchingStand {
         if (onCooldown(SKILL_SILVER_CHARIOT_SWORD_SHOOT_INDEX)) {
             // return;
         }
-        if (hasArmsOut && !onCooldown(SKILL_SILVER_CHARIOT_SWORD_SHOOT_INDEX)) {
+        if ((hasArmsOut || armSummonActive) && !onCooldown(SKILL_SILVER_CHARIOT_SWORD_SHOOT_INDEX)) {
             if (keyIsDown) {
                 if (activePowerPhase == 0) {
                     this.tryPower(PowerIndex.ATTACK);
@@ -3297,6 +3302,14 @@ public class PowersSilverChariot extends NewPunchingStand {
         if (vaultOrFallBraceFails()) {
             dash();
         }
+    }
+
+    @Override
+    public boolean canFallBrace() {
+        if (getArmSummonActive()) {
+            return false;
+        }
+        return super.canFallBrace();
     }
 
     public void silverChariotPilotDodgeClient() {
@@ -4421,7 +4434,7 @@ public class PowersSilverChariot extends NewPunchingStand {
         if (isRegainingArmourFromDesummon()) {
             return false;
         }
-        if (hasArmsOut) {
+        if (hasArmsOut || armSummonActive) {
             setAttack();
             return false;
         }
@@ -5693,6 +5706,9 @@ public class PowersSilverChariot extends NewPunchingStand {
                 if (standEntity != null) {
                     standEntity.forceDespawn(true);
                 }
+                if (!this.self.isCrouching()) {
+                    playStandUserOnlySoundsIfNearby(SUMMON_ARM_SOUND, 10, true, false);
+                }
             }
             armSummonActive = !armSummonActive;
             saveDiscAndSync();
@@ -5760,8 +5776,8 @@ public class PowersSilverChariot extends NewPunchingStand {
     public void addAdditionalSaveData(CompoundTag $$0) {
         super.addAdditionalSaveData($$0);
         $$0.putBoolean("armSummonActive", armSummonActive);
-        $$0.putBoolean("hasArmsOut",hasArmsOut);
-        $$0.putBoolean("isRenderingArms",isRenderingArms);
+        // $$0.putBoolean("hasArmsOut",hasArmsOut);
+        // $$0.putBoolean("isRenderingArms",isRenderingArms);
         // $$0.putBoolean("armoured", armoured);
     }
 
@@ -5771,13 +5787,13 @@ public class PowersSilverChariot extends NewPunchingStand {
         if ($$0.contains("armSummonActive")) {
             armSummonActive = $$0.getBoolean("armSummonActive");
         }
+        /*
         if ($$0.contains("hasArmsOut")) {
             hasArmsOut = $$0.getBoolean("hasArmsOut");
         }
         if ($$0.contains("isRenderingArms")) {
             isRenderingArms = $$0.getBoolean("isRenderingArms");
         }
-        /*
         if ($$0.contains("armoured")) {
             armoured = $$0.getBoolean("armoured");
         }

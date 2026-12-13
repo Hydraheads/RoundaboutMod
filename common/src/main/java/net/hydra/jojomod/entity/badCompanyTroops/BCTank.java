@@ -27,6 +27,7 @@ public class BCTank extends BCTroop{
     }
 
     private static final EntityDataAccessor<Byte> CURRENT_ANIM = SynchedEntityData.defineId(BCTank.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Boolean> IS_MINING = SynchedEntityData.defineId(BCTank.class, EntityDataSerializers.BOOLEAN);
 
 
     protected int getDirectionToWalkTicks() { return 50; }
@@ -40,6 +41,12 @@ public class BCTank extends BCTroop{
     public byte getAnim() {
         return this.entityData.get(CURRENT_ANIM);
     }
+    public void setIsMining(boolean value) {
+        this.entityData.set(IS_MINING, value);
+    }
+    public boolean getIsMining() {
+        return this.entityData.get(IS_MINING);
+    }
 
     public final static float width = 0.4f;
     public final static float height = 0.32f;
@@ -48,6 +55,7 @@ public class BCTank extends BCTroop{
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(CURRENT_ANIM, IDLE);
+        this.entityData.define(IS_MINING, false);
     }
 
     @Override
@@ -61,7 +69,7 @@ public class BCTank extends BCTroop{
 
     }
 
-    public float getMaxShootDistance() { return 6.5F; }
+    public float getMaxShootDistance() { return 5.5F; }
 
     public void shootSingleBulletAtPosition(Vec3 positionShoot, Vec3 targetPosition) {
         BadCompanyTankMisselEntity bullet = new BadCompanyTankMisselEntity(level(), getUser());
@@ -76,7 +84,8 @@ public class BCTank extends BCTroop{
     public SoundEvent getFireSound() { return ModSounds.BC_BUNDLE_SHOT_EVENT; }
 
     public float getFireSoundVolume() { return 1.2F; }
-    public int getFireCooldownMax() { return 6; }
+    public int getFireCooldownMax() { return 18; }
     public float getFireSoundPitch() { return 1f; }
-    protected int getRechargeTime() { return 70; }
+    protected int getRechargeTime() { return 90; }
+    public int getBulletsAmount() { return 8; }
 }

@@ -85,7 +85,7 @@ public class SilverChariotArmsLayer<T extends LivingEntity, A extends HumanoidMo
             arms.rightArm().setPos(1.1F, -1.0F, 0.0F);
             arms.leftArm().setPos(-1.1F, -1.0F, 0.0F);
 
-            if (SU.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PSC.hasHandsOut() && PowerTypes.hasStandActive(entity)) {
+            if (SU.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && (PSC.hasHandsOut() || PSC.getArmSummonActive()) && PowerTypes.hasStandActive(entity)) {
                 // Has to use the left arm for part 5 skins
                 if (SilverChariotEntity.isPart5Skin(skin) || (entity instanceof Player player && player.getMainArm() == HumanoidArm.LEFT)) {
                     poseStack.pushPose();

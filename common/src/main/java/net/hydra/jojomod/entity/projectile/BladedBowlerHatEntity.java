@@ -26,6 +26,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -312,7 +313,7 @@ public class BladedBowlerHatEntity extends AbstractArrow {
                 return;
             if ($$1 instanceof PrimedTnt)
                 return;
-            float $$2 = 4.0F;
+            float $$2 = 5.5F;
             if ($$1 instanceof Player){
                 $$2*=1.3F;
             }
@@ -331,7 +332,7 @@ public class BladedBowlerHatEntity extends AbstractArrow {
                 }
             }
 
-            if ($$1.hurt($$5, $$2)) {
+            if (didHurt || $$1.hurt($$5, $$2)) {
                 if ($$1.getType() == EntityType.ENDERMAN) {
                     return;
                 }
@@ -343,6 +344,10 @@ public class BladedBowlerHatEntity extends AbstractArrow {
                     }
 
                     this.doPostHurtEffects($$7);
+
+                    if (!($$1 instanceof Creeper)){
+                        $$7.addEffect(new MobEffectInstance(ModEffects.CRIPPLED, (40 + critBounceCount*20), 0));
+                    }
                 }
             }
 
@@ -360,6 +365,7 @@ public class BladedBowlerHatEntity extends AbstractArrow {
             }
         }
 
+        boolean didHurt = false;
         public float addSkyAndBounceDamage(Entity target, float damage){
 
             if (critBounceCount == 1) {
@@ -378,7 +384,8 @@ public class BladedBowlerHatEntity extends AbstractArrow {
 
                 float healthBefore = livingEntity.getHealth();
 
-                boolean didHurt = livingEntity.hurt(ModDamageTypes.of(level(), ModDamageTypes.BLADED_BOWLER_HAT, this, getOwner()), damage);
+                didHurt = livingEntity.hurt(ModDamageTypes.of(level(), ModDamageTypes.BLADED_BOWLER_HAT, this, getOwner()), damage);
+
 
                 float healthAfter = livingEntity.getHealth();
 

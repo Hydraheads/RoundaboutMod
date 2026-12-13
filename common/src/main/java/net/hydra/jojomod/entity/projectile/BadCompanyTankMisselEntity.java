@@ -282,7 +282,7 @@ public class BadCompanyTankMisselEntity extends AbstractArrow  implements ITrail
         }
 
         float degrees = MainUtil.getLookAtEntityYaw(this, $$1);
-        float force = 1.15F;
+        float force = 0.95F;
 
 
         Entity $$4 = this.getOwner();
@@ -292,7 +292,7 @@ public class BadCompanyTankMisselEntity extends AbstractArrow  implements ITrail
         }
 
 
-        float damage =  1.25f;
+        float damage =  0.85f;
 
 
         if ($$1.hurt($$5,damage)) {

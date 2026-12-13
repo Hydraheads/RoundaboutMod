@@ -220,7 +220,6 @@ public class KnifeEntity extends AbstractArrow {
 
             if ($$4 instanceof LivingEntity LE) {
                 LE.setLastHurtMob($$1);
-                PowersKillerQueen.handleProjectileContact(this, LE);
                 PowersGoldExperience.applyTreeImbueOnProjectileHit(this, $$1);
             }
                 if (MainUtil.getMobBleed($$1)){
@@ -231,6 +230,7 @@ public class KnifeEntity extends AbstractArrow {
             }
 
             if ($$1 instanceof LivingEntity $$7) {
+                PowersKillerQueen.handleProjectileContact(this, $$7);
                 $$1.setDeltaMovement($$1.getDeltaMovement().multiply(0.4,0.4,0.4));
                 if ($$4 instanceof LivingEntity) {
                     EnchantmentHelper.doPostHurtEffects($$7, $$4);
@@ -244,9 +244,8 @@ public class KnifeEntity extends AbstractArrow {
             }
             this.playSound($$6, 1.0F, (this.random.nextFloat() * 0.2F + 0.9F));
             this.discard();
-        }
-        else if ($$4 instanceof LivingEntity) {
-            PowersKillerQueen.handleProjectileFail(this);
+        } else  {
+            //PowersKillerQueen.handleProjectileFail(this);
         }
 
     }
