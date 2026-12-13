@@ -471,8 +471,14 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     @Override
     public void onStandSwitch() {
-        if (!this.self.level().isClientSide() && standArrow != null && !standArrow.isEmpty()) {
-            giveStandArrowBack();
+        if (!this.self.level().isClientSide()) {
+            if (this.activeImbuedItemId != null) {
+                clearPreviousImbuedItem(this.activeImbuedItemId);
+                this.activeImbuedItemId = null;
+            }
+            if (standArrow != null && !standArrow.isEmpty()) {
+                giveStandArrowBack();
+            }
         }
         super.onStandSwitch();
     }
@@ -2443,7 +2449,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
     }
 
     public void onPlayerHurt(Player PL, DamageSource src, float damage) {
-        if (damage > 0.0F) {
+        if (damage > 0.0F && PL != this.getSelf()) {
             grantResolve(ResolveSource.DEAL_PLAYER_DAMAGE, damage * ResolveSource.DEAL_PLAYER_DAMAGE.amount);
         }
     }
