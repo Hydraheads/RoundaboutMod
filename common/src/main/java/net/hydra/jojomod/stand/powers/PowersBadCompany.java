@@ -223,7 +223,7 @@ public class PowersBadCompany extends NewDashPreset {
     private boolean isHelicopter() { return currentMode == HELICOPTER;}
     private boolean isTank() { return currentMode == TANK;}
 
-    private BCTank selectedTank = null;
+    public BCTank selectedTank = null;
 
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
@@ -347,9 +347,10 @@ public class PowersBadCompany extends NewDashPreset {
 
         if (targetTank != null) {
             if (selectedTank == targetTank) {
+                if (selectedTank.getIsMining()) {
+                    tryIntPowerPacket(PowerIndex.POWER_2_SNEAK, selectedTank.getId());
+                }
                 selectedTank = null;
-            }else if (selectedTank.getIsMining()) {
-                tryIntPowerPacket(PowerIndex.POWER_2_SNEAK, selectedTank.getId());
             }else {
                 selectedTank = targetTank;
             }
@@ -655,6 +656,12 @@ public class PowersBadCompany extends NewDashPreset {
 
     public boolean tryIntPower(int move, boolean forced, int chargeTime){
         if (move == PowerIndex.POWER_2) { summonTroop((byte)chargeTime); }
+        if (move == PowerIndex.POWER_2_SNEAK) {
+            Entity ent = self.level().getEntity(chargeTime);
+            if (ent instanceof BCTank tank) {
+                tank.setIsMining(!tank.getIsMining());
+            }
+        }
 
         return super.tryIntPower(move, forced, chargeTime);
     }
