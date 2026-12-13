@@ -906,7 +906,6 @@ public class PowersPlanetWaves extends NewDashPreset {
                 return eastFacingYaw;
             }
         } else {
-            System.out.println(verticalFacingRot());
             return verticalFacingRot();
         }
         return 0;
