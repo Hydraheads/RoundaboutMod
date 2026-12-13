@@ -55,6 +55,8 @@ public class PWBigMeteorRenderer extends EntityRenderer<PWBigMeteorEntity> {
         poseStack.mulPose(Axis.YP.rotationDegrees(yaw));
         poseStack.mulPose(Axis.XP.rotationDegrees(pitch));
 
+        this.model.setLayerRotation((float) Math.toRadians(90.0F), 0.0F, -2.5F, 0.0F);
+
         float scale = entity.getMeteorScale();
         float finalScale = 3.5f * scale;
         poseStack.scale(finalScale, finalScale, finalScale);
