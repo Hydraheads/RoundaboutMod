@@ -620,6 +620,19 @@
       "roundabout:requiem_muda"
     ]
   },
+  "ger_block_grab": {
+    "subtitle": "sounds.roundabout.block_grab",
+    "sounds": [
+      "roundabout:ger_laser_windup"
+    ]
+  },
+  "ger_block_throw": {
+    "subtitle": "sounds.roundabout.block_throw",
+    "sounds": [
+      "roundabout:ger_beam1",
+      "roundabout:ger_beam2"
+    ]
+  },
   "ge_ps2_muda_rush": {
     "subtitle": "sounds.roundabout.the_world_muda",
     "sounds": [

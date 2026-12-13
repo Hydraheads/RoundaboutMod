@@ -1233,6 +1233,10 @@ public class ForgeSounds {
             register(ModSounds.RTZ_SHORT, ModSounds.RTZ_SHORT_ID);
     public static final RegistryObject<SoundEvent> GE_REQUIEM_ARROW =
             register(ModSounds.GE_REQUIEM_ARROW, ModSounds.GE_REQUIEM_ARROW_ID);
+    public static final RegistryObject<SoundEvent> GER_BLOCK_GRAB =
+            register(ModSounds.GER_BLOCK_GRAB, ModSounds.GER_BLOCK_GRAB_ID);
+    public static final RegistryObject<SoundEvent> GER_BLOCK_THROW =
+            register(ModSounds.GER_BLOCK_THROW, ModSounds.GER_BLOCK_THROW_ID);
 
     public static final RegistryObject<SoundEvent> GIORNO_IDLE =
             register(ModSounds.GIORNO_IDLE, ModSounds.GIORNO_IDLE_ID);
