@@ -3220,7 +3220,13 @@ public class PowersKillerQueen extends NewPunchingStand {
             this.setActivePower(PowerIndex.POWER_2);
 
             if (hasHandsOut()) {
-                playSoundsIfNearby(MOB_PLANT_WINDUP_QUIETER, 27, false);
+                if (ClientNetworking.getAppropriateConfig().killerQueenSettings.sneakyKilling) {
+                    if (self instanceof Player PL) {
+                        S2CPacketUtil.sendPlaySoundPacket(PL, self.getId(), MOB_PLANT_WINDUP_QUIETER);
+                    }
+                }else {
+                    playSoundsIfNearby(MOB_PLANT_WINDUP_QUIETER, 27, false);
+                }
             }else {
                 playSoundsIfNearby(MOB_PLANT_WINDUP, 32, false);
             }

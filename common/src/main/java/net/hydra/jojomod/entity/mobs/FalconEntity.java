@@ -21,6 +21,7 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
@@ -216,9 +217,30 @@ public class FalconEntity extends ShoulderRidingEntity implements VariantHolder<
         return !this.onGround();
     }
 
-    public boolean isPlaning() {return flyingTicks >= 25; }
+    public boolean isPlaning() {
+        if (getNavigation().isInProgress()) {
+            if (distanceToSqr(getNavigation().getTargetPos().getCenter()) < 3) {
+                return false;
+            }
+        }
+
+        return flyingTicks >= 25;
+    }
 
     protected void checkFallDamage(double p_29370_, boolean p_29371_, BlockState p_29372_, BlockPos p_29373_) {
+    }
+
+
+    public double getAttributeValue(Attribute $$0) {
+        if ($$0.equals(Attributes.FLYING_SPEED)) {
+            if (isPlaning()) {
+                int timeFlying = Math.min(flyingTicks - 25, 30);
+                double mult = ((double)timeFlying)/30.0;
+
+                return this.getAttributes().getValue($$0) * (1.0 + 0.35*mult);
+            }
+        }
+        return this.getAttributes().getValue($$0);
     }
 
 
