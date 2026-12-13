@@ -1,5 +1,6 @@
 package net.hydra.jojomod.entity.projectile;
 
+import net.hydra.jojomod.block.GlassDoorBlock;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.models.projectile.PWMeteorModel;
 import net.hydra.jojomod.entity.FireProjectile;
@@ -42,6 +43,8 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.world.level.block.StainedGlassPaneBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 
@@ -465,8 +468,8 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
             if (this.level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)) {
                 BlockPos pos = hit.getBlockPos();
                 BlockState state = this.level().getBlockState(pos);
-                if (state.getBlock() instanceof net.minecraft.world.level.block.AbstractGlassBlock) {
-                    this.level().destroyBlock(pos, true);
+                if (state.getBlock() instanceof net.minecraft.world.level.block.AbstractGlassBlock || state.getBlock() instanceof IronBarsBlock || state.getBlock() instanceof GlassDoorBlock) {
+                    this.level().destroyBlock(pos, false);
                 }
             }
             checkEntityCollisionThroughBlock();
@@ -568,7 +571,7 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
                 && target instanceof LivingEntity living
                 && ((StandUser) user).roundabout$getStandPowers() instanceof PowersPlanetWaves PPW) {
 
-            getEntity(living, PPW, user);
+            getEntity(living, user);
 
             radialExplosion(living);
 
@@ -607,7 +610,7 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
                 }
 
                 if (mainTarget != null) {
-                    getEntity(mainTarget, PPW, user);
+                    getEntity(mainTarget, user);
                 }
 
                 List<Entity> entityList = DamageHandler.genHitbox(user, this.getX(), this.getY(),
@@ -616,7 +619,7 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
                 for (Entity value : entityList) {
                     if (value == this || value == user || (mainTarget != null && value.is(mainTarget))) continue;
                     if (value.isPickable()) {
-                        getEntity(value, PPW, user);
+                        getEntity(value, user);
                     }
                 }
             }
@@ -634,12 +637,17 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
         }
     }
 
-    public boolean isTrackingUser() {
-        return trackingUser;
+    public float getFireballDamage(Entity entity){
+        if(entity instanceof Player || MainUtil.isBossMob(entity)) {
+            return 2.5F;
+        } else {
+            return 3.5F;
+        }
     }
-    public void getEntity(Entity gotten, PowersPlanetWaves PPW, LivingEntity user) {
+
+    public void getEntity(Entity gotten, LivingEntity user) {
         if (gotten != null && (gotten.getId() != getUserID() || punishesOwner)) {
-            float dmg = PPW.getFireballDamage(gotten);
+            float dmg = getFireballDamage(gotten);
             if (wasEverTracked) {
                 dmg = dmg / 3F;
             }
@@ -661,7 +669,11 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
                         Mth.sin(-17 * ((float) Math.PI / 180)),
                         -Mth.cos(degrees * ((float) Math.PI / 180)));
                 if (gotten instanceof LivingEntity LE) {
-                    PPW.addEXP(5, LE);
+                    if (user != null &&
+                            ((StandUser) user).roundabout$getStandPowers()
+                                    instanceof PowersPlanetWaves PPW) {
+                        PPW.addEXP(5, LE);
+                    }
                     MainUtil.makeBleed(LE, 1, 100, gotten);
 
                     LE.setSecondsOnFire(4);

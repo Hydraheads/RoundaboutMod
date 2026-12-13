@@ -129,32 +129,6 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
         return false;
     }
 
-    public void setOldPosAndRot2() {
-        if (storeVec != null) {
-            double $$0 = storeVec.x();
-            double $$1 = storeVec.y();
-            double $$2 = storeVec.z();
-            this.xo = $$0;
-            this.yo = $$1;
-            this.zo = $$2;
-            this.xOld = $$0;
-            this.yOld = $$1;
-            this.zOld = $$2;
-            this.yRotO = this.getYRot();
-            this.xRotO = this.getXRot();
-        }
-    }
-
-    public double renderRotation = 0;
-    public double lastRenderRotation = 0;
-
-    public void setRenderRotation(double rotation) {
-        lastRenderRotation = renderRotation;
-        renderRotation = rotation;
-    }
-
-    public Vec3 storeVec;
-
     public void setUser(LivingEntity User) {
         standUser = User;
         this.getEntityData().set(USER_ID, User.getId());
@@ -653,12 +627,19 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
 
         processingExplosion = false;
     }
+    public float getBigFireballDamage(Entity entity){
+        if(entity instanceof Player || MainUtil.isBossMob(entity)) {
+            return 6F;
+        } else {
+            return 8F;
+        }
+    }
     public void getEntity(Entity gotten, LivingEntity user) {
         if (gotten == standUser || gotten == this.getOwner()) {
             return;
         }
         if (gotten != null && gotten.getId() != getUserID()) {
-            float dmg = 7f;
+            float dmg = getBigFireballDamage(gotten);
             float strength = 1.55F;
             if (!(user instanceof Player) && !(user instanceof Monster)) {
                 if (!(gotten instanceof Monster)) {
