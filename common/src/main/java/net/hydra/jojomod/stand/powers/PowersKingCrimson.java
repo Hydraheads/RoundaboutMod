@@ -3188,6 +3188,7 @@ public class PowersKingCrimson extends BlockGrabPreset {
             if (instance != null){
                 if (instance.getDuration() > 0) {
                     isBigOuchie = instance.getAmplifier() > 0;
+                    bloodTime = 60;
                     bloodTime += instance.getDuration();
                 }
             }
