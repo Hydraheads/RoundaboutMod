@@ -3557,7 +3557,10 @@ public class PowersGoldExperience extends BlockGrabPreset {
         Direction wallFace = facing.getOpposite();
 
         BlockPos startPos = this.self.blockPosition().below();
+        BlockState vineState = ModBlocks.GE_VINE.defaultBlockState()
+                .setValue(VineBlock.getPropertyForFace(facing), true);
         boolean createdAny = false;
+        int lowestVineOffset = Integer.MAX_VALUE;
 
         // loop for 30 blocks, or until you hit a non-valid block. whichever happens first.
         for (int i = 0; i < 30; i++) {
@@ -3568,15 +3571,44 @@ public class PowersGoldExperience extends BlockGrabPreset {
             BlockState wallState = level.getBlockState(wallPos);
 
             if (airState.canBeReplaced() && VineBlock.isAcceptableNeighbour(level, wallPos, facing)) {
-                BlockState vineState = ModBlocks.GE_VINE.defaultBlockState()
-                        .setValue(VineBlock.getPropertyForFace(facing), true);
-
                 if (level.setBlock(currentAirPos, vineState, 3)) {
                     // Schedule despawn tick on the custom GE_VINE block
                     level.scheduleTick(currentAirPos, ModBlocks.GE_VINE, 600);
                     createdAny = true;
+                    if (i < lowestVineOffset) {
+                        lowestVineOffset = i;
+                    }
                 }
             } else if (i > 2) {
+                break;
+            }
+        }
+
+        // extend down up to 20 blocks
+        int downStart = (lowestVineOffset != Integer.MAX_VALUE) ? (lowestVineOffset - 1) : 2;
+        for (int i = downStart; i >= -20; i--) {
+            BlockPos currentAirPos = startPos.above(i);
+            BlockState airState = level.getBlockState(currentAirPos);
+
+            if (airState.is(ModBlocks.GE_VINE)) {
+                continue;
+            }
+            if (!airState.canBeReplaced()) {
+                break;
+            }
+
+            BlockPos wallPos = currentAirPos.relative(facing);
+            BlockState aboveState = level.getBlockState(currentAirPos.above());
+            boolean hasWallSupport = VineBlock.isAcceptableNeighbour(level, wallPos, facing);
+            boolean hasVineAbove = aboveState.is(ModBlocks.GE_VINE)
+                    && aboveState.getValue(VineBlock.getPropertyForFace(facing));
+
+            if (hasWallSupport || hasVineAbove) {
+                if (level.setBlock(currentAirPos, vineState, 3)) {
+                    level.scheduleTick(currentAirPos, ModBlocks.GE_VINE, 600);
+                    createdAny = true;
+                }
+            } else if (i <= 0) {
                 break;
             }
         }
