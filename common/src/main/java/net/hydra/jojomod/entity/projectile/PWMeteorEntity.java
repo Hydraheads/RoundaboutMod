@@ -639,9 +639,9 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
 
     public float getFireballDamage(Entity entity){
         if(entity instanceof Player || MainUtil.isBossMob(entity)) {
-            return 2.5F;
+            return 1.5F;
         } else {
-            return 3.5F;
+            return 3F;
         }
     }
 
