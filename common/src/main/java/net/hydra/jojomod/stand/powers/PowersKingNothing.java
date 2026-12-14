@@ -495,8 +495,8 @@ public class PowersKingNothing extends NewDashPreset {
             if (normalXIcon) {
                 setSkillIcon(context, x, y, 2, StandIcons.KING_NOTHING_PHASE_ITEM, PowerIndex.SKILL_2_SNEAK);
             }
-            setSkillIcon(context, x, y, 3, StandIcons.KING_NOTHING_FORM_PREDICT, PowerIndex.SKILL_3);
-            setSkillIcon(context, x, y, 4, StandIcons.KING_NOTHING_TRACKING_CONFIG, PowerIndex.NO_CD);
+            setSkillIcon(context, x, y, 3, StandIcons.KING_NOTHING_TRACKING_CONFIG, PowerIndex.NO_CD);
+            setSkillIcon(context, x, y, 4, StandIcons.KING_NOTHING_FORM_PREDICT, PowerIndex.SKILL_3);
         }
         else {
             if (normalZIcon) {
@@ -528,14 +528,20 @@ public class PowersKingNothing extends NewDashPreset {
                 }
             }
             case 3 -> {
-                if ((isHoldingSneak() && (isTrackingItem() || isTrackingMemorizedScent()
-                        || !(hasFormPrediction(getSelf().getMainHandItem()))))) {
+                if ((isHoldingSneak() && (isPhasing() || isTrackingItem() || isTrackingMemorizedScent()))) {
                     return true;
                 }
             }
             case 4 -> {
-                if (isPhasing() || isTrackingItem() || isTrackingMemorizedScent()) {
-                    return true;
+                if (isHoldingSneak()){
+                    if ((isTrackingItem() || isTrackingMemorizedScent()
+                            || !(hasFormPrediction(getSelf().getMainHandItem())))){
+                        return true;
+                    }
+                } else {
+                    if (isPhasing() || isTrackingItem() || isTrackingMemorizedScent()) {
+                        return true;
+                    }
                 }
             }
         }
@@ -592,33 +598,33 @@ public class PowersKingNothing extends NewDashPreset {
                     slot = 3;
                 }
                 case 6 -> {
-                    nameStr = "ability.roundabout.kn_form_predict";
+                    nameStr = "ability.roundabout.kn_tracking_config";
                     instructionStr = "instruction.roundabout.press_skill_crouch";
-                    iconLocation = StandIcons.KING_NOTHING_FORM_PREDICT;
+                    iconLocation = StandIcons.KING_NOTHING_TRACKING_CONFIG;
                     slot = 3;
                 }
                 case 7 -> {
+                    nameStr = "ability.roundabout.kn_x_ray_mode";
+                    instructionStr = "instruction.roundabout.toggle_in_tracking_config";
+                    iconLocation = StandIcons.KING_NOTHING_XRAY_MODE;
+                    slot = 3;
+                }
+                case 8 -> {
+                    nameStr = "ability.roundabout.kn_hidden_mode";
+                    instructionStr = "instruction.roundabout.toggle_in_tracking_config";
+                    iconLocation = StandIcons.KING_NOTHING_HIDDEN_MODE;
+                    slot = 3;
+                }
+                case 9 -> {
                     nameStr = "ability.roundabout.kn_sniff";
                     instructionStr = "instruction.roundabout.press_skill";
                     iconLocation = StandIcons.KING_NOTHING_SNIFF;
                     slot = 4;
                 }
-                case 8 -> {
-                    nameStr = "ability.roundabout.kn_tracking_config";
-                    instructionStr = "instruction.roundabout.press_skill_crouch";
-                    iconLocation = StandIcons.KING_NOTHING_TRACKING_CONFIG;
-                    slot = 4;
-                }
-                case 9 -> {
-                    nameStr = "ability.roundabout.kn_x_ray_mode";
-                    instructionStr = "instruction.roundabout.toggle_in_tracking_config";
-                    iconLocation = StandIcons.KING_NOTHING_XRAY_MODE;
-                    slot = 4;
-                }
                 case 10 -> {
-                    nameStr = "ability.roundabout.kn_hidden_mode";
-                    instructionStr = "instruction.roundabout.toggle_in_tracking_config";
-                    iconLocation = StandIcons.KING_NOTHING_HIDDEN_MODE;
+                    nameStr = "ability.roundabout.kn_form_predict";
+                    instructionStr = "instruction.roundabout.press_skill_crouch";
+                    iconLocation = StandIcons.KING_NOTHING_FORM_PREDICT;
                     slot = 4;
                 }
                 default -> canContinue = false;
@@ -1538,9 +1544,9 @@ public class PowersKingNothing extends NewDashPreset {
                 case SKILL_1_CROUCH -> tryItemTrack();
                 case SKILL_2_NORMAL -> phaseGrabClient();
                 case SKILL_2_CROUCH -> phaseItemClient();
-                case SKILL_3_CROUCH -> this.tryFormPredict();
+                case SKILL_3_CROUCH -> trySwitchMemorySlot();
                 case SKILL_4_NORMAL -> this.tryMemorize();
-                case SKILL_4_CROUCH -> trySwitchMemorySlot();
+                case SKILL_4_CROUCH -> this.tryFormPredict();
             }
         }
     }
