@@ -303,6 +303,10 @@ public class Config implements Cloneable {
         @BooleanOption(group = "inherit", value = true)
         public Boolean meleeSwapPenalty;
         @BooleanOption(group = "inherit", value = false)
+        public Boolean summonPunch;
+        @IntOption(group = "inherit", value = 5)
+        public Integer summonPunchBonusCooldown;
+        @BooleanOption(group = "inherit", value = false)
         public Boolean vampireUsesPotionEffectForNightVision;
         @IntOption(group = "inherit", value = 5, min = 0, max = 72000)
         public Integer DivinationTableXPCost;
@@ -1294,7 +1298,7 @@ public class Config implements Cloneable {
         public Float mobTrackingRange;
         @FloatOption(group = "inherit", value = 32F)
         public Float blockTrackingRange;
-        @FloatOption(group = "inherit", value = 37.5F)
+        @FloatOption(group = "inherit", value = 33.3F)
         public Float xRayRangeReductionPercent;
         @FloatOption(group = "inherit", value = 64F, min = -1F)
         public Float playerTrackingRange;
@@ -1363,7 +1367,7 @@ public class Config implements Cloneable {
         public Integer goldExperienceCooldownDNA;
         @IntOption(group = "inherit", value = 160, min = 0, max = 72000)
         public Integer goldExperienceCooldownAnimal;
-        @IntOption(group = "inherit", value = 200, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 400, min = 0, max = 72000)
         public Integer goldExperienceCooldownHeal;
         @IntOption(group = "inherit", value = 60, min = 0, max = 72000)
         public Integer goldExperienceCooldownLifeSensor;
@@ -1870,7 +1874,5 @@ public class Config implements Cloneable {
     public static class ExperimentalSettings {
         @IntOption(group = "inherit", value = 16)
         public Integer summonPunchTime;
-        @IntOption(group = "inherit", value = 10)
-        public Integer summonPunchBonusCooldown;
     }
 }

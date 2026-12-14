@@ -1347,6 +1347,8 @@ public class StandIcons {
             "textures/gui/icons/powers/spin/wb_surface_throw.png");
     public static final ResourceLocation WB_MOB_THROW = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/powers/spin/wb_mob_throw.png");
+    public static final ResourceLocation WB_AIM_THROW = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/wb_machine_gun_throw.png");
     public static final ResourceLocation SPIN_THROW_MENU = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/powers/spin/throw_menu.png");
     public static final ResourceLocation WB_THROW_MENU = new ResourceLocation(Roundabout.MOD_ID,

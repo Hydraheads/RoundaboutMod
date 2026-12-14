@@ -236,7 +236,7 @@ public class KNSmellConfigScreen extends Screen implements NoCancelInputScreen {
 
     @Override
     public boolean keyReleased(int $$0, int $$1, int $$2) {
-        if (this.minecraft != null && !(roundabout$sameKeyOne(KeyInputRegistry.abilityFourKey)
+        if (this.minecraft != null && !(roundabout$sameKeyOne(KeyInputRegistry.abilityThreeKey)
                 && (ClientUtil.isSneakToggleHeld() || minecraft.options.keyShift.isDown()))) {
             this.minecraft.setScreen(null);
             exitConfig();

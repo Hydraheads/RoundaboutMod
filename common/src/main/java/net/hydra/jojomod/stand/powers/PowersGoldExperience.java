@@ -308,7 +308,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
     }
     @Override
     public float getBarrageDamageMob(){
-        return levelupDamageMod(multiplyPowerByStandConfigMobs(14));
+        return levelupDamageMod(multiplyPowerByStandConfigMobs(16));
     }
     public float getBrambleDamage(Entity entity){
         if (this.getReducedDamage(entity)){
@@ -425,7 +425,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     // for ground barrage thorns
     private int groundBarrageTicks = 0;
+    private Vec3 groundBarrageDir = null;
     private boolean isGroundBarraging = false;
+    private static final double THORN_MAX_TURN_RADIUS = 4.0;
     public boolean isGroundBarraging() {
         return this.isGroundBarraging && this.getActivePower() == PowerIndex.BARRAGE && this.getAttackTimeDuring() >= 0;
     }
@@ -1093,6 +1095,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
     @Override
     public boolean setPowerNone() {
         this.groundBarrageTicks = 0;
+        this.groundBarrageDir = null;
         this.isGroundBarraging = false;
         this.holdDownHeal = false;
         return super.setPowerNone();
@@ -2151,9 +2154,19 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     // unique root barrage start
 
+    // prevents roots from attacking during a clash
+    @Override
+    public boolean setPowerClash() {
+        this.groundBarrageTicks = 0;
+        this.groundBarrageDir = null;
+        this.isGroundBarraging = false;
+        return super.setPowerClash();
+    }
+
     @Override
     public void setPowerBarrage() {
         this.groundBarrageTicks = 0;
+        this.groundBarrageDir = null;
         this.isGroundBarraging = false;
         super.setPowerBarrage();
     }
@@ -2162,11 +2175,13 @@ public class PowersGoldExperience extends BlockGrabPreset {
     public void updateBarrage() {
         if (this.attackTimeDuring == -2 && this.getSelf() instanceof Player) {
             this.groundBarrageTicks = 0;
+        this.groundBarrageDir = null;
             ((StandUser) this.self).roundabout$tryPower(PowerIndex.GUARD, true);
         } else {
             if (this.attackTimeDuring > this.getBarrageLength()) {
                 this.attackTimeDuring = -20;
                 this.groundBarrageTicks = 0;
+        this.groundBarrageDir = null;
             } else if (this.attackTimeDuring > 0) {
                 this.setAttackTime((getBarrageRecoilTime() - 1) -
                         Math.round(((float) this.attackTimeDuring / this.getBarrageLength())
@@ -2174,6 +2189,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                 standBarrageHit();
             } else {
                 this.groundBarrageTicks = 0;
+        this.groundBarrageDir = null;
             }
         }
     }
@@ -2219,7 +2235,32 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
                 Level level = this.self.level();
                 Vec3 lookVec = this.self.getLookAngle();
-                Vec3 dir = new Vec3(lookVec.x, 0, lookVec.z).normalize();
+                Vec3 targetDir = new Vec3(lookVec.x, 0, lookVec.z);
+                if (targetDir.lengthSqr() < 1.0E-4) {
+                    targetDir = Vec3.directionFromRotation(0.0F, this.self.getYRot());
+                } else {
+                    targetDir = targetDir.normalize();
+                }
+
+                if (this.groundBarrageDir == null) {
+                    this.groundBarrageDir = targetDir;
+                } else {
+                    double maxTurnRad = Math.toRadians(THORN_MAX_TURN_RADIUS);
+                    double dot = this.groundBarrageDir.x * targetDir.x + this.groundBarrageDir.z * targetDir.z;
+                    double cross = this.groundBarrageDir.x * targetDir.z - this.groundBarrageDir.z * targetDir.x;
+                    double angleDiff = Math.atan2(cross, dot);
+                    double clampedTurn = Math.max(-maxTurnRad, Math.min(maxTurnRad, angleDiff));
+
+                    double cos = Math.cos(clampedTurn);
+                    double sin = Math.sin(clampedTurn);
+                    this.groundBarrageDir = new Vec3(
+                            this.groundBarrageDir.x * cos - this.groundBarrageDir.z * sin,
+                            0,
+                            this.groundBarrageDir.x * sin + this.groundBarrageDir.z * cos
+                    ).normalize();
+                }
+
+                Vec3 dir = this.groundBarrageDir;
                 Vec3 right = new Vec3(-dir.z, 0, dir.x);
 
                 //spawns the thorns
@@ -3141,7 +3182,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
             this.dualPunchSecondHit = false;
             this.activePowerPhase = this.getActivePowerPhaseMax();
             this.attackTimeDuring = 0;
-            this.attackTimeMax = ClientNetworking.getAppropriateConfig().generalStandSettings.finalStandPunchInStringCooldown;
+            this.attackTimeMax = ClientNetworking.getAppropriateConfig().generalStandSettings.finalStandPunchInStringCooldown + 10;
             this.setActivePower(PowerIndex.SNEAK_ATTACK);
             this.setAttackTime(0);
             this.animateStand(GoldExperienceEntity.DOUBLE_PUNCH);
@@ -3427,7 +3468,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
             BlockState state = level.getBlockState(checkPos);
             BlockPos abovePos = checkPos.above();
 
-            if (state.isSolid() && level.getBlockState(abovePos).canBeReplaced()) {
+            if (state.isSolid() && level.getBlockState(abovePos).getCollisionShape(level, abovePos).isEmpty()) {
                 return checkPos;
             }
         }
@@ -3548,6 +3589,8 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     private void tryWallVines() {
         if (!this.onCooldown(PowerIndex.SKILL_3)) {
+            this.self.setDeltaMovement(Vec3.ZERO);
+            this.self.fallDistance = 0.0F;
             ((StandUser) this.getSelf()).roundabout$tryPower(WALL_VINES, true);
             tryPowerPacket(WALL_VINES);
         }
@@ -3618,6 +3661,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
         }
 
         if (createdAny) {
+            this.self.setDeltaMovement(Vec3.ZERO);
+            this.self.fallDistance = 0.0F;
+            this.self.hurtMarked = true;
             this.setCooldown(PowerIndex.SKILL_3, getVineCooldown());
             playSoundIfPossible(level, null, this.self.blockPosition(),
                     ModSounds.GOLD_EXPERIENCE_VINE_EVENT, SoundSource.PLAYERS, 0.9F, 1.0F);
@@ -4828,7 +4874,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     // WIP tags, comment out when done
 
-    @Override
+    /*@Override
     public boolean isWip() {
         return true;
     }
@@ -4841,5 +4887,5 @@ public class PowersGoldExperience extends BlockGrabPreset {
     @Override
     public Component ifWipListDev() {
         return Component.literal("88superguy").withStyle(ChatFormatting.GOLD);
-    }
+    }*/
 }

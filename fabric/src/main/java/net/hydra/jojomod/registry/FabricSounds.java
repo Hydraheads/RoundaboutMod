@@ -670,6 +670,7 @@ public class FabricSounds {
         addSound(ModSounds.GIORNO_DEATH_ID, ModSounds.GIORNO_DEATH_EVENT);
         addSound(ModSounds.GIORNO_SUMMON_ID, ModSounds.GIORNO_SUMMON_EVENT);
         addSound(ModSounds.GIORNO_LIFE_ID, ModSounds.GIORNO_LIFE_EVENT);
+        addSound(ModSounds.GIORNO_DIAVOLO_ID, ModSounds.GIORNO_DIAVOLO_EVENT);
 
         addSound(ModSounds.SPIN_ITEM_THROW_ID, ModSounds.SPIN_ITEM_THROW_EVENT);
 
@@ -836,6 +837,16 @@ public class FabricSounds {
         addSound(ModSounds.KING_CRIMSON_PUNCH_3_ID,ModSounds.KING_CRIMSON_PUNCH_3_EVENT);
         addSound(ModSounds.KING_CRIMSON_PUNCH_4_ID,ModSounds.KING_CRIMSON_PUNCH_4_EVENT);
         addSound(ModSounds.KING_CRIMSON_PUNCH_5_ID,ModSounds.KING_CRIMSON_PUNCH_5_EVENT);
+
+        addSound(ModSounds.DIAVOLO_IDLE_ID,ModSounds.DIAVOLO_IDLE_EVENT);
+        addSound(ModSounds.DIAVOLO_KILL_ID,ModSounds.DIAVOLO_KILL_EVENT);
+        addSound(ModSounds.DIAVOLO_HURT_ID,ModSounds.DIAVOLO_HURT_EVENT);
+        addSound(ModSounds.DIAVOLO_DEATH_ID,ModSounds.DIAVOLO_DEATH_EVENT);
+        addSound(ModSounds.DIAVOLO_SUMMON_ID,ModSounds.DIAVOLO_SUMMON_EVENT);
+        addSound(ModSounds.DIAVOLO_GIORNO_ID,ModSounds.DIAVOLO_GIORNO_EVENT);
+        addSound(ModSounds.DIAVOLO_EPITAPH_ID,ModSounds.DIAVOLO_EPITAPH_EVENT);
+        addSound(ModSounds.DIAVOLO_TIME_ERASE_ID,ModSounds.DIAVOLO_TIME_ERASE_EVENT);
+
         addSound(ModSounds.D4C_PUNCH_ID,ModSounds.D4C_PUNCH_EVENT);
         addSound(ModSounds.D4C_PUNCH_2_ID,ModSounds.D4C_PUNCH_2_EVENT);
 

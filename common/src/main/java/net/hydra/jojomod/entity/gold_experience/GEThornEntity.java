@@ -51,6 +51,11 @@ public class GEThornEntity extends Entity {
         super.tick();
 
         if (!this.level().isClientSide()) {
+            if ((((StandUser) owner).roundabout$getStandPowers() instanceof PowersGoldExperience ge) && ge.isClashing()) {
+                this.discard();
+                return;
+            }
+
             if (!this.entityData.get(IS_WILTING)) {
                 LivingEntity caster = getOwner();
                 UUID casterUUID = this.ownerUUID != null ? this.ownerUUID : (caster != null ? caster.getUUID() : null);

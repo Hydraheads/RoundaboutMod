@@ -1192,6 +1192,7 @@
   "sounds.roundabout.time_erase_end": "???",
   "sounds.roundabout.epitaph_activate": "Future appears",
   "sounds.roundabout.epitaph_fade": "Future vanishes",
+  "sounds.roundabout.diavolo_idle":  "Diavolo speaks",
 
   "sounds.roundabout.d4c_portal": "World opened",
   "sounds.roundabout.world_merge": "Skies meet",
@@ -2190,7 +2191,7 @@
   "instruction.roundabout.distortion_spit": "While having Haze immunity, Press Skill %1$s while crouching",
   "instruction.roundabout.press_skill_submerged": "Press Skill %1$s While Submerged",
   "instruction.roundabout.press_skill_phase_item": "Press Skill %1$s While using Phase Item",
-  "instruction.roundabout.toggle_in_tracking_config": "Toggled in Tracking Config",
+  "instruction.roundabout.toggle_in_tracking_config": "Toggled in Tracking Settings",
   "instruction.roundabout.press_skill_tracking": "Press Skill %1$s While Tracking",
   "instruction.roundabout.press_skill_item": "Press Skill %1$s With A Compatible Item",
   "instruction.roundabout.press_skill_crouch_block": "Press Skill %1$s While Crouching, and Holding Interact",
@@ -2722,7 +2723,7 @@
   "ability.roundabout.kn_form_predict.desc": "Memorize the scent of the original form of your currently held item.",
   "ability.roundabout.kn_sniff": "Memorize Scent",
   "ability.roundabout.kn_sniff.desc": "Memorize the scent of the Block, Mob, or Player you are currently looking at.",
-  "ability.roundabout.kn_tracking_config": "Tracking Config",
+  "ability.roundabout.kn_tracking_config": "Tracking Settings",
   "ability.roundabout.kn_tracking_config.desc": "Open a menu that allows you to switch between up to 5 memorized scents and toggle X-Ray and Hidden Mode.",
   "ability.roundabout.kn_x_ray_mode": "X-Ray Mode",
   "ability.roundabout.kn_x_ray_mode.desc": "When enabled, allows you to see tracked targets through walls in exchange for a lowered range for detection.",
@@ -3338,6 +3339,7 @@
   "skins.roundabout.king_nothing.creme": "Crème King",
   "skins.roundabout.king_nothing.diamond": "Shiny Diamond",
   "skins.roundabout.king_nothing.the_world": "King Timeless",
+  "skins.roundabout.king_nothing.king_steve": "King Steve",
 
   "skins.roundabout.star_platinum.base": "Part 3",
   "skins.roundabout.star_platinum.manga": "Manga",
@@ -3950,6 +3952,8 @@
   "skins.roundabout.green_day.saviours": "Saviours",
   "skins.roundabout.green_day.mouth": "Mouth",
   "skins.roundabout.green_day.beta": "Beta",
+  "skins.roundabout.green_day.cactus": "Cactus",
+  "skins.roundabout.green_day.locacaca": "New Locacaca",
 
 
   "skins.roundabout.emperor.manga": "Manga",

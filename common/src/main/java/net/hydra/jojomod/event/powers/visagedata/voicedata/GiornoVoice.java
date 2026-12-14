@@ -26,7 +26,6 @@ public class GiornoVoice extends VoiceData{
         playSoundAttack(ModSounds.GIORNO_LIFE_EVENT, 52);
     }
 
-    /*
     @Override
     public void challenge(){
         if (this.self.tickCount % 11 == 0) {
@@ -45,14 +44,13 @@ public class GiornoVoice extends VoiceData{
                     if (!dv.inTheMiddleOfTalking() && !nle.isCrouching() && dv.challengeCooldown <= -1) {
                         double db = Math.random();
                         if (db > 0.5F) {
-                            playSoundChallenge(ModSounds.GIORNO_DIAVOLO_EVENT,something lol);
-                        } else (db > 0.5) {
-                            dv.challengeId(20,1);
+                            playSoundChallenge(ModSounds.GIORNO_DIAVOLO_EVENT, 92);
+                        } else {
+                            dv.challengeId(0,1);
                         }
                     }
                 }
             }
         }
     }
-    */
 }

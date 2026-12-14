@@ -37,11 +37,11 @@ public class GiornoVisage extends VisageData {
 
     @Override
     public Vector3f scale(){
-        return new Vector3f(0.8F, 0.8F, 0.8F);
+        return new Vector3f(0.85F, 0.85F, 0.85F);
     }
     @Override
     public Vec3 sizeModifier(){
-        return new Vec3(0.85,0.85,0.85);
+        return new Vec3(0.9,0.9,0.9);
     }
 
     @Override

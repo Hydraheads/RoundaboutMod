@@ -2125,7 +2125,7 @@ public class FabricEntities {
                 ModEntities.SNAKE, 2, 1, 2
         );
         BiomeModifications.addSpawn(
-                BiomeSelectors.tag(BiomeTags.IS_RIVER).or(BiomeSelectors.tag(BiomeTags.IS_OCEAN)),
+                BiomeSelectors.tag(BiomeTags.IS_RIVER),
                 MobCategory.WATER_CREATURE,
                 ModEntities.PIRANHA, 15, 3, 6
         );

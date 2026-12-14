@@ -117,7 +117,8 @@ public class PowersKingNothing extends NewDashPreset {
             BANANA = 12,
             CREME = 13,
             DIAMOND = 14,
-            THE_WORLD = 15;
+            THE_WORLD = 15,
+            KING_STEVE = 16;
 
     // sounds
     public static final byte
@@ -170,6 +171,7 @@ public class PowersKingNothing extends NewDashPreset {
         VISUAL_INFO.put(BANANA, new VisualData(0xd7a106, 0x9f5302, 0xead8ae, 0.2f));
         VISUAL_INFO.put(DIAMOND, new VisualData(0x63f5e3, 0x9dffee, 0x63f5e3, 0.2f));
         VISUAL_INFO.put(THE_WORLD, new VisualData(0xefe22a, 0x56b254, 0xefe22a, 0.2f));
+        VISUAL_INFO.put(KING_STEVE, new VisualData(0xb982df, 0xe959b1, 0xb982df, 0.2f));
     }
 
     // item tracking sets
@@ -229,6 +231,7 @@ public class PowersKingNothing extends NewDashPreset {
         $$1.add(WARDEN);
         $$1.add(SNIFFER);
         $$1.add(RAM);
+        $$1.add(KING_STEVE);
         $$1.add(BETA);
         return $$1;
     }
@@ -249,6 +252,7 @@ public class PowersKingNothing extends NewDashPreset {
             case BANANA -> "banana";
             case DIAMOND -> "diamond";
             case THE_WORLD -> "the_world";
+            case KING_STEVE -> "king_steve";
             default -> "manga";
         };
     }
@@ -491,8 +495,8 @@ public class PowersKingNothing extends NewDashPreset {
             if (normalXIcon) {
                 setSkillIcon(context, x, y, 2, StandIcons.KING_NOTHING_PHASE_ITEM, PowerIndex.SKILL_2_SNEAK);
             }
-            setSkillIcon(context, x, y, 3, StandIcons.KING_NOTHING_FORM_PREDICT, PowerIndex.SKILL_3);
-            setSkillIcon(context, x, y, 4, StandIcons.KING_NOTHING_TRACKING_CONFIG, PowerIndex.NO_CD);
+            setSkillIcon(context, x, y, 3, StandIcons.KING_NOTHING_TRACKING_CONFIG, PowerIndex.NO_CD);
+            setSkillIcon(context, x, y, 4, StandIcons.KING_NOTHING_FORM_PREDICT, PowerIndex.SKILL_3);
         }
         else {
             if (normalZIcon) {
@@ -524,14 +528,20 @@ public class PowersKingNothing extends NewDashPreset {
                 }
             }
             case 3 -> {
-                if ((isHoldingSneak() && (isTrackingItem() || isTrackingMemorizedScent()
-                        || !(hasFormPrediction(getSelf().getMainHandItem()))))) {
+                if ((isHoldingSneak() && (isPhasing() || isTrackingItem() || isTrackingMemorizedScent()))) {
                     return true;
                 }
             }
             case 4 -> {
-                if (isPhasing() || isTrackingItem() || isTrackingMemorizedScent()) {
-                    return true;
+                if (isHoldingSneak()){
+                    if ((isTrackingItem() || isTrackingMemorizedScent()
+                            || !(hasFormPrediction(getSelf().getMainHandItem())))){
+                        return true;
+                    }
+                } else {
+                    if (isPhasing() || isTrackingItem() || isTrackingMemorizedScent()) {
+                        return true;
+                    }
                 }
             }
         }
@@ -588,33 +598,33 @@ public class PowersKingNothing extends NewDashPreset {
                     slot = 3;
                 }
                 case 6 -> {
-                    nameStr = "ability.roundabout.kn_form_predict";
+                    nameStr = "ability.roundabout.kn_tracking_config";
                     instructionStr = "instruction.roundabout.press_skill_crouch";
-                    iconLocation = StandIcons.KING_NOTHING_FORM_PREDICT;
+                    iconLocation = StandIcons.KING_NOTHING_TRACKING_CONFIG;
                     slot = 3;
                 }
                 case 7 -> {
+                    nameStr = "ability.roundabout.kn_x_ray_mode";
+                    instructionStr = "instruction.roundabout.toggle_in_tracking_config";
+                    iconLocation = StandIcons.KING_NOTHING_XRAY_MODE;
+                    slot = 3;
+                }
+                case 8 -> {
+                    nameStr = "ability.roundabout.kn_hidden_mode";
+                    instructionStr = "instruction.roundabout.toggle_in_tracking_config";
+                    iconLocation = StandIcons.KING_NOTHING_HIDDEN_MODE;
+                    slot = 3;
+                }
+                case 9 -> {
                     nameStr = "ability.roundabout.kn_sniff";
                     instructionStr = "instruction.roundabout.press_skill";
                     iconLocation = StandIcons.KING_NOTHING_SNIFF;
                     slot = 4;
                 }
-                case 8 -> {
-                    nameStr = "ability.roundabout.kn_tracking_config";
-                    instructionStr = "instruction.roundabout.press_skill_crouch";
-                    iconLocation = StandIcons.KING_NOTHING_TRACKING_CONFIG;
-                    slot = 4;
-                }
-                case 9 -> {
-                    nameStr = "ability.roundabout.kn_x_ray_mode";
-                    instructionStr = "instruction.roundabout.toggle_in_tracking_config";
-                    iconLocation = StandIcons.KING_NOTHING_XRAY_MODE;
-                    slot = 4;
-                }
                 case 10 -> {
-                    nameStr = "ability.roundabout.kn_hidden_mode";
-                    instructionStr = "instruction.roundabout.toggle_in_tracking_config";
-                    iconLocation = StandIcons.KING_NOTHING_HIDDEN_MODE;
+                    nameStr = "ability.roundabout.kn_form_predict";
+                    instructionStr = "instruction.roundabout.press_skill_crouch";
+                    iconLocation = StandIcons.KING_NOTHING_FORM_PREDICT;
                     slot = 4;
                 }
                 default -> canContinue = false;
@@ -1534,9 +1544,9 @@ public class PowersKingNothing extends NewDashPreset {
                 case SKILL_1_CROUCH -> tryItemTrack();
                 case SKILL_2_NORMAL -> phaseGrabClient();
                 case SKILL_2_CROUCH -> phaseItemClient();
-                case SKILL_3_CROUCH -> this.tryFormPredict();
+                case SKILL_3_CROUCH -> trySwitchMemorySlot();
                 case SKILL_4_NORMAL -> this.tryMemorize();
-                case SKILL_4_CROUCH -> trySwitchMemorySlot();
+                case SKILL_4_CROUCH -> this.tryFormPredict();
             }
         }
     }
@@ -2646,20 +2656,22 @@ public class PowersKingNothing extends NewDashPreset {
                         MainUtil.KING_NOTHING_ENTITY_KEYS.get(entityType)).contains(getActiveSlot().getEntityType()));
     }
 
-    @Override
-    public boolean isWip() {
-        return true;
-    }
+    // WE GETTING OUT OF WIP WITH THIS ONE
 
-    @Override
-    public Component ifWipListDev() {
-        return Component.literal("JacobBoxCEO").withStyle(ChatFormatting.DARK_GREEN);
-    }
-
-    @Override
-    public Component ifWipListDevStatus() {
-        return Component.translatable("roundabout.dev_status.active").withStyle(ChatFormatting.DARK_PURPLE);
-    }
+    // @Override
+    // public boolean isWip() {
+    //     return true;
+    // }
+    //
+    // @Override
+    // public Component ifWipListDev() {
+    //     return Component.literal("JacobBoxCEO").withStyle(ChatFormatting.DARK_GREEN);
+    // }
+    //
+    // @Override
+    // public Component ifWipListDevStatus() {
+    //     return Component.translatable("roundabout.dev_status.active").withStyle(ChatFormatting.DARK_PURPLE);
+    // }
 
     // color 1 = ~~primary~~ main particle color
     // color 2 = ~~secondary~~ specialized particle color
