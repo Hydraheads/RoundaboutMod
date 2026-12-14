@@ -62,6 +62,22 @@ public class BCTroop extends MultipleTypeStand {
     public boolean isAttackable() {
         return true;
     }
+    @Override
+    public boolean isPickable() {
+        return true;
+    }
+    @Override
+    public boolean isInvulnerable() {
+        return false;
+    }
+    @Override
+    public boolean fireImmune() {
+        return false;
+    }
+    @Override
+    public boolean skipAttackInteraction(Entity $$0) {
+        return false;
+    }
 
     protected double directionToWalk = 0;
     protected Vec3 directionToWalkVec3 = Vec3.ZERO;
