@@ -162,6 +162,11 @@ public class SteelBallEntity extends AbstractArrow {
         this.entityData.define(DATA_THROW_CONFIG, 0);
     }
 
+    // used for wrecking ball
+    protected boolean tickCustomFlight() {
+        return false;
+    }
+
     @Override
     public void tick() {
         if (isTechnicianMode()) {
@@ -239,7 +244,7 @@ public class SteelBallEntity extends AbstractArrow {
                 tickSpiralFlight();
             } else if (isBoomerang) {
                 tickBoomerangFlight(owner);
-            } else {
+            } else if (!tickCustomFlight()) {
                 Vec3 vel = this.getDeltaMovement();
                 this.setDeltaMovement(vel.x, vel.y + 0.05D, vel.z);
             }
@@ -1422,6 +1427,14 @@ public class SteelBallEntity extends AbstractArrow {
 
     protected byte getFlightThrowType() {
         return this.getThrowType();
+    }
+
+    protected boolean hasDealtDamage() {
+        return this.dealtDamage;
+    }
+
+    protected void setDealtDamage(boolean dealtDamage) {
+        this.dealtDamage = dealtDamage;
     }
 
     @Override
