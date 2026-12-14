@@ -670,7 +670,7 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
     }
     public float getBigFireballDamage(Entity entity){
         if(entity instanceof Player || MainUtil.isBossMob(entity)) {
-            return 6F;
+            return 5F;
         } else {
             return 8F;
         }

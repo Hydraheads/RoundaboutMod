@@ -961,13 +961,13 @@ public class PowersAnubis extends NewDashPreset {
                 case PowerIndex.BARRAGE -> anim = leftArm ? AnubisAnimations.L_BarrageDash : AnubisAnimations.BarrageDash;
                 case PowerIndex.SNEAK_ATTACK -> anim = leftArm ? AnubisAnimations.L_UppercutRelease : AnubisAnimations.UppercutRelease;
                 case PowerIndex.ATTACK -> {
-                    if (PA.activePowerPhase == 1) {
                         anim = leftArm ? AnubisAnimations.L_Attack : AnubisAnimations.Attack;
-                    }  else if (PA.activePowerPhase == 2) {
+                }
+                case PowerIndex.POWER_1_BLOCK -> {
                         anim = leftArm ? AnubisAnimations.L_Attack2 : AnubisAnimations.Attack2;
-                    } else {
+                }
+                case PowerIndex.POWER_2_BLOCK -> {
                         anim = leftArm ? AnubisAnimations.L_Attack3 : AnubisAnimations.Attack3;
-                    }
                 }
                 case PowersAnubis.CLEAVE -> anim = leftArm ? AnubisAnimations.L_Cleave : AnubisAnimations.Cleave;
                 case PowersAnubis.SPIN -> anim = leftArm ? AnubisAnimations.L_Spin : AnubisAnimations.Spin;
@@ -1003,13 +1003,13 @@ public class PowersAnubis extends NewDashPreset {
             if (anim == null) {
                 switch (SU.roundabout$getStandAnimation()) {
                     case PowerIndex.ATTACK -> {
-                        if (PA.activePowerPhase == 1) {
-                            anim = AnubisFirstPersonAnimations.Attack;
-                        } else if (PA.activePowerPhase == 2) {
-                            anim = AnubisFirstPersonAnimations.Attack2;
-                        } else if (PA.activePowerPhase == 3) {
-                            anim = AnubisFirstPersonAnimations.Attack3;
-                        }
+                        anim = AnubisFirstPersonAnimations.Attack;
+                    }
+                    case PowerIndex.POWER_1_BLOCK -> {
+                        anim = AnubisFirstPersonAnimations.Attack2;
+                    }
+                    case PowerIndex.POWER_2_BLOCK -> {
+                        anim = AnubisFirstPersonAnimations.Attack3;
                     }
                 }
             }
@@ -1119,7 +1119,13 @@ public class PowersAnubis extends NewDashPreset {
         this.attackTimeDuring = 0;
         this.setAttackTime(0);
 
-        this.setAnimation(move);
+        if (activePowerPhase == 1){
+            this.setAnimation(move);
+        } else if (activePowerPhase == 2){
+            this.setAnimation(PowerIndex.POWER_1_BLOCK);
+        } else {
+            this.setAnimation(PowerIndex.POWER_2_BLOCK);
+        }
         setActivePower(move);
     }
 
