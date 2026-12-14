@@ -4874,7 +4874,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     // WIP tags, comment out when done
 
-    @Override
+    /*@Override
     public boolean isWip() {
         return true;
     }
@@ -4887,5 +4887,5 @@ public class PowersGoldExperience extends BlockGrabPreset {
     @Override
     public Component ifWipListDev() {
         return Component.literal("88superguy").withStyle(ChatFormatting.GOLD);
-    }
+    }*/
 }
