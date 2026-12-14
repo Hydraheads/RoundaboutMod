@@ -163,9 +163,24 @@ public class PowersBadCompany extends NewDashPreset {
     public static int getMaxTanks() { return 7; }
     public static int getMaxHelicopter() { return 4; }
 
-    public int getAvailableSoldier() { return getMaxSoldier() - killedInfantryMen; }
-    public int getAvailableTanks() { return getMaxTanks() - killedTanks; }
-    public int getAvailableHelicopter() { return getMaxHelicopter() - killedPlanes; }
+    public int getAvailableSoldier() {
+        if (self instanceof Player PL && PL.isCreative()) {
+            return getMaxSoldier();
+        }
+        return getMaxSoldier() - killedInfantryMen;
+    }
+    public int getAvailableTanks() {
+        if (self instanceof Player PL && PL.isCreative()) {
+            return getMaxTanks();
+        }
+        return getMaxTanks() - killedTanks;
+    }
+    public int getAvailableHelicopter() {
+        if (self instanceof Player PL && PL.isCreative()) {
+            return getMaxHelicopter();
+        }
+        return getMaxHelicopter() - killedPlanes;
+    }
 
     public static int getMaximunTroopLimit() {return 25;} // possible config
 
@@ -798,10 +813,12 @@ public class PowersBadCompany extends NewDashPreset {
     }
 
     public void troopKilled(BCTroop soldier) {
-        if (soldier instanceof BCSoldier S) {
-            killedInfantryMen += S.getBundle() ? 6 : 1;
-        }else if (soldier instanceof BCTank) {
-            killedTanks += 1;
+        if (!(self instanceof Player PL && PL.isCreative())) {
+            if (soldier instanceof BCSoldier S) {
+                killedInfantryMen += S.getBundle() ? 6 : 1;
+            } else if (soldier instanceof BCTank) {
+                killedTanks += 1;
+            }
         }
 
         troopRemoved(soldier);
