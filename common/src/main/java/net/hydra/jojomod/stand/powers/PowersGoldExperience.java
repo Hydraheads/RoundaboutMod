@@ -1136,7 +1136,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     // item interactions (lifeform creation) start
 
-    private static Vec3 getRevertBoost(Level level, Vec3 pos, LivingEntity entity, LivingEntity owner, double speed) {
+    private static void getRevertBoost(Projectile projectile, Level level, Vec3 pos, LivingEntity entity, LivingEntity owner, float speed) {
+        projectile.setPos(pos.x, pos.y, pos.z);
+
         double range = 10.0;
         AABB box = new AABB(pos, pos).inflate(range);
         LivingEntity closest = null;
@@ -1148,7 +1150,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                     || PowerTypes.isInADifferentExistence(candidate, owner)) {
                 continue;
             }
-            double distSq = candidate.distanceToSqr(pos);
+            double distSq = candidate.getBoundingBox().getCenter().distanceToSqr(pos);
             if (distSq < closestDistSq) {
                 closestDistSq = distSq;
                 closest = candidate;
@@ -1156,18 +1158,24 @@ public class PowersGoldExperience extends BlockGrabPreset {
         }
 
         if (closest != null) {
-            Vec3 targetPos = closest.position().add(0, closest.getBbHeight() * 0.5, 0);
-            Vec3 dir = targetPos.subtract(pos);
-            if (dir.lengthSqr() > 1.0E-4) {
-                return dir.normalize().scale(speed).add(0, 0.08, 0);
+            Vec3 targetCenter = closest.getBoundingBox().getCenter();
+            Vec3 diff = targetCenter.subtract(pos);
+            double horizDist = Math.hypot(diff.x, diff.z);
+
+            if (diff.lengthSqr() > 1.0E-5) {
+                double arcLift = horizDist > 2.0 ? Math.min(0.30, (horizDist - 2.0) * 0.035) : 0.0;
+                Vec3 aim = diff.normalize().add(0, arcLift, 0);
+                projectile.shoot(aim.x, aim.y, aim.z, speed, 0.0F);
+                return;
             }
         }
-        return new Vec3(0, -0.1, 0);
+
+        projectile.setDeltaMovement(0, -0.1, 0);
     }
 
     public static void handleLifeformRevertItem(LivingEntity entity, GELifeform lifeform, ItemStack sourceStack) {
         Level level = entity.level();
-        Vec3 pos = entity.position().add(0, 0.25, 0);
+        Vec3 pos = new Vec3(entity.getX(), entity.getY() + Math.max(0.35, entity.getBbHeight() * 0.5), entity.getZ());
         LivingEntity creator = lifeform.getCreator();
         LivingEntity owner = creator != null ? creator : entity;
         BlockPos blockPos = entity.blockPosition();
@@ -1183,32 +1191,28 @@ public class PowersGoldExperience extends BlockGrabPreset {
             return;
         } else if (sourceStack.getItem() instanceof ThrowablePotionItem) {
             ThrownPotion potion = new ThrownPotion(level, owner);
-            potion.setPos(pos);
             potion.setItem(sourceStack.copy());
-            potion.setDeltaMovement(getRevertBoost(level, pos, entity, owner, 0.55));
+            getRevertBoost(potion, level, pos, entity, owner, 0.65F);
             level.addFreshEntity(potion);
             return;
         } else if (sourceStack.getItem() instanceof SnowballItem) {
             Snowball snowball = new Snowball(level, owner);
-            snowball.setPos(pos);
             snowball.setItem(sourceStack.copy());
-            snowball.setDeltaMovement(getRevertBoost(level, pos, entity, owner, 0.65));
+            getRevertBoost(snowball, level, pos, entity, owner, 0.75F);
             level.addFreshEntity(snowball);
             return;
         } else if (sourceStack.is(ModItems.KNIFE)) {
             KnifeEntity knife = new KnifeEntity(level, owner, sourceStack.copy());
-            knife.setPos(pos);
-            knife.setDeltaMovement(getRevertBoost(level, pos, entity, owner, 0.75));
+            getRevertBoost(knife, level, pos, entity, owner, 0.85F);
             level.addFreshEntity(knife);
             return;
         } else if (sourceStack.is(ModItems.KNIFE_BUNDLE)) {
-            Vec3 baseBoost = getRevertBoost(level, pos, entity, owner, 0.75);
             PowersGoldExperience gePowers = ((StandUser) owner).roundabout$getStandPowers() instanceof PowersGoldExperience ge ? ge : null;
 
             for (int i = 0; i < 4; i++) {
                 KnifeEntity knife = new KnifeEntity(level, owner, sourceStack.copy());
-                knife.setPos(pos);
-                knife.setDeltaMovement(baseBoost.add(
+                getRevertBoost(knife, level, pos, entity, owner, 0.85F);
+                knife.setDeltaMovement(knife.getDeltaMovement().add(
                         (level.random.nextDouble() - 0.5) * 0.14,
                         (level.random.nextDouble() - 0.5) * 0.08,
                         (level.random.nextDouble() - 0.5) * 0.14
@@ -1224,22 +1228,19 @@ public class PowersGoldExperience extends BlockGrabPreset {
             return;
         } else if (sourceStack.is(ModItems.GASOLINE_CAN)) {
             GasolineCanEntity gasCan = new GasolineCanEntity(owner, level);
-            gasCan.setPos(pos);
-            gasCan.setDeltaMovement(getRevertBoost(level, pos, entity, owner, 0.45));
+            getRevertBoost(gasCan, level, pos, entity, owner, 0.55F);
             level.addFreshEntity(gasCan);
             return;
         } else if (sourceStack.is(ModItems.MATCH)) {
             MatchEntity match = new MatchEntity(owner, level);
-            match.setPos(pos);
-            match.setDeltaMovement(getRevertBoost(level, pos, entity, owner, 0.55));
+            getRevertBoost(match, level, pos, entity, owner, 0.65F);
             level.addFreshEntity(match);
             return;
         } else if (sourceStack.is(ModItems.MATCH_BUNDLE)) {
-            Vec3 baseBoost = getRevertBoost(level, pos, entity, owner, 0.55);
             for (int i = 0; i < 4; i++) {
                 MatchEntity match = new MatchEntity(owner, level);
-                match.setPos(pos);
-                match.setDeltaMovement(baseBoost.add(
+                getRevertBoost(match, level, pos, entity, owner, 0.65F);
+                match.setDeltaMovement(match.getDeltaMovement().add(
                         (level.random.nextDouble() - 0.5) * 0.14,
                         (level.random.nextDouble() - 0.5) * 0.08,
                         (level.random.nextDouble() - 0.5) * 0.14
@@ -1250,15 +1251,14 @@ public class PowersGoldExperience extends BlockGrabPreset {
         } else if ((sourceStack.getItem() instanceof StandArrowItem && !(sourceStack.getDamageValue() >= sourceStack.getMaxDamage()))
                 || sourceStack.getItem() instanceof WorthyArrowItem) {
             StandArrowEntity arrow = new StandArrowEntity(level, owner, sourceStack.copy());
-            arrow.setPos(pos);
-            arrow.setDeltaMovement(getRevertBoost(level, pos, entity, owner, 0.75));
+            getRevertBoost(arrow, level, pos, entity, owner, 0.85F);
             level.addFreshEntity(arrow);
             return;
         } else if (sourceStack.getItem() instanceof EggItem) {
             ThrownEgg egg = new ThrownEgg(level, owner);
             egg.setPos(pos);
             egg.setItem(sourceStack.copy());
-            egg.setDeltaMovement(getRevertBoost(level, pos, entity, owner, 0.65));
+            getRevertBoost(egg, level, pos, entity, owner, 0.75F);
             level.addFreshEntity(egg);
             return;
         } else if (sourceStack.getItem() instanceof ExperienceBottleItem) {
@@ -1276,23 +1276,20 @@ public class PowersGoldExperience extends BlockGrabPreset {
             return;
         } else if (sourceStack.getItem() instanceof ArrowItem arrowItem && !(sourceStack.getItem() instanceof RoundaboutArrowItem)) {
             AbstractArrow arrow = arrowItem.createArrow(level, sourceStack.copy(), owner);
-            arrow.setPos(pos);
-            arrow.setDeltaMovement(getRevertBoost(level, pos, entity, owner, 0.75));
+            getRevertBoost(arrow, level, pos, entity, owner, 0.85F);
             level.addFreshEntity(arrow);
             return;
         } else if (sourceStack.is(Items.TRIDENT)) {
             if (!sourceStack.hurt(1, level.getRandom(), null)) {
                 ThrownTrident trident = new ThrownTrident(level, owner, sourceStack.copy());
-                trident.setPos(pos);
-                trident.setDeltaMovement(getRevertBoost(level, pos, entity, owner, 0.75));
+                getRevertBoost(trident, level, pos, entity, owner, 0.85F);
                 level.addFreshEntity(trident);
             }
             return;
         } else if (sourceStack.getItem() instanceof HarpoonItem) {
             if (!sourceStack.hurt(1, level.getRandom(), null)) {
                 HarpoonEntity harpoon = new HarpoonEntity(level, owner, sourceStack.copy());
-                harpoon.setPos(pos);
-                harpoon.setDeltaMovement(getRevertBoost(level, pos, entity, owner, 0.75));
+                getRevertBoost(harpoon, level, pos, entity, owner, 0.85F);
                 level.addFreshEntity(harpoon);
             }
             return;
