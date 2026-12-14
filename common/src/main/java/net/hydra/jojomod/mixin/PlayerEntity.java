@@ -1895,7 +1895,11 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
                 mspeed= powers.getSwordMiningSpeed()/4;
             }
         } else {
-            mspeed= powers.getPickMiningSpeed()*3;
+            if ($$0.is(Blocks.NETHERRACK)){
+                mspeed= powers.getPickMiningSpeed();
+            } else {
+                mspeed= powers.getPickMiningSpeed()*3;
+            }
         }
 
         if (this.isEyeInFluid(FluidTags.WATER) && !EnchantmentHelper.hasAquaAffinity(this)) {
