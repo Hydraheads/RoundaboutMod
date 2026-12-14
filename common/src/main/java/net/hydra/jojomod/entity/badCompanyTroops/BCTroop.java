@@ -52,6 +52,17 @@ public class BCTroop extends MultipleTypeStand {
         haveReachedPosition = false;
     }
 
+    public boolean canStandBeHurt() {return true;}
+
+    @Override
+    public boolean canBeHitByProjectile() {
+        return true;
+    }
+    @Override
+    public boolean isAttackable() {
+        return true;
+    }
+
     protected double directionToWalk = 0;
     protected Vec3 directionToWalkVec3 = Vec3.ZERO;
     protected double directionToWalkTicks = 0;
