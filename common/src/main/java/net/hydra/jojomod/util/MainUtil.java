@@ -42,11 +42,13 @@ import net.hydra.jojomod.event.powers.*;
 import net.hydra.jojomod.fates.FatePowers;
 import net.hydra.jojomod.fates.powers.VampiricFate;
 import net.hydra.jojomod.powers.GeneralPowers;
+import net.hydra.jojomod.powers.power_types.PunchingGeneralPowers;
 import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.networking.ModPacketHandler;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.presets.BlockGrabPreset;
+import net.hydra.jojomod.stand.powers.presets.NewPunchingStand;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -124,6 +126,10 @@ public class MainUtil {
 
     public static boolean isClient = false;
     public static boolean summonPunch = false;
+
+    public static boolean summonPunchIsEnabled(){
+        return ClientNetworking.getAppropriateConfig().miscellaneousSettings.summonPunch;
+    }
 
     public static boolean isClient() {
         return isClient;
@@ -4155,6 +4161,12 @@ public class MainUtil {
             if (player != null) {
                 ((IPowersPlayer) player).rdbt$getPowers().serverQueried3();
             }
+        } else if (context == PacketDataIndex.CANCEL_SUMMON_PUNCH) {
+            if (player != null) {
+                if (((StandUser)player).roundabout$getStandPowers() instanceof NewPunchingStand pgs){
+                    pgs.summonPunchTicks = 0;
+                }
+            }
         }
     }
 
@@ -4464,6 +4476,11 @@ public class MainUtil {
             ((StandUser) player).roundabout$setJumpImunityTicks(data);
         } else if (context == PacketDataIndex.INT_MOLD_GOING_DOWN) {
             ((StandUser) player).roundabout$setGoingDown(data == 1);
+        } else if (context == PacketDataIndex.MELEE_SWAP) {
+            if (((StandUser) player).roundabout$getStandPowers() instanceof
+                    NewPunchingStand ps){
+                ps.swappedNerf = data;
+            }
         } else if (context == PacketDataIndex.D4C_ORDER_MINION) {
             if (((StandUser) player).roundabout$getStandPowers() instanceof
             PowersD4C powersD4C){
