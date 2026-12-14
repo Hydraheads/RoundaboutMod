@@ -3182,7 +3182,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
             this.dualPunchSecondHit = false;
             this.activePowerPhase = this.getActivePowerPhaseMax();
             this.attackTimeDuring = 0;
-            this.attackTimeMax = ClientNetworking.getAppropriateConfig().generalStandSettings.finalStandPunchInStringCooldown;
+            this.attackTimeMax = ClientNetworking.getAppropriateConfig().generalStandSettings.finalStandPunchInStringCooldown + 10;
             this.setActivePower(PowerIndex.SNEAK_ATTACK);
             this.setAttackTime(0);
             this.animateStand(GoldExperienceEntity.DOUBLE_PUNCH);
