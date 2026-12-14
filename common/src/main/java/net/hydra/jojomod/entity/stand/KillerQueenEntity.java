@@ -159,8 +159,6 @@ public class KillerQueenEntity extends FollowingStandEntity {
                 hideExtra.startIfStopped(tickCount);
             }
 
-
-
             if (getBubbleShieldActive()) {
                 bubbleSpin.animateWhen(!((TimeStop) this.level()).inTimeStopRange(this), tickCount);
                 lid_open.startIfStopped(tickCount);
