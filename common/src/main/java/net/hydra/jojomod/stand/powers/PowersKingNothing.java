@@ -2650,20 +2650,22 @@ public class PowersKingNothing extends NewDashPreset {
                         MainUtil.KING_NOTHING_ENTITY_KEYS.get(entityType)).contains(getActiveSlot().getEntityType()));
     }
 
-    @Override
-    public boolean isWip() {
-        return true;
-    }
+    // WE GETTING OUT OF WIP WITH THIS ONE
 
-    @Override
-    public Component ifWipListDev() {
-        return Component.literal("JacobBoxCEO").withStyle(ChatFormatting.DARK_GREEN);
-    }
-
-    @Override
-    public Component ifWipListDevStatus() {
-        return Component.translatable("roundabout.dev_status.active").withStyle(ChatFormatting.DARK_PURPLE);
-    }
+    // @Override
+    // public boolean isWip() {
+    //     return true;
+    // }
+    //
+    // @Override
+    // public Component ifWipListDev() {
+    //     return Component.literal("JacobBoxCEO").withStyle(ChatFormatting.DARK_GREEN);
+    // }
+    //
+    // @Override
+    // public Component ifWipListDevStatus() {
+    //     return Component.translatable("roundabout.dev_status.active").withStyle(ChatFormatting.DARK_PURPLE);
+    // }
 
     // color 1 = ~~primary~~ main particle color
     // color 2 = ~~secondary~~ specialized particle color
