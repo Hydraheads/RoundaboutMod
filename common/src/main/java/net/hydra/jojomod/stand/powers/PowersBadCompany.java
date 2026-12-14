@@ -146,7 +146,12 @@ public class PowersBadCompany extends NewDashPreset {
     public static int getMaxSoldier() { return 60; }
     public static int getMaxTanks() { return 7; }
     public static int getMaxHelicopter() { return 4; }
-    public static int getMaximunTroopLimit() {return 20;} // possible config
+
+    public int getAvailableSoldier() { return getMaxSoldier(); }
+    public int getAvailableTanks() { return getMaxTanks(); }
+    public int getAvailableHelicopter() { return getMaxHelicopter(); }
+
+    public static int getMaximunTroopLimit() {return 25;} // possible config
 
     public static int getInfantryMenBundleLevel() {return 2;}
     public static int getShrankTrapLevel() {return 2;}
@@ -156,7 +161,7 @@ public class PowersBadCompany extends NewDashPreset {
 
     public int getTroopLimit() {
         if (!ClientNetworking.getAppropriateConfig().standLevelingSettings.enableStandLeveling) {
-            return 20;
+            return getMaximunTroopLimit();
         }
         if (self instanceof Player pl) {
             int level;
@@ -218,7 +223,7 @@ public class PowersBadCompany extends NewDashPreset {
     private boolean isHelicopter() { return currentMode == HELICOPTER;}
     private boolean isTank() { return currentMode == TANK;}
 
-    private BCTank selectedTank = null;
+    public BCTank selectedTank = null;
 
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
@@ -322,15 +327,32 @@ public class PowersBadCompany extends NewDashPreset {
                 sendTroopClient(currentMode);
             }
             case SKILL_2_CROUCH-> {
-                if (isInfantryMen()) {
-                    sendTroopClient(BUNDLE);
-                }
+                if (isInfantryMen()) { sendTroopClient(BUNDLE); }
+
+                if (isTank()) { selectOrUnselectTank(); }
             }
             case SKILL_3_NORMAL, SKILL_3_CROUCH -> {
                 dash();
             }
             case SKILL_4_NORMAL -> {
                 openBadCompanyDefense();
+            }
+        }
+    }
+
+    private void selectOrUnselectTank() {
+        Entity target  = MainUtil.getTargetEntity(self,8);
+        BCTank targetTank = null;
+        if (target instanceof BCTank tank) { targetTank = tank; }
+
+        if (targetTank != null) {
+            if (selectedTank == targetTank) {
+                if (selectedTank.getIsMining()) {
+                    tryIntPowerPacket(PowerIndex.POWER_2_SNEAK, selectedTank.getId());
+                }
+                selectedTank = null;
+            }else {
+                selectedTank = targetTank;
             }
         }
     }
@@ -505,6 +527,8 @@ public class PowersBadCompany extends NewDashPreset {
         infantrymen.forEach(Entity::discard);
         infantry_bundle.forEach(Entity::discard);
         tank.forEach(Entity::discard);
+
+        syncTotalTroopsOut();
     }
     public void setLastAccessedFormation(String formation){
         lastAccessedFormation = formation;
@@ -539,7 +563,7 @@ public class PowersBadCompany extends NewDashPreset {
                 activeSoldiers += S.getBundle() ? 6 : 1;
             }
         }
-        if (activeSoldiers >= getMaxSoldier()) {
+        if (activeSoldiers >= getAvailableSoldier()) {
             if (self instanceof Player PL) {
                 PL.displayClientMessage(Component.translatable("stand.bad_company.soldier_limit").withStyle(ChatFormatting.DARK_GREEN), true);
             }
@@ -547,7 +571,7 @@ public class PowersBadCompany extends NewDashPreset {
             return true;
 
         }
-        if ((activeSoldiers + (bundle ? 6 : 1)) > getMaxSoldier()) {
+        if ((activeSoldiers + (bundle ? 6 : 1)) > getAvailableSoldier()) {
             if (self instanceof Player PL) {
                 PL.displayClientMessage(Component.translatable("stand.bad_company.not_enought_space.soldier").withStyle(ChatFormatting.DARK_GREEN), true);
             }
@@ -568,7 +592,7 @@ public class PowersBadCompany extends NewDashPreset {
                 activeSoldiers += 1;
             }
         }
-        if (activeSoldiers >= getMaxTanks()) {
+        if (activeSoldiers >= getAvailableTanks()) {
             if (self instanceof Player PL) {
                 PL.displayClientMessage(Component.translatable("stand.bad_company.tank_limit").withStyle(ChatFormatting.DARK_GREEN), true);
             }
@@ -632,6 +656,12 @@ public class PowersBadCompany extends NewDashPreset {
 
     public boolean tryIntPower(int move, boolean forced, int chargeTime){
         if (move == PowerIndex.POWER_2) { summonTroop((byte)chargeTime); }
+        if (move == PowerIndex.POWER_2_SNEAK) {
+            Entity ent = self.level().getEntity(chargeTime);
+            if (ent instanceof BCTank tank) {
+                tank.setIsMining(!tank.getIsMining());
+            }
+        }
 
         return super.tryIntPower(move, forced, chargeTime);
     }
@@ -652,9 +682,7 @@ public class PowersBadCompany extends NewDashPreset {
     @Override
     public void updatePowerInt(byte activePower, int data) {
         switch (activePower) {
-            case TROOP_AMOUNT_SYNC -> {
-                totalTroopsOut = data;
-            }
+            case TROOP_AMOUNT_SYNC -> { totalTroopsOut = data; }
         }
     }
 
@@ -681,7 +709,8 @@ public class PowersBadCompany extends NewDashPreset {
 
     public BCTank spawnTank() { return spawnTank(true); }
     public BCTank spawnTank(boolean sound) {
-        if (isClient() || detectTroopLimit(BCTank.getTroopValue()) || detectTankLimit() || !canExecuteMoveWithLevel(getTankLevel())) { return null; }
+        if (isClient() || detectTroopLimit(BCTank.getTroopValue())
+                || detectTankLimit() || !canExecuteMoveWithLevel(getTankLevel())) { return null; }
 
         initActiveTroops();
         BCTank tank = ModEntities.BAD_COMPANY_TANK.create(self.level());

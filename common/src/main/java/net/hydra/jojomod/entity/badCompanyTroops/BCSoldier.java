@@ -124,8 +124,6 @@ public class BCSoldier extends BCTroop {
         }
     }
 
-    private float attackRange = 4.5f;
-
     public void tick() {
         super.tick();
         hasParachuteOff = !onGround() && !(isInWater() || isInLava()) && !isDisplay;

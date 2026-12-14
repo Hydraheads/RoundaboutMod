@@ -903,7 +903,9 @@ public class MainUtil {
     public static double getStandUserOdds(Mob mob) {
         if ((isBossMob(mob)
                 && !ClientNetworking.getAppropriateConfig().generalStandUserMobSettings.bossMobsCanNaturallyHaveStands)
-                || mob instanceof JojoNPC || mob instanceof StrayCatEntity || mob instanceof FallenMob || mob instanceof CloneEntity || mob instanceof ZombieAesthetician
+                || mob instanceof JojoNPC || mob instanceof StrayCatEntity
+                || mob instanceof FallenMob || mob instanceof CloneEntity
+                || mob instanceof ZombieAesthetician
                 || isMobStandUserBlacklisted(mob) || mob instanceof GELifeform) {
             return 0;
         } else if (mob instanceof AbstractVillager) {
@@ -1455,7 +1457,7 @@ public class MainUtil {
                     return ItemStack.EMPTY;
                 }
             }
-            if (su.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.hasStandActive(pl) && PowerTypes.hasHandsActive(pl)) {
+            if (su.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.hasStandActive(pl) && (PowerTypes.hasHandsActive(pl) || PSC.getArmSummonActive())) {
                 if (ES == EquipmentSlot.MAINHAND) {
                     if (PSC.self.getMainArm() == HumanoidArm.RIGHT) {
                         // return ItemStack.EMPTY;
@@ -1986,7 +1988,7 @@ public class MainUtil {
     }
 
     public static float gasDamageMultiplier() {
-        return (float) (0.87F * (ClientNetworking.getAppropriateConfig().itemSettings.gasolineExplosionDamage * 0.01));
+        return (float) (0.81F * (ClientNetworking.getAppropriateConfig().itemSettings.gasolineExplosionDamage * 0.01));
     }
 
     public static void makeBleed(Entity entity, int level, int ticks, Entity source) {
@@ -4239,7 +4241,8 @@ public class MainUtil {
      */
     public static void handleFloatPacketC2S(Player player, float data, byte context) {
         if (context == PacketDataIndex.FLOAT_VELOCITY_BARBED_WIRE) {
-            data = Math.min(data, 10F);
+            data*=0.5F;
+            data = Math.min(data, 12F);
             if (player.getVehicle() != null) {
                 if (player.getVehicle().hurt(ModDamageTypes.of(player.level(), ModDamageTypes.BARBED_WIRE), data)) {
                     MainUtil.makeBleed(player.getVehicle(), 0, 200, null);

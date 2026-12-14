@@ -19,6 +19,7 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -34,10 +35,42 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.*;
 
+import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 public class ClientEffectUtil {
     public static final List<TrailRenderer.LingeringTrail> lingeringTrails = new ArrayList<>();
+
+    public static void renderLine(PoseStack poseStack,
+                                  MultiBufferSource buffer,
+                                  Camera camera,
+                                  Vector3f color, float alpha, Vec3 start, Vec3 end) {
+
+        Vec3 cameraPos = camera.getPosition();
+
+        poseStack.pushPose();
+
+        poseStack.translate(
+                -cameraPos.x,
+                -cameraPos.y,
+                -cameraPos.z
+        );
+
+        VertexConsumer vertexConsumer =
+                buffer.getBuffer(RenderType.lines());
+
+
+        Matrix4f $$15 = poseStack.last().pose();
+        Matrix3f $$16 = poseStack.last().normal();
+
+
+        vertexConsumer.vertex($$15, (float)start.x(), (float)start.y(), (float)start.z()).color(color.x, color.y, color.z, alpha).normal($$16, 1.0F, 0.0F, 0.0F).endVertex();
+        vertexConsumer.vertex($$15, (float)end.x(), (float)end.y(), (float)end.z()).color(color.x, color.y, color.z, alpha).normal($$16, 1.0F, 0.0F, 0.0F).endVertex();
+
+        poseStack.popPose();
+
+    }
 
     public static void spawnTerrainFragment(LocalPlayer player) {
         if (ConfigManager.getClientConfig() != null && ConfigManager.getClientConfig().generalSettings != null &&
@@ -156,7 +189,7 @@ public class ClientEffectUtil {
         );
 
         // Make the lines thicker
-        //RenderSystem.lineWidth(4.0F);
+        RenderSystem.lineWidth(5F);
 
         VertexConsumer vertexConsumer =
                 buffer.getBuffer(RenderType.lines());

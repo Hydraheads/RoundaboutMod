@@ -281,6 +281,7 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
                     //this.playSound(SoundEvents.PLAYER_ATTACK_STRONG, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
                     applyEffect(livingEntity);
                     PowersGoldExperience.applyTreeImbueOnProjectileHit(this, livingEntity);
+                    PowersKillerQueen.handleProjectileContact(this, livingEntity);
                 }
 
                 if (didDamage && getAmmoType() == SNUBNOSE || getAmmoType() == BERETTA && outsideOfTimeStop == 0) {
@@ -292,7 +293,6 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
                 if (didDamage) {
                     applyEffect(livingEntity);
                     PowersGoldExperience.applyTreeImbueOnProjectileHit(this, livingEntity);
-                    PowersKillerQueen.handleProjectileContact(this, livingEntity);
                 }
 
                 if (didDamage && getAmmoType() == SNUBNOSE || getAmmoType() == BERETTA && outsideOfTimeStop == 0) {
@@ -318,7 +318,7 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
 
         this.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), ModSounds.BULLET_PENTRATION_EVENT, this.getSoundSource(), 1.0F, 1.0F);
         this.discard();
-        PowersKillerQueen.handleProjectileFail(this);
+        //PowersKillerQueen.handleProjectileFail(this);
     }
 
     ResourceKey<DamageType> getDamageType(){

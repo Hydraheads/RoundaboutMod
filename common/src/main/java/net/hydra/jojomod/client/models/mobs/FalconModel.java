@@ -110,9 +110,13 @@ public class FalconModel<T extends FalconEntity> extends HierarchicalModel<T> im
 	@Override
 	public void setupAnim(T falcon, float pLimbSwing, float pLimbSwingAmount, float pAgeInTicks, float pNetHeadYaw, float pHeadPitch) {
 		this.root().getAllParts().forEach(ModelPart::resetPose);
-		this.getHead().yRot = pNetHeadYaw * ((float) Math.PI / 180F);
-		this.getHead().xRot = pHeadPitch * ((float) Math.PI / 180F);
-
+		if (falcon.isPlaning()) {
+			this.root().xRot = pHeadPitch * ((float) Math.PI / 180F);
+			this.root().yRot = pNetHeadYaw * ((float) Math.PI / 180F);
+		}else{
+			this.getHead().yRot = pNetHeadYaw * ((float) Math.PI / 180F);
+			this.getHead().xRot = pHeadPitch * ((float) Math.PI / 180F);
+		}
 		animate(falcon.sitAnimation, FalconAnimations.sit, pAgeInTicks);
 		animate(falcon.flyingAnimation, FalconAnimations.flying, pAgeInTicks);
 		animate(falcon.flappingAnimation, FalconAnimations.flap, pAgeInTicks, 1.5f);

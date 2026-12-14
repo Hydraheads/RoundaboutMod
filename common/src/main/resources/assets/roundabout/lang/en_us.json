@@ -2711,7 +2711,7 @@
 
 
   "ability.roundabout.kn_smell_track": "Track Scent",
-  "ability.roundabout.kn_smell_track.desc": "Send out King Nothing to track the scent of the Block, Mob, or Player you currently have memorized.",
+  "ability.roundabout.kn_smell_track.desc": "Send out King Nothing to track the scent of the Block, Mob, or Player you currently have memorized. Tracking range is decreased while using X-Ray mode or tracking an ore.",
   "ability.roundabout.kn_track_item": "Track Item",
   "ability.roundabout.kn_track_item.desc": "King Nothing smells your held item and detects other Players or Chests which have that item.",
   "ability.roundabout.kn_phase_item": "Phase Item",
@@ -3337,6 +3337,7 @@
   "skins.roundabout.king_nothing.banana": "Banana Man",
   "skins.roundabout.king_nothing.creme": "Crème King",
   "skins.roundabout.king_nothing.diamond": "Shiny Diamond",
+  "skins.roundabout.king_nothing.the_world": "King Timeless",
 
   "skins.roundabout.star_platinum.base": "Part 3",
   "skins.roundabout.star_platinum.manga": "Manga",
@@ -4932,10 +4933,10 @@
 
   "config.roundabout.attackMaxTicksArmSummonSC.name": "Ticks between Arm Summon Attack",
   "config.roundabout.attackMaxTicksArmSummonSC.desc": "Amount of ticks between attacks in Arm Summon mode.",
-  "config.roundabout.bonusPlayerDMGArmSummonSC.name": "Bonus damage from Arm Summon against players",
-  "config.roundabout.bonusPlayerDMGArmSummonSC.desc": "This % melee damage increase from Arm Summon against players.",
-  "config.roundabout.bonusMobDMGArmSummonSC.name": "Bonus damage from Arm Summon against mobs",
-  "config.roundabout.bonusMobDMGArmSummonSC.desc": "This % melee damage increase from Arm Summon against players.",
+  "config.roundabout.basePlayerDMGArmSummonSC.name": "Bonus damage from Arm Summon against players",
+  "config.roundabout.basePlayerDMGArmSummonSC.desc": "This % melee damage increase from Arm Summon against players.",
+  "config.roundabout.baseMobDMGArmSummonSC.name": "Bonus damage from Arm Summon against mobs",
+  "config.roundabout.baseMobDMGArmSummonSC.desc": "This % melee damage increase from Arm Summon against players.",
 
   "config.roundabout.silverChariotForceThirdPersonInControlMode.name": "Force Third Person in Control Mode",
   "config.roundabout.silverChariotForceThirdPersonInControlMode.desc": "Automatically switches to third person while controlling Silver Chariot.",
@@ -5738,7 +5739,7 @@
   "config.roundabout.moldSpreadForceCooldown.desc": "Cooldown when Mold Spread is put on cooldown by eating or using Mold Cancel, default is 360 ticks",
 
   "config.roundabout.sneakyKilling.name": "Silent Killer",
-  "config.roundabout.sneakyKilling.desc": "When true, targets killed by a Killer Queen's explosions exclude the killer's name from their death messages. Also prevents mobs that lack a sightline with the user from becoming hostile when damaged by explosions.",
+  "config.roundabout.sneakyKilling.desc": "When true, targets killed by a Killer Queen's explosions exclude the killer's name from their death messages, it also prevents from the mob plant windup playing for other player (in hidden mode). Also prevents mobs that lack a sightline with the user from becoming hostile when damaged by explosions.",
   "config.roundabout.canUseBitesTheDustDayMode.name": "Enable 'Bites the Dust: Day Reset'",
   "config.roundabout.canUseBitesTheDustDayMode.desc": "Enables the 'Bites the Dust: Day Reset' skill. Useful to prevent disrupting users in multiplayer.",
   "config.roundabout.bitesTheDustDayModeAffectGlobalTime.name": "'Bites the Dust: Day Reset' rewinds global time",
