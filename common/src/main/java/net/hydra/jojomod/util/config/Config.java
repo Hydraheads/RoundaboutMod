@@ -876,10 +876,6 @@ public class Config implements Cloneable {
         public Integer meteorshowerCooldown;
         @IntOption(group = "inherit", value = 200, min = 0, max = 72000)
         public Integer bigmeteorCooldown;
-        @IntOption(group = "inherit", value = 35, min = 0, max = 72000)
-        public Integer bigmeteorDistance;
-        @IntOption(group = "inherit", value = 30, min = 0, max = 72000)
-        public Integer meteorshowerDistance;
         @IntOption(group = "inherit", value = 50, min = 0, max = 72000)
         public Integer standtargetingCooldown;
         @IntOption(group = "inherit", value = 200, min = 0, max = 72000)
@@ -890,6 +886,8 @@ public class Config implements Cloneable {
         public Boolean PWCanonMovesOnly;
         @BooleanOption(group = "inherit", value = false)
         public Boolean PWtrackingmessage;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean bigMeteorDropsNuggetsInWater;
     }
     public static class PurpleHazeSettings {
         @BooleanOption(group = "inherit", value = true)
