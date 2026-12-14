@@ -1187,7 +1187,7 @@ public class PowersKillerQueen extends NewPunchingStand {
             return true;
         }
         if (this.getActivePower() == PowerIndex.POWER_2) {
-            int cdr = ClientNetworking.getAppropriateConfig().killerQueenSettings.mobPlantCooldown;
+            int cdr = ClientNetworking.getAppropriateConfig().killerQueenSettings.mobPlantCooldown + 60;
             if (this.getSelf() instanceof Player) {
                 S2CPacketUtil.sendCooldownSyncPacket(((ServerPlayer) this.getSelf()), PowerIndex.SKILL_2, cdr);
             }
@@ -1955,7 +1955,7 @@ public class PowersKillerQueen extends NewPunchingStand {
 
 
         if (getActivePower() == PowerIndex.POWER_2 && move != PowerIndex.POWER_2 ) {
-            int cdr = ClientNetworking.getAppropriateConfig().killerQueenSettings.mobPlantCooldown / 2;
+            int cdr = Math.round(ClientNetworking.getAppropriateConfig().killerQueenSettings.mobPlantCooldown * 0.75f);
 
             this.setCooldown(PowerIndex.SKILL_2, cdr);
         }
@@ -4750,7 +4750,7 @@ public class PowersKillerQueen extends NewPunchingStand {
     public void resetBombsCooldowns(byte bStatus) {
         float cooldownMultiplier = 0.3f + 0.7f * bombSize;
         if (bombSize >= 2) {
-            cooldownMultiplier += 0.4f;
+            cooldownMultiplier += 0.25f;
         }
 
         if (!(bStatus == BOMB_BLOCK || bStatus == BLOCK_CONTACT)) {
@@ -4820,7 +4820,7 @@ public class PowersKillerQueen extends NewPunchingStand {
 
             float cooldownMultiplier = 0.3f + 0.7f * bombSize;
             if (bombSize >= 2) {
-                cooldownMultiplier += 0.3f;
+                cooldownMultiplier += 0.25f;
             }
 
             if (bStatus == BOMB_BLOCK || bStatus == BLOCK_CONTACT) {
