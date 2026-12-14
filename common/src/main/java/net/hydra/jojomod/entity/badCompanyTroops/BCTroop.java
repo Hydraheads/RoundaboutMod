@@ -106,7 +106,7 @@ public class BCTroop extends MultipleTypeStand {
     public void remove(RemovalReason $$0) {
         super.remove($$0);
         if (getUser() != null && ((StandUser)getUser()).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
-            if ($$0 == RemovalReason.KILLED) {
+            if (isDeadOrDying()) {
                 PBC.troopKilled(this);
             }else {
                 PBC.troopRemoved(this);

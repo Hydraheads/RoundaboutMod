@@ -1,6 +1,7 @@
 package net.hydra.jojomod.entity.projectile;
 
 import net.hydra.jojomod.block.ModBlocks;
+import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.models.projectile.PWMeteorModel;
 import net.hydra.jojomod.entity.FireProjectile;
 import net.hydra.jojomod.entity.ModEntities;
@@ -33,10 +34,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.tags.BlockTags;
@@ -358,6 +362,35 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
         }
 
         if (scale <= 0.02F) {
+            if(inWaterTicks >= 5){
+                //Meteor drop config
+                if(ClientNetworking.getAppropriateConfig().PlanetWavesSettings.bigMeteorDropsNuggetsInWater) {
+                    int i = random.nextInt(1, 101);
+                    int count = random.nextInt(1, 4);
+                    ItemStack item = ItemStack.EMPTY;
+                    if(i > 90) {
+                        if (i > 95) {
+                            if(i == 100){
+                                item = new ItemStack(Items.IRON_INGOT);
+                                count = 1;
+                            } else {
+                                item = new ItemStack(Items.IRON_NUGGET);
+                            }
+                        } else {
+                            if(i == 95){
+                                item = new ItemStack(Items.GOLD_INGOT);
+                                count = 1;
+                            } else {
+                                item = new ItemStack(Items.GOLD_NUGGET);
+                            }
+                        }
+                    }
+                    item.setCount(count);
+                    ItemEntity $$4 = new ItemEntity(this.level(), this.getX(), this.getY(), this.getZ(), item.copy());
+                    $$4.setPickUpDelay(20);
+                    this.level().addFreshEntity($$4);
+                }
+            }
             this.discard();
         }
     }

@@ -20,7 +20,6 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
 import net.hydra.jojomod.util.C2SPacketUtil;
-import net.hydra.jojomod.util.DebugParticles;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.ChatFormatting;
@@ -43,7 +42,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -102,9 +100,12 @@ public class PowersBadCompany extends NewDashPreset {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putByte("currentMode",currentMode);
+
         tag.putInt("killedInfantryMen", killedInfantryMen);
         tag.putInt("killedTanks", killedTanks);
         tag.putInt("killedPlanes", killedPlanes);
+
+
         tag.putInt("regenInfantryMenTicks", regenInfantryMenTicks);
         tag.putInt("regenTanksTicks", regenTanksTicks);
         tag.putInt("regenPlanesTicks", regenPlanesTicks);
@@ -112,19 +113,15 @@ public class PowersBadCompany extends NewDashPreset {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        if (tag.contains("currentMode")) {
-            currentMode = tag.getByte("currentMode");
-        } else {
-            currentMode = INFANTRYMEN;
-        }
+        if (tag.contains("currentMode")) { currentMode = tag.getByte("currentMode"); }
 
         if (tag.contains("killedInfantryMen")) { killedInfantryMen = tag.getInt("killedInfantryMen"); }
         if (tag.contains("killedTanks")) { killedTanks = tag.getInt("killedTanks"); }
         if (tag.contains("killedPlanes")) { killedPlanes = tag.getInt("killedPlanes"); }
 
-        if (tag.contains("regenInfantryMenTicks")) { regenInfantryMenTicks = tag.getInt("killedInfantryMen"); }
-        if (tag.contains("regenTanksTicks")) { regenTanksTicks = tag.getInt("killedTanks"); }
-        if (tag.contains("regenPlanesTicks")) { regenPlanesTicks = tag.getInt("killedPlanes"); }
+        if (tag.contains("regenInfantryMenTicks")) { regenInfantryMenTicks = tag.getInt("regenInfantryMenTicks"); }
+        if (tag.contains("regenTanksTicks")) { regenTanksTicks = tag.getInt("regenTanksTicks"); }
+        if (tag.contains("regenPlanesTicks")) { regenPlanesTicks = tag.getInt("regenPlanesTicks"); }
 
     }
 
@@ -166,9 +163,9 @@ public class PowersBadCompany extends NewDashPreset {
     public static int getMaxTanks() { return 7; }
     public static int getMaxHelicopter() { return 4; }
 
-    public int getAvailableSoldier() { return getMaxSoldier() - killedInfantryMen; }
-    public int getAvailableTanks() { return getMaxTanks() - killedTanks; }
-    public int getAvailableHelicopter() { return getMaxHelicopter() - killedPlanes; }
+    public int getAvailableSoldier() { return getMaxSoldier() - (getCreative() ? 0 : killedInfantryMen);}
+    public int getAvailableTanks() {return getMaxTanks() - (getCreative() ? 0 : killedTanks); }
+    public int getAvailableHelicopter() { return getMaxHelicopter() - (getCreative() ? 0 : killedPlanes); }
 
     public static int getMaximunTroopLimit() {return 25;} // possible config
 
@@ -177,6 +174,16 @@ public class PowersBadCompany extends NewDashPreset {
     public static int getTankLevel() {return 3;}
     public static int getMineAndAutoMineLevel() {return 4;}
     public static int getPlaneLevel() {return 5;}
+
+    public boolean InfantryMenBundleIsLocked() {
+        return !canExecuteMoveWithLevel(getInfantryMenBundleLevel());
+    }
+    public boolean TankIsLocked() {
+        return !canExecuteMoveWithLevel(getTankLevel());
+    }
+    public boolean canUsePlane() {
+        return canExecuteMoveWithLevel(getPlaneLevel());
+    }
 
     public int getTroopLimit() {
         if (!ClientNetworking.getAppropriateConfig().standLevelingSettings.enableStandLeveling) {
@@ -350,7 +357,7 @@ public class PowersBadCompany extends NewDashPreset {
 
                 if (isTank()) { selectOrUnselectTank(); }
             }
-            case SKILL_3_NORMAL, SKILL_3_CROUCH -> {
+            case SKILL_3_NORMAL -> {
                 dash();
             }
             case SKILL_4_NORMAL -> {
@@ -600,7 +607,7 @@ public class PowersBadCompany extends NewDashPreset {
             return true;
         }
         if (self instanceof Player PL) {
-            PL.displayClientMessage(Component.translatable("stand.bad_company.total_troops.soldier", (activeSoldiers + (bundle ? 6 : 1)), getMaxSoldier()).withStyle(ChatFormatting.GREEN), true);
+            PL.displayClientMessage(Component.translatable("stand.bad_company.total_troops.soldier", (activeSoldiers + (bundle ? 6 : 1)), getAvailableSoldier()).withStyle(ChatFormatting.GREEN), true);
         }
         return false;
     }
@@ -623,7 +630,7 @@ public class PowersBadCompany extends NewDashPreset {
         }
 
         if (self instanceof Player PL) {
-            PL.displayClientMessage(Component.translatable("stand.bad_company.total_troops.tank", (activeSoldiers + 1), getMaxTanks()).withStyle(ChatFormatting.GREEN), true);
+            PL.displayClientMessage(Component.translatable("stand.bad_company.total_troops.tank", (activeSoldiers + 1), getAvailableTanks()).withStyle(ChatFormatting.GREEN), true);
         }
         return false;
     }
@@ -731,7 +738,7 @@ public class PowersBadCompany extends NewDashPreset {
     public BCTank spawnTank() { return spawnTank(true); }
     public BCTank spawnTank(boolean sound) {
         if (isClient() || detectTroopLimit(BCTank.getTroopValue())
-                || detectTankLimit() || !canExecuteMoveWithLevel(getTankLevel())) { return null; }
+                || detectTankLimit() || TankIsLocked()) { return null; }
 
         initActiveTroops();
         BCTank tank = ModEntities.BAD_COMPANY_TANK.create(self.level());
@@ -749,7 +756,7 @@ public class PowersBadCompany extends NewDashPreset {
     }
     public BCSoldier spawnSoldier(boolean bundle, boolean sound) {
         if (isClient() || detectTroopLimit(BCSoldier.getTroopValue())
-                || detectSoldierLimit(bundle) || (bundle && !canExecuteMoveWithLevel(getInfantryMenBundleLevel()))) { return null; }
+                || detectSoldierLimit(bundle) || (bundle && InfantryMenBundleIsLocked())) { return null; }
 
         initActiveTroops();
         BCSoldier soldier = getSoldierEntity(bundle);
@@ -776,25 +783,35 @@ public class PowersBadCompany extends NewDashPreset {
     public int killedTanks = 0;
     public int killedPlanes = 0;
 
+    /** called when the command "replenish" is executed on user*/
+    public void onReplenishCommand() {
+        killedPlanes = 0;
+        killedTanks = 0;
+        killedInfantryMen = 0;
+        regenInfantryMenTicks = -1;
+        regenTanksTicks = -1;
+        regenPlanesTicks = -1;
+
+        saveDiscAndSync();
+    }
+
+
+
     private int regenInfantryMenTicks = -1;
     private int regenTanksTicks = -1;
     private int regenPlanesTicks = -1;
 
-    public float getPercRegenInfantry() {
-        return (float)regenInfantryMenTicks / getInfantryMenRegenTicks();
-    }
-    public float getPercRegenTank() {
-        return (float)regenTanksTicks / getTankRegenTicks();
-    }
-    public float getPercRegenPlane() {
-        return (float)regenPlanesTicks / getPlaneRegenTicks();
-    }
+    public float getPercRegenInfantry() { return (float)regenInfantryMenTicks / getInfantryMenRegenTicks(); }
+    public float getPercRegenTank() { return (float)regenTanksTicks / getTankRegenTicks(); }
+    public float getPercRegenPlane() { return (float)regenPlanesTicks / getPlaneRegenTicks(); }
 
     public void troopKilled(BCTroop soldier) {
-        if (soldier instanceof BCSoldier S) {
-            killedInfantryMen += S.getBundle() ? 6 : 1;
-        }else if (soldier instanceof BCTank) {
-            killedTanks += 1;
+        if (!getCreative()) {
+            if (soldier instanceof BCSoldier S) {
+                killedInfantryMen += S.getBundle() ? 6 : 1;
+            } else if (soldier instanceof BCTank) {
+                killedTanks += 1;
+            }
         }
 
         troopRemoved(soldier);
@@ -996,40 +1013,57 @@ public class PowersBadCompany extends NewDashPreset {
         }*/
     }
 
-    private static int getInfantryMenRegenTicks() { return 30; }
-    private static int getTankRegenTicks() { return 50; }
-    private static int getPlaneRegenTicks() { return 90; }
+    private static int getInfantryMenRegenTicks() { return 70; }
+    private static int getTankRegenTicks() { return 100; }
+    private static int getPlaneRegenTicks() { return 120; }
 
 
     private void tickTroopsRegen() {
         boolean syncClient = false;
 
         if (killedInfantryMen > 0) {
-            regenInfantryMenTicks++;
-            if (regenInfantryMenTicks >= getInfantryMenRegenTicks()) {
-                killedInfantryMen--;
-                regenInfantryMenTicks = 0;
+            if (getCreative()) {
+                killedInfantryMen = 0;
                 syncClient = true;
+            }else {
+                regenInfantryMenTicks++;
+                if (regenInfantryMenTicks >= getInfantryMenRegenTicks()) {
+                    killedInfantryMen--;
+                    regenInfantryMenTicks = 0;
+                    syncClient = true;
+                }
             }
         }else {
             regenInfantryMenTicks = -1;
         }
+
         if (killedTanks > 0) {
-            regenTanksTicks++;
-            if (regenTanksTicks >= getTankRegenTicks()) {
-                killedTanks--;
-                regenTanksTicks = 0;
+            if (getCreative()) {
+                killedTanks = 0;
                 syncClient = true;
+            }else {
+                regenTanksTicks++;
+                if (regenTanksTicks >= getTankRegenTicks()) {
+                    killedTanks--;
+                    regenTanksTicks = 0;
+                    syncClient = true;
+                }
             }
         }else {
             regenTanksTicks = -1;
         }
+
         if (killedPlanes > 0) {
-            regenPlanesTicks++;
-            if (regenPlanesTicks >= getPlaneRegenTicks()) {
-                killedPlanes--;
-                regenPlanesTicks = 0;
+            if (getCreative()) {
+                killedPlanes = 0;
                 syncClient = true;
+            }else {
+                regenPlanesTicks++;
+                if (regenPlanesTicks >= getPlaneRegenTicks()) {
+                    killedPlanes--;
+                    regenPlanesTicks = 0;
+                    syncClient = true;
+                }
             }
         }else {
             regenPlanesTicks = -1;
