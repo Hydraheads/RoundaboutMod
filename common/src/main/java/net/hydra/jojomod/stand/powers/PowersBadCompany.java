@@ -178,6 +178,16 @@ public class PowersBadCompany extends NewDashPreset {
     public static int getMineAndAutoMineLevel() {return 4;}
     public static int getPlaneLevel() {return 5;}
 
+    public boolean canUseInfantryMenBundle() {
+        return canExecuteMoveWithLevel(getInfantryMenBundleLevel());
+    }
+    public boolean canUseTank() {
+        return canExecuteMoveWithLevel(getTankLevel());
+    }
+    public boolean canUsePlane() {
+        return canExecuteMoveWithLevel(getPlaneLevel());
+    }
+
     public int getTroopLimit() {
         if (!ClientNetworking.getAppropriateConfig().standLevelingSettings.enableStandLeveling) {
             return getMaximunTroopLimit();

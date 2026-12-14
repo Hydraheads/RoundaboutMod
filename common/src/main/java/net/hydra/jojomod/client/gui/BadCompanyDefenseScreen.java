@@ -40,6 +40,7 @@ public class BadCompanyDefenseScreen extends Screen {
     public boolean isPauseScreen() { return false;}
 
     public int currentlyHovered;
+    public boolean currentlyHoveredLocked = false;
     public int currentlyActionHovered;
     public int lastChangedConfig = -1;
     private int firstMouseX;
@@ -110,7 +111,6 @@ public class BadCompanyDefenseScreen extends Screen {
 
         int XBase = 40;
 
-        //selectionButtons.add(new TroopSelect(EMPTY, centerX, centerY-85,Component.translatable("roundabout.troop_formation.remove")));
         selectionButtons.add(new TroopSelect(INFANTRYMEN, centerX+XBase, centerY+40,Component.translatable("roundabout.troop_formation.infantrymen").withStyle(ChatFormatting.GREEN)));
         selectionButtons.add(new TroopSelect(INFANTRY_BUNDLE, centerX+XBase+offsetButton, centerY+40,Component.translatable("roundabout.troop_formation.infantry_bundle").withStyle(ChatFormatting.GREEN)));
         selectionButtons.add(new TroopSelect(TANK, centerX+XBase, centerY+40+offsetButton,Component.translatable("roundabout.troop_formation.tank").withStyle(ChatFormatting.GREEN)));
@@ -301,7 +301,9 @@ public class BadCompanyDefenseScreen extends Screen {
         for (TroopSelect slot : selectionButtons) {
             slot.render(guiGraphics, i, j, f);
             if (slot.isHoveredOrFocused() && currentScreen == FORMATION_SCREEN) {
-                currentlyHovered = slot.context;
+                if (!isLocked((byte)slot.context)) {
+                    currentlyHovered = slot.context;
+                }
             }
         }
         selectedPosition = null;
@@ -407,13 +409,28 @@ public class BadCompanyDefenseScreen extends Screen {
 
     private void selectCurrentHoveredTroop(boolean safeSelect) {
         if (currentlyHovered != -1) {
-            currentlySelected = (byte) currentlyHovered;
+            if (!isLocked((byte)currentlyHovered)) {
+                currentlySelected = (byte) currentlyHovered;
+            }
 
         }else if (currentlyActionHovered != -1) {
 
         }else if (selectedPosition != null && currentlySelected != -1){
             selectedPosition.setValue(currentlySelected);
         }
+    }
+
+
+    public boolean isLocked(byte context) {
+        if (context == INFANTRY_BUNDLE) {
+            return !getPowersBadCompany().canUseInfantryMenBundle();
+        }else if (context == TANK) {
+            return !getPowersBadCompany().canUseTank();
+        }else if (context == PLANE) {
+            return !getPowersBadCompany().canUsePlane();
+        }
+
+        return false;
     }
 
     public class TroopSelect extends AbstractWidget {
@@ -442,7 +459,6 @@ public class BadCompanyDefenseScreen extends Screen {
         public void setSelected(boolean bl) {
             this.isSelected = bl;
         }
-
 
         private void renderSlot(GuiGraphics guiGraphics) {
             guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX(), this.getY(), isHoveredOrFocused() && currentScreen == FORMATION_SCREEN ? 116 : 96, 176, 20, 20, CANVAS_SIZE, CANVAS_SIZE);
@@ -579,19 +595,6 @@ public class BadCompanyDefenseScreen extends Screen {
             totalTroops++;
 
             return true;
-        }
-
-        private int getValueConsideringSelf(int value) {
-            if (context == INFANTRY_BUNDLE) {
-                return value - 6;
-            }else if (context == INFANTRYMEN) {
-                return value - 1;
-            }else if (context == PLANE) {
-                return value - 1;
-            }else if (context == TANK) {
-                return value - 1;
-            }
-            return value;
         }
 
         public void setValue(int value) {
