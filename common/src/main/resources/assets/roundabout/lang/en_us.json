@@ -1192,6 +1192,7 @@
   "sounds.roundabout.time_erase_end": "???",
   "sounds.roundabout.epitaph_activate": "Future appears",
   "sounds.roundabout.epitaph_fade": "Future vanishes",
+  "sounds.roundabout.diavolo_idle":  "Diavolo speaks",
 
   "sounds.roundabout.d4c_portal": "World opened",
   "sounds.roundabout.world_merge": "Skies meet",
