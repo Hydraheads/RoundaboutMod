@@ -33,6 +33,7 @@ public class WreckingBallEntity extends SteelBallEntity {
     private static final double HOVER_DRIFT_SPEED = 0.055D;
     private static final double PROXIMITY_TRIGGER_RANGE = 4.75D;
     private static final int MAX_HOVER_TICKS = 100;
+    private static final int MACHINE_GUN_INTERVAL_TICKS = 5;
 
     private static final EntityDataAccessor<Integer> DATA_SATELLITE_COLOR =
             SynchedEntityData.defineId(WreckingBallEntity.class, EntityDataSerializers.INT);
@@ -66,19 +67,23 @@ public class WreckingBallEntity extends SteelBallEntity {
         this.entityData.define(DATA_ATTACHED_SATELLITES, SATELLITE_COUNT);
     }
 
-    public boolean isSurfaceThrow() {
+    private boolean isSurfaceThrow() {
         return this.getThrowType() == SpinGeneralPowers.THROW_STRAIGHT;
     }
 
-    public boolean isMobThrow() {
+    private boolean isMobThrow() {
         return this.getThrowType() == SpinGeneralPowers.THROW_BOOMERANG;
+    }
+
+    private boolean isMachineGunThrow() {
+        return this.getThrowType() == SpinGeneralPowers.THROW_SPIRAL;
     }
 
     public int getAttachedSatellites() {
         return this.entityData.get(DATA_ATTACHED_SATELLITES);
     }
 
-    public void setAttachedSatellites(int count) {
+    private void setAttachedSatellites(int count) {
         this.entityData.set(DATA_ATTACHED_SATELLITES, Math.max(0, Math.min(SATELLITE_COUNT, count)));
     }
 
@@ -97,13 +102,14 @@ public class WreckingBallEntity extends SteelBallEntity {
     }
 
     private boolean isActivelyHovering() {
-        return isMobThrow()
+        return (isMobThrow() || isMachineGunThrow())
                 && !this.satellitesLaunched
                 && !this.inGround
                 && !this.isNoPhysics()
                 && this.tickCount < MAX_HOVER_TICKS;
     }
 
+    // used to slow down the ball for mob and aim throw
     @Override
     protected boolean tickCustomFlight() {
         if (!isActivelyHovering()) {
@@ -130,7 +136,7 @@ public class WreckingBallEntity extends SteelBallEntity {
 
         super.tick();
 
-        if (isMobThrow() && !this.satellitesLaunched && !this.inGround && !this.isNoPhysics()) {
+        if ((isMobThrow() || isMachineGunThrow()) && !this.satellitesLaunched && !this.inGround && !this.isNoPhysics()) {
             if (this.tickCount >= MAX_HOVER_TICKS) {
                 this.setDealtDamage(true);
                 return;
@@ -139,13 +145,61 @@ public class WreckingBallEntity extends SteelBallEntity {
             this.setDealtDamage(false);
 
             if (!this.level().isClientSide && this.getDeltaMovement().lengthSqr() <= 0.04D) {
-                LivingEntity target = findApproachingTarget();
-                if (target != null) {
-                    fireShotgunAtTarget(target);
+                if (isMobThrow()) {
+                    LivingEntity target = findApproachingTarget();
+                    if (target != null) {
+                        fireShotgunAtTarget(target);
+                    }
+                } else if (isMachineGunThrow() && this.tickCount % MACHINE_GUN_INTERVAL_TICKS == 0) {
+                    fireMachineGunShot();
                 }
             }
         }
     }
+
+    private void releaseSatellites(BlockHitResult result) {
+        if (!isSurfaceThrow() || !(this.getOwner() instanceof LivingEntity shooter)) {
+            return;
+        }
+
+        this.satellitesLaunched = true;
+        this.setAttachedSatellites(0);
+
+        Vec3 normal = Vec3.atLowerCornerOf(result.getDirection().getNormal());
+        Vec3 spawnOrigin = result.getLocation().add(normal.scale(0.18));
+
+        Vec3 helper = Math.abs(normal.y) < 0.9 ? new Vec3(0.0, 1.0, 0.0) : new Vec3(1.0, 0.0, 0.0);
+        Vec3 tangent = normal.cross(helper).normalize();
+        Vec3 bitangent = normal.cross(tangent).normalize();
+
+        double goldenAngle = Math.PI * (3.0 - Math.sqrt(5.0));
+
+        for (int i = 0; i < SATELLITE_COUNT; i++) {
+            double t = (i + 0.5) / SATELLITE_COUNT;
+            double cosTheta = 0.25 + 0.70 * t;
+            double sinTheta = Math.sqrt(Math.max(0.0, 1.0 - cosTheta * cosTheta));
+            double phi = i * goldenAngle + (this.random.nextDouble() - 0.5) * 0.25;
+
+            Vec3 dir = normal.scale(cosTheta)
+                    .add(tangent.scale(Math.cos(phi) * sinTheta))
+                    .add(bitangent.scale(Math.sin(phi) * sinTheta))
+                    .normalize();
+
+            WreckingBallSatelliteEntity satellite = new WreckingBallSatelliteEntity(
+                    this.level(),
+                    shooter,
+                    this,
+                    this.getSatelliteColor()
+            );
+
+            double speed = 0.55 + this.random.nextDouble() * 0.15;
+            satellite.setPos(spawnOrigin.x, spawnOrigin.y, spawnOrigin.z);
+            satellite.shoot(dir.x, dir.y, dir.z, (float) speed, 1.5F);
+            this.level().addFreshEntity(satellite);
+        }
+    }
+
+    // for mob throw start
 
     @Nullable
     private LivingEntity findApproachingTarget() {
@@ -225,47 +279,53 @@ public class WreckingBallEntity extends SteelBallEntity {
         this.setDealtDamage(true);
     }
 
-    private void releaseSatellites(BlockHitResult result) {
-        if (!isSurfaceThrow() || !(this.getOwner() instanceof LivingEntity shooter)) {
+    // for mob throw end
+
+    // for machine gun start
+
+    private void fireMachineGunShot() {
+        if (!(this.getOwner() instanceof LivingEntity shooter) || this.satellitesLaunched) {
             return;
         }
 
-        this.satellitesLaunched = true;
-        this.setAttachedSatellites(0);
+        int remaining = this.getAttachedSatellites();
+        if (remaining <= 0) {
+            this.satellitesLaunched = true;
+            this.setDealtDamage(true);
+            return;
+        }
 
-        Vec3 normal = Vec3.atLowerCornerOf(result.getDirection().getNormal());
-        Vec3 spawnOrigin = result.getLocation().add(normal.scale(0.18));
+        Vec3 aimDir = shooter.getLookAngle().normalize();
+        Vec3 spawnOrigin = this.position().add(aimDir.scale(0.25D));
 
-        Vec3 helper = Math.abs(normal.y) < 0.9 ? new Vec3(0.0, 1.0, 0.0) : new Vec3(1.0, 0.0, 0.0);
-        Vec3 tangent = normal.cross(helper).normalize();
-        Vec3 bitangent = normal.cross(tangent).normalize();
+        WreckingBallSatelliteEntity satellite = new WreckingBallSatelliteEntity(
+                this.level(),
+                shooter,
+                this,
+                this.getSatelliteColor()
+        );
 
-        double goldenAngle = Math.PI * (3.0 - Math.sqrt(5.0));
+        satellite.setPos(spawnOrigin.x, spawnOrigin.y, spawnOrigin.z);
+        satellite.shoot(aimDir.x, aimDir.y, aimDir.z, 1.55F, 0.0F);
+        this.level().addFreshEntity(satellite);
 
-        for (int i = 0; i < SATELLITE_COUNT; i++) {
-            double t = (i + 0.5) / SATELLITE_COUNT;
-            double cosTheta = 0.25 + 0.70 * t;
-            double sinTheta = Math.sqrt(Math.max(0.0, 1.0 - cosTheta * cosTheta));
-            double phi = i * goldenAngle + (this.random.nextDouble() - 0.5) * 0.25;
+        int nextRemaining = remaining - 1;
+        this.setAttachedSatellites(nextRemaining);
 
-            Vec3 dir = normal.scale(cosTheta)
-                    .add(tangent.scale(Math.cos(phi) * sinTheta))
-                    .add(bitangent.scale(Math.sin(phi) * sinTheta))
-                    .normalize();
+        this.playSound(ModSounds.HARPOON_CRIT_EVENT, 0.85F, 1.45F);
+        if (this.level() instanceof ServerLevel) {
+            sendParticlesIfPossible(this, this.level(), ParticleTypes.CRIT,
+                    spawnOrigin.x, spawnOrigin.y, spawnOrigin.z,
+                    4, 0.08D, 0.08D, 0.08D, 0.15D);
+        }
 
-            WreckingBallSatelliteEntity satellite = new WreckingBallSatelliteEntity(
-                    this.level(),
-                    shooter,
-                    this,
-                    this.getSatelliteColor()
-            );
-
-            double speed = 0.55 + this.random.nextDouble() * 0.15;
-            satellite.setPos(spawnOrigin.x, spawnOrigin.y, spawnOrigin.z);
-            satellite.shoot(dir.x, dir.y, dir.z, (float) speed, 1.5F);
-            this.level().addFreshEntity(satellite);
+        if (nextRemaining <= 0) {
+            this.satellitesLaunched = true;
+            this.setDealtDamage(true);
         }
     }
+
+    // for machine gun end
 
     @Override
     protected boolean canHitEntity(Entity target) {
