@@ -17,27 +17,33 @@ public class PWBigMeteorModel <T extends PWBigMeteorEntity> extends Hierarchical
     // This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "pw_big_meteor"), "main");
     private final ModelPart Fireball;
+    private final ModelPart layer;
     private final ModelPart Root;
 
     public PWBigMeteorModel(ModelPart root) {
         super(RenderType::entityTranslucent);
         this.Root = root;
         this.Fireball = root.getChild("Fireball");
+        this.layer = this.Fireball.getChild("layer");
     }
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
 
-        PartDefinition Fireball = partdefinition.addOrReplaceChild("Fireball", CubeListBuilder.create()
-                        .texOffs(0, 18).addBox(-4.0F, -7.0F, -4.0F, 7.0F, 7.0F, 7.0F, new CubeDeformation(0.0F)),
-                PartPose.offset(0.5F, 3.5F, 0.5F));
-        PartDefinition layer = Fireball.addOrReplaceChild("layer", CubeListBuilder.create()
-                        .texOffs(0, 0).addBox(-5.0F, -8.0F, -5.0F, 9.0F, 9.0F, 9.0F, new CubeDeformation(0.0F))
-                        .texOffs(28, 18).addBox(-3.0F, -5F, -11.0F, 5.0F, 5.0F, 8.0F, new CubeDeformation(0.0F)),
-                PartPose.offset(0.0F, 0.0F, 0.0F));
+        PartDefinition Fireball = partdefinition.addOrReplaceChild("Fireball", CubeListBuilder.create().texOffs(0, 18).addBox(-3.5F, -19.5F, -3.5F, 7.0F, 7.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 19.5F, 0.0F));
+
+        PartDefinition layer = Fireball.addOrReplaceChild("layer", CubeListBuilder.create().texOffs(0, 0).addBox(-4.5F, -4.5F, 9F, 9.0F, 9.0F, 9.0F, new CubeDeformation(0.0F))
+                .texOffs(28, 18).addBox(-2.5F, -12.5F, 11F, 5.0F, 8.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
 
         return LayerDefinition.create(meshdefinition, 64, 64);
+    }
+
+    public void setLayerRotation(float xRot, float x, float y, float z) {
+        this.layer.xRot = xRot;
+        this.layer.x = x;
+        this.layer.y = y;
+        this.layer.z = z;
     }
 
     @Override

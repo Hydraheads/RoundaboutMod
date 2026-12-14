@@ -29,17 +29,15 @@ public class PWBigStarModel<T extends PWBigStarEntity> extends HierarchicalModel
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
 
-        PartDefinition Fireball = partdefinition.addOrReplaceChild("Fireball", CubeListBuilder.create().texOffs(0, 0).addBox(-3.5F, -5.75F, -3.5F, 7.0F, 7.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.75F, 0.0F, 3.1416F, 0.0F, 0.0F));
+        PartDefinition Fireball = partdefinition.addOrReplaceChild("Fireball", CubeListBuilder.create().texOffs(4, 0).addBox(-3.5F, -4.002F, -3.4662F, 7.0F, 7.0F, 7.0F, new CubeDeformation(0.0F))
+                .texOffs(10, 22).addBox(-2.5F, -7.002F, -1.4662F, 5.0F, 3.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 12).addBox(-2.5F, -3.002F, -6.4662F, 5.0F, 2.0F, 13.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 5F, -0.0338F, 3.1416F, 0.0F, 0.0F));
 
+        PartDefinition cube_r1 = Fireball.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(9, 21).addBox(-2.5F, -1.7724F, 3.3591F, 5.0F, 3.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -0.502F, 0.0338F, -1.0472F, 0.0F, 0.0F));
 
-        PartDefinition layer = Fireball.addOrReplaceChild("layer", CubeListBuilder.create().texOffs(6, 22).addBox(-2.5F, -11.0F, -1.5F, 5.0F, 3.0F, 3.0F, new CubeDeformation(0.0F))
-		.texOffs(-4, 12).addBox(-2.5F, -7.0F, -6.5F, 5.0F, 2.0F, 13.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 2.25F, 0.0F));
+        PartDefinition cube_r2 = Fireball.addOrReplaceChild("cube_r2", CubeListBuilder.create().texOffs(9, 21).addBox(-2.5F, -1.9189F, -7.4436F, 5.0F, 3.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -0.502F, 0.0338F, 1.0472F, 0.0F, 0.0F));
 
-		PartDefinition cube_r1 = layer.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(5, 21).addBox(-2.5F, -1.5F, -2.0F, 5.0F, 3.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0049F, 2.9154F, -1.0472F, 0.0F, 0.0F));
-
-		PartDefinition cube_r2 = layer.addOrReplaceChild("cube_r2", CubeListBuilder.create().texOffs(5, 21).addBox(-2.5F, 0.2054F, -4.145F, 5.0F, 3.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -2.7054F, -3.489F, 1.0472F, 0.0F, 0.0F));
-
-		return LayerDefinition.create(meshdefinition, 64, 64);
+        return LayerDefinition.create(meshdefinition, 64, 64);
 
     }
 
