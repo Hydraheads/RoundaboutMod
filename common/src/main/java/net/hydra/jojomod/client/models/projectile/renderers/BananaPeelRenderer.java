@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class BananaPeelRenderer extends EntityRenderer<BananaPeelEntity> {
 
-    private Model model;
+    private final Model model;
 
     public BananaPeelRenderer(EntityRendererProvider.Context $$0) {
         super($$0);
