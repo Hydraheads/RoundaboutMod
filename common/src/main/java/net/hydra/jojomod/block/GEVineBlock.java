@@ -17,11 +17,20 @@ public class GEVineBlock extends VineBlock {
     }
 
     @Override
+    public boolean isRandomlyTicking(BlockState state) {
+        return false;
+    }
+
+    @Override
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        // prevents vine spreading
+    }
+
+    @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (level.getBlockState(pos).is(this)) {
             level.destroyBlock(pos, false);
         }
-        super.tick(state, level, pos, random);
     }
 
     @Override
