@@ -4437,6 +4437,8 @@
   "config.roundabout.enableKingNothing.desc": "Turn the stand on or off. If off, the stand disc will not work or be in arrow/mob pools no matter what.",
   "config.roundabout.enableGoldExperience.name": "Enable Stand",
   "config.roundabout.enableGoldExperience.desc": "Turn the stand on or off. If off, the stand disc will not work or be in arrow/mob pools no matter what.",
+  "config.roundabout.enableBadCompany.name": "Enable Stand",
+  "config.roundabout.enableBadCompany.desc": "Turn the stand on or off. If off, the stand disc will not work or be in arrow/mob pools no matter what.",
 
   "config.roundabout.enableSkippingCooldowns.name": "Item CD Skip",
   "config.roundabout.enableSkippingCooldowns.desc": "Enable skipping item cooldowns. It's cool, but oppressive in pvp.",
@@ -6227,6 +6229,7 @@
   "config.roundabout.theWorldSettings.name": "The World",
   "config.roundabout.goldExperienceSettings.name": "Gold Experience",
   "config.roundabout.kingCrimsonSettings.name": "King Crimson",
+  "config.roundabout.badCompanySettings.name": "Bad Company",
   "config.roundabout.d4cSettings.name": "D4C",
   "config.roundabout.whitesnakeSettings.name": "Whitesnake",
   "config.roundabout.diverDownSettings.name": "Diver Down",

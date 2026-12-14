@@ -921,6 +921,29 @@ public class StandHudRender {
 
     }
 
+    public static void renderBadCompanyHud(GuiGraphics context, Minecraft client, int scaledWidth, int scaledHeight,
+                                       int x, double value, double max, ResourceLocation file, int bx, int by, int color, PowersBadCompany standPowers) {
+        renderNumberHUD(context, client, scaledWidth, scaledHeight, x, value, max, file, bx, by, color);
+
+        int k = scaledWidth/2 - 50;
+        int l = scaledHeight - 40;
+
+        if (standPowers.killedPlanes > 0) {
+            context.blit(StandIcons.JOJO_ICONS_3, k, l, 198, 2, 14, 9);
+            context.blit(StandIcons.JOJO_ICONS_3, k+15, l-2, 214, 0, 3, 11);
+        }
+        if (standPowers.killedTanks > 0) {
+            context.blit(StandIcons.JOJO_ICONS_3, k + 20, l, 198, 11, 14, 9);
+            context.blit(StandIcons.JOJO_ICONS_3, k+15+ 20, l-2, 214, 0, 3, 11);
+        }
+        if (standPowers.killedInfantryMen > 0) {
+            context.blit(StandIcons.JOJO_ICONS_3, k + 40, l, 198, 20, 14, 9);
+            context.blit(StandIcons.JOJO_ICONS_3, k+15+ 40, l-2, 214, 0, 3, 11);
+        }
+
+
+    }
+
     // basic function which displays a xp bar with a min and a max, feel free to change around if needed
     // bar is the y function of
     public static void renderNumberHUD(GuiGraphics context, Minecraft client, int scaledWidth, int scaledHeight,

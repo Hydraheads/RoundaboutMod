@@ -668,6 +668,7 @@ public class BadCompanyDefenseScreen extends Screen {
                 if (context == SAVE) {
                     String formation = convertToConfig();
                     ConfigManager.getClientConfig().badCompanyFormations.saveToMemory(id, formation);
+                    ConfigManager.saveClientConfig();
 
                     if (id == 1) { formation1 = formation; }
                     else if (id == 2) { formation2 = formation; }

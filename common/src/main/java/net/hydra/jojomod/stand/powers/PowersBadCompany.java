@@ -54,6 +54,10 @@ public class PowersBadCompany extends NewDashPreset {
     @Override public Component ifWipListDevStatus(){ return Component.translatable(  "roundabout.dev_status.active").withStyle(ChatFormatting.GREEN);}
     @Override public Component ifWipListDev(){ return Component.literal("DOGael Arts").withStyle(ChatFormatting.AQUA);}
 
+    public boolean isStandEnabled() {
+        return ClientNetworking.getAppropriateConfig().badCompanySettings.enableBadCompany;
+    }
+
     public PowersBadCompany(LivingEntity self) { super(self); }
     @Override public StandPowers generateStandPowers(LivingEntity entity) { return new PowersBadCompany(entity); }
 
@@ -95,18 +99,33 @@ public class PowersBadCompany extends NewDashPreset {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag $$0) {
-        super.addAdditionalSaveData($$0);
-        $$0.putByte("currentMode",currentMode);
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putByte("currentMode",currentMode);
+        tag.putInt("killedInfantryMen", killedInfantryMen);
+        tag.putInt("killedTanks", killedTanks);
+        tag.putInt("killedPlanes", killedPlanes);
+        tag.putInt("regenInfantryMenTicks", regenInfantryMenTicks);
+        tag.putInt("regenTanksTicks", regenTanksTicks);
+        tag.putInt("regenPlanesTicks", regenPlanesTicks);
     }
     @Override
-    public void readAdditionalSaveData(CompoundTag $$0) {
-        super.readAdditionalSaveData($$0);
-        if ($$0.contains("currentMode")) {
-            currentMode = $$0.getByte("currentMode");
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.contains("currentMode")) {
+            currentMode = tag.getByte("currentMode");
         } else {
             currentMode = INFANTRYMEN;
         }
+
+        if (tag.contains("killedInfantryMen")) { killedInfantryMen = tag.getInt("killedInfantryMen"); }
+        if (tag.contains("killedTanks")) { killedTanks = tag.getInt("killedTanks"); }
+        if (tag.contains("killedPlanes")) { killedPlanes = tag.getInt("killedPlanes"); }
+
+        if (tag.contains("regenInfantryMenTicks")) { regenInfantryMenTicks = tag.getInt("killedInfantryMen"); }
+        if (tag.contains("regenTanksTicks")) { regenTanksTicks = tag.getInt("killedTanks"); }
+        if (tag.contains("regenPlanesTicks")) { regenPlanesTicks = tag.getInt("killedPlanes"); }
+
     }
 
     /**Override to decide how much experience is needed to levelup in general*/
@@ -519,6 +538,8 @@ public class PowersBadCompany extends NewDashPreset {
                     soldier = spawnTank(false);
                 }
                 troop = soldier;
+
+                if (soldier != null) { soldier.setIsMining(false); }
             }
 
             if (troop != null) { troop.setTargetPos(targetPosition); }
@@ -751,6 +772,25 @@ public class PowersBadCompany extends NewDashPreset {
         syncTotalTroopsOut();
     }
 
+    public int killedInfantryMen = 0;
+    public int killedTanks = 0;
+    public int killedPlanes = 0;
+
+    private int regenInfantryMenTicks = -1;
+    private int regenTanksTicks = -1;
+    private int regenPlanesTicks = -1;
+
+    public void troopKilled(BCTroop soldier) {
+        if (soldier instanceof BCSoldier S) {
+            killedInfantryMen += S.getBundle() ? 6 : 1;
+        }else if (soldier instanceof BCTank) {
+            killedTanks += 1;
+        }
+
+        troopRemoved(soldier);
+        saveDiscAndSync();
+    }
+
     public boolean troopOnList(BCTroop soldier) {
         initActiveTroops();
         return activeTroops.contains(soldier);
@@ -847,7 +887,8 @@ public class PowersBadCompany extends NewDashPreset {
     @Override
     public void getReplacementHUD(GuiGraphics context, Player cameraPlayer, int screenWidth, int screenHeight, int x,
                                   boolean removeNum) {
-        StandHudRender.renderNumberHUD(context, Minecraft.getInstance(), screenWidth, screenHeight, x, totalTroopsOut, getTroopLimit(), StandIcons.JOJO_ICONS_3, 0, 20, 0x7fd355);
+        StandHudRender.renderBadCompanyHud(context, Minecraft.getInstance(), screenWidth, screenHeight, x,
+                totalTroopsOut, getTroopLimit(), StandIcons.JOJO_ICONS_3, 0, 20, 0x7fd355, this);
 
     }
 
@@ -924,6 +965,8 @@ public class PowersBadCompany extends NewDashPreset {
     public void tickPower() {
         super.tickPower();
 
+        tickTroopsRegen();
+
         /*if (isClient() && self.isCrouching()) {
             if (positions == null || positions.isEmpty()) { initFormationPositions(); }
 
@@ -941,6 +984,50 @@ public class PowersBadCompany extends NewDashPreset {
                 DebugParticles.drawPoint(self.level(), pos.add(getFormationPositionFromTag(value)), color);
             }
         }*/
+    }
+
+    private static int getInfantryMenRegenTicks() { return 30; }
+    private static int getTankRegenTicks() { return 50; }
+    private static int getPlaneRegenTicks() { return 90; }
+
+
+    private void tickTroopsRegen() {
+        boolean syncClient = false;
+
+        if (killedInfantryMen > 0) {
+            regenInfantryMenTicks++;
+            if (regenInfantryMenTicks >= getInfantryMenRegenTicks()) {
+                killedInfantryMen--;
+                regenInfantryMenTicks = 0;
+                syncClient = true;
+            }
+        }else {
+            regenInfantryMenTicks = -1;
+        }
+        if (killedTanks > 0) {
+            regenTanksTicks++;
+            if (regenTanksTicks >= getTankRegenTicks()) {
+                killedTanks--;
+                regenTanksTicks = 0;
+                syncClient = true;
+            }
+        }else {
+            regenTanksTicks = -1;
+        }
+        if (killedPlanes > 0) {
+            regenPlanesTicks++;
+            if (regenPlanesTicks >= getPlaneRegenTicks()) {
+                killedPlanes--;
+                regenPlanesTicks = 0;
+                syncClient = true;
+            }
+        }else {
+            regenPlanesTicks = -1;
+        }
+
+        if (!isClient() && syncClient) {
+            saveDiscAndSync();
+        }
     }
 
 
