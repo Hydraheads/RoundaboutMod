@@ -2151,6 +2151,14 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     // unique root barrage start
 
+    // prevents roots from attacking during a clash
+    @Override
+    public boolean setPowerClash() {
+        this.groundBarrageTicks = 0;
+        this.isGroundBarraging = false;
+        return super.setPowerClash();
+    }
+
     @Override
     public void setPowerBarrage() {
         this.groundBarrageTicks = 0;
