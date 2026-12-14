@@ -103,6 +103,23 @@ public class PowersGER extends PowersGoldExperience {
     }
 
     @Override
+    public float getPickMiningSpeed() {
+        return 15F;
+    }
+    @Override
+    public float getAxeMiningSpeed() {
+        return 10F;
+    }
+    @Override
+    public float getSwordMiningSpeed() {
+        return 10F;
+    }
+    @Override
+    public float getShovelMiningSpeed() {
+        return 10F;
+    }
+
+    @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         if (originalDisc != null) {
             CompoundTag compoundtag = new CompoundTag();
