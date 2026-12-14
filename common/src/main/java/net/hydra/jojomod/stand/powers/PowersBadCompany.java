@@ -100,9 +100,12 @@ public class PowersBadCompany extends NewDashPreset {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putByte("currentMode",currentMode);
+
         tag.putInt("killedInfantryMen", killedInfantryMen);
         tag.putInt("killedTanks", killedTanks);
         tag.putInt("killedPlanes", killedPlanes);
+
+
         tag.putInt("regenInfantryMenTicks", regenInfantryMenTicks);
         tag.putInt("regenTanksTicks", regenTanksTicks);
         tag.putInt("regenPlanesTicks", regenPlanesTicks);
@@ -110,19 +113,15 @@ public class PowersBadCompany extends NewDashPreset {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        if (tag.contains("currentMode")) {
-            currentMode = tag.getByte("currentMode");
-        } else {
-            currentMode = INFANTRYMEN;
-        }
+        if (tag.contains("currentMode")) { currentMode = tag.getByte("currentMode"); }
 
         if (tag.contains("killedInfantryMen")) { killedInfantryMen = tag.getInt("killedInfantryMen"); }
         if (tag.contains("killedTanks")) { killedTanks = tag.getInt("killedTanks"); }
         if (tag.contains("killedPlanes")) { killedPlanes = tag.getInt("killedPlanes"); }
 
-        if (tag.contains("regenInfantryMenTicks")) { regenInfantryMenTicks = tag.getInt("killedInfantryMen"); }
-        if (tag.contains("regenTanksTicks")) { regenTanksTicks = tag.getInt("killedTanks"); }
-        if (tag.contains("regenPlanesTicks")) { regenPlanesTicks = tag.getInt("killedPlanes"); }
+        if (tag.contains("regenInfantryMenTicks")) { regenInfantryMenTicks = tag.getInt("regenInfantryMenTicks"); }
+        if (tag.contains("regenTanksTicks")) { regenTanksTicks = tag.getInt("regenTanksTicks"); }
+        if (tag.contains("regenPlanesTicks")) { regenPlanesTicks = tag.getInt("regenPlanesTicks"); }
 
     }
 
@@ -1022,6 +1021,7 @@ public class PowersBadCompany extends NewDashPreset {
         }else {
             regenInfantryMenTicks = -1;
         }
+
         if (killedTanks > 0) {
             regenTanksTicks++;
             if (regenTanksTicks >= getTankRegenTicks()) {
@@ -1032,6 +1032,7 @@ public class PowersBadCompany extends NewDashPreset {
         }else {
             regenTanksTicks = -1;
         }
+
         if (killedPlanes > 0) {
             regenPlanesTicks++;
             if (regenPlanesTicks >= getPlaneRegenTicks()) {
