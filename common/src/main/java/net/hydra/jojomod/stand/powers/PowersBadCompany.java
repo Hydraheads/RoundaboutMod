@@ -780,6 +780,16 @@ public class PowersBadCompany extends NewDashPreset {
     private int regenTanksTicks = -1;
     private int regenPlanesTicks = -1;
 
+    public float getPercRegenInfantry() {
+        return (float)regenInfantryMenTicks / getInfantryMenRegenTicks();
+    }
+    public float getPercRegenTank() {
+        return (float)regenTanksTicks / getTankRegenTicks();
+    }
+    public float getPercRegenPlane() {
+        return (float)regenPlanesTicks / getPlaneRegenTicks();
+    }
+
     public void troopKilled(BCTroop soldier) {
         if (soldier instanceof BCSoldier S) {
             killedInfantryMen += S.getBundle() ? 6 : 1;

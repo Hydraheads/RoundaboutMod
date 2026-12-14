@@ -931,14 +931,23 @@ public class StandHudRender {
         if (standPowers.killedPlanes > 0) {
             context.blit(StandIcons.JOJO_ICONS_3, k, l, 198, 2, 14, 9);
             context.blit(StandIcons.JOJO_ICONS_3, k+15, l-2, 214, 0, 3, 11);
+
+            int perc = Math.round(standPowers.getPercRegenPlane() * 11);
+            context.blit(StandIcons.JOJO_ICONS_3, k+15, l-2, 217, 11-perc, 3, perc);
         }
         if (standPowers.killedTanks > 0) {
             context.blit(StandIcons.JOJO_ICONS_3, k + 20, l, 198, 11, 14, 9);
             context.blit(StandIcons.JOJO_ICONS_3, k+15+ 20, l-2, 214, 0, 3, 11);
+
+            int perc = Math.round(standPowers.getPercRegenTank() * 11);
+            context.blit(StandIcons.JOJO_ICONS_3, k+15+ 20, l-2, 217, 11-perc, 3, perc);
         }
         if (standPowers.killedInfantryMen > 0) {
             context.blit(StandIcons.JOJO_ICONS_3, k + 40, l, 198, 20, 14, 9);
             context.blit(StandIcons.JOJO_ICONS_3, k+15+ 40, l-2, 214, 0, 3, 11);
+
+            int perc = Math.round(standPowers.getPercRegenInfantry() * 11);
+            context.blit(StandIcons.JOJO_ICONS_3, k+15+ 40, l-2, 217, 11-perc, 3, perc);
         }
 
 
