@@ -208,6 +208,14 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
     @Override
     public void tick() {
         super.tick();
+        Vec3 vec3 = this.getDeltaMovement();
+        double bonus = this instanceof PWBigStarEntity ? 1.25d : 0.85d;
+
+        double d = this.getX() + vec3.x;
+        double e = this.getY() + vec3.y;
+        double f = this.getZ() + vec3.z;
+        this.level().addParticle(this.getFlameParticle(), d, e + bonus - (0.85 - getBigMeteorScale()), f, 0.0, 0.0, 0.0);
+
         if(getPrepTime() < 40){
             if(!level().isClientSide()) {
                 setBigMeteorScale((float) 0.025 * getPrepTime());
@@ -259,12 +267,6 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
 
         Vec3 velocity = this.getDeltaMovement();
 
-
-        Vec3 vec3 = this.getDeltaMovement();
-        double d = this.getX() + vec3.x;
-        double e = this.getY() + vec3.y;
-        double f = this.getZ() + vec3.z;
-        this.level().addParticle(this.getFlameParticle(), d, e + 0.5, f, 0.0, 0.0, 0.0);
 
         if (velocity.lengthSqr() > 0.0001) {
 
@@ -683,7 +685,7 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
 
     @Override
     protected ParticleOptions getTrailParticle() {
-        return ParticleTypes.SMOKE;
+        return new BlockParticleOption(ParticleTypes.BLOCK, Blocks.AIR.defaultBlockState());
     }
 
 
