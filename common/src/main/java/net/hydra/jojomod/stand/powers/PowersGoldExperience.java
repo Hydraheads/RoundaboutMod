@@ -308,7 +308,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
     }
     @Override
     public float getBarrageDamageMob(){
-        return levelupDamageMod(multiplyPowerByStandConfigMobs(14));
+        return levelupDamageMod(multiplyPowerByStandConfigMobs(16));
     }
     public float getBrambleDamage(Entity entity){
         if (this.getReducedDamage(entity)){
