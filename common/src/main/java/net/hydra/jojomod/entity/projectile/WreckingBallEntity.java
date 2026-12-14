@@ -339,7 +339,7 @@ public class WreckingBallEntity extends SteelBallEntity {
     protected void onHitEntity(EntityHitResult hitResult) {
         super.onHitEntity(hitResult);
 
-        if (!this.level().isClientSide && isMobThrow() && !this.satellitesLaunched && hitResult.getEntity() != null) {
+        if (!this.level().isClientSide && isMobThrow() && !this.satellitesLaunched) {
             fireShotgunAtTarget(hitResult.getEntity());
         }
     }
