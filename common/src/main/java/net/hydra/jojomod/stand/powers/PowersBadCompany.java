@@ -166,9 +166,9 @@ public class PowersBadCompany extends NewDashPreset {
     public static int getMaxTanks() { return 7; }
     public static int getMaxHelicopter() { return 4; }
 
-    public int getAvailableSoldier() { return getMaxSoldier(); }
-    public int getAvailableTanks() { return getMaxTanks(); }
-    public int getAvailableHelicopter() { return getMaxHelicopter(); }
+    public int getAvailableSoldier() { return getMaxSoldier() - killedInfantryMen; }
+    public int getAvailableTanks() { return getMaxTanks() - killedTanks; }
+    public int getAvailableHelicopter() { return getMaxHelicopter() - killedPlanes; }
 
     public static int getMaximunTroopLimit() {return 25;} // possible config
 
