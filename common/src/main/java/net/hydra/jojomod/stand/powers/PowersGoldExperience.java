@@ -3435,7 +3435,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
             BlockState state = level.getBlockState(checkPos);
             BlockPos abovePos = checkPos.above();
 
-            if (state.isSolid() && level.getBlockState(abovePos).canBeReplaced()) {
+            if (state.isSolid() && level.getBlockState(abovePos).getCollisionShape(level, abovePos).isEmpty()) {
                 return checkPos;
             }
         }
