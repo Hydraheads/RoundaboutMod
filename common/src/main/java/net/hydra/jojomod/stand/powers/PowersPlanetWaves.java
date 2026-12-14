@@ -61,8 +61,7 @@ public class PowersPlanetWaves extends NewDashPreset {
 
     @Override
     public StandEntity getNewStandEntity(){
-        if (this.getSelf() instanceof Player PE) {
-            byte skin = ((StandUser) PE).roundabout$getStandSkin();
+            byte skin = ((StandUser) this.getSelf()).roundabout$getStandSkin();
             if (skin == PlanetWavesEntity.COSMIC) {
                 return ModEntities.PLANET_WAVES_COSMIC.create(this.getSelf().level());
             } else if (skin == PlanetWavesEntity.COCONUT){
@@ -70,7 +69,6 @@ public class PowersPlanetWaves extends NewDashPreset {
             }else if (skin == PlanetWavesEntity.EXILED){
                 return ModEntities.PLANET_WAVES_EXILED.create(this.getSelf().level());
             }
-        }
         return ModEntities.PLANET_WAVES.create(this.getSelf().level());
     }
 
