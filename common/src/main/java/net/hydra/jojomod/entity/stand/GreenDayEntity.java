@@ -21,7 +21,9 @@ public class GreenDayEntity extends FollowingStandEntity{
             NIMROD = 10,
             SAVIOURS = 11,
             MOUTH = 12,
-            BETA = 13;
+            BETA = 13,
+            CACTUS = 14,
+            LOCACACA = 15;
     public final AnimationState hideFists = new AnimationState();
     public final AnimationState hideLeg = new AnimationState();
     public final AnimationState kick_barrage = new AnimationState();

@@ -2338,6 +2338,9 @@ public class ModSounds {
     public static final String GIORNO_LIFE = "giorno_life";
     public static final ResourceLocation GIORNO_LIFE_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GIORNO_LIFE);
     public static SoundEvent GIORNO_LIFE_EVENT = SoundEvent.createVariableRangeEvent(GIORNO_LIFE_ID);
+    public static final String GIORNO_DIAVOLO = "giorno_diavolo";
+    public static final ResourceLocation GIORNO_DIAVOLO_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GIORNO_DIAVOLO);
+    public static SoundEvent GIORNO_DIAVOLO_EVENT = SoundEvent.createVariableRangeEvent(GIORNO_DIAVOLO_ID);
 
     public static final String SPIN_ITEM_THROW = "spin_item_throw";
     public static final ResourceLocation SPIN_ITEM_THROW_ID = new ResourceLocation(Roundabout.MOD_ID+":"+SPIN_ITEM_THROW);
@@ -2422,6 +2425,30 @@ public class ModSounds {
     public static final ResourceLocation KING_CRIMSON_BARRAGE_HIT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+ KING_CRIMSON_BARRAGE_HIT);
     public static SoundEvent KING_CRIMSON_BARRAGE_HIT_EVENT = SoundEvent.createVariableRangeEvent(KING_CRIMSON_BARRAGE_HIT_ID);
 
+    public static final String DIAVOLO_IDLE = "diavolo_idle";
+    public static final ResourceLocation DIAVOLO_IDLE_ID = new ResourceLocation(Roundabout.MOD_ID+":"+ DIAVOLO_IDLE);
+    public static SoundEvent DIAVOLO_IDLE_EVENT = SoundEvent.createVariableRangeEvent(DIAVOLO_IDLE_ID);
+    public static final String DIAVOLO_KILL = "diavolo_kill";
+    public static final ResourceLocation DIAVOLO_KILL_ID = new ResourceLocation(Roundabout.MOD_ID+":"+ DIAVOLO_KILL);
+    public static SoundEvent DIAVOLO_KILL_EVENT = SoundEvent.createVariableRangeEvent(DIAVOLO_KILL_ID);
+    public static final String DIAVOLO_HURT = "diavolo_hurt";
+    public static final ResourceLocation DIAVOLO_HURT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+ DIAVOLO_HURT);
+    public static SoundEvent DIAVOLO_HURT_EVENT = SoundEvent.createVariableRangeEvent(DIAVOLO_HURT_ID);
+    public static final String DIAVOLO_DEATH = "diavolo_death";
+    public static final ResourceLocation DIAVOLO_DEATH_ID = new ResourceLocation(Roundabout.MOD_ID+":"+ DIAVOLO_DEATH);
+    public static SoundEvent DIAVOLO_DEATH_EVENT = SoundEvent.createVariableRangeEvent(DIAVOLO_DEATH_ID);
+    public static final String DIAVOLO_SUMMON = "diavolo_summon";
+    public static final ResourceLocation DIAVOLO_SUMMON_ID = new ResourceLocation(Roundabout.MOD_ID+":"+ DIAVOLO_SUMMON);
+    public static SoundEvent DIAVOLO_SUMMON_EVENT = SoundEvent.createVariableRangeEvent(DIAVOLO_SUMMON_ID);
+    public static final String DIAVOLO_GIORNO = "diavolo_giorno";
+    public static final ResourceLocation DIAVOLO_GIORNO_ID = new ResourceLocation(Roundabout.MOD_ID+":"+ DIAVOLO_GIORNO);
+    public static SoundEvent DIAVOLO_GIORNO_EVENT = SoundEvent.createVariableRangeEvent(DIAVOLO_GIORNO_ID);
+    public static final String DIAVOLO_EPITAPH = "diavolo_epitaph";
+    public static final ResourceLocation DIAVOLO_EPITAPH_ID = new ResourceLocation(Roundabout.MOD_ID+":"+ DIAVOLO_EPITAPH);
+    public static SoundEvent DIAVOLO_EPITAPH_EVENT = SoundEvent.createVariableRangeEvent(DIAVOLO_EPITAPH_ID);
+    public static final String DIAVOLO_TIME_ERASE = "diavolo_time_erase";
+    public static final ResourceLocation DIAVOLO_TIME_ERASE_ID = new ResourceLocation(Roundabout.MOD_ID+":"+ DIAVOLO_TIME_ERASE);
+    public static SoundEvent DIAVOLO_TIME_ERASE_EVENT = SoundEvent.createVariableRangeEvent(DIAVOLO_TIME_ERASE_ID);
 
     public static final String EXTEND_SPIKES = "extend_spikes";
     public static final ResourceLocation EXTEND_SPIKES_ID = new ResourceLocation(Roundabout.MOD_ID+":"+EXTEND_SPIKES);

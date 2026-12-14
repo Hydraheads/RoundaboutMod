@@ -44,7 +44,8 @@ public class KingNothingEntity extends FollowingStandEntity {
             BANANA = 12,
             CREME = 13,
             DIAMOND = 14,
-            THE_WORLD = 15;
+            THE_WORLD = 15,
+            KING_STEVE = 16;
 
     @Override
     public void setupAnimationStates() {

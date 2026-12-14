@@ -1192,6 +1192,7 @@
   "sounds.roundabout.time_erase_end": "???",
   "sounds.roundabout.epitaph_activate": "Future appears",
   "sounds.roundabout.epitaph_fade": "Future vanishes",
+  "sounds.roundabout.diavolo_idle":  "Diavolo speaks",
 
   "sounds.roundabout.d4c_portal": "World opened",
   "sounds.roundabout.world_merge": "Skies meet",
@@ -3338,6 +3339,7 @@
   "skins.roundabout.king_nothing.creme": "Crème King",
   "skins.roundabout.king_nothing.diamond": "Shiny Diamond",
   "skins.roundabout.king_nothing.the_world": "King Timeless",
+  "skins.roundabout.king_nothing.king_steve": "King Steve",
 
   "skins.roundabout.star_platinum.base": "Part 3",
   "skins.roundabout.star_platinum.manga": "Manga",
@@ -3950,6 +3952,8 @@
   "skins.roundabout.green_day.saviours": "Saviours",
   "skins.roundabout.green_day.mouth": "Mouth",
   "skins.roundabout.green_day.beta": "Beta",
+  "skins.roundabout.green_day.cactus": "Cactus",
+  "skins.roundabout.green_day.locacaca": "New Locacaca",
 
 
   "skins.roundabout.emperor.manga": "Manga",

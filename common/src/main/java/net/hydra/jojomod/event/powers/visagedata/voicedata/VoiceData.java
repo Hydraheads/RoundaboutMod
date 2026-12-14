@@ -102,6 +102,14 @@ public class VoiceData {
         challengeCooldown = ticksLasting+2400;
         this.self.level().playSound(null, this.self, se, this.self.getSoundSource(), 2F, 1F);
     }
+    // use for voicelines that nobody else should here, i.e. Diavolo saying "epitaph"
+    public void playSoundClient(SoundEvent se, int ticksLasting) {
+        if (!inTheMiddleOfTalking() && this.self.level().isClientSide()) {
+            talkingTicks = ticksLasting;
+            this.self.level().playLocalSound(this.self.getX(), this.self.getY(), this.self.getZ(), se, this.self.getSoundSource(), 1, 1, false);
+        }
+    }
+
 
     public void challengeId(int tickCount, int challengeID){
         challengeNumber = challengeID;

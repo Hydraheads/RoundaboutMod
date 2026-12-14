@@ -34,6 +34,9 @@ import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.visagedata.VisageData;
+import net.hydra.jojomod.event.powers.visagedata.voicedata.DiavoloVoice;
+import net.hydra.jojomod.event.powers.visagedata.voicedata.GiornoVoice;
+import net.hydra.jojomod.event.powers.visagedata.voicedata.JotaroVoice;
 import net.hydra.jojomod.item.MaskItem;
 import net.hydra.jojomod.item.MaxStandDiscItem;
 import net.hydra.jojomod.item.ModItems;
@@ -2704,6 +2707,9 @@ public class PowersKingCrimson extends BlockGrabPreset {
                 S2CPacketUtil.addEpitaph(pl, -1,  Vec3.ZERO, 0, 0);
                 S2CPacketUtil.sendPlaySoundPacket(pl,this.self.getId(),EPITAPH_NOISE);
                 S2CPacketUtil.sendCancelSoundPacket(pl,this.self.getId(),EPITAPH_FADE_NOISE);
+                if (self instanceof Player player && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof DiavoloVoice voice) {
+                    voice.playEpitaph();
+                }
             } else {
 
                 setCooldown(PowerIndex.SKILL_1,
@@ -3545,6 +3551,9 @@ public class PowersKingCrimson extends BlockGrabPreset {
                 S2CPacketUtil.sendSimpleByteToClientPacket(sp,PacketDataIndex.TIME_SKIP);
                 S2CPacketUtil.sendPlaySoundPacket(sp, this.self.getId(), TIME_ERASE);
                 S2CPacketUtil.sendCancelSoundPacket(sp,this.self.getId(),TIME_ERASE_END);
+                if (self instanceof Player player && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof DiavoloVoice voice) {
+                    voice.playTimeErase();
+                }
                 saveDiscAndSync();
                 ticksOfEraseLeft++;
             }
