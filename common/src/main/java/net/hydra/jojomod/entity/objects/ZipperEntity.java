@@ -300,6 +300,40 @@ public class ZipperEntity extends Entity {
         return getConnectedZippers(true);
     }
 
+    /** Returns the cardinal auto-tile mask for edge-adjacent zipper blocks. */
+    public int getSurfaceTileConnectionMask() {
+        if (!canJoinZipperGroup(this) || this.getVehicle() != null) return 0;
+        Direction face = getFace();
+        BlockPos own = getAnchor();
+        int mask = 0;
+        for (ZipperEntity candidate : this.level().getEntitiesOfClass(
+                ZipperEntity.class, this.getBoundingBox().inflate(1.25D))) {
+            if (candidate == this || candidate.getFace() != face || !canConnectTo(this, candidate)) continue;
+            BlockPos other = candidate.getAnchor();
+            int dx = other.getX() - own.getX();
+            int dy = other.getY() - own.getY();
+            int dz = other.getZ() - own.getZ();
+            int du;
+            int dv;
+            if (face.getAxis() == Direction.Axis.Y) {
+                du = dx;
+                dv = dz * (face == Direction.UP ? -1 : 1);
+            } else {
+                Direction localX = face.getCounterClockWise();
+                du = dx * localX.getStepX() + dz * localX.getStepZ();
+                dv = dy;
+            }
+            // A tile connects only to a zipper on one of its four block edges.
+            // Diagonal neighbours must not select a corner/branch sprite: that
+            // made separate block tiles look like one sprite centered at a seam.
+            if (du == 0 && dv == 1) mask |= 1;
+            else if (du == 1 && dv == 0) mask |= 4;
+            else if (du == 0 && dv == -1) mask |= 16;
+            else if (du == -1 && dv == 0) mask |= 64;
+        }
+        return mask;
+    }
+
     private List<ZipperEntity> getConnectedZippers(boolean sameFaceOnly) {
         if (!canJoinZipperGroup(this)) {
             return List.of(this);
@@ -536,8 +570,8 @@ public class ZipperEntity extends Entity {
         int tangentV = face.getAxis() == Direction.Axis.Y
                 ? dz * (face == Direction.UP ? -1 : 1)
                 : dy;
-        // Tile links are strictly one block to the side on the same surface.
-        // Distance-based links bridged empty cells and merged unrelated zippers.
+        // Each sprite belongs to one block. Only edge-adjacent block tiles join;
+        // corner-touching zippers remain independent and cannot merge visually.
         return Math.abs(tangentU) + Math.abs(tangentV) == 1;
     }
 

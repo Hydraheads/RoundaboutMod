@@ -210,6 +210,12 @@ public class PowersStickyFingers extends NewPunchingStand {
             stopSoundsIfNearby(SoundIndex.BARRAGE_SOUND_GROUP, 100, false);
         }
         if (getActivePower() == SNEAK_ZIPPER_BARRAGE) sneakBarrageTicks = 0;
+        if (getActivePower() == ZIPPER_REEL) {
+            zipperReelTicks = 0;
+            zipperReelTarget = null;
+            this.self.setDeltaMovement(Vec3.ZERO);
+            this.self.hurtMarked = true;
+        }
         return super.setPowerNone();
     }
 
@@ -296,7 +302,7 @@ public class PowersStickyFingers extends NewPunchingStand {
                 if (hasLatchedFist()) grappleClient();
                 else dashOrVaultClient();
             }
-            case SKILL_3_CROUCH -> latchZipperClient();
+            case SKILL_3_CROUCH -> zipperReelClient();
             case SKILL_3_GUARD -> primeFistClient();
             case SKILL_3_CROUCH_GUARD -> toggleZipMarksClient();
 
@@ -769,7 +775,7 @@ public class PowersStickyFingers extends NewPunchingStand {
     public static final byte ZIPPER_FIST = 90;
     public static final byte ZIPPER_RELEASE = 91;
     public static final byte ZIPPER_GRAPPLE = 93;
-    public static final byte ZIPPER_LATCH = 98;
+    public static final byte ZIPPER_REEL = 98;
     public static final byte ZIPPER_TOGGLE_MARKS = 97;
     private static final byte ZIPPER_FIST_FIRE = 94;
     private static final byte ZIPPER_FIST_CANCEL = 95;
@@ -780,7 +786,7 @@ public class PowersStickyFingers extends NewPunchingStand {
     private static final int FIST_COOLDOWN = 70;
     private static final int RELEASE_COOLDOWN = 180;
     private static final int GRAPPLE_COOLDOWN = 50;
-    private static final int LATCH_COOLDOWN = 100;
+    private static final int ZIPPER_REEL_COOLDOWN = 100;
     private static final int MAX_RELEASE_WINDUP = 24;
     private static final int FIST_PREPARE_ANIM_TICKS = 7;
     private static final int FIST_IMPACT_ANIM_TICKS = 26;
@@ -798,6 +804,8 @@ public class PowersStickyFingers extends NewPunchingStand {
     private int fistPrimeTicks;
     private int fistPrimeElapsedTicks;
     private int fistImpactTicks;
+    private int zipperReelTicks;
+    private Vec3 zipperReelTarget;
 
     public boolean areZipMarksEnabled() {
         return this.self instanceof net.hydra.jojomod.event.powers.StandUser standUser
@@ -1001,55 +1009,74 @@ public class PowersStickyFingers extends NewPunchingStand {
         }
     }
 
-    public void latchZipperClient() {
+    private void zipperReelClient() {
         if (!onCooldown(PowerIndex.SKILL_3)) {
-            tryPower(ZIPPER_LATCH, true);
-            tryPowerPacket(ZIPPER_LATCH);
+            tryPower(ZIPPER_REEL, true);
+            tryPowerPacket(ZIPPER_REEL);
         }
     }
 
-    private void startLatchZipper() {
-        if (this.self.level().isClientSide()) return;
-        HitResult hit = this.self.pick(UNZIP_RANGE, 1.0F, false);
-        if (!(hit instanceof BlockHitResult blockHit) || blockHit.getType() != HitResult.Type.BLOCK) {
-            return;
-        }
-        Level level = this.self.level();
-        BlockPos anchor = blockHit.getBlockPos();
+    private void startZipperReel() {
+        if (onCooldown(PowerIndex.SKILL_3) || zipperReelTicks > 0
+                || sneakBarrageTicks > 0 || barrageTimer > 0 || forcedUnzipTargetId != -1) return;
+        HitResult hit = this.self.pick(8.0F, 1.0F, false);
+        if (!(hit instanceof BlockHitResult blockHit) || blockHit.getType() != HitResult.Type.BLOCK) return;
+        BlockState state = this.self.level().getBlockState(blockHit.getBlockPos());
+        if (state.getCollisionShape(this.self.level(), blockHit.getBlockPos()).isEmpty()) return;
+
         Direction face = blockHit.getDirection();
-        if (!ZipperEntity.canZipOnFace(level, anchor, face)) {
-            return;
-        }
-        BlockPos front = anchor.relative(face);
-        if (!level.getBlockState(front).getCollisionShape(level, front).isEmpty()) {
-            return;
-        }
-
-        int feetY = Mth.floor(this.self.getY());
-        int baseY = anchor.getY() < feetY ? anchor.getY() : Math.max(feetY, anchor.getY() - 1);
-        Vec3 look = this.self.getLookAngle().normalize();
-        Vec3 horizontalLook = new Vec3(look.x, 0.0D, look.z);
-        if (horizontalLook.lengthSqr() < 1.0E-4D) {
-            horizontalLook = new Vec3(-Mth.sin(this.self.getYRot() * Mth.DEG_TO_RAD), 0.0D,
-                    Mth.cos(this.self.getYRot() * Mth.DEG_TO_RAD));
-        }
-        Vec3 rideDirection;
+        Vec3 normal = new Vec3(face.getStepX(), face.getStepY(), face.getStepZ());
+        Vec3 destination = blockHit.getLocation().add(normal.scale(0.75D));
         if (face.getAxis() == Direction.Axis.Y) {
-            rideDirection = horizontalLook.normalize().scale(0.30D);
+            destination = destination.add(0.0D,
+                    face == Direction.UP ? 0.0D : -this.self.getBbHeight(), 0.0D);
         } else {
-            Vec3 normal = new Vec3(face.getStepX(), face.getStepY(), face.getStepZ());
-            Vec3 tangent = look.subtract(normal.scale(look.dot(normal)));
-            if (tangent.lengthSqr() < 1.0E-4D) {
-                tangent = new Vec3(0.0D, 1.0D, 0.0D);
-            }
-            rideDirection = tangent.normalize().scale(0.30D);
+            destination = destination.add(0.0D, -this.self.getBbHeight() * 0.5D, 0.0D);
         }
+        this.setCooldown(PowerIndex.SKILL_3, ZIPPER_REEL_COOLDOWN);
+        zipperReelTarget = destination;
+        zipperReelTicks = 1;
+        this.setActivePower(ZIPPER_REEL);
+        if (!this.self.level().isClientSide()) {
+            this.self.level().playSound(null, this.self.blockPosition(), ModSounds.SF_HIT_ZIPPER_EVENT,
+                    SoundSource.PLAYERS, 0.9F, 1.1F);
+            if (this.self.level() instanceof ServerLevel serverLevel) {
+                Vec3 at = this.self.position().add(0.0D, this.self.getBbHeight() * 0.5D, 0.0D);
+                serverLevel.sendParticles(ModParticles.ZIPPER_SPARK, at.x, at.y, at.z,
+                        8, 0.18D, 0.2D, 0.18D, 0.015D);
+            }
+        }
+    }
 
-        this.setCooldown(PowerIndex.SKILL_3, LATCH_COOLDOWN);
-        ZipperEntity zipper = ZipperEntity.createLatch(level, this.self, anchor, face, baseY, rideDirection);
-        level.addFreshEntity(zipper);
-        level.playSound(null, anchor, ModSounds.SF_HIT_ZIPPER_EVENT,
-                SoundSource.PLAYERS, 1.0F, 0.95F);
+    private void tickZipperReel() {
+        if (zipperReelTicks <= 0 || zipperReelTarget == null) return;
+        zipperReelTicks++;
+        Vec3 toTarget = zipperReelTarget.subtract(this.self.position());
+        if (this.self.hurtTime > 0 || zipperReelTicks > 20 || toTarget.lengthSqr() <= 0.36D) {
+            endZipperReel();
+            return;
+        }
+        Vec3 movement = toTarget.normalize().scale(Math.min(0.62D, toTarget.length()));
+        if (!this.self.level().noCollision(this.self, this.self.getBoundingBox().move(movement))) {
+            endZipperReel();
+            return;
+        }
+        this.self.setDeltaMovement(movement);
+        this.self.hurtMarked = true;
+        if (!this.self.level().isClientSide() && zipperReelTicks % 2 == 0
+                && this.self.level() instanceof ServerLevel serverLevel) {
+            Vec3 at = this.self.position().add(0.0D, this.self.getBbHeight() * 0.5D, 0.0D);
+            serverLevel.sendParticles(ModParticles.ZIPPER_SPARK, at.x, at.y, at.z,
+                    2, 0.12D, 0.15D, 0.12D, 0.01D);
+        }
+    }
+
+    private void endZipperReel() {
+        zipperReelTicks = 0;
+        zipperReelTarget = null;
+        this.self.setDeltaMovement(Vec3.ZERO);
+        this.self.hurtMarked = true;
+        this.setPowerNone();
     }
 
     private void launchFist(boolean pullMode) {
@@ -1829,8 +1856,11 @@ public class PowersStickyFingers extends NewPunchingStand {
             startZipperRelease();
         } else if (move == ZIPPER_GRAPPLE) {
             startGrapple();
-        } else if (move == ZIPPER_LATCH) {
-            startLatchZipper();
+        } else if (move == ZIPPER_REEL) {
+            if (!onCooldown(PowerIndex.SKILL_3) && sneakBarrageTicks <= 0 && barrageTimer <= 0
+                    && forcedUnzipTargetId == -1) {
+                startZipperReel();
+            }
         } else if (move == ZIPPER_TOGGLE_MARKS) {
             if (this.self instanceof net.hydra.jojomod.event.powers.StandUser standUser) {
                 boolean enabled = !standUser.roundabout$getUniqueStandModeToggle();
@@ -2356,6 +2386,7 @@ public class PowersStickyFingers extends NewPunchingStand {
         }
         super.tickPower();
         tickSneakZipperBarrage();
+        tickZipperReel();
         if (fistPrimed && fistPrimeTicks > 0) {
             fistPrimeTicks--;
             fistPrimeElapsedTicks++;
@@ -2596,7 +2627,8 @@ public class PowersStickyFingers extends NewPunchingStand {
             setSkillIcon(context, x, y, 3, StandIcons.STICKY_FINGERS_FIST_LAUNCH_SKILL,
                     PowerIndex.SKILL_3_GUARD);
         } else if (sneaking) {
-            setSkillIcon(context, x, y, 3, StandIcons.STICKY_FINGERS_UNZIP, PowerIndex.SKILL_3);
+            setSkillIcon(context, x, y, 3, StandIcons.STICKY_FINGERS_FIST_LAUNCH_SKILL,
+                    PowerIndex.SKILL_3);
         } else {
             setSkillIcon(context, x, y, 3, StandIcons.STICKY_FINGERS_FIST, PowerIndex.SKILL_3);
         }
@@ -2647,8 +2679,9 @@ public class PowersStickyFingers extends NewPunchingStand {
 
         list.add(drawSingleGUIIcon(context, 18, c4, r0, 0, "ability.roundabout.zipper_ride",
                 "instruction.roundabout.press_skill", StandIcons.STICKY_FINGERS_FIST, 3, level, bypass));
-        list.add(drawSingleGUIIcon(context, 18, c4, r1, 0, "ability.roundabout.zipper_latch",
-                "instruction.roundabout.press_skill_crouch", StandIcons.STICKY_FINGERS_UNZIP, 3, level, bypass));
+        list.add(drawSingleGUIIcon(context, 18, c4, r1, 0, "ability.roundabout.zipper_reel",
+                "instruction.roundabout.press_skill_crouch", StandIcons.STICKY_FINGERS_FIST_LAUNCH_SKILL,
+                3, level, bypass));
         list.add(drawSingleGUIIcon(context, 18, c4, r2, 0, "ability.roundabout.zipper_hidden_fist",
                 "instruction.roundabout.press_skill_block", StandIcons.STICKY_FINGERS_FIST_LAUNCH_SKILL,
                 3, level, bypass));

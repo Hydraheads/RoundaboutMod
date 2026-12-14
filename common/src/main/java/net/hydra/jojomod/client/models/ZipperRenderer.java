@@ -52,32 +52,17 @@ public class ZipperRenderer extends EntityRenderer<ZipperEntity> {
     @Override
     public boolean shouldRender(ZipperEntity entity, Frustum frustum,
                                 double cameraX, double cameraY, double cameraZ) {
-        if (entity.getMergedRenderLeader() != entity
-                || entity.getState() == ZipperEntity.STATE_HIDING
+        if (entity.getState() == ZipperEntity.STATE_HIDING
                 || entity.isHiddenFromLocalPlayer()
                 || entity.isArtHidden()) {
             return false;
         }
-        if (super.shouldRender(entity, frustum, cameraX, cameraY, cameraZ)) return true;
-
-        // The group is rendered by one leader, but the leader may be outside the view
-        // while another connected zipper is still visible (especially around long walls).
-        // Build the group's bounds and range from every member before culling the whole path.
-        AABB groupBounds = entity.getBoundingBox();
-        boolean anyMemberInRange = entity.shouldRender(cameraX, cameraY, cameraZ);
-        for (ZipperEntity member : entity.getConnectedZippersOnSameFace()) {
-            groupBounds = groupBounds.minmax(member.getBoundingBox());
-            anyMemberInRange |= member.shouldRender(cameraX, cameraY, cameraZ);
-        }
-        return anyMemberInRange && frustum.isVisible(groupBounds.inflate(2.0D));
+        return super.shouldRender(entity, frustum, cameraX, cameraY, cameraZ);
     }
 
     @Override
     public void render(ZipperEntity entity, float yaw, float partialTicks, PoseStack poseStack,
                        MultiBufferSource buffer, int light) {
-        if (entity.getMergedRenderLeader() != entity) {
-            return;
-        }
         int state = entity.getState();
         if (state == ZipperEntity.STATE_HIDING
                 || entity.isHiddenFromLocalPlayer()) {
@@ -136,16 +121,20 @@ public class ZipperRenderer extends EntityRenderer<ZipperEntity> {
         }
         renderCrossFaceLinks(entity, state, age, open, poseStack, buffer, light);
         int dimensionFrame = ((int) ((entity.tickCount + partialTicks) / 2.0F)) % DIMENSION_FRAME_COUNT;
-        if (vehicle == null && !entity.isMini()) {
-            List<ZipperEntity.ZipperPathCell> path = flat
-                    ? entity.getMergedFloorPath() : entity.getMergedWallPath();
-            if (path.size() > 1) {
-                renderSurfacePath(path, open, state, state == ZipperEntity.STATE_CLOSING ? age : -1.0F,
-                        entity.tickCount, partialTicks, light, poseStack, buffer);
-                poseStack.popPose();
-                super.render(entity, yaw, partialTicks, poseStack, buffer, light);
-                return;
-            }
+        boolean unzipSurface = state == ZipperEntity.STATE_NEUTRAL || state == ZipperEntity.STATE_OPENING
+                || state == ZipperEntity.STATE_TUNNEL || state == ZipperEntity.STATE_CLOSING;
+        if (vehicle == null && !entity.isMini() && unzipSurface) {
+            float openedAmount = switch (state) {
+                case ZipperEntity.STATE_TUNNEL -> 1.0F;
+                case ZipperEntity.STATE_OPENING -> open;
+                case ZipperEntity.STATE_CLOSING -> 1.0F
+                        - Mth.clamp(age / ZipperEntity.CLOSE_ANIM_TICKS, 0.0F, 1.0F);
+                default -> 0.0F;
+            };
+            renderSurfaceAutoTile(entity, poseStack, buffer, light, openedAmount);
+            poseStack.popPose();
+            super.render(entity, yaw, partialTicks, poseStack, buffer, light);
+            return;
         }
         poseStack.mulPose(Axis.ZP.rotationDegrees(layout.rotationDegrees()));
         poseStack.translate(layout.centerX(), layout.centerY() - length / 2.0F, 0.0F);
@@ -234,6 +223,32 @@ public class ZipperRenderer extends EntityRenderer<ZipperEntity> {
             return new SpriteFrame(ZipperSpriteAtlas.STORAGE_IDLE, 0);
         }
         return null;
+    }
+
+    private static void renderSurfaceAutoTile(ZipperEntity entity, PoseStack poseStack,
+                                              MultiBufferSource buffers, int light, float openedAmount) {
+        int frame = ZipperSpriteAtlas.zipperTileFrame(entity.getSurfaceTileConnectionMask());
+        float progress = Mth.clamp(openedAmount, 0.0F, 1.0F);
+        if (progress <= 0.001F) {
+            ZipperSpriteAtlas.Sprite sprite = ZipperSpriteAtlas.ZIPPER_TILES_CLOSED;
+            ZipperSpriteAtlas.draw(ZipperSpriteAtlas.buffer(buffers, sprite), poseStack.last(), sprite, frame,
+                    -0.5F, -0.5F, 0.5F, 0.5F, 0.025F, light);
+        } else if (progress >= 0.999F) {
+            ZipperSpriteAtlas.Sprite sprite = ZipperSpriteAtlas.ZIPPER_TILES_OPEN;
+            ZipperSpriteAtlas.draw(ZipperSpriteAtlas.buffer(buffers, sprite), poseStack.last(), sprite, frame,
+                    -0.5F, -0.5F, 0.5F, 0.5F, 0.025F, light);
+        } else {
+            ZipperSpriteAtlas.Sprite closed = ZipperSpriteAtlas.ZIPPER_TILES_CLOSED;
+            ZipperSpriteAtlas.Sprite opened = ZipperSpriteAtlas.ZIPPER_TILES_OPEN;
+            int openAlpha = Mth.clamp(Math.round(progress * 255.0F), 0, 255);
+            int closedAlpha = 255 - openAlpha;
+            ZipperSpriteAtlas.drawAlpha(ZipperSpriteAtlas.translucentBuffer(buffers, closed),
+                    poseStack.last(), closed, frame, -0.5F, -0.5F, 0.5F, 0.5F,
+                    0.024F, light, closedAlpha);
+            ZipperSpriteAtlas.drawAlpha(ZipperSpriteAtlas.translucentBuffer(buffers, opened),
+                    poseStack.last(), opened, frame, -0.5F, -0.5F, 0.5F, 0.5F,
+                    0.025F, light, openAlpha);
+        }
     }
 
     private static void renderSurfacePath(List<ZipperEntity.ZipperPathCell> path, float open, int state,
@@ -333,6 +348,7 @@ public class ZipperRenderer extends EntityRenderer<ZipperEntity> {
                 : ZipperSpriteAtlas.frameAtProgress(open, sprite);
 
         for (ZipperEntity neighbor : entity.getConnectedZippers()) {
+            if (neighbor.getId() < entity.getId()) continue;
             Direction otherFace = neighbor.getFace();
             if (otherFace.getAxis() == face.getAxis()) continue;
             BlockPos a = entity.getAnchor();

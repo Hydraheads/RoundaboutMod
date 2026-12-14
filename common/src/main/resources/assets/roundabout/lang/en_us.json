@@ -6248,8 +6248,8 @@
 
   "ability.roundabout.zipper_limb_graft": "Limb Graft",
   "ability.roundabout.zipper_limb_graft.desc": "Right-click while aiming at a dropped limb to attach a matching missing arm or leg. The graft uses the Sticky Fingers user's own model, gains a zipper effect and donor traits, and does not duplicate the donor part.",
-  "ability.roundabout.zipper_latch": "Latch Zipper",
-  "ability.roundabout.zipper_latch.desc": "Sneak + Skill 3 on the ground or a wall places a latch zipper. After one second it chimes; touch or click it to latch on. Look to steer the zipper and slide along the ground or up walls. It stays with you until you sneak to release.",
+  "ability.roundabout.zipper_reel": "Zipper Reel",
+  "ability.roundabout.zipper_reel.desc": "Sneak + Skill 3 targets a solid surface and quickly pulls you toward it. The pull stops on arrival, when you take damage, or if a block is in the way.",
   "ability.roundabout.zipper_auto_unzip": "Auto Unzip Settings",
   "ability.roundabout.zipper_auto_unzip.desc": "Sneak + Block + Skill 2 opens the settings for which parts Sticky Fingers removes from targets while Zip Marking is enabled. This only affects targets, not you.",
   "ability.roundabout.zipper_pole_collapse": "Zipper Pole Collapse",
