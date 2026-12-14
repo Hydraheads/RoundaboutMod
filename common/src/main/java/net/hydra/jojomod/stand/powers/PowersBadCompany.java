@@ -350,7 +350,7 @@ public class PowersBadCompany extends NewDashPreset {
 
                 if (isTank()) { selectOrUnselectTank(); }
             }
-            case SKILL_3_NORMAL, SKILL_3_CROUCH -> {
+            case SKILL_3_NORMAL -> {
                 dash();
             }
             case SKILL_4_NORMAL -> {
@@ -600,7 +600,7 @@ public class PowersBadCompany extends NewDashPreset {
             return true;
         }
         if (self instanceof Player PL) {
-            PL.displayClientMessage(Component.translatable("stand.bad_company.total_troops.soldier", (activeSoldiers + (bundle ? 6 : 1)), getMaxSoldier()).withStyle(ChatFormatting.GREEN), true);
+            PL.displayClientMessage(Component.translatable("stand.bad_company.total_troops.soldier", (activeSoldiers + (bundle ? 6 : 1)), getAvailableSoldier()).withStyle(ChatFormatting.GREEN), true);
         }
         return false;
     }
@@ -623,7 +623,7 @@ public class PowersBadCompany extends NewDashPreset {
         }
 
         if (self instanceof Player PL) {
-            PL.displayClientMessage(Component.translatable("stand.bad_company.total_troops.tank", (activeSoldiers + 1), getMaxTanks()).withStyle(ChatFormatting.GREEN), true);
+            PL.displayClientMessage(Component.translatable("stand.bad_company.total_troops.tank", (activeSoldiers + 1), getAvailableTanks()).withStyle(ChatFormatting.GREEN), true);
         }
         return false;
     }
@@ -996,9 +996,9 @@ public class PowersBadCompany extends NewDashPreset {
         }*/
     }
 
-    private static int getInfantryMenRegenTicks() { return 30; }
-    private static int getTankRegenTicks() { return 50; }
-    private static int getPlaneRegenTicks() { return 90; }
+    private static int getInfantryMenRegenTicks() { return 70; }
+    private static int getTankRegenTicks() { return 100; }
+    private static int getPlaneRegenTicks() { return 120; }
 
 
     private void tickTroopsRegen() {

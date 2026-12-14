@@ -355,11 +355,11 @@ public class BadCompanyDefenseScreen extends Screen {
             guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, iconX, iconY, 112 + currentlySelected * 16, 224, 16, 16, CANVAS_SIZE, CANVAS_SIZE);
             String value = "";
             if (currentlySelected == INFANTRYMEN || currentlySelected == INFANTRY_BUNDLE) {
-                value = infantryMenAmount + "/" + getPowersBadCompany().getAvailableSoldier();
+                value = infantryMenAmount + "/" + getPowersBadCompany().getMaxSoldier();
             }else if (currentlySelected == PLANE) {
-                value = planeAmount + "/" + getPowersBadCompany().getAvailableHelicopter();
+                value = planeAmount + "/" + getPowersBadCompany().getMaxHelicopter();
             }else if (currentlySelected == TANK) {
-                value = tankAmount + "/" + getPowersBadCompany().getAvailableTanks();
+                value = tankAmount + "/" + getPowersBadCompany().getMaxTanks();
             }
 
             Component comp = Component.literal(value);
@@ -558,19 +558,19 @@ public class BadCompanyDefenseScreen extends Screen {
 
             if (value == INFANTRYMEN || value == INFANTRY_BUNDLE) {
 
-                if (infantryMenAmount + (value == INFANTRY_BUNDLE ? 6 : 1) > getPowersBadCompany().getAvailableSoldier()) {
+                if (infantryMenAmount + (value == INFANTRY_BUNDLE ? 6 : 1) > getPowersBadCompany().getMaxSoldier()) {
                     return false;
                 }
 
                 infantryMenAmount += (value == INFANTRY_BUNDLE ? 6 : 1);
             } else if (value == PLANE) {
-                if (planeAmount + 1 > getPowersBadCompany().getAvailableHelicopter()) {
+                if (planeAmount + 1 > getPowersBadCompany().getMaxHelicopter()) {
                     return false;
                 }
                 planeAmount++;
             }
             else if (value == TANK) {
-                if (tankAmount + 1 > getPowersBadCompany().getAvailableTanks()) {
+                if (tankAmount + 1 > getPowersBadCompany().getMaxTanks()) {
                     return false;
                 }
                 tankAmount++;

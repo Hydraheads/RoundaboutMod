@@ -925,8 +925,8 @@ public class StandHudRender {
                                        int x, double value, double max, ResourceLocation file, int bx, int by, int color, PowersBadCompany standPowers) {
         renderNumberHUD(context, client, scaledWidth, scaledHeight, x, value, max, file, bx, by, color);
 
-        int k = scaledWidth/2 - 50;
-        int l = scaledHeight - 40;
+        int k = scaledWidth/2 - 32;
+        int l = scaledHeight - 80;
 
         if (standPowers.killedPlanes > 0) {
             context.blit(StandIcons.JOJO_ICONS_3, k, l, 198, 2, 14, 9);
