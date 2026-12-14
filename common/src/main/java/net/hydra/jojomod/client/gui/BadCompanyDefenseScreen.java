@@ -301,7 +301,7 @@ public class BadCompanyDefenseScreen extends Screen {
         for (TroopSelect slot : selectionButtons) {
             slot.render(guiGraphics, i, j, f);
             if (slot.isHoveredOrFocused() && currentScreen == FORMATION_SCREEN) {
-                if (!isLocked((byte)slot.context)) {
+                if (isEnabled((byte) slot.context)) {
                     currentlyHovered = slot.context;
                 }
             }
@@ -409,7 +409,7 @@ public class BadCompanyDefenseScreen extends Screen {
 
     private void selectCurrentHoveredTroop(boolean safeSelect) {
         if (currentlyHovered != -1) {
-            if (!isLocked((byte)currentlyHovered)) {
+            if (isEnabled((byte) currentlyHovered)) {
                 currentlySelected = (byte) currentlyHovered;
             }
 
@@ -421,16 +421,16 @@ public class BadCompanyDefenseScreen extends Screen {
     }
 
 
-    public boolean isLocked(byte context) {
+    public boolean isEnabled(byte context) {
         if (context == INFANTRY_BUNDLE) {
-            return !getPowersBadCompany().canUseInfantryMenBundle();
+            return !getPowersBadCompany().InfantryMenBundleIsLocked();
         }else if (context == TANK) {
-            return !getPowersBadCompany().canUseTank();
+            return !getPowersBadCompany().TankIsLocked();
         }else if (context == PLANE) {
             return !getPowersBadCompany().canUsePlane();
         }
 
-        return false;
+        return true;
     }
 
     public class TroopSelect extends AbstractWidget {
@@ -461,7 +461,14 @@ public class BadCompanyDefenseScreen extends Screen {
         }
 
         private void renderSlot(GuiGraphics guiGraphics) {
-            guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX(), this.getY(), isHoveredOrFocused() && currentScreen == FORMATION_SCREEN ? 116 : 96, 176, 20, 20, CANVAS_SIZE, CANVAS_SIZE);
+            int posX = 96;
+            if (!isEnabled((byte)context)) {
+                posX = 136;
+            }else if (isHoveredOrFocused() && currentScreen == FORMATION_SCREEN) {
+                posX = 116;
+            }
+
+            guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX(), this.getY(), posX, 176, 20, 20, CANVAS_SIZE, CANVAS_SIZE);
         }
 
         private void renderIcon(GuiGraphics guiGraphics) {

@@ -20,7 +20,6 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
 import net.hydra.jojomod.util.C2SPacketUtil;
-import net.hydra.jojomod.util.DebugParticles;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.ChatFormatting;
@@ -43,7 +42,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -178,11 +176,11 @@ public class PowersBadCompany extends NewDashPreset {
     public static int getMineAndAutoMineLevel() {return 4;}
     public static int getPlaneLevel() {return 5;}
 
-    public boolean canUseInfantryMenBundle() {
-        return canExecuteMoveWithLevel(getInfantryMenBundleLevel());
+    public boolean InfantryMenBundleIsLocked() {
+        return !canExecuteMoveWithLevel(getInfantryMenBundleLevel());
     }
-    public boolean canUseTank() {
-        return canExecuteMoveWithLevel(getTankLevel());
+    public boolean TankIsLocked() {
+        return !canExecuteMoveWithLevel(getTankLevel());
     }
     public boolean canUsePlane() {
         return canExecuteMoveWithLevel(getPlaneLevel());
@@ -741,7 +739,7 @@ public class PowersBadCompany extends NewDashPreset {
     public BCTank spawnTank() { return spawnTank(true); }
     public BCTank spawnTank(boolean sound) {
         if (isClient() || detectTroopLimit(BCTank.getTroopValue())
-                || detectTankLimit() || !canExecuteMoveWithLevel(getTankLevel())) { return null; }
+                || detectTankLimit() || TankIsLocked()) { return null; }
 
         initActiveTroops();
         BCTank tank = ModEntities.BAD_COMPANY_TANK.create(self.level());
@@ -759,7 +757,7 @@ public class PowersBadCompany extends NewDashPreset {
     }
     public BCSoldier spawnSoldier(boolean bundle, boolean sound) {
         if (isClient() || detectTroopLimit(BCSoldier.getTroopValue())
-                || detectSoldierLimit(bundle) || (bundle && !canExecuteMoveWithLevel(getInfantryMenBundleLevel()))) { return null; }
+                || detectSoldierLimit(bundle) || (bundle && InfantryMenBundleIsLocked())) { return null; }
 
         initActiveTroops();
         BCSoldier soldier = getSoldierEntity(bundle);
