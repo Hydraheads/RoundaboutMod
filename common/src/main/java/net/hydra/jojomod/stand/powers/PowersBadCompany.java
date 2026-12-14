@@ -163,24 +163,9 @@ public class PowersBadCompany extends NewDashPreset {
     public static int getMaxTanks() { return 7; }
     public static int getMaxHelicopter() { return 4; }
 
-    public int getAvailableSoldier() {
-        if (self instanceof Player PL && PL.isCreative()) {
-            return getMaxSoldier();
-        }
-        return getMaxSoldier() - killedInfantryMen;
-    }
-    public int getAvailableTanks() {
-        if (self instanceof Player PL && PL.isCreative()) {
-            return getMaxTanks();
-        }
-        return getMaxTanks() - killedTanks;
-    }
-    public int getAvailableHelicopter() {
-        if (self instanceof Player PL && PL.isCreative()) {
-            return getMaxHelicopter();
-        }
-        return getMaxHelicopter() - killedPlanes;
-    }
+    public int getAvailableSoldier() { return getMaxSoldier() - (getCreative() ? 0 : killedInfantryMen);}
+    public int getAvailableTanks() {return getMaxTanks() - (getCreative() ? 0 : killedTanks); }
+    public int getAvailableHelicopter() { return getMaxHelicopter() - (getCreative() ? 0 : killedPlanes); }
 
     public static int getMaximunTroopLimit() {return 25;} // possible config
 
@@ -798,22 +783,30 @@ public class PowersBadCompany extends NewDashPreset {
     public int killedTanks = 0;
     public int killedPlanes = 0;
 
+    /** called when the command "replenish" is executed on user*/
+    public void onReplenishCommand() {
+        killedPlanes = 0;
+        killedTanks = 0;
+        killedInfantryMen = 0;
+        regenInfantryMenTicks = -1;
+        regenTanksTicks = -1;
+        regenPlanesTicks = -1;
+
+        saveDiscAndSync();
+    }
+
+
+
     private int regenInfantryMenTicks = -1;
     private int regenTanksTicks = -1;
     private int regenPlanesTicks = -1;
 
-    public float getPercRegenInfantry() {
-        return (float)regenInfantryMenTicks / getInfantryMenRegenTicks();
-    }
-    public float getPercRegenTank() {
-        return (float)regenTanksTicks / getTankRegenTicks();
-    }
-    public float getPercRegenPlane() {
-        return (float)regenPlanesTicks / getPlaneRegenTicks();
-    }
+    public float getPercRegenInfantry() { return (float)regenInfantryMenTicks / getInfantryMenRegenTicks(); }
+    public float getPercRegenTank() { return (float)regenTanksTicks / getTankRegenTicks(); }
+    public float getPercRegenPlane() { return (float)regenPlanesTicks / getPlaneRegenTicks(); }
 
     public void troopKilled(BCTroop soldier) {
-        if (!(self instanceof Player PL && PL.isCreative())) {
+        if (!getCreative()) {
             if (soldier instanceof BCSoldier S) {
                 killedInfantryMen += S.getBundle() ? 6 : 1;
             } else if (soldier instanceof BCTank) {
@@ -1029,33 +1022,48 @@ public class PowersBadCompany extends NewDashPreset {
         boolean syncClient = false;
 
         if (killedInfantryMen > 0) {
-            regenInfantryMenTicks++;
-            if (regenInfantryMenTicks >= getInfantryMenRegenTicks()) {
-                killedInfantryMen--;
-                regenInfantryMenTicks = 0;
+            if (getCreative()) {
+                killedInfantryMen = 0;
                 syncClient = true;
+            }else {
+                regenInfantryMenTicks++;
+                if (regenInfantryMenTicks >= getInfantryMenRegenTicks()) {
+                    killedInfantryMen--;
+                    regenInfantryMenTicks = 0;
+                    syncClient = true;
+                }
             }
         }else {
             regenInfantryMenTicks = -1;
         }
 
         if (killedTanks > 0) {
-            regenTanksTicks++;
-            if (regenTanksTicks >= getTankRegenTicks()) {
-                killedTanks--;
-                regenTanksTicks = 0;
+            if (getCreative()) {
+                killedTanks = 0;
                 syncClient = true;
+            }else {
+                regenTanksTicks++;
+                if (regenTanksTicks >= getTankRegenTicks()) {
+                    killedTanks--;
+                    regenTanksTicks = 0;
+                    syncClient = true;
+                }
             }
         }else {
             regenTanksTicks = -1;
         }
 
         if (killedPlanes > 0) {
-            regenPlanesTicks++;
-            if (regenPlanesTicks >= getPlaneRegenTicks()) {
-                killedPlanes--;
-                regenPlanesTicks = 0;
+            if (getCreative()) {
+                killedPlanes = 0;
                 syncClient = true;
+            }else {
+                regenPlanesTicks++;
+                if (regenPlanesTicks >= getPlaneRegenTicks()) {
+                    killedPlanes--;
+                    regenPlanesTicks = 0;
+                    syncClient = true;
+                }
             }
         }else {
             regenPlanesTicks = -1;

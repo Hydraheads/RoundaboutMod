@@ -489,9 +489,10 @@ public class RoundaboutCommands {
                     S2CPacketUtil.syncPurpleHazePods((ServerPlayer) PE, (byte) 6);
 
                     StandPowers powers = ((StandUser) PE).roundabout$getStandPowers();
-                    if (powers instanceof PowersKingCrimson pcc){
+                    powers.onReplenishCommand();
+                    /*if (powers instanceof PowersKingCrimson pcc){
                         pcc.skipFatigue = 0;
-                    }
+                    }*/
                 }
 
             }
