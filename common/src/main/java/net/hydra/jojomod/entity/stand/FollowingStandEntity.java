@@ -1,7 +1,5 @@
 package net.hydra.jojomod.entity.stand;
 
-import net.hydra.jojomod.Roundabout;
-import net.hydra.jojomod.access.IEntityAndData;
 import net.hydra.jojomod.access.IGravityEntity;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
@@ -56,8 +54,6 @@ public class FollowingStandEntity extends StandEntity{
             EntityDataSerializers.FLOAT);
     protected static final EntityDataAccessor<Float> IDLE_Y_OFFSET = SynchedEntityData.defineId(FollowingStandEntity.class,
             EntityDataSerializers.FLOAT);
-    protected static final EntityDataAccessor<Boolean> SWAP_NERFED = SynchedEntityData.defineId(FollowingStandEntity.class,
-            EntityDataSerializers.BOOLEAN);
 
     /**
      * This is called when setting the anchor place of a stand, which is to say whether it will position itself
@@ -126,16 +122,7 @@ public class FollowingStandEntity extends StandEntity{
         return this.entityData.get(ANCHOR_PLACE_ATTACK);
     }
 
-    public final void setSwapNerfed(boolean bool) {
-        this.entityData.set(SWAP_NERFED, bool);
-    } //sets leaning direction
 
-    public final boolean getSwappedNerf() {
-        if (ClientNetworking.getAppropriateConfig().miscellaneousSettings.meleeSwapPenalty){
-            return this.entityData.get(SWAP_NERFED);
-        }
-        return false;
-    }
 
 
     public final byte getOffsetType() {
@@ -208,9 +195,6 @@ public class FollowingStandEntity extends StandEntity{
 
         dangerExploitFix(ot);
         if (!this.level().isClientSide()) {
-            if (tickCount >= AbilityScapeBasis.standOutDuration){
-                setSwapNerfed(false);
-            }
             if (!forceVisible) {
                 if (OffsetIndex.OffsetStyle(ot) == OffsetIndex.LOOSE_STYLE) {
                     this.setXRot(pitch);
@@ -419,7 +403,6 @@ public class FollowingStandEntity extends StandEntity{
             this.entityData.define(SIZE_PERCENT, 1F);
             this.entityData.define(IDLE_ROTATION, 0F);
             this.entityData.define(IDLE_Y_OFFSET, 0.1F);
-            this.entityData.define(SWAP_NERFED, true);
         }
     }
 

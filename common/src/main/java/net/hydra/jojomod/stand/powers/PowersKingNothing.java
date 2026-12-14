@@ -116,7 +116,9 @@ public class PowersKingNothing extends NewDashPreset {
             LOADED = 11,
             BANANA = 12,
             CREME = 13,
-            DIAMOND = 14;
+            DIAMOND = 14,
+            THE_WORLD = 15,
+            KING_STEVE = 16;
 
     // sounds
     public static final byte
@@ -168,6 +170,8 @@ public class PowersKingNothing extends NewDashPreset {
         VISUAL_INFO.put(CREME, new VisualData(0xe6c8f6, 0xa24ade, 0xc997d4, 0.2f));
         VISUAL_INFO.put(BANANA, new VisualData(0xd7a106, 0x9f5302, 0xead8ae, 0.2f));
         VISUAL_INFO.put(DIAMOND, new VisualData(0x63f5e3, 0x9dffee, 0x63f5e3, 0.2f));
+        VISUAL_INFO.put(THE_WORLD, new VisualData(0xefe22a, 0x56b254, 0xefe22a, 0.2f));
+        VISUAL_INFO.put(KING_STEVE, new VisualData(0xb982df, 0xe959b1, 0xb982df, 0.2f));
     }
 
     // item tracking sets
@@ -217,6 +221,7 @@ public class PowersKingNothing extends NewDashPreset {
         $$1.add(SPINE);
         $$1.add(SOMETHING);
         $$1.add(CHRISTMAS);
+        $$1.add(THE_WORLD);
         $$1.add(LEGO);
         $$1.add(LOADED);
         $$1.add(CREME);
@@ -226,6 +231,7 @@ public class PowersKingNothing extends NewDashPreset {
         $$1.add(WARDEN);
         $$1.add(SNIFFER);
         $$1.add(RAM);
+        $$1.add(KING_STEVE);
         $$1.add(BETA);
         return $$1;
     }
@@ -245,6 +251,8 @@ public class PowersKingNothing extends NewDashPreset {
             case CREME -> "creme";
             case BANANA -> "banana";
             case DIAMOND -> "diamond";
+            case THE_WORLD -> "the_world";
+            case KING_STEVE -> "king_steve";
             default -> "manga";
         };
     }
@@ -2642,20 +2650,22 @@ public class PowersKingNothing extends NewDashPreset {
                         MainUtil.KING_NOTHING_ENTITY_KEYS.get(entityType)).contains(getActiveSlot().getEntityType()));
     }
 
-    @Override
-    public boolean isWip() {
-        return true;
-    }
+    // WE GETTING OUT OF WIP WITH THIS ONE
 
-    @Override
-    public Component ifWipListDev() {
-        return Component.literal("JacobBoxCEO").withStyle(ChatFormatting.DARK_GREEN);
-    }
-
-    @Override
-    public Component ifWipListDevStatus() {
-        return Component.translatable("roundabout.dev_status.active").withStyle(ChatFormatting.DARK_PURPLE);
-    }
+    // @Override
+    // public boolean isWip() {
+    //     return true;
+    // }
+    //
+    // @Override
+    // public Component ifWipListDev() {
+    //     return Component.literal("JacobBoxCEO").withStyle(ChatFormatting.DARK_GREEN);
+    // }
+    //
+    // @Override
+    // public Component ifWipListDevStatus() {
+    //     return Component.translatable("roundabout.dev_status.active").withStyle(ChatFormatting.DARK_PURPLE);
+    // }
 
     // color 1 = ~~primary~~ main particle color
     // color 2 = ~~secondary~~ specialized particle color

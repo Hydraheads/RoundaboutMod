@@ -93,6 +93,7 @@ public class SpinGeneralPowers extends GeneralPowers {
             THROW_CONFIG = 65;
 
     // steel ball throw types
+    // for the purposes of wrecking ball, STRAIGHT is the surface throw, BOOMERANG is mob throw, SPIRAL is minigun throw
     public static final byte
             THROW_STRAIGHT = 0,
             THROW_BOOMERANG = 1,
@@ -1225,7 +1226,7 @@ public class SpinGeneralPowers extends GeneralPowers {
             }
             // C: Spiral throw
             if(isHoldingWreckingBallSpecifically()) {
-                setSkillIcon(context, x, y, 3, StandIcons.SPIN_PLACEHOLDER, PowerIndex.NO_CD);
+                setSkillIcon(context, x, y, 3, StandIcons.WB_AIM_THROW, PowerIndex.NO_CD);
             } else {
                 setSkillIcon(context, x, y, 3, StandIcons.SPIN_SPIRAL_THROW, PowerIndex.NO_CD);
             }
