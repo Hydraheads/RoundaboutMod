@@ -31,10 +31,10 @@ public class PWBigMeteorModel <T extends PWBigMeteorEntity> extends Hierarchical
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
 
-        PartDefinition Fireball = partdefinition.addOrReplaceChild("Fireball", CubeListBuilder.create().texOffs(0, 18).addBox(-3.5F, -19.5F, -3.5F, 7.0F, 7.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 19.5F, 0.0F));
+        PartDefinition Fireball = partdefinition.addOrReplaceChild("Fireball", CubeListBuilder.create().texOffs(0, 18).addBox(-3.5F, -2F, -3.5F, 7.0F, 7.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
 
-        PartDefinition layer = Fireball.addOrReplaceChild("layer", CubeListBuilder.create().texOffs(0, 0).addBox(-4.5F, -4.5F, 9F, 9.0F, 9.0F, 9.0F, new CubeDeformation(0.0F))
-                .texOffs(28, 18).addBox(-2.5F, -12.5F, 11F, 5.0F, 8.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
+        PartDefinition layer = Fireball.addOrReplaceChild("layer", CubeListBuilder.create().texOffs(0, 0).addBox(-4.5F, -4.5F, -8.5F, 9.0F, 9.0F, 9.0F, new CubeDeformation(0.0F))
+                .texOffs(28, 18).addBox(-2.5F, -12.5F, -6.5F, 5.0F, 8.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
 
         return LayerDefinition.create(meshdefinition, 64, 64);
     }
