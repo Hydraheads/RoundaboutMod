@@ -824,6 +824,10 @@
   "entity.roundabout.seperated_arm_slim": "Seperated Arm Slim",
   "entity.roundabout.left_seperated_arm": "Left Seperated Arm",
   "entity.roundabout.left_seperated_arm_slim": "Left Aeperated Arm Slim",
+  "entity.roundabout.pw_meteor": "Meteor",
+  "entity.roundabout.pw_big_meteor": "Big Meteor",
+  "entity.roundabout.pw_star": "Star Meteor",
+  "entity.roundabout.pw_big_star": "Big Star Meteor",
   "entity.roundabout.zombiefish": "Zombiefish",
   "entity.roundabout.snake": "Snake",
   "entity.roundabout.piranha": "Piranha",
@@ -2889,7 +2893,7 @@
 
 
   "ability.roundabout.meteor_shower":"Meteor Shower",
-  "ability.roundabout.meteor_shower.desc":"Draws meteors from the sky towards you. They are small and cause no terrain damage but pass through blocks and hit anything in between. They inflict bleed and good damage.If shifting they will go towards your feet.",
+  "ability.roundabout.meteor_shower.desc":"Draws meteors from the sky towards you. They are small and cause no terrain damage but pass through blocks and hit anything in between. They inflict bleed and good damage. If shifting they will go towards your feet.",
   "ability.roundabout.big_meteor":"Big Meteor",
   "ability.roundabout.big_meteor.desc":"Draws a single large meteor from the sky towards you. Does terrain damage as it comes your way. If used in conjunction with Stand Targeting, it creates a bigger blast that could be used to gradually mine down. They inflict bleed 2 and very heavy damage.",
   "ability.roundabout.stand_targeting":"Stand Targeting",
@@ -4793,7 +4797,9 @@
   "config.roundabout.PWCanonMovesOnly.name": "Planet Waves Canon Moves Only",
   "config.roundabout.PWCanonMovesOnly.desc": "Block all non-canon moves.",
   "config.roundabout.PWtrackingmessage.name": "Tracking Message",
-  "config.roundabout.PWtrackingmessage.desc": "Select how you want the feedback of changing the tracking mode.True=Message,False=Icon.",
+  "config.roundabout.PWtrackingmessage.desc": "Select how you want the feedback of changing the tracking mode. True=Message, False=Icon.",
+  "config.roundabout.bigMeteorDropsNuggetsInWater.name": "Big Meteor Drops",
+  "config.roundabout.bigMeteorDropsNuggetsInWater.desc": "Big Meteors have a small chance at dropping metals when dissolving in water.",
 
   "config.roundabout.enablePurpleHaze.name": "Enable Stand",
   "config.roundabout.enablePurpleHaze.desc": "Turn the stand on or off. If off, the stand disc will not work or be in arrow/mob pools no matter what.",
