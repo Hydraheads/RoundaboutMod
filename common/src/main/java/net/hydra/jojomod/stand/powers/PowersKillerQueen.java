@@ -4794,6 +4794,8 @@ public class PowersKillerQueen extends NewPunchingStand {
     private float getDamageModifier(byte bStatus) {
         float explosionSizeModifier = (bombSize == 0 ? 0.35f : (0.7f + (0.3f*bombSize)));
 
+        if (bStatus == BOMB_BLOCK || bStatus == BLOCK_CONTACT) explosionSizeModifier *= 0.625f;
+
         if (bStatus == ARROW_CONTACT || bStatus == BLOCK_CONTACT || bStatus == ENTITY_CONTACT) {
             explosionSizeModifier *= 0.8f;
         }else if (bStatus == BULLET_CONTACT || bStatus == ITEM_CONTACT) {
@@ -4818,7 +4820,7 @@ public class PowersKillerQueen extends NewPunchingStand {
 
             float cooldownMultiplier = 0.3f + 0.7f * bombSize;
             if (bombSize >= 2) {
-                cooldownMultiplier += 0.4f;
+                cooldownMultiplier += 0.3f;
             }
 
             if (bStatus == BOMB_BLOCK || bStatus == BLOCK_CONTACT) {
@@ -4966,7 +4968,7 @@ public class PowersKillerQueen extends NewPunchingStand {
                     config.sneakyKilling,
                     vPos, dmg, dmgSneak, level, damage,
                     0.1f + (0.3f * bombSize), (0.6f + (float)bombSize * 0.9f) * rangeModifier,
-                    multiplyPowerByStandConfigMobs(1.5f), multiplyPowerByStandConfigPlayers(0.8F), isItemDestructionEnabled()
+                    multiplyPowerByStandConfigMobs(1.65f), multiplyPowerByStandConfigPlayers(1F), isItemDestructionEnabled()
             )) {
 
                 if (target != null) {
