@@ -11,8 +11,6 @@ import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.KeyInputRegistry;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.entity.D4CCloneEntity;
-import net.hydra.jojomod.entity.corpses.FallenMob;
-import net.hydra.jojomod.entity.projectile.GasolineCanEntity;
 import net.hydra.jojomod.entity.projectile.KnifeEntity;
 import net.hydra.jojomod.entity.projectile.RoundaboutBulletEntity;
 import net.hydra.jojomod.entity.projectile.ThrownObjectEntity;
@@ -27,7 +25,6 @@ import net.hydra.jojomod.event.powers.*;
 import net.hydra.jojomod.item.HarpoonItem;
 import net.hydra.jojomod.item.KnifeItem;
 import net.hydra.jojomod.item.ModItems;
-import net.hydra.jojomod.networking.ModPacketHandler;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.TWAndSPSharedPowers;
@@ -52,7 +49,6 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -61,12 +57,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -74,7 +68,6 @@ import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
@@ -82,7 +75,6 @@ import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.*;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
@@ -1429,19 +1421,17 @@ public class AbilityScapeBasis {
         StandEntity standent = this.getUserData(User).roundabout$getStand();
         return (standent != null && standent.getFadeOut() >= standent.MaxFade);
     }
-    public static int standOutDuration = 24;
-    public boolean standOutLongEnough(LivingEntity User){
-        StandEntity standent = this.getUserData(User).roundabout$getStand();
-        return (standent != null && standent.tickCount >= standOutDuration);
+    public boolean standOutLongEnough(){
+        return true;
     }
     public boolean hasTangibleNerf(LivingEntity User, Entity target){
         if (!(self instanceof Player)){
             return false;
         }
 
-        boolean test = !standOutLongEnough(User) && ClientNetworking.getAppropriateConfig().miscellaneousSettings.meleeSwapPenalty
+        boolean test = !standOutLongEnough() && ClientNetworking.getAppropriateConfig().miscellaneousSettings.meleeSwapPenalty
                 && getReducedDamage(target)
-                && !MainUtil.summonPunch; // summon punch testing won't conflict with the nerfs
+                && !MainUtil.summonPunchIsEnabled(); // summon punch testing won't conflict with the nerfs
                 ;
         //Roundabout.LOGGER.info("test"+test);
         return test;

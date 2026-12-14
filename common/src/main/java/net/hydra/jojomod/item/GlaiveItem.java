@@ -49,7 +49,10 @@ public class GlaiveItem extends SwordItem {
         this.chargeDamage =chargeDamage;
     }
     public int getBurnTime(ItemStack stack, @Nullable RecipeType<?> recipeType) {
-        return 200;
+        if (stack.is(ModItems.WOODEN_GLAIVE)) {
+            return 200;
+        }
+        return 0;
     }
 
 

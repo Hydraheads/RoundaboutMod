@@ -3148,13 +3148,13 @@ public class PowersMagiciansRed extends NewPunchingStand {
     }
 
     @Override
+    public boolean standOutLongEnough(){
+        return (swappedNerf <= 20);
+    }
+
+    @Override
     public boolean setPowerGuard() {
         return super.setPowerGuard();
-    }
-    @Override
-    public boolean standOutLongEnough(LivingEntity User){
-        StandEntity standent = this.getUserData(User).roundabout$getStand();
-        return (standent != null && standent.tickCount >= 8);
     }
     public int drillTime = -1;
     public boolean drillT = false;

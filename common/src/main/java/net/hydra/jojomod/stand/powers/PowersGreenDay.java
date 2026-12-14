@@ -1902,7 +1902,9 @@ public class PowersGreenDay extends NewPunchingStand {
             NIMROD = 10,
             SAVIOURS = 11,
             MOUTH = 12,
-            BETA = 13;
+            BETA = 13,
+            CACTUS = 14,
+            LOCACACA = 15;
 
     public static final HashMap<Byte, Integer> MOLD_COLOR_MAP = new HashMap<>();
     public static final HashMap<Byte, Integer> MOLD_DUST_COLOR_MAP = new HashMap<>();
@@ -1949,6 +1951,10 @@ public class PowersGreenDay extends NewPunchingStand {
         MOLD_DUST_COLOR_MAP.put(MOUTH, 0xebb7373);
         MOLD_COLOR_MAP.put(SILENCE, 0x29dfeb);
         MOLD_DUST_COLOR_MAP.put(SILENCE, 0x29dfeb);
+        MOLD_COLOR_MAP.put(CACTUS, 0xd27088);
+        MOLD_DUST_COLOR_MAP.put(CACTUS, 0xd27088);
+        MOLD_COLOR_MAP.put(LOCACACA, 0x942222);
+        MOLD_DUST_COLOR_MAP.put(LOCACACA, 0x942222);
     }
 
     @Override
@@ -1984,6 +1990,12 @@ public class PowersGreenDay extends NewPunchingStand {
         } else if (skinId == GreenDayEntity.BETA) {
             return Component.translatable("skins.roundabout.green_day.beta");
         }
+        else if (skinId == GreenDayEntity.CACTUS) {
+            return Component.translatable("skins.roundabout.green_day.cactus");
+        }
+        else if (skinId == GreenDayEntity.LOCACACA) {
+            return Component.translatable("skins.roundabout.green_day.locacaca");
+        }
 
         return Component.translatable(  "skins.roundabout.green_day.part_five_green_day");
     }
@@ -2012,13 +2024,12 @@ public class PowersGreenDay extends NewPunchingStand {
                 $$1.add(MOUTH);
 
             } if (Level > 5 || bypass){
-
-
+                $$1.add(CACTUS);
+                $$1.add(LOCACACA);
             } if (Level > 6 || bypass){
                 $$1.add(BETA);
             } if (((IPlayerEntity)PE).roundabout$getUnlockedBonusSkin() || bypass){
-                $$1.add(SILENCE);
-                ;
+                $$1.add(SILENCE);;
             }
         }
         return $$1;
