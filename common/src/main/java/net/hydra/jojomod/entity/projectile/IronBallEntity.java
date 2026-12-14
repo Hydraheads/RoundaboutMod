@@ -190,7 +190,7 @@ public class IronBallEntity extends AbstractArrow {
             }
 
 
-            float knockbackStrength = 3.3F;
+            float knockbackStrength = 3.2F;
             if (getOwner() instanceof Player PE && PE.distanceTo(this) < 10) {
                 knockbackStrength = 3.5F;
             }
@@ -216,12 +216,20 @@ public class IronBallEntity extends AbstractArrow {
                 this.bonusIronBallDamage(entity);
             }
         } else {
-            if (pl > 0 && !bl) {
+            if (!bl) {
                 //reduced kb
                 if (!(getOwner() instanceof Player PE && entity.getUUID() == PE.getUUID())) {
-                    float knockbackStrength = 1.8F;
+
+                    float knockbackStrength = 0.3F;
+                    if (pl > 0){
+                        knockbackStrength = 1.8F;
+                    }
                     if (getOwner() instanceof Player PE && PE.distanceTo(this) < 10) {
-                        knockbackStrength = 2.2F;
+                        if (pl > 0){
+                            knockbackStrength = 2.2F;
+                        } else {
+                            knockbackStrength = 0.6F;
+                        }
                     }
                     MainUtil.takeKnockback(entity, knockbackStrength,
                             between.x,

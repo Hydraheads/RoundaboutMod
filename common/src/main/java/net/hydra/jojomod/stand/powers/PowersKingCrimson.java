@@ -34,6 +34,9 @@ import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.visagedata.VisageData;
+import net.hydra.jojomod.event.powers.visagedata.voicedata.DiavoloVoice;
+import net.hydra.jojomod.event.powers.visagedata.voicedata.GiornoVoice;
+import net.hydra.jojomod.event.powers.visagedata.voicedata.JotaroVoice;
 import net.hydra.jojomod.item.MaskItem;
 import net.hydra.jojomod.item.MaxStandDiscItem;
 import net.hydra.jojomod.item.ModItems;
@@ -121,6 +124,9 @@ public class PowersKingCrimson extends BlockGrabPreset {
     }
 
     public KingCrimsonCloneEntity activeClone = null;
+
+    public int tickDownSkipFatigue = 0;
+    public int skipFatigue = 0;
 
     @Override
     protected Byte getSummonSound() {
@@ -434,6 +440,14 @@ public class PowersKingCrimson extends BlockGrabPreset {
             //Cancel erase on relog
             if (isErasingTime() && activeClone == null){
                 timeErase();
+            }
+
+            if (skipFatigue > 0){
+                if (tickDownSkipFatigue > 0){
+                    tickDownSkipFatigue--;
+                } else {
+                    skipFatigue = 0;
+                }
             }
         }
         if (midVault){
@@ -2219,6 +2233,16 @@ public class PowersKingCrimson extends BlockGrabPreset {
                 }
             }
         }
+
+        if (((entity instanceof Player pl && pl.getId() != self.getId())
+                || entity instanceof Illusioner)
+                && !getCreative()
+        && tickDownSkipFatigue < 550){
+            if (ClientNetworking.getAppropriateConfig().kingCrimsonSettings.nerfedPVPRunning){
+                skipFatigue++;
+                tickDownSkipFatigue = 600;
+            }
+        }
     }
 
     private static void skipItemUse(Entity entity) {
@@ -2403,6 +2427,10 @@ public class PowersKingCrimson extends BlockGrabPreset {
         }
     }
 
+    public int getSkipCooldown(){
+        return ClientNetworking.getAppropriateConfig().kingCrimsonSettings.timeSkipCooldown +
+                (skipFatigue*20);
+    }
     public void timeSkip(boolean skipSelf) {
         if (self.level().isClientSide()) {
             return;
@@ -2416,11 +2444,12 @@ public class PowersKingCrimson extends BlockGrabPreset {
         if (onCooldown(PowerIndex.SKILL_2_SNEAK)){
             return;
         }
+
         setCooldown(PowerIndex.SKILL_2_SNEAK,
-                ClientNetworking.getAppropriateConfig().kingCrimsonSettings.timeSkipCooldown);
+                getSkipCooldown());
         if (ClientNetworking.getAppropriateConfig().kingCrimsonSettings.cooldownSplit){
             setCooldown(PowerIndex.SKILL_4,
-                    ClientNetworking.getAppropriateConfig().kingCrimsonSettings.timeSkipCooldown);
+                    getSkipCooldown());
         }
         addEXP(1);
         self.fallDistance = 0;
@@ -2678,6 +2707,9 @@ public class PowersKingCrimson extends BlockGrabPreset {
                 S2CPacketUtil.addEpitaph(pl, -1,  Vec3.ZERO, 0, 0);
                 S2CPacketUtil.sendPlaySoundPacket(pl,this.self.getId(),EPITAPH_NOISE);
                 S2CPacketUtil.sendCancelSoundPacket(pl,this.self.getId(),EPITAPH_FADE_NOISE);
+                if (self instanceof Player player && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof DiavoloVoice voice) {
+                    voice.playEpitaph();
+                }
             } else {
 
                 setCooldown(PowerIndex.SKILL_1,
@@ -3162,6 +3194,7 @@ public class PowersKingCrimson extends BlockGrabPreset {
             if (instance != null){
                 if (instance.getDuration() > 0) {
                     isBigOuchie = instance.getAmplifier() > 0;
+                    bloodTime = 60;
                     bloodTime += instance.getDuration();
                 }
             }
@@ -3450,7 +3483,7 @@ public class PowersKingCrimson extends BlockGrabPreset {
                 setCooldown(PowerIndex.SKILL_4,getTimeEraseCooldown());
                 if (ClientNetworking.getAppropriateConfig().kingCrimsonSettings.cooldownSplit) {
                     setCooldown(PowerIndex.SKILL_2_SNEAK,
-                            ClientNetworking.getAppropriateConfig().kingCrimsonSettings.timeSkipCooldown);
+                            getSkipCooldown());
                 }
                 S2CPacketUtil.sendCancelSoundPacket(sp,this.self.getId(),TIME_ERASE);
 
@@ -3518,6 +3551,9 @@ public class PowersKingCrimson extends BlockGrabPreset {
                 S2CPacketUtil.sendSimpleByteToClientPacket(sp,PacketDataIndex.TIME_SKIP);
                 S2CPacketUtil.sendPlaySoundPacket(sp, this.self.getId(), TIME_ERASE);
                 S2CPacketUtil.sendCancelSoundPacket(sp,this.self.getId(),TIME_ERASE_END);
+                if (self instanceof Player player && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof DiavoloVoice voice) {
+                    voice.playTimeErase();
+                }
                 saveDiscAndSync();
                 ticksOfEraseLeft++;
             }

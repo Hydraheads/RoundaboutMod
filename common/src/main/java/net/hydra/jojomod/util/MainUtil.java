@@ -42,11 +42,13 @@ import net.hydra.jojomod.event.powers.*;
 import net.hydra.jojomod.fates.FatePowers;
 import net.hydra.jojomod.fates.powers.VampiricFate;
 import net.hydra.jojomod.powers.GeneralPowers;
+import net.hydra.jojomod.powers.power_types.PunchingGeneralPowers;
 import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.networking.ModPacketHandler;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.presets.BlockGrabPreset;
+import net.hydra.jojomod.stand.powers.presets.NewPunchingStand;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -124,6 +126,10 @@ public class MainUtil {
 
     public static boolean isClient = false;
     public static boolean summonPunch = false;
+
+    public static boolean summonPunchIsEnabled(){
+        return ClientNetworking.getAppropriateConfig().miscellaneousSettings.summonPunch;
+    }
 
     public static boolean isClient() {
         return isClient;
@@ -903,7 +909,9 @@ public class MainUtil {
     public static double getStandUserOdds(Mob mob) {
         if ((isBossMob(mob)
                 && !ClientNetworking.getAppropriateConfig().generalStandUserMobSettings.bossMobsCanNaturallyHaveStands)
-                || mob instanceof JojoNPC || mob instanceof StrayCatEntity || mob instanceof FallenMob || mob instanceof CloneEntity || mob instanceof ZombieAesthetician
+                || mob instanceof JojoNPC || mob instanceof StrayCatEntity
+                || mob instanceof FallenMob || mob instanceof CloneEntity
+                || mob instanceof ZombieAesthetician
                 || isMobStandUserBlacklisted(mob) || mob instanceof GELifeform) {
             return 0;
         } else if (mob instanceof AbstractVillager) {
@@ -1455,7 +1463,7 @@ public class MainUtil {
                     return ItemStack.EMPTY;
                 }
             }
-            if (su.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.hasStandActive(pl) && PowerTypes.hasHandsActive(pl)) {
+            if (su.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.hasStandActive(pl) && (PowerTypes.hasHandsActive(pl) || PSC.getArmSummonActive())) {
                 if (ES == EquipmentSlot.MAINHAND) {
                     if (PSC.self.getMainArm() == HumanoidArm.RIGHT) {
                         // return ItemStack.EMPTY;
@@ -1986,7 +1994,7 @@ public class MainUtil {
     }
 
     public static float gasDamageMultiplier() {
-        return (float) (0.82F * (ClientNetworking.getAppropriateConfig().itemSettings.gasolineExplosionDamage * 0.01));
+        return (float) (0.81F * (ClientNetworking.getAppropriateConfig().itemSettings.gasolineExplosionDamage * 0.01));
     }
 
     public static void makeBleed(Entity entity, int level, int ticks, Entity source) {
@@ -4153,6 +4161,12 @@ public class MainUtil {
             if (player != null) {
                 ((IPowersPlayer) player).rdbt$getPowers().serverQueried3();
             }
+        } else if (context == PacketDataIndex.CANCEL_SUMMON_PUNCH) {
+            if (player != null) {
+                if (((StandUser)player).roundabout$getStandPowers() instanceof NewPunchingStand pgs){
+                    pgs.summonPunchTicks = 0;
+                }
+            }
         }
     }
 
@@ -4239,7 +4253,8 @@ public class MainUtil {
      */
     public static void handleFloatPacketC2S(Player player, float data, byte context) {
         if (context == PacketDataIndex.FLOAT_VELOCITY_BARBED_WIRE) {
-            data = Math.min(data, 10F);
+            data*=0.5F;
+            data = Math.min(data, 12F);
             if (player.getVehicle() != null) {
                 if (player.getVehicle().hurt(ModDamageTypes.of(player.level(), ModDamageTypes.BARBED_WIRE), data)) {
                     MainUtil.makeBleed(player.getVehicle(), 0, 200, null);
@@ -4461,6 +4476,11 @@ public class MainUtil {
             ((StandUser) player).roundabout$setJumpImunityTicks(data);
         } else if (context == PacketDataIndex.INT_MOLD_GOING_DOWN) {
             ((StandUser) player).roundabout$setGoingDown(data == 1);
+        } else if (context == PacketDataIndex.MELEE_SWAP) {
+            if (((StandUser) player).roundabout$getStandPowers() instanceof
+                    NewPunchingStand ps){
+                ps.swappedNerf = data;
+            }
         } else if (context == PacketDataIndex.D4C_ORDER_MINION) {
             if (((StandUser) player).roundabout$getStandPowers() instanceof
             PowersD4C powersD4C){

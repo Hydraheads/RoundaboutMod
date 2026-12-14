@@ -123,6 +123,22 @@ public final class DiverDownControlsClient {
     }
 
     public static boolean isDiving() {
-        return cameraActive;
+        if (!cameraActive) {
+            return false;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null || !mc.player.isAlive()) {
+            exit();
+            return false;
+        }
+        if (((net.hydra.jojomod.event.powers.StandUser) mc.player).roundabout$getStandPowers() instanceof net.hydra.jojomod.stand.powers.PowersDiverDown diverPowers) {
+            if (!diverPowers.isPiloting()) {
+                exit();
+                return false;
+            }
+            return true;
+        }
+        exit();
+        return false;
     }
 }

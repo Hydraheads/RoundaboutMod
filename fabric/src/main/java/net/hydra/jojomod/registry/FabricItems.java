@@ -597,6 +597,7 @@ public class FabricItems {
 
                         entries.accept(STAND_ARROW);
                         entries.accept(STAND_BEETLE_ARROW);
+                        entries.accept(STAND_ARROW_SHARD);
                         entries.accept(STAND_DISC);
 
                         entries.accept(ModBlocks.EQUIPPABLE_STONE_MASK_BLOCK);
@@ -666,6 +667,7 @@ public class FabricItems {
                         entries.accept(AJA);
                         entries.accept(ULTRAVIOLET_BLASTER);
                         entries.accept(ANUBIS_ITEM);
+                        entries.accept(ModBlocks.DIVINATION_TABLE);
 
                         entries.accept(MUSIC_DISC_TORTURE_DANCE);
                         entries.accept(MUSIC_DISC_HALLELUJAH);
@@ -862,6 +864,9 @@ public class FabricItems {
                         entries.accept(MAX_STAND_DISC_RATT);
                         entries.accept(STAND_DISC_KILLER_QUEEN);
                         entries.accept(MAX_STAND_DISC_KILLER_QUEEN);
+                        entries.accept(STAND_DISC_GOLD_EXPERIENCE);
+                        entries.accept(MAX_STAND_DISC_GOLD_EXPERIENCE);
+                        entries.accept(CREATIVE_STAND_DISC_GER);
                         entries.accept(STAND_DISC_PURPLE_HAZE);
                         entries.accept(MAX_STAND_DISC_PURPLE_HAZE);
                         entries.accept(STAND_DISC_WHITE_ALBUM);
@@ -885,6 +890,7 @@ public class FabricItems {
                         entries.accept(STAND_DISC_MANDOM);
                         entries.accept(STAND_DISC_20_CENTURY_BOY);
                         entries.accept(STAND_DISC_CALIFORNIA_KING_BED);
+                        entries.accept(STAND_DISC_KING_NOTHING);
                         entries.accept(STAND_DISC_LYIN_EYES);
 
                     }).build());
@@ -917,6 +923,8 @@ public class FabricItems {
                         entries.accept(KOSAKU_MASK);
                         entries.accept(KIRASAKU_MASK);
                         entries.accept(HAYATO_KAWAJIRI_MASK);
+                        entries.accept(GIORNO_MASK);
+                        entries.accept(GIORNO_BOSS_MASK);
                         entries.accept(POLPO_MASK);
                         entries.accept(MISTA_MASK);
                         entries.accept(ABBACCHIO_MASK);
@@ -970,17 +978,10 @@ public class FabricItems {
                     .icon(() -> new ItemStack(AJA)).displayItems((displayContext, entries) -> {
                         //Add all items from the Jojo mod tab here
                     	//entries.accept(ModBlocks.CHESSBOARD_BLOCK);
-                        entries.accept(ModBlocks.DIVINATION_TABLE);
                         entries.accept(ModBlocks.SUPERFLY_BLOCK);
-                        entries.accept(STAND_ARROW_SHARD);
                         entries.accept(FALCON_SPAWN_EGG);
                         entries.accept(STAND_DISC_D4C);
                         entries.accept(MAX_STAND_DISC_D4C);
-                        entries.accept(STAND_DISC_GOLD_EXPERIENCE);
-                        entries.accept(MAX_STAND_DISC_GOLD_EXPERIENCE);
-                        entries.accept(CREATIVE_STAND_DISC_GER);
-                        entries.accept(GIORNO_MASK);
-                        entries.accept(GIORNO_BOSS_MASK);
                         entries.accept(STEEL_BALL);
                         entries.accept(WRECKING_BALL);
                         entries.accept(PAINTING_SPIRAL);
@@ -1010,7 +1011,6 @@ public class FabricItems {
                         entries.accept(MAX_STAND_DISC_SILVER_CHARIOT);
                         entries.accept(STAND_DISC_WHITESNAKE);
                         entries.accept(MAX_STAND_DISC_WHITESNAKE);
-                        entries.accept(STAND_DISC_KING_NOTHING);
                         if (ClientNetworking.getAppropriateConfig().whitesnakeSettings.sightDiscStealEnabled) {
                             entries.accept(SIGHT_DISC);
                         }
@@ -1242,6 +1242,7 @@ public class FabricItems {
         ModItems.GINKGO_BOAT = GINKGO_BOAT;
         ModItems.GINKGO_CHEST_BOAT = GINKGO_CHEST_BOAT;
         ModItems.GINKGO_FALLEN_LEAVES = GINKGO_FALLEN_LEAVES ;
+        FuelRegistry.INSTANCE.add(ModItems.GINKGO_FALLEN_LEAVES,100);
         ModItems.DIVINATION_TABLE = DIVINATION_TABLE ;
         ModItems.SUPERFLY_BLOCK = SUPERFLY_BLOCK;
 

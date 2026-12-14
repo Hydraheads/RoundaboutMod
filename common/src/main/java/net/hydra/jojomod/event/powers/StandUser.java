@@ -459,4 +459,7 @@ public interface StandUser {
     void roundabout$setIsRainWalking(boolean bool);
 
     void roundabout$setInfiniteSpinPoint(Vec3 v);
+
+    void roundabout$setPilotAsPlayer(StandEntity standEntity);
+    void roundabout$getDummyPlayer();
 }

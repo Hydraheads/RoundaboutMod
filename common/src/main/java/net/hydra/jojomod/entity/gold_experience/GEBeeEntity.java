@@ -82,8 +82,8 @@ public class GEBeeEntity extends Bee implements GELifeform {
 
             this.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
 
-            // reverts into an item
-            if (this.distanceToSqr(target) <= 1.44D) {
+            // reverts into an item on contact
+            if (this.getBoundingBox().inflate(0.25D).intersects(target.getBoundingBox())) {
                 this.die(this.damageSources().generic());
             }
         } else {

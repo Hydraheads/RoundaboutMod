@@ -1233,6 +1233,25 @@ public class ForgeSounds {
             register(ModSounds.RTZ_SHORT, ModSounds.RTZ_SHORT_ID);
     public static final RegistryObject<SoundEvent> GE_REQUIEM_ARROW =
             register(ModSounds.GE_REQUIEM_ARROW, ModSounds.GE_REQUIEM_ARROW_ID);
+    public static final RegistryObject<SoundEvent> GER_BLOCK_GRAB =
+            register(ModSounds.GER_BLOCK_GRAB, ModSounds.GER_BLOCK_GRAB_ID);
+    public static final RegistryObject<SoundEvent> GER_BLOCK_THROW =
+            register(ModSounds.GER_BLOCK_THROW, ModSounds.GER_BLOCK_THROW_ID);
+
+    public static final RegistryObject<SoundEvent> GIORNO_IDLE =
+            register(ModSounds.GIORNO_IDLE, ModSounds.GIORNO_IDLE_ID);
+    public static final RegistryObject<SoundEvent> GIORNO_KILL =
+            register(ModSounds.GIORNO_KILL, ModSounds.GIORNO_KILL_ID);
+    public static final RegistryObject<SoundEvent> GIORNO_DEATH =
+            register(ModSounds.GIORNO_DEATH, ModSounds.GIORNO_DEATH_ID);
+    public static final RegistryObject<SoundEvent> GIORNO_HURT =
+            register(ModSounds.GIORNO_HURT, ModSounds.GIORNO_HURT_ID);
+    public static final RegistryObject<SoundEvent> GIORNO_SUMMON =
+            register(ModSounds.GIORNO_SUMMON, ModSounds.GIORNO_SUMMON_ID);
+    public static final RegistryObject<SoundEvent> GIORNO_LIFE =
+            register(ModSounds.GIORNO_LIFE, ModSounds.GIORNO_LIFE_ID);
+    public static final RegistryObject<SoundEvent> GIORNO_DIAVOLO =
+            register(ModSounds.GIORNO_DIAVOLO, ModSounds.GIORNO_DIAVOLO_ID);
 
     public static final RegistryObject<SoundEvent> SPIN_ITEM_THROW =
             register(ModSounds.SPIN_ITEM_THROW, ModSounds.SPIN_ITEM_THROW_ID);
@@ -1273,6 +1292,24 @@ public class ForgeSounds {
             register(ModSounds.KING_CRIMSON_PUNCH_4, ModSounds.KING_CRIMSON_PUNCH_4_ID);
     public static final RegistryObject<SoundEvent> KING_CRIMSON_PUNCH_5 =
             register(ModSounds.KING_CRIMSON_PUNCH_5, ModSounds.KING_CRIMSON_PUNCH_5_ID);
+
+    public static final RegistryObject<SoundEvent> DIAVOLO_IDLE =
+            register(ModSounds.DIAVOLO_IDLE, ModSounds.DIAVOLO_IDLE_ID);
+    public static final RegistryObject<SoundEvent> DIAVOLO_KILL =
+            register(ModSounds.DIAVOLO_KILL, ModSounds.DIAVOLO_KILL_ID);
+    public static final RegistryObject<SoundEvent> DIAVOLO_HURT =
+            register(ModSounds.DIAVOLO_HURT, ModSounds.DIAVOLO_HURT_ID);
+    public static final RegistryObject<SoundEvent> DIAVOLO_DEATH =
+            register(ModSounds.DIAVOLO_DEATH, ModSounds.DIAVOLO_DEATH_ID);
+    public static final RegistryObject<SoundEvent> DIAVOLO_SUMMON =
+            register(ModSounds.DIAVOLO_SUMMON, ModSounds.DIAVOLO_SUMMON_ID);
+    public static final RegistryObject<SoundEvent> DIAVOLO_GIORNO =
+            register(ModSounds.DIAVOLO_GIORNO, ModSounds.DIAVOLO_GIORNO_ID);
+    public static final RegistryObject<SoundEvent> DIAVOLO_EPITAPH =
+            register(ModSounds.DIAVOLO_EPITAPH, ModSounds.DIAVOLO_EPITAPH_ID);
+    public static final RegistryObject<SoundEvent> DIAVOLO_TIME_ERASE =
+            register(ModSounds.DIAVOLO_TIME_ERASE, ModSounds.DIAVOLO_TIME_ERASE_ID);
+
     public static final RegistryObject<SoundEvent> D4C_PUNCH =
             register(ModSounds.D4C_PUNCH, ModSounds.D4C_PUNCH_ID);
     public static final RegistryObject<SoundEvent> D4C_PUNCH_2 =

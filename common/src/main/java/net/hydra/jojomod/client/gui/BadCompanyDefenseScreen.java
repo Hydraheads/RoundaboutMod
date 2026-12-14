@@ -40,6 +40,7 @@ public class BadCompanyDefenseScreen extends Screen {
     public boolean isPauseScreen() { return false;}
 
     public int currentlyHovered;
+    public boolean currentlyHoveredLocked = false;
     public int currentlyActionHovered;
     public int lastChangedConfig = -1;
     private int firstMouseX;
@@ -110,7 +111,6 @@ public class BadCompanyDefenseScreen extends Screen {
 
         int XBase = 40;
 
-        //selectionButtons.add(new TroopSelect(EMPTY, centerX, centerY-85,Component.translatable("roundabout.troop_formation.remove")));
         selectionButtons.add(new TroopSelect(INFANTRYMEN, centerX+XBase, centerY+40,Component.translatable("roundabout.troop_formation.infantrymen").withStyle(ChatFormatting.GREEN)));
         selectionButtons.add(new TroopSelect(INFANTRY_BUNDLE, centerX+XBase+offsetButton, centerY+40,Component.translatable("roundabout.troop_formation.infantry_bundle").withStyle(ChatFormatting.GREEN)));
         selectionButtons.add(new TroopSelect(TANK, centerX+XBase, centerY+40+offsetButton,Component.translatable("roundabout.troop_formation.tank").withStyle(ChatFormatting.GREEN)));
@@ -301,7 +301,9 @@ public class BadCompanyDefenseScreen extends Screen {
         for (TroopSelect slot : selectionButtons) {
             slot.render(guiGraphics, i, j, f);
             if (slot.isHoveredOrFocused() && currentScreen == FORMATION_SCREEN) {
-                currentlyHovered = slot.context;
+                if (isEnabled((byte) slot.context)) {
+                    currentlyHovered = slot.context;
+                }
             }
         }
         selectedPosition = null;
@@ -355,11 +357,11 @@ public class BadCompanyDefenseScreen extends Screen {
             guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, iconX, iconY, 112 + currentlySelected * 16, 224, 16, 16, CANVAS_SIZE, CANVAS_SIZE);
             String value = "";
             if (currentlySelected == INFANTRYMEN || currentlySelected == INFANTRY_BUNDLE) {
-                value = infantryMenAmount + "/" + PowersBadCompany.getMaxSoldier();
+                value = infantryMenAmount + "/" + getPowersBadCompany().getMaxSoldier();
             }else if (currentlySelected == PLANE) {
-                value = planeAmount + "/" + PowersBadCompany.getMaxHelicopter();
+                value = planeAmount + "/" + getPowersBadCompany().getMaxHelicopter();
             }else if (currentlySelected == TANK) {
-                value = tankAmount + "/" + PowersBadCompany.getMaxTanks();
+                value = tankAmount + "/" + getPowersBadCompany().getMaxTanks();
             }
 
             Component comp = Component.literal(value);
@@ -394,25 +396,41 @@ public class BadCompanyDefenseScreen extends Screen {
 
     }
 
-    private int getTroopLimit() {
-        if (((StandUser)Minecraft.getInstance().player).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
-            return PBC.getTroopLimit();
+    private PowersBadCompany getPowersBadCompany() {
+        if (Minecraft.getInstance().player != null && ((StandUser)Minecraft.getInstance().player).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
+            return PBC;
         }
-        return 20;
+        return new PowersBadCompany(Minecraft.getInstance().player);
+    }
+
+    private int getTroopLimit() {
+        return getPowersBadCompany().getTroopLimit();
     }
 
     private void selectCurrentHoveredTroop(boolean safeSelect) {
         if (currentlyHovered != -1) {
-            currentlySelected = (byte) currentlyHovered;
-            /*if (Minecraft.getInstance().player != null && ((StandUser)Minecraft.getInstance().player).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
-                //PBC.selectedTroop(currentlyHovered);
-                lastChangedConfig = currentlyHovered;
-            }*/
+            if (isEnabled((byte) currentlyHovered)) {
+                currentlySelected = (byte) currentlyHovered;
+            }
+
         }else if (currentlyActionHovered != -1) {
 
         }else if (selectedPosition != null && currentlySelected != -1){
             selectedPosition.setValue(currentlySelected);
         }
+    }
+
+
+    public boolean isEnabled(byte context) {
+        if (context == INFANTRY_BUNDLE) {
+            return !getPowersBadCompany().InfantryMenBundleIsLocked();
+        }else if (context == TANK) {
+            return !getPowersBadCompany().TankIsLocked();
+        }else if (context == PLANE) {
+            return !getPowersBadCompany().canUsePlane();
+        }
+
+        return true;
     }
 
     public class TroopSelect extends AbstractWidget {
@@ -442,9 +460,15 @@ public class BadCompanyDefenseScreen extends Screen {
             this.isSelected = bl;
         }
 
-
         private void renderSlot(GuiGraphics guiGraphics) {
-            guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX(), this.getY(), isHoveredOrFocused() && currentScreen == FORMATION_SCREEN ? 116 : 96, 176, 20, 20, CANVAS_SIZE, CANVAS_SIZE);
+            int posX = 96;
+            if (!isEnabled((byte)context)) {
+                posX = 136;
+            }else if (isHoveredOrFocused() && currentScreen == FORMATION_SCREEN) {
+                posX = 116;
+            }
+
+            guiGraphics.blit(BAD_COMPANY_FORMATION_LOCATION, this.getX(), this.getY(), posX, 176, 20, 20, CANVAS_SIZE, CANVAS_SIZE);
         }
 
         private void renderIcon(GuiGraphics guiGraphics) {
@@ -557,19 +581,19 @@ public class BadCompanyDefenseScreen extends Screen {
 
             if (value == INFANTRYMEN || value == INFANTRY_BUNDLE) {
 
-                if (infantryMenAmount + (value == INFANTRY_BUNDLE ? 6 : 1) > PowersBadCompany.getMaxSoldier()) {
+                if (infantryMenAmount + (value == INFANTRY_BUNDLE ? 6 : 1) > getPowersBadCompany().getMaxSoldier()) {
                     return false;
                 }
 
                 infantryMenAmount += (value == INFANTRY_BUNDLE ? 6 : 1);
             } else if (value == PLANE) {
-                if (planeAmount + 1 > PowersBadCompany.getMaxHelicopter()) {
+                if (planeAmount + 1 > getPowersBadCompany().getMaxHelicopter()) {
                     return false;
                 }
                 planeAmount++;
             }
             else if (value == TANK) {
-                if (tankAmount + 1 > PowersBadCompany.getMaxTanks()) {
+                if (tankAmount + 1 > getPowersBadCompany().getMaxTanks()) {
                     return false;
                 }
                 tankAmount++;
@@ -578,19 +602,6 @@ public class BadCompanyDefenseScreen extends Screen {
             totalTroops++;
 
             return true;
-        }
-
-        private int getValueConsideringSelf(int value) {
-            if (context == INFANTRY_BUNDLE) {
-                return value - 6;
-            }else if (context == INFANTRYMEN) {
-                return value - 1;
-            }else if (context == PLANE) {
-                return value - 1;
-            }else if (context == TANK) {
-                return value - 1;
-            }
-            return value;
         }
 
         public void setValue(int value) {
@@ -667,6 +678,7 @@ public class BadCompanyDefenseScreen extends Screen {
                 if (context == SAVE) {
                     String formation = convertToConfig();
                     ConfigManager.getClientConfig().badCompanyFormations.saveToMemory(id, formation);
+                    ConfigManager.saveClientConfig();
 
                     if (id == 1) { formation1 = formation; }
                     else if (id == 2) { formation2 = formation; }

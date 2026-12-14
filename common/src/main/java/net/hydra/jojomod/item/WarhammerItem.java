@@ -47,7 +47,10 @@ public class WarhammerItem extends DiggerItem  {
         return spd;
     }
     public int getBurnTime(ItemStack stack, @Nullable RecipeType<?> recipeType) {
-        return 200;
+        if (stack.is(ModItems.WOODEN_WAR_HAMMER)) {
+            return 200;
+        }
+        return 0;
     }
     @Override
     public boolean canAttackBlock(BlockState $$0, Level $$1, BlockPos $$2, Player $$3) {

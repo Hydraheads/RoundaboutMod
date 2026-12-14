@@ -124,8 +124,6 @@ public class BCSoldier extends BCTroop {
         }
     }
 
-    private float attackRange = 4.5f;
-
     public void tick() {
         super.tick();
         hasParachuteOff = !onGround() && !(isInWater() || isInLava()) && !isDisplay;
@@ -189,8 +187,6 @@ public class BCSoldier extends BCTroop {
     public boolean isAttackable() { return true; }
 
     @Override  public boolean isPickable() { return true; }
-
-    public boolean canStandBeHurt() {return true;}
 
     public boolean shootAt(LivingEntity target) {
         getLookControl().setLookAt(target, 30.0F, 30.0F);

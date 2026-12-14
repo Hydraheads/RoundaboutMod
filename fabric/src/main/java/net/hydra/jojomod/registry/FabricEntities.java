@@ -1337,13 +1337,20 @@ public class FabricEntities {
                     EntityType.Builder.<BloodSplatterEntity>of(BloodSplatterEntity::new, MobCategory.MISC).
                             sized(0.8f, 0.8f).clientTrackingRange(10).build(Roundabout.MOD_ID+":blood_splatter")
             );
-        public static final EntityType<StandArrowEntity> STAND_ARROW =
-                Registry.register(
-                        BuiltInRegistries.ENTITY_TYPE,
-                        new ResourceLocation(Roundabout.MOD_ID, "stand_arrow"),
-                        EntityType.Builder.<StandArrowEntity>of(StandArrowEntity::new, MobCategory.MISC).
-                                sized(0.7f, 0.7f).clientTrackingRange(6).build(Roundabout.MOD_ID+":stand_arrow")
-                );
+    public static final EntityType<BananaPeelEntity> BANANA_PEEL =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "banana_peel"),
+                    EntityType.Builder.<BananaPeelEntity>of(BananaPeelEntity::new, MobCategory.MISC).
+                            sized(0.5f, 0.5f).clientTrackingRange(10).build(Roundabout.MOD_ID+":banana_peel")
+            );
+    public static final EntityType<StandArrowEntity> STAND_ARROW =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "stand_arrow"),
+                    EntityType.Builder.<StandArrowEntity>of(StandArrowEntity::new, MobCategory.MISC).
+                            sized(0.7f, 0.7f).clientTrackingRange(6).build(Roundabout.MOD_ID+":stand_arrow")
+            );
     public static final EntityType<BombPlantedArrow> BOMB_PLANTED_ARROW =
                 Registry.register(
                         BuiltInRegistries.ENTITY_TYPE,
@@ -1816,6 +1823,7 @@ public class FabricEntities {
                 ModEntities.TOTEM_OF_DOOM = TOTEM_OF_DOOM;
                 ModEntities.GASOLINE_SPLATTER = GASOLINE_SPLATTER;
                 ModEntities.BLOOD_SPLATTER = BLOOD_SPLATTER;
+                ModEntities.BANANA_PEEL = BANANA_PEEL;
                 ModEntities.STAND_ARROW = STAND_ARROW;
                 ModEntities.BOMB_PLANTED_ARROW = BOMB_PLANTED_ARROW;
                 ModEntities.BOMB_PLANTED_SPECTRAL_ARROW = BOMB_PLANTED_SPECTRAL_ARROW;
@@ -2117,7 +2125,7 @@ public class FabricEntities {
                 ModEntities.SNAKE, 2, 1, 2
         );
         BiomeModifications.addSpawn(
-                BiomeSelectors.tag(BiomeTags.IS_RIVER).or(BiomeSelectors.tag(BiomeTags.IS_OCEAN)),
+                BiomeSelectors.tag(BiomeTags.IS_RIVER),
                 MobCategory.WATER_CREATURE,
                 ModEntities.PIRANHA, 15, 3, 6
         );

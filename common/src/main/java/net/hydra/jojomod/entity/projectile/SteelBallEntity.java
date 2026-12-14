@@ -2,6 +2,8 @@ package net.hydra.jojomod.entity.projectile;
 
 import net.hydra.jojomod.access.IPowersPlayer;
 import net.hydra.jojomod.access.ISuperThrownAbstractArrow;
+import net.hydra.jojomod.block.ClimbingWireBlock;
+import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.event.ModGamerules;
 import net.hydra.jojomod.event.index.SpinThrowOptions;
@@ -112,7 +114,7 @@ public class SteelBallEntity extends AbstractArrow {
     private final Set<Integer> spiralHitEntityIds = new HashSet<>();
 
     // for boomerang throw
-    private static final int BOOMERANG_BASE_TICKS = 10;
+    private static final int BOOMERANG_BASE_TICKS = 7;
     private static final int BOOMERANG_MAX_HOLD_TICKS = 45;
     private static final int BOOMERANG_HANG_TICKS = 64;
 
@@ -162,6 +164,11 @@ public class SteelBallEntity extends AbstractArrow {
         this.entityData.define(DATA_THROW_CONFIG, 0);
     }
 
+    // used for wrecking ball
+    protected boolean tickCustomFlight() {
+        return false;
+    }
+
     @Override
     public void tick() {
         if (isTechnicianMode()) {
@@ -171,8 +178,8 @@ public class SteelBallEntity extends AbstractArrow {
         Entity owner = this.getOwner();
         double returnSpeed = 1.4D;
 
-        boolean isSpiral = getThrowType() == SpinGeneralPowers.THROW_SPIRAL;
-        boolean isBoomerang = getThrowType() == SpinGeneralPowers.THROW_BOOMERANG;
+        boolean isSpiral = getFlightThrowType() == SpinGeneralPowers.THROW_SPIRAL;
+        boolean isBoomerang = getFlightThrowType() == SpinGeneralPowers.THROW_BOOMERANG;
         int maxFlightTicks = isSpiral ? 28 : 15;
 
         if (isBoomerang && owner instanceof Player player
@@ -239,7 +246,7 @@ public class SteelBallEntity extends AbstractArrow {
                 tickSpiralFlight();
             } else if (isBoomerang) {
                 tickBoomerangFlight(owner);
-            } else {
+            } else if (!tickCustomFlight()) {
                 Vec3 vel = this.getDeltaMovement();
                 this.setDeltaMovement(vel.x, vel.y + 0.05D, vel.z);
             }
@@ -331,8 +338,16 @@ public class SteelBallEntity extends AbstractArrow {
         }
         this.playSound(ModSounds.HARPOON_GROUND_EVENT, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
 
-        if (getThrowType() != SpinGeneralPowers.THROW_STRAIGHT || bounceCount >= MAX_BOUNCES) {
-            if (getThrowType() == SpinGeneralPowers.THROW_BOOMERANG) {
+        if (!this.level().isClientSide && isReconstructingThrowEnabled() && this.level().getBlockState(hitResult.getBlockPos()).is(BlockTags.LOGS)) {
+            if (tryReconstructLogBridge(hitResult)) {
+                this.playSound(SoundEvents.WOOD_PLACE, 1.2F, 0.9F);
+                this.dealtDamage = true;
+                return;
+            }
+        }
+
+        if (getFlightThrowType() != SpinGeneralPowers.THROW_STRAIGHT || bounceCount >= MAX_BOUNCES) {
+            if (getFlightThrowType() == SpinGeneralPowers.THROW_BOOMERANG) {
                 this.boomerangWallReset = true;
                 this.boomerangPhase = 2;
             }
@@ -386,7 +401,7 @@ public class SteelBallEntity extends AbstractArrow {
         if (isTechnicianMode()) {
             return null;
         }
-        byte throwType = getThrowType();
+        byte throwType = getFlightThrowType();
         if ((throwType == SpinGeneralPowers.THROW_SPIRAL || throwType == SpinGeneralPowers.THROW_BOOMERANG) && !this.isNoPhysics()) {
             return super.findHitEntity(start, end);
         }
@@ -408,7 +423,7 @@ public class SteelBallEntity extends AbstractArrow {
             return;
         }
 
-        byte throwType = getThrowType();
+        byte throwType = getFlightThrowType();
         boolean isSpiral = throwType == SpinGeneralPowers.THROW_SPIRAL;
         boolean isBoomerang = throwType == SpinGeneralPowers.THROW_BOOMERANG;
 
@@ -1305,9 +1320,100 @@ public class SteelBallEntity extends AbstractArrow {
 
     // billiard shot end
 
+    // reconstructing throw start
+
+    private boolean tryReconstructLogBridge(BlockHitResult hitResult) {
+        if (!this.level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)) {
+            return false;
+        }
+
+        BlockPos hitPos = hitResult.getBlockPos().immutable();
+        BlockState hitState = this.level().getBlockState(hitPos);
+        if (!hitState.is(BlockTags.LOGS)) {
+            return false;
+        }
+
+        Entity owner = this.getOwner();
+        Direction hitFace = hitResult.getDirection();
+        Direction extendDir = hitFace.getAxis().isHorizontal()
+                ? hitFace
+                : this.getDirection().getOpposite();
+
+        List<BlockPos> targetLogs = new ArrayList<>();
+        Set<BlockPos> visited = new HashSet<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        queue.add(hitPos);
+        visited.add(hitPos);
+
+        while (!queue.isEmpty() && targetLogs.size() < 32) {
+            BlockPos curr = queue.poll();
+            if (!this.level().getBlockState(curr).is(BlockTags.LOGS)) {
+                continue;
+            }
+            if (owner instanceof Player player
+                    && !MainUtil.canPlaceOnClaim(player, new BlockHitResult(Vec3.atCenterOf(curr), hitFace, curr, false))) {
+                continue;
+            }
+
+            targetLogs.add(curr);
+
+            for (BlockPos offset : BlockPos.betweenClosed(curr.offset(-1, 0, -1), curr.offset(1, 1, 1))) {
+                BlockPos next = offset.immutable();
+                if (next.getY() >= hitPos.getY() && visited.add(next)) {
+                    queue.add(next);
+                }
+            }
+        }
+
+        if (targetLogs.isEmpty()) {
+            return false;
+        }
+
+        targetLogs.sort(Comparator.comparingInt(BlockPos::getY));
+
+        for (BlockPos logPos : targetLogs) {
+            BlockState logState = this.level().getBlockState(logPos);
+            if (!logState.is(BlockTags.LOGS)) {
+                continue;
+            }
+
+            for (int step = 0; step <= ClimbingWireBlock.DISTANCE; step++) {
+                BlockPos bridgePos = logPos.relative(extendDir, step);
+                BlockState existing = this.level().getBlockState(bridgePos);
+
+                if (step > 0 && !existing.isAir() && !existing.canBeReplaced()) {
+                    break;
+                }
+                if (owner instanceof Player player
+                        && !MainUtil.canPlaceOnClaim(player, new BlockHitResult(Vec3.atCenterOf(bridgePos), extendDir, bridgePos, false))) {
+                    break;
+                }
+
+                this.level().setBlockAndUpdate(bridgePos,
+                        ModBlocks.CLIMBING_WIRE.defaultBlockState()
+                                .setValue(ClimbingWireBlock.OPEN, false)
+                                .setValue(HorizontalDirectionalBlock.FACING, extendDir)
+                );
+
+                if (this.level() instanceof ServerLevel) {
+                    Vec3 center = bridgePos.getCenter();
+                    sendParticlesIfPossible(this, this.level(),
+                            new BlockParticleOption(ParticleTypes.BLOCK, logState),
+                            center.x, center.y, center.z,
+                            4, 0.15D, 0.15D, 0.15D, 0.15D);
+                }
+            }
+        }
+
+        this.level().gameEvent(this, GameEvent.BLOCK_CHANGE, hitPos);
+        return true;
+    }
+
+    // reconstructing throw end
+
     @Override
     protected boolean canHitEntity(Entity entity) {
-        byte throwType = getThrowType();
+        byte throwType = getFlightThrowType();
         if (throwType == SpinGeneralPowers.THROW_SPIRAL && this.spiralHitEntityIds.contains(entity.getId())) {
             return false;
         }
@@ -1394,7 +1500,7 @@ public class SteelBallEntity extends AbstractArrow {
     }
 
     public boolean isBoomerangControllable() {
-        return getThrowType() == SpinGeneralPowers.THROW_BOOMERANG
+        return getFlightThrowType() == SpinGeneralPowers.THROW_BOOMERANG
                 && !this.boomerangWallReset
                 && !this.isNoPhysics()
                 && getBoomerangPhase() == 0;
@@ -1418,6 +1524,21 @@ public class SteelBallEntity extends AbstractArrow {
 
     public boolean isBilliardShotEnabled() {
         return SpinThrowOptions.BILLIARD_SHOT.isEnabled(getThrowConfigMask());
+    }
+    public boolean isReconstructingThrowEnabled() {
+        return SpinThrowOptions.RECONSTRUCTING_THROW.isEnabled(getThrowConfigMask());
+    }
+
+    protected byte getFlightThrowType() {
+        return this.getThrowType();
+    }
+
+    protected boolean hasDealtDamage() {
+        return this.dealtDamage;
+    }
+
+    protected void setDealtDamage(boolean dealtDamage) {
+        this.dealtDamage = dealtDamage;
     }
 
     @Override
