@@ -425,7 +425,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     // for ground barrage thorns
     private int groundBarrageTicks = 0;
+    private Vec3 groundBarrageDir = null;
     private boolean isGroundBarraging = false;
+    private static final double THORN_MAX_TURN_RADIUS = 4.0;
     public boolean isGroundBarraging() {
         return this.isGroundBarraging && this.getActivePower() == PowerIndex.BARRAGE && this.getAttackTimeDuring() >= 0;
     }
@@ -1093,6 +1095,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
     @Override
     public boolean setPowerNone() {
         this.groundBarrageTicks = 0;
+        this.groundBarrageDir = null;
         this.isGroundBarraging = false;
         this.holdDownHeal = false;
         return super.setPowerNone();
@@ -2155,6 +2158,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
     @Override
     public boolean setPowerClash() {
         this.groundBarrageTicks = 0;
+        this.groundBarrageDir = null;
         this.isGroundBarraging = false;
         return super.setPowerClash();
     }
@@ -2162,6 +2166,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
     @Override
     public void setPowerBarrage() {
         this.groundBarrageTicks = 0;
+        this.groundBarrageDir = null;
         this.isGroundBarraging = false;
         super.setPowerBarrage();
     }
@@ -2170,11 +2175,13 @@ public class PowersGoldExperience extends BlockGrabPreset {
     public void updateBarrage() {
         if (this.attackTimeDuring == -2 && this.getSelf() instanceof Player) {
             this.groundBarrageTicks = 0;
+        this.groundBarrageDir = null;
             ((StandUser) this.self).roundabout$tryPower(PowerIndex.GUARD, true);
         } else {
             if (this.attackTimeDuring > this.getBarrageLength()) {
                 this.attackTimeDuring = -20;
                 this.groundBarrageTicks = 0;
+        this.groundBarrageDir = null;
             } else if (this.attackTimeDuring > 0) {
                 this.setAttackTime((getBarrageRecoilTime() - 1) -
                         Math.round(((float) this.attackTimeDuring / this.getBarrageLength())
@@ -2182,6 +2189,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                 standBarrageHit();
             } else {
                 this.groundBarrageTicks = 0;
+        this.groundBarrageDir = null;
             }
         }
     }
@@ -2227,7 +2235,32 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
                 Level level = this.self.level();
                 Vec3 lookVec = this.self.getLookAngle();
-                Vec3 dir = new Vec3(lookVec.x, 0, lookVec.z).normalize();
+                Vec3 targetDir = new Vec3(lookVec.x, 0, lookVec.z);
+                if (targetDir.lengthSqr() < 1.0E-4) {
+                    targetDir = Vec3.directionFromRotation(0.0F, this.self.getYRot());
+                } else {
+                    targetDir = targetDir.normalize();
+                }
+
+                if (this.groundBarrageDir == null) {
+                    this.groundBarrageDir = targetDir;
+                } else {
+                    double maxTurnRad = Math.toRadians(THORN_MAX_TURN_RADIUS);
+                    double dot = this.groundBarrageDir.x * targetDir.x + this.groundBarrageDir.z * targetDir.z;
+                    double cross = this.groundBarrageDir.x * targetDir.z - this.groundBarrageDir.z * targetDir.x;
+                    double angleDiff = Math.atan2(cross, dot);
+                    double clampedTurn = Math.max(-maxTurnRad, Math.min(maxTurnRad, angleDiff));
+
+                    double cos = Math.cos(clampedTurn);
+                    double sin = Math.sin(clampedTurn);
+                    this.groundBarrageDir = new Vec3(
+                            this.groundBarrageDir.x * cos - this.groundBarrageDir.z * sin,
+                            0,
+                            this.groundBarrageDir.x * sin + this.groundBarrageDir.z * cos
+                    ).normalize();
+                }
+
+                Vec3 dir = this.groundBarrageDir;
                 Vec3 right = new Vec3(-dir.z, 0, dir.x);
 
                 //spawns the thorns
