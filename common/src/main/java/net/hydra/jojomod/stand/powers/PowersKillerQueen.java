@@ -4966,7 +4966,7 @@ public class PowersKillerQueen extends NewPunchingStand {
                     config.sneakyKilling,
                     vPos, dmg, dmgSneak, level, damage,
                     0.1f + (0.3f * bombSize), (0.6f + (float)bombSize * 0.9f) * rangeModifier,
-                    multiplyPowerByStandConfigMobs(1.5f), multiplyPowerByStandConfigPlayers(1), isItemDestructionEnabled()
+                    multiplyPowerByStandConfigMobs(1.5f), multiplyPowerByStandConfigPlayers(0.8F), isItemDestructionEnabled()
             )) {
 
                 if (target != null) {

@@ -282,7 +282,7 @@ public class ZWorldRenderer {
                         new Vector3f(1, 0.1f, 0.1f),
                         0.8f,
                         pbc.selectedTank.getEyePosition(1),
-                        pbc.selectedTank.getEyePosition(1).add(dir.scale(10))
+                        pbc.selectedTank.getEyePosition(1).add(dir.scale(pbc.selectedTank.getMaxShootDistance() + 0.1))
                         );
 
             }

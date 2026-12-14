@@ -189,7 +189,7 @@ public class ClientEffectUtil {
         );
 
         // Make the lines thicker
-        //RenderSystem.lineWidth(4.0F);
+        RenderSystem.lineWidth(5F);
 
         VertexConsumer vertexConsumer =
                 buffer.getBuffer(RenderType.lines());
