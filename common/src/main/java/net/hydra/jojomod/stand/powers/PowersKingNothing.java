@@ -189,7 +189,7 @@ public class PowersKingNothing extends NewDashPreset {
 
     // config stuff
     private boolean hiddenMode = false;
-    private boolean xRayMode = false;
+    private boolean xRayMode = true;
 
     private Item trackedItem = null;
 
@@ -2599,13 +2599,15 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public float getTrackingRange() {
+        boolean isOre = getMemorizedScentType() == TrackingCloudEntity.BLOCK && MainUtil.confirmIsOre(
+                getActiveSlot().getBlock().defaultBlockState());
         float range = switch (getMemorizedScentType()) {
             case TrackingCloudEntity.PLAYER -> ClientNetworking.getAppropriateConfig().kingNothingSettings.playerTrackingRange;
             case TrackingCloudEntity.MOB -> ClientNetworking.getAppropriateConfig().kingNothingSettings.mobTrackingRange;
             case TrackingCloudEntity.BLOCK -> ClientNetworking.getAppropriateConfig().kingNothingSettings.blockTrackingRange;
             default -> throw new IllegalStateException("Unexpected value: " + getMemorizedScentType());
         };
-        if (isxRayMode()) {
+        if (isxRayMode() || isOre) {
             range *= ClientNetworking.getAppropriateConfig().kingNothingSettings.xRayRangeReductionPercent / 100;
         }
         return range;

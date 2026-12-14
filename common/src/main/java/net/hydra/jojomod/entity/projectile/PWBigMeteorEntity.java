@@ -259,6 +259,13 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
 
         Vec3 velocity = this.getDeltaMovement();
 
+
+        Vec3 vec3 = this.getDeltaMovement();
+        double d = this.getX() + vec3.x;
+        double e = this.getY() + vec3.y;
+        double f = this.getZ() + vec3.z;
+        this.level().addParticle(this.getFlameParticle(), d, e + 0.5, f, 0.0, 0.0, 0.0);
+
         if (velocity.lengthSqr() > 0.0001) {
 
             Vec3 toUser = user.position()
@@ -286,7 +293,6 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
                 }
             }
         }
-
 
         if (!slowing) {
             if(getPrepTime() < 40) return;
@@ -677,13 +683,7 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
 
     @Override
     protected ParticleOptions getTrailParticle() {
-        if (stopParticles) {
-            return ParticleTypes.EXPLOSION;
-        }
-
-        LivingEntity user = this.getStandUser();
-            ParticleOptions particle = this.getFlameParticle();
-            return particle != null ? particle : ParticleTypes.SMOKE;
+        return ParticleTypes.SMOKE;
     }
 
 

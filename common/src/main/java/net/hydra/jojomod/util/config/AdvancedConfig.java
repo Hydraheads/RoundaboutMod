@@ -1144,6 +1144,8 @@ public class AdvancedConfig implements Cloneable {
     public Set<String> naturalStandUserMobBlacklist = new HashSet<>(
             Arrays.asList(
                     "minecraft:zombie_horse",
+                    "minecraft:bat",
+                    "roundabout:butterfly",
                     "minecraft:vex"
             )
     );
