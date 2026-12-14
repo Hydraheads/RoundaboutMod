@@ -3589,6 +3589,8 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     private void tryWallVines() {
         if (!this.onCooldown(PowerIndex.SKILL_3)) {
+            this.self.setDeltaMovement(Vec3.ZERO);
+            this.self.fallDistance = 0.0F;
             ((StandUser) this.getSelf()).roundabout$tryPower(WALL_VINES, true);
             tryPowerPacket(WALL_VINES);
         }
@@ -3659,6 +3661,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
         }
 
         if (createdAny) {
+            this.self.setDeltaMovement(Vec3.ZERO);
+            this.self.fallDistance = 0.0F;
+            this.self.hurtMarked = true;
             this.setCooldown(PowerIndex.SKILL_3, getVineCooldown());
             playSoundIfPossible(level, null, this.self.blockPosition(),
                     ModSounds.GOLD_EXPERIENCE_VINE_EVENT, SoundSource.PLAYERS, 0.9F, 1.0F);

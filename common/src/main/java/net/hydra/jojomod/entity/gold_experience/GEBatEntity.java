@@ -93,7 +93,23 @@ public class GEBatEntity extends Bat implements GELifeform {
 
             Vec3 erraticPos = basePos.add(offsetX, offsetY, offsetZ);
             Vec3 flightPath = erraticPos.subtract(this.position());
-            this.setDeltaMovement(flightPath.normalize().scale(0.45));
+
+            if (flightPath.lengthSqr() > 1.0E-4) {
+                Vec3 vel = flightPath.normalize().scale(0.45);
+                Vec3 toBase = basePos.subtract(this.position());
+
+                if (toBase.lengthSqr() > 1.0E-4) {
+                    Vec3 chaseDir = toBase.normalize();
+                    double maxApproachSpeed = 0.22;
+                    double closingSpeed = vel.dot(chaseDir);
+
+                    if (closingSpeed > maxApproachSpeed) {
+                        vel = vel.subtract(chaseDir.scale(closingSpeed - maxApproachSpeed));
+                    }
+                }
+
+                this.setDeltaMovement(vel);
+            }
 
             this.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
         }
