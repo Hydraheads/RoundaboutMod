@@ -134,6 +134,8 @@ public class Config implements Cloneable {
     @NestedOption(group = "modded")
     public KingCrimsonSettings kingCrimsonSettings;
     @NestedOption(group = "modded")
+    public BadCompanySettings badCompanySettings;
+    @NestedOption(group = "modded")
     public CatchTheRainbowSettings catchTheRainbowSettings;
     @NestedOption(group = "modded")
     public TheWorldSettings theWorldSettings;
@@ -1399,6 +1401,10 @@ public class Config implements Cloneable {
         public Integer maxRequiemTime;
         @BooleanOption(group = "inherit", value = true)
         public Boolean enableInfiniteDeath;
+    }
+    public static class BadCompanySettings {
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean enableBadCompany;
     }
     public static class KingCrimsonSettings {
         @BooleanOption(group = "inherit", value = true)
