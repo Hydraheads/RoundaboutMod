@@ -188,8 +188,6 @@ public class BCSoldier extends BCTroop {
 
     @Override  public boolean isPickable() { return true; }
 
-    public boolean canStandBeHurt() {return true;}
-
     public boolean shootAt(LivingEntity target) {
         getLookControl().setLookAt(target, 30.0F, 30.0F);
         return shootAtPosition(target.getEyePosition(1), false);

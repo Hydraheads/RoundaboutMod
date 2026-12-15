@@ -52,6 +52,33 @@ public class BCTroop extends MultipleTypeStand {
         haveReachedPosition = false;
     }
 
+    public boolean canStandBeHurt() {return true;}
+
+    @Override
+    public boolean canBeHitByProjectile() {
+        return true;
+    }
+    @Override
+    public boolean isAttackable() {
+        return true;
+    }
+    @Override
+    public boolean isPickable() {
+        return true;
+    }
+    @Override
+    public boolean isInvulnerable() {
+        return false;
+    }
+    @Override
+    public boolean fireImmune() {
+        return false;
+    }
+    @Override
+    public boolean skipAttackInteraction(Entity $$0) {
+        return false;
+    }
+
     protected double directionToWalk = 0;
     protected Vec3 directionToWalkVec3 = Vec3.ZERO;
     protected double directionToWalkTicks = 0;
@@ -79,7 +106,11 @@ public class BCTroop extends MultipleTypeStand {
     public void remove(RemovalReason $$0) {
         super.remove($$0);
         if (getUser() != null && ((StandUser)getUser()).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
-            PBC.troopRemoved(this);
+            if (isDeadOrDying()) {
+                PBC.troopKilled(this);
+            }else {
+                PBC.troopRemoved(this);
+            }
         }
     }
 

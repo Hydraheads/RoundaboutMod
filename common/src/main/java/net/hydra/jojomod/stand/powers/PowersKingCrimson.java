@@ -129,6 +129,9 @@ public class PowersKingCrimson extends BlockGrabPreset {
     public int skipFatigue = 0;
 
     @Override
+    public void onReplenishCommand() { skipFatigue = 0; }
+
+    @Override
     protected Byte getSummonSound() {
         return SoundIndex.SUMMON_SOUND;
     }

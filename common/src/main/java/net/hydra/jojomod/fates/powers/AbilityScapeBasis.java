@@ -1050,7 +1050,7 @@ public class AbilityScapeBasis {
             if (key != null) {
                 Component specialKey = key.getTranslatedKeyMessage();
                 specialKey = fixKey(specialKey);
-                if (ConfigManager.getClientConfig().useOldKeybindIndicator) {
+                if (ConfigManager.getClientConfig().useOldKeybindIndicatorv2) {
                     context.drawString(renderer, specialKey, x-1, y+11, 0xffffff, true);
                 } else {
 
@@ -1125,7 +1125,7 @@ public class AbilityScapeBasis {
 
             }
             context.setColor(1f, 1f, 1f, 0.9f);
-            if (!ConfigManager.getClientConfig().useOldKeybindIndicator && buttonType != -1) {
+            if (!ConfigManager.getClientConfig().useOldKeybindIndicatorv2 && buttonType != -1) {
                 int extra = buttonType % 16;
                 int offsetX = ((buttonType - extra) / 16) * 46;
 
@@ -1134,7 +1134,7 @@ public class AbilityScapeBasis {
         } else {
             RenderSystem.enableBlend();
             context.blit(rl, x, y, 0, 0, 18, 18, 18, 18);
-            if (!ConfigManager.getClientConfig().useOldKeybindIndicator && buttonType != -1) {
+            if (!ConfigManager.getClientConfig().useOldKeybindIndicatorv2 && buttonType != -1) {
                 int extra = buttonType % 16;
                 int offsetX = ((buttonType - extra) / 16) * 46;
 

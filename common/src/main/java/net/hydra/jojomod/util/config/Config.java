@@ -134,6 +134,8 @@ public class Config implements Cloneable {
     @NestedOption(group = "modded")
     public KingCrimsonSettings kingCrimsonSettings;
     @NestedOption(group = "modded")
+    public BadCompanySettings badCompanySettings;
+    @NestedOption(group = "modded")
     public CatchTheRainbowSettings catchTheRainbowSettings;
     @NestedOption(group = "modded")
     public TheWorldSettings theWorldSettings;
@@ -876,10 +878,6 @@ public class Config implements Cloneable {
         public Integer meteorshowerCooldown;
         @IntOption(group = "inherit", value = 200, min = 0, max = 72000)
         public Integer bigmeteorCooldown;
-        @IntOption(group = "inherit", value = 35, min = 0, max = 72000)
-        public Integer bigmeteorDistance;
-        @IntOption(group = "inherit", value = 30, min = 0, max = 72000)
-        public Integer meteorshowerDistance;
         @IntOption(group = "inherit", value = 50, min = 0, max = 72000)
         public Integer standtargetingCooldown;
         @IntOption(group = "inherit", value = 200, min = 0, max = 72000)
@@ -890,6 +888,8 @@ public class Config implements Cloneable {
         public Boolean PWCanonMovesOnly;
         @BooleanOption(group = "inherit", value = false)
         public Boolean PWtrackingmessage;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean bigMeteorDropsNuggetsInWater;
     }
     public static class PurpleHazeSettings {
         @BooleanOption(group = "inherit", value = true)
@@ -1295,9 +1295,9 @@ public class Config implements Cloneable {
         @FloatOption(group = "inherit", value = 64F)
         public Float mobTrackingRange;
         @FloatOption(group = "inherit", value = 32F)
-        public Float blockTrackingRange;
+        public Float blockTrackingRangev2;
         @FloatOption(group = "inherit", value = 33.3F)
-        public Float xRayRangeReductionPercent;
+        public Float xRayRangeReductionPercentv2;
         @FloatOption(group = "inherit", value = 64F, min = -1F)
         public Float playerTrackingRange;
         @IntOption(group = "inherit", value = 2, min = 1)
@@ -1401,6 +1401,10 @@ public class Config implements Cloneable {
         public Integer maxRequiemTime;
         @BooleanOption(group = "inherit", value = true)
         public Boolean enableInfiniteDeath;
+    }
+    public static class BadCompanySettings {
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean enableBadCompany;
     }
     public static class KingCrimsonSettings {
         @BooleanOption(group = "inherit", value = true)
