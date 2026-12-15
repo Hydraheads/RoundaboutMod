@@ -554,7 +554,9 @@ public class VampireGeneralPowers extends PunchingGeneralPowers {
                         tryPowerPacket(POWER_SPIKE_HIT);
                     }
                     if (attackTimeDuring >=0){
-                        setComboExpireTicks(110);
+                        if (getComboAmt() > 0) {
+                            setComboExpireTicks(110);
+                        }
                     }
                 } else if (getActivePower() == POWER_HAIR_GRAB) {
                     if (attackTimeDuring > 10) {
