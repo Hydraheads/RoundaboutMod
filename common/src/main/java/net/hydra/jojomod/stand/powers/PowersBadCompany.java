@@ -105,10 +105,11 @@ public class PowersBadCompany extends NewDashPreset {
         tag.putInt("killedTanks", killedTanks);
         tag.putInt("killedPlanes", killedPlanes);
 
-
         tag.putInt("regenInfantryMenTicks", regenInfantryMenTicks);
         tag.putInt("regenTanksTicks", regenTanksTicks);
         tag.putInt("regenPlanesTicks", regenPlanesTicks);
+
+        tag.putString("lastAccessedFormation", lastAccessedFormation);
     }
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
@@ -122,6 +123,8 @@ public class PowersBadCompany extends NewDashPreset {
         if (tag.contains("regenInfantryMenTicks")) { regenInfantryMenTicks = tag.getInt("regenInfantryMenTicks"); }
         if (tag.contains("regenTanksTicks")) { regenTanksTicks = tag.getInt("regenTanksTicks"); }
         if (tag.contains("regenPlanesTicks")) { regenPlanesTicks = tag.getInt("regenPlanesTicks"); }
+
+        if (tag.contains("lastAccessedFormation")) { lastAccessedFormation = tag.getString("lastAccessedFormation"); }
 
     }
 
@@ -474,7 +477,6 @@ public class PowersBadCompany extends NewDashPreset {
     }
 
     public void formationActivateClient(String formation) {
-        activeFormation = formation;
         C2SPacketUtil.badCompanyFormation(formation);
     }
 
@@ -564,6 +566,7 @@ public class PowersBadCompany extends NewDashPreset {
     }
     public void setLastAccessedFormation(String formation){
         lastAccessedFormation = formation;
+        saveDiscAndSync();
     }
     public String getLastUsedFormation() {
         return lastAccessedFormation;
