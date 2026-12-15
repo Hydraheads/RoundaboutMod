@@ -1625,7 +1625,10 @@ public class PowersGoldExperience extends BlockGrabPreset {
             if (!su.roundabout$getGERootedItem().isEmpty()) {
                 victim.spawnAtLocation(su.roundabout$getGERootedItem());
             }
-            su.roundabout$setGERootedItem(ItemStack.EMPTY);
+            ItemStack rootedStack = (projectile instanceof ThrownObjectEntity thrown && !thrown.getItem().isEmpty())
+                    ? thrown.getItem().copyWithCount(1)
+                    : ItemStack.EMPTY;
+            su.roundabout$setGERootedItem(rootedStack);
             su.roundabout$setGERooted(true);
             victim.level().playSound(null, victim.blockPosition(),
                     ModSounds.GOLD_EXPERIENCE_LIFE_CREATION_EVENT, SoundSource.PLAYERS, 0.85F, 1.0F);
