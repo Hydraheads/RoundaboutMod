@@ -59,6 +59,10 @@ import static net.hydra.jojomod.entity.stand.PlanetWavesEntity.*;
 public class PowersPlanetWaves extends NewDashPreset {
     public PowersPlanetWaves(LivingEntity self) {super(self);}
 
+    static final byte
+    CLIENT_SYNC = 100,
+    CLIENT_SYNC_OFF = 101;
+
     @Override
     public StandEntity getNewStandEntity(){
             byte skin = ((StandUser) this.getSelf()).roundabout$getStandSkin();
@@ -172,7 +176,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
 
         if (isHoldingSneak()) {
-            setSkillIcon(context, x, y, 2, StandIcons.PLANET_WAVES_FORCED_DISINTEGRATION, PowerIndex.SKILL_2_SNEAK);
+            setSkillIcon(context, x, y, 2, StandIcons.LOCKED, PowerIndex.SKILL_2_SNEAK);
             if (canExecuteMoveWithLevel(MeteorTrackingLevel())) {
                 if(!inmeteortracking() && !ClientNetworking.getAppropriateConfig().PlanetWavesSettings.PWtrackingmessage){
                     setSkillIcon(context, x, y, 4, StandIcons.PLANET_WAVES_METEOR_TRACKING_OFF, PowerIndex.SKILL_4_SNEAK);
@@ -181,9 +185,13 @@ public class PowersPlanetWaves extends NewDashPreset {
                 setSkillIcon(context, x, y, 4, StandIcons.LOCKED, PowerIndex.SKILL_4_SNEAK);
             }
         } else {
-            if (this.self.getY() > 319) {
-                setSkillIcon(context, x, y, 2, StandIcons.PLANET_WAVES_COSMIC_ICON, PowerIndex.SKILL_2);
-            } else setSkillIcon(context, x, y, 2, StandIcons.PLANET_WAVES_BIG_METEOR, PowerIndex.SKILL_2);
+            if(!lalala) {
+                if (this.self.getY() > 319) {
+                    setSkillIcon(context, x, y, 2, StandIcons.PLANET_WAVES_COSMIC_ICON, PowerIndex.SKILL_2);
+                } else setSkillIcon(context, x, y, 2, StandIcons.PLANET_WAVES_BIG_METEOR, PowerIndex.SKILL_2);
+            } else {
+                setSkillIcon(context, x, y, 2, StandIcons.PLANET_WAVES_FORCED_DISINTEGRATION, PowerIndex.NO_CD);
+            }
             if (canExecuteMoveWithLevel(StandTargetingLevel()) && !isCanonMovesOnly()) {
                 if (!instandtargeting()) {
                     setSkillIcon(context, x, y, 4, StandIcons.PLANET_WAVES_STAND_TARGETING, PowerIndex.SKILL_4);
@@ -211,18 +219,6 @@ public class PowersPlanetWaves extends NewDashPreset {
         }
 
         if (activeP == PowerIndex.SKILL_2_SNEAK) {
-
-            List<PWBigMeteorEntity> meteors = this.self.level().getEntitiesOfClass(
-                    PWBigMeteorEntity.class,
-                    this.self.getBoundingBox().inflate(256)
-            );
-
-            for (PWBigMeteorEntity meteor : meteors) {
-                if (meteor.getStandUser() == this.self) {
-                    return false;
-                }
-            }
-
             return true;
         }
 
@@ -283,7 +279,7 @@ public class PowersPlanetWaves extends NewDashPreset {
     }
     private boolean redicon=false;
     private boolean targetingstand = false;
-    private boolean tracking = false;
+    private boolean tracking = true;
     private boolean trackingBeforeTargeting = false;
     private Vec3 standTargetPos = null;
     private Vec3 standSurfacePos = null;
@@ -294,6 +290,29 @@ public class PowersPlanetWaves extends NewDashPreset {
     }
     public boolean inmeteortracking(){
         return this.tracking;
+    }
+    private PWBigMeteorEntity bigMeteor = null;
+    public void nullBigMeteor(){
+        bigMeteor = null;
+        lalala  = false;
+        S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(), PowersPlanetWaves.CLIENT_SYNC_OFF, 0);
+    }
+
+    @Override
+    public void updatePowerInt(byte activePower, int data) {
+        switch (activePower) {
+            case PowersPlanetWaves.CLIENT_SYNC -> {
+                Entity ent = self.level().getEntity(data);
+                if(ent instanceof PWBigMeteorEntity BM) {
+                    bigMeteor = BM;
+                    lalala = true;
+                }
+            }
+            case PowersPlanetWaves.CLIENT_SYNC_OFF -> {
+                bigMeteor = null;
+                lalala = false;
+            }
+        }
     }
 
     private void unlockcosmic() {
@@ -331,10 +350,14 @@ public class PowersPlanetWaves extends NewDashPreset {
                 return true;
             }
             case PowerIndex.POWER_2 -> { // Big Meteor
-                if (this.self.getY() > 319) {
-                    unlockcosmic();
+                if(bigMeteor != null){
+                    meteorDisappearance();
                 } else {
-                    bigmeteor();
+                    if (this.self.getY() > 319) {
+                        unlockcosmic();
+                    } else {
+                        bigmeteor();
+                    }
                 }
                 return true;
             }
@@ -354,9 +377,8 @@ public class PowersPlanetWaves extends NewDashPreset {
                 }
                 return true;
             }
-            case PowerIndex.POWER_2_SNEAK -> { // Meteor Dissapearence
-                meteorDisappearance();
-                return true;
+            case PowerIndex.POWER_2_SNEAK -> { // Griefing Toggle
+
             }
         }
         return super.setPowerOther(move, lastMove);
@@ -561,6 +583,8 @@ public class PowersPlanetWaves extends NewDashPreset {
         level.addFreshEntity(meteor);
     }
 
+    boolean lalala = false;
+
     private void bigmeteor() {
         if(isTravelling)return;
         Level level = this.self.level();
@@ -642,6 +666,12 @@ public class PowersPlanetWaves extends NewDashPreset {
         meteor.shoot(direction.x, direction.y, direction.z, 1.8F, 0.0F);
         meteor.shootDirection = new Vec3(direction.x, direction.y, direction.z);
         PowerTypes.copyPlaneOfExisting(self,meteor);
+        bigMeteor = meteor;
+        if (this.getSelf() instanceof Player) {
+            System.out.println("aaa");
+            lalala = true;
+            S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(),PowersPlanetWaves.CLIENT_SYNC, meteor.getId());
+        }
         level.addFreshEntity(meteor);
 
 
@@ -946,11 +976,38 @@ public class PowersPlanetWaves extends NewDashPreset {
         stand.yBodyRotO = whichWayShouldItRotate();
     }
 
+    int forgetTicks = 0;
+
     @Override
     public void tickPowerEnd() {
         super.tickPowerEnd();
         if (self.level().isClientSide()) {
             return;
+        }
+
+      //  System.out.println(bigMeteor + "  " + isClient());
+
+        if(bigMeteor != null && forgetTicks < 200) {
+            forgetTicks++;
+            if (this.bigMeteor.isRemoved() || this.bigMeteor.getUser() == null || this.bigMeteor.getUser().isDeadOrDying()) {
+                bigMeteor = null;
+                lalala = false;
+                if (this.getSelf() instanceof Player) {
+                    S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(),PowersPlanetWaves.CLIENT_SYNC_OFF, 0);
+                }
+            } else {
+                if (this.getSelf() instanceof Player) {
+                    lalala = true;
+                    S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(),PowersPlanetWaves.CLIENT_SYNC, bigMeteor.getId());
+                }
+            }
+        }else {
+            if (this.getSelf() instanceof Player) {
+                bigMeteor = null;
+                lalala = false;
+                S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(),PowersPlanetWaves.CLIENT_SYNC_OFF, 0);
+                forgetTicks = 0;
+            }
         }
 
         for (int i = 0; i < meteorQueue.size(); i++) {
@@ -1384,7 +1441,11 @@ public class PowersPlanetWaves extends NewDashPreset {
         for (PWBigMeteorEntity meteor : meteors) {
 
             if (meteor.getStandUser() == this.self) {
-
+               /* bigMeteor = null;
+                if (this.getSelf() instanceof Player) {
+                    lalala = true;
+                    S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(),PowersPlanetWaves.CLIENT_SYNC, meteor.getId());
+                }*/
                 meteor.forceDisintegrate();
                 foundMeteor = true;
 
