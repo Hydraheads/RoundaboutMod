@@ -3640,7 +3640,7 @@ public class PowersKillerQueen extends NewPunchingStand {
     public void detectContactActiveBomb() {
         if (this.isContactModeEnabled() && activePower != DETONATE) {
             if (this.currentBombStatus == BOMB_BLOCK && getActivePower() != PowerIndex.POWER_1) {
-                if(Objects.nonNull(this.bombBlock) && activePower != PowerIndex.POWER_1) {
+                if(Objects.nonNull(this.bombBlock)) {
                     Entity contact = detectContact(this.bombBlock, 0.2);
                     if (contact != null) {
                         this.syncBombStatus(BLOCK_CONTACT);
@@ -4033,10 +4033,12 @@ public class PowersKillerQueen extends NewPunchingStand {
                 continue;
             }
 
-            if (!(entity instanceof StandEntity SE&& SE.isAttackable())
-                    || !(entity instanceof FollowingStandEntity FSE && FSE.getOffsetType() != OffsetIndex.LOOSE
-                    && FSE.getOffsetType() != OffsetIndex.LOOSE_STYLE && FSE.getOffsetType() != OffsetIndex.LOOSE_NOLEAN)) {
-                continue;
+            if (entity instanceof StandEntity SE) {
+                if (!SE.canStandBeHurt()
+                        || !(entity instanceof FollowingStandEntity FSE && FSE.isAttackable() && FSE.getOffsetType() != OffsetIndex.LOOSE
+                        && FSE.getOffsetType() != OffsetIndex.LOOSE_STYLE && FSE.getOffsetType() != OffsetIndex.LOOSE_NOLEAN)) {
+                    continue;
+                }
             }
 
             double dist = MainUtil.cheapDistanceTo(
