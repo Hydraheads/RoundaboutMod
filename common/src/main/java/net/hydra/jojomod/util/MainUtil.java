@@ -3923,6 +3923,9 @@ public class MainUtil {
                                 (((StandUser) LE).roundabout$getStandPowers() instanceof PowersBlackSabbath pbs &&
                 pbs.selecting)
                                 ||
+                                (((StandUser) LE).roundabout$getStandPowers() instanceof PowersManhattanTransfer pmt &&
+                                        (pmt.isPiloting() || (pmt.visionModeClient && pmt.isActive())))
+                                ||
                                 (Objects.nonNull(stand) && stand instanceof StarPlatinumEntity SE && LE instanceof ServerPlayer PE && SE.getScoping() &&
                                         SE.level().dimensionTypeId() == LE.level().dimensionTypeId())
                 ) {
