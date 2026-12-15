@@ -355,23 +355,17 @@ public class PowersBadCompany extends NewDashPreset {
         switch (context)
         {
             case SKILL_1_NORMAL -> { modeSwitchClient(); }
-            case SKILL_1_CROUCH -> {
-                
-            }
-            case SKILL_2_NORMAL-> {
-                sendTroopClient(currentMode);
-            }
+            case SKILL_1_CROUCH -> { walkForwardsClien(); }
+
+            case SKILL_2_NORMAL-> { sendTroopClient(currentMode); }
             case SKILL_2_CROUCH-> {
                 if (isInfantryMen()) { sendTroopClient(BUNDLE); }
 
                 if (isTank()) { selectOrUnselectTank(); }
             }
-            case SKILL_3_NORMAL -> {
-                dash();
-            }
-            case SKILL_4_NORMAL -> {
-                openBadCompanyDefense();
-            }
+
+            case SKILL_3_NORMAL -> { dash(); }
+            case SKILL_4_NORMAL -> { openBadCompanyDefense(); }
         }
     }
 
@@ -392,9 +386,7 @@ public class PowersBadCompany extends NewDashPreset {
         }
     }
 
-    protected Byte getSummonSound() {
-        return SoundIndex.SUMMON_SOUND;
-    }
+    protected Byte getSummonSound() { return SoundIndex.SUMMON_SOUND; }
 
     @Override
     public SoundEvent getSoundFromByte(byte soundChoice) {
@@ -457,6 +449,56 @@ public class PowersBadCompany extends NewDashPreset {
             pl.displayClientMessage(Component.translatable("text.roundabout.bc_troop_select_"+currentMode).withStyle(ChatFormatting.GREEN), true);
         }
     }
+
+    HashSet<BCTroop> lastWalkedForwardsTroops = new HashSet<>();
+
+    public void walkForwards(){
+
+        if (lastWalkedForwardsTroops == null) { lastWalkedForwardsTroops = new HashSet<>(); }
+
+        boolean toggleCheck = false;
+
+        if (!lastWalkedForwardsTroops.isEmpty()) {
+            for (BCTroop t : lastWalkedForwardsTroops) {
+                if (t.marchForwards) {
+                    t.stopMarch();
+                    toggleCheck = true;
+                }
+            }
+            lastWalkedForwardsTroops.clear();
+        }
+
+
+
+        if (toggleCheck) { return; }
+
+        setCooldown(PowerIndex.SKILL_1_SNEAK,9);
+
+        HashSet<BCTroop> targets = new HashSet<>();
+        initActiveTroops();
+        for (BCTroop troop : activeTroops) {
+            if (isInfantryMen() && troop instanceof BCSoldier) {
+                targets.add(troop);
+            }else if (isTank() && troop instanceof BCTank) {
+                targets.add(troop);
+            }
+        }
+        if (!targets.isEmpty()) {
+            double rot = (this.getSelf().getYHeadRot() % 360);
+            targets.forEach((t) ->  t.setMarchForwards(rot));
+            lastWalkedForwardsTroops = targets;
+        }
+
+    }
+
+    private void walkForwardsClien(){
+        if (!onCooldown(PowerIndex.SKILL_1_SNEAK)){
+            this.self.playSound(ModSounds.JUSTICE_SELECT_EVENT, 0.8F, 1.0F);
+            setCooldown(PowerIndex.SKILL_1_SNEAK,10);
+            tryPowerPacket(PowerIndex.POWER_1_SNEAK);
+        }
+    }
+
     private void openBadCompanyDefense() { ClientUtil.openBadCompanyDefenseScreen(); }
 
     public void sendTroopClient(int id) {
@@ -508,11 +550,8 @@ public class PowersBadCompany extends NewDashPreset {
 
         for (BCTroop troop : activeTroops) {
             if (troop instanceof BCSoldier BCS) {
-                if (BCS.getBundle()) {
-                    infantry_bundle.add(BCS);
-                }else {
-                    infantrymen.add(BCS);
-                }
+                if (BCS.getBundle()) { infantry_bundle.add(BCS); }
+                else { infantrymen.add(BCS); }
             }else if (troop instanceof BCTank T) {
                 tank.add(T);
             }
@@ -709,13 +748,13 @@ public class PowersBadCompany extends NewDashPreset {
 
     public boolean tryTripleIntPower(int move, boolean forced, int x, int y, int z) {
 
-
         return super.tryTripleIntPower(move, forced, x, y, z);
     }
 
     @Override
     public boolean setPowerOther(int move, int lastMove) {
         if (move == PowerIndex.POWER_1) { modeSwitch(); }
+        if (move == PowerIndex.POWER_1_SNEAK) { walkForwards(); }
 
         return super.setPowerOther(move, lastMove);
     }
