@@ -46,6 +46,8 @@ public abstract class KeysKeyboardInput extends Input {
 
             boolean forwardKeys = user.roundabout$hasRibcageTrap();
 
+            boolean noJump = user.roundabout$hasGERooted();
+
 
             if (user.roundabout$getStandPowers().isPiloting()){
                 if (roundabout$keyPilot == null){
@@ -95,6 +97,10 @@ public abstract class KeysKeyboardInput extends Input {
                     player.setSprinting(false);
                 }
                 ci.cancel();
+            }
+
+            if (noJump) {
+                this.jumping = false;
             }
 
         }
