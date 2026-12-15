@@ -252,11 +252,10 @@ public class CloneRenderer<T extends CloneEntity> extends LivingEntityRenderer<T
             }
 
             ItemStack visage = null;
-            if (entity.getPlayer() != null) {
+            visage = entity.getVisage();
+            if ((visage == null || visage.isEmpty()) && entity.getPlayer() != null) {
                 IPlayerEntity pl = ((IPlayerEntity) entity.getPlayer());
                 visage = pl.roundabout$getMaskSlot();
-            } else {
-                visage = entity.getVisage();
             }
 
             if (visage != null && !visage.isEmpty()) {
@@ -435,11 +434,10 @@ public class CloneRenderer<T extends CloneEntity> extends LivingEntityRenderer<T
         }
 
         ItemStack visage = null;
-        if (entity.getPlayer() != null) {
+        visage = entity.getVisage();
+        if ((visage == null || visage.isEmpty()) && entity.getPlayer() != null) {
             IPlayerEntity pl = ((IPlayerEntity) entity.getPlayer());
             visage = pl.roundabout$getMaskSlot();
-        } else {
-            visage = entity.getVisage();
         }
         if (visage != null && !visage.isEmpty()) {
             if (visage.getItem() instanceof MaskItem MI) {
