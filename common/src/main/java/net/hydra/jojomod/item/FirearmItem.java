@@ -13,6 +13,7 @@ import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersCatchTheRainbow;
 import net.hydra.jojomod.stand.powers.PowersGoldExperience;
+import net.hydra.jojomod.stand.powers.PowersGreenDay;
 import net.hydra.jojomod.stand.powers.PowersWhitesnake;
 import net.hydra.jojomod.event.powers.whitesnake.WhitesnakeControlInventory;
 import net.minecraft.ChatFormatting;
@@ -161,6 +162,10 @@ public abstract class FirearmItem extends Item {
         if (entity instanceof StandUser) {
             if (((StandUser) entity).roundabout$getStandPowers() instanceof PowersCatchTheRainbow PCR
                     && !PCR.HasOffHand) {
+                return false;
+            }
+            if (((StandUser) entity).roundabout$getStandPowers() instanceof PowersGreenDay PGD
+                    && !PGD.HasOffHand) {
                 return false;
             }
         }

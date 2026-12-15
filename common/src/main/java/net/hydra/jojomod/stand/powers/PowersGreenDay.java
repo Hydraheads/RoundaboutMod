@@ -27,8 +27,10 @@ import net.hydra.jojomod.event.powers.StandPowers;
 
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.visagedata.VisageData;
+import net.hydra.jojomod.item.JackalRifleItem;
 import net.hydra.jojomod.item.MaskItem;
 import net.hydra.jojomod.item.MaxStandDiscItem;
+import net.hydra.jojomod.item.TommyGunItem;
 import net.hydra.jojomod.particles.ColorParticleOptions;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
@@ -2067,5 +2069,14 @@ public class PowersGreenDay extends NewPunchingStand {
     @Override
     public int getMiningLevel() {
         return ClientNetworking.getAppropriateConfig().greenDaySettings.getMiningTierGreenDay;
+    }
+
+    @Override
+    public boolean interceptAllInteractions(){
+        if (!HasOffHand &&
+                (this.self.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof TommyGunItem || this.self.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof JackalRifleItem)) {
+            return true;
+        }
+        return false;
     }
 }
