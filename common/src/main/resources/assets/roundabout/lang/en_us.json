@@ -2238,7 +2238,7 @@
   "ability.roundabout.toggle_brawl.desc": "Activate to change your attack and interact buttons to special abilities! Can be toggled on and off. While in brawl mode, you break blocks quickly.",
 
   "ability.roundabout.cold_punch": "Cold Punch",
-  "ability.roundabout.cold_punch.desc": "Must activate brawling to use! Throws a punch directly in front of you. Hold it down for nonstop attacks! Hits make opponents colder!",
+  "ability.roundabout.cold_punch.desc": "Must activate brawling to use! Throws a punch directly in front of you. Hold it down for nonstop attacks! Hits make opponents colder! Holding down the crouch key on the ground before inputting makes it wind up a heavy punch that can be stored for later. Punching in air has different properties as well.",
 
   "ability.roundabout.cold_guard": "Ice Armor",
   "ability.roundabout.cold_guard.desc": "While the stand is active, you cover yourself in ice that transforms into your stand's vision. Provides a passive stand guard 180 degrees in front of you, like using a shield. This guard protects from a number of things including fall damage, fire, and sunlight. When the guard runs out, the armor is temporarily cracked. Grants you resistances to heat and cold.",
