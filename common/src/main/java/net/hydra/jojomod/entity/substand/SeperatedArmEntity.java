@@ -90,7 +90,7 @@ public class SeperatedArmEntity extends StandEntity {
     public int SpinTicks = 0;
     public BlockPos MiningPos = new BlockPos(0,-60,0);
     public String userUUID;
-    public int neuteredSpinTicks = 0;
+    public int neuteredSpinTicks = -1;
 
     public void setSpinTicks(int val){SpinTicks = val;};
     public void setNeuteredSpinTicks(int val){neuteredSpinTicks = val;}
@@ -578,11 +578,16 @@ public class SeperatedArmEntity extends StandEntity {
     }
 
     public void doSpin(){
+        if(neuteredSpinTicks == 0){
+            this.level().playSound(null,this.blockPosition(), ModSounds.GREEN_DAY_ARM_SPIN_EVENT, SoundSource.PLAYERS, 1.0F, 2.0F);
+            neuteredSpinTicks --;
+        }
 
         if(SpinTicks > 0){
-            this.setYRot(this.getYRot() + 25);
-            this.setYHeadRot(this.getYHeadRot() + 45);
-            if(neuteredSpinTicks == 0) {
+
+            if(!(neuteredSpinTicks >= 0)) {
+                this.setYRot(this.getYRot() + 25);
+                this.setYHeadRot(this.getYHeadRot() + 45);
                 if (IsArmContactingBlock() != null) {
                     if (level().getBlockState(IsArmContactingBlock()).getBlock() instanceof LeverBlock) {
                         ((LeverBlock) level().getBlockState(IsArmContactingBlock()).getBlock()).pull(level().getBlockState(IsArmContactingBlock()), this.level(), IsArmContactingBlock());
@@ -742,22 +747,24 @@ public class SeperatedArmEntity extends StandEntity {
                     }
                 }
                 if ( SpinTicks > 0) {
-                    if(((StandUser)this.getUser()).roundabout$getStandPowers() instanceof  PowersGreenDay PGD)
-                    if (Math.abs(this.getY()-(entity.getOnPos().getY())) < 2 ) {
-                        MainUtil.takeUnresistableKnockbackWithY2(entity,0,1.0,0);
+                    if(!(neuteredSpinTicks > 0)) {
+                        if (((StandUser) this.getUser()).roundabout$getStandPowers() instanceof PowersGreenDay PGD)
+                            if (this.getMainHandItem().isEmpty()) {
+                                MainUtil.takeUnresistableKnockbackWithY2(entity, 0, 1.0, 0);
 
-                        double diameter = 0.6d;
-                        //ColorParticleOptions.fromPackedColor(ModParticles.MOLD_DUST, PGD.getMoldDustParticleColor())
-                        for (int i = 0; i < 11; i = i + 1) {
-                            double xspawn = this.getX() + (diameter * Math.sin(i * 4));
-                            double yspawn = this.getY() + 0.2;
-                            double zspawn = this.getZ() + (diameter * Math.cos(i * 4));
-                                    ((ServerLevel)this.level()).sendParticles(new DustParticleOptions(PGD.getFloatDustParticleColor(),2F),
-                                     xspawn,
-                                     yspawn,
-                                     zspawn,
-                                    0, (this.getX() - xspawn) * 0.4, 0,(this.getZ() - zspawn) * 0.4,0);
-                        }
+                                double diameter = 0.6d;
+                                //ColorParticleOptions.fromPackedColor(ModParticles.MOLD_DUST, PGD.getMoldDustParticleColor())
+                                for (int i = 0; i < 11; i = i + 1) {
+                                    double xspawn = this.getX() + (diameter * Math.sin(i * 4));
+                                    double yspawn = this.getY() + 0.2;
+                                    double zspawn = this.getZ() + (diameter * Math.cos(i * 4));
+                                    ((ServerLevel) this.level()).sendParticles(new DustParticleOptions(PGD.getFloatDustParticleColor(), 2F),
+                                            xspawn,
+                                            yspawn,
+                                            zspawn,
+                                            0, (this.getX() - xspawn) * 0.4, 0, (this.getZ() - zspawn) * 0.4, 0);
+                                }
+                            }
                     }
                 }
 
