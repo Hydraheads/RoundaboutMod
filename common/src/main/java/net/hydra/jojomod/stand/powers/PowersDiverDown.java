@@ -1733,7 +1733,7 @@ public class PowersDiverDown extends NewPunchingStand {
     // check if allowed to use a move.
     @Override
     public boolean tryPower(int move, boolean forced) {
-        if (!this.getSelf().level().isClientSide && this.getActivePower() == PowerIndex.SNEAK_ATTACK_CHARGE) {
+        if (!this.getSelf().level().isClientSide && this.getActivePower() == PowerIndex.SNEAK_ATTACK_CHARGE || this.getActivePower() == DIVER_SUBMERGE_START) {
             this.stopSoundsIfNearby(IMPALE_NOISE, 100, true);
         }
         switch (move) {
@@ -3661,9 +3661,7 @@ public class PowersDiverDown extends NewPunchingStand {
         animateStand(DiverDownEntity.MOB_DIVE);
         // Server-only logic
         if (!this.self.level().isClientSide()) {
-            playSoundIfPossible(self.level(), null, this.self.blockPosition(),
-                    ModSounds.DIVER_DOWN_CHARGE_EVENT,
-                    SoundSource.PLAYERS, 0.8F, 0.9F);
+            playSoundsIfNearby(IMPALE_NOISE, 27, false);
         }
         return true;
     }
@@ -4934,7 +4932,7 @@ public class PowersDiverDown extends NewPunchingStand {
         if (inZipMode()) {
             return true;
         }
-        if (areStandMovesDisabled()) {
+        if (areStandMovesDisabled() && this.getActivePower() != DIVER_SUBMERGE_START) {
             return false;
         }
         return super.interceptGuard();
@@ -5012,7 +5010,7 @@ public class PowersDiverDown extends NewPunchingStand {
 
     @Override
     public boolean canGuard() {
-        if (areStandMovesDisabled()) {
+        if (areStandMovesDisabled() && this.getActivePower() != DIVER_SUBMERGE_START) {
             return false;
         }
         return super.canGuard();
