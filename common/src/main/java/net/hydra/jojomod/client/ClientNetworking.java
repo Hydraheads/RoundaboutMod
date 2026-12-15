@@ -21,9 +21,9 @@ public class ClientNetworking {
         return Config.getLocalInstance();
     }
 
-    public static void initialize(String ser){
+    public static void initialize(String ser, String adv){
         isConnectedToDedicated = true;
-        ConfigManager.deserializeConfig(ser);
+        ConfigManager.deserializeConfig(ser, adv);
     }
     public static void sendHandshake() {
         C2SPacketUtil.handshakePacket();

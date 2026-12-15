@@ -13,6 +13,7 @@ import java.util.*;
 
 public class AdvancedConfig implements Cloneable {
     private static AdvancedConfig SERVER_OINLY_INSTANCE = new AdvancedConfig();
+    private static AdvancedConfig LOCAL_INSTANCE = new AdvancedConfig();
 
     public AdvancedConfig() {
     }
@@ -21,10 +22,18 @@ public class AdvancedConfig implements Cloneable {
         return SERVER_OINLY_INSTANCE;
     }
 
+    public static AdvancedConfig getLocalInstance() {
+        return LOCAL_INSTANCE;
+    }
+
 
     @Override
     public AdvancedConfig clone() {
         return ConfigManager.GSON.fromJson(ConfigManager.GSON.toJson(this), AdvancedConfig.class);
+    }
+
+    static void updateLocal(AdvancedConfig config) {
+        LOCAL_INSTANCE = config;
     }
 
     static void updateServer(AdvancedConfig config) {
