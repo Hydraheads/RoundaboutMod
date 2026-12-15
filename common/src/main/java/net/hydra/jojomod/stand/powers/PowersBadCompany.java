@@ -105,10 +105,11 @@ public class PowersBadCompany extends NewDashPreset {
         tag.putInt("killedTanks", killedTanks);
         tag.putInt("killedPlanes", killedPlanes);
 
-
         tag.putInt("regenInfantryMenTicks", regenInfantryMenTicks);
         tag.putInt("regenTanksTicks", regenTanksTicks);
         tag.putInt("regenPlanesTicks", regenPlanesTicks);
+
+        tag.putString("lastAccessedFormation", lastAccessedFormation);
     }
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
@@ -122,6 +123,8 @@ public class PowersBadCompany extends NewDashPreset {
         if (tag.contains("regenInfantryMenTicks")) { regenInfantryMenTicks = tag.getInt("regenInfantryMenTicks"); }
         if (tag.contains("regenTanksTicks")) { regenTanksTicks = tag.getInt("regenTanksTicks"); }
         if (tag.contains("regenPlanesTicks")) { regenPlanesTicks = tag.getInt("regenPlanesTicks"); }
+
+        if (tag.contains("lastAccessedFormation")) { lastAccessedFormation = tag.getString("lastAccessedFormation"); }
 
     }
 
@@ -255,7 +258,13 @@ public class PowersBadCompany extends NewDashPreset {
     public void renderIcons(GuiGraphics context, int x, int y) {
 
         if (isHoldingSneak()) {
-            setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
+            if (isInfantryMen()) {
+                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TROOP_WALK, PowerIndex.SKILL_1_SNEAK);
+            }else if (isHelicopter()){
+                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_PLANE_WALK, PowerIndex.SKILL_1_SNEAK);
+            }else if (isTank()) {
+                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TANK_WALK, PowerIndex.SKILL_1_SNEAK);
+            }
         }else {
             if (isInfantryMen()) {
                 setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TROOP_SELECTED, PowerIndex.SKILL_1);
@@ -474,7 +483,6 @@ public class PowersBadCompany extends NewDashPreset {
     }
 
     public void formationActivateClient(String formation) {
-        activeFormation = formation;
         C2SPacketUtil.badCompanyFormation(formation);
     }
 
@@ -512,9 +520,11 @@ public class PowersBadCompany extends NewDashPreset {
 
         Vec3 pos = self.position();
 
+        float rotation = ((self.getYHeadRot()+180) % 360 ) * ((float)Math.PI / 180);
+
         for (String tag : activeFormationPositions.keySet()) {
             int id = activeFormationPositions.get(tag) ;
-            Vec3 targetPosition = pos.add(getFormationPositionFromTag(tag));
+            Vec3 targetPosition = pos.add(getFormationPositionFromTag(tag).yRot(-rotation));
 
             BCTroop troop = null;
 
@@ -525,6 +535,7 @@ public class PowersBadCompany extends NewDashPreset {
                     infantrymen.remove(0);
                 }else {
                     soldier = spawnSoldier(false, false);
+                    soldier.formationSummonTicks = 3;
                 }
                 troop = soldier;
             }else if (id == 2) {
@@ -534,6 +545,7 @@ public class PowersBadCompany extends NewDashPreset {
                     infantry_bundle.remove(0);
                 }else {
                     soldier = spawnSoldier(true, false);
+                    soldier.formationSummonTicks = 3;
                 }
                 troop = soldier;
             }else if (id == 3) {
@@ -560,6 +572,7 @@ public class PowersBadCompany extends NewDashPreset {
     }
     public void setLastAccessedFormation(String formation){
         lastAccessedFormation = formation;
+        saveDiscAndSync();
     }
     public String getLastUsedFormation() {
         return lastAccessedFormation;
@@ -923,6 +936,7 @@ public class PowersBadCompany extends NewDashPreset {
 
     private Vec3 translatePos(int x, int y) {
         float formationScale = 1.05f;
+
         return new Vec3(((float) x / 22.0f) * formationScale, 0, ((float) y / 22.0f) * formationScale);
     }
 

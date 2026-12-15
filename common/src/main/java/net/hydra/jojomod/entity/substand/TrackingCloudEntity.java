@@ -65,8 +65,9 @@ public class TrackingCloudEntity extends StandEntity {
     @Override
     public void tick() {
         this.setFadeOut(((byte) 1));
-        if (getUser() == null || !getUser().isAlive() || !(getUserData(
-                getUser()).roundabout$getStandPowers() instanceof PowersKingNothing PKN)) {
+        if (getUser() == null || !getUser().isAlive()
+                || !(getUserData(getUser()).roundabout$getStandPowers() instanceof PowersKingNothing PKN)
+                || !PowerTypes.hasStandActive(getUser())) {
             this.discard();
             if (this.getUser() instanceof ServerPlayer pl) {
                 S2CPacketUtil.sendPlaySoundPacket(pl, this.getUser().getId(), PowersKingNothing.LOST_ITEM);

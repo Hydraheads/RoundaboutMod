@@ -303,7 +303,6 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
         ((StandUser)this).roundabout$getStandPowers().onSpinAttackStart();
     }
 
-    // public EntityDimensions getDimensions(Pose $$0) {
 
     @Inject(
             method = "getDimensions(Lnet/minecraft/world/entity/Pose;)Lnet/minecraft/world/entity/EntityDimensions;",

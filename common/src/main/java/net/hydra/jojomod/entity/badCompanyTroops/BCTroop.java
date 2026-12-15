@@ -201,7 +201,7 @@ public class BCTroop extends MultipleTypeStand {
     protected void tickWalk() {
         if (directionToWalkTicks > 0) {
             Vec3 currentPos = getPosition(1);
-            Vec3 target = currentPos.add(directionToWalkVec3.scale(1));
+            Vec3 target = currentPos.add(directionToWalkVec3.scale(1.3));
 
             getMoveControl().setWantedPosition(target.x, target.y, target.z, getGoToPositionSpeed());
 
