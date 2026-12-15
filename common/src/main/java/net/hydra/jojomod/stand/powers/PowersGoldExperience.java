@@ -3242,8 +3242,8 @@ public class PowersGoldExperience extends BlockGrabPreset {
                 }
                 takeDeterminedKnockback(this.self, entity, knockbackStrength);
             } else {
-                if (entity instanceof LivingEntity LE) {
-                    knockShield2(entity, isSecondHit ? 60 : 20);
+                if (entity instanceof LivingEntity LE && isSecondHit) {
+                    knockShield2(entity, 60);
                 }
             }
             hitParticles(entity);
