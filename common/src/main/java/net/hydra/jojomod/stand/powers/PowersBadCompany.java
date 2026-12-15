@@ -258,7 +258,13 @@ public class PowersBadCompany extends NewDashPreset {
     public void renderIcons(GuiGraphics context, int x, int y) {
 
         if (isHoldingSneak()) {
-            setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
+            if (isInfantryMen()) {
+                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TROOP_WALK, PowerIndex.SKILL_1_SNEAK);
+            }else if (isHelicopter()){
+                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_PLANE_WALK, PowerIndex.SKILL_1_SNEAK);
+            }else if (isTank()) {
+                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TANK_WALK, PowerIndex.SKILL_1_SNEAK);
+            }
         }else {
             if (isInfantryMen()) {
                 setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TROOP_SELECTED, PowerIndex.SKILL_1);
