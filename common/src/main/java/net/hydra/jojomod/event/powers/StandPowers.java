@@ -2404,7 +2404,13 @@ public class StandPowers extends AbilityScapeBasis {
         }
     }
 
-    /// For further context look at pearl jam and killer queen
+
+    /** called when the command "replenish" is executed on user*/
+    public void onReplenishCommand() { }
+
+
+    /// usefull for rendering extra stuff in entities like indicators
+    /// For further context look at pearl jam and killer queen or bad company
     public boolean shouldRenderIconEntity(LivingEntity entity) {
         return false;
     }

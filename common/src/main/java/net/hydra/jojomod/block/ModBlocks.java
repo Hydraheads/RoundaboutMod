@@ -1305,6 +1305,7 @@ public class ModBlocks {
             30,
             true
     );
+    //
     public static Block DIVINATION_TABLE_PROPERTIES = new DivinationTableBlock(
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD)

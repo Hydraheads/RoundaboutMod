@@ -29,7 +29,7 @@ public class HologramCloneRenderer<T extends KingCrimsonProjectionEntity> extend
         if (entity.player != null) {
             IPlayerEntity pl = ((IPlayerEntity) entity.getPlayer());
             ItemStack visage = pl.roundabout$getMaskSlot();
-            entity.setVisage(visage);
+            entity.setVisage(visage.copy());
             entity.setItemSlot(EquipmentSlot.HEAD, entity.player.getItemBySlot(EquipmentSlot.HEAD).copy());
             entity.setItemSlot(EquipmentSlot.CHEST, entity.player.getItemBySlot(EquipmentSlot.CHEST).copy());
             entity.setItemSlot(EquipmentSlot.LEGS, entity.player.getItemBySlot(EquipmentSlot.LEGS).copy());

@@ -47,6 +47,8 @@ public class ClientConfig implements Cloneable {
     public Boolean pressingAbilityKeysSummonsStands;
     @BooleanOption(group = "inherit", value = false)
     public Boolean enablePickyIconRendering;
+    @BooleanOption(group = "inherit", value = false)
+    public Boolean useOldKeybindIndicatorv2;
     @IntOption(group = "inherit", value = 50, min = 0, max = 72000)
     public Integer maxMirrorRendersAtOnceSetToZeroToDisable;
     @BooleanOption(group = "inherit", value = false)
@@ -88,8 +90,6 @@ public class ClientConfig implements Cloneable {
     public Integer abilityIconHudX;
     @IntOption(group = "inherit", value = 5, min = 0, max = 72000)
     public Integer abilityIconHudY;
-    @BooleanOption(group = "inherit", value = true)
-    public Boolean useOldKeybindIndicator;
     @IntOption(group = "inherit", value = -3, min = -16, max = 72000)
     public Integer abilityKeybindIconHudX;
     @IntOption(group = "inherit", value = 17, min = -16, max = 72000)

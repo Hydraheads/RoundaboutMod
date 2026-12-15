@@ -1682,6 +1682,7 @@ public class MainUtil {
         playerNames.put("FieldstormDapper", UUID.fromString("4813e816-05b2-438b-8c59-5bfe9d78aa01"));
         playerNames.put("NashorSenpai", UUID.fromString("e7d78d2b-01c8-4e46-ae87-9905d1261847"));
         playerNames.put("DOGaelArts", UUID.fromString("c300afba-ba4b-40e0-82fc-da4ef159a42c"));
+        playerNames.put("JacobBoxCEO", UUID.fromString("17e74117-ff67-49c3-821f-0dca6bedfc6d"));
     }
 
     public static void makeMobBleed(Entity target) {

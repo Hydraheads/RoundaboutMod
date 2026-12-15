@@ -23,6 +23,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
@@ -60,8 +61,7 @@ public class PowersPlanetWaves extends NewDashPreset {
 
     @Override
     public StandEntity getNewStandEntity(){
-        if (this.getSelf() instanceof Player PE) {
-            byte skin = ((StandUser) PE).roundabout$getStandSkin();
+            byte skin = ((StandUser) this.getSelf()).roundabout$getStandSkin();
             if (skin == PlanetWavesEntity.COSMIC) {
                 return ModEntities.PLANET_WAVES_COSMIC.create(this.getSelf().level());
             } else if (skin == PlanetWavesEntity.COCONUT){
@@ -69,7 +69,6 @@ public class PowersPlanetWaves extends NewDashPreset {
             }else if (skin == PlanetWavesEntity.EXILED){
                 return ModEntities.PLANET_WAVES_EXILED.create(this.getSelf().level());
             }
-        }
         return ModEntities.PLANET_WAVES.create(this.getSelf().level());
     }
 
@@ -416,6 +415,10 @@ public class PowersPlanetWaves extends NewDashPreset {
                     meteor.storeVec = spawnPos;
                     meteor.setOldPosAndRot2();
                     meteor.shoot(direction.x, direction.y, direction.z, 1.2F, 0.0F);
+                    BlockState state = level.getBlockState(meteor.blockPosition());
+                    if(state != null && state.is(Blocks.WATER)){
+                        return;
+                    }
 
                     meteor.setMeteorScale(0.5F);
                     PowerTypes.copyPlaneOfExisting(self,meteor);
@@ -493,6 +496,10 @@ public class PowersPlanetWaves extends NewDashPreset {
 
         meteor.absMoveTo(spawnPos.x, spawnPos.y, spawnPos.z);
         if (!level.noCollision(meteor)) {
+            return;
+        }
+        BlockState state = level.getBlockState(meteor.blockPosition());
+        if(state != null && state.is(Blocks.WATER)){
             return;
         }
         meteor.storeVec = spawnPos;
@@ -622,7 +629,10 @@ public class PowersPlanetWaves extends NewDashPreset {
         if (!level.noCollision(meteor)) {
             return;
         }
-
+        BlockState state = level.getBlockState(meteor.blockPosition());
+        if(state != null && state.is(Blocks.WATER)){
+            return;
+        }
         meteor.setTargetPos(targetPos);
         meteor.setUser(this.self);
         meteor.setOwner(this.self);

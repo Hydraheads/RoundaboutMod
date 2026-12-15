@@ -4169,8 +4169,9 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 return;
             }
         }
-
-        FateTypes.vampireKillDropAnimal($$0.getEntity(), this);
+        if (!($$0.getDirectEntity() instanceof StandArrowEntity || this.hasEffect(ModEffects.STAND_VIRUS))) {
+            FateTypes.vampireKillDropAnimal($$0.getEntity(), this);
+        }
     }
 
     @Inject(method = "isBlocking", at = @At(value = "HEAD"), cancellable = true, require = 0)

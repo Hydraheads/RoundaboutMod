@@ -31,7 +31,7 @@ public class AdvancedConfig implements Cloneable {
         SERVER_OINLY_INSTANCE = config;
     }
 
-    public Set<String> standArrowPoolv10 = new HashSet<>(
+    public Set<String> standArrowPoolv11 = new HashSet<>(
             Arrays.asList(
                     "roundabout:star_platinum_disc",
                     "roundabout:the_world_disc",
@@ -45,7 +45,8 @@ public class AdvancedConfig implements Cloneable {
                     "roundabout:killer_queen_disc",
                     "roundabout:diver_down_disc",
                     "roundabout:green_day_disc",
-                    "roundabout:purple_haze_disc"
+                    "roundabout:purple_haze_disc",
+                    "roundabout:gold_experience_disc"
                     // "roundabout:silver_chariot_disc"
             )
     );
@@ -64,7 +65,7 @@ public class AdvancedConfig implements Cloneable {
                     "roundabout:king_nothing_disc"
             )
     );
-    public Set<String> naturalStandUserMobPoolv14 = new HashSet<>(
+    public Set<String> naturalStandUserMobPoolv15 = new HashSet<>(
             Arrays.asList(
                     "roundabout:star_platinum_disc",
                     "roundabout:the_world_disc",
@@ -83,7 +84,8 @@ public class AdvancedConfig implements Cloneable {
                     "roundabout:diver_down_disc",
                     "roundabout:lyin_eyes_disc",
                     "roundabout:black_sabbath_disc",
-                    "roundabout:king_nothing_disc"
+                    "roundabout:king_nothing_disc",
+                    "roundabout:gold_experience_disc"
                     // "roundabout:silver_chariot_disc"
             )
     );

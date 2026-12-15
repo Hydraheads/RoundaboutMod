@@ -3010,10 +3010,6 @@ public class PowersKillerQueen extends NewPunchingStand {
         setBombEntityAndSync(ent);
         syncBombStatus(ARROW_CONTACT);
 
-        if (bombEntity == ent) {
-            Roundabout.LOGGER.info("why?");
-        }
-
         if (this.isContactModeEnabled()) {
             if (this.detonateTimer == -1) {
                 detonate();
@@ -3022,6 +3018,7 @@ public class PowersKillerQueen extends NewPunchingStand {
     }
 
     public void blockContact(Entity ent) {
+
         if (this.isContactModeEnabled() || this.detonateTimer > -1) {
             setBombEntityAndSync(ent);
             bombBlock.discard();

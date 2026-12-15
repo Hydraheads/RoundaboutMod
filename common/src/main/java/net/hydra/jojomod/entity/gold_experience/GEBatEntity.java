@@ -100,7 +100,7 @@ public class GEBatEntity extends Bat implements GELifeform {
 
                 if (toBase.lengthSqr() > 1.0E-4) {
                     Vec3 chaseDir = toBase.normalize();
-                    double maxApproachSpeed = 0.22;
+                    double maxApproachSpeed = 0.24;
                     double closingSpeed = vel.dot(chaseDir);
 
                     if (closingSpeed > maxApproachSpeed) {

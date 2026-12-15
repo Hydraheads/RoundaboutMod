@@ -129,8 +129,23 @@ public class PowersKingCrimson extends BlockGrabPreset {
     public int skipFatigue = 0;
 
     @Override
+    public void onReplenishCommand() { skipFatigue = 0; }
+
+    @Override
     protected Byte getSummonSound() {
         return SoundIndex.SUMMON_SOUND;
+    }
+
+    @Override
+    public void playSummonSound() {
+        if (this.self.isCrouching() || hasHandsOut()){
+            return;
+        }
+
+        if (this.self instanceof Player pe && ((IPlayerEntity)pe).roundabout$getVoiceData() instanceof DiavoloVoice DV){
+            DV.playSummon();
+        }
+        playStandUserOnlySoundsIfNearby(this.getSummonSound(), 10, false,false);
     }
 
     @Override
@@ -602,7 +617,7 @@ public class PowersKingCrimson extends BlockGrabPreset {
                 fclone.roundabout$setWidthFactor(((IPlayerEntity)PE).roundabout$getWidthFactor());
             }
 
-            fclone.setVisage(((IPlayerEntity)PE).roundabout$getMaskSlot());
+            fclone.setVisage(((IPlayerEntity)PE).roundabout$getMaskSlot().copy());
             boolean hadSpringLegs = ((StandUser) PE).roundabout$hasSpringLegs();
             boolean hadRibcageTrap = ((StandUser) PE).roundabout$hasRibcageTrap();
             fclone.setPlayer(PE);
@@ -2707,9 +2722,6 @@ public class PowersKingCrimson extends BlockGrabPreset {
                 S2CPacketUtil.addEpitaph(pl, -1,  Vec3.ZERO, 0, 0);
                 S2CPacketUtil.sendPlaySoundPacket(pl,this.self.getId(),EPITAPH_NOISE);
                 S2CPacketUtil.sendCancelSoundPacket(pl,this.self.getId(),EPITAPH_FADE_NOISE);
-                if (self instanceof Player player && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof DiavoloVoice voice) {
-                    voice.playEpitaph();
-                }
             } else {
 
                 setCooldown(PowerIndex.SKILL_1,
@@ -3363,6 +3375,9 @@ public class PowersKingCrimson extends BlockGrabPreset {
         if (!onCooldown(PowerIndex.SKILL_4)) {
             if (!hasBlock() && canAttackLight()) {
                 if (canExecuteMoveWithLevel(getTimeEraseLevel())) {
+                    if (self instanceof Player player && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof DiavoloVoice voice) {
+                        voice.playTimeErase();
+                    }
                     ClientUtil.sendControlData();
                     tryPowerPacket(PowerIndex.POWER_4);
                 }
@@ -3551,9 +3566,6 @@ public class PowersKingCrimson extends BlockGrabPreset {
                 S2CPacketUtil.sendSimpleByteToClientPacket(sp,PacketDataIndex.TIME_SKIP);
                 S2CPacketUtil.sendPlaySoundPacket(sp, this.self.getId(), TIME_ERASE);
                 S2CPacketUtil.sendCancelSoundPacket(sp,this.self.getId(),TIME_ERASE_END);
-                if (self instanceof Player player && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof DiavoloVoice voice) {
-                    voice.playTimeErase();
-                }
                 saveDiscAndSync();
                 ticksOfEraseLeft++;
             }
@@ -3633,6 +3645,9 @@ public class PowersKingCrimson extends BlockGrabPreset {
         }
         if (hasBlock())
             return;
+        if (self instanceof Player player && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof DiavoloVoice voice) {
+            voice.playEpitaph();
+        }
         tryPowerPacket(PowerIndex.POWER_1);
     }
 

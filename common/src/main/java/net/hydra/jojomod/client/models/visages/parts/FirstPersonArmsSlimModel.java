@@ -17,11 +17,7 @@ import net.hydra.jojomod.client.models.layers.animations.TuskAnimations;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.*;
-import net.hydra.jojomod.stand.powers.Powers20thCenturyBoy;
-import net.hydra.jojomod.stand.powers.PowersMandom;
-import net.hydra.jojomod.stand.powers.PowersTusk;
-import net.hydra.jojomod.stand.powers.PowersWhiteAlbum;
-import net.hydra.jojomod.stand.powers.PowersOasis;
+import net.hydra.jojomod.stand.powers.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.client.model.HumanoidModel;
@@ -187,6 +183,24 @@ public class FirstPersonArmsSlimModel<T extends Entity> extends PsuedoHierarchic
 
                 boolean renderLeft = true;
                 boolean renderRight = true;
+
+
+                if (standUser.roundabout$getStandPowers() instanceof PowersCatchTheRainbow PCR) {
+                    if (mainHandRight) {
+                        renderLeft = PCR.HasOffHand;
+                    } else {
+                        renderRight = PCR.HasOffHand;
+                    }
+                }
+                if (standUser.roundabout$getStandPowers() instanceof PowersGreenDay PGD) {
+                    if (mainHandRight) {
+                        renderRight = PGD.HasMainArm;
+                        renderLeft = PGD.HasOffHand;
+                    } else {
+                        renderRight = PGD.HasOffHand;
+                        renderLeft = PGD.HasMainArm;
+                    }
+                }
 
                 if (standUser.roundabout$getStandPowers() instanceof PowersTusk PT && PowerTypes.isUsingStand(player) && !player.isUsingItem()) {
                     if (!PT.renderBothArms()) {

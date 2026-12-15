@@ -37,11 +37,17 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
                             blockPosition()).max(Direction.Axis.Y), blockPosition().getCenter().z());
             setPos(pos);
             setDeltaMovement(Vec3.ZERO);
+            this.updateRotation();
         }
     }
 
     @Override
     protected @NotNull Item getDefaultItem() {
         return ModItems.BANANA_PEEL;
+    }
+
+    @Override
+    public boolean canCollideWith(Entity $$0) {
+        return $$0 instanceof BananaPeelEntity;
     }
 }
