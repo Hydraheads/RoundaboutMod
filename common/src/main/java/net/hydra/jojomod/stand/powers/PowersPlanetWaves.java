@@ -12,6 +12,7 @@ import net.hydra.jojomod.item.MaxStandDiscItem;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -176,7 +177,9 @@ public class PowersPlanetWaves extends NewDashPreset {
         setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
 
         if (isHoldingSneak()) {
-            setSkillIcon(context, x, y, 2, StandIcons.LOCKED, PowerIndex.SKILL_2_SNEAK);
+            if(inmeteorgriefing()) {
+                setSkillIcon(context, x, y, 2, StandIcons.PLANET_WAVES_METEOR_GRIEFING, PowerIndex.NO_CD);
+            } else setSkillIcon(context, x, y, 2, StandIcons.PLANET_WAVES_METEOR_GRIEFING_OFF, PowerIndex.NO_CD);
             if (canExecuteMoveWithLevel(MeteorTrackingLevel())) {
                 if(!inmeteortracking() && !ClientNetworking.getAppropriateConfig().PlanetWavesSettings.PWtrackingmessage){
                     setSkillIcon(context, x, y, 4, StandIcons.PLANET_WAVES_METEOR_TRACKING_OFF, PowerIndex.SKILL_4_SNEAK);
@@ -218,10 +221,6 @@ public class PowersPlanetWaves extends NewDashPreset {
             }
         }
 
-        if (activeP == PowerIndex.SKILL_2_SNEAK) {
-            return true;
-        }
-
         return false;
     }
 
@@ -232,10 +231,10 @@ public class PowersPlanetWaves extends NewDashPreset {
     }
 
     public int StandTargetingLevel(){
-        return 3;
+        return 4;
     }
     public int MeteorTrackingLevel(){
-        return 4;
+        return 2;
     }
     @Override
     public byte getMaxLevel(){
@@ -280,6 +279,7 @@ public class PowersPlanetWaves extends NewDashPreset {
     private boolean redicon=false;
     private boolean targetingstand = false;
     private boolean tracking = true;
+    private boolean griefing = false;
     private boolean trackingBeforeTargeting = false;
     private Vec3 standTargetPos = null;
     private Vec3 standSurfacePos = null;
@@ -290,6 +290,9 @@ public class PowersPlanetWaves extends NewDashPreset {
     }
     public boolean inmeteortracking(){
         return this.tracking;
+    }
+    public boolean inmeteorgriefing(){
+        return this.griefing;
     }
     private PWBigMeteorEntity bigMeteor = null;
     public void nullBigMeteor(){
@@ -378,10 +381,35 @@ public class PowersPlanetWaves extends NewDashPreset {
                 return true;
             }
             case PowerIndex.POWER_2_SNEAK -> { // Griefing Toggle
-
+                switchGriefing();
             }
         }
         return super.setPowerOther(move, lastMove);
+    }
+    public void switchGriefing(){
+        if (!isClient() && this.self instanceof Player) {
+            if (!griefing) {
+                griefing = true;
+            }
+            else{
+                griefing = false;
+            }
+            saveDiscAndSync();
+        }
+    }
+    @Override
+    public void addAdditionalSaveData(CompoundTag $$0) {
+        super.addAdditionalSaveData($$0);
+        $$0.putBoolean("meteorGriefing", this.griefing);
+        $$0.putBoolean("meteorTracking", this.tracking);
+    }
+    @Override
+    public void readAdditionalSaveData(CompoundTag $$0) {
+        super.readAdditionalSaveData($$0);
+        if ($$0.contains("meteorGriefing")) {
+            griefing = $$0.getBoolean("meteorGriefing");
+            tracking = $$0.getBoolean("meteorTracking");
+        }
     }
     public void attemptStandTargeting(){
         if(canExecuteMoveWithLevel(StandTargetingLevel()) && !isCanonMovesOnly()) {
@@ -529,6 +557,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         meteor.shoot(direction.x, direction.y, direction.z, 1.8F, 0.0F);
         meteor.shootDirection = new Vec3(direction.x, direction.y, direction.z);
         meteor.setChain(0, true);
+        meteor.griefing = inmeteorgriefing();
         PowerTypes.copyPlaneOfExisting(self,meteor);
         level.addFreshEntity(meteor);
 
@@ -572,6 +601,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         }
         meteor.setSkin(skn);
       //  meteor.setFlameParticle(this.getFlameParticle());
+        meteor.griefing = inmeteorgriefing();
         meteor.setTargetPos(targetPos);
         meteor.setUser(this.self);
         meteor.setOwner(this.self);
@@ -660,7 +690,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         meteor.setTargetPos(targetPos);
         meteor.setUser(this.self);
         meteor.setOwner(this.self);
-
+        meteor.griefing = inmeteorgriefing();
         boolean targetingActive = instandtargeting();
         meteor.setCraterMultiplier(targetingActive ? 0.65F : 0.55F);
         meteor.shoot(direction.x, direction.y, direction.z, 1.8F, 0.0F);
@@ -668,7 +698,6 @@ public class PowersPlanetWaves extends NewDashPreset {
         PowerTypes.copyPlaneOfExisting(self,meteor);
         bigMeteor = meteor;
         if (this.getSelf() instanceof Player) {
-            System.out.println("aaa");
             lalala = true;
             S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(),PowersPlanetWaves.CLIENT_SYNC, meteor.getId());
         }
@@ -1363,6 +1392,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         }else redicon=true;
 
         syncStandMode();
+        saveDiscAndSync();
     }
     @Override
     public boolean canInterruptPower(DamageSource sauce, Entity interrupter) {
@@ -1424,6 +1454,7 @@ public class PowersPlanetWaves extends NewDashPreset {
             }
         }else redicon=false;
         syncStandMode();
+        saveDiscAndSync();
     }
     private void meteorDisappearance() {
         if (this.onCooldown(PowerIndex.SKILL_2_SNEAK)) return;
@@ -1506,7 +1537,6 @@ public class PowersPlanetWaves extends NewDashPreset {
             }
             case SKILL_2_CROUCH-> {
                 this.tryPowerPacket(PowerIndex.POWER_2_SNEAK);
-
             }
         }
     }
