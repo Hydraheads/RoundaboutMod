@@ -1296,8 +1296,8 @@ public class Config implements Cloneable {
         public Float mobTrackingRange;
         @FloatOption(group = "inherit", value = 32F)
         public Float blockTrackingRangev2;
-        @FloatOption(group = "inherit", value = 33.3F)
-        public Float xRayRangeReductionPercentv2;
+        @FloatOption(group = "inherit", value = 25.0F)
+        public Float xRayRangeReductionPercentv3;
         @FloatOption(group = "inherit", value = 64F, min = -1F)
         public Float playerTrackingRange;
         @IntOption(group = "inherit", value = 2, min = 1)
@@ -1361,9 +1361,9 @@ public class Config implements Cloneable {
         public Integer goldExperienceAttackMultOnMobs;
         @IntOption(group = "inherit", value = 15, min = 0, max = 72000)
         public Integer goldExperienceGuardPoints;
-        @IntOption(group = "inherit", value = 300, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 200, min = 0, max = 72000)
         public Integer goldExperienceCooldownDNA;
-        @IntOption(group = "inherit", value = 160, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
         public Integer goldExperienceCooldownAnimal;
         @IntOption(group = "inherit", value = 400, min = 0, max = 72000)
         public Integer goldExperienceCooldownHeal;
@@ -1373,15 +1373,15 @@ public class Config implements Cloneable {
         public Integer goldExperienceCooldownItemImbue;
         @IntOption(group = "inherit", value = 600, min = 0, max = 72000)
         public Integer goldExperienceCooldownLifePunch;
-        @IntOption(group = "inherit", value = 400, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 240, min = 0, max = 72000)
         public Integer goldExperienceCooldownLifePunchBonemeal;
         @IntOption(group = "inherit", value = 60, min = 0, max = 72000)
         public Integer goldExperienceCooldownVine;
         @IntOption(group = "inherit", value = 300, min = 0, max = 72000)
         public Integer goldExperienceCooldownTree;
-        @IntOption(group = "inherit", value = 240, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 200, min = 0, max = 72000)
         public Integer goldExperienceCooldownBramble;
-        @IntOption(group = "inherit", value = 320, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 280, min = 0, max = 72000)
         public Integer goldExperienceCooldownBush;
         @FloatOption(group = "inherit", value = 1, min = 0, max = 20)
         public Float initialHealBurst;

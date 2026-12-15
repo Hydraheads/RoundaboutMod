@@ -62,6 +62,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -84,6 +85,7 @@ import net.minecraft.world.entity.projectile.*;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.DirectionalPlaceContext;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
@@ -1623,7 +1625,10 @@ public class PowersGoldExperience extends BlockGrabPreset {
             if (!su.roundabout$getGERootedItem().isEmpty()) {
                 victim.spawnAtLocation(su.roundabout$getGERootedItem());
             }
-            su.roundabout$setGERootedItem(ItemStack.EMPTY);
+            ItemStack rootedStack = (projectile instanceof ThrownObjectEntity thrown && !thrown.getItem().isEmpty())
+                    ? thrown.getItem().copyWithCount(1)
+                    : ItemStack.EMPTY;
+            su.roundabout$setGERootedItem(rootedStack);
             su.roundabout$setGERooted(true);
             victim.level().playSound(null, victim.blockPosition(),
                     ModSounds.GOLD_EXPERIENCE_LIFE_CREATION_EVENT, SoundSource.PLAYERS, 0.85F, 1.0F);
@@ -3242,8 +3247,8 @@ public class PowersGoldExperience extends BlockGrabPreset {
                 }
                 takeDeterminedKnockback(this.self, entity, knockbackStrength);
             } else {
-                if (entity instanceof LivingEntity LE) {
-                    knockShield2(entity, isSecondHit ? 60 : 20);
+                if (entity instanceof LivingEntity LE && isSecondHit) {
+                    knockShield2(entity, 60);
                 }
             }
             hitParticles(entity);
@@ -4339,7 +4344,19 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
         if (this.getActivePower() == HEAL || this.getActivePower() == HEAL_CHARGE){
             // slows you down by 70% while healing
-            basis *= 0.7f;
+            if (this.getSelf().isCrouching()){
+                float f = Mth.clamp(0.3F + EnchantmentHelper.getSneakingSpeedBonus(this.getSelf()), 0.0F, 1.0F);
+                float g = 1/f;
+                basis *= g;
+            }
+        }
+
+        if (this.getActivePower() == LIFE_PUNCH){
+            if (this.getSelf().isCrouching()){
+                float f = Mth.clamp(0.3F + EnchantmentHelper.getSneakingSpeedBonus(this.getSelf()), 0.0F, 1.0F);
+                float g = 1/f;
+                basis *= g;
+            }
         }
         return super.inputSpeedModifiers(basis);
     }
@@ -4782,7 +4799,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
             return true;
         }
         // item imbue
-        if (slot == 4 && isHoldingSneak() && !isHoldingItem()) {
+        if (slot == 4 && isHoldingSneak() && !isHoldingItem() && canExecuteMoveWithLevel(getItemImbueLevel())) {
             return true;
         }
         return super.isAttackIneptVisually(activeP, slot);

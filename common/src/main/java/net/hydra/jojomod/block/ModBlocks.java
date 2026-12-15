@@ -170,6 +170,7 @@ public class ModBlocks {
     public static Block OASIS_MUD_BLOCK;
 
     public static Block CLIMBING_WIRE;
+    public static Block WOOD_BRIDGE;
 
     public static Block FROZEN_DIRT;
     public static Block FROZEN_STONE;
@@ -264,6 +265,7 @@ public class ModBlocks {
     public static BlockEntityType<ProtectionBlockEntity> PROTECTION_BLOCK_ENTITY;
     public static BlockEntityType<HallucinatoryAcidBlockEntity> HALLUCINATORY_ACID_BLOCK_ENTITY;
     public static BlockEntityType<HandBlockEntity> HAND_BLOCK_ENTITY;
+    public static BlockEntityType<WoodBridgeBlockEntity> WOOD_BRIDGE_BLOCK_ENTITY;
 
     //public static BlockEntityType<ChessBoardBlockEntity> CHESSBOARD_BLOCK_ENTITY;
 
@@ -1000,6 +1002,8 @@ public class ModBlocks {
 
     public static Block CLIMBING_WIRE_PROPERTIES = new ClimbingWireBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).
             strength(1F).sound(SoundType.METAL).noOcclusion());
+    public static Block WOOD_BRIDGE_PROPERTIES = new WoodBridgeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(1.0F).
+            sound(SoundType.WOOD).noOcclusion().ignitedByLava().pushReaction(PushReaction.DESTROY).noLootTable());
     public static Block FROZEN_DIRT_PROPERTIES = new FrozenBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).
             strength(0.2F).sound(SoundType.GLASS).friction(0.98F)
             ,() -> Blocks.DIRT);

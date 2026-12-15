@@ -4169,8 +4169,9 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 return;
             }
         }
-
-        FateTypes.vampireKillDropAnimal($$0.getEntity(), this);
+        if (!($$0.getDirectEntity() instanceof StandArrowEntity || this.hasEffect(ModEffects.STAND_VIRUS))) {
+            FateTypes.vampireKillDropAnimal($$0.getEntity(), this);
+        }
     }
 
     @Inject(method = "isBlocking", at = @At(value = "HEAD"), cancellable = true, require = 0)
@@ -4934,7 +4935,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
      */
     @ModifyVariable(method = "travel(Lnet/minecraft/world/phys/Vec3;)V", at = @At(value = "HEAD"))
     private Vec3 roundabout$Travel(Vec3 $$0) {
-        if (this.roundabout$isDazed() || (this.roundabout$hasGERooted() && !(isBossMob(this)))) {
+        if (this.roundabout$isDazed() || (this.roundabout$hasGERooted() && !(rdbt$this() instanceof Player) && !(isBossMob(this)))) {
             return new Vec3(0, 0, 0);
         } else {
             return $$0;
@@ -6788,7 +6789,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     @Inject(method = "getSpeed", at = @At(value = "HEAD"), cancellable = true, require = 0)
     public void roundabout$getSpeed(CallbackInfoReturnable<Float> cir) {
         float basis = this.speed;
-        if ((this.roundabout$hasGERooted() && !(isBossMob(this)))) {
+        if ((this.roundabout$hasGERooted() && !(rdbt$this() instanceof Player) && !(isBossMob(this)))) {
             cir.setReturnValue(0.0F);
             return;
         }

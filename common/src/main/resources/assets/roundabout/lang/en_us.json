@@ -891,6 +891,7 @@
   "block.roundabout.meteor_block": "Meteorite Block",
   "block.roundabout.aja_ore": "Aja Ore",
   "block.roundabout.climbing_wire": "Climbing Wire",
+  "block.roundabout.wood_bridge": "Wood Bridge",
   "block.roundabout.frozen_dirt": "Frozen Dirt",
   "block.roundabout.frozen_stone": "Frozen Stone",
   "block.roundabout.frozen_cobblestone": "Frozen Cobblestone",
@@ -2237,7 +2238,7 @@
   "ability.roundabout.toggle_brawl.desc": "Activate to change your attack and interact buttons to special abilities! Can be toggled on and off. While in brawl mode, you break blocks quickly.",
 
   "ability.roundabout.cold_punch": "Cold Punch",
-  "ability.roundabout.cold_punch.desc": "Must activate brawling to use! Throws a punch directly in front of you. Hold it down for nonstop attacks! Hits make opponents colder!",
+  "ability.roundabout.cold_punch.desc": "Must activate brawling to use! Throws a punch directly in front of you. Hold it down for nonstop attacks! Hits make opponents colder! Holding down the crouch key on the ground before inputting makes it wind up a heavy punch that can be stored for later. Punching in air has different properties as well.",
 
   "ability.roundabout.cold_guard": "Ice Armor",
   "ability.roundabout.cold_guard.desc": "While the stand is active, you cover yourself in ice that transforms into your stand's vision. Provides a passive stand guard 180 degrees in front of you, like using a shield. This guard protects from a number of things including fall damage, fire, and sunlight. When the guard runs out, the armor is temporarily cracked. Grants you resistances to heat and cold.",
@@ -2696,12 +2697,12 @@
   "ability.roundabout.tusk_grab.desc": "Grab a mob and pull them through the hole, dealing heavy damage and unbalancing them. Cannot kill.",
   "ability.roundabout.tusk_warp": "Warp",
   "ability.roundabout.tusk_warp.desc": "Move between holes after a windup, scaling with distance. Getting hit resets the time.",
-  "ability.roundabout.tusk_advance": "Advance",
-  "ability.roundabout.tusk_advance.desc": "Tusk advances slowly. If it contacts an entity it charges an unblockable, uninterruptable barrage that inflicts Infinite Spin.",
+  "ability.roundabout.tusk_advance": "Advance Nail",
+  "ability.roundabout.tusk_advance.desc": "Charge a wall-piercing bullet that releases a barrage upon impact",
   "ability.roundabout.tusk_inverse": "Opposite Spin",
   "ability.roundabout.tusk_inverse.desc": "Undo either your or a target's infinite spin, consuming your infinite spin charge in the process.",
   "ability.roundabout.tusk_wall_breaker": "Wall Breaker",
-  "ability.roundabout.tusk_wall_breaker.desc": "Shoot a nail that splits apart a wall, floor, or ceiling temporarily, allowing you to pass through freely.",
+  "ability.roundabout.tusk_wall_breaker.desc": "Shoot a nail that splits apart a wall, floor, or ceiling temporarily, allowing you to pass through freely. This move can be used while Tusk is in a hole",
   "ability.roundabout.tusk_charge": "Charge",
   "ability.roundabout.tusk_charge.desc": "Holding attack builds up the nail's strength, increasing the potency and duration of the holes. Holes pursue targets autonomously, inflicting a debuff which reduces their projectile accuracy.",
   "ability.roundabout.tusk_charge_4": "Charge",
@@ -2825,13 +2826,13 @@
   "ability.roundabout.gd_return_left": "Main Arm Reattach",
   "ability.roundabout.gd_return_left.desc": "Return your detatched Main hand.",
   "ability.roundabout.gd_spin_left": "Main Arm Spin",
-  "ability.roundabout.gd_spin_left.desc": "Causes your seperated main arm to spin in place, repeatedly attacking nearby entities. If the arm hits a targets feet, it knocks anything it hits upwards.",
+  "ability.roundabout.gd_spin_left.desc": "Causes your seperated main arm to spin in place, repeatedly attacking nearby entities. If the arm isn't holding an item, it knocks anything it hits upwards.",
   "ability.roundabout.gd_punch_right": "Off Hand Launch",
   "ability.roundabout.gd_return_right": "Off Hand Reattach",
   "ability.roundabout.gd_spin_right": "Off Hand Spin",
   "ability.roundabout.gd_punch_right.desc": "Separate your Off hand from your body, throwing it out to attack or mine with the item in your off hand! Use again to control its movement.",
   "ability.roundabout.gd_return_right.desc": "Return your detatched Off hand.",
-  "ability.roundabout.gd_spin_right.desc": "Causes your seperated Off hand  to spin in place, repeatedly attacking nearby entities. If the arm hits a targets feet, knocks anything it hits upwards.",
+  "ability.roundabout.gd_spin_right.desc": "Causes your seperated Off hand  to spin in place, repeatedly attacking nearby entities. If the arm isn't holding an item, it knocks anything it hits upwards.",
   "ability.roundabout.gd_mold_leap": "Separation Leap",
   "ability.roundabout.gd_mold_leap.desc": "Separates your torso and legs, and launches you in the direction you are looking, allowing for great horizontal moblity whilst letting you avoid fall damage. Leaves you crawling while your legs float back to you, damaging mobs they come into contact with and letting you walk again. Your legs automatically return after a time. Block to stop your legs from moving.",
   "ability.roundabout.gd_mold_field": "Mold",
@@ -3766,7 +3767,7 @@
   "skins.roundabout.manhattan_transfer.fleshy_transfer": "Jawling",
   "skins.roundabout.manhattan_transfer.blaze_transfer": "Blaze",
 
-  "skins.roundabout.black_sabbath.anime":  "Anime",
+  "skins.roundabout.black_sabbath.anime":  "Part 5",
   "skins.roundabout.black_sabbath.manga":  "Manga",
   "skins.roundabout.black_sabbath.burning":  "Burning",
   "skins.roundabout.black_sabbath.giogio":  "GioGio",
@@ -3793,7 +3794,7 @@
   "skins.roundabout.black_sabbath.mushroom": "Mushroom",
   "skins.roundabout.black_sabbath.sculk": "Sculk",
 
-  "skins.roundabout.purple_haze.anime": "Anime",
+  "skins.roundabout.purple_haze.anime": "Part 5",
   "skins.roundabout.purple_haze.blazing_haze": "Blazing Haze",
   "skins.roundabout.purple_haze.black": "Black&White",
   "skins.roundabout.purple_haze.green": "Green",
@@ -3870,7 +3871,7 @@
 
   "message.tusk.nearby_hole": "Must Be Near Another Hole",
   "skins.roundabout.tusk.manga" : "Manga",
-  "skins.roundabout.tusk.anime" : "Anime",
+  "skins.roundabout.tusk.anime" : "Part 7",
   "skins.roundabout.tusk.amethyst" : "Amethyst",
   "skins.roundabout.tusk.dark" : "Dark",
   "skins.roundabout.tusk.green" : "Green",
@@ -3962,15 +3963,15 @@
 
 
   "skins.roundabout.emperor.manga": "Manga",
-  "skins.roundabout.emperor.anime": "Anime",
+  "skins.roundabout.emperor.anime": "Part 3",
 
 
   "skins.roundabout.achtung_baby.base": "Has No Form",
 
-  "skins.roundabout.pearl_jam.anime": "Anime",
+  "skins.roundabout.pearl_jam.anime": "Part 4",
   "skins.roundabout.pearl_jam.manga": "Manga",
 
-  "skins.roundabout.whitesnake.anime": "Anime",
+  "skins.roundabout.whitesnake.anime": "Part 6",
   "skins.roundabout.whitesnake.manga": "Manga",
   "skins.roundabout.whitesnake.anime_purple": "Anime Purple",
   "skins.roundabout.whitesnake.anime_green": "Anime Green",
@@ -5094,8 +5095,8 @@
   "config.roundabout.playerTrackingRange.desc": "The range that King Nothing can detect and track players in. Setting this value to -1 can allow King Nothing to track players from any range.",
   "config.roundabout.blockTrackingRangev2.name": "Block Tracking Range",
   "config.roundabout.blockTrackingRangev2.desc": "The range that King Nothing can detect and track blocks in. Higher values WILL cause lag.",
-  "config.roundabout.xRayRangeReductionPercentv2.name": "X-Ray Mode Range Percentage",
-  "config.roundabout.xRayRangeReductionPercentv2.desc": "The percent of your normal tracking range you will have while using X-Ray mode.",
+  "config.roundabout.xRayRangeReductionPercentv3.name": "X-Ray Mode Range Percentage",
+  "config.roundabout.xRayRangeReductionPercentv3.desc": "The percent of your normal tracking range you will have while using X-Ray mode.",
   "config.roundabout.trackingConfigFastToggle.name": "Tracking Config Fast Toggle",
   "config.roundabout.trackingConfigFastToggle.desc": "When enabled, exiting Tracking Config while hovering a button will toggle it.",
 

@@ -1,8 +1,6 @@
 package net.hydra.jojomod.util.config;
 
-import com.google.gson.FieldNamingPolicy;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
+import com.google.gson.*;
 
 import com.mojang.datafixers.util.Pair;
 import net.hydra.jojomod.Roundabout;
@@ -34,6 +32,9 @@ import java.util.Set;
 public abstract class ConfigManager {
     public static final Gson GSON = new GsonBuilder().setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
             .setPrettyPrinting()
+            .create();
+    private static final Gson NETWORK_GSON = new GsonBuilder()
+            .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
             .create();
     private static Path clientConfigPath;
     private static Path localConfigPath;
@@ -880,7 +881,8 @@ public abstract class ConfigManager {
     private static void loadAdvancedConfig() {
         AdvancedConfig config = loadAdvanced();
         validateFields(config);
-        AdvancedConfig.updateServer(config);
+        AdvancedConfig.updateLocal(config);
+        AdvancedConfig.updateServer(config.clone());
         saveAdvacedConfig();
         Roundabout.LOGGER.info("Loaded advanced config");
     }
@@ -955,11 +957,24 @@ public abstract class ConfigManager {
     }
 
     public static String serializeConfig() {
-        return GSON.toJson(Config.getLocalInstance());
+        return NETWORK_GSON.toJson(Config.getLocalInstance());
     }
 
-    public static void deserializeConfig(String serialized) {
-        Config.updateServer(GSON.fromJson(serialized, Config.class));
+    public static String serializeAdvancedConfig() {
+        return NETWORK_GSON.toJson(AdvancedConfig.getLocalInstance());
+    }
+
+    public static void deserializeConfig(String serialized, String advancedSerialized) {
+        Config.updateServer(NETWORK_GSON.fromJson(serialized, Config.class));
+        if (advancedSerialized != null && !advancedSerialized.isEmpty()) {
+            AdvancedConfig.updateServer(NETWORK_GSON.fromJson(advancedSerialized, AdvancedConfig.class));
+            loadBlacklists();
+            loadBlacklists2();
+            loadThrownItemDestructionBlacklist();
+            loadStandArrowPool();
+            loadFoodClear();
+            foodParticleParser();
+        }
     }
 
     private static ClientConfig DEFAULT_CLIENT_CONFIG;
@@ -981,7 +996,8 @@ public abstract class ConfigManager {
     private static AdvancedConfig loadAdvanced() {
         AdvancedConfig loaded = loadAdvanced(new AdvancedConfig(), advancedConfigPath);
         validateFields(loaded);
-        AdvancedConfig.updateServer(loaded);
+        AdvancedConfig.updateLocal(loaded);
+        AdvancedConfig.updateServer(loaded.clone());
 
         DEFAULT_ADVANCED_CONFIG = loaded.clone();
 
@@ -1078,7 +1094,7 @@ public abstract class ConfigManager {
         saveClient(ClientConfig.getLocalInstance(), clientConfigPath);
     }
     public static void saveAdvacedConfig() {
-        saveAdvanced(AdvancedConfig.getInstance(), advancedConfigPath);
+        saveAdvanced(AdvancedConfig.getLocalInstance(), advancedConfigPath);
     }
     public static void saveLocalConfig() {
         validateFields(Config.getLocalInstance());

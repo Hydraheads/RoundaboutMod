@@ -3920,7 +3920,11 @@ public class MainUtil {
                 if (
                         FateTypes.canSeeInTheDark(LE)
                                 ||
-                                (stand instanceof BlackSabbathEntity bse && !bse.isRemoved() && bse.shouldFloat)
+                                (((StandUser) LE).roundabout$getStandPowers() instanceof PowersBlackSabbath pbs &&
+                pbs.selecting)
+                                ||
+                                (((StandUser) LE).roundabout$getStandPowers() instanceof PowersManhattanTransfer pmt &&
+                                        (pmt.isPiloting() || (pmt.visionModeClient && pmt.isActive())))
                                 ||
                                 (Objects.nonNull(stand) && stand instanceof StarPlatinumEntity SE && LE instanceof ServerPlayer PE && SE.getScoping() &&
                                         SE.level().dimensionTypeId() == LE.level().dimensionTypeId())
@@ -3931,9 +3935,7 @@ public class MainUtil {
                 } else {
                     MobEffectInstance ME = LE.getEffect(MobEffects.NIGHT_VISION);
                     if (ME != null && ME.isInfiniteDuration() && ME.getAmplifier() == 20) {
-                        if (!((StandUser) LE).roundabout$getActive()) {
-                            LE.removeEffect(MobEffects.NIGHT_VISION);
-                        }
+                        LE.removeEffect(MobEffects.NIGHT_VISION);
                     }
                 }
             }

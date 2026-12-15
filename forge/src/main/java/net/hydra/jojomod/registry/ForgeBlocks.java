@@ -64,6 +64,9 @@ public class ForgeBlocks {
     public static final RegistryObject<Block> CLIMBING_WIRE = BLOCKS.register("climbing_wire",
             () -> CLIMBING_WIRE_PROPERTIES
     );
+    public static final RegistryObject<Block> WOOD_BRIDGE = BLOCKS.register("wood_bridge",
+            () -> WOOD_BRIDGE_PROPERTIES
+    );
     public static final RegistryObject<Block> FROZEN_DIRT = BLOCKS.register("frozen_dirt",
             () -> FROZEN_DIRT_PROPERTIES
     );
@@ -486,6 +489,8 @@ public class ForgeBlocks {
             () -> BlockEntityType.Builder.of(StereoBlockEntity::new, STEREO.get()).build(Util.fetchChoiceType(References.BLOCK_ENTITY, "stereo")));
     public static final RegistryObject<BlockEntityType<HandBlockEntity>> HAND_BLOCK_ENTITY = BLOCK_ENTITIES.register("hand_block",
             () -> BlockEntityType.Builder.of(HandBlockEntity::new, HAND_BLOCK.get()).build(Util.fetchChoiceType(References.BLOCK_ENTITY, "hand_block")));
+    public static final RegistryObject<BlockEntityType<WoodBridgeBlockEntity>> WOOD_BRIDGE_BLOCK_ENTITY = BLOCK_ENTITIES.register("wood_bridge",
+            () -> BlockEntityType.Builder.of(WoodBridgeBlockEntity::new, WOOD_BRIDGE.get()).build(Util.fetchChoiceType(References.BLOCK_ENTITY, "wood_bridge")));
     public static final RegistryObject<BlockEntityType<StandFireBlockEntity>> STAND_FIRE_BLOCK_ENTITY = BLOCK_ENTITIES.register("stand_fire",
             () -> BlockEntityType.Builder.of(StandFireBlockEntity::new, STAND_FIRE.get()).build(Util.fetchChoiceType(References.BLOCK_ENTITY, "stand_fire")));
     public static final RegistryObject<BlockEntityType<BubbleScaffoldBlockEntity>> BUBBLE_SCAFFOLD_BLOCK_ENTITY = BLOCK_ENTITIES.register("block_scaffold",

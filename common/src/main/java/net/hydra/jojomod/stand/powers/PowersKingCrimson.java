@@ -617,7 +617,7 @@ public class PowersKingCrimson extends BlockGrabPreset {
                 fclone.roundabout$setWidthFactor(((IPlayerEntity)PE).roundabout$getWidthFactor());
             }
 
-            fclone.setVisage(((IPlayerEntity)PE).roundabout$getMaskSlot());
+            fclone.setVisage(((IPlayerEntity)PE).roundabout$getMaskSlot().copy());
             boolean hadSpringLegs = ((StandUser) PE).roundabout$hasSpringLegs();
             boolean hadRibcageTrap = ((StandUser) PE).roundabout$hasRibcageTrap();
             fclone.setPlayer(PE);
