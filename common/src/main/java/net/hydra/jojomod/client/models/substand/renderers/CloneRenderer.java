@@ -148,6 +148,10 @@ public class CloneRenderer<T extends CloneEntity> extends LivingEntityRenderer<T
     @Override
     public ResourceLocation getTextureLocation(T entity) {
 
+        ResourceLocation loc = roundabout$getTextureLocation(entity);
+        if (loc != null){
+            return loc;
+        }
         Player player = entity.getPlayer();
         if (player instanceof AbstractClientPlayer clientPlayer) {
             return clientPlayer.getSkinTextureLocation();
@@ -166,10 +170,6 @@ public class CloneRenderer<T extends CloneEntity> extends LivingEntityRenderer<T
             return skin.texture();
         }
 
-        ResourceLocation loc = roundabout$getTextureLocation(entity);
-        if (loc != null){
-            return loc;
-        }
 
         return DefaultPlayerSkin.getDefaultSkin(uuid.get());
     }
