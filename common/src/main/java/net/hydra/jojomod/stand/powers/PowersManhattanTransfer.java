@@ -29,6 +29,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -344,7 +345,6 @@ public class PowersManhattanTransfer extends NewDashPreset {
     }
     public void switchVisionClient(){
         if (!onCooldown(PowerIndex.SKILL_4) && !isAttackIneptVisually(PowerIndex.SKILL_4,3)) {
-            this.tryPower(PowerIndex.POWER_4, true);
             tryPowerPacket(PowerIndex.POWER_4);
             if (isClient() && visionModeClient) {
                 this.self.playSound(ModSounds.MANHATTAN_VISION_EVENT, 150F, 0.9F);
@@ -365,7 +365,7 @@ public class PowersManhattanTransfer extends NewDashPreset {
     }
     public boolean visionModeClient = false;
     public void switchVision(){
-        if (isClient() && this.self instanceof Player PE) {
+        if (!isClient() && this.self instanceof Player PE) {
 
             if (!visionModeClient) {
                 visionModeClient = true;
@@ -377,6 +377,19 @@ public class PowersManhattanTransfer extends NewDashPreset {
                     PE.displayClientMessage(Component.translatable("text.roundabout.manhattan_transfer.wind_vision_off").withStyle(ChatFormatting.DARK_AQUA), true);
                 }
             }
+            saveDiscAndSync();
+        }
+    }
+    @Override
+    public void addAdditionalSaveData(CompoundTag $$0) {
+        super.addAdditionalSaveData($$0);
+        $$0.putBoolean("visionModeClient",visionModeClient);
+    }
+    @Override
+    public void readAdditionalSaveData(CompoundTag $$0) {
+        super.readAdditionalSaveData($$0);
+        if ($$0.contains("visionModeClient")) {
+            visionModeClient = $$0.getBoolean("visionModeClient");
         }
     }
     public boolean cursorMode = false;

@@ -787,7 +787,7 @@ public class ClientForgeEvents {
                 }
                 return FoliageColor.getDefaultColor();
             }, ForgeBlocks.GE_VINE.get());
-        event.register(WoodBridgeColorHelper::getBlockColor, ModBlocks.WOOD_BRIDGE);
+        //event.register(WoodBridgeColorHelper::getBlockColor, ModBlocks.WOOD_BRIDGE);
     }
 
     @SubscribeEvent

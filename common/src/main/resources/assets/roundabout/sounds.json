@@ -5444,12 +5444,6 @@
       "roundabout:ctr_detach_2"
     ]
   },
-  "ctr_dodge": {
-    "subtitle": "sounds.roundabout.ctr_dodge",
-    "sounds": [
-      "roundabout:ctr_dodge"
-    ]
-  },
   "ctr_life_clutch": {
     "subtitle": "sounds.roundabout.ctr_life_clutch",
     "sounds": [
