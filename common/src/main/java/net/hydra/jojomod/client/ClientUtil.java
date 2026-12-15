@@ -790,7 +790,11 @@ public class ClientUtil {
                 } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.SendConfig.value)) {
                     /**Read in Sent config*/
                     String config = (String)vargs[0];
-                    ClientNetworking.initialize(config);
+                    StringBuilder advancedConfig = new StringBuilder();
+                    for (int i = 1; i < vargs.length; i++) {
+                        advancedConfig.append((String)vargs[i]);
+                    }
+                    ClientNetworking.initialize(config, advancedConfig.toString());
                 } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.PlaySound.value)) {
                     /**Read in Sent config*/
                     int entId = (int) vargs[0];
@@ -2454,6 +2458,10 @@ public class ClientUtil {
                 PW.setAttackTime(0);
                 PW.setActivePowerPhase(PW.getActivePowerPhaseMax());
                 PW.setAttackTimeMax(PowersWhiteAlbum.gap2);
+            }
+        } else if (context == PacketDataIndex.KN_SWITCH_POWERS) {
+            if (player != null && ((StandUser) player).roundabout$getStandPowers() instanceof PowersKingNothing PKN) {
+                PKN.switchPowers();
             }
         }
     } public static void handleSimpleBytePacketS2C(byte context){

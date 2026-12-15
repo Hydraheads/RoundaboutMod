@@ -163,10 +163,10 @@ public class PowersGreenDay extends NewPunchingStand {
     @Override
     public boolean isAttackIneptVisually(byte activeP, int slot) {
         if(slot == 1){
-            return ((this.self.isCrouching() || isHoldingSneak()) && HasMainArm);
+            return ((this.self.isCrouching() || isHoldingSneak()) && HasMainArm && canExecuteMoveWithLevel(4));
         }
         if(slot == 2){
-            return ((this.self.isCrouching() || isHoldingSneak()) && HasOffHand);
+            return ((this.self.isCrouching() || isHoldingSneak()) && HasOffHand && canExecuteMoveWithLevel(3));
         }
         return super.isAttackIneptVisually(activeP, slot);
     }
@@ -2011,26 +2011,25 @@ public class PowersGreenDay extends NewPunchingStand {
             byte Level = ((IPlayerEntity)PE).roundabout$getStandLevel();
             ItemStack goldDisc = ((StandUser)PE).roundabout$getStandDisc();
             boolean bypass = PE.isCreative() || (!goldDisc.isEmpty() && goldDisc.getItem() instanceof MaxStandDiscItem);
-            if (Level > 1 || bypass){
+            if (Level >= 2 || bypass){
                 $$1.add(SAVIOURS);
 
-            } if (Level > 2 || bypass){
+            } if (Level >= 3 || bypass){
                 $$1.add(NIMROD);
 
-            } if (Level > 3 || bypass){
+            } if (Level >= 4 || bypass){
                 $$1.add(TF_CENTURY);
                 $$1.add(GORGONZOLA);
-
-            } if (Level > 4 || bypass){
-                $$1.add(AMERICAN_IDIOT);
-                $$1.add(MOUTH);
-
-            } if (Level > 5 || bypass){
                 $$1.add(CACTUS);
                 $$1.add(LOCACACA);
-            } if (Level > 6 || bypass){
+
+            } if (Level >= 5 || bypass){
+                $$1.add(AMERICAN_IDIOT);
+                $$1.add(MOUTH);
                 $$1.add(BETA);
-            } if (((IPlayerEntity)PE).roundabout$getUnlockedBonusSkin() || bypass){
+
+            }
+            if (((IPlayerEntity)PE).roundabout$getUnlockedBonusSkin() || bypass){
                 $$1.add(SILENCE);;
             }
         }

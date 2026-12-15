@@ -878,10 +878,6 @@ public class Config implements Cloneable {
         public Integer meteorshowerCooldown;
         @IntOption(group = "inherit", value = 200, min = 0, max = 72000)
         public Integer bigmeteorCooldown;
-        @IntOption(group = "inherit", value = 35, min = 0, max = 72000)
-        public Integer bigmeteorDistance;
-        @IntOption(group = "inherit", value = 30, min = 0, max = 72000)
-        public Integer meteorshowerDistance;
         @IntOption(group = "inherit", value = 50, min = 0, max = 72000)
         public Integer standtargetingCooldown;
         @IntOption(group = "inherit", value = 200, min = 0, max = 72000)
@@ -892,6 +888,8 @@ public class Config implements Cloneable {
         public Boolean PWCanonMovesOnly;
         @BooleanOption(group = "inherit", value = false)
         public Boolean PWtrackingmessage;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean bigMeteorDropsNuggetsInWater;
     }
     public static class PurpleHazeSettings {
         @BooleanOption(group = "inherit", value = true)
@@ -1297,9 +1295,9 @@ public class Config implements Cloneable {
         @FloatOption(group = "inherit", value = 64F)
         public Float mobTrackingRange;
         @FloatOption(group = "inherit", value = 32F)
-        public Float blockTrackingRange;
+        public Float blockTrackingRangev2;
         @FloatOption(group = "inherit", value = 33.3F)
-        public Float xRayRangeReductionPercent;
+        public Float xRayRangeReductionPercentv2;
         @FloatOption(group = "inherit", value = 64F, min = -1F)
         public Float playerTrackingRange;
         @IntOption(group = "inherit", value = 2, min = 1)
@@ -1363,9 +1361,9 @@ public class Config implements Cloneable {
         public Integer goldExperienceAttackMultOnMobs;
         @IntOption(group = "inherit", value = 15, min = 0, max = 72000)
         public Integer goldExperienceGuardPoints;
-        @IntOption(group = "inherit", value = 300, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 200, min = 0, max = 72000)
         public Integer goldExperienceCooldownDNA;
-        @IntOption(group = "inherit", value = 160, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
         public Integer goldExperienceCooldownAnimal;
         @IntOption(group = "inherit", value = 400, min = 0, max = 72000)
         public Integer goldExperienceCooldownHeal;
@@ -1375,15 +1373,15 @@ public class Config implements Cloneable {
         public Integer goldExperienceCooldownItemImbue;
         @IntOption(group = "inherit", value = 600, min = 0, max = 72000)
         public Integer goldExperienceCooldownLifePunch;
-        @IntOption(group = "inherit", value = 400, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 240, min = 0, max = 72000)
         public Integer goldExperienceCooldownLifePunchBonemeal;
         @IntOption(group = "inherit", value = 60, min = 0, max = 72000)
         public Integer goldExperienceCooldownVine;
         @IntOption(group = "inherit", value = 300, min = 0, max = 72000)
         public Integer goldExperienceCooldownTree;
-        @IntOption(group = "inherit", value = 240, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 200, min = 0, max = 72000)
         public Integer goldExperienceCooldownBramble;
-        @IntOption(group = "inherit", value = 320, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 280, min = 0, max = 72000)
         public Integer goldExperienceCooldownBush;
         @FloatOption(group = "inherit", value = 1, min = 0, max = 20)
         public Float initialHealBurst;

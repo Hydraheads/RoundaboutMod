@@ -81,12 +81,30 @@ public class BCTroop extends MultipleTypeStand {
 
     protected double directionToWalk = 0;
     protected Vec3 directionToWalkVec3 = Vec3.ZERO;
-    protected double directionToWalkTicks = 0;
+    public int directionToWalkTicks = 0;
 
     public void setDirection(double dir) {
-        directionToWalkTicks = getDirectionToWalkTicks();
+        setDirection(dir, getDirectionToWalkTicks());
+    }
+
+    public void setDirection(double dir, int ticks) {
+        directionToWalkTicks = ticks;
         directionToWalk = dir;
         directionToWalkVec3 = DamageHandler.getRotationVector(0, (float)dir).normalize();
+    }
+
+    public boolean marchForwards = false;
+
+    public void setMarchForwards(double dir) {
+        marchForwards = true;
+        directionToWalkTicks = 0;
+        directionToWalk = dir;
+        directionToWalkVec3 = DamageHandler.getRotationVector(0, (float)dir).normalize();
+    }
+
+    public void stopMarch() {
+        marchForwards = false;
+        getNavigation().stop();
     }
 
     protected boolean haveReachedPosition = true;
@@ -177,6 +195,7 @@ public class BCTroop extends MultipleTypeStand {
     }
 
     protected float getGoToPositionSpeed() { return 1.45f; }
+    protected float getMarchSpeedModifier() { return 0.75f; }
     protected int getDirectionToWalkTicks() { return 30; }
 
     protected void tickPositionSeek() {
@@ -201,11 +220,16 @@ public class BCTroop extends MultipleTypeStand {
     protected void tickWalk() {
         if (directionToWalkTicks > 0) {
             Vec3 currentPos = getPosition(1);
-            Vec3 target = currentPos.add(directionToWalkVec3.scale(1));
+            Vec3 target = currentPos.add(directionToWalkVec3.scale(1.4));
 
             getMoveControl().setWantedPosition(target.x, target.y, target.z, getGoToPositionSpeed());
 
             directionToWalkTicks--;
+        }else if (marchForwards) {
+            Vec3 currentPos = getPosition(1);
+            Vec3 target = currentPos.add(directionToWalkVec3.scale(1.4));
+
+            getMoveControl().setWantedPosition(target.x, target.y, target.z, getMarchSpeedModifier());
         }
     }
 

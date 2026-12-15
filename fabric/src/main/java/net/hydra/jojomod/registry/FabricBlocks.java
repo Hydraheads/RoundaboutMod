@@ -46,6 +46,8 @@ public class FabricBlocks {
     );
     public static final Block CLIMBING_WIRE = registerBlockItemless("climbing_wire", CLIMBING_WIRE_PROPERTIES
     );
+    public static final Block WOOD_BRIDGE = registerBlockItemless("wood_bridge", WOOD_BRIDGE_PROPERTIES
+    );
     public static final Block FROZEN_DIRT = registerBlock("frozen_dirt", FROZEN_DIRT_PROPERTIES
     );
     public static final Block FROZEN_COBBLESTONE = registerBlock("frozen_cobblestone", FROZEN_COBBLESTONE_PROPERTIES
@@ -284,6 +286,8 @@ public class FabricBlocks {
            registerBE("stereo",BlockEntityType.Builder.of(StereoBlockEntity::new, STEREO));
     public static final BlockEntityType<HandBlockEntity> HAND_BLOCK_ENTITY =
            registerBE("hand_block",BlockEntityType.Builder.of(HandBlockEntity::new, HAND));
+    public static final BlockEntityType<WoodBridgeBlockEntity> WOOD_BRIDGE_BLOCK_ENTITY =
+            registerBE("wood_bridge",BlockEntityType.Builder.of(WoodBridgeBlockEntity::new, WOOD_BRIDGE));
     public static final BlockEntityType<StandFireBlockEntity> STAND_FIRE_BLOCK_ENTITY =
             registerBE("stand_fire",BlockEntityType.Builder.of(StandFireBlockEntity::new, STAND_FIRE));
     public static final BlockEntityType<MirrorBlockEntity> MIRROR_BLOCK_ENTITY =
@@ -438,6 +442,7 @@ public class FabricBlocks {
         ModBlocks.AJA_BLOCK = AJA_BLOCK;
         ModBlocks.FROZEN_DIRT = FROZEN_DIRT;
         ModBlocks.CLIMBING_WIRE = CLIMBING_WIRE;
+        ModBlocks.WOOD_BRIDGE = WOOD_BRIDGE;
         ModBlocks.FROZEN_COBBLESTONE = FROZEN_COBBLESTONE;
         ModBlocks.FROZEN_STONE = FROZEN_STONE;
         ModBlocks.FROZEN_DEEPSLATE = FROZEN_DEEPSLATE;
@@ -558,6 +563,7 @@ public class FabricBlocks {
         ModBlocks.CREAM_FIRE = CREAM_FIRE;
         ModBlocks.STEREO_BLOCK_ENTITY = STEREO_BLOCK_ENTITY;
         ModBlocks.HAND_BLOCK_ENTITY = HAND_BLOCK_ENTITY;
+        ModBlocks.WOOD_BRIDGE_BLOCK_ENTITY = WOOD_BRIDGE_BLOCK_ENTITY;
         ModBlocks.STAND_FIRE_BLOCK_ENTITY = STAND_FIRE_BLOCK_ENTITY;
         ModBlocks.MIRROR_BLOCK_ENTITY = MIRROR_BLOCK_ENTITY;
         ModBlocks.BUBBLE_SCAFFOLD_BLOCK_ENTITY = BUBBLE_SCAFFOLD_BLOCK_ENTITY;

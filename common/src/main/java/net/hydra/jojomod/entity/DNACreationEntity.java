@@ -135,6 +135,11 @@ public class DNACreationEntity extends LivingEntity {
     }
 
     @Override
+    public boolean canBreatheUnderwater() {
+        return true;
+    }
+
+    @Override
     public HumanoidArm getMainArm() {
         return null;
     }

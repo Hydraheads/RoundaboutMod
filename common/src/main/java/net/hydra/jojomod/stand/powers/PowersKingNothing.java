@@ -23,7 +23,6 @@ import net.hydra.jojomod.entity.projectile.GasolineCanEntity;
 import net.hydra.jojomod.entity.projectile.KnifeEntity;
 import net.hydra.jojomod.entity.projectile.MatchEntity;
 import net.hydra.jojomod.entity.stand.FollowingStandEntity;
-import net.hydra.jojomod.entity.stand.KillerQueenEntity;
 import net.hydra.jojomod.entity.stand.KingNothingEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.entity.substand.TrackingCloudEntity;
@@ -40,7 +39,6 @@ import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
-import net.hydra.jojomod.util.config.ClientConfig;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.ChatFormatting;
@@ -660,7 +658,7 @@ public class PowersKingNothing extends NewDashPreset {
         if (key != null) {
             Component specialKey = key.getTranslatedKeyMessage();
             specialKey = fixKey(specialKey);
-            if (ConfigManager.getClientConfig().useOldKeybindIndicator) {
+            if (ConfigManager.getClientConfig().useOldKeybindIndicatorv2) {
                 context.pose().pushPose();
                 context.pose().translate(0f, 0f, 200f);
                 context.drawString(renderer, specialKey, x-1, y+11, 0xffffff, true);
@@ -736,7 +734,7 @@ public class PowersKingNothing extends NewDashPreset {
 
             }
             context.setColor(1f, 1f, 1f, 0.9f);
-            if (!ConfigManager.getClientConfig().useOldKeybindIndicator && buttonType != -1) {
+            if (!ConfigManager.getClientConfig().useOldKeybindIndicatorv2 && buttonType != -1) {
                 int extra = buttonType % 16;
                 int offsetX = ((buttonType - extra) / 16) * 46;
 
@@ -745,7 +743,7 @@ public class PowersKingNothing extends NewDashPreset {
         }
         else {
             context.renderItem(block, x + 1, y + 1);
-            if (!ConfigManager.getClientConfig().useOldKeybindIndicator && buttonType != -1) {
+            if (!ConfigManager.getClientConfig().useOldKeybindIndicatorv2 && buttonType != -1) {
                 int extra = buttonType % 16;
                 int offsetX = ((buttonType - extra) / 16) * 46;
 
@@ -2360,6 +2358,32 @@ public class PowersKingNothing extends NewDashPreset {
         }
     }
 
+    @Override
+    public void onPowerSwitch() {
+        super.onPowerSwitch();
+        this.dimension = getSelf().level().dimension();
+        switchPowers();
+        if (getSelf() instanceof Player PE) {
+            S2CPacketUtil.sendSimpleByteToClientPacket(PE, PacketDataIndex.KN_SWITCH_POWERS);
+        }
+    }
+
+    public void switchPowers() {
+        if (isPhasing()) {
+            animateStand(StandEntity.IDLE);
+        }
+        this.isOut = false;
+        this.trackedItem = null;
+        this.foundItemYet = false;
+        this.highlightEntities.clear();
+        this.highlightBPosses.clear();
+        this.isTrackingMemorizedScent = false;
+        if (trackingCloud != null) {
+            this.trackingCloud.discard();
+            this.trackingCloud = null;
+        }
+    }
+
     public boolean formPredict() {
         if (!isClient()) {
             ItemStack stack = this.getSelf().getMainHandItem();
@@ -2618,11 +2642,11 @@ public class PowersKingNothing extends NewDashPreset {
         float range = switch (getMemorizedScentType()) {
             case TrackingCloudEntity.PLAYER -> ClientNetworking.getAppropriateConfig().kingNothingSettings.playerTrackingRange;
             case TrackingCloudEntity.MOB -> ClientNetworking.getAppropriateConfig().kingNothingSettings.mobTrackingRange;
-            case TrackingCloudEntity.BLOCK -> ClientNetworking.getAppropriateConfig().kingNothingSettings.blockTrackingRange;
+            case TrackingCloudEntity.BLOCK -> ClientNetworking.getAppropriateConfig().kingNothingSettings.blockTrackingRangev2;
             default -> throw new IllegalStateException("Unexpected value: " + getMemorizedScentType());
         };
         if (isxRayMode() || isOre) {
-            range *= ClientNetworking.getAppropriateConfig().kingNothingSettings.xRayRangeReductionPercent / 100;
+            range *= ClientNetworking.getAppropriateConfig().kingNothingSettings.xRayRangeReductionPercentv2 / 100;
         }
         return range;
     }
