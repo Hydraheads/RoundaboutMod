@@ -156,7 +156,7 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
         this(ModEntities.PW_BIG_METEOR, $$1.getX(), $$1.getEyeY() - 0.1F, $$1.getZ(), $$2);
         this.setOwner($$1);
     }
-    private static final int MAX_BLOCKS_DISINTEGRATED = 150;
+    private static final int MAX_BLOCKS_DISINTEGRATED = 90;
     private int blocksDisintegrated = 0;
     private boolean missedPlayer = false;
     private boolean disintegrationSoundPlayed = false;
@@ -504,7 +504,7 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
         Vec3 movementDir = this.getDeltaMovement().normalize();
         double approachDot = movementDir.dot(toUser);
 
-        if (approachDot <= 0.0D) {
+        if (approachDot <= 0.5D) {
             explodeAndIgnite();
             return;
         }
@@ -520,7 +520,6 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
         }
 
         BlockPos center = this.blockPosition();
-        System.out.println(blocksDisintegrated);
 
         if (!isProtectedBlock(state, pos)) {
             for (BlockPos radPos : BlockPos.betweenClosed(

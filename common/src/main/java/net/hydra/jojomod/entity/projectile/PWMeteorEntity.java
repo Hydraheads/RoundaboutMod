@@ -676,7 +676,7 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
                     }
                     MainUtil.makeBleed(LE, 1, 100, gotten);
 
-                    LE.setSecondsOnFire(4);
+                    LE.setSecondsOnFire(1);
                 }
             }
         }

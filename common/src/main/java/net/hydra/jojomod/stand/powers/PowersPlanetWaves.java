@@ -638,7 +638,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         meteor.setOwner(this.self);
 
         boolean targetingActive = instandtargeting();
-        meteor.setCraterMultiplier(targetingActive ? 1.35F : 1.0F);
+        meteor.setCraterMultiplier(targetingActive ? 0.65F : 0.55F);
         meteor.shoot(direction.x, direction.y, direction.z, 1.8F, 0.0F);
         meteor.shootDirection = new Vec3(direction.x, direction.y, direction.z);
         PowerTypes.copyPlaneOfExisting(self,meteor);
@@ -1164,28 +1164,48 @@ public class PowersPlanetWaves extends NewDashPreset {
                 double tpX = standTargetPos.x;
                 double tpY = standTargetPos.y;
                 double tpZ = standTargetPos.z;
+                float direction = this.whichWayShouldItRotate();
 
                 if (standHitDirection == net.minecraft.core.Direction.UP) {
-                    tpY += 0.3;
+                    tpY += 0.2;
                     if (standApproachDir != null) {
-                        double offsetDist = 0.75; // 1.0 = mob más alejado del stand
-                        tpX += standApproachDir.x * offsetDist;
-                        tpZ += standApproachDir.z * offsetDist;
+                        double offsetDist = 0.65;
+                        double shouldOffsetX = direction == 0 || direction == 180 ? 0 : offsetDist;
+                        double shouldOffsetZ = direction == 90 || direction == -90 ? 0 : offsetDist;
+                        tpX += standApproachDir.x * shouldOffsetX;
+                        tpZ += standApproachDir.z * shouldOffsetZ;
                     }
                 } else if (standHitDirection == net.minecraft.core.Direction.DOWN) {
                     tpY -= 2.0;
 
                     if (standApproachDir != null) {
-                        double offsetDist = 0.75;
-                        tpX += standApproachDir.x * offsetDist;
-                        tpZ += standApproachDir.z * offsetDist;
+                        double offsetDist = 0.65;
+                        double shouldOffsetX = direction == 0 || direction == 180 ? 0 : offsetDist;
+                        double shouldOffsetZ = direction == 90 || direction == -90 ? 0 : offsetDist;
+                        tpX += standApproachDir.x * -shouldOffsetX;
+                        tpZ += standApproachDir.z * -shouldOffsetZ;
                     }
                 }else {
-                    tpY += 0.3;
+                    tpY += 0.35;
                     if (standApproachDir != null) {
-                        double offsetDist = 1.5;
-                        tpX += standApproachDir.x * offsetDist;
-                        tpZ += standApproachDir.z * offsetDist;
+                        double offsetDist = 0.1;
+                        double shouldOffsetX = offsetDist;
+                        double shouldOffsetZ = offsetDist;
+                        if(standHitDirection == Direction.NORTH){
+                            shouldOffsetX = 0;
+                            shouldOffsetZ = -0.34;
+                        } else if (standHitDirection == Direction.SOUTH){
+                            shouldOffsetX = 0;
+                            shouldOffsetZ = 0.34;
+                        } else if(standHitDirection == Direction.WEST){
+                            shouldOffsetX = 0.34;
+                            shouldOffsetZ = 0;
+                        } else if (standHitDirection == Direction.EAST){
+                            shouldOffsetX = -0.34;
+                            shouldOffsetZ = 0;
+                        }
+                        tpX += standApproachDir.x * shouldOffsetX;
+                        tpZ += standApproachDir.z * shouldOffsetZ;
                     }
                 }
 
