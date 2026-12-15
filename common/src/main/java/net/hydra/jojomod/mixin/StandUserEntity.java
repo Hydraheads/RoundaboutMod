@@ -4169,7 +4169,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 return;
             }
         }
-        if (!$$0.isIndirect()) {
+        if (!($$0.getDirectEntity() instanceof StandArrowEntity || this.hasEffect(ModEffects.STAND_VIRUS))) {
             FateTypes.vampireKillDropAnimal($$0.getEntity(), this);
         }
     }
