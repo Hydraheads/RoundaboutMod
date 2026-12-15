@@ -83,6 +83,8 @@ public class BCSoldier extends BCTroop {
     private boolean hasParachuteOff = false;
     private boolean wasParachuteOff = false;
 
+    public int formationSummonTicks = 0;
+
     @Override
     public void setupAnimationStates() {
         //super.setupAnimationStates();
@@ -128,9 +130,11 @@ public class BCSoldier extends BCTroop {
         super.tick();
         hasParachuteOff = !onGround() && !(isInWater() || isInLava()) && !isDisplay;
 
-        if (hasParachuteOff && !wasParachuteOff) {
+        if (hasParachuteOff && !wasParachuteOff && formationSummonTicks <= 0) {
             level().playSound(null, blockPosition(), ModSounds.BC_PARACHUTE_OPEN_EVENT, SoundSource.AMBIENT, 0.5f, 1.0f);
         }
+
+        if (formationSummonTicks > 0) {formationSummonTicks--;}
 
         wasParachuteOff = hasParachuteOff;
 

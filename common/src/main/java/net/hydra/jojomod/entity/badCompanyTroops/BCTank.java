@@ -30,7 +30,8 @@ public class BCTank extends BCTroop{
     private static final EntityDataAccessor<Boolean> IS_MINING = SynchedEntityData.defineId(BCTank.class, EntityDataSerializers.BOOLEAN);
 
 
-    protected int getDirectionToWalkTicks() { return 50; }
+    protected float getGoToPositionSpeed() { return 1.55f; }
+    protected int getDirectionToWalkTicks() { return 45; }
 
     public static final byte
             IDLE = 0;

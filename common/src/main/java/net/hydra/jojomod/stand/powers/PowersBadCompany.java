@@ -512,9 +512,11 @@ public class PowersBadCompany extends NewDashPreset {
 
         Vec3 pos = self.position();
 
+        float rotation = ((self.getYHeadRot()+180) % 360 ) * ((float)Math.PI / 180);
+
         for (String tag : activeFormationPositions.keySet()) {
             int id = activeFormationPositions.get(tag) ;
-            Vec3 targetPosition = pos.add(getFormationPositionFromTag(tag));
+            Vec3 targetPosition = pos.add(getFormationPositionFromTag(tag).yRot(-rotation));
 
             BCTroop troop = null;
 
@@ -525,6 +527,7 @@ public class PowersBadCompany extends NewDashPreset {
                     infantrymen.remove(0);
                 }else {
                     soldier = spawnSoldier(false, false);
+                    soldier.formationSummonTicks = 3;
                 }
                 troop = soldier;
             }else if (id == 2) {
@@ -534,6 +537,7 @@ public class PowersBadCompany extends NewDashPreset {
                     infantry_bundle.remove(0);
                 }else {
                     soldier = spawnSoldier(true, false);
+                    soldier.formationSummonTicks = 3;
                 }
                 troop = soldier;
             }else if (id == 3) {
@@ -923,6 +927,7 @@ public class PowersBadCompany extends NewDashPreset {
 
     private Vec3 translatePos(int x, int y) {
         float formationScale = 1.05f;
+
         return new Vec3(((float) x / 22.0f) * formationScale, 0, ((float) y / 22.0f) * formationScale);
     }
 
