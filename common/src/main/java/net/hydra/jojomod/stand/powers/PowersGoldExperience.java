@@ -4782,7 +4782,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
             return true;
         }
         // item imbue
-        if (slot == 4 && isHoldingSneak() && !isHoldingItem()) {
+        if (slot == 4 && isHoldingSneak() && !isHoldingItem() && canExecuteMoveWithLevel(getItemImbueLevel())) {
             return true;
         }
         return super.isAttackIneptVisually(activeP, slot);

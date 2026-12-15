@@ -3009,7 +3009,7 @@ public class PowersKillerQueen extends NewPunchingStand {
     public void contactDetonate(Entity ent) {
         setBombEntityAndSync(ent);
         syncBombStatus(ARROW_CONTACT);
-        
+
         if (this.isContactModeEnabled()) {
             if (this.detonateTimer == -1) {
                 detonate();

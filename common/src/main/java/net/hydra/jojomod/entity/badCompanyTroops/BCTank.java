@@ -23,14 +23,15 @@ public class BCTank extends BCTroop{
 
     public static AttributeSupplier.Builder createStandAttributes() {
         return Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED,
-                0.12F).add(Attributes.MAX_HEALTH, 12.0).add(Attributes.ATTACK_DAMAGE, 7.0);
+                0.12F).add(Attributes.MAX_HEALTH, .0).add(Attributes.ATTACK_DAMAGE, 7.0);
     }
 
     private static final EntityDataAccessor<Byte> CURRENT_ANIM = SynchedEntityData.defineId(BCTank.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> IS_MINING = SynchedEntityData.defineId(BCTank.class, EntityDataSerializers.BOOLEAN);
 
 
-    protected int getDirectionToWalkTicks() { return 50; }
+    protected float getGoToPositionSpeed() { return 1.55f; }
+    protected int getDirectionToWalkTicks() { return 45; }
 
     public static final byte
             IDLE = 0;

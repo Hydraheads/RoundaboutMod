@@ -2455,6 +2455,10 @@ public class ClientUtil {
                 PW.setActivePowerPhase(PW.getActivePowerPhaseMax());
                 PW.setAttackTimeMax(PowersWhiteAlbum.gap2);
             }
+        } else if (context == PacketDataIndex.KN_SWITCH_POWERS) {
+            if (player != null && ((StandUser) player).roundabout$getStandPowers() instanceof PowersKingNothing PKN) {
+                PKN.switchPowers();
+            }
         }
     } public static void handleSimpleBytePacketS2C(byte context){
         LocalPlayer player = Minecraft.getInstance().player;

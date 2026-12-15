@@ -105,10 +105,11 @@ public class PowersBadCompany extends NewDashPreset {
         tag.putInt("killedTanks", killedTanks);
         tag.putInt("killedPlanes", killedPlanes);
 
-
         tag.putInt("regenInfantryMenTicks", regenInfantryMenTicks);
         tag.putInt("regenTanksTicks", regenTanksTicks);
         tag.putInt("regenPlanesTicks", regenPlanesTicks);
+
+        tag.putString("lastAccessedFormation", lastAccessedFormation);
     }
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
@@ -122,6 +123,8 @@ public class PowersBadCompany extends NewDashPreset {
         if (tag.contains("regenInfantryMenTicks")) { regenInfantryMenTicks = tag.getInt("regenInfantryMenTicks"); }
         if (tag.contains("regenTanksTicks")) { regenTanksTicks = tag.getInt("regenTanksTicks"); }
         if (tag.contains("regenPlanesTicks")) { regenPlanesTicks = tag.getInt("regenPlanesTicks"); }
+
+        if (tag.contains("lastAccessedFormation")) { lastAccessedFormation = tag.getString("lastAccessedFormation"); }
 
     }
 
@@ -255,7 +258,13 @@ public class PowersBadCompany extends NewDashPreset {
     public void renderIcons(GuiGraphics context, int x, int y) {
 
         if (isHoldingSneak()) {
-            setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
+            if (isInfantryMen()) {
+                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TROOP_WALK, PowerIndex.SKILL_1_SNEAK);
+            }else if (isHelicopter()){
+                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_PLANE_WALK, PowerIndex.SKILL_1_SNEAK);
+            }else if (isTank()) {
+                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TANK_WALK, PowerIndex.SKILL_1_SNEAK);
+            }
         }else {
             if (isInfantryMen()) {
                 setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TROOP_SELECTED, PowerIndex.SKILL_1);
@@ -346,23 +355,17 @@ public class PowersBadCompany extends NewDashPreset {
         switch (context)
         {
             case SKILL_1_NORMAL -> { modeSwitchClient(); }
-            case SKILL_1_CROUCH -> {
-                
-            }
-            case SKILL_2_NORMAL-> {
-                sendTroopClient(currentMode);
-            }
+            case SKILL_1_CROUCH -> { walkForwardsClien(); }
+
+            case SKILL_2_NORMAL-> { sendTroopClient(currentMode); }
             case SKILL_2_CROUCH-> {
                 if (isInfantryMen()) { sendTroopClient(BUNDLE); }
 
                 if (isTank()) { selectOrUnselectTank(); }
             }
-            case SKILL_3_NORMAL -> {
-                dash();
-            }
-            case SKILL_4_NORMAL -> {
-                openBadCompanyDefense();
-            }
+
+            case SKILL_3_NORMAL -> { dash(); }
+            case SKILL_4_NORMAL -> { openBadCompanyDefense(); }
         }
     }
 
@@ -383,9 +386,7 @@ public class PowersBadCompany extends NewDashPreset {
         }
     }
 
-    protected Byte getSummonSound() {
-        return SoundIndex.SUMMON_SOUND;
-    }
+    protected Byte getSummonSound() { return SoundIndex.SUMMON_SOUND; }
 
     @Override
     public SoundEvent getSoundFromByte(byte soundChoice) {
@@ -448,6 +449,56 @@ public class PowersBadCompany extends NewDashPreset {
             pl.displayClientMessage(Component.translatable("text.roundabout.bc_troop_select_"+currentMode).withStyle(ChatFormatting.GREEN), true);
         }
     }
+
+    HashSet<BCTroop> lastWalkedForwardsTroops = new HashSet<>();
+
+    public void walkForwards(){
+
+        if (lastWalkedForwardsTroops == null) { lastWalkedForwardsTroops = new HashSet<>(); }
+
+        boolean toggleCheck = false;
+
+        if (!lastWalkedForwardsTroops.isEmpty()) {
+            for (BCTroop t : lastWalkedForwardsTroops) {
+                if (t.marchForwards) {
+                    t.stopMarch();
+                    toggleCheck = true;
+                }
+            }
+            lastWalkedForwardsTroops.clear();
+        }
+
+
+
+        if (toggleCheck) { return; }
+
+        setCooldown(PowerIndex.SKILL_1_SNEAK,9);
+
+        HashSet<BCTroop> targets = new HashSet<>();
+        initActiveTroops();
+        for (BCTroop troop : activeTroops) {
+            if (isInfantryMen() && troop instanceof BCSoldier) {
+                targets.add(troop);
+            }else if (isTank() && troop instanceof BCTank) {
+                targets.add(troop);
+            }
+        }
+        if (!targets.isEmpty()) {
+            double rot = (this.getSelf().getYHeadRot() % 360);
+            targets.forEach((t) ->  t.setMarchForwards(rot));
+            lastWalkedForwardsTroops = targets;
+        }
+
+    }
+
+    private void walkForwardsClien(){
+        if (!onCooldown(PowerIndex.SKILL_1_SNEAK)){
+            this.self.playSound(ModSounds.JUSTICE_SELECT_EVENT, 0.8F, 1.0F);
+            setCooldown(PowerIndex.SKILL_1_SNEAK,10);
+            tryPowerPacket(PowerIndex.POWER_1_SNEAK);
+        }
+    }
+
     private void openBadCompanyDefense() { ClientUtil.openBadCompanyDefenseScreen(); }
 
     public void sendTroopClient(int id) {
@@ -474,7 +525,6 @@ public class PowersBadCompany extends NewDashPreset {
     }
 
     public void formationActivateClient(String formation) {
-        activeFormation = formation;
         C2SPacketUtil.badCompanyFormation(formation);
     }
 
@@ -500,11 +550,8 @@ public class PowersBadCompany extends NewDashPreset {
 
         for (BCTroop troop : activeTroops) {
             if (troop instanceof BCSoldier BCS) {
-                if (BCS.getBundle()) {
-                    infantry_bundle.add(BCS);
-                }else {
-                    infantrymen.add(BCS);
-                }
+                if (BCS.getBundle()) { infantry_bundle.add(BCS); }
+                else { infantrymen.add(BCS); }
             }else if (troop instanceof BCTank T) {
                 tank.add(T);
             }
@@ -512,9 +559,11 @@ public class PowersBadCompany extends NewDashPreset {
 
         Vec3 pos = self.position();
 
+        float rotation = ((self.getYHeadRot()+180) % 360 ) * ((float)Math.PI / 180);
+
         for (String tag : activeFormationPositions.keySet()) {
             int id = activeFormationPositions.get(tag) ;
-            Vec3 targetPosition = pos.add(getFormationPositionFromTag(tag));
+            Vec3 targetPosition = pos.add(getFormationPositionFromTag(tag).yRot(-rotation));
 
             BCTroop troop = null;
 
@@ -525,6 +574,7 @@ public class PowersBadCompany extends NewDashPreset {
                     infantrymen.remove(0);
                 }else {
                     soldier = spawnSoldier(false, false);
+                    soldier.formationSummonTicks = 3;
                 }
                 troop = soldier;
             }else if (id == 2) {
@@ -534,6 +584,7 @@ public class PowersBadCompany extends NewDashPreset {
                     infantry_bundle.remove(0);
                 }else {
                     soldier = spawnSoldier(true, false);
+                    soldier.formationSummonTicks = 3;
                 }
                 troop = soldier;
             }else if (id == 3) {
@@ -560,6 +611,7 @@ public class PowersBadCompany extends NewDashPreset {
     }
     public void setLastAccessedFormation(String formation){
         lastAccessedFormation = formation;
+        saveDiscAndSync();
     }
     public String getLastUsedFormation() {
         return lastAccessedFormation;
@@ -696,13 +748,13 @@ public class PowersBadCompany extends NewDashPreset {
 
     public boolean tryTripleIntPower(int move, boolean forced, int x, int y, int z) {
 
-
         return super.tryTripleIntPower(move, forced, x, y, z);
     }
 
     @Override
     public boolean setPowerOther(int move, int lastMove) {
         if (move == PowerIndex.POWER_1) { modeSwitch(); }
+        if (move == PowerIndex.POWER_1_SNEAK) { walkForwards(); }
 
         return super.setPowerOther(move, lastMove);
     }
@@ -923,6 +975,7 @@ public class PowersBadCompany extends NewDashPreset {
 
     private Vec3 translatePos(int x, int y) {
         float formationScale = 1.05f;
+
         return new Vec3(((float) x / 22.0f) * formationScale, 0, ((float) y / 22.0f) * formationScale);
     }
 

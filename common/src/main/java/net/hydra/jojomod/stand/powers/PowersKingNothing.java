@@ -2358,6 +2358,32 @@ public class PowersKingNothing extends NewDashPreset {
         }
     }
 
+    @Override
+    public void onPowerSwitch() {
+        super.onPowerSwitch();
+        this.dimension = getSelf().level().dimension();
+        switchPowers();
+        if (getSelf() instanceof Player PE) {
+            S2CPacketUtil.sendSimpleByteToClientPacket(PE, PacketDataIndex.KN_SWITCH_POWERS);
+        }
+    }
+
+    public void switchPowers() {
+        if (isPhasing()) {
+            animateStand(StandEntity.IDLE);
+        }
+        this.isOut = false;
+        this.trackedItem = null;
+        this.foundItemYet = false;
+        this.highlightEntities.clear();
+        this.highlightBPosses.clear();
+        this.isTrackingMemorizedScent = false;
+        if (trackingCloud != null) {
+            this.trackingCloud.discard();
+            this.trackingCloud = null;
+        }
+    }
+
     public boolean formPredict() {
         if (!isClient()) {
             ItemStack stack = this.getSelf().getMainHandItem();
