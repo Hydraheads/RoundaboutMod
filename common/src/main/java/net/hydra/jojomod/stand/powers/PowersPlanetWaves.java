@@ -692,7 +692,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         meteor.setOwner(this.self);
         meteor.griefing = inmeteorgriefing();
         boolean targetingActive = instandtargeting();
-        meteor.setCraterMultiplier(targetingActive ? 0.65F : 0.55F);
+        meteor.setCraterMultiplier(targetingActive ? 0.9F : 0.7F);
         meteor.shoot(direction.x, direction.y, direction.z, 1.8F, 0.0F);
         meteor.shootDirection = new Vec3(direction.x, direction.y, direction.z);
         PowerTypes.copyPlaneOfExisting(self,meteor);
