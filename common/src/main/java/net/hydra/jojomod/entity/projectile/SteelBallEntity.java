@@ -348,6 +348,14 @@ public class SteelBallEntity extends AbstractArrow {
             }
         }
 
+        if (!this.level().isClientSide && isReconstructingThrowEnabled() && !isEarthImpactEnabled()) {
+            if (tryReconstructWallBridge(hitResult)) {
+                this.playSound(SoundEvents.STONE_PLACE, 1.2F, 0.9F);
+                this.dealtDamage = true;
+                return;
+            }
+        }
+
         if (getFlightThrowType() != SpinGeneralPowers.THROW_STRAIGHT || bounceCount >= MAX_BOUNCES) {
             if (getFlightThrowType() == SpinGeneralPowers.THROW_BOOMERANG) {
                 this.boomerangWallReset = true;
@@ -1507,6 +1515,115 @@ public class SteelBallEntity extends AbstractArrow {
         return true;
     }
 
+    private static final int MAX_WALL_BRIDGE_LENGTH = 10;
+
+    private boolean tryReconstructWallBridge(BlockHitResult hitResult) {
+        if (!this.level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)) {
+            return false;
+        }
+
+        BlockPos hitPos = hitResult.getBlockPos().immutable();
+        BlockState hitState = this.level().getBlockState(hitPos);
+        if (hitState.isAir() || !hitState.getFluidState().isEmpty()) {
+            return false;
+        }
+
+        Entity owner = this.getOwner();
+        Direction hitFace = hitResult.getDirection();
+        Direction extendDir = hitFace.getAxis().isHorizontal()
+                ? hitFace
+                : this.getDirection().getOpposite();
+
+        // get possible bridge positions
+        List<BlockPos> targetPositions = new ArrayList<>();
+        for (int step = 1; step <= MAX_WALL_BRIDGE_LENGTH; step++) {
+            BlockPos bridgePos = hitPos.relative(extendDir, step);
+            BlockState existing = this.level().getBlockState(bridgePos);
+
+            if (!existing.isAir() && !existing.canBeReplaced()) {
+                break;
+            }
+            if (owner instanceof Player player
+                    && !MainUtil.canPlaceOnClaim(player, new BlockHitResult(Vec3.atCenterOf(bridgePos), extendDir, bridgePos, false))) {
+                break;
+            }
+            targetPositions.add(bridgePos);
+        }
+
+        if (targetPositions.isEmpty()) {
+            return false;
+        }
+
+        // start gathering blocks around the place
+        Set<BlockPos> targetSet = new HashSet<>(targetPositions);
+        List<BlockPos> candidates = new ArrayList<>();
+        int searchRadius = 3;
+
+        for (BlockPos pos : BlockPos.betweenClosed(
+                hitPos.offset(-searchRadius, -1, -searchRadius),
+                hitPos.offset(searchRadius, searchRadius, searchRadius))) {
+            BlockPos immutable = pos.immutable();
+            if (immutable.equals(hitPos) || targetSet.contains(immutable)) {
+                continue;
+            }
+
+            BlockState state = this.level().getBlockState(immutable);
+            if (state.isAir() || !state.getFluidState().isEmpty() || state.canBeReplaced() || state.hasBlockEntity()) {
+                continue;
+            }
+            if (!Block.isShapeFullBlock(state.getCollisionShape(this.level(), immutable))) {
+                continue;
+            }
+            if (!canIronLevelBreak(immutable, state, owner)) {
+                continue;
+            }
+
+            candidates.add(immutable);
+        }
+
+        if (candidates.isEmpty()) {
+            return false;
+        }
+
+        candidates.sort(Comparator
+                .comparingDouble((BlockPos p) -> p.distSqr(hitPos) + (p.getY() < hitPos.getY() ? 4.0D : 0.0D)));
+
+        int bridgeCount = Math.min(targetPositions.size(), candidates.size());
+
+        // drag blocks to the position thing
+        for (int i = 0; i < bridgeCount; i++) {
+            BlockPos sourcePos = candidates.get(i);
+            BlockPos targetPos = targetPositions.get(i);
+            BlockState sourceState = this.level().getBlockState(sourcePos);
+
+            if (this.level() instanceof ServerLevel) {
+                Vec3 srcCenter = Vec3.atCenterOf(sourcePos);
+                sendParticlesIfPossible(this, this.level(),
+                        new BlockParticleOption(ParticleTypes.BLOCK, sourceState),
+                        srcCenter.x, srcCenter.y, srcCenter.z,
+                        6, 0.2D, 0.2D, 0.2D, 0.15D);
+            }
+
+            this.level().setBlock(sourcePos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+
+            ReturningObjectEntity ret = new ReturningObjectEntity(
+                    ModEntities.RETURNING_OBJECT,
+                    this.level(),
+                    targetPos,
+                    targetPos,
+                    targetPos
+            );
+            ret.setPos(sourcePos.getX() + 0.5D, sourcePos.getY() + 0.5D, sourcePos.getZ() + 0.5D);
+            ret.setState(sourceState);
+            ret.setLifetime(i * 2);
+
+            this.level().addFreshEntity(ret);
+        }
+
+        this.level().gameEvent(this, GameEvent.BLOCK_CHANGE, hitPos);
+        return true;
+    }
+
     // reconstructing throw end
 
     @Override
@@ -1625,6 +1742,9 @@ public class SteelBallEntity extends AbstractArrow {
     }
     public boolean isReconstructingThrowEnabled() {
         return SpinThrowOptions.RECONSTRUCTING_THROW.isEnabled(getThrowConfigMask());
+    }
+    public boolean isEarthImpactEnabled() {
+        return SpinThrowOptions.EARTH_IMPACT.isEnabled(getThrowConfigMask());
     }
 
     protected byte getFlightThrowType() {
