@@ -292,7 +292,7 @@ public class BadCompanyTankMisselEntity extends AbstractArrow  implements ITrail
         }
 
 
-        float damage =  0.85f;
+        float damage =  0.45f;
 
 
         if ($$1.hurt($$5,damage)) {

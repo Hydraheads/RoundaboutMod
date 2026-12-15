@@ -29,8 +29,10 @@ public class BCTank extends BCTroop{
     private static final EntityDataAccessor<Byte> CURRENT_ANIM = SynchedEntityData.defineId(BCTank.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> IS_MINING = SynchedEntityData.defineId(BCTank.class, EntityDataSerializers.BOOLEAN);
 
+    public Vec3 miningTarget = Vec3.ZERO;
 
     protected float getGoToPositionSpeed() { return 1.55f; }
+    protected float getMarchSpeedModifier() { return 0.85f; }
     protected int getDirectionToWalkTicks() { return 45; }
 
     public static final byte
@@ -67,16 +69,21 @@ public class BCTank extends BCTroop{
     @Override
     public void tick() {
         super.tick();
-
     }
 
-    public float getMaxShootDistance() { return 5.5F; }
+    public boolean performAttack() {
+        if (getIsMining()){ return shootAtPosition(miningTarget); }
+        return super.performAttack();
+    }
+
+    public float getMaxShootDistance() { return 5.25F; }
 
     public void shootSingleBulletAtPosition(Vec3 positionShoot, Vec3 targetPosition) {
         BadCompanyTankMisselEntity bullet = new BadCompanyTankMisselEntity(level(), getUser());
         level().addFreshEntity(bullet);
         bullet.absMoveTo(positionShoot.x, positionShoot.y, positionShoot.z);
         bullet.setInitialPos(positionShoot);
+        bullet.setIsMiningBullet(getIsMining());
         bullet.setMaxDistance(getMaxShootDistance());
         bullet.shoot(targetPosition.x - positionShoot.x, targetPosition.y - positionShoot.y, targetPosition.z - positionShoot.z, 3.5F, 1.25F);
         level().playSound(null, this.blockPosition(), getFireSound(), SoundSource.PLAYERS, getFireSoundVolume(), getFireSoundPitch());
@@ -85,8 +92,8 @@ public class BCTank extends BCTroop{
     public SoundEvent getFireSound() { return ModSounds.BC_BUNDLE_SHOT_EVENT; }
 
     public float getFireSoundVolume() { return 1.2F; }
-    public int getFireCooldownMax() { return 18; }
+    public int getFireCooldownMax() { return 22; }
     public float getFireSoundPitch() { return 1f; }
-    protected int getRechargeTime() { return 90; }
+    protected int getRechargeTime() { return 70; }
     public int getBulletsAmount() { return 8; }
 }
