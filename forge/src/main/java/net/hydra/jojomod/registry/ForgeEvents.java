@@ -1028,7 +1028,7 @@ public class ForgeEvents {
         ModEffects.VIRUS_IMMUNITY = ForgeEffects.VIRUS_IMMUNITY.get();
 
         ModEffects.RECONSTRUCTION = ForgeEffects.RECONSTRUCTION.get();
-
+        ModEffects.ATAXIA = ForgeEffects.ATAXIA.get();
 
         ModEntities.VAN_GOUGH_PAINTING = ForgeEntities.VAN_GOUGH_PAINTING.get();
         ModEntities.MONA_LISA_PAINTING = ForgeEntities.MONA_LISA_PAINTING.get();
