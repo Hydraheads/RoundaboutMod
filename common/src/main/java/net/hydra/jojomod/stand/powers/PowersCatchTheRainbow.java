@@ -16,7 +16,9 @@ import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.*;
 import net.hydra.jojomod.event.powers.visagedata.VisageData;
 import net.hydra.jojomod.item.FirearmItem;
+import net.hydra.jojomod.item.JackalRifleItem;
 import net.hydra.jojomod.item.MaskItem;
+import net.hydra.jojomod.item.TommyGunItem;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
@@ -523,6 +525,8 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
     private int rainExtraTime = 0;
 
+    private boolean lastTickFullDodge = false;
+
     @Override
     public void tickPower() {
         super.tickPower();
@@ -536,8 +540,16 @@ public class PowersCatchTheRainbow extends NewDashPreset {
                 FirearmItem gun = (FirearmItem) stack.getItem();
                 gun.cancelReload(stack, (Player)this.self);
             }
+            if (ctrDodgeTicks == 1) {
+                lastTickFullDodge = true;
+            }
         }else{
-            if (!self.level().isClientSide()) setNoAnimation();
+            if (!self.level().isClientSide()) {
+                if (lastTickFullDodge) {
+                    setNoAnimation();
+                    lastTickFullDodge = false;
+                }
+            }
         }
 
         if (self.onGround()) {
@@ -1118,6 +1130,10 @@ public class PowersCatchTheRainbow extends NewDashPreset {
     }
     @Override
     public boolean interceptAllInteractions(){
+        if (!HasOffHand &&
+                (this.self.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof TommyGunItem || this.self.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof JackalRifleItem)) {
+            return true;
+        }
             return ctrDodgeTicks != 0;
     }
     @Override
