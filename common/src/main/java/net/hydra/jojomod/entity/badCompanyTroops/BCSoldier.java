@@ -139,12 +139,10 @@ public class BCSoldier extends BCTroop {
         wasParachuteOff = hasParachuteOff;
 
         if (!level().isClientSide) {
-            if (getNavigation().isInProgress()) {
-                if (getMoveControl().getSpeedModifier() > 1 || directionToWalkTicks > 0) {
-                    setAnim(RUN_GUN);
-                }else {
-                    setAnim(WALK_GUN);
-                }
+            if (directionToWalkTicks > 0 || !haveReachedPosition) {
+                setAnim(RUN_GUN);
+            }else if (getNavigation().isInProgress()) {
+                setAnim(WALK_GUN);
             } else {
                 if (shootingTicks > 0) {
                     setAnim(SHOOT_GUN);
