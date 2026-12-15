@@ -1271,7 +1271,7 @@ public class PowersD4C extends NewPunchingStand {
         }
         IPlayerEntity pl = ((IPlayerEntity) original);
         ItemStack visage = pl.roundabout$getMaskSlot();
-        copy.setVisage(visage);
+        copy.setVisage(visage.copy());
         copy.setPlayer(original);
         if (Math.random() < ClientNetworking.getAppropriateConfig().d4cSettings.chanceForFatClone){
            copy.roundabout$setWidthFactor((byte) (Math.random() * 10 + 1));
