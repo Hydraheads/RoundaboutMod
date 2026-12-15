@@ -20,6 +20,7 @@ import net.hydra.jojomod.stand.powers.PowersMagiciansRed;
 import net.hydra.jojomod.stand.powers.PowersPlanetWaves;
 import net.hydra.jojomod.util.ExplosionUtil;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.S2CPacketUtil;
 import net.hydra.jojomod.util.gravity.GravityAPI;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.client.particle.SplashParticle;
@@ -474,7 +475,9 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
 
         if (user instanceof StandUser SU &&
                 SU.roundabout$getStandPowers() instanceof PowersPlanetWaves PPW) {
-
+            if (PPW.getSelf() instanceof Player) {
+                PPW.nullBigMeteor();
+            }
             PPW.addEXP(7);
         }
 
