@@ -161,10 +161,10 @@ public class PowersGreenDay extends NewPunchingStand {
     @Override
     public boolean isAttackIneptVisually(byte activeP, int slot) {
         if(slot == 1){
-            return ((this.self.isCrouching() || isHoldingSneak()) && HasMainArm);
+            return ((this.self.isCrouching() || isHoldingSneak()) && HasMainArm && canExecuteMoveWithLevel(4));
         }
         if(slot == 2){
-            return ((this.self.isCrouching() || isHoldingSneak()) && HasOffHand);
+            return ((this.self.isCrouching() || isHoldingSneak()) && HasOffHand && canExecuteMoveWithLevel(3));
         }
         return super.isAttackIneptVisually(activeP, slot);
     }
