@@ -50,7 +50,8 @@ public class BananaPeelItem extends Item {
                         MobSpawnType.MOB_SUMMONED, true,
                         !Objects.equals($$3, $$9) && $$4 == Direction.UP));
                 if (ent != null) {
-                    ent.setXRot(context.getPlayer().getXRot());
+                    ent.setYRot(context.getPlayer().getYRot());
+                    ent.setOwner(context.getPlayer());
                     $$2.shrink(1);
                     $$1.gameEvent(context.getPlayer(), GameEvent.ENTITY_PLACE, $$3);
                 }
