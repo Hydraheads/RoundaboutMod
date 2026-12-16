@@ -265,6 +265,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
     protected int getLifePunchCooldown() {
         return geConfig().goldExperienceCooldownLifePunch;
     };
+    protected int getLifePunchCancelCooldown() {
+        return geConfig().goldExperienceCooldownLifePunchCancel;
+    };
     protected int getVineCooldown() {
         return geConfig().goldExperienceCooldownVine;
     };
@@ -4413,6 +4416,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
                 float g = 1/f;
                 basis *= g;
             }
+            if (attackTimeDuring > 0){
+                basis *= 0.7f;
+            }
         }
         return super.inputSpeedModifiers(basis);
     }
@@ -4430,6 +4436,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
     @Override
     public boolean cancelSprintJump(){
         if (this.getActivePower() == PowerIndex.BARRAGE_CHARGE_2 || this.getActivePower() == PowerIndex.BARRAGE_2
+                || this.getActivePower() == LIFE_PUNCH
             || this.getActivePower() == HEAL || this.getActivePower() == HEAL_CHARGE || this.getActivePower() == REQUIEM) {
             return true;
         }
@@ -4601,6 +4608,11 @@ public class PowersGoldExperience extends BlockGrabPreset {
             if ((this.getActivePower() == PowerIndex.BARRAGE_CHARGE_2 || this.getActivePower() == PowerIndex.BARRAGE_2)
                     && (move != PowerIndex.BARRAGE_2 && move != PowerIndex.BARRAGE_CHARGE_2)){
                 this.stopSoundsIfNearby(SoundIndex.BARRAGE_SOUND_GROUP, 100,false);
+            }
+        }
+        if (move != LIFE_PUNCH) {
+            if (getActivePower() == LIFE_PUNCH && !onCooldown(PowerIndex.GENERAL_3)) {
+                this.setCooldown(PowerIndex.GENERAL_3, getLifePunchCancelCooldown());
             }
         }
 

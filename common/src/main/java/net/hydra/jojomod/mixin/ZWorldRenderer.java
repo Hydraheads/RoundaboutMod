@@ -264,29 +264,7 @@ public class ZWorldRenderer {
             }
         }
 
-        if (ClientUtil.getPlayer() != null
-                && ((StandUser) ClientUtil.getPlayer()).roundabout$getStandPowers() instanceof PowersBadCompany pbc) {
-            if (pbc.selectedTank != null) {
 
-                Vec2 rot = new Vec2((pbc.getSelf().getYHeadRot() % 360), pbc.getSelf().getXRot());
-
-                Direction gdir = ((IGravityEntity) pbc.self).roundabout$getGravityDirection();
-                Vec2 twoVecGrav = RotationUtil.rotPlayerToWorld(rot, gdir);
-
-                Vec3 dir = DamageHandler.getRotationVector(twoVecGrav.y, (float) twoVecGrav.x).normalize();
-
-                ClientEffectUtil.renderLine(
-                        poseStack,
-                        mc.renderBuffers().bufferSource(),
-                        camera,
-                        new Vector3f(1, 0.1f, 0.1f),
-                        0.8f,
-                        pbc.selectedTank.getEyePosition(1),
-                        pbc.selectedTank.getEyePosition(1).add(dir.scale(pbc.selectedTank.getMaxShootDistance() + 0.1))
-                        );
-
-            }
-        }
 
         // what is a mere president to the king?
         if (ClientUtil.getPlayer() != null

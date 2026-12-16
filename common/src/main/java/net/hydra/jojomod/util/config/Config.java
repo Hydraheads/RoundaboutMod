@@ -1373,6 +1373,8 @@ public class Config implements Cloneable {
         public Integer goldExperienceCooldownItemImbue;
         @IntOption(group = "inherit", value = 600, min = 0, max = 72000)
         public Integer goldExperienceCooldownLifePunch;
+        @IntOption(group = "inherit", value = 120, min = 0, max = 72000)
+        public Integer goldExperienceCooldownLifePunchCancel;
         @IntOption(group = "inherit", value = 240, min = 0, max = 72000)
         public Integer goldExperienceCooldownLifePunchBonemeal;
         @IntOption(group = "inherit", value = 60, min = 0, max = 72000)

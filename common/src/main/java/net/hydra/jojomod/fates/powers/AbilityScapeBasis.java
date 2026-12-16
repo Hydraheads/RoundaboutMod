@@ -708,17 +708,17 @@ public class AbilityScapeBasis {
                 BlockPos blockPos = serverPlayerEntity.blockPosition();
                 if (blockPos.closerToCenterThan(userLocation, range)) {
                     if (onSelf) {
-                        S2CPacketUtil.sendPlaySoundPacket(serverPlayerEntity, serverPlayerEntity.getId(), soundNo, isVoice);
+                        S2CPacketUtil.sendPlaySoundPacket(serverPlayerEntity, serverPlayerEntity.getId(), soundNo);
                     } else if (soundEmitter != self) {
                         SoundEvent sound = getSoundFromByte(soundNo);
                         if (sound != null) {
                             serverPlayerEntity.connection.send(new ClientboundSoundPacket(Holder.direct(sound),
-                                    isVoice ? SoundSource.VOICE : SoundSource.NEUTRAL, userLocation.x, userLocation.y,
-                                    userLocation.z, getSoundVolumeFromByte(soundNo), getSoundPitchFromByte(soundNo),
+                                    SoundSource.NEUTRAL, userLocation.x, userLocation.y, userLocation.z,
+                                    getSoundVolumeFromByte(soundNo), getSoundPitchFromByte(soundNo),
                                     serverWorld.random.nextLong()));
                         }
                     } else {
-                        S2CPacketUtil.sendPlaySoundPacket(serverPlayerEntity, soundEmitter.getId(), soundNo, isVoice);
+                        S2CPacketUtil.sendPlaySoundPacket(serverPlayerEntity, soundEmitter.getId(), soundNo);
                     }
                 }
             }
@@ -808,9 +808,9 @@ public class AbilityScapeBasis {
                 BlockPos blockPos = serverPlayerEntity.blockPosition();
                 if (blockPos.closerToCenterThan(userLocation, range) && !((StandUser)serverPlayerEntity).roundabout$getStandDisc().isEmpty()) {
                     if (onSelf) {
-                        S2CPacketUtil.sendPlaySoundPacket(serverPlayerEntity, serverPlayerEntity.getId(), soundNo, isVoice);
+                        S2CPacketUtil.sendPlaySoundPacket(serverPlayerEntity, serverPlayerEntity.getId(), soundNo);
                     } else {
-                        S2CPacketUtil.sendPlaySoundPacket(serverPlayerEntity, this.self.getId(), soundNo, isVoice);
+                        S2CPacketUtil.sendPlaySoundPacket(serverPlayerEntity, this.self.getId(), soundNo);
                     }
                 }
             }
@@ -1085,8 +1085,8 @@ public class AbilityScapeBasis {
                         buttonType = specialKey.getString().length() > 1 ? 1 : 0;
                         int textX = x + squareWidth / 2 + ConfigManager.getClientConfig().abilityKeybindIconHudX;
 
-                        context.drawCenteredString(renderer, specialKey, textX, ConfigManager.getClientConfig().abilityKeybindIconHudY + 8, 0x000000);
-                        context.drawCenteredString(renderer, specialKey, textX, ConfigManager.getClientConfig().abilityKeybindIconHudY + 7, 0xffffff);
+                        context.drawCenteredString(renderer, specialKey, textX, y + ConfigManager.getClientConfig().abilityKeybindIconHudY + 4, 0x000000);
+                        context.drawCenteredString(renderer, specialKey, textX, y + ConfigManager.getClientConfig().abilityKeybindIconHudY + 3, 0xffffff);
                     }
                 }
             }

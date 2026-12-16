@@ -760,8 +760,7 @@ public class PowersBadCompany extends NewDashPreset {
                     if (selectedTank.getIsMining()) {
                         selectedTank.setIsMining(false);
                     }else {
-                        selectedTank.miningTarget = pos;
-                        selectedTank.setIsMining(true);
+                        selectedTank.setIsMining(true,pos);
                     }
                 }
             }
@@ -786,7 +785,7 @@ public class PowersBadCompany extends NewDashPreset {
 
     public void TankMiningClient() {
         if (canExecuteMoveWithLevel(getMineAndAutoMineLevel()) && selectedTank != null) {
-            Vec3 vec3d = selectedTank.getEyePosition(0);
+            Vec3 vec3d = this.getSelf().getEyePosition(0);
             Vec3 vec3d2 = this.getSelf().getViewVector(0);
             Vec3 vec3d3 = vec3d.add(vec3d2.x * 20, vec3d2.y * 20, vec3d2.z * 20);
             BlockHitResult blockHit = this.self.level().clip(new ClipContext(vec3d, vec3d3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.self));
