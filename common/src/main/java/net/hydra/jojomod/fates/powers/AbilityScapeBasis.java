@@ -1085,8 +1085,8 @@ public class AbilityScapeBasis {
                         buttonType = specialKey.getString().length() > 1 ? 1 : 0;
                         int textX = x + squareWidth / 2 + ConfigManager.getClientConfig().abilityKeybindIconHudX;
 
-                        context.drawCenteredString(renderer, specialKey, textX, ConfigManager.getClientConfig().abilityKeybindIconHudY + 8, 0x000000);
-                        context.drawCenteredString(renderer, specialKey, textX, ConfigManager.getClientConfig().abilityKeybindIconHudY + 7, 0xffffff);
+                        context.drawCenteredString(renderer, specialKey, textX, y + ConfigManager.getClientConfig().abilityKeybindIconHudY + 3, 0x000000);
+                        context.drawCenteredString(renderer, specialKey, textX, y + ConfigManager.getClientConfig().abilityKeybindIconHudY + 2, 0xffffff);
                     }
                 }
             }
