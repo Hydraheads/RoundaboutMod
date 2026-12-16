@@ -4131,7 +4131,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
                                 // launch the logs with respect to where the player is looking
                                 for (BlockPos pos : logsFound) {
-                                    if (MainUtil.canGriefBlockAt((Player) this.self, pos)) continue;
+                                    if (this.self instanceof Player player && !MainUtil.canGriefBlockAt(player, pos)) continue;
                                     BlockState logState = this.self.level().getBlockState(pos);
                                     ItemStack logItem = new ItemStack(logState.getBlock().asItem());
                                     ThrownObjectEntity projectile = new ThrownObjectEntity(this.self, this.self.level(), logItem, false);
@@ -4172,7 +4172,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                                 for (int y = -2; y <= 2; y++) {
                                     for (int z = -radius; z <= radius; z++) {
                                         BlockPos targetPos = centerPos.offset(x, y, z);
-                                        if (MainUtil.canGriefBlockAt((Player) this.self, targetPos)) continue;
+                                        if (this.self instanceof Player player && !MainUtil.canGriefBlockAt(player, targetPos)) continue;
                                         BlockState targetState = this.self.level().getBlockState(targetPos);
 
                                         //ignore grass because it spawns a LOT of grass if it goes on them lol
