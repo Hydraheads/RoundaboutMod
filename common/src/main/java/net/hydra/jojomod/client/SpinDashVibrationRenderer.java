@@ -17,7 +17,7 @@ import org.joml.Matrix4f;
 public class SpinDashVibrationRenderer extends EntityRenderer<SpinDashVibrationEntity> {
     // temp texture, replace with final one later
     private static final ResourceLocation TEXTURE =
-            new ResourceLocation(Roundabout.MOD_ID, "textures/particle/gold_spiral_4.png");
+            new ResourceLocation(Roundabout.MOD_ID, "textures/entity/spin_dash_vibration.png");
 
     public SpinDashVibrationRenderer(EntityRendererProvider.Context context) {
         super(context);
