@@ -102,24 +102,31 @@ public abstract class ZMob extends LivingEntity implements IMob {
         super($$0, $$1);
     }
 
-    @Shadow public abstract boolean isAggressive();
+    @Shadow
+    public abstract boolean isAggressive();
 
-    @Shadow @Final protected GoalSelector goalSelector;
+    @Shadow
+    @Final
+    protected GoalSelector goalSelector;
     private static final EntityDataAccessor<Boolean> ROUNDABOUT$IS_WORTHY = SynchedEntityData.defineId(Mob.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Byte> ROUNDABOUT$FATE = SynchedEntityData.defineId(Mob.class, EntityDataSerializers.BYTE);
 
 
-    /**Prevent aggro scumming with bubble spam*/
+    /**
+     * Prevent aggro scumming with bubble spam
+     */
     @Unique
     public int roundabout$sightProtectionTicks = 0;
+
     @Override
     @Unique
-    public int roundabout$getSightProtectionTicks(){
+    public int roundabout$getSightProtectionTicks() {
         return roundabout$sightProtectionTicks;
     }
+
     @Override
     @Unique
-    public void roundabout$setSightProtectionTicks(int sightProt){
+    public void roundabout$setSightProtectionTicks(int sightProt) {
         roundabout$sightProtectionTicks = sightProt;
     }
 
@@ -128,16 +135,19 @@ public abstract class ZMob extends LivingEntity implements IMob {
     public boolean roundabout$isWorthy() {
         return this.getEntityData().get(ROUNDABOUT$IS_WORTHY);
     }
+
     @Override
     @Unique
     public void roundabout$setWorthy(boolean $$0) {
         this.getEntityData().set(ROUNDABOUT$IS_WORTHY, $$0);
     }
+
     @Override
     @Unique
     public byte roundabout$getFate() {
         return this.getEntityData().get(ROUNDABOUT$FATE);
     }
+
     @Override
     @Unique
     public void roundabout$setFate(byte fate) {
@@ -149,16 +159,19 @@ public abstract class ZMob extends LivingEntity implements IMob {
     public GoalSelector roundabout$getGoalSelector() {
         return goalSelector;
     }
+
     @Override
     @Unique
     public boolean roundabout$getIsNaturalStandUser() {
         return roundabout$isNaturalStandUser;
     }
+
     @Override
     @Unique
     public void roundabout$setIsNaturalStandUser(boolean set) {
         roundabout$isNaturalStandUser = set;
     }
+
     @Unique
     public boolean roundabout$isNaturalStandUser = false;
     @Unique
@@ -171,6 +184,7 @@ public abstract class ZMob extends LivingEntity implements IMob {
     public boolean roundabout$getIsBred() {
         return roundabout$isBred;
     }
+
     @Override
     @Unique
     public void roundabout$setIsBred(boolean set) {
@@ -181,17 +195,20 @@ public abstract class ZMob extends LivingEntity implements IMob {
     private LivingEntity roundabout$hypnotizedBy = null;
     @Unique
     private int roundabout$hypnosisTime = 0;
+
     @Override
     @Unique
     public void roundabout$setHypnotizedBy(LivingEntity set, int time) {
         roundabout$hypnotizedBy = set;
         roundabout$hypnosisTime = time;
     }
+
     @Override
     @Unique
     public void roundabout$setHypnotizedBy(LivingEntity set) {
-        roundabout$setHypnotizedBy(set,10);
+        roundabout$setHypnotizedBy(set, 10);
     }
+
     @Override
     @Unique
     public LivingEntity roundabout$getHypnotizedBy() {
@@ -199,17 +216,18 @@ public abstract class ZMob extends LivingEntity implements IMob {
     }
 
 
-
     @Unique
     public boolean rdbt$stolen = false;
+
     @Override
     @Unique
-    public void rdbt$setStolen(boolean steal){
+    public void rdbt$setStolen(boolean steal) {
         rdbt$stolen = steal;
     }
+
     @Override
     @Unique
-    public boolean rdbt$getStolen(){
+    public boolean rdbt$getStolen() {
         return rdbt$stolen;
     }
 
@@ -218,6 +236,7 @@ public abstract class ZMob extends LivingEntity implements IMob {
     public void roundabout$setConfusionTicks(int set) {
         roundabout$confusionTicks = set;
     }
+
     @Override
     @Unique
     public int roundabout$getConfusionTicks() {
@@ -228,33 +247,33 @@ public abstract class ZMob extends LivingEntity implements IMob {
     @Inject(method = "<init>(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V", at = @At(value = "RETURN"))
     private void roundabout$initRegisterCustomGoals(EntityType type, Level level, CallbackInfo ci) {
         if (level != null && !level.isClientSide) {
-            if (((Mob)(Object)this) instanceof PathfinderMob pm){
+            if (((Mob) (Object) this) instanceof PathfinderMob pm) {
                 this.goalSelector.addGoal(2, new RoundaboutFollowGoal(pm, 1));
             }
 
-            if (((Mob)(Object)this) instanceof AbstractIllager AI) {
-                this.goalSelector.addGoal(0, new AnubisAttackGoal(AI,1.3,true) );
+            if (((Mob) (Object) this) instanceof AbstractIllager AI) {
+                this.goalSelector.addGoal(0, new AnubisAttackGoal(AI, 1.3, true));
             }
         }
     }
 
     @Inject(method = "playAmbientSound()V", at = @At(value = "HEAD"), cancellable = true)
     private void rdbt$playAmbientSound(CallbackInfo ci) {
-        if (((StandUser)this).roundabout$isDazed()){
+        if (((StandUser) this).roundabout$isDazed()) {
             ci.cancel();
         }
     }
 
     @Inject(method = "dropCustomDeathLoot", at = @At(value = "HEAD"))
     private void roundabout$dropCustomLoot(DamageSource $$0, int $$1, boolean $$2, CallbackInfo ci) {
-        if (roundabout$isNaturalStandUser){
+        if (roundabout$isNaturalStandUser) {
             if ($$0.getEntity() != null) {
-                if (((StandUser)this).roundabout$hasAStand() && !roundabout$isBred) {
-                    boolean isStrong = (!(((Mob)(Object)this) instanceof Animal) &&
-                            !(((Mob)(Object)this) instanceof WaterAnimal) &&
-                            !(((Mob)(Object)this) instanceof AbstractVillager));
+                if (((StandUser) this).roundabout$hasAStand() && !roundabout$isBred) {
+                    boolean isStrong = (!(((Mob) (Object) this) instanceof Animal) &&
+                            !(((Mob) (Object) this) instanceof WaterAnimal) &&
+                            !(((Mob) (Object) this) instanceof AbstractVillager));
                     if ($$0.getEntity() instanceof Player) {
-                        if (!this.level().isClientSide()){
+                        if (!this.level().isClientSide()) {
                             if (isStrong) {
                                 ExperienceOrb.award((ServerLevel) this.level(), this.position(), 160);
                             }
@@ -283,35 +302,37 @@ public abstract class ZMob extends LivingEntity implements IMob {
 
     @Inject(method = "defineSynchedData", at = @At(value = "TAIL"))
     private void initDataTrackerRoundabout(CallbackInfo ci) {
-        if (!((Mob)(Object)this).getEntityData().hasItem(ROUNDABOUT$IS_WORTHY)) {
+        if (!((Mob) (Object) this).getEntityData().hasItem(ROUNDABOUT$IS_WORTHY)) {
             this.getEntityData().define(ROUNDABOUT$IS_WORTHY, false);
-            this.getEntityData().define(ROUNDABOUT$FATE, (byte)0);
+            this.getEntityData().define(ROUNDABOUT$FATE, (byte) 0);
         }
     }
 
 
     @Unique
     @Override
-    public boolean roundabout$isVampire(){
+    public boolean roundabout$isVampire() {
         return roundabout$getFate() == FateTypes.VAMPIRE.ordinal();
     }
+
     @Unique
     @Override
-    public void roundabout$setVampire(boolean vampire){
-        if (vampire){
+    public void roundabout$setVampire(boolean vampire) {
+        if (vampire) {
             roundabout$setFate((byte) FateTypes.VAMPIRE.ordinal());
         } else {
             roundabout$setFate((byte) FateTypes.HUMAN.ordinal());
         }
     }
+
     @ModifyVariable(method = "addAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V", at = @At(value = "HEAD"), ordinal = 0, argsOnly = true)
-    public CompoundTag roundabout$addAdditionalSaveData(CompoundTag $$0){
-        return MainUtil.saveMobData($$0,this);
+    public CompoundTag roundabout$addAdditionalSaveData(CompoundTag $$0) {
+        return MainUtil.saveMobData($$0, this);
     }
 
     @Inject(method = "readAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V", at = @At(value = "HEAD"))
-    public void roundabout$readAdditionalSaveData(CompoundTag $$0, CallbackInfo ci){
-        MainUtil.loadMobData($$0,this);
+    public void roundabout$readAdditionalSaveData(CompoundTag $$0, CallbackInfo ci) {
+        MainUtil.loadMobData($$0, this);
     }
 
     @Shadow
@@ -321,55 +342,55 @@ public abstract class ZMob extends LivingEntity implements IMob {
 
     @Override
     public void roundabout$maybeDisableShield(Player $$0, ItemStack $$1, ItemStack $$2) {
-        maybeDisableShield($$0,$$1,$$2);
+        maybeDisableShield($$0, $$1, $$2);
     }
 
     @Inject(method = "doHurtTarget", at = @At(value = "HEAD"), cancellable = true)
     private void roundabout$TryAttack(Entity $$0, CallbackInfoReturnable<Boolean> ci) {
-            if (MainUtil.forceAggression(this)){
-                float $$1 = 1F;
-                if (roundabout$isVampire()){
-                    $$1 = 3F;
-                }
-                if (this.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE)){
-                    $$1 = (float)this.getAttributeValue(Attributes.ATTACK_DAMAGE);
-                }
-                float $$2 = 0.1F;
-                if (this.getAttributes().hasAttribute(Attributes.ATTACK_KNOCKBACK)){
-                    $$2 = (float)this.getAttributeValue(Attributes.ATTACK_KNOCKBACK);
-                }
-                if ($$0 instanceof LivingEntity) {
-                    $$1 += EnchantmentHelper.getDamageBonus(this.getMainHandItem(), ((LivingEntity)$$0).getMobType());
-                    $$2 += (float)EnchantmentHelper.getKnockbackBonus(this);
-                }
-
-                int $$3 = EnchantmentHelper.getFireAspect(this);
-                if ($$3 > 0) {
-                    $$0.setSecondsOnFire($$3 * 4);
-                }
-
-                boolean $$4 = $$0.hurt(this.damageSources().mobAttack(this), $$1);
-                if ($$4) {
-                    if ($$2 > 0.0F && $$0 instanceof LivingEntity) {
-                        ((LivingEntity)$$0)
-                                .knockback(
-                                        (double)($$2 * 0.5F),
-                                        (double)Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)),
-                                        (double)(-Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)))
-                                );
-                        this.setDeltaMovement(this.getDeltaMovement().multiply(0.6, 1.0, 0.6));
-                    }
-
-                    if ($$0 instanceof Player $$5) {
-                        this.maybeDisableShield($$5, this.getMainHandItem(), $$5.isUsingItem() ? $$5.getUseItem() : ItemStack.EMPTY);
-                    }
-
-                    this.doEnchantDamageEffects(this, $$0);
-                    this.setLastHurtMob($$0);
-                }
-
-                ci.setReturnValue($$4);
+        if (MainUtil.forceAggression(this)) {
+            float $$1 = 1F;
+            if (roundabout$isVampire()) {
+                $$1 = 3F;
             }
+            if (this.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE)) {
+                $$1 = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE);
+            }
+            float $$2 = 0.1F;
+            if (this.getAttributes().hasAttribute(Attributes.ATTACK_KNOCKBACK)) {
+                $$2 = (float) this.getAttributeValue(Attributes.ATTACK_KNOCKBACK);
+            }
+            if ($$0 instanceof LivingEntity) {
+                $$1 += EnchantmentHelper.getDamageBonus(this.getMainHandItem(), ((LivingEntity) $$0).getMobType());
+                $$2 += (float) EnchantmentHelper.getKnockbackBonus(this);
+            }
+
+            int $$3 = EnchantmentHelper.getFireAspect(this);
+            if ($$3 > 0) {
+                $$0.setSecondsOnFire($$3 * 4);
+            }
+
+            boolean $$4 = $$0.hurt(this.damageSources().mobAttack(this), $$1);
+            if ($$4) {
+                if ($$2 > 0.0F && $$0 instanceof LivingEntity) {
+                    ((LivingEntity) $$0)
+                            .knockback(
+                                    (double) ($$2 * 0.5F),
+                                    (double) Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)),
+                                    (double) (-Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)))
+                            );
+                    this.setDeltaMovement(this.getDeltaMovement().multiply(0.6, 1.0, 0.6));
+                }
+
+                if ($$0 instanceof Player $$5) {
+                    this.maybeDisableShield($$5, this.getMainHandItem(), $$5.isUsingItem() ? $$5.getUseItem() : ItemStack.EMPTY);
+                }
+
+                this.doEnchantDamageEffects(this, $$0);
+                this.setLastHurtMob($$0);
+            }
+
+            ci.setReturnValue($$4);
+        }
     }
 
     @Inject(method = "finalizeSpawn", at = @At(value = "HEAD"))
@@ -377,15 +398,15 @@ public abstract class ZMob extends LivingEntity implements IMob {
         RandomSource $$5 = $$0.getRandom();
 
 
-        if (this.level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_USER_MOB_SPAWNS) && $$5.nextFloat() < MainUtil.getStandUserOdds(((Mob)(Object)this))
-        && !ModItems.getPoolForMob(this).isEmpty()) {
+        if (this.level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_USER_MOB_SPAWNS) && $$5.nextFloat() < MainUtil.getStandUserOdds(((Mob) (Object) this))
+                && !ModItems.getPoolForMob(this).isEmpty()) {
             this.roundabout$setWorthy(true);
             this.roundabout$setIsNaturalStandUser(true);
-            int index = (int) (Math.floor(Math.random()* ModItems.getPoolForMob(this).size()));
+            int index = (int) (Math.floor(Math.random() * ModItems.getPoolForMob(this).size()));
             ItemStack stack = ModItems.getPoolForMob(this).get(index).getDefaultInstance();
-            if (!stack.isEmpty() && stack.getItem() instanceof StandDiscItem SD){
-                ((StandUser)this).roundabout$setStandDisc(stack);
-                ((StandUser)this).roundabout$getStandPowers().rollSkin();
+            if (!stack.isEmpty() && stack.getItem() instanceof StandDiscItem SD) {
+                ((StandUser) this).roundabout$setStandDisc(stack);
+                ((StandUser) this).roundabout$getStandPowers().rollSkin();
             }
             // diver down extra zombies spawn
             if (stack.getItem() == ModItems.STAND_DISC_DIVER_DOWN && ((Object) this) instanceof Zombie
@@ -402,7 +423,7 @@ public abstract class ZMob extends LivingEntity implements IMob {
                     $$0.addFreshEntity(backup);
                 }
             }
-        } else if (this.level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_WORTHY_MOB_SPAWNS) && $$5.nextFloat() < MainUtil.getWorthyOdds(((Mob)(Object)this))) {
+        } else if (this.level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_WORTHY_MOB_SPAWNS) && $$5.nextFloat() < MainUtil.getWorthyOdds(((Mob) (Object) this))) {
             this.roundabout$setWorthy(true);
         }
     }
@@ -422,10 +443,12 @@ public abstract class ZMob extends LivingEntity implements IMob {
     public double getPerceivedTargetDistanceSquareForMeleeAttack(LivingEntity $$0) {
         return 0;
     }
+
     @Shadow
     public Sensing getSensing() {
         return null;
     }
+
     @Shadow
     public PathNavigation getNavigation() {
         return null;
@@ -455,7 +478,7 @@ public abstract class ZMob extends LivingEntity implements IMob {
     private static long roundabout$COOLDOWN_BETWEEN_CAN_USE_CHECKS = 20L;
 
     @Unique
-    public void roundabout$resetAtkCD(){
+    public void roundabout$resetAtkCD() {
         this.roundabout$ticksUntilNextPathRecalculation = 0;
         this.roundabout$ticksUntilNextAttack = 0;
     }
@@ -473,11 +496,11 @@ public abstract class ZMob extends LivingEntity implements IMob {
     }
 
 
-
     @Unique
     protected double roundabout$getAttackReachSqr(LivingEntity $$0) {
-        return (double)(this.getBbWidth() * 2.0F * this.getBbWidth() * 2.0F + $$0.getBbWidth());
+        return (double) (this.getBbWidth() * 2.0F * this.getBbWidth() * 2.0F + $$0.getBbWidth());
     }
+
     @Unique
     protected void roundabout$checkAndPerformAttack(LivingEntity $$0, double $$1) {
         double $$2 = this.roundabout$getAttackReachSqr($$0);
@@ -487,6 +510,7 @@ public abstract class ZMob extends LivingEntity implements IMob {
             this.doHurtTarget($$0);
         }
     }
+
     @Unique
     protected void resetAttackCooldown() {
         this.roundabout$ticksUntilNextAttack = 30;
@@ -501,31 +525,38 @@ public abstract class ZMob extends LivingEntity implements IMob {
     public void setTarget(@Nullable LivingEntity $$0) {
     }
 
-    @Shadow @Final protected GoalSelector targetSelector;
+    @Shadow
+    @Final
+    protected GoalSelector targetSelector;
 
-    @Shadow public abstract void removeFreeWill();
+    @Shadow
+    public abstract void removeFreeWill();
 
-    @Shadow public abstract void removeAllGoals(Predicate<Goal> $$0);
+    @Shadow
+    public abstract void removeAllGoals(Predicate<Goal> $$0);
 
-    @Shadow public abstract void setAggressive(boolean $$0);
+    @Shadow
+    public abstract void setAggressive(boolean $$0);
 
-    @Shadow @org.jetbrains.annotations.Nullable private LivingEntity target;
+    @Shadow
+    @org.jetbrains.annotations.Nullable
+    private LivingEntity target;
 
-    @Shadow public abstract void lookAt(Entity entity, float f, float g);
+    @Shadow
+    public abstract void lookAt(Entity entity, float f, float g);
 
     @Unique
     protected int roundabout$unseenMemoryTicks = 300;
 
 
-
     @Unique
     protected double roundabout$getFollowDistance() {
         /**Soft and Wet Plunder sight*/
-        if (roundabout$getConfusionTicks() > 0){
+        if (roundabout$getConfusionTicks() > 0) {
             return 0;
         }
-        if (((StandUser)this).roundabout$getEyeSightTaken() != null && this.getLastHurtByMob() == null){
-            return (this.getAttributeValue(Attributes.FOLLOW_RANGE)*0.07);
+        if (((StandUser) this).roundabout$getEyeSightTaken() != null && this.getLastHurtByMob() == null) {
+            return (this.getAttributeValue(Attributes.FOLLOW_RANGE) * 0.07);
         }
         return this.getAttributeValue(Attributes.FOLLOW_RANGE);
     }
@@ -535,45 +566,45 @@ public abstract class ZMob extends LivingEntity implements IMob {
 
     @Unique
     public boolean roundabout$canContinueToUse() {
-        if (((Mob)(Object)this) instanceof AbstractHorse ah && !ah.getPassengers().isEmpty()) {
-            ((StandUser)this).roundabout$deeplyRemoveAttackTarget();
+        if (((Mob) (Object) this) instanceof AbstractHorse ah && !ah.getPassengers().isEmpty()) {
+            ((StandUser) this).roundabout$deeplyRemoveAttackTarget();
             return false;
         }
-            LivingEntity $$0 = this.getTarget();
-            if ($$0 == null && ((this.tickCount - this.getLastHurtByMobTimestamp()) < 10)) {
-                $$0 = this.getLastHurtByMob();
-            }
-            if ($$0 == null) {
-                return false;
-            } else if (!this.canAttack($$0)) {
+        LivingEntity $$0 = this.getTarget();
+        if ($$0 == null && ((this.tickCount - this.getLastHurtByMobTimestamp()) < 10)) {
+            $$0 = this.getLastHurtByMob();
+        }
+        if ($$0 == null) {
+            return false;
+        } else if (!this.canAttack($$0)) {
+            return false;
+        } else {
+            Team $$1 = this.getTeam();
+            Team $$2 = $$0.getTeam();
+            if ($$1 != null && $$2 == $$1) {
                 return false;
             } else {
-                Team $$1 = this.getTeam();
-                Team $$2 = $$0.getTeam();
-                if ($$1 != null && $$2 == $$1) {
+                double $$3 = this.roundabout$getFollowDistance();
+                if (this.distanceToSqr($$0) > $$3 * $$3) {
                     return false;
                 } else {
-                    double $$3 = this.roundabout$getFollowDistance();
-                    if (this.distanceToSqr($$0) > $$3 * $$3) {
-                        return false;
-                    } else {
-                        if (roundabout$mustSee) {
-                            if (this.getSensing().hasLineOfSight($$0)) {
-                                this.roundabout$unseenTicks = 0;
-                            } else if (++this.roundabout$unseenTicks > roundabout$reducedTickDelay(this.roundabout$unseenMemoryTicks)) {
-                                return false;
-                            }
+                    if (roundabout$mustSee) {
+                        if (this.getSensing().hasLineOfSight($$0)) {
+                            this.roundabout$unseenTicks = 0;
+                        } else if (++this.roundabout$unseenTicks > roundabout$reducedTickDelay(this.roundabout$unseenMemoryTicks)) {
+                            return false;
                         }
-
-                        this.setTarget($$0);
-                        return true;
                     }
+
+                    this.setTarget($$0);
+                    return true;
                 }
             }
+        }
     }
 
     @Unique
-    public void roundabout$targetVillageEnemies(){
+    public void roundabout$targetVillageEnemies() {
         LivingEntity potentialTarget = null;
         AABB $$0 = this.getBoundingBox().inflate(15.0, 8.0, 15.0);
         List<? extends LivingEntity> $$1 = this.level().getNearbyEntities(LivingEntity.class, MainUtil.attackTargeting, this, $$0);
@@ -585,13 +616,13 @@ public abstract class ZMob extends LivingEntity implements IMob {
                     mindist = (float) this.distanceToSqr($$3);
                     potentialTarget = $$3;
                 }
-            } else if (($$3 instanceof Mob Mb && Mb.getTarget() != null && Mb.getTarget() instanceof JojoNPC JN && JN.villageDefends())){
-                if (mindist == -1 || this.distanceToSqr($$3) < mindist){
+            } else if (($$3 instanceof Mob Mb && Mb.getTarget() != null && Mb.getTarget() instanceof JojoNPC JN && JN.villageDefends())) {
+                if (mindist == -1 || this.distanceToSqr($$3) < mindist) {
                     mindist = (float) this.distanceToSqr($$3);
                     potentialTarget = $$3;
                 }
-            } else if ($$3 instanceof Player PE){
-                if (ShapeShifts.isZombie(ShapeShifts.getShiftFromByte(((IPlayerEntity)PE).roundabout$getShapeShift()))){
+            } else if ($$3 instanceof Player PE) {
+                if (ShapeShifts.isZombie(ShapeShifts.getShiftFromByte(((IPlayerEntity) PE).roundabout$getShapeShift()))) {
                     if (mindist == -1 || this.distanceToSqr($$3) < mindist) {
                         mindist = (float) this.distanceToSqr($$3);
                         potentialTarget = $$3;
@@ -600,32 +631,36 @@ public abstract class ZMob extends LivingEntity implements IMob {
             }
         }
 
-        if (potentialTarget != null && (!(potentialTarget instanceof Player) || !potentialTarget.isSpectator() && !((Player) potentialTarget).isCreative())){
+        if (potentialTarget != null && (!(potentialTarget instanceof Player) || !potentialTarget.isSpectator() && !((Player) potentialTarget).isCreative())) {
             this.setTarget(potentialTarget);
         }
     }
 
     @Unique
     public boolean roundabout$fightOrFlight = false;
+
     @Unique
-    public void roundabout$toggleFightOrFlight(boolean flight){
+    public void roundabout$toggleFightOrFlight(boolean flight) {
         roundabout$fightOrFlight = flight;
     }
+
     @Unique
-    public boolean roundabout$getFightOrFlight(){
+    public boolean roundabout$getFightOrFlight() {
         return roundabout$fightOrFlight;
     }
+
     @Unique
     public int roundabout$retractTicks = 140;
+
     @Unique
     @Override
-    public void roundabout$setRetractTicks(int ticks){
+    public void roundabout$setRetractTicks(int ticks) {
         roundabout$retractTicks = ticks;
     }
 
     @Unique
     @Override
-    public void roundabout$deeplyRemoveTargets(){
+    public void roundabout$deeplyRemoveTargets() {
         String nameSpace = getType().builtInRegistryHolder().key().location().getNamespace();
         if (!(nameSpace.equals("mutantmonsters")) && !(nameSpace.equals("walkers"))) {
             if (this.goalSelector != null) {
@@ -661,42 +696,43 @@ public abstract class ZMob extends LivingEntity implements IMob {
 
     @Unique
     @Override
-    public void roundabout$purgePiglinAggro(Entity purge){
+    public void roundabout$purgePiglinAggro(Entity purge) {
         if (purge != null) {
             Optional<? extends ExpirableValue<?>> $$1 = brain.getMemories().get(MemoryModuleType.ATTACK_TARGET);
             if ($$1 != null) {
-                if (((LivingEntity)(Object)this) instanceof Piglin) {
+                if (((LivingEntity) (Object) this) instanceof Piglin) {
                     if (brain.getMemory(MemoryModuleType.ANGRY_AT).isPresent() &&
                             brain.getMemory(MemoryModuleType.ANGRY_AT).get() == purge.getUUID()) {
                         NbtOps nbtOps = NbtOps.INSTANCE;
-                        this.brain = this.makeBrain(new Dynamic<Tag>(nbtOps, nbtOps.createMap(ImmutableMap.of(nbtOps.createString("memories"), (Tag)nbtOps.emptyMap()))));
+                        this.brain = this.makeBrain(new Dynamic<Tag>(nbtOps, nbtOps.createMap(ImmutableMap.of(nbtOps.createString("memories"), (Tag) nbtOps.emptyMap()))));
                     }
                     if (brain.getMemory(MemoryModuleType.ATTACK_TARGET).isPresent() &&
                             brain.getMemory(MemoryModuleType.ATTACK_TARGET).get().getUUID() == purge.getUUID()) {
                         NbtOps nbtOps = NbtOps.INSTANCE;
-                        this.brain = this.makeBrain(new Dynamic<Tag>(nbtOps, nbtOps.createMap(ImmutableMap.of(nbtOps.createString("memories"), (Tag)nbtOps.emptyMap()))));
+                        this.brain = this.makeBrain(new Dynamic<Tag>(nbtOps, nbtOps.createMap(ImmutableMap.of(nbtOps.createString("memories"), (Tag) nbtOps.emptyMap()))));
                     }
                 }
-                if (((LivingEntity)(Object)this) instanceof PiglinBrute){
+                if (((LivingEntity) (Object) this) instanceof PiglinBrute) {
                     if (brain.getMemory(MemoryModuleType.ANGRY_AT).isPresent() &&
                             brain.getMemory(MemoryModuleType.ANGRY_AT).get() == purge.getUUID()) {
                         NbtOps nbtOps = NbtOps.INSTANCE;
-                        this.brain = this.makeBrain(new Dynamic<Tag>(nbtOps, nbtOps.createMap(ImmutableMap.of(nbtOps.createString("memories"), (Tag)nbtOps.emptyMap()))));
+                        this.brain = this.makeBrain(new Dynamic<Tag>(nbtOps, nbtOps.createMap(ImmutableMap.of(nbtOps.createString("memories"), (Tag) nbtOps.emptyMap()))));
                     }
                     if (brain.getMemory(MemoryModuleType.ATTACK_TARGET).isPresent() &&
                             brain.getMemory(MemoryModuleType.ATTACK_TARGET).get().getUUID() == purge.getUUID()) {
                         NbtOps nbtOps = NbtOps.INSTANCE;
-                        this.brain = this.makeBrain(new Dynamic<Tag>(nbtOps, nbtOps.createMap(ImmutableMap.of(nbtOps.createString("memories"), (Tag)nbtOps.emptyMap()))));
+                        this.brain = this.makeBrain(new Dynamic<Tag>(nbtOps, nbtOps.createMap(ImmutableMap.of(nbtOps.createString("memories"), (Tag) nbtOps.emptyMap()))));
                     }
                 }
             }
         }
     }
+
     @Unique
     @Override
-    public void roundabout$deeplyEnforceTarget(Entity ent){
+    public void roundabout$deeplyEnforceTarget(Entity ent) {
 
-        if (ent instanceof LivingEntity LE){
+        if (ent instanceof LivingEntity LE) {
             setTarget(LE);
             if (this.targetSelector != null) {
                 Stream<WrappedGoal> wrappedGoalStream = this.targetSelector.getRunningGoals();
@@ -715,7 +751,7 @@ public abstract class ZMob extends LivingEntity implements IMob {
             }
             Optional<? extends ExpirableValue<?>> $$1 = brain.getMemories().get(MemoryModuleType.ATTACK_TARGET);
             if ($$1 != null) {
-                if (((LivingEntity)(Object)this) instanceof Piglin){
+                if (((LivingEntity) (Object) this) instanceof Piglin) {
                     brain.eraseMemory(MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLIN);
                     brain.eraseMemory(MemoryModuleType.AVOID_TARGET);
                     brain.eraseMemory(MemoryModuleType.HURT_BY_ENTITY);
@@ -736,7 +772,7 @@ public abstract class ZMob extends LivingEntity implements IMob {
             }
             Optional<? extends ExpirableValue<?>> $$1 = brain.getMemories().get(MemoryModuleType.ATTACK_TARGET);
             if ($$1 != null) {
-                if (((LivingEntity)(Object)this) instanceof Piglin){
+                if (((LivingEntity) (Object) this) instanceof Piglin) {
                     brain.eraseMemory(MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLIN);
                     brain.eraseMemory(MemoryModuleType.AVOID_TARGET);
                     brain.eraseMemory(MemoryModuleType.HURT_BY_ENTITY);
@@ -746,11 +782,12 @@ public abstract class ZMob extends LivingEntity implements IMob {
             }
         }
     }
+
     @Unique
-    public void roundabout$removeGoalTarget(Goal goal){
+    public void roundabout$removeGoalTarget(Goal goal) {
         if (goal instanceof TargetGoal tg) {
             ((ITargetGoal) tg).roundabout$removeTarget();
-        } else if (goal instanceof SwellGoal sg){
+        } else if (goal instanceof SwellGoal sg) {
             sg.stop();
         } else if (goal instanceof PanicGoal tg) {
             tg.stop();
@@ -758,15 +795,16 @@ public abstract class ZMob extends LivingEntity implements IMob {
             tg.stop();
         }
     }
+
     @Unique
-    public void roundabout$enforceGoalTarget(Goal goal, LivingEntity ent){
+    public void roundabout$enforceGoalTarget(Goal goal, LivingEntity ent) {
         if (goal instanceof TargetGoal tg) {
             ((ITargetGoal) tg).roundabout$setTarget(ent);
         }
     }
 
     @Unique
-    public void roundabout$standUserAttraction(){
+    public void roundabout$standUserAttraction() {
         if (this.tickCount % 3600 == 0 && Math.random() < 0.1) {
             LivingEntity potentialTarget = null;
             AABB $$0 = this.getBoundingBox().inflate(35.0, 13.0, 35.0);
@@ -775,8 +813,8 @@ public abstract class ZMob extends LivingEntity implements IMob {
             float mindist = -1;
 
             for (LivingEntity $$3 : $$1) {
-                if (!((StandUser)$$3).roundabout$hasAStand()){
-                    if (mindist == -1 || this.distanceToSqr($$3) < mindist){
+                if (!((StandUser) $$3).roundabout$hasAStand()) {
+                    if (mindist == -1 || this.distanceToSqr($$3) < mindist) {
                         mindist = (float) this.distanceToSqr($$3);
                         potentialTarget = $$3;
                     }
@@ -796,13 +834,13 @@ public abstract class ZMob extends LivingEntity implements IMob {
     int roundabout$standAttractionTicks = -1;
 
     @SuppressWarnings("deprecation")
-    @Inject(method = "serverAiStep", at = @At(value = "INVOKE",target="Lnet/minecraft/world/entity/ai/navigation/PathNavigation;tick()V",
-    shift= At.Shift.BEFORE))
+    @Inject(method = "serverAiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/ai/navigation/PathNavigation;tick()V",
+            shift = At.Shift.BEFORE))
     private void roundabout$serverAiStep(CallbackInfo ci) {
 
         /**Passive to neutral stuff for stand users + survivor zapped mobs*/
         if (this.isAlive()) {
-            StandUser user = ((StandUser)this);
+            StandUser user = ((StandUser) this);
             boolean isStandUser = user.roundabout$hasAStand();
             if (MainUtil.forceAggression(this)) {
 
@@ -835,7 +873,7 @@ public abstract class ZMob extends LivingEntity implements IMob {
                         && !(((Mob) (Object) this) instanceof CloneEntity)
                         && !(((Mob) (Object) this) instanceof NeutralMob) &&
                         !(isStandUser && this.roundabout$getFightOrFlight())) {
-                    if (this.getTarget() != null && this.getTarget() instanceof Player PE && PE.isCreative()){
+                    if (this.getTarget() != null && this.getTarget() instanceof Player PE && PE.isCreative()) {
                         this.setTarget(null);
                     }
 
@@ -916,9 +954,9 @@ public abstract class ZMob extends LivingEntity implements IMob {
                     }
                 }
 
-                if (mb instanceof TamableAnimal TA){
+                if (mb instanceof TamableAnimal TA) {
                     if (this.getTarget() instanceof TamableAnimal TT && TT.getOwner() != null
-                            && TA.getOwner() != null && TT.getOwner().is(TA.getOwner())){
+                            && TA.getOwner() != null && TT.getOwner().is(TA.getOwner())) {
                         this.setTarget(null);
                         this.setLastHurtByMob(null);
                     }
@@ -953,22 +991,23 @@ public abstract class ZMob extends LivingEntity implements IMob {
     private <T extends Mob> void roundabout$setTarget(LivingEntity $$0, CallbackInfo ci) {
         if ($$0 != null) {
             /**Flesh buds prevent aggro on the planter*/
-            UUID fleshPlanter = (((StandUser)this).rdbt$getFleshBud());
+            UUID fleshPlanter = (((StandUser) this).rdbt$getFleshBud());
             if (fleshPlanter != null && (
                     $$0.getUUID().equals(fleshPlanter) ||
-                    (((StandUser)$$0).rdbt$getFleshBud() != null && ((StandUser)$$0).rdbt$getFleshBud().equals(fleshPlanter)) ||
+                            (((StandUser) $$0).rdbt$getFleshBud() != null && ((StandUser) $$0).rdbt$getFleshBud().equals(fleshPlanter)) ||
                             ($$0 instanceof BaseMinion bm && bm.controller2 != null && bm.controller2.equals(fleshPlanter)) ||
                             ($$0 instanceof Zombiefish zm && zm.controller2 != null && zm.controller2.equals(fleshPlanter))
 
             )
-            ){
+            ) {
                 ci.cancel();
                 return;
             }
             /**Stands that react to aggro like hey ya and wonder of u*/
-            ((StandUser)$$0).roundabout$getStandPowers().reactToAggro(((Mob) (Object)this));
+            ((StandUser) $$0).roundabout$getStandPowers().reactToAggro(((Mob) (Object) this));
         }
     }
+
     @Unique
     Mob roundabout$Mob;
 
@@ -976,17 +1015,18 @@ public abstract class ZMob extends LivingEntity implements IMob {
             at = @At(value = "HEAD"))
     private <T extends Mob> void roundabout$convertTo1(EntityType<T> $$0, boolean $$1, CallbackInfoReturnable<T> cir) {
         if ($$0 != null) {
-            roundabout$Mob = ((Mob)(Object)this);
+            roundabout$Mob = ((Mob) (Object) this);
         }
     }
+
     @ModifyVariable(method = "convertTo(Lnet/minecraft/world/entity/EntityType;Z)Lnet/minecraft/world/entity/Mob;",
-            at = @At(value = "STORE"),ordinal = 1)
+            at = @At(value = "STORE"), ordinal = 1)
     private <T extends Mob> T roundabout$convertTo(Mob value) {
         if (value != null) {
-            if (!((StandUser)roundabout$Mob).roundabout$getStandDisc().isEmpty()){
-                ((StandUser)value).roundabout$setStandDisc(((StandUser)roundabout$Mob).roundabout$getStandDisc());
+            if (!((StandUser) roundabout$Mob).roundabout$getStandDisc().isEmpty()) {
+                ((StandUser) value).roundabout$setStandDisc(((StandUser) roundabout$Mob).roundabout$getStandDisc());
             }
-             ((IMob)value).roundabout$setWorthy(((IMob)roundabout$Mob).roundabout$isWorthy());
+            ((IMob) value).roundabout$setWorthy(((IMob) roundabout$Mob).roundabout$isWorthy());
         }
         return (T) value;
     }
@@ -994,7 +1034,7 @@ public abstract class ZMob extends LivingEntity implements IMob {
 
     @Inject(method = "tick", at = @At(value = "TAIL"))
     private void roundabout$TickTail(CallbackInfo ci) {
-        StandUser user = ((StandUser)this);
+        StandUser user = ((StandUser) this);
         user.roundabout$removeQueForTargetDeletion();
     }
 
@@ -1003,20 +1043,20 @@ public abstract class ZMob extends LivingEntity implements IMob {
     @Inject(method = "tick", at = @At(value = "HEAD"))
     private void roundabout$Tick(CallbackInfo ci) {
         if (this.isAlive() && !this.level().isClientSide()) {
-            if (roundabout$confusionTicks > 0){
+            if (roundabout$confusionTicks > 0) {
                 roundabout$confusionTicks--;
             }
-            if (getHealth() < getMaxHealth()){
-                if (roundabout$isVampire()){
-                    if (tickCount % 82 == 0){
+            if (getHealth() < getMaxHealth()) {
+                if (roundabout$isVampire()) {
+                    if (tickCount % 82 == 0) {
                         AABB $$0 = this.getBoundingBox().inflate(10.0, 8.0, 10.0);
                         List<? extends LivingEntity> $$1 = this.level().getNearbyEntities(LivingEntity.class, MainUtil.attackTargeting, this, $$0);
 
                         for (LivingEntity $$3 : $$1) {
-                            if (MainUtil.canDrinkBloodFair($$3,((Mob)(Object)this)) && MainUtil.canDrinkBloodCritAggro($$3,((Mob)(Object)this))){
-                                if (MainUtil.canActuallyHitInvolved(this,$$3) && distanceTo($$3) < 3){
+                            if (MainUtil.canDrinkBloodFair($$3, ((Mob) (Object) this)) && MainUtil.canDrinkBloodCritAggro($$3, ((Mob) (Object) this))) {
+                                if (MainUtil.canActuallyHitInvolved(this, $$3) && distanceTo($$3) < 3) {
                                     DamageSource sauce = ModDamageTypes.of(level(),
-                                            ModDamageTypes.BLOOD_DRAIN,((Mob)(Object)this));
+                                            ModDamageTypes.BLOOD_DRAIN, ((Mob) (Object) this));
                                     if ($$3.hurt(sauce, 4)) {
                                         heal(4);
                                         lookAt($$3, 300, 300);
@@ -1037,36 +1077,36 @@ public abstract class ZMob extends LivingEntity implements IMob {
 
             //Flesh Bud sets aggro
             UUID fleshTarget = ((StandUser) this).rdbt$getFleshBud();
-            if (fleshTarget != null && level() instanceof ServerLevel SL){
+            if (fleshTarget != null && level() instanceof ServerLevel SL) {
 
-                if (getTarget() != null){
-                    if (((StandUser)getTarget()).rdbt$getFleshBud() == fleshTarget){
+                if (getTarget() != null) {
+                    if (((StandUser) getTarget()).rdbt$getFleshBud() == fleshTarget) {
                         ((StandUser) this).roundabout$deeplyRemoveAttackTarget();
                     }
                 }
 
                 Entity fleshTargetEntity = SL.getEntity(fleshTarget);
-                if (fleshTargetEntity instanceof LivingEntity LE){
+                if (fleshTargetEntity instanceof LivingEntity LE) {
                     roundabout$purgePiglinAggro(LE);
                     LivingEntity hurtMob = LE.getLastHurtMob();
                     if (hurtMob != null && hurtMob.isAlive() && !hurtMob.is(this) && !hurtMob.is(LE)
-                    && ((StandUser)hurtMob).rdbt$getFleshBud() != fleshTarget){
+                            && ((StandUser) hurtMob).rdbt$getFleshBud() != fleshTarget) {
                         setTarget(hurtMob);
                     } else {
                         LivingEntity hurtByMob = LE.getLastHurtByMob();
                         if (hurtByMob != null && hurtByMob.isAlive() && !hurtByMob.is(this) && !hurtByMob.is(LE)
-                                && ((StandUser)hurtByMob).rdbt$getFleshBud() != fleshTarget){
+                                && ((StandUser) hurtByMob).rdbt$getFleshBud() != fleshTarget) {
                             setTarget(hurtByMob);
                         }
                     }
                 }
             }
 
-            if (roundabout$sightProtectionTicks > 0){
+            if (roundabout$sightProtectionTicks > 0) {
                 roundabout$sightProtectionTicks--;
             }
 
-            if (roundabout$hypnosisTime > 0){
+            if (roundabout$hypnosisTime > 0) {
                 roundabout$hypnosisTime--;
                 if (roundabout$hypnosisTime <= 0) {
                     roundabout$hypnotizedBy = null;
@@ -1139,7 +1179,7 @@ public abstract class ZMob extends LivingEntity implements IMob {
 
         StandUser SU = (StandUser) this;
         if (SU.roundabout$getStandPowers() instanceof PowersAnubis) {
-            if (PowersAnubis.shouldDash((Mob)(Object)this)) {
+            if (PowersAnubis.shouldDash((Mob) (Object) this)) {
                 if (this.roundabout$ticksUntilNextAttack < 10 && this.roundabout$ticksUntilNextAttack > 1) {
                     this.roundabout$ticksUntilNextAttack = 1;
                 }
@@ -1149,19 +1189,19 @@ public abstract class ZMob extends LivingEntity implements IMob {
     }
 
 
-    @Inject(method = "mobInteract",at=@At(value = "HEAD"))
+    @Inject(method = "mobInteract", at = @At(value = "HEAD"))
     private void roundabout$giveAnubis(Player $$0, InteractionHand $$1, CallbackInfoReturnable<InteractionResult> cir) {
         if (!$$0.level().isClientSide) {
             ItemStack stack = $$0.getItemInHand($$1);
             if (stack.getItem() instanceof AnubisItem) {
                 if (((Mob) (Object) this) instanceof AbstractIllager AI) {
                     if (!((StandUser) AI).roundabout$hasAStand()) {
-                        $$0.setItemInHand($$1,new ItemStack(Items.AIR));
-                        $$0.level().playSound(null,$$0.blockPosition(), ModSounds.ANUBIS_EXTRA_EVENT, SoundSource.PLAYERS,3F,1F);
+                        $$0.setItemInHand($$1, new ItemStack(Items.AIR));
+                        $$0.level().playSound(null, $$0.blockPosition(), ModSounds.ANUBIS_EXTRA_EVENT, SoundSource.PLAYERS, 3F, 1F);
 
                         ItemStack itemStack = new ItemStack(ModItems.STAND_DISC_ANUBIS);
                         CompoundTag tag = itemStack.getOrCreateTagElement("Special");
-                        tag.putByte("Type",(byte)1);
+                        tag.putByte("Type", (byte) 1);
 
 
                         StandArrowItem.grantStand(itemStack, AI);
@@ -1172,6 +1212,40 @@ public abstract class ZMob extends LivingEntity implements IMob {
                     }
                 }
             }
+        }
+    }
+
+    // Prevents unqiue mobs like slimes or ghasts or whatever from moving left when under left side ataxia
+    @Unique
+    private float rdbt$prevYRot;
+    @Unique
+    private float rdbt$prevYHeadRot;
+    @Unique
+    private float rdbt$prevYBodyRot;
+
+    @Inject(method = "aiStep", at = @At("HEAD"))
+    private void roundabout$recordPreAiAngles(CallbackInfo ci) {
+        Mob self = (Mob) (Object) this;
+        this.rdbt$prevYRot = self.getYRot();
+        this.rdbt$prevYHeadRot = self.getYHeadRot();
+        this.rdbt$prevYBodyRot = self.yBodyRot;
+    }
+
+    @Inject(method = "aiStep", at = @At("TAIL"))
+    private void roundabout$clampLeftTurn(CallbackInfo ci) {
+        Mob self = (Mob) (Object) this;
+        if (!self.hasEffect(ModEffects.ATAXIA)) {
+            return;
+        }
+
+        if (Mth.wrapDegrees(self.getYRot() - this.rdbt$prevYRot) < 0.0F) {
+            self.setYRot(this.rdbt$prevYRot);
+        }
+        if (Mth.wrapDegrees(self.getYHeadRot() - this.rdbt$prevYHeadRot) < 0.0F) {
+            self.setYHeadRot(this.rdbt$prevYHeadRot);
+        }
+        if (Mth.wrapDegrees(self.yBodyRot - this.rdbt$prevYBodyRot) < 0.0F) {
+            self.yBodyRot = this.rdbt$prevYBodyRot;
         }
     }
 }
