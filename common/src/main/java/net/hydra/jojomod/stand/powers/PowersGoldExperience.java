@@ -687,7 +687,8 @@ public class PowersGoldExperience extends BlockGrabPreset {
                         BlockPos pos = data.pos();
                         if (serverLevel.getBlockState(pos).canBeReplaced()
                                 && !serverLevel.getBlockState(pos).is(ModBlocks.GE_BUSH)
-                                && bushState.canSurvive(serverLevel, pos)) {
+                                && bushState.canSurvive(serverLevel, pos)
+                                && MainUtil.canGriefBlockAt((Player) this.self, pos)) {
                             serverLevel.setBlock(pos, bushState, 3);
                             if (serverLevel.getBlockEntity(pos) instanceof GEBushBlockEntity bushBE) {
                                 bushBE.setOwner(this.getSelf().getUUID());
@@ -1337,8 +1338,17 @@ public class PowersGoldExperience extends BlockGrabPreset {
                 entity.setPos(originalPos.x, originalPos.y + 100.0D, originalPos.z);
 
                 BlockState candidateState = level.getBlockState(placePos);
-                if ((candidateState.isAir() || candidateState.canBeReplaced())
-                        && MainUtil.tryPlaceBlock(owner, placePos)) {
+                boolean canPlaceHere = (candidateState.isAir() || candidateState.canBeReplaced())
+                        && MainUtil.getIsGamemodeApproriateForGrief(owner);
+                if (canPlaceHere && owner instanceof Player player) {
+                    BlockPos claimTestPos = (candidateState.canBeReplaced()
+                            && !level.getBlockState(placePos.below()).canBeReplaced())
+                            ? placePos.below()
+                            : placePos;
+                    canPlaceHere = MainUtil.canInteractWithBlock(player, placePos)
+                            && MainUtil.canPlaceOnClaim(player, claimTestPos);
+                }
+                if (canPlaceHere) {
                     ItemStack placeStack = sourceStack.copy();
                     if (blockItem.place(new DirectionalPlaceContext(level, placePos, placeDir, placeStack, placeDir)) != InteractionResult.FAIL) {
                         entity.setPos(originalPos.x, originalPos.y, originalPos.z);
@@ -3639,7 +3649,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
             BlockState airState = level.getBlockState(currentAirPos);
             BlockState wallState = level.getBlockState(wallPos);
 
-            if (airState.canBeReplaced() && VineBlock.isAcceptableNeighbour(level, wallPos, facing)) {
+            if (airState.canBeReplaced()
+                    && VineBlock.isAcceptableNeighbour(level, wallPos, facing)
+                    && this.canPlaceVineOnFace(wallPos, facing, currentAirPos)) {
                 if (level.setBlock(currentAirPos, vineState, 3)) {
                     // Schedule despawn tick on the custom GE_VINE block
                     level.scheduleTick(currentAirPos, ModBlocks.GE_VINE, 600);
@@ -3672,7 +3684,8 @@ public class PowersGoldExperience extends BlockGrabPreset {
             boolean hasVineAbove = aboveState.is(ModBlocks.GE_VINE)
                     && aboveState.getValue(VineBlock.getPropertyForFace(facing));
 
-            if (hasWallSupport || hasVineAbove) {
+            if ((hasWallSupport || hasVineAbove)
+                    && this.canPlaceVineOnFace(wallPos, facing, currentAirPos)) {
                 if (level.setBlock(currentAirPos, vineState, 3)) {
                     level.scheduleTick(currentAirPos, ModBlocks.GE_VINE, 600);
                     createdAny = true;
@@ -3725,6 +3738,22 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
         return MainUtil.isBlockWalkable(this.self.level().getBlockState(feetWall))
                 || MainUtil.isBlockWalkable(this.self.level().getBlockState(eyeWall));
+    }
+
+    private boolean canPlaceVineOnFace(BlockPos wallPos, Direction facing, BlockPos airPos) {
+        if (!MainUtil.getIsGamemodeApproriateForGrief(this.self)) {
+            return false;
+        }
+        if (this.self instanceof Player player) {
+            if (!MainUtil.canInteractWithBlock(player, airPos)) {
+                return false;
+            }
+            BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(wallPos), facing, wallPos, false);
+            if (!MainUtil.canPlaceOnClaim(player, hit)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     // wall vines end
@@ -3792,7 +3821,8 @@ public class PowersGoldExperience extends BlockGrabPreset {
                     BlockState checkState = level.getBlockState(current);
                     if (checkState.canBeReplaced()
                             && !checkState.is(ModBlocks.GE_BUSH)
-                            && bushState.canSurvive(level, current)) {
+                            && bushState.canSurvive(level, current)
+                            && MainUtil.canGriefBlockAt((Player) this.self, current)) {
                         this.pendingBushes.add(new BushSpawnData(current.immutable(), distSq));
                     }
                 }
@@ -4027,7 +4057,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                     ItemStack boneMeal = new ItemStack(Items.BONE_MEAL);
 
                     if (!this.self.level().isClientSide) {
-                        if (centerState.is(BlockTags.LOGS)) {
+                        if (centerState.is(BlockTags.LOGS) && MainUtil.canGriefBlockAt((Player) this.self, centerPos)) {
                             Set<BlockPos> logsFound = new HashSet<>();
                             Set<BlockPos> leavesFound = new HashSet<>();
                             Queue<BlockPos> queue = new LinkedList<>();
@@ -4063,7 +4093,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                                                 } else {
                                                     foundNaturalLeaves = true;
                                                 }
-                                            } else if (checkState.is(BlockTags.LOGS) && !logsFound.contains(checkPos)) {
+                                            } else if (checkState.is(BlockTags.LOGS) && !logsFound.contains(checkPos) && MainUtil.canGriefBlockAt((Player) this.self, checkPos)) {
                                                 logsFound.add(checkPos);
                                                 queue.add(checkPos);
                                             }
@@ -4084,7 +4114,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                                             for (int z = -2; z <= 2; z++) {
                                                 BlockPos checkPos = logPos.offset(x, y, z);
                                                 BlockState checkState = this.self.level().getBlockState(checkPos);
-                                                if (checkState.is(BlockTags.LEAVES) && !clearedLeaves.contains(checkPos)) {
+                                                if (checkState.is(BlockTags.LEAVES) && !clearedLeaves.contains(checkPos) && MainUtil.canGriefBlockAt((Player) this.self, checkPos)) {
                                                     this.self.level().destroyBlock(checkPos, false);
                                                     clearedLeaves.add(checkPos);
                                                 }
@@ -4095,6 +4125,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
                                 // launch the logs with respect to where the player is looking
                                 for (BlockPos pos : logsFound) {
+                                    if (MainUtil.canGriefBlockAt((Player) this.self, pos)) continue;
                                     BlockState logState = this.self.level().getBlockState(pos);
                                     ItemStack logItem = new ItemStack(logState.getBlock().asItem());
                                     ThrownObjectEntity projectile = new ThrownObjectEntity(this.self, this.self.level(), logItem, false);
@@ -4113,7 +4144,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                             }
                         }
                         // special logic for saplings that way they insta grow
-                        else if (centerState.is(BlockTags.SAPLINGS)) {
+                        else if (centerState.is(BlockTags.SAPLINGS) && MainUtil.canGriefBlockAt((Player) this.self, centerPos)) {
                             // bonemeal spalings up to 10 times, breaking the loop early if the block is no longer a sapling
                             for (int i = 0; i < 10; i++) {
                                 BoneMealItem.growCrop(boneMeal, this.self.level(), centerPos);
@@ -4124,17 +4155,18 @@ public class PowersGoldExperience extends BlockGrabPreset {
                             this.self.level().levelEvent(1505, centerPos, 0);
                         }
                         // if the punch was on grass, it should only apply once because vanilla bonemeal is already super big
-                        else if (centerState.is(Blocks.GRASS_BLOCK)) {
+                        else if (centerState.is(Blocks.GRASS_BLOCK) && MainUtil.canGriefBlockAt((Player) this.self, centerPos)) {
                             if (BoneMealItem.growCrop(boneMeal, this.self.level(), centerPos)) {
                                 this.self.level().levelEvent(1505, centerPos, 0);
                             }
-                        } else {
+                        } else if (MainUtil.getIsGamemodeApproriateForGrief(this.self)){
                             // anything else gets the radius, outside of grass blocks
                             int radius = 3;
                             for (int x = -radius; x <= radius; x++) {
                                 for (int y = -2; y <= 2; y++) {
                                     for (int z = -radius; z <= radius; z++) {
                                         BlockPos targetPos = centerPos.offset(x, y, z);
+                                        if (MainUtil.canGriefBlockAt((Player) this.self, targetPos)) continue;
                                         BlockState targetState = this.self.level().getBlockState(targetPos);
 
                                         //ignore grass because it spawns a LOT of grass if it goes on them lol

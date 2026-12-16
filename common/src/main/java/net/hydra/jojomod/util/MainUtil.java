@@ -2578,6 +2578,25 @@ public class MainUtil {
         return true;
     }
 
+    // a check that simplifies a whole lot of different checks into 1 check
+    public static boolean canGriefBlockAt(Player player, BlockPos pos) {
+        if (!MainUtil.getIsGamemodeApproriateForGrief(player)) {
+            return false;
+        }
+        if (!MainUtil.canInteractWithBlock(player, pos)) {
+            return false;
+        }
+        Level level = player.level();
+        BlockPos claimTestPos = (level.getBlockState(pos).canBeReplaced()
+                && !level.getBlockState(pos.below()).canBeReplaced())
+                ? pos.below()
+                : pos;
+        if (!MainUtil.canPlaceOnClaim(player, claimTestPos)) {
+            return false;
+        }
+        return true;
+    }
+
     public static void gasExplode(BlockState blk, ServerLevel level, BlockPos blkPos, int iteration, int hitRadius,
             int blockRadius, float power) {
         if (!level.isClientSide) {
