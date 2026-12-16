@@ -8,6 +8,8 @@ import net.hydra.jojomod.client.KeyInputRegistry;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.gui.PowerInventoryScreen;
 import net.hydra.jojomod.entity.AirLensEntity;
+import net.hydra.jojomod.entity.ModEntities;
+import net.hydra.jojomod.entity.SpinDashVibrationEntity;
 import net.hydra.jojomod.entity.UnburnableProjectile;
 import net.hydra.jojomod.entity.projectile.GasolineCanEntity;
 import net.hydra.jojomod.entity.projectile.GasolineSplatterEntity;
@@ -530,10 +532,8 @@ public class SpinGeneralPowers extends GeneralPowers {
                     this.self.fallDistance = Math.max(0.0F, this.self.fallDistance - 4.0F);
                 }
 
-                // spawn the ground vibration circle entity if ground is within 4 blocks below
-                Vec3 groundPos = findGroundPosForVibration(4.0D);
-                if (groundPos != null) {
-                    //spawnDashVibrationEntity(groundPos);
+                if (this.self.position() != null) {
+                    spawnDashVibrationEntity(this.self.position());
                 }
 
                 int degrees = (int) (this.getSelf().getYRot() % 360);
@@ -583,21 +583,11 @@ public class SpinGeneralPowers extends GeneralPowers {
         return true;
     }
 
-    private Vec3 findGroundPosForVibration(double maxDropDistance) {
-        Vec3 start = this.self.position();
-        if (this.self.onGround()) {
-            return start;
-        }
-        Vec3 end = start.subtract(0.0D, maxDropDistance, 0.0D);
-        BlockHitResult hit = this.self.level().clip(new ClipContext(
-                start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.self));
-        if (hit.getType() == BlockHitResult.Type.BLOCK) {
-            return hit.getLocation();
-        }
-        return null;
-    }
-
     private void spawnDashVibrationEntity(Vec3 groundPos) {
+        SpinDashVibrationEntity vibration = new SpinDashVibrationEntity(ModEntities.SPIN_DASH_VIBRATION, this.self.level());
+        vibration.setOwner(this.self);
+        vibration.setPos(groundPos.x, groundPos.y, groundPos.z);
+        this.self.level().addFreshEntity(vibration);
     }
 
     // for dash end
