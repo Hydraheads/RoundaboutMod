@@ -21,16 +21,6 @@ public class DiavoloVoice extends VoiceData{
         addVoiceLine(new VoiceLine(28, ModSounds.DIAVOLO_SUMMON_EVENT, VoiceLine.SOUND_CATEGORIES.SUMMON));
     }
 
-    public void playEpitaph() {
-        if (attackCooldown > -1 || inTheMiddleOfTalking()) return;
-        playSoundClient(ModSounds.DIAVOLO_EPITAPH_EVENT, 17);
-    }
-
-    public void playTimeErase() {
-        if (attackCooldown > -1 || inTheMiddleOfTalking()) return;
-        playSoundClient(ModSounds.DIAVOLO_TIME_ERASE_EVENT, 65);
-    }
-
     @Override
     public void respondToChallenge(){
         if (challengeNumber == 1){

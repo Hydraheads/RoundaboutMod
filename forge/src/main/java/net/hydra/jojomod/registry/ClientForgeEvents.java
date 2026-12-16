@@ -192,6 +192,7 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.SPIN_THROWN_ITEM.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ForgeEntities.CARVED_BALL.get(), CarvedBallRenderer::new);
         event.registerEntityRenderer(ForgeEntities.AIR_LENS.get(), AirLensRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.SPIN_DASH_VIBRATION.get(), SpinDashVibrationRenderer::new);
         event.registerEntityRenderer(ForgeEntities.ROUNDABOUT_BULLET_ENTITY.get(), RoundaboutBulletEntityRenderer::new);
         event.registerEntityRenderer(ForgeEntities.BAD_COMPANY_BULLET_ENTITY.get(), BadCompanyBulletEntityRenderer::new);
         event.registerEntityRenderer(ForgeEntities.THROWN_KNIFE.get(), KnifeRenderer::new);

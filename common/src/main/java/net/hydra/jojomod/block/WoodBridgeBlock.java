@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -25,16 +26,29 @@ import javax.annotation.Nullable;
 
 public class WoodBridgeBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
-    public static final int DISTANCE = 7;
+    public static final int DISTANCE = 20;
     protected static final VoxelShape BRIDGE_AABB = Block.box(0.0D, 15.0D, 0.0D, 16.0D, 16.0D, 16.0D);
+    public static final BooleanProperty VERTICAL = BooleanProperty.create("vertical");
+    private static final VoxelShape VERTICAL_NORTH_AABB = Block.box(0.0D, 0.0D, 13.0D, 16.0D, 16.0D, 16.0D);
+    private static final VoxelShape VERTICAL_SOUTH_AABB = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 16.0D, 3.0D);
+    private static final VoxelShape VERTICAL_WEST_AABB  = Block.box(13.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D);
+    private static final VoxelShape VERTICAL_EAST_AABB  = Block.box(0.0D, 0.0D, 0.0D, 3.0D, 16.0D, 16.0D);
 
     public WoodBridgeBlock(Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(VERTICAL, false));
     }
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        if (state.getValue(VERTICAL)) {
+            return switch (state.getValue(FACING)) {
+                case SOUTH -> VERTICAL_SOUTH_AABB;
+                case WEST  -> VERTICAL_WEST_AABB;
+                case EAST  -> VERTICAL_EAST_AABB;
+                default    -> VERTICAL_NORTH_AABB;
+            };
+        }
         return BRIDGE_AABB;
     }
 
@@ -52,6 +66,16 @@ public class WoodBridgeBlock extends BaseEntityBlock {
     private boolean shouldStay(BlockState state, LevelReader level, BlockPos pos) {
         Direction dir = state.getValue(FACING);
         Direction opp = dir.getOpposite();
+
+        if (state.getValue(VERTICAL)) {
+            BlockState aboveState = level.getBlockState(pos.above());
+            if (aboveState.is(this) || aboveState.isSolid()) {
+                return true;
+            }
+            BlockState backState = level.getBlockState(pos.relative(opp));
+            return (backState.is(this) && !backState.getValue(VERTICAL)) || backState.isSolid();
+        }
+
         boolean supportedForward = false;
         boolean supportedBackward = false;
 
@@ -108,6 +132,6 @@ public class WoodBridgeBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, VERTICAL);
     }
 }

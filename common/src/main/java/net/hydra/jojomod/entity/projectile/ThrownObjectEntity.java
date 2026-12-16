@@ -531,9 +531,10 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
 
         if (!this.level().isClientSide) {
             if (hadTreeImbue) {
-                if (!treeGrew && !this.getItem().isEmpty()) {
+                if (!this.getItem().isEmpty()) {
                     dropItem($$0.getBlockPos().relative($$0.getDirection()));
                 }
+                this.discard();
                 return;
             }
             if (!this.getItem().isEmpty()) {

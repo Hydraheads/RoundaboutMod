@@ -5,15 +5,20 @@ import net.hydra.jojomod.access.IPowersPlayer;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.entity.projectile.SteelBallEntity;
 import net.hydra.jojomod.entity.projectile.WreckingBallEntity;
+import net.hydra.jojomod.entity.stand.StandEntity;
+import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.index.PowerTypes;
-import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.event.index.SpinThrowOptions;
 import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.sound.ModSounds;
+import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeableLeatherItem;
@@ -21,9 +26,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.*;
 
 public class SteelBallItem extends Item implements DyeableLeatherItem {
     public static final int DEFAULT_COLOR = 0x52B748;
+    private static final Map<UUID, Set<UUID>> CONTACT_HIT_TARGETS = new HashMap<>();
 
     public SteelBallItem(Properties properties) {
         super(properties);
@@ -48,8 +58,72 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
         if (!(itemStack.getItem() instanceof SteelBallItem) || !canUseSteelBall(player)) {
             return InteractionResultHolder.fail(itemStack);
         }
+        if (!level.isClientSide) {
+            CONTACT_HIT_TARGETS.remove(player.getUUID());
+        }
         player.startUsingItem(hand);
         return InteractionResultHolder.consume(itemStack);
+    }
+
+    @Override
+    public void onUseTick(Level level, LivingEntity livingEntity, ItemStack stack, int remainingUseDuration) {
+        if (level.isClientSide || !(livingEntity instanceof Player player)) {
+            return;
+        }
+        if (!canUseSteelBall(player)) {
+            CONTACT_HIT_TARGETS.remove(player.getUUID());
+            player.stopUsingItem();
+            return;
+        }
+        applySpinContact(level, player);
+    }
+
+    private void applySpinContact(Level level, Player player) {
+        Vec3 forward = player.getLookAngle().scale(0.5);
+        AABB touchBox = player.getBoundingBox().inflate(0.35).move(forward);
+
+        List<LivingEntity> targets = level.getEntitiesOfClass(
+                LivingEntity.class,
+                touchBox,
+                target -> target != player
+                        && target.isAlive()
+                        && !target.isSpectator()
+                        && !target.isInvulnerable()
+                        && !(target instanceof StandEntity)
+                        && !PowerTypes.isInADifferentExistence(target, player)
+        );
+
+        if (targets.isEmpty()) {
+            return;
+        }
+
+        Set<UUID> hitTargets = CONTACT_HIT_TARGETS.computeIfAbsent(player.getUUID(), id -> new HashSet<>());
+
+        for (LivingEntity target : targets) {
+            if (!hitTargets.add(target.getUUID())) {
+                continue;
+            }
+
+            SpinGeneralPowers spinPowers = null;
+            if (((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers sp) {
+                spinPowers = sp;
+                if (level.isClientSide) {
+                    sp.spinConfigPacket();
+                }
+            }
+
+            if (SpinThrowOptions.MEDICAL_BALL.isEnabled(spinPowers.getThrowConfig())) {
+                target.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 0));
+                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 0));
+            }
+            else {
+                target.addEffect(new MobEffectInstance(ModEffects.CRIPPLED, 100, 0));
+                float strength = 1.3f + level.random.nextFloat() * 0.15f;
+                MainUtil.takeDeterminedKnockbackWithY(player, target, strength);
+            }
+
+            level.playSound(null, target.blockPosition(), ModSounds.HARPOON_HIT_EVENT, SoundSource.PLAYERS, 0.85F, 1.2F);
+        }
     }
 
     public boolean interceptAttack(ItemStack itemStack, Player player) {
@@ -117,6 +191,8 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
             player.swing(InteractionHand.MAIN_HAND, true);
 
             itemStack.shrink(1);
+            player.stopUsingItem();
+            CONTACT_HIT_TARGETS.remove(player.getUUID());
         }
     }
 
@@ -127,6 +203,7 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
     @Override
     public void releaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int timeLeft) {
         if (!level.isClientSide && livingEntity instanceof Player player) {
+            CONTACT_HIT_TARGETS.remove(player.getUUID());
             if (player.getUseItem() != player.getMainHandItem()) {
                 player.stopUsingItem();
             }
@@ -140,6 +217,6 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
 
     @Override
     public UseAnim getUseAnimation(ItemStack stack) {
-        return UseAnim.BOW;
-    }
+        return UseAnim.SPYGLASS;
+    };
 }

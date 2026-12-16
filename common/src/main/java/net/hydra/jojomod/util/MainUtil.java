@@ -2539,41 +2539,26 @@ public class MainUtil {
         return true;
     }
 
-    // Couldn't find better wording but this tests if you're on claimed land that
-    // isn't yours
-    // It doesn't need the block hit to be on a claim
     public static boolean canPlaceOnClaim(Player player, BlockPos pos) {
-        // Seems counterintuitive but most abilities have their own ways of handling
-        // this, so I'll just make it return True.
+        return getIsGamemodeApproriateForObtainment(player) &&
+                !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
+    }
 
-        if (!ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims
-                || !MainUtil.getIsGamemodeApproriateForGrief(player)) {
-            return true;
-
+    // a check that simplifies a whole lot of different checks into 1 check
+    public static boolean canGriefBlockAt(Player player, BlockPos pos) {
+        if (!MainUtil.getIsGamemodeApproriateForGrief(player)) {
+            return false;
         }
-        boolean isLiquid = (!player.level().getBlockState(pos).isSolid() && !player.level().getBlockState(pos).isAir());
-        BlockState replace = player.level().getBlockState(pos);
-        // Always correct, but for some reason I need to put it as a conditional
-
-        BlockHitResult blockHit = new BlockHitResult(
-                new Vec3(pos.getX(), pos.getY(), pos.getZ()), Direction.UP,
-                pos, false);
-        if (Blocks.BARRIER.asItem() instanceof BlockItem barrier) {
-            barrier.place(new BlockPlaceContext(player, player.getUsedItemHand(),
-                    barrier.getDefaultInstance(), blockHit));
-            BlockPos placedBPos = blockHit.getBlockPos().relative(blockHit.getDirection());
-
-            player.level().destroyBlock(placedBPos, false, player);
-            if (!player.level().getBlockState(placedBPos).isAir()) {
-                player.level().removeBlock(placedBPos, false);
-                if (isLiquid) {
-                    player.level().setBlock(blockHit.getBlockPos(), replace, 0);
-                }
-                return false;
-            }
-            if (isLiquid) {
-                player.level().setBlock(blockHit.getBlockPos(), replace, 0);
-            }
+        if (!MainUtil.canInteractWithBlock(player, pos)) {
+            return false;
+        }
+        Level level = player.level();
+        BlockPos claimTestPos = (level.getBlockState(pos).canBeReplaced()
+                && !level.getBlockState(pos.below()).canBeReplaced())
+                ? pos.below()
+                : pos;
+        if (!MainUtil.canPlaceOnClaim(player, claimTestPos)) {
+            return false;
         }
         return true;
     }

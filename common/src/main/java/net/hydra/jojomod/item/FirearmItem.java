@@ -44,6 +44,7 @@ import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.UUID;
 
 public abstract class FirearmItem extends Item {
 
@@ -335,6 +336,23 @@ public abstract class FirearmItem extends Item {
 
     // muzzle flash for all guns
     protected void spawnMuzzleFlash(ServerLevel level, Vec3 position) { level.sendParticles(ModParticles.FLASH, position.x, position.y, position.z, 0, 255, 210, 17, 1.0); }
+
+    // for GE tree imbue
+    public int getTreeImbuedShots(ItemStack stack) {
+        return stack.hasTag() ? stack.getTag().getInt(TREE_IMBUED_SHOTS_TAG) : 0;
+    }
+
+    public boolean imbueChamberedBullet(ItemStack stack, UUID ownerId) {
+        int ammo = getAmmo(stack);
+        int currentImbued = getTreeImbuedShots(stack);
+        if (ammo <= 0 || isReloading(stack) || currentImbued >= ammo) {
+            return false;
+        }
+        CompoundTag tag = stack.getOrCreateTag();
+        tag.putInt(TREE_IMBUED_SHOTS_TAG, currentImbued + 1);
+        tag.putUUID(TREE_IMBUED_OWNER_TAG, ownerId);
+        return true;
+    }
 
     // getters and setters overrides
     @Override

@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,vertical=false": {
       "model": "roundabout:block/wood_bridge"
     },
-    "facing=east": {
+    "facing=east,vertical=false": {
       "model": "roundabout:block/wood_bridge",
       "y": 90
     },
-    "facing=south": {
+    "facing=south,vertical=false": {
       "model": "roundabout:block/wood_bridge",
       "y": 180
     },
-    "facing=west": {
+    "facing=west,vertical=false": {
       "model": "roundabout:block/wood_bridge",
+      "y": 270
+    },
+    "facing=north,vertical=true": {
+      "model": "roundabout:block/wood_bridge_vertical"
+    },
+    "facing=east,vertical=true": {
+      "model": "roundabout:block/wood_bridge_vertical",
+      "y": 90
+    },
+    "facing=south,vertical=true": {
+      "model": "roundabout:block/wood_bridge_vertical",
+      "y": 180
+    },
+    "facing=west,vertical=true": {
+      "model": "roundabout:block/wood_bridge_vertical",
       "y": 270
     }
   }

@@ -8,6 +8,7 @@ import net.hydra.jojomod.block.WoodBridgeBlock;
 import net.hydra.jojomod.block.WoodBridgeBlockEntity;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.event.ModGamerules;
+import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.index.SpinThrowOptions;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.item.SteelBallItem;
@@ -129,6 +130,9 @@ public class SteelBallEntity extends AbstractArrow {
     // for billiard shot
     private int billiardPowerStacks = 0;
     private final Set<Integer> billiardHitProjectileIds = new HashSet<>();
+
+    // for reconstruction throw
+    private static final int MAX_WALL_BRIDGE_LENGTH = 10;
 
     public SteelBallEntity(EntityType<? extends SteelBallEntity> type, Level level) {
         super(type, level);
@@ -1460,6 +1464,8 @@ public class SteelBallEntity extends AbstractArrow {
                         new BlockParticleOption(ParticleTypes.BLOCK, logState),
                         center.x, center.y, center.z,
                         8, 0.25D, 0.25D, 0.25D, 0.15D);
+                ((ServerLevel)this.level()).sendParticles(ModParticles.GOLDEN_SPIRAL,center.x, center.y, center.z,
+                        3, 0.25D, 0.25D, 0.25D, 0.15D);
             }
             this.level().setBlock(logPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         }
@@ -1480,8 +1486,28 @@ public class SteelBallEntity extends AbstractArrow {
         }
 
         // build the bridge
-        int maxLength = Math.min(WoodBridgeBlock.DISTANCE, aboveLogs.size());
-        for (int step = 1; step <= maxLength; step++) {
+        // max length is 2x how many blocks you used
+        int maxLength = 2 * Math.min(WoodBridgeBlock.DISTANCE, aboveLogs.size());
+        int neededDrop = (owner != null && owner.getBlockY() < hitPos.getY())
+                ? (hitPos.getY() - owner.getBlockY())
+                : 0;
+
+        int distToOwner = (owner != null)
+                ? (owner.getBlockX() - hitPos.getX()) * extendDir.getStepX()
+                + (owner.getBlockZ() - hitPos.getZ()) * extendDir.getStepZ()
+                : maxLength;
+
+        boolean canBendDown = neededDrop > 0 && maxLength >= 2;
+        int verticalTargetCount = canBendDown ? Math.min(neededDrop + 1, maxLength - 1) : 0;
+        int maxHorizAllowed = canBendDown ? Math.max(1, maxLength - verticalTargetCount) : maxLength;
+        int horizSteps = canBendDown
+                ? Mth.clamp(distToOwner - 1, 1, maxHorizAllowed)
+                : maxLength;
+
+        int placed = 0;
+        BlockPos currentPos = hitPos;
+
+        for (int step = 1; step <= horizSteps && placed < maxLength; step++) {
             BlockPos bridgePos = hitPos.relative(extendDir, step);
             BlockState existing = this.level().getBlockState(bridgePos);
 
@@ -1493,21 +1519,27 @@ public class SteelBallEntity extends AbstractArrow {
                 break;
             }
 
-            this.level().setBlockAndUpdate(bridgePos,
-                    ModBlocks.WOOD_BRIDGE.defaultBlockState()
-                            .setValue(WoodBridgeBlock.FACING, extendDir)
-            );
+            placeBridgeSegment(bridgePos, hitState, extendDir, false);
+            currentPos = bridgePos;
+            placed++;
+        }
 
-            if (this.level().getBlockEntity(bridgePos) instanceof WoodBridgeBlockEntity bridgeBE) {
-                bridgeBE.setSourceLogState(hitState);
-            }
+        if (canBendDown && placed > 0) {
+            BlockPos dropPos = currentPos.relative(extendDir);
+            for (int drop = 0; drop < verticalTargetCount && placed < maxLength; drop++) {
+                BlockState existing = this.level().getBlockState(dropPos);
 
-            if (this.level() instanceof ServerLevel) {
-                Vec3 center = bridgePos.getCenter();
-                sendParticlesIfPossible(this, this.level(),
-                        new BlockParticleOption(ParticleTypes.BLOCK, hitState),
-                        center.x, center.y, center.z,
-                        4, 0.15D, 0.15D, 0.15D, 0.15D);
+                if (!existing.isAir() && !existing.canBeReplaced()) {
+                    break;
+                }
+                if (owner instanceof Player player
+                        && !MainUtil.canPlaceOnClaim(player, new BlockHitResult(Vec3.atCenterOf(dropPos), extendDir, dropPos, false))) {
+                    break;
+                }
+
+                placeBridgeSegment(dropPos, hitState, extendDir, true);
+                dropPos = dropPos.below();
+                placed++;
             }
         }
 
@@ -1515,7 +1547,25 @@ public class SteelBallEntity extends AbstractArrow {
         return true;
     }
 
-    private static final int MAX_WALL_BRIDGE_LENGTH = 10;
+    private void placeBridgeSegment(BlockPos pos, BlockState sourceLogState, Direction facing, boolean vertical) {
+        this.level().setBlockAndUpdate(pos,
+                ModBlocks.WOOD_BRIDGE.defaultBlockState()
+                        .setValue(WoodBridgeBlock.FACING, facing)
+                        .setValue(WoodBridgeBlock.VERTICAL, vertical)
+        );
+
+        if (this.level().getBlockEntity(pos) instanceof WoodBridgeBlockEntity bridgeBE) {
+            bridgeBE.setSourceLogState(sourceLogState);
+        }
+
+        if (this.level() instanceof ServerLevel) {
+            Vec3 center = pos.getCenter();
+            sendParticlesIfPossible(this, this.level(),
+                    new BlockParticleOption(ParticleTypes.BLOCK, sourceLogState),
+                    center.x, center.y, center.z,
+                    4, 0.15D, 0.15D, 0.15D, 0.15D);
+        }
+    }
 
     private boolean tryReconstructWallBridge(BlockHitResult hitResult) {
         if (!this.level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)) {
