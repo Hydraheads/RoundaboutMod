@@ -20,6 +20,7 @@ import net.hydra.jojomod.stand.powers.PowersMagiciansRed;
 import net.hydra.jojomod.stand.powers.PowersPlanetWaves;
 import net.hydra.jojomod.util.ExplosionUtil;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.S2CPacketUtil;
 import net.hydra.jojomod.util.gravity.GravityAPI;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.client.particle.SplashParticle;
@@ -31,6 +32,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.*;
@@ -407,6 +409,7 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
 
     private boolean exploded = false;
     private boolean processingExplosion = false;
+    public boolean griefing = false;
 
     private void explodeAndIgnite() {
 
@@ -437,7 +440,11 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
 
                 if (isProtectedBlock(state, pos)) continue;
 
-                this.level().destroyBlock(pos, false);
+                if(this.getUser() instanceof ServerPlayer P) {
+                    if (griefing && MainUtil.canPlaceOnClaim(P, pos)) {
+                        this.level().destroyBlock(pos, false);
+                    }
+                }
             }
 
 
@@ -466,7 +473,11 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
                 BlockState fire = Blocks.FIRE.defaultBlockState();
 
                 if (fire.canSurvive(this.level(), pos)) {
-                    this.level().setBlock(pos, fire, 3);
+                    if(this.getUser() instanceof ServerPlayer P) {
+                        if (griefing && MainUtil.canPlaceOnClaim(P, pos)) {
+                            this.level().setBlock(pos, fire, 3);
+                        }
+                    }
                 }
             }
         }
@@ -474,7 +485,9 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
 
         if (user instanceof StandUser SU &&
                 SU.roundabout$getStandPowers() instanceof PowersPlanetWaves PPW) {
-
+            if (PPW.getSelf() instanceof Player) {
+                PPW.nullBigMeteor();
+            }
             PPW.addEXP(7);
         }
 
@@ -514,8 +527,10 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
 
         if (state.isAir()) return;
 
-        if (state.is(Blocks.BEDROCK) || state.is(Blocks.BARRIER)) {
+        if (state.is(Blocks.BEDROCK)) {
             explodeAndIgnite();
+            return;
+        } else if (state.is(Blocks.BARRIER)){
             return;
         }
 
@@ -526,17 +541,32 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
                     center.offset(-1, -1, -1),
                     center.offset(1, 1, 1))) {
                 BlockState radState = this.level().getBlockState(radPos);
-                if(!radState.isAir() && !isProtectedBlock(radState, radPos)) {
-                    blocksDisintegrated++;
+                if(this.getUser() instanceof ServerPlayer P) {
+                    if (griefing && MainUtil.canPlaceOnClaim(P, radPos)) {
+                        if (!radState.isAir() && !isProtectedBlock(radState, radPos)) {
+                            blocksDisintegrated++;
+                        }
+                        this.level().destroyBlock(radPos, false);
+                    } else {
+                            if (!radState.isAir() && !isProtectedBlock(radState, radPos)) {
+                                blocksDisintegrated++;
+                            }
+                    }
                 }
-                this.level().destroyBlock(radPos, false);
 
-                if (blocksDisintegrated >= MAX_BLOCKS_DISINTEGRATED) {
-                    explodeAndIgnite();
+                if(blocksDisintegrated > MAX_BLOCKS_DISINTEGRATED){
+                    return;
+                }
+                if (blocksDisintegrated == MAX_BLOCKS_DISINTEGRATED) {
+                    if(canExplode) {
+                        explodeAndIgnite();
+                        canExplode = false;
+                    }
                 }
         }
         }
     }
+    boolean canExplode = true;
 
     public LivingEntity getUser() {
         if (this.level().getEntity(this.getUserID()) instanceof LivingEntity LE) {

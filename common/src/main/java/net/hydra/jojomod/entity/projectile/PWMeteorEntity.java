@@ -32,6 +32,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -331,6 +332,7 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
             extra.setOwner(this.standUser);
             extra.setTrackingUser(this.trackingUser);
             extra.setChain(childrenSpawnedCount, false);
+            extra.griefing = this.griefing;
 
             double angle = this.random.nextDouble() * Math.PI * 2.0;
             double radius = 1.2 + this.random.nextDouble() * 1.5; // 1.2–2.7 block spread
@@ -439,6 +441,7 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
         this.punishesOwner = value;
     }
     private boolean processingExplosion = false;
+    public boolean griefing = false;
     @Override
     protected void onHitBlock(BlockHitResult hit) {
         if (this.level().isClientSide()) return;
@@ -469,7 +472,11 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
                 BlockPos pos = hit.getBlockPos();
                 BlockState state = this.level().getBlockState(pos);
                 if (state.getBlock() instanceof net.minecraft.world.level.block.AbstractGlassBlock || state.getBlock() instanceof IronBarsBlock || state.getBlock() instanceof GlassDoorBlock) {
-                    this.level().destroyBlock(pos, false);
+                    if(this.getUser() instanceof ServerPlayer P) {
+                        if (griefing && MainUtil.canPlaceOnClaim(P, pos)) {
+                            this.level().destroyBlock(pos, false);
+                        }
+                    }
                 }
             }
             checkEntityCollisionThroughBlock();

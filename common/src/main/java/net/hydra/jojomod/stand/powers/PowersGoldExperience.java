@@ -946,11 +946,6 @@ public class PowersGoldExperience extends BlockGrabPreset {
             }
             return false;
         }
-        if (!isClient()) {
-            if (move != LIFE_PUNCH) {
-                this.stopSoundsIfNearby(IMPALE_NOISE, 100, true);
-            }
-        }
         return super.setPowerOther(move, lastMove);
     }
 
@@ -3400,6 +3395,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
     }
 
     private boolean startBrambleWindup() {
+        if (onCooldown(PowerIndex.SKILL_4)) return false;
         StandEntity stand = getStandEntity(this.self);
         if (Objects.nonNull(stand)) {
             this.setAttackTimeDuring(0);
@@ -3856,6 +3852,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
         if (heldItem.isEmpty()) return false;
         Item dnaItem = heldItem.getItem();
         if (!MainUtil.GOLD_EXPERIENCE_DNA_DROPS.containsKey(dnaItem)) return false;
+        if (onCooldown(PowerIndex.GENERAL_EXTRA)) return false;
 
         // Spawn the mob
         DNACreationEntity spawner = ModEntities.DNA_CREATION_SPAWNER.create(this.self.level());
@@ -4538,10 +4535,14 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     @Override
     public boolean tryPower(int move, boolean forced) {
-        if (!this.self.level().isClientSide &&
-                (this.getActivePower() == PowerIndex.BARRAGE_CHARGE_2 || this.getActivePower() == PowerIndex.BARRAGE_2)
-                && (move != PowerIndex.BARRAGE_2 && move != PowerIndex.BARRAGE_CHARGE_2)){
-            this.stopSoundsIfNearby(SoundIndex.BARRAGE_SOUND_GROUP, 100,false);
+        if (!isClient()) {
+            if (move != LIFE_PUNCH) {
+                this.stopSoundsIfNearby(IMPALE_NOISE, 100, true);
+            }
+            if ((this.getActivePower() == PowerIndex.BARRAGE_CHARGE_2 || this.getActivePower() == PowerIndex.BARRAGE_2)
+                    && (move != PowerIndex.BARRAGE_2 && move != PowerIndex.BARRAGE_CHARGE_2)){
+                this.stopSoundsIfNearby(SoundIndex.BARRAGE_SOUND_GROUP, 100,false);
+            }
         }
 
         return super.tryPower(move, forced);

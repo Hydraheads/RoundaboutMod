@@ -621,6 +621,10 @@ public class StandIcons {
             "textures/gui/icons/planet_waves/grab.png");
     public static final ResourceLocation PLANET_WAVES_COSMIC_ICON= new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/planet_waves/cosmic_icon.png");
+    public static final ResourceLocation PLANET_WAVES_METEOR_GRIEFING= new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/planet_waves/meteor_griefing_on.png");
+    public static final ResourceLocation PLANET_WAVES_METEOR_GRIEFING_OFF= new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/planet_waves/meteor_griefing_off.png");
 
 
     public static final ResourceLocation JJF_NORMAL_GRAVITY_ICON = new ResourceLocation(Roundabout.MOD_ID,
