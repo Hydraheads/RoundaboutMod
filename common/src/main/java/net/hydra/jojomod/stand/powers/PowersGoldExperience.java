@@ -1999,6 +1999,25 @@ public class PowersGoldExperience extends BlockGrabPreset {
         ItemStack heldItem = this.self.getMainHandItem();
         if (heldItem.isEmpty()) return false;
 
+        if (imbueType == IMBUE_TREE
+                && heldItem.getItem() instanceof FirearmItem firearm
+                && firearm.getAmmo(heldItem) > 0
+                && !firearm.isReloading(heldItem)) {
+            if (!firearm.imbueChamberedBullet(heldItem, this.self.getUUID())) {
+                return false;
+            }
+            if (this.activeImbuedItemId != null) {
+                clearPreviousImbuedItem(this.activeImbuedItemId);
+                this.activeImbuedItemId = null;
+            }
+            clearImbue(heldItem);
+
+            setCooldown(PowerIndex.SKILL_4_SNEAK, getItemImbueCooldown());
+            playSoundIfPossible(this.self.level(), null, this.self.blockPosition(),
+                    ModSounds.GOLD_EXPERIENCE_LIFE_CREATION_EVENT, SoundSource.PLAYERS, 0.85F, 1F);
+            return true;
+        }
+
         // Clear any previously imbued item immediately
         if (this.activeImbuedItemId != null) {
             clearPreviousImbuedItem(this.activeImbuedItemId);
