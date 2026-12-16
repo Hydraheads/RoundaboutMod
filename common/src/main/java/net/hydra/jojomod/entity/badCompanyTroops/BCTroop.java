@@ -98,6 +98,8 @@ public class BCTroop extends MultipleTypeStand {
     public void setMarchForwards(double dir) {
         marchForwards = true;
         directionToWalkTicks = 0;
+        haveReachedPosition = true;
+        getNavigation().stop();
         directionToWalk = dir;
         directionToWalkVec3 = DamageHandler.getRotationVector(0, (float)dir).normalize();
     }
@@ -314,7 +316,6 @@ public class BCTroop extends MultipleTypeStand {
         if (bulletsLeft <= 0 || fireCooldown > 0) { return false; }
 
         shootSingleBulletAtPosition(getEyePosition(1), target);
-
 
         rechargeCheck();
         return true;

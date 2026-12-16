@@ -13,7 +13,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class BCTank extends BCTroop{
@@ -44,11 +47,21 @@ public class BCTank extends BCTroop{
     public byte getAnim() {
         return this.entityData.get(CURRENT_ANIM);
     }
+    public void setIsMining(boolean value, Vec3 pos) {
+        setIsMining(value);
+
+        miningTarget = pos.subtract(getEyePosition(1));
+        directionToWalkVec3 = miningTarget.normalize();
+    }
     public void setIsMining(boolean value) {
         this.entityData.set(IS_MINING, value);
     }
     public boolean getIsMining() {
         return this.entityData.get(IS_MINING);
+    }
+
+    public Vec3 getMiningTarget() {
+        return getEyePosition(1).add(miningTarget);
     }
 
     public final static float width = 0.4f;
@@ -72,7 +85,11 @@ public class BCTank extends BCTroop{
     }
 
     public boolean performAttack() {
-        if (getIsMining()){ return shootAtPosition(miningTarget); }
+        if (getIsMining()){
+            Vec3 target = getMiningTarget();
+            getLookControl().setLookAt(target);
+            return shootAtPosition(target);
+        }
         return super.performAttack();
     }
 
@@ -87,6 +104,31 @@ public class BCTank extends BCTroop{
         bullet.setMaxDistance(getMaxShootDistance());
         bullet.shoot(targetPosition.x - positionShoot.x, targetPosition.y - positionShoot.y, targetPosition.z - positionShoot.z, 3.5F, 1.25F);
         level().playSound(null, this.blockPosition(), getFireSound(), SoundSource.PLAYERS, getFireSoundVolume(), getFireSoundPitch());
+    }
+
+
+    protected void tickWalk() {
+        if (getIsMining()) {
+            Vec3 vec3d = getEyePosition(0);
+            Vec3 vec3d2 = miningTarget.normalize();
+            Vec3 vec3d3 = vec3d.add(
+                    vec3d2.x * getMaxShootDistance()-2,
+                    vec3d2.y * getMaxShootDistance()-2,
+                    vec3d2.z * getMaxShootDistance()-2
+            );
+            BlockHitResult blockHit = level().clip(new ClipContext(vec3d, vec3d3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+            if (blockHit.getType() != BlockHitResult.Type.BLOCK) {
+                Vec3 currentPos = getPosition(1);
+                Vec3 target = currentPos.add(directionToWalkVec3.scale(1.4));
+
+                getMoveControl().setWantedPosition(target.x, target.y, target.z, getMarchSpeedModifier());
+            }else {
+                getNavigation().stop();
+            }
+
+        }else {
+            super.tickWalk();
+        }
     }
 
     public SoundEvent getFireSound() { return ModSounds.BC_BUNDLE_SHOT_EVENT; }
