@@ -1664,6 +1664,8 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     // item imbue disguise interactions start
 
+    // IMPORTANT NOTE: search up "GE item disguise" for the various classes and mixins used to disguise items.
+
     public static void handleDisguiseRevertItem(LivingEntity holder, ItemStack stack, PowersGoldExperience gePowers) {
         Level level = holder.level();
         Vec3 eyePos = holder.getEyePosition();

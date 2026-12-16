@@ -9,6 +9,7 @@ import net.hydra.jojomod.event.index.PlayerPosIndex;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.stand.powers.PowersAchtungBaby;
+import net.hydra.jojomod.stand.powers.PowersGoldExperience;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -18,11 +19,13 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ItemInHandRenderer.class)
@@ -67,6 +70,13 @@ public class AchtungItemInHandRenderer {
             ClientUtil.setThrowFadeToTheEther(throwFadeToTheEther);
         }
 
+    }
+
+    // GE item disguise
+    @ModifyVariable(method = "renderArmWithItem", at = @At("HEAD"), argsOnly = true)
+    private ItemStack roundabout$disguiseFirstPersonItem(ItemStack stack) {
+        ItemStack fake = PowersGoldExperience.getDisguisedDisplayStack(stack);
+        return fake.isEmpty() ? stack : fake;
     }
 
 
