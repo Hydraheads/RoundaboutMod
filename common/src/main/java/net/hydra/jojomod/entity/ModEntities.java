@@ -146,6 +146,7 @@ public class ModEntities {
     public static EntityType<SpinThrownItemEntity> SPIN_THROWN_ITEM;
     public static EntityType<CarvedBallEntity> CARVED_BALL;
     public static EntityType<AirLensEntity> AIR_LENS;
+    public static EntityType<SpinDashVibrationEntity> SPIN_DASH_VIBRATION;
     public static EntityType<RoundaboutBulletEntity> ROUNDABOUT_BULLET_ENTITY;
     public static EntityType<BadCompanyBulletEntity> BAD_COMPANY_BULLET_ENTITY;
     public static EntityType<BadCompanyTankMisselEntity> BAD_COMPANY_TANK_MISSEL_ENTITY;
