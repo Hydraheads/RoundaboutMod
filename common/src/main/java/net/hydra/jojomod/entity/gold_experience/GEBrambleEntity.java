@@ -2,7 +2,6 @@ package net.hydra.jojomod.entity.gold_experience;
 
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.index.PowerTypes;
-import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
@@ -14,15 +13,12 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 public class GEBrambleEntity extends Entity {
@@ -116,44 +112,25 @@ public class GEBrambleEntity extends Entity {
         AABB hitBox = this.getBoundingBox().inflate(0.5D, 0.8D, 0.5D);
         List<LivingEntity> targets = this.level().getEntitiesOfClass(LivingEntity.class, hitBox, e -> {
             if (!e.isAlive() || e.isSpectator()) return false;
+            if (e instanceof StandEntity) return false;
             //don't hit the user
             if (caster != null && e.is(caster)) return false;
             if (casterUUID != null && casterUUID.equals(e.getUUID())) return false;
-            //it took me wayy too long to realize that the reason why you kept getting hit after using this move was because the vines hit GE itself
-            if (e instanceof StandEntity stand) {
-                LivingEntity standUser = stand.getUser();
-                if (standUser != null) {
-                    if (caster != null && standUser.is(caster)) return false;
-                    if (casterUUID != null && casterUUID.equals(standUser.getUUID())) return false;
-                }
-            }
             return true;
         });
 
-        //need special logic to exclude someone from being hit twice, because their stand might have gotten hit
-        Set<LivingEntity> damagedVictims = new HashSet<>();
-
         for (LivingEntity target : targets) {
-            LivingEntity actualVictim = target;
             if (PowerTypes.isInADifferentExistence(this,target)) {
                 continue;
             }
             // pet exclusion
             if (target instanceof TamableAnimal TA && TA.getOwner() != null && TA.getOwner().is(caster)) continue;
-            if (target instanceof StandEntity stand) {
-                if (stand.getUser() != null) {
-                    actualVictim = stand.getUser();
-                }
-            }
             float damage = 2.2F;
             if (caster != null && ((StandUser) caster).roundabout$getStandPowers() instanceof PowersGoldExperience gePowers) {
-                damage = gePowers.getBrambleDamage(actualVictim);
+                damage = gePowers.getBrambleDamage(target);
             }
-            if (!damagedVictims.contains(actualVictim)) {
-                if (target.hurt(ModDamageTypes.of(target.level(), ModDamageTypes.BRAMBLE, caster != null ? caster : this), damage)) {
-                    MainUtil.makeBleed(actualVictim, 0, 200, null);
-                    damagedVictims.add(actualVictim);
-                }
+            if (target.hurt(ModDamageTypes.of(target.level(), ModDamageTypes.BRAMBLE, caster != null ? caster : this), damage)) {
+                MainUtil.makeBleed(target, 0, 200, null);
             }
         }
     }
