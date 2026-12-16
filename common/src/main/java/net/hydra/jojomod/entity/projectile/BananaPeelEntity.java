@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
@@ -19,10 +20,14 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
+
 public class BananaPeelEntity extends ThrowableItemProjectile {
     public BananaPeelEntity(EntityType<? extends ThrowableItemProjectile> $$0, Level $$1) {
         super($$0, $$1);
     }
+
+    public static final double MINIMUM_SLIP_SPEED = 1;
 
     @Override
     public void tick() {
@@ -48,12 +53,13 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
         if ($$0.getType() != HitResult.Type.MISS && !$$1) {
             this.onHit($$0);
         }
-
+        boolean isGrounded = false;
         Vec3 $$5 = this.getDeltaMovement();
         Vec3 collisionVec = $$5.add(getPosition(1));
         BlockHitResult hitResult = level().clip(
-                new ClipContext(getPosition(1), getPosition(1).add($$5), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+                new ClipContext(getPosition(1), getPosition(1).add($$5), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this));
         if (hitResult.getType() == HitResult.Type.BLOCK) {
+            isGrounded = true;
             collisionVec = hitResult.getLocation();
         }
         double $$6 = collisionVec.x();
@@ -71,14 +77,15 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
             $$11 = 0.99F;
         }
 
-        this.setDeltaMovement(collisionVec.subtract(getPosition(1)).scale((double)$$11));
-        if (!this.isNoGravity()) {
+        this.setDeltaMovement(isGrounded ? Vec3.ZERO : $$5.scale((double)$$11));
+        if (!this.isNoGravity() && !isGrounded) {
             Vec3 $$13 = this.getDeltaMovement();
             this.setDeltaMovement($$13.x, $$13.y - (double)this.getGravity(), $$13.z);
 
         }
 
         this.setPos($$6, $$7, $$8);
+        checkInsideBlocks();
     }
 
     @Override
@@ -86,8 +93,11 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
         return ModItems.BANANA_PEEL;
     }
 
-    // THIS WILL DO THINGS
     public boolean slipEntity(Entity ent) {
         return false;
+    }
+
+    private boolean canSlipEntity(Entity ent) {
+        return !(ent instanceof Player PE && PE.isCrouching()) && ent.getDeltaMovement().length() >= MINIMUM_SLIP_SPEED;
     }
 }
