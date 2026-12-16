@@ -38,7 +38,7 @@ public class DNACreationRenderer extends EntityRenderer<DNACreationEntity> {
         float requiredTicks = requiredSeconds * 20.0f;
 
         // this one is pretty easy, it just gets completion in percent. updated to only trigger when there's a pulse.
-        float steppedTickCount = (entity.tickCount / 20) * 20;
+        float steppedTickCount = (entity.getTransformTicks() / 20) * 20;
         float percentComplete = Math.min(1.0F, steppedTickCount / requiredTicks);
 
         poseStack.pushPose();
@@ -82,6 +82,10 @@ public class DNACreationRenderer extends EntityRenderer<DNACreationEntity> {
 
                 if (renderEntityCache != null) {
                     renderEntityCache.tickCount = entity.tickCount;
+                    renderEntityCache.setPosRaw(entity.getX(), entity.getY(), entity.getZ());
+                    renderEntityCache.xo = entity.xo;
+                    renderEntityCache.yo = entity.yo;
+                    renderEntityCache.zo = entity.zo;
 
                     poseStack.pushPose();
                     // Scale the mob independently
