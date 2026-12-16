@@ -6,6 +6,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
@@ -31,7 +32,12 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
 
     @Override
     public void tick() {
+        Vec3 ogDelta = getDeltaMovement();
+        Vec3 ogPos = getPosition(1);
         super.tick();
+        setPos(ogPos);
+        setDeltaMovement(ogDelta);
+        updateRotation();
         HitResult $$0 = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
         boolean $$1 = false;
         if ($$0.getType() == HitResult.Type.BLOCK) {
@@ -85,10 +91,8 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
         }
 
         this.setPos($$6, $$7, $$8);
-        checkInsideBlocks();
     }
 
-    @Override
     protected @NotNull Item getDefaultItem() {
         return ModItems.BANANA_PEEL;
     }
