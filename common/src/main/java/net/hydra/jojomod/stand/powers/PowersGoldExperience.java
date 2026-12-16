@@ -1096,6 +1096,8 @@ public class PowersGoldExperience extends BlockGrabPreset {
         this.groundBarrageDir = null;
         this.isGroundBarraging = false;
         this.holdDownHeal = false;
+        this.healOthers = false;
+        this.healTargetId = -1;
         return super.setPowerNone();
     }
 
@@ -3542,9 +3544,11 @@ public class PowersGoldExperience extends BlockGrabPreset {
         StandEntity stand = getStandEntity(this.self);
         if (Objects.nonNull(stand)) {
             this.hasHealed = false;
-            this.healTargetId = -1;
-            if (!this.self.level().isClientSide()) {
-                this.healOthers = true;
+            if (this.self instanceof Player) {
+                this.healTargetId = -1;
+                if (!this.self.level().isClientSide()) {
+                    this.healOthers = true;
+                }
             }
             this.setAttackTimeDuring(0);
             this.setActivePower(HEAL_CHARGE);
@@ -3573,8 +3577,10 @@ public class PowersGoldExperience extends BlockGrabPreset {
             this.setActivePower(HEAL);
             if (!this.self.level().isClientSide()) {
                 if (this.healOthers) {
-                    Entity target = MainUtil.getTargetEntity(this.getSelf(), 5f);
-                    this.healTargetId = (target instanceof LivingEntity livingHeal) ? livingHeal.getId() : -1;
+                    if (this.healTargetId == -1) {
+                        Entity target = MainUtil.getTargetEntity(this.getSelf(), 5f);
+                        this.healTargetId = (target instanceof LivingEntity livingHeal) ? livingHeal.getId() : -1;
+                    }
                     this.animateStand(GoldExperienceEntity.HEAL_OTHERS);
                 } else {
                     this.healTargetId = -1;
