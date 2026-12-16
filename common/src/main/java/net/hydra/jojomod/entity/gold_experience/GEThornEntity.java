@@ -43,12 +43,12 @@ public class GEThornEntity extends Entity {
     public void tick() {
         super.tick();
 
-        if (owner == null){
-            this.discard();
-            return;
-        }
         if (!this.level().isClientSide()) {
-            if (owner != null &&  (((StandUser) owner).roundabout$getStandPowers() instanceof PowersGoldExperience ge) && ge.isClashing()) {
+            if (owner == null ){
+                this.discard();
+                return;
+            }
+            if ((((StandUser) owner).roundabout$getStandPowers() instanceof PowersGoldExperience ge) && ge.isClashing()) {
                 this.discard();
                 return;
             }
