@@ -221,7 +221,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
         if (activePower == REQUIEM) {
             return !source.is(DamageTypes.GENERIC_KILL);
         }
-        if (this.getSelf().getHealth() < 6.0F) {
+        if (this.getSelf().getHealth() < 6.0F && source.getEntity() != this.getSelf()) {
             grantResolve(ResolveSource.LOW_HEALTH, ResolveSource.LOW_HEALTH.amount);
         }
 
