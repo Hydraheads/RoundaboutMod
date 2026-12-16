@@ -48,7 +48,7 @@ public class GEThornEntity extends Entity {
                 this.discard();
                 return;
             }
-            if (owner != null &&  (((StandUser) owner).roundabout$getStandPowers() instanceof PowersGoldExperience ge) && ge.isClashing()) {
+            if ((((StandUser) owner).roundabout$getStandPowers() instanceof PowersGoldExperience ge) && ge.isClashing()) {
                 this.discard();
                 return;
             }
