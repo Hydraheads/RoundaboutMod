@@ -844,6 +844,7 @@
   "entity.roundabout.ge_bramble": "Bramble",
   "entity.roundabout.ge_thorn": "Thorns",
   "entity.roundabout.dna_creation_spawner": "Growing Lifeform",
+  "entity.roundabout.roundabout_bullet_entity": "Bullet",
 
   "entity.roundabout.sheer_heart_attack": "Sheer Heart Attack",
   "entity.roundabout.totem_of_doom": "Totem Of Doom",
