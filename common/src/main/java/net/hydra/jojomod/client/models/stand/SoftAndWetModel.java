@@ -62,10 +62,14 @@ public class SoftAndWetModel<T extends SoftAndWetEntity> extends StandModel<T> {
         PartDefinition lower_right_arm = right_arm.addOrReplaceChild("lower_right_arm", CubeListBuilder.create().texOffs(9, 83).addBox(0.3F, -0.2501F, 2.0002F, 0.0F, 3.0F, 2.0F, new CubeDeformation(0.0F))
                 .texOffs(41, 38).addBox(-1.0F, -0.25F, -2.0F, 3.0F, 6.0F, 4.0F, new CubeDeformation(0.002F)), PartPose.offset(-2.0F, 5.5F, 0.0F));
 
+        PartDefinition lower_right_arm_r1 = lower_right_arm.addOrReplaceChild("lower_right_arm_r1", CubeListBuilder.create().texOffs(9, 83).addBox(0.0F, -1.5001F, 0.0002F, 0.0F, 3.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.325F, 1.25F, 2.0F, 0.0F, 0.0F, -3.1416F));
+
         PartDefinition left_arm = upper_chest.addOrReplaceChild("left_arm", CubeListBuilder.create(), PartPose.offset(4.025F, -5.25F, 0.0F));
 
         PartDefinition lower_left_arm = left_arm.addOrReplaceChild("lower_left_arm", CubeListBuilder.create().texOffs(9, 83).mirror().addBox(-0.3F, -0.2501F, 2.0002F, 0.0F, 3.0F, 2.0F, new CubeDeformation(0.0F)).mirror(false)
                 .texOffs(16, 48).addBox(-2.0F, -0.25F, -2.0F, 3.0F, 6.0F, 4.0F, new CubeDeformation(0.002F)), PartPose.offset(2.0F, 5.5F, 0.0F));
+
+        PartDefinition lower_left_arm_r1 = lower_left_arm.addOrReplaceChild("lower_left_arm_r1", CubeListBuilder.create().texOffs(9, 83).mirror().addBox(0.0F, -1.5001F, 0.0002F, 0.0F, 3.0F, 2.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(-0.35F, 1.25F, 2.0F, 0.0F, 0.0F, -3.1416F));
 
         PartDefinition upper_left_arm = left_arm.addOrReplaceChild("upper_left_arm", CubeListBuilder.create().texOffs(0, 42).addBox(0.0F, -0.75F, -2.0F, 3.0F, 6.0F, 4.0F, new CubeDeformation(0.001F)), PartPose.offset(0.0F, 0.0F, 0.0F));
 
@@ -77,18 +81,24 @@ public class SoftAndWetModel<T extends SoftAndWetEntity> extends StandModel<T> {
                 .texOffs(81, 13).addBox(-5.5F, -6.2F, -2.1F, 11.0F, 6.0F, 1.0F, new CubeDeformation(0.0F))
                 .texOffs(0, 32).addBox(-4.0F, -5.0F, -2.0F, 8.0F, 5.0F, 4.0F, new CubeDeformation(-0.01F)), PartPose.offset(0.0F, 0.0F, 0.0F));
 
-        PartDefinition chestheart_r1 = upper_chest_only.addOrReplaceChild("chestheart_r1", CubeListBuilder.create().texOffs(82, 0).addBox(-4.5F, -6.8F, -1.5F, 9.0F, 6.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.6F, 0.8F, 0.0F, 3.1416F, 0.0F));
+        PartDefinition chest_heart_r1 = upper_chest_only.addOrReplaceChild("chest heart_r1", CubeListBuilder.create().texOffs(82, 0).addBox(-4.5F, -6.8F, -1.5F, 9.0F, 6.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.6F, 0.8F, 0.0F, 3.1416F, 0.0F));
 
         PartDefinition lower_chest = torso.addOrReplaceChild("lower_chest", CubeListBuilder.create(), PartPose.offset(0.0F, 6.0F, 0.0F));
 
         PartDefinition lower_torso = lower_chest.addOrReplaceChild("lower_torso", CubeListBuilder.create().texOffs(24, 32).addBox(-4.0F, -6.0F, -2.0F, 8.0F, 2.0F, 4.0F, new CubeDeformation(0.0F))
                 .texOffs(56, 36).addBox(-2.0F, -4.0F, -2.0F, 4.0F, 4.0F, 4.0F, new CubeDeformation(0.0F))
                 .texOffs(4, 81).addBox(-3.0F, -2.0F, 0.0F, 6.0F, 1.0F, 0.0F, new CubeDeformation(0.0F))
-                .texOffs(4, 81).addBox(-3.5F, -4.0F, 0.0F, 1.0F, 2.0F, 0.0F, new CubeDeformation(0.0F))
-                .texOffs(4, 81).addBox(2.5F, -4.0F, 0.0F, 1.0F, 2.0F, 0.0F, new CubeDeformation(0.0F))
+                .texOffs(4, 81).addBox(-4.0F, -4.0F, 0.0F, 1.0F, 2.0F, 0.0F, new CubeDeformation(0.0F))
+                .texOffs(4, 81).addBox(3.0F, -4.0F, 0.0F, 1.0F, 2.0F, 0.0F, new CubeDeformation(0.0F))
                 .texOffs(82, 20).addBox(-4.5F, -6.2F, -2.1F, 9.0F, 6.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 6.0F, 0.0F));
 
-        PartDefinition chestheart_r2 = lower_torso.addOrReplaceChild("chestheart_r2", CubeListBuilder.create().texOffs(82, 7).addBox(-4.5F, -6.8F, -1.5F, 9.0F, 5.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.6F, 0.8F, 0.0F, 3.1416F, 0.0F));
+        PartDefinition chest_heart_r2 = lower_torso.addOrReplaceChild("chest_heart_r2", CubeListBuilder.create().texOffs(82, 7).addBox(-4.5F, -6.8F, -1.5F, 9.0F, 5.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.6F, 0.8F, 0.0F, 3.1416F, 0.0F));
+
+        PartDefinition lower_torso_r1 = lower_torso.addOrReplaceChild("lower_torso_r1", CubeListBuilder.create().texOffs(4, 81).addBox(-0.5F, -1.0F, 0.0F, 1.0F, 2.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(3.5F, -3.0F, 0.075F, 0.0F, 3.1416F, 0.0F));
+
+        PartDefinition lower_torso_r2 = lower_torso.addOrReplaceChild("lower_torso_r2", CubeListBuilder.create().texOffs(4, 81).addBox(-0.5F, -1.0F, 0.0F, 1.0F, 2.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-3.5F, -3.0F, 0.025F, 0.0F, 3.1416F, 0.0F));
+
+        PartDefinition lower_torso_r3 = lower_torso.addOrReplaceChild("lower_torso_r3", CubeListBuilder.create().texOffs(4, 81).addBox(-3.0F, -1.0F, 0.0F, 6.0F, 1.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -1.0F, 0.025F, 0.0F, 3.1416F, 0.0F));
 
         PartDefinition belt = lower_torso.addOrReplaceChild("belt", CubeListBuilder.create().texOffs(32, 26).addBox(-1.5F, -13.0F, -2.4F, 3.0F, 3.0F, 0.0F, new CubeDeformation(0.0F))
                 .texOffs(32, 29).addBox(-1.5F, -13.0F, 2.4F, 3.0F, 3.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 12.0F, 0.0F));
@@ -102,11 +112,15 @@ public class SoftAndWetModel<T extends SoftAndWetEntity> extends StandModel<T> {
 
         PartDefinition upper_right_leg_r1 = upper_right_leg.addOrReplaceChild("upper_right_leg_r1", CubeListBuilder.create().texOffs(36, 58).addBox(0.0F, -3.5F, -2.0F, 1.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-3.5F, 4.5F, 0.0001F, 0.0F, 0.0F, 0.3927F));
 
+        PartDefinition upper_right_leg_r2 = upper_right_leg.addOrReplaceChild("upper_right_leg_r2", CubeListBuilder.create().texOffs(17, 81).addBox(0.0F, -2.0001F, 0.0002F, 0.0F, 4.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.475F, 4.8F, 1.6F, 0.0F, 0.0F, -3.1416F));
+
         PartDefinition lower_right_leg = right_leg.addOrReplaceChild("lower_right_leg", CubeListBuilder.create().texOffs(0, 52).addBox(-2.0F, 0.0F, -2.0F, 3.0F, 6.0F, 4.0F, new CubeDeformation(0.0F))
                 .texOffs(52, 11).addBox(-2.0F, 2.9999F, -1.9998F, 3.0F, 3.0F, 4.0F, new CubeDeformation(0.2F))
                 .texOffs(9, 83).addBox(-0.5F, 0.9999F, 2.0002F, 0.0F, 3.0F, 2.0F, new CubeDeformation(0.0F))
                 .texOffs(69, 23).addBox(-3.0F, 2.0001F, -0.4998F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.2F))
                 .texOffs(69, 23).addBox(1.0F, 2.0001F, -0.4998F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.201F)), PartPose.offset(0.0F, 7.0F, 0.0F));
+
+        PartDefinition lower_right_leg_r1 = lower_right_leg.addOrReplaceChild("lower_right_leg_r1", CubeListBuilder.create().texOffs(9, 83).addBox(0.0F, -1.5001F, 0.0002F, 0.0F, 3.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.475F, 2.5F, 2.0F, 0.0F, 0.0F, -3.1416F));
 
         PartDefinition left_leg = legs.addOrReplaceChild("left_leg", CubeListBuilder.create(), PartPose.offset(2.0F, -1.0F, 0.0F));
 
@@ -115,11 +129,15 @@ public class SoftAndWetModel<T extends SoftAndWetEntity> extends StandModel<T> {
 
         PartDefinition upper_left_leg_r1 = upper_left_leg.addOrReplaceChild("upper_left_leg_r1", CubeListBuilder.create().texOffs(46, 58).addBox(-1.0F, -3.5F, -2.0F, 1.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(3.5F, 4.5F, 0.0001F, 0.0F, 0.0F, -0.3927F));
 
+        PartDefinition upper_left_leg_r2 = upper_left_leg.addOrReplaceChild("upper_left_leg_r2", CubeListBuilder.create().texOffs(17, 81).mirror().addBox(0.0F, -2.0001F, -0.9998F, 0.0F, 4.0F, 2.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(0.45F, 4.8F, 2.6F, 0.0F, 0.0F, -3.1416F));
+
         PartDefinition lower_left_leg = left_leg.addOrReplaceChild("lower_left_leg", CubeListBuilder.create().texOffs(9, 83).mirror().addBox(0.5F, 0.9999F, 2.0002F, 0.0F, 3.0F, 2.0F, new CubeDeformation(0.0F)).mirror(false)
                 .texOffs(69, 23).mirror().addBox(2.0F, 2.0001F, -0.4998F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.2F)).mirror(false)
                 .texOffs(69, 23).mirror().addBox(-1.6F, 2.0001F, -0.4998F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.2F)).mirror(false)
                 .texOffs(33, 48).addBox(-1.0F, 0.0F, -2.0F, 3.0F, 6.0F, 4.0F, new CubeDeformation(0.0F))
                 .texOffs(53, 2).addBox(-1.0F, 3.0F, -1.9999F, 3.0F, 3.0F, 4.0F, new CubeDeformation(0.201F)), PartPose.offset(0.0F, 7.0F, 0.0F));
+
+        PartDefinition lower_left_leg_r1 = lower_left_leg.addOrReplaceChild("lower_left_leg_r1", CubeListBuilder.create().texOffs(9, 83).mirror().addBox(0.0F, -1.5001F, 0.0002F, 0.0F, 3.0F, 2.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(0.475F, 2.5F, 2.0F, 0.0F, 0.0F, -3.1416F));
 
         PartDefinition BAM = stand2.addOrReplaceChild("BAM", CubeListBuilder.create(), PartPose.offset(0.0F, -17.0F, -4.0F));
 
