@@ -88,11 +88,14 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
         this.setOnGround(isGrounded);
         this.setDeltaMovement(collisionVec.subtract(getPosition(1)).scale((double)$$11));
         if (!this.isNoGravity() && !onGround()) {
-            Vec3 $$13 = this.getDeltaMovement().add(0, -this.getGravity(), 0);
+            Vec3 $$13 = this.getDeltaMovement().subtract(0, this.getGravity(), 0);
             if (level().clip(
                     new ClipContext(getPosition(1), getPosition(1).add($$13), ClipContext.Block.COLLIDER,
                             ClipContext.Fluid.ANY, this)).getType() != HitResult.Type.BLOCK) {
                 setDeltaMovement($$13);
+            }
+            else {
+                setDeltaMovement(Vec3.ZERO);
             }
         }
 
