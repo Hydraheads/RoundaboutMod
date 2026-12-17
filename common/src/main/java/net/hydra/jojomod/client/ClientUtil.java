@@ -158,6 +158,9 @@ public class ClientUtil {
         }
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null){
+            if (((StandUser)player).roundabout$isClashing()){
+                C2SPacketUtil.trySingleBytePacket(PacketDataIndex.ARE_WE_CLASHIIIING_ARE_WE_THERE_YET);
+            }
             if (!canRenderWorldMerge()){
                 D4CTickStart = player.tickCount;
             } else {

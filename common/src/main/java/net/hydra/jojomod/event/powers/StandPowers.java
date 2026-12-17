@@ -1895,6 +1895,11 @@ public class StandPowers extends AbilityScapeBasis {
             }
         }
     }
+    public void endClash2(){
+        if (!this.self.level().isClientSide) {
+            ((StandUser) this.self).roundabout$tryPower(PowerIndex.CLASH_CANCEL, true);
+        }
+    }
 
 
     private void updateClashing2(){

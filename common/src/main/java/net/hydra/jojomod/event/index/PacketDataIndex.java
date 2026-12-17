@@ -52,6 +52,7 @@ public class PacketDataIndex {
     public static final byte INT_MOLD_GOING_DOWN = 22;
     public static final byte D4C_ORDER_MINION = 23;
     public static final byte MELEE_SWAP = 24;
+    public static final byte DIVE_DOWN = 25;
 
     /**Single Byte packets*/
     public static final byte SINGLE_BYTE_GLAIVE_START_SOUND = 1;
@@ -87,6 +88,7 @@ public class PacketDataIndex {
     public static final byte QUERY_SPIN_UPDATE = 56;
     public static final byte QUERY_POWER_UPDATE = 57;
     public static final byte CANCEL_SUMMON_PUNCH = 58;
+    public static final byte ARE_WE_CLASHIIIING_ARE_WE_THERE_YET = 59;
 
     /**Byte packets*/
     public static final byte BYTE_CHANGE_MORPH = 6;

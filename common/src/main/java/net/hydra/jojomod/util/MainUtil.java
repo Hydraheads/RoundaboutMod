@@ -4155,6 +4155,12 @@ public class MainUtil {
                     pgs.summonPunchTicks = 0;
                 }
             }
+        } else if (context == PacketDataIndex.ARE_WE_CLASHIIIING_ARE_WE_THERE_YET) {
+            if (player != null) {
+                if (!((StandUser)player).roundabout$getStandPowers().isClashing()){
+                    ((StandUser)player).roundabout$getStandPowers().endClash2();
+                }
+            }
         }
     }
 
@@ -4541,6 +4547,12 @@ public class MainUtil {
                         S2CPacketUtil.beamVampireData(player);
                     }
                 }
+            }
+        } else if (context == PacketDataIndex.DIVE_DOWN) {
+
+            if (((StandUser) player).roundabout$getStandPowers() instanceof
+                    PowersDiverDown ps){
+                ps.completeDive2(player.level().getEntity(data));
             }
         }
     }

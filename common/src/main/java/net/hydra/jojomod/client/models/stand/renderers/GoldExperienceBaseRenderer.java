@@ -3,6 +3,7 @@ package net.hydra.jojomod.client.models.stand.renderers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.client.models.stand.StandModel;
+import net.hydra.jojomod.entity.stand.CaliforniaKingBedEntity;
 import net.hydra.jojomod.entity.stand.GoldExperienceEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -83,7 +84,8 @@ public class GoldExperienceBaseRenderer extends StandRenderer<GoldExperienceEnti
     @Nullable
     @Override
     protected RenderType getRenderType(GoldExperienceEntity entity, boolean showBody, boolean translucent, boolean showOutline) {
-        return super.getRenderType(entity, showBody, true, showOutline);
+        ResourceLocation $$4 = this.getTextureLocation(entity);
+        return RenderType.entityTranslucent($$4);
     }
 
     @Override
