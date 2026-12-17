@@ -356,8 +356,6 @@ public class TuskNailEntity extends AbstractArrow {
 
                         if (this.isDeathPunchHole()) {
                             PT.punchOfDeath(this,$$0.getEntity());
-                        } else if (this.isWallPiercing()) {
-                            PT.barrage(this,$$0.getEntity());
                         }
 
                     }
