@@ -56,11 +56,15 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.GameEventTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
 import net.minecraft.world.entity.projectile.Fireball;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
@@ -91,7 +95,8 @@ public class SpinGeneralPowers extends GeneralPowers {
             SPIN_FLATTEN = 63,
             TOGGLE_FLATTEN_SENSOR = 64,
             THROW_CONFIG = 65,
-            BACKFLIP = 66;
+            BACKFLIP = 66,
+            SPIN_HARDENING = 67;
 
     // steel ball throw types
     // for the purposes of wrecking ball, STRAIGHT is the surface throw, BOOMERANG is mob throw, SPIRAL is minigun throw
@@ -143,6 +148,23 @@ public class SpinGeneralPowers extends GeneralPowers {
     private boolean backflipAirborne = false;
     private int backflipGraceTicks = 0;
 
+    // for spin hardening & debuff shift
+    private static final int SPIN_HARDENING_DURATION_TICKS = 10;
+    private static final double SPIN_HARDENING_DEFLECT_RANGE = 2.0D;
+    private static final int EFFECT_SWAP_WINDOW_TICKS = 40; // 2 seconds
+    private static final int CLIENT_SWAP_IGNORE_TICKS = 10;
+
+    private int hardeningTicks = 0;
+    private final Map<MobEffect, Integer> recentSwapEffects = new HashMap<>();
+    private final Map<MobEffect, EffectSnapshot> lastSeenEffects = new HashMap<>();
+    private final Map<MobEffect, Integer> clientSwapIgnoreTicks = new HashMap<>();
+
+    private record EffectSnapshot(int duration, int amplifier) {}
+
+    private static Map<MobEffect, MobEffect> getEffectSwap() {
+        return MainUtil.SPIN_EFFECT_SWAP;
+    }
+
     // for paths icons
     private static final int PATH_START_X = 80;
     private static final int PATH_Y = 40;
@@ -185,6 +207,24 @@ public class SpinGeneralPowers extends GeneralPowers {
 
     @Override
     public void tickPower() {
+        // spin hardening i guess
+        if (this.hardeningTicks > 0) {
+            this.self.setSprinting(false);
+            Vec3 vel = this.self.getDeltaMovement();
+            this.self.setDeltaMovement(0.0D, Math.min(vel.y, 0.0D), 0.0D);
+            this.self.xxa = 0.0F;
+            this.self.zza = 0.0F;
+            this.self.hasImpulse = true;
+
+            if (!this.self.level().isClientSide()) {
+                deflectNearbyProjectiles();
+            }
+            this.hardeningTicks--;
+            if (this.hardeningTicks <= 0 && this.getActivePower() == SPIN_HARDENING) {
+                this.setPowerNone();
+            }
+        }
+        updateRecentSwapEffects();
         // backflip stuff wow
         if (this.getActivePower() == BACKFLIP) {
             if (this.attackTimeDuring > 2 && this.self.onGround()) {
@@ -468,6 +508,9 @@ public class SpinGeneralPowers extends GeneralPowers {
         if (move == BACKFLIP) {
             return executeBackflip();
         }
+        if (move == SPIN_HARDENING) {
+            return executeSpinHardening();
+        }
         return super.setPowerOther(move, lastMove);
     }
 
@@ -504,6 +547,240 @@ public class SpinGeneralPowers extends GeneralPowers {
         }
         return super.isServerControlledCooldown(num);
     }
+
+    @Override
+    public float inputSpeedModifiers(float basis) {
+        if (hardeningTicks > 0) {
+            return 0.2f;
+        }
+        return super.inputSpeedModifiers(basis);
+    }
+
+    // for spin hardening start
+
+    private boolean executeSpinHardening() {
+        if (this.self.level().isClientSide()) {
+            return false;
+        }
+
+        boolean isCreative = this.self instanceof Player player && player.isCreative();
+        if (!this.self.onGround()
+                || inFlattenMode()
+                || this.hardeningTicks > 0
+                || ((TimeStop) this.self.level()).CanTimeStopEntity(this.self)
+                || this.getStandUserSelf().roundabout$isPossessed()
+                || (!isCreative && !consumeSpinDashCharge())) {
+            return false;
+        }
+
+        cancelConsumableItem(this.getSelf());
+
+        if (swapActiveDebuffs()) {
+            playSoundIfPossible(this.self.level(), null, this.self.blockPosition(),
+                    SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9F, 1.15F);
+            this.setPowerNone();
+            return true;
+        }
+
+        this.setActivePower(SPIN_HARDENING);
+        this.setAttackTimeDuring(0);
+        this.hardeningTicks = SPIN_HARDENING_DURATION_TICKS;
+
+        if (this.self.position() != null) {
+            spawnDashVibrationEntity(this.self.position());
+        }
+
+        playSoundIfPossible(this.self.level(), null, this.self.blockPosition(),
+                SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.9F, 1.25F);
+
+        return true;
+    }
+
+    private void deflectNearbyProjectiles() {
+        AABB box = this.self.getBoundingBox().inflate(SPIN_HARDENING_DEFLECT_RANGE);
+        Vec3 center = this.self.position().add(0.0D, this.self.getBbHeight() * 0.5D, 0.0D);
+
+        List<Projectile> projectiles = this.self.level().getEntitiesOfClass(Projectile.class, box,
+                proj -> !proj.isRemoved()
+                        && !proj.onGround()
+                        && proj.getOwner() != this.self
+                        && !PowerTypes.isInADifferentExistence(this.self, proj));
+
+        for (Projectile proj : projectiles) {
+            Vec3 vel = proj.getDeltaMovement();
+            double speed = vel.length();
+            if (speed < 0.01D) {
+                continue;
+            }
+
+            float yawOffsetDeg = (this.self.getRandom().nextFloat() - 0.5F) * 110.0F;
+            float yawRad = (this.self.getYRot() + yawOffsetDeg) * ((float) Math.PI / 180.0F);
+            double horizSpeed = 0.14D + this.self.getRandom().nextDouble() * 0.18D;
+            double dropSpeed = -0.18D - this.self.getRandom().nextDouble() * 0.16D;
+
+            Vec3 reflected = new Vec3(
+                    -Mth.sin(yawRad) * horizSpeed,
+                    dropSpeed,
+                    Mth.cos(yawRad) * horizSpeed
+            );
+            Direction gravD = ((IGravityEntity) this.self).roundabout$getGravityDirection();
+            if (gravD != Direction.DOWN) {
+                reflected = RotationUtil.vecPlayerToWorld(reflected, gravD);
+            }
+
+            proj.setDeltaMovement(reflected);
+            proj.setOwner(this.self);
+            proj.hasImpulse = true;
+            proj.hurtMarked = true;
+
+            if (proj instanceof AbstractHurtingProjectile hurting) {
+                Vec3 powerDir = reflected.normalize().scale(0.1D);
+                hurting.xPower = powerDir.x;
+                hurting.yPower = powerDir.y;
+                hurting.zPower = powerDir.z;
+            }
+
+            double horiz= Math.sqrt(reflected.x * reflected.x + reflected.z * reflected.z);
+            proj.setYRot((float) (Mth.atan2(reflected.x, reflected.z) * (180.0D / Math.PI)));
+            proj.setXRot((float) (Mth.atan2(reflected.y, horiz) * (180.0D / Math.PI)));
+            proj.yRotO = proj.getYRot();
+            proj.xRotO = proj.getXRot();
+
+            playSoundIfPossible(this.self.level(), null, proj.blockPosition(),
+                    SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.9F, 1.45F);
+            sendParticlesIfPossible(this.self.level(), ParticleTypes.CRIT,
+                    proj.getX(), proj.getY(), proj.getZ(),
+                    6, 0.1D, 0.1D, 0.1D, 0.08D);
+        }
+    }
+
+    private boolean isSwapCandidate(MobEffect effect, MobEffectInstance active, Map<MobEffect, MobEffect> swapMap) {
+        if (active.isInfiniteDuration()) {
+            return false;
+        }
+        MobEffect replacement = swapMap.get(effect);
+        if (replacement == null || replacement == effect) {
+            return false;
+        }
+        MobEffectInstance existingReplacement = this.self.getEffect(replacement);
+        return existingReplacement == null || !existingReplacement.isInfiniteDuration();
+    }
+
+    // basically just tracks to see if any effects were added recently :thumbsup:
+    private void updateRecentSwapEffects() {
+        if (this.self == null || !this.self.isAlive()) {
+            this.recentSwapEffects.clear();
+            this.lastSeenEffects.clear();
+            this.clientSwapIgnoreTicks.clear();
+            return;
+        }
+
+        this.recentSwapEffects.entrySet().removeIf(entry -> {
+            int next = entry.getValue() - 1;
+            if (next <= 0) {
+                return true;
+            }
+            entry.setValue(next);
+            return false;
+        });
+
+        this.clientSwapIgnoreTicks.entrySet().removeIf(entry -> {
+            int next = entry.getValue() - 1;
+            if (next <= 0) {
+                return true;
+            }
+            entry.setValue(next);
+            return false;
+        });
+
+        Map<MobEffect, MobEffect> swapMap = getEffectSwap();
+        Set<MobEffect> activeNow = new HashSet<>();
+
+        for (MobEffectInstance active : this.self.getActiveEffects()) {
+            MobEffect effect = active.getEffect();
+            activeNow.add(effect);
+
+            int duration = active.getDuration();
+            int amplifier = active.getAmplifier();
+            EffectSnapshot prev = this.lastSeenEffects.get(effect);
+            boolean newlyAdded = (prev == null);
+            boolean refreshed = prev != null
+                    && !active.isInfiniteDuration()
+                    && (amplifier > prev.amplifier() || duration > prev.duration() + 1);
+
+            this.lastSeenEffects.put(effect, new EffectSnapshot(duration, amplifier));
+
+            if (newlyAdded || refreshed) {
+                if (this.clientSwapIgnoreTicks.remove(effect) != null) {
+                    continue;
+                }
+                if (isSwapCandidate(effect, active, swapMap)) {
+                    this.recentSwapEffects.put(effect, EFFECT_SWAP_WINDOW_TICKS);
+                }
+            }
+        }
+
+        this.lastSeenEffects.keySet().retainAll(activeNow);
+        this.recentSwapEffects.keySet().retainAll(activeNow);
+    }
+
+    private void predictClientSwapEffects() {
+        Map<MobEffect, MobEffect> swapMap = getEffectSwap();
+        for (MobEffectInstance active : this.self.getActiveEffects()) {
+            MobEffect effect = active.getEffect();
+            if (!this.recentSwapEffects.containsKey(effect) || !isSwapCandidate(effect, active, swapMap)) {
+                continue;
+            }
+            MobEffect replacement = swapMap.get(effect);
+            this.clientSwapIgnoreTicks.put(replacement, CLIENT_SWAP_IGNORE_TICKS);
+            this.recentSwapEffects.remove(effect);
+        }
+    }
+
+    private boolean swapActiveDebuffs() {
+        Map<MobEffect, MobEffect> swapMap = getEffectSwap();
+        List<MobEffect> toRemove = new ArrayList<>();
+        List<MobEffectInstance> toAdd = new ArrayList<>();
+
+        for (MobEffectInstance active : this.self.getActiveEffects()) {
+            MobEffect effect = active.getEffect();
+            if (!this.recentSwapEffects.containsKey(effect) || !isSwapCandidate(effect, active, swapMap)) {
+                continue;
+            }
+            MobEffect replacement = swapMap.get(effect);
+            toRemove.add(effect);
+            toAdd.add(new MobEffectInstance(
+                    replacement,
+                    active.getDuration(),
+                    active.getAmplifier(),
+                    active.isAmbient(),
+                    active.isVisible(),
+                    active.showIcon()
+            ));
+        }
+
+        if (toAdd.isEmpty()) {
+            return false;
+        }
+
+        for (MobEffect oldEffect : toRemove) {
+            this.self.removeEffect(oldEffect);
+            this.recentSwapEffects.remove(oldEffect);
+            this.lastSeenEffects.remove(oldEffect);
+        }
+        for (MobEffectInstance newInst : toAdd) {
+            this.self.addEffect(newInst);
+            MobEffectInstance actual = this.self.getEffect(newInst.getEffect());
+            if (actual != null) {
+                this.lastSeenEffects.put(newInst.getEffect(),
+                        new EffectSnapshot(actual.getDuration(), actual.getAmplifier()));
+            }
+        }
+
+        return true;
+    }
+
+    // for spin hardening end
 
     // for backflip start
 
@@ -666,6 +943,7 @@ public class SpinGeneralPowers extends GeneralPowers {
         if (this.getSelf().onGround() && !((TimeStop) this.getSelf().level()).CanTimeStopEntity(this.getSelf())
                 && !this.getStandUserSelf().roundabout$isPossessed()
                 && !inFlattenMode()
+                && this.hardeningTicks <= 0
                 && this.spinDashSpamDelay <= 0
                 && !this.onCooldown(PowerIndex.GLOBAL_DASH)) {
 
@@ -680,6 +958,21 @@ public class SpinGeneralPowers extends GeneralPowers {
             if (options.keyDown.isDown()) forward--;
             if (options.keyLeft.isDown()) strafe++;
             if (options.keyRight.isDown()) strafe--;
+
+            // spin hardening stuff
+            if (forward == 0 && strafe == 0) {
+                if (hasShiftableDebuff()) {
+                    predictClientSwapEffects();
+                    tryPowerPacket(SPIN_HARDENING);
+                    return;
+                }
+                this.hardeningTicks = SPIN_HARDENING_DURATION_TICKS;
+                this.self.setSprinting(false);
+                this.self.setDeltaMovement(0.0D, Math.min(this.self.getDeltaMovement().y, 0.0D), 0.0D);
+                ((StandUser) this.getSelf()).roundabout$tryPower(SPIN_HARDENING, true);
+                tryPowerPacket(SPIN_HARDENING);
+                return;
+            }
 
             int degrees = (int) (this.getSelf().getYRot() % 360);
             int backwards = 0;
@@ -1879,5 +2172,16 @@ public class SpinGeneralPowers extends GeneralPowers {
         }
         float rampProgress = (float) (this.airAimTicks - AIR_AIM_HOLD_TICKS) / AIR_AIM_RAMP_TICKS;
         return Mth.lerp(rampProgress * rampProgress * rampProgress, minZoom, 1.0F);
+    }
+
+    public boolean hasShiftableDebuff() {
+        Map<MobEffect, MobEffect> swapMap = getEffectSwap();
+        for (MobEffectInstance instance : this.self.getActiveEffects()) {
+            MobEffect effect = instance.getEffect();
+            if (this.recentSwapEffects.containsKey(effect) && isSwapCandidate(effect, instance, swapMap)) {
+                return true;
+            }
+        }
+        return false;
     }
 }
