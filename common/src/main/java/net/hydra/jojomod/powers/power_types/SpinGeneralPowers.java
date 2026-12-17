@@ -11,18 +11,12 @@ import net.hydra.jojomod.entity.AirLensEntity;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.SpinDashVibrationEntity;
 import net.hydra.jojomod.entity.UnburnableProjectile;
-import net.hydra.jojomod.entity.projectile.GasolineCanEntity;
-import net.hydra.jojomod.entity.projectile.GasolineSplatterEntity;
-import net.hydra.jojomod.entity.projectile.SteelBallEntity;
-import net.hydra.jojomod.entity.projectile.WreckingBallEntity;
+import net.hydra.jojomod.entity.projectile.*;
 import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.index.*;
-import net.hydra.jojomod.event.powers.DamageHandler;
-import net.hydra.jojomod.event.powers.StandPowers;
-import net.hydra.jojomod.event.powers.StandUser;
-import net.hydra.jojomod.event.powers.TimeStop;
+import net.hydra.jojomod.event.powers.*;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.item.SteelBallItem;
 import net.hydra.jojomod.item.WreckingBallItem;
@@ -138,7 +132,7 @@ public class SpinGeneralPowers extends GeneralPowers {
 
     // for spin backflip
     private static final int SPIN_BACKFLIP_DURATION_TICKS = 16;
-    private static final Vector3f SPIN_PARTICLE_COLOR = new Vector3f(0.32F, 0.72F, 0.28F);
+    public static final Vector3f SPIN_PARTICLE_COLOR = new Vector3f(0.32F, 0.72F, 0.28F);
     private static final int AIR_AIM_HOLD_TICKS = 20;
     private static final int AIR_AIM_RAMP_TICKS = 14;
     private static final int AIR_AIM_DURATION_TICKS = AIR_AIM_HOLD_TICKS + AIR_AIM_RAMP_TICKS;
@@ -596,40 +590,52 @@ public class SpinGeneralPowers extends GeneralPowers {
         return true;
     }
 
+    // for spin harden for the user specifically
     private void deflectNearbyProjectiles() {
-        AABB box = this.self.getBoundingBox().inflate(SPIN_HARDENING_DEFLECT_RANGE);
-        Vec3 center = this.self.position().add(0.0D, this.self.getBbHeight() * 0.5D, 0.0D);
+        deflectProjectilesAround(this.self);
+    }
 
-        List<Projectile> projectiles = this.self.level().getEntitiesOfClass(Projectile.class, box,
+    // to be used for nerve strike
+    public static void deflectProjectilesAround(LivingEntity entity) {
+        boolean isNerveStruck = entity instanceof SpinUser su && su.roundabout$isNerveStruck();
+        AABB box = entity.getBoundingBox().inflate(SPIN_HARDENING_DEFLECT_RANGE);
+
+        List<Projectile> projectiles = entity.level().getEntitiesOfClass(Projectile.class, box,
                 proj -> !proj.isRemoved()
                         && !proj.onGround()
-                        && proj.getOwner() != this.self
-                        && !PowerTypes.isInADifferentExistence(this.self, proj));
+                        && !proj.noPhysics
+                        && proj.getOwner() != entity
+                        && !PowerTypes.isInADifferentExistence(entity, proj)
+                        && !(proj instanceof WreckingBallSatelliteEntity sat
+                        && (sat.isReturning() || (isNerveStruck && sat.isNerveStrikeEnabled()))));
 
         for (Projectile proj : projectiles) {
             Vec3 vel = proj.getDeltaMovement();
-            double speed = vel.length();
-            if (speed < 0.01D) {
+            if (vel.length() < 0.01D) {
                 continue;
             }
 
-            float yawOffsetDeg = (this.self.getRandom().nextFloat() - 0.5F) * 110.0F;
-            float yawRad = (this.self.getYRot() + yawOffsetDeg) * ((float) Math.PI / 180.0F);
-            double horizSpeed = 0.14D + this.self.getRandom().nextDouble() * 0.18D;
-            double dropSpeed = -0.18D - this.self.getRandom().nextDouble() * 0.16D;
+            float yawOffsetDeg = (entity.getRandom().nextFloat() - 0.5F) * 110.0F;
+            float yawRad = (entity.getYRot() + yawOffsetDeg) * ((float) Math.PI / 180.0F);
+            double horizSpeed = 0.14D + entity.getRandom().nextDouble() * 0.18D;
+            double dropSpeed = -0.18D - entity.getRandom().nextDouble() * 0.16D;
 
             Vec3 reflected = new Vec3(
                     -Mth.sin(yawRad) * horizSpeed,
                     dropSpeed,
                     Mth.cos(yawRad) * horizSpeed
             );
-            Direction gravD = ((IGravityEntity) this.self).roundabout$getGravityDirection();
+            Direction gravD = ((IGravityEntity) entity).roundabout$getGravityDirection();
             if (gravD != Direction.DOWN) {
                 reflected = RotationUtil.vecPlayerToWorld(reflected, gravD);
             }
 
             proj.setDeltaMovement(reflected);
-            proj.setOwner(this.self);
+            if (proj instanceof WreckingBallSatelliteEntity sat) {
+                sat.beginReturn();
+            } else if (!(proj instanceof SteelBallEntity)) {
+                proj.setOwner(entity);
+            }
             proj.hasImpulse = true;
             proj.hurtMarked = true;
 
@@ -640,15 +646,15 @@ public class SpinGeneralPowers extends GeneralPowers {
                 hurting.zPower = powerDir.z;
             }
 
-            double horiz= Math.sqrt(reflected.x * reflected.x + reflected.z * reflected.z);
+            double horiz = Math.sqrt(reflected.x * reflected.x + reflected.z * reflected.z);
             proj.setYRot((float) (Mth.atan2(reflected.x, reflected.z) * (180.0D / Math.PI)));
             proj.setXRot((float) (Mth.atan2(reflected.y, horiz) * (180.0D / Math.PI)));
             proj.yRotO = proj.getYRot();
             proj.xRotO = proj.getXRot();
 
-            playSoundIfPossible(this.self.level(), null, proj.blockPosition(),
+            entity.level().playSound(null, proj.blockPosition(),
                     SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.9F, 1.45F);
-            sendParticlesIfPossible(this.self.level(), ParticleTypes.CRIT,
+            MainUtil.sendParticlesIfPossible(entity, entity.level(), ParticleTypes.CRIT,
                     proj.getX(), proj.getY(), proj.getZ(),
                     6, 0.1D, 0.1D, 0.1D, 0.08D);
         }

@@ -3,6 +3,7 @@ package net.hydra.jojomod.entity.projectile;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.index.PowerTypes;
+import net.hydra.jojomod.event.index.SpinThrowOptions;
 import net.hydra.jojomod.item.WreckingBallItem;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -48,6 +49,7 @@ public class WreckingBallSatelliteEntity extends AbstractArrow {
     private WreckingBallEntity cachedParentBall;
     private boolean returning = false;
     private final Set<UUID> hitEntities = new HashSet<>();
+    private int throwConfigMask = 0;
 
     public WreckingBallSatelliteEntity(EntityType<? extends AbstractArrow> type, Level level) {
         super(type, level);
@@ -61,6 +63,9 @@ public class WreckingBallSatelliteEntity extends AbstractArrow {
         this.setNoGravity(true);
         this.setParentBall(parentBall);
         this.setColor(color);
+        if (parentBall != null) {
+            this.throwConfigMask = parentBall.getThrowConfigMask();
+        }
     }
 
     @Override
@@ -171,7 +176,11 @@ public class WreckingBallSatelliteEntity extends AbstractArrow {
         return a.add(ab.scale(t)).distanceToSqr(p);
     }
 
-    private void beginReturn() {
+    public boolean isReturning() {
+        return this.returning;
+    }
+
+    public void beginReturn() {
         if (!this.returning) {
             this.returning = true;
         }
@@ -193,6 +202,23 @@ public class WreckingBallSatelliteEntity extends AbstractArrow {
         }
 
         this.hitEntities.add(target.getUUID());
+
+        if (isNerveStrikeEnabled()) {
+            boolean applied = SteelBallEntity.applyNerveStrikeHit(target, this.getOwner(), isTransferStrikeEnabled());
+            if (applied) {
+                this.level().playSound(
+                        null,
+                        target.getX(),
+                        target.getY(),
+                        target.getZ(),
+                        SoundEvents.AMETHYST_BLOCK_RESONATE,
+                        SoundSource.PLAYERS,
+                        0.65F,
+                        1.35F
+                );
+            }
+            return;
+        }
 
         Entity owner = this.getOwner();
         DamageSource source = this.damageSources().mobProjectile(
@@ -218,6 +244,7 @@ public class WreckingBallSatelliteEntity extends AbstractArrow {
     }
 
     private void checkGraze() {
+        if (this.isNerveStrikeEnabled()) { return; }
         Vec3 prevPos = new Vec3(this.xo, this.yo, this.zo);
         Vec3 currPos = this.position();
         AABB grazeBox = new AABB(prevPos, currPos).inflate(GRAZE_RADIUS);
@@ -254,6 +281,7 @@ public class WreckingBallSatelliteEntity extends AbstractArrow {
         super.addAdditionalSaveData(tag);
         tag.putInt("SatelliteColor", this.getColor());
         tag.putBoolean("Returning", this.returning);
+        tag.putInt("ThrowConfig", this.throwConfigMask);
         if (this.parentBallUUID != null) {
             tag.putUUID("ParentBallUUID", this.parentBallUUID);
         }
@@ -269,5 +297,24 @@ public class WreckingBallSatelliteEntity extends AbstractArrow {
         if (tag.hasUUID("ParentBallUUID")) {
             this.parentBallUUID = tag.getUUID("ParentBallUUID");
         }
+        if (tag.contains("ThrowConfig")) {
+            this.throwConfigMask = tag.getInt("ThrowConfig");
+        }
+    }
+
+    public void setThrowConfigMask(int mask) {
+        this.throwConfigMask = mask;
+    }
+
+    public int getThrowConfigMask() {
+        return this.throwConfigMask;
+    }
+
+    public boolean isNerveStrikeEnabled() {
+        return SpinThrowOptions.NERVE_STRIKE.isEnabled(this.throwConfigMask);
+    }
+
+    public boolean isTransferStrikeEnabled() {
+        return SpinThrowOptions.TRANSFER_STRIKE.isEnabled(this.throwConfigMask);
     }
 }
