@@ -4548,6 +4548,12 @@ public class MainUtil {
                     }
                 }
             }
+        } else if (context == PacketDataIndex.DIVE_DOWN) {
+
+            if (((StandUser) player).roundabout$getStandPowers() instanceof
+                    PowersDiverDown ps){
+                ps.completeDive2(player.level().getEntity(data));
+            }
         }
     }
 
