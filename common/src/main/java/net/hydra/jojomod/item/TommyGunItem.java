@@ -27,10 +27,12 @@ public class TommyGunItem extends FirearmItem implements Vanishable {
     public Item getAmmoItem() { return ModItems.TOMMY_AMMO; }
 
     @Override
-    public int getReloadCooldown() {LivingEntity entity = (LivingEntity) (Object) this;
-        if (entity instanceof StandUser user && user.roundabout$getStandPowers() instanceof PowersSexPistols){
+    public int getReloadCooldown(Player player) {
+        if (player instanceof StandUser user && user.roundabout$getStandPowers() instanceof PowersSexPistols) {
             return 35;
-        } return 70; }
+        }
+        return 70;
+    }
 
     @Override
     public byte getReloadSound() { return SoundIndex.TOMMY_RELOAD; }

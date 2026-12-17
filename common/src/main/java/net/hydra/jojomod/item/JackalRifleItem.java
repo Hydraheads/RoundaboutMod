@@ -26,11 +26,13 @@ public class JackalRifleItem extends FirearmItem implements Vanishable {
     @Override
     public Item getAmmoItem() { return ModItems.SNIPER_AMMO; }
     @Override
-    public int getReloadCooldown() {
-            LivingEntity entity = (LivingEntity) (Object) this;
-            if (entity instanceof StandUser user && user.roundabout$getStandPowers() instanceof PowersSexPistols){
-                return 10;
-            }else return 20; }
+    public int getReloadCooldown(Player player) {
+        if (player instanceof StandUser user && user.roundabout$getStandPowers() instanceof PowersSexPistols) {
+            return 10;
+        } else {
+            return 20;
+        }
+    }
 
     @Override
     public byte getReloadSound() { return SoundIndex.SNIPER_RELOAD; }

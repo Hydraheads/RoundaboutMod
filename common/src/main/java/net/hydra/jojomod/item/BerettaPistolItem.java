@@ -23,7 +23,7 @@ public class BerettaPistolItem extends FirearmItem implements Vanishable {
     public Item getAmmoItem() { return ModItems.PISTOL_AMMO; }
 
     @Override
-    public int getReloadCooldown() { return 70; }
+    public int getReloadCooldown(Player player) { return 70; }
 
     @Override
     public byte getReloadSound() { return SoundIndex.PISTOL_RELOAD; }

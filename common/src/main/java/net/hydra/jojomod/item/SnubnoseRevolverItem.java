@@ -25,10 +25,13 @@ public class SnubnoseRevolverItem extends FirearmItem implements Vanishable {
     public Item getAmmoItem() { return ModItems.SNUBNOSE_AMMO; }
 
     @Override
-    public int getReloadCooldown() { LivingEntity entity = (LivingEntity) (Object) this;
-        if (entity instanceof StandUser user && user.roundabout$getStandPowers() instanceof PowersSexPistols){
+    public int getReloadCooldown(Player player) {
+        if (player instanceof StandUser user && user.roundabout$getStandPowers() instanceof PowersSexPistols) {
             return 30;
-        }else return 60; }
+        } else {
+            return 60;
+        }
+    }
 
     @Override
     public byte getReloadSound() { return SoundIndex.REVOLVER_RELOAD; }
