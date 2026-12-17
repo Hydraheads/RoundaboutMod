@@ -1,8 +1,10 @@
 package net.hydra.jojomod.entity.projectile;
 
 import net.hydra.jojomod.item.ModItems;
+import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -83,25 +85,34 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
             $$11 = 0.99F;
         }
 
-        this.setDeltaMovement(isGrounded ? Vec3.ZERO : $$5.scale((double)$$11));
-        if (!this.isNoGravity() && !isGrounded) {
-            Vec3 $$13 = this.getDeltaMovement();
-            this.setDeltaMovement($$13.x, $$13.y - (double)this.getGravity(), $$13.z);
-
+        this.setOnGround(isGrounded);
+        this.setDeltaMovement(collisionVec.subtract(getPosition(1)).scale((double)$$11));
+        if (!this.isNoGravity() && !onGround()) {
+            Vec3 $$13 = this.getDeltaMovement().add(0, -this.getGravity(), 0);
+            if (level().clip(
+                    new ClipContext(getPosition(1), getPosition(1).add($$13), ClipContext.Block.COLLIDER,
+                            ClipContext.Fluid.ANY, this)).getType() != HitResult.Type.BLOCK) {
+                setDeltaMovement($$13);
+            }
         }
 
         this.setPos($$6, $$7, $$8);
+
+        List<Entity> toSlip = level().getEntities(this, getBoundingBox(), this::canSlipEntity);
+        toSlip.forEach(this::slipEntity);
     }
 
     protected @NotNull Item getDefaultItem() {
         return ModItems.BANANA_PEEL;
     }
 
-    public boolean slipEntity(Entity ent) {
-        return false;
+    public void slipEntity(Entity ent) {
+        ent.sendSystemMessage(Component.literal("WOAH IM SLIPPING"));
     }
 
     private boolean canSlipEntity(Entity ent) {
-        return !(ent instanceof Player PE && PE.isCrouching()) && ent.getDeltaMovement().length() >= MINIMUM_SLIP_SPEED;
+        return !(ent instanceof Player PE && PE.isCrouching())
+                && ent.getDeltaMovement().length() >= MINIMUM_SLIP_SPEED
+                && ent.onGround() && this.onGround() && !MainUtil.isBossMob(ent);
     }
 }
