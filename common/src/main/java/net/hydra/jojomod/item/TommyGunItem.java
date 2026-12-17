@@ -2,7 +2,9 @@ package net.hydra.jojomod.item;
 
 import net.hydra.jojomod.entity.projectile.RoundaboutBulletEntity;
 import net.hydra.jojomod.event.index.SoundIndex;
+import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
+import net.hydra.jojomod.stand.powers.PowersSexPistols;
 import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
@@ -25,7 +27,10 @@ public class TommyGunItem extends FirearmItem implements Vanishable {
     public Item getAmmoItem() { return ModItems.TOMMY_AMMO; }
 
     @Override
-    public int getReloadCooldown() { return 70; }
+    public int getReloadCooldown() {LivingEntity entity = (LivingEntity) (Object) this;
+        if (entity instanceof StandUser user && user.roundabout$getStandPowers() instanceof PowersSexPistols){
+            return 35;
+        } return 70; }
 
     @Override
     public byte getReloadSound() { return SoundIndex.TOMMY_RELOAD; }

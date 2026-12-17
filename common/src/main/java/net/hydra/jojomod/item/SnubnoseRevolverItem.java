@@ -2,7 +2,9 @@ package net.hydra.jojomod.item;
 
 import net.hydra.jojomod.entity.projectile.RoundaboutBulletEntity;
 import net.hydra.jojomod.event.index.SoundIndex;
+import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
+import net.hydra.jojomod.stand.powers.PowersSexPistols;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -23,7 +25,10 @@ public class SnubnoseRevolverItem extends FirearmItem implements Vanishable {
     public Item getAmmoItem() { return ModItems.SNUBNOSE_AMMO; }
 
     @Override
-    public int getReloadCooldown() { return 60; }
+    public int getReloadCooldown() { LivingEntity entity = (LivingEntity) (Object) this;
+        if (entity instanceof StandUser user && user.roundabout$getStandPowers() instanceof PowersSexPistols){
+            return 30;
+        }else return 60; }
 
     @Override
     public byte getReloadSound() { return SoundIndex.REVOLVER_RELOAD; }
