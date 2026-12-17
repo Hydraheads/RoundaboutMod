@@ -4155,6 +4155,12 @@ public class MainUtil {
                     pgs.summonPunchTicks = 0;
                 }
             }
+        } else if (context == PacketDataIndex.ARE_WE_CLASHIIIING_ARE_WE_THERE_YET) {
+            if (player != null) {
+                if (!((StandUser)player).roundabout$getStandPowers().isClashing()){
+                    ((StandUser)player).roundabout$getStandPowers().endClash2();
+                }
+            }
         }
     }
 

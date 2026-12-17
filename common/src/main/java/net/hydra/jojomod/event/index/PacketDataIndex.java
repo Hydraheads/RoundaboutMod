@@ -87,6 +87,7 @@ public class PacketDataIndex {
     public static final byte QUERY_SPIN_UPDATE = 56;
     public static final byte QUERY_POWER_UPDATE = 57;
     public static final byte CANCEL_SUMMON_PUNCH = 58;
+    public static final byte ARE_WE_CLASHIIIING_ARE_WE_THERE_YET = 59;
 
     /**Byte packets*/
     public static final byte BYTE_CHANGE_MORPH = 6;
