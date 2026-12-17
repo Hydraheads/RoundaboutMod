@@ -625,8 +625,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         Vec3 eyePos = this.self.getEyePosition(1.0F);
         Vec3 lookVec = this.self.getViewVector(1.0F).normalize();
 
-        double spawnDistance = 35/*ClientNetworking.getAppropriateConfig()
-                .PlanetWavesSettings.bigmeteorDistance*/;
+        double spawnDistance = 30;
 
         Vec3 spawnPos = eyePos.add(lookVec.scale(spawnDistance));
 
@@ -1472,11 +1471,6 @@ public class PowersPlanetWaves extends NewDashPreset {
         for (PWBigMeteorEntity meteor : meteors) {
 
             if (meteor.getStandUser() == this.self) {
-               /* bigMeteor = null;
-                if (this.getSelf() instanceof Player) {
-                    lalala = true;
-                    S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(),PowersPlanetWaves.CLIENT_SYNC, meteor.getId());
-                }*/
                 meteor.forceDisintegrate();
                 foundMeteor = true;
 
