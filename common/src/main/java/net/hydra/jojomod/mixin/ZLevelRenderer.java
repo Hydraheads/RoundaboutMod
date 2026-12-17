@@ -16,6 +16,8 @@ import net.hydra.jojomod.entity.TimeSkipSnapshot;
 import net.hydra.jojomod.entity.objects.GrabbedMobSoul;
 import net.hydra.jojomod.entity.projectile.CinderellaVisageDisplayEntity;
 import net.hydra.jojomod.entity.projectile.CrossfireHurricaneEntity;
+import net.hydra.jojomod.entity.projectile.PWBigMeteorEntity;
+import net.hydra.jojomod.entity.projectile.PWMeteorEntity;
 import net.hydra.jojomod.entity.stand.BlackSabbathEntity;
 import net.hydra.jojomod.entity.stand.KingCrimsonEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
@@ -326,7 +328,11 @@ public abstract class ZLevelRenderer implements ILevelRenderer {
                         ClientUtil.preRenderSurvivor(pre, cameraX, cameraY, cameraZ, partialTick, stack, buffer);
                     } else if (entity instanceof CrossfireHurricaneEntity pre) {
                         ClientUtil.preRenderCrossfire(pre, cameraX, cameraY, cameraZ, partialTick, stack, buffer);
-                    } else if (entity instanceof LifeTrackerEntity pre) {
+                    } else if (entity instanceof PWMeteorEntity pre) {
+                        ClientUtil.preRenderPWMeteor(pre, cameraX, cameraY, cameraZ, partialTick, stack, buffer);
+                    } else if (entity instanceof PWBigMeteorEntity pre) {
+                        ClientUtil.preRenderPWBigMeteor(pre, cameraX, cameraY, cameraZ, partialTick, stack, buffer);
+                    }  else if (entity instanceof LifeTrackerEntity pre) {
                         ClientUtil.preRenderLifeTracker(pre, cameraX, cameraY, cameraZ, partialTick, stack, buffer);
                     } else if(entity instanceof BlackSabbathEntity bs){
                         if(!bs.getHunting()) {

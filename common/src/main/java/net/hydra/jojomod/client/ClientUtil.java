@@ -570,6 +570,19 @@ public class ClientUtil {
             }
     }
 
+    public static void preRenderPWMeteor(PWMeteorEntity ent, double $$1, double $$2, double $$3, float $$4, PoseStack pose, MultiBufferSource $$6){
+        if (((TimeStop)ent.level()).inTimeStopRange(ent)){
+            $$4 = 0;
+        }
+        ent.transformPWMeteor(ent);
+    }
+    public static void preRenderPWBigMeteor(PWBigMeteorEntity ent, double $$1, double $$2, double $$3, float $$4, PoseStack pose, MultiBufferSource $$6){
+        if (((TimeStop)ent.level()).inTimeStopRange(ent)){
+            $$4 = 0;
+        }
+        ent.transformPWBigMeteor(ent);
+    }
+
 
     public static void preRenderSurvivor(Entity ent, double $$1, double $$2, double $$3, float $$4, PoseStack pose, MultiBufferSource $$6) {
         float lerpYRot = (float) ((ILivingEntityAccess)ent).roundabout$getLerpYRot();
