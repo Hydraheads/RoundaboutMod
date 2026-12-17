@@ -3048,7 +3048,8 @@ public class MainUtil {
                 || value.equals(ModEffects.STITCHED)
                 || value.equals(ModEffects.HAZE_VIRUS)
                 || value.equals(ModEffects.INFINITE_SPIN)
-                || value.equals(ModEffects.RECONSTRUCTION);
+                || value.equals(ModEffects.RECONSTRUCTION)
+                || value.equals(ModEffects.ATAXIA);
     }
 
     public static boolean hidesPotionEffectSwirl(MobEffect value) {
