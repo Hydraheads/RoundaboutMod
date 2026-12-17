@@ -1,5 +1,6 @@
 package net.hydra.jojomod.entity.projectile;
 
+import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.core.BlockPos;
@@ -7,6 +8,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -21,16 +23,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class BananaPeelEntity extends ThrowableItemProjectile {
     public BananaPeelEntity(EntityType<? extends ThrowableItemProjectile> $$0, Level $$1) {
         super($$0, $$1);
     }
-
-    public static final double MINIMUM_SLIP_SPEED = 1;
 
     @Override
     public void tick() {
@@ -39,7 +41,6 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
         super.tick();
         setPos(ogPos);
         setDeltaMovement(ogDelta);
-        updateRotation();
         HitResult $$0 = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
         boolean $$1 = false;
         if ($$0.getType() == HitResult.Type.BLOCK) {
@@ -58,9 +59,6 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
             }
         }
 
-        if ($$0.getType() != HitResult.Type.MISS && !$$1) {
-            this.onHit($$0);
-        }
         boolean isGrounded = false;
         Vec3 $$5 = this.getDeltaMovement();
         Vec3 collisionVec = $$5.add(getPosition(1));
@@ -73,7 +71,6 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
         double $$6 = collisionVec.x();
         double $$7 = collisionVec.y();
         double $$8 = collisionVec.z();
-        this.updateRotation();
         float $$11;
         if (this.isInWater()) {
             for (int $$9 = 0; $$9 < 4; $$9++) {
@@ -101,8 +98,14 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
 
         this.setPos($$6, $$7, $$8);
 
+        if (level().isClientSide) {
+            setOnGround(getDeltaMovement().equals(Vec3.ZERO));
+        }
         List<Entity> toSlip = level().getEntities(this, getBoundingBox(), this::canSlipEntity);
         toSlip.forEach(this::slipEntity);
+        if (!toSlip.isEmpty()) {
+            discard();
+        }
     }
 
     protected @NotNull Item getDefaultItem() {
@@ -110,12 +113,12 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
     }
 
     public void slipEntity(Entity ent) {
-        ent.sendSystemMessage(Component.literal("WOAH IM SLIPPING"));
+        // it will do things here
     }
 
     private boolean canSlipEntity(Entity ent) {
-        return !(ent instanceof Player PE && PE.isCrouching())
-                && ent.getDeltaMovement().length() >= MINIMUM_SLIP_SPEED
-                && ent.onGround() && this.onGround() && !MainUtil.isBossMob(ent);
+        return ent instanceof LivingEntity && !(ent instanceof Player PE && PE.isCrouching())
+                && new Vec3(ent.getDeltaMovement().x(), 0, ent.getDeltaMovement().z()).length() > 0
+                && ent.onGround() && onGround() && !MainUtil.isBossMob(ent);
     }
 }
