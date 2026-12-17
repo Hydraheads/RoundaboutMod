@@ -1,6 +1,7 @@
 package net.hydra.jojomod.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.hydra.jojomod.access.IEntityAndData;
 import net.hydra.jojomod.entity.DNACreationEntity;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.client.Minecraft;
@@ -31,6 +32,8 @@ public class DNACreationRenderer extends EntityRenderer<DNACreationEntity> {
     public void render(DNACreationEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         ItemStack itemStack = entity.getDNAItem();
         if (itemStack.isEmpty()) return;
+        if (((IEntityAndData)entity).roundabout$getTrueInvisibility() > -1 && !ClientUtil.checkIfClientCanSeeInvisAchtung())
+            return;
 
         Item dnaItem = itemStack.getItem();
 
