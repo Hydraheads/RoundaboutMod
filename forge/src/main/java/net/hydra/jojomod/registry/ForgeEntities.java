@@ -1045,6 +1045,12 @@ public class ForgeEntities {
                             clientTrackingRange(16).
                             build(new ResourceLocation(Roundabout.MOD_ID, "air_lens_entity").toString())
             );
+    public static final RegistryObject<EntityType<SpinDashVibrationEntity>> SPIN_DASH_VIBRATION =
+            ENTITY_TYPES.register("spin_dash_vibration", () ->
+                    EntityType.Builder.<SpinDashVibrationEntity>of(SpinDashVibrationEntity::new, MobCategory.MISC).sized(0.75f, 0.25f).
+                            clientTrackingRange(16).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "spin_dash_vibration").toString())
+            );
     public static final RegistryObject<EntityType<RoundaboutBulletEntity>> ROUNDABOUT_BULLET_ENTITY =
             ENTITY_TYPES.register("roundabout_bullet_entity", () ->
                     EntityType.Builder.<RoundaboutBulletEntity>of(RoundaboutBulletEntity::new, MobCategory.MISC).sized(0.25f, 0.25f).

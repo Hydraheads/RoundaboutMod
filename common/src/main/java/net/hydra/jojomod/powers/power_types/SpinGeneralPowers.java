@@ -2,14 +2,14 @@ package net.hydra.jojomod.powers.power_types;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.hydra.jojomod.access.IAbstractArrowAccess;
-import net.hydra.jojomod.access.IGravityEntity;
-import net.hydra.jojomod.access.IMob;
-import net.hydra.jojomod.access.IPlayerEntity;
+import net.hydra.jojomod.access.*;
 import net.hydra.jojomod.client.ClientUtil;
+import net.hydra.jojomod.client.KeyInputRegistry;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.gui.PowerInventoryScreen;
 import net.hydra.jojomod.entity.AirLensEntity;
+import net.hydra.jojomod.entity.ModEntities;
+import net.hydra.jojomod.entity.SpinDashVibrationEntity;
 import net.hydra.jojomod.entity.UnburnableProjectile;
 import net.hydra.jojomod.entity.projectile.GasolineCanEntity;
 import net.hydra.jojomod.entity.projectile.GasolineSplatterEntity;
@@ -18,12 +18,11 @@ import net.hydra.jojomod.entity.projectile.WreckingBallEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.SpinData;
-import net.hydra.jojomod.event.index.PacketDataIndex;
-import net.hydra.jojomod.event.index.PowerIndex;
-import net.hydra.jojomod.event.index.PowerTypes;
-import net.hydra.jojomod.event.index.SpinThrowOptions;
+import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.DamageHandler;
+import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.item.SteelBallItem;
 import net.hydra.jojomod.item.WreckingBallItem;
@@ -37,12 +36,14 @@ import net.hydra.jojomod.util.S2CPacketUtil;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -65,13 +66,12 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipBlockStateContext;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.*;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec2;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.*;
 import org.joml.Vector2i;
+import org.joml.Vector3f;
 
 import java.util.*;
 
@@ -90,7 +90,8 @@ public class SpinGeneralPowers extends GeneralPowers {
             SET_BOOMERANG_HOLD = 62,
             SPIN_FLATTEN = 63,
             TOGGLE_FLATTEN_SENSOR = 64,
-            THROW_CONFIG = 65;
+            THROW_CONFIG = 65,
+            BACKFLIP = 66;
 
     // steel ball throw types
     // for the purposes of wrecking ball, STRAIGHT is the surface throw, BOOMERANG is mob throw, SPIRAL is minigun throw
@@ -121,6 +122,26 @@ public class SpinGeneralPowers extends GeneralPowers {
     // for throw config
     private int throwConfig = 0;
     private boolean clientSyncedThrowConfig = false;
+
+    // for spin dash
+    private static final int MAX_SPIN_DASH_CHARGES = 3;
+    private static final int SPIN_DASH_RECHARGE_TICKS = 100;
+    private static final int SPIN_DASH_SPAM_DELAY_TICKS = 4;
+    private static final float SPIN_DASH_STRENGTH = 0.52F;
+    private final int[] spinDashCooldowns = new int[MAX_SPIN_DASH_CHARGES];
+    private int spinDashSpamDelay = 0;
+
+    // for spin backflip
+    private static final int SPIN_BACKFLIP_DURATION_TICKS = 16;
+    private static final Vector3f SPIN_PARTICLE_COLOR = new Vector3f(0.32F, 0.72F, 0.28F);
+    private static final int AIR_AIM_HOLD_TICKS = 20;
+    private static final int AIR_AIM_RAMP_TICKS = 14;
+    private static final int AIR_AIM_DURATION_TICKS = AIR_AIM_HOLD_TICKS + AIR_AIM_RAMP_TICKS;
+    private int airAimTicks = 0;
+    private Vec3 airAimVel = Vec3.ZERO;
+    private boolean wasAirAiming = false;
+    private boolean backflipAirborne = false;
+    private int backflipGraceTicks = 0;
 
     // for paths icons
     private static final int PATH_START_X = 80;
@@ -164,7 +185,104 @@ public class SpinGeneralPowers extends GeneralPowers {
 
     @Override
     public void tickPower() {
+        // backflip stuff wow
+        if (this.getActivePower() == BACKFLIP) {
+            if (this.attackTimeDuring > 2 && this.self.onGround()) {
+                this.self.fallDistance = Math.max(0.0F, this.self.fallDistance - 8.0F);
+                this.setPowerNone();
+            } else if (this.attackTimeDuring <= SPIN_BACKFLIP_DURATION_TICKS) {
+                if (isPacketPlayer() && !this.self.onGround()) {
+                    float yawRad = this.self.getYRot() * ((float) Math.PI / 180.0F);
+                    Vec3 arcPull = new Vec3(-Mth.sin(yawRad) * 0.032D, 0.0D, Mth.cos(yawRad) * 0.032D);
+                    Direction gravD = ((IGravityEntity) this.self).roundabout$getGravityDirection();
+                    if (gravD != Direction.DOWN) {
+                        arcPull = RotationUtil.vecPlayerToWorld(arcPull, gravD);
+                    }
+                    this.self.setDeltaMovement(this.self.getDeltaMovement().add(arcPull));
+                    this.self.hasImpulse = true;
+                }
+                if (!this.self.level().isClientSide()) {
+                    DustParticleOptions spinDust = new DustParticleOptions(SPIN_PARTICLE_COLOR, 1.0F);
+                    double spinAngle = this.attackTimeDuring * 0.9D;
+                    sendParticlesIfPossible(this.self.level(), spinDust,
+                            this.self.getX() + Math.cos(spinAngle) * 0.55D,
+                            this.self.getY() + 0.4D,
+                            this.self.getZ() + Math.sin(spinAngle) * 0.55D,
+                            1, 0.02D, 0.02D, 0.02D, 0.01D);
+                }
+            } else {
+                this.setPowerNone();
+            }
+        }
+
+        if (this.backflipGraceTicks > 0) {
+            this.backflipGraceTicks--;
+        }
+        // I know the docs said to slow you down while falling, but the breath of the wild aiming is cooler.
+        if (this.self.isInWater()
+                || this.self.isInLava()
+                || (this.self instanceof Player p && p.getAbilities().flying)) {
+            this.airAimTicks = 0;
+            this.airAimVel = Vec3.ZERO;
+            this.wasAirAiming = false;
+            this.backflipAirborne = false;
+            this.backflipGraceTicks = 0;
+        } else if (this.self.onGround()) {
+            this.airAimTicks = 0;
+            this.airAimVel = Vec3.ZERO;
+            this.wasAirAiming = false;
+            if (this.backflipGraceTicks <= 0) {
+                this.backflipAirborne = false;
+            }
+        } else if (this.backflipAirborne && isBallSpinning()) {
+            if (!this.wasAirAiming) {
+                this.airAimVel = this.self.getDeltaMovement();
+                this.wasAirAiming = true;
+            }
+
+            if (this.airAimTicks < AIR_AIM_DURATION_TICKS) {
+                this.airAimTicks++;
+                float timeScale;
+                if (this.airAimTicks <= AIR_AIM_HOLD_TICKS) {
+                    timeScale = 0.05F;
+                } else {
+                    float rampProgress = (float) (this.airAimTicks - AIR_AIM_HOLD_TICKS) / AIR_AIM_RAMP_TICKS;
+                    timeScale = Mth.lerp(rampProgress * rampProgress * rampProgress, 0.05F, 1.0F);
+                }
+
+                Vec3 gravStep = new Vec3(0.0D, -0.08D * timeScale, 0.0D);
+                Direction gravD = ((IGravityEntity) this.self).roundabout$getGravityDirection();
+                if (gravD != Direction.DOWN) {
+                    gravStep = RotationUtil.vecPlayerToWorld(gravStep, gravD);
+                }
+
+                double drag = Mth.lerp(timeScale, 1.0D, 0.96D);
+                this.airAimVel = this.airAimVel.add(gravStep).scale(drag);
+
+                this.self.setDeltaMovement(this.airAimVel.scale(timeScale));
+                this.self.fallDistance *= timeScale;
+            }
+        } else if (this.wasAirAiming) {
+
+            if (this.airAimTicks < AIR_AIM_DURATION_TICKS) {
+                this.self.setDeltaMovement(this.airAimVel);
+            }
+            this.wasAirAiming = false;
+            // prevents aiming to slow down twice in a row
+            this.backflipAirborne = false;
+        }
         super.tickPower();
+
+        // tick independent dash charge timers on both sides
+        if (this.spinDashSpamDelay > 0) {
+            this.spinDashSpamDelay--;
+        }
+        for (int i = 0; i < MAX_SPIN_DASH_CHARGES; i++) {
+            if (this.spinDashCooldowns[i] > 0) {
+                this.spinDashCooldowns[i]--;
+            }
+        }
+        syncSpinDashGlobalCooldown();
 
         // server ticks
         if (!this.self.level().isClientSide() && this.self.level() instanceof ServerLevel serverLevel) {
@@ -277,6 +395,10 @@ public class SpinGeneralPowers extends GeneralPowers {
                 case SKILL_3_NORMAL -> {
                     tryToDashClient();
                 }
+                // backflip
+                case SKILL_3_CROUCH -> {
+                    tryBackflipClient();
+                }
                 // air lens
                 case SKILL_4_CROUCH -> {
                     tryAirDistortion();
@@ -343,6 +465,9 @@ public class SpinGeneralPowers extends GeneralPowers {
         if (move == SPIN_FLATTEN) {
             executeSpinFlatten();
         }
+        if (move == BACKFLIP) {
+            return executeBackflip();
+        }
         return super.setPowerOther(move, lastMove);
     }
 
@@ -371,6 +496,316 @@ public class SpinGeneralPowers extends GeneralPowers {
             dash();
         }
     }
+
+    @Override
+    public boolean isServerControlledCooldown(byte num) {
+        if (num == PowerIndex.GLOBAL_DASH) {
+            return true;
+        }
+        return super.isServerControlledCooldown(num);
+    }
+
+    // for backflip start
+
+    public void tryBackflipClient() {
+        boolean isCreative = this.self instanceof Player player && player.isCreative();
+        if (this.self.onGround()
+                && !inFlattenMode()
+                && !((TimeStop) this.self.level()).CanTimeStopEntity(this.self)
+                && !this.getStandUserSelf().roundabout$isPossessed()
+                && (isCreative || getAvailableSpinDashCharges() == MAX_SPIN_DASH_CHARGES)) {
+
+            if (!isCreative) {
+                Arrays.fill(this.spinDashCooldowns, SPIN_DASH_RECHARGE_TICKS);
+                this.spinDashSpamDelay = SPIN_DASH_SPAM_DELAY_TICKS;
+                syncSpinDashGlobalCooldown();
+            }
+
+            if (this.self instanceof Player p) {
+                ((IPlayerEntity) p).roundabout$setClientDodgeTime(0);
+                p.getAbilities().flying = false;
+            }
+
+            StandUser su = this.getStandUserSelf();
+            su.roundabout$setLeapTicks(su.roundabout$getMaxLeapTicks());
+            su.roundabout$setLeapIntentionally(true);
+
+            float yawRad = this.self.getYRot() * ((float) Math.PI / 180.0F);
+            Vec3 backDir = new Vec3(-Mth.sin(yawRad), 0.0D, Mth.cos(yawRad));
+
+            float upFactor = Mth.clamp(-this.self.getXRot() / 90.0F, 0.0F, 1.0F);
+            double verticalVel = Mth.lerp(upFactor, 0.72D, 1.19D);
+            double horizontalVel = Mth.lerp(upFactor, 0.92D, 0.35D);
+
+            Vec3 launchVel = new Vec3(backDir.x * horizontalVel, verticalVel, backDir.z * horizontalVel);
+            Direction gravD = ((IGravityEntity) this.self).roundabout$getGravityDirection();
+            if (gravD != Direction.DOWN) {
+                launchVel = RotationUtil.vecPlayerToWorld(launchVel, gravD);
+            }
+
+            this.self.setDeltaMovement(launchVel);
+            this.self.hasImpulse = true;
+            this.backflipAirborne = true;
+            this.backflipGraceTicks = 3;
+
+            ((StandUser) this.getSelf()).roundabout$tryPower(BACKFLIP, true);
+            tryPowerPacket(BACKFLIP);
+        }
+    }
+
+    private boolean executeBackflip() {
+        if (this.self.level().isClientSide()) {
+            return false;
+        }
+
+        boolean isCreative = this.self instanceof Player player && player.isCreative();
+        if ((!this.self.onGround() && this.self.fallDistance >= 0.5F)
+                || inFlattenMode()
+                || ((TimeStop) this.self.level()).CanTimeStopEntity(this.self)
+                || this.getStandUserSelf().roundabout$isPossessed()
+                || (!isCreative && getAvailableSpinDashCharges() < MAX_SPIN_DASH_CHARGES)) {
+            this.setPowerNone();
+            return false;
+        }
+
+        if (!isCreative) {
+            Arrays.fill(this.spinDashCooldowns, SPIN_DASH_RECHARGE_TICKS);
+            this.spinDashSpamDelay = SPIN_DASH_SPAM_DELAY_TICKS;
+            syncSpinDashGlobalCooldown();
+        }
+
+        this.setActivePower(BACKFLIP);
+        this.setAttackTimeDuring(0);
+        this.backflipAirborne = true;
+        this.backflipGraceTicks = 3;
+
+        StandUser su = this.getStandUserSelf();
+        su.roundabout$setLeapTicks(su.roundabout$getMaxLeapTicks());
+        su.roundabout$setLeapIntentionally(true);
+
+        if (this.self instanceof Player p) {
+            p.getAbilities().flying = false;
+        }
+
+        playSoundIfPossible(this.self.level(), null, this.self.blockPosition(),
+                ModSounds.ANUBIS_BACKFLIP_EVENT, SoundSource.PLAYERS, 1.0F, 1.15F);
+
+        if (!PowerTypes.isErasingTime(this.self)) {
+            DustParticleOptions spinDust = new DustParticleOptions(SPIN_PARTICLE_COLOR, 1.25F);
+            for (int i = 0; i < 16; i++) {
+                double angle = i * (Math.PI * 2.0D / 16.0D);
+                double ox = Math.cos(angle) * 0.75D;
+                double oz = Math.sin(angle) * 0.75D;
+                sendParticlesIfPossible(this.self.level(), spinDust,
+                        this.self.getX() + ox, this.self.getY() + 0.15D, this.self.getZ() + oz,
+                        1, 0.0D, 0.05D, 0.0D, 0.02D);
+            }
+        }
+
+        return true;
+    }
+
+    @Override
+    public Vector3f getLeapColor() {
+        return SPIN_PARTICLE_COLOR;
+    }
+
+    // for backflip end
+
+    // for dash start
+
+    public int getAvailableSpinDashCharges() {
+        int ready = 0;
+        for (int cd : this.spinDashCooldowns) {
+            if (cd <= 0) {
+                ready++;
+            }
+        }
+        return ready;
+    }
+
+    private boolean consumeSpinDashCharge() {
+        for (int i = 0; i < MAX_SPIN_DASH_CHARGES; i++) {
+            if (this.spinDashCooldowns[i] <= 0) {
+                this.spinDashCooldowns[i] = SPIN_DASH_RECHARGE_TICKS;
+                this.spinDashSpamDelay = SPIN_DASH_SPAM_DELAY_TICKS;
+                syncSpinDashGlobalCooldown();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void syncSpinDashGlobalCooldown() {
+        if (getAvailableSpinDashCharges() > 0) {
+            if (this.onCooldown(PowerIndex.GLOBAL_DASH)) {
+                this.setCooldown(PowerIndex.GLOBAL_DASH, -1);
+            }
+            return;
+        }
+
+        int shortestRemaining = Integer.MAX_VALUE;
+        for (int cd : this.spinDashCooldowns) {
+            if (cd > 0 && cd < shortestRemaining) {
+                shortestRemaining = cd;
+            }
+        }
+        if (shortestRemaining != Integer.MAX_VALUE) {
+            this.setCooldownMax(PowerIndex.GLOBAL_DASH, shortestRemaining, SPIN_DASH_RECHARGE_TICKS);
+        }
+    }
+
+    @Override
+    public void dash() {
+        this.inputDash = true;
+        if (!this.getSelf().level().isClientSide()) {
+            return;
+        }
+
+        Options options = Minecraft.getInstance().options;
+        if (this.getSelf().onGround() && !((TimeStop) this.getSelf().level()).CanTimeStopEntity(this.getSelf())
+                && !this.getStandUserSelf().roundabout$isPossessed()
+                && !inFlattenMode()
+                && this.spinDashSpamDelay <= 0
+                && !this.onCooldown(PowerIndex.GLOBAL_DASH)) {
+
+            boolean isCreative = this.self instanceof Player player && player.isCreative();
+            if (!isCreative && !consumeSpinDashCharge()) {
+                return;
+            }
+
+            byte forward = 0;
+            byte strafe = 0;
+            if (options.keyUp.isDown()) forward++;
+            if (options.keyDown.isDown()) forward--;
+            if (options.keyLeft.isDown()) strafe++;
+            if (options.keyRight.isDown()) strafe--;
+
+            int degrees = (int) (this.getSelf().getYRot() % 360);
+            int backwards = 0;
+
+            if (strafe > 0 && forward == 0) {
+                degrees -= 90;
+                backwards = 1;
+            } else if (strafe > 0 && forward > 0) {
+                degrees -= 45;
+                backwards = 2;
+            } else if (strafe > 0) {
+                degrees -= 135;
+                backwards = -1;
+            } else if (strafe < 0 && forward == 0) {
+                degrees += 90;
+                backwards = 3;
+            } else if (strafe < 0 && forward > 0) {
+                degrees += 45;
+                backwards = 4;
+            } else if (strafe < 0) {
+                degrees += 135;
+                backwards = -2;
+            } else if (forward < 0) {
+                degrees += 180;
+                backwards = -3;
+            }
+            degrees %= 360;
+
+            if (this.getSelf() instanceof Player) {
+                ((IPlayerEntity) this.getSelf()).roundabout$setClientDodgeTime(0);
+            }
+
+            // weaker dash velocity
+            MainUtil.takeUnresistableKnockbackWithY(this.getSelf(), SPIN_DASH_STRENGTH,
+                    Mth.sin(degrees * ((float) Math.PI / 180)),
+                    Mth.sin(-22 * ((float) Math.PI / 180)),
+                    -Mth.cos(degrees * ((float) Math.PI / 180)));
+
+            ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.MOVEMENT, true);
+            tryIntPowerPacket(PowerIndex.MOVEMENT, backwards);
+        }
+    }
+
+    @Override
+    public boolean setPowerMovement(int lastMove) {
+        if (this.getSelf() instanceof Player player) {
+            cancelConsumableItem(this.getSelf());
+            this.setPowerNone();
+
+            if (!this.getSelf().level().isClientSide()) {
+                if (!player.isCreative() && !consumeSpinDashCharge()) {
+                    return false;
+                }
+
+                ((IPlayerEntity) this.getSelf()).roundabout$setClientDodgeTime(0);
+                ((IPlayerEntity) this.getSelf()).roundabout$setDodgeTime(0);
+                if (this.storedInt < 0) {
+                    ((IPlayerEntity) this.getSelf()).roundabout$SetPos(PlayerPosIndex.DODGE_BACKWARD);
+                } else {
+                    ((IPlayerEntity) this.getSelf()).roundabout$SetPos(PlayerPosIndex.DODGE_FORWARD);
+                }
+
+                // slight fall distance cushion when chaining hops
+                if (this.self.fallDistance > 0.0F) {
+                    this.self.fallDistance = Math.max(0.0F, this.self.fallDistance - 4.0F);
+                }
+
+                if (this.self.position() != null) {
+                    spawnDashVibrationEntity(this.self.position());
+                }
+
+                int degrees = (int) (this.getSelf().getYRot() % 360);
+                int offset = switch (this.storedInt) {
+                    case 1 -> -90;
+                    case 2 -> -45;
+                    case -1 -> -135;
+                    case 3 -> 90;
+                    case 4 -> 45;
+                    case -2 -> 135;
+                    case -3 -> 180;
+                    default -> 0;
+                };
+                degrees = (degrees + offset) % 360;
+
+                if (!PowerTypes.isErasingTime(this.self)) {
+                    for (int i = 0; i < 3; i++) {
+                        float j = (i == 0) ? 0.15F : 0.08F;
+                        int spreadDeg = degrees + (i == 1 ? -20 : (i == 2 ? 20 : 0));
+                        Vec3 cvec = new Vec3(0, 0.1, 0);
+                        Vec3 dvec = new Vec3(
+                                Mth.sin(spreadDeg * ((float) Math.PI / 180)) * 0.22,
+                                Mth.sin(-20 * ((float) Math.PI / 180)) * -j,
+                                -Mth.cos(spreadDeg * ((float) Math.PI / 180)) * 0.22
+                        );
+                        Direction gravD = ((IGravityEntity) this.self).roundabout$getGravityDirection();
+                        if (gravD != Direction.DOWN) {
+                            cvec = RotationUtil.vecPlayerToWorld(cvec, gravD);
+                            dvec = RotationUtil.vecPlayerToWorld(dvec, gravD);
+                        }
+                        sendParticlesIfPossible(this.self.level(), ParticleTypes.CLOUD,
+                                this.getSelf().getX() + cvec.x, this.getSelf().getY() + cvec.y, this.getSelf().getZ() + cvec.z,
+                                0, dvec.x, dvec.y, dvec.z, 0.65);
+                    }
+                }
+            }
+        }
+
+        if (!this.getSelf().level().isClientSide()) {
+            if (!playSoundIfPossible(this.self.level(), null, this.getSelf().blockPosition(),
+                    ModSounds.DODGE_EVENT, SoundSource.PLAYERS, 1.1F, (float) (1.12 + (Math.random() * 0.06)))) {
+                if (this.self instanceof ServerPlayer sp) {
+                    S2CPacketUtil.sendPlaySoundPacket(sp, this.self.getId(), StandPowers.DODGE_NOISE);
+                }
+            }
+        }
+        return true;
+    }
+
+    private void spawnDashVibrationEntity(Vec3 groundPos) {
+        SpinDashVibrationEntity vibration = new SpinDashVibrationEntity(ModEntities.SPIN_DASH_VIBRATION, this.self.level());
+        vibration.setOwner(this.self);
+        vibration.setPos(groundPos.x, groundPos.y, groundPos.z);
+        this.self.level().addFreshEntity(vibration);
+    }
+
+    // for dash end
 
     // throw config start
 
@@ -1202,6 +1637,9 @@ public class SpinGeneralPowers extends GeneralPowers {
 
     @Override
     public boolean isAttackIneptVisually(byte activeP, int slot) {
+        if (slot == 3 && !isBallSpinning() && getAvailableSpinDashCharges() <= 0) {
+            return true;
+        }
         return super.isAttackIneptVisually(activeP, slot);
     }
 
@@ -1259,7 +1697,11 @@ public class SpinGeneralPowers extends GeneralPowers {
                 setSkillIcon(context, x, y, 2, StandIcons.SPIN_ITEM_THROW, PowerIndex.SKILL_2);
             }
             // Ability 3 (C)
-            setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
+            if (isHoldingSneak()) {
+                renderSpinDashIcon(context, x, y, StandIcons.SPIN_PLACEHOLDER);
+            } else {
+                renderSpinDashIcon(context, x, y, StandIcons.DODGE);
+            }
             // Ability 4 (V)
             if (isHoldingSneak()) {
                 setSkillIcon(context, x, y, 4, StandIcons.SPIN_AIR_DISTORTION, PowerIndex.SKILL_4_SNEAK);
@@ -1309,5 +1751,133 @@ public class SpinGeneralPowers extends GeneralPowers {
         return $$1;
     }
 
+    private void renderSpinDashIcon(GuiGraphics context, int x, int y, ResourceLocation icon) {
+        int slot = 3;
+        int slotX = x + (slot * 25);
+        int slotY = y - 1;
+
+        RenderSystem.enableBlend();
+        context.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        context.blit(getIconYes(slot), slotX - 3, slotY - 3, 0, 0, squareWidth, squareHeight, squareWidth, squareHeight);
+
+        boolean allDepletedOrInept = isAttackIneptVisually(PowerIndex.GLOBAL_DASH, slot);
+        if (allDepletedOrInept) {
+            context.setColor(0.62F, 0.62F, 0.62F, 0.8F);
+        } else {
+            context.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        }
+        context.blit(icon, slotX, slotY, 0, 0, 18, 18, 18, 18);
+
+        Font renderer = Minecraft.getInstance().font;
+        int segWidth = 6;
+        for (int i = 0; i < MAX_SPIN_DASH_CHARGES; i++) {
+            int cd = this.spinDashCooldowns[i];
+            if (cd <= 0) {
+                continue;
+            }
+
+            int segX = slotX + (i * segWidth);
+            if (!allDepletedOrInept) {
+                RenderSystem.enableBlend();
+                context.setColor(0.62F, 0.62F, 0.62F, 0.8F);
+                context.blit(icon, segX, slotY, i * segWidth, 0, segWidth, 18, 18, 18);
+            }
+
+            float progress = 1.0F - ((float) (1 + cd) / (1 + SPIN_DASH_RECHARGE_TICKS));
+            int b = Mth.clamp(Math.round(18.0F * progress), 0, 18);
+            int wipeHeight = 18 - b;
+            if (wipeHeight > 0) {
+                RenderSystem.enableBlend();
+                context.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+                context.blit(StandIcons.COOLDOWN_ICON, segX, slotY + b, 1 + (i * segWidth), 1 + b, segWidth, wipeHeight, 20, 20);
+            }
+
+            int num = Mth.ceil(cd / 20.0F);
+            String label = String.valueOf(num);
+            int textX = segX + (segWidth - renderer.width(label)) / 2 + 1;
+            int textY = slotY + 5;
+            context.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+            context.drawString(renderer, label, textX, textY, 0xFFFFFF, true);
+        }
+
+        renderSpinDashKeybind(context, renderer, slotX, slotY, allDepletedOrInept);
+        context.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    private void renderSpinDashKeybind(GuiGraphics context, Font renderer, int slotX, int slotY, boolean dimmedState) {
+        KeyMapping key = KeyInputRegistry.abilityThreeKey;
+        if (key == null) {
+            return;
+        }
+
+        int buttonType = -1;
+        Component specialKey = fixKey(key.getTranslatedKeyMessage());
+        if (ConfigManager.getClientConfig().useOldKeybindIndicatorv2) {
+            context.drawString(renderer, specialKey, slotX - 1, slotY + 11, 0xFFFFFF, true);
+            return;
+        }
+
+        int keyValue = ((IAccessKeyMapping) key).roundabout$getKeyMapKey();
+        if (keyValue == 0) buttonType = 2;
+        else if (keyValue == 2) buttonType = 3;
+        else if (keyValue == 1) buttonType = 4;
+        else if (keyValue >= 3 && keyValue <= 12) buttonType = 7 + (keyValue - 3);
+        else if (keyValue >= 290 && keyValue <= 314) buttonType = 20 + (keyValue - 290);
+        else if (keyValue == 264) buttonType = 34;
+        else if (keyValue == 263) buttonType = 35;
+        else if (keyValue == 262) buttonType = 33;
+        else if (keyValue == 265) buttonType = 32;
+        else if (keyValue == 340) buttonType = 45;
+        else if (keyValue == 344) buttonType = 46;
+        else if (keyValue == 342 || keyValue == 346) buttonType = 47;
+        else if (keyValue == 341 || keyValue == 345) buttonType = 48;
+        else if (keyValue == 280) buttonType = 49;
+        else if (keyValue == 32) buttonType = 50;
+        else if (keyValue == 268) buttonType = 51;
+        else if (keyValue == 269) buttonType = 52;
+        else if (keyValue == 266) buttonType = 53;
+        else if (keyValue == 267) buttonType = 54;
+        else if (keyValue == 260) buttonType = 55;
+        else if (keyValue == 259) buttonType = 56;
+        else {
+            buttonType = specialKey.getString().length() > 1 ? 1 : 0;
+            int textX = slotX + squareWidth / 2 + ConfigManager.getClientConfig().abilityKeybindIconHudX;
+            context.drawCenteredString(renderer, specialKey, textX, ConfigManager.getClientConfig().abilityKeybindIconHudY + 8, 0x000000);
+            context.drawCenteredString(renderer, specialKey, textX, ConfigManager.getClientConfig().abilityKeybindIconHudY + 7, 0xFFFFFF);
+        }
+
+        if (buttonType != -1) {
+            int extra = buttonType % 16;
+            int offsetX = ((buttonType - extra) / 16) * 46;
+            if (dimmedState) {
+                context.setColor(1.0F, 1.0F, 1.0F, 0.9F);
+                context.blit(StandIcons.KEY_BUTTON,
+                        slotX + ConfigManager.getClientConfig().abilityKeybindIconHudX,
+                        slotY + ConfigManager.getClientConfig().abilityKeybindIconHudY,
+                        23 + offsetX, 16 * extra, 23, 16, keyBindsSheetCanvas, keyBindsSheetCanvas);
+            } else {
+                context.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+                context.blit(StandIcons.KEY_BUTTON,
+                        slotX + ConfigManager.getClientConfig().abilityKeybindIconHudX,
+                        slotY + 17,
+                        offsetX, 16 * extra, 23, 16, keyBindsSheetCanvas, keyBindsSheetCanvas);
+            }
+        }
+    }
+
     // icons end
+
+    // getters and setters
+
+    public float getAirAimZoomMod() {
+        if (!this.wasAirAiming || this.airAimTicks >= AIR_AIM_DURATION_TICKS) {
+            return 1.0F;
+        }
+        float minZoom = 0.84F;
+        if (this.airAimTicks <= AIR_AIM_HOLD_TICKS) {
+            return minZoom;
+        }
+        float rampProgress = (float) (this.airAimTicks - AIR_AIM_HOLD_TICKS) / AIR_AIM_RAMP_TICKS;
+        return Mth.lerp(rampProgress * rampProgress * rampProgress, minZoom, 1.0F);
+    }
 }

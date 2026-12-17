@@ -5,6 +5,7 @@
     "roundabout:diver_limb",
     "roundabout:sc_rapier_platform",
     "roundabout:climbing_wire",
-    "roundabout:ge_vine"
+    "roundabout:ge_vine",
+    "roundabout:wood_bridge"
   ]
 }

@@ -141,7 +141,7 @@ public class BCSoldier extends BCTroop {
         if (!level().isClientSide) {
             if (directionToWalkTicks > 0 || !haveReachedPosition) {
                 setAnim(RUN_GUN);
-            }else if (getNavigation().isInProgress()) {
+            }else if (getNavigation().isInProgress()|| marchForwards) {
                 setAnim(WALK_GUN);
             } else {
                 if (shootingTicks > 0) {

@@ -676,7 +676,7 @@ public class StandPowers extends AbilityScapeBasis {
     @Override
     /**If eating or using items in general shouldn't cancel certain abilties, put them as exceptions here*/
     public boolean shouldReset(byte activeP){
-        return ((this.self.isUsingItem() &&
+        return (((this.self.isUsingItem() && (self instanceof Player)) &&
                 !(this.getActivePower() == PowerIndex.BARRAGE_CLASH)) || this.isDazed(this.self) || (((TimeStop)this.getSelf().level()).CanTimeStopEntity(this.getSelf())));
     }
 
@@ -1893,6 +1893,11 @@ public class StandPowers extends AbilityScapeBasis {
             if (entity != null){
                 ((StandUser) this.self).roundabout$tryPower(PowerIndex.CLASH_CANCEL, true);
             }
+        }
+    }
+    public void endClash2(){
+        if (!this.self.level().isClientSide) {
+            ((StandUser) this.self).roundabout$tryPower(PowerIndex.CLASH_CANCEL, true);
         }
     }
 

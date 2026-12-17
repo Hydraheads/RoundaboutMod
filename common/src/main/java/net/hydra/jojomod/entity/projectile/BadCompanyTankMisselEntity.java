@@ -124,7 +124,7 @@ public class BadCompanyTankMisselEntity extends AbstractArrow  implements ITrail
     private int life = 0;
     public BadCompanyTankMisselEntity(Level world, LivingEntity player) {
         super(ModEntities.BAD_COMPANY_TANK_MISSEL_ENTITY, player, world);
-        alignDart(player);
+        //alignDart(player);
     }
 
     public BadCompanyTankMisselEntity(EntityType<? extends BadCompanyTankMisselEntity> entity, Level world) {
@@ -292,7 +292,7 @@ public class BadCompanyTankMisselEntity extends AbstractArrow  implements ITrail
         }
 
 
-        float damage =  0.85f;
+        float damage =  0.45f;
 
 
         if ($$1.hurt($$5,damage)) {

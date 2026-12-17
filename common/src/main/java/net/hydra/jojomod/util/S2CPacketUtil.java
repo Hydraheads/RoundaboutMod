@@ -182,26 +182,34 @@ public class S2CPacketUtil {
 
     public static void sendConfigPacket(Player player){
         if (player instanceof ServerPlayer SP) {
+            // Minecraft has this 30k character limit for messages, and since the advanced config is so large it needs to be broken down to fit that limit
+            // That's what this for loop is for.
+            String configJson = ConfigManager.serializeConfig();
+            String advancedJson = ConfigManager.serializeAdvancedConfig();
+            int chunkSize = 30000;
+            int advChunks = (advancedJson.length() + chunkSize - 1) / chunkSize;
+            Object[] args = new Object[1 + advChunks];
+            args[0] = configJson;
+            for (int i = 0; i < advChunks; i++) {
+                int start = i * chunkSize;
+                int end = Math.min(start + chunkSize, advancedJson.length());
+                args[1 + i] = advancedJson.substring(start, end);
+            }
             ModMessageEvents.sendToPlayer(SP,
                     ServerToClientPackets.S2CPackets.MESSAGES.SendConfig.value,
-                    ConfigManager.serializeConfig()
+                    args
             );
         }
     }
-    public static void sendPlaySoundPacket(Player player, int entID, byte soundID, boolean isVoice){
+    public static void sendPlaySoundPacket(Player player, int entID, byte soundID){
         if (player instanceof ServerPlayer SP) {
             ModMessageEvents.sendToPlayer(SP,
                     ServerToClientPackets.S2CPackets.MESSAGES.PlaySound.value,
                     entID,
-                    soundID,
-                    isVoice
+                    soundID
             );
         }
     }
-    public static void sendPlaySoundPacket(Player player, int entID, byte soundID) {
-        sendPlaySoundPacket(player, entID, soundID, false);
-    }
-
     public static void sendCancelSoundPacket(Player player, int entID, byte soundID){
         if (player instanceof ServerPlayer SP) {
             ModMessageEvents.sendToPlayer(SP,

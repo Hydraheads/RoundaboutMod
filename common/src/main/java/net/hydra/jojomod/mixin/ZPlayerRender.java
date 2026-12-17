@@ -429,6 +429,11 @@ public abstract class ZPlayerRender<T extends LivingEntity, M extends EntityMode
         } if (IH == InteractionHand.OFF_HAND && ((StandUserClient)ACP).roundabout$getRoundaboutRenderOffHand() != null){
             $$0 = ((StandUserClient)ACP).roundabout$getRoundaboutRenderOffHand();
         }
+        // GE item disguise
+        ItemStack disguised = PowersGoldExperience.getDisguisedDisplayStack($$0);
+        if (!disguised.isEmpty()) {
+            $$0 = disguised;
+        }
         return $$0;
     }
 

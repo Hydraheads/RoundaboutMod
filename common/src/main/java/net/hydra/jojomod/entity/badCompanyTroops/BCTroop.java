@@ -98,6 +98,8 @@ public class BCTroop extends MultipleTypeStand {
     public void setMarchForwards(double dir) {
         marchForwards = true;
         directionToWalkTicks = 0;
+        haveReachedPosition = true;
+        getNavigation().stop();
         directionToWalk = dir;
         directionToWalkVec3 = DamageHandler.getRotationVector(0, (float)dir).normalize();
     }
@@ -155,7 +157,7 @@ public class BCTroop extends MultipleTypeStand {
         super.registerGoals();
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new ReturnToLeaderGoal(this, 1));
-        goalSelector.addGoal(2, new UserHurtTargetGoal(this));
+        //goalSelector.addGoal(2, new UserHurtTargetGoal(this));
     }
     public void tick() {
         super.tick();
@@ -315,7 +317,6 @@ public class BCTroop extends MultipleTypeStand {
 
         shootSingleBulletAtPosition(getEyePosition(1), target);
 
-
         rechargeCheck();
         return true;
     }
@@ -345,9 +346,9 @@ public class BCTroop extends MultipleTypeStand {
     public float getFireSoundVolume() { return 5.0F; }
 
     public boolean performAttack() {
-        if (getTarget() != null) {
-            if (distanceTo(getTarget()) <= getMaxShootDistance()) {
-                return shootAt(getTarget());
+        if (getUser() != null && getUser().getLastHurtMob() != null) {
+            if (distanceTo(getUser().getLastHurtMob()) <= getMaxShootDistance()) {
+                return shootAt(getUser().getLastHurtMob());
             }
         }
         return false;

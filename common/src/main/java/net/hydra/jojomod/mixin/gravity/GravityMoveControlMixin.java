@@ -1,6 +1,7 @@
 package net.hydra.jojomod.mixin.gravity;
 
 import net.hydra.jojomod.access.IGravityEntity;
+import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -302,6 +303,14 @@ public abstract class GravityMoveControlMixin implements Control {
 
         }
     }
+    // Prevents mobs from moving to the left when inflicted with left side ataxia
+    @Inject(method = "rotlerp", at = @At("HEAD"), cancellable = true)
+    private void roundabout$preventLeftMoveTurn(float from, float to, float maxDelta, CallbackInfoReturnable<Float> cir) {
+        if (this.mob.hasEffect(ModEffects.ATAXIA) && Mth.wrapDegrees(to - from) < 0.0F) {
+            cir.setReturnValue(from);
+        }
+    }
+
     @Unique
     protected byte
         RDBT_WAIT = 0,

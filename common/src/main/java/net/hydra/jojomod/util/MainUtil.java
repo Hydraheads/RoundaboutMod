@@ -2539,41 +2539,26 @@ public class MainUtil {
         return true;
     }
 
-    // Couldn't find better wording but this tests if you're on claimed land that
-    // isn't yours
-    // It doesn't need the block hit to be on a claim
     public static boolean canPlaceOnClaim(Player player, BlockPos pos) {
-        // Seems counterintuitive but most abilities have their own ways of handling
-        // this, so I'll just make it return True.
+        return getIsGamemodeApproriateForObtainment(player) &&
+                !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
+    }
 
-        if (!ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims
-                || !MainUtil.getIsGamemodeApproriateForGrief(player)) {
-            return true;
-
+    // a check that simplifies a whole lot of different checks into 1 check
+    public static boolean canGriefBlockAt(Player player, BlockPos pos) {
+        if (!MainUtil.getIsGamemodeApproriateForGrief(player)) {
+            return false;
         }
-        boolean isLiquid = (!player.level().getBlockState(pos).isSolid() && !player.level().getBlockState(pos).isAir());
-        BlockState replace = player.level().getBlockState(pos);
-        // Always correct, but for some reason I need to put it as a conditional
-
-        BlockHitResult blockHit = new BlockHitResult(
-                new Vec3(pos.getX(), pos.getY(), pos.getZ()), Direction.UP,
-                pos, false);
-        if (Blocks.BARRIER.asItem() instanceof BlockItem barrier) {
-            barrier.place(new BlockPlaceContext(player, player.getUsedItemHand(),
-                    barrier.getDefaultInstance(), blockHit));
-            BlockPos placedBPos = blockHit.getBlockPos().relative(blockHit.getDirection());
-
-            player.level().destroyBlock(placedBPos, false, player);
-            if (!player.level().getBlockState(placedBPos).isAir()) {
-                player.level().removeBlock(placedBPos, false);
-                if (isLiquid) {
-                    player.level().setBlock(blockHit.getBlockPos(), replace, 0);
-                }
-                return false;
-            }
-            if (isLiquid) {
-                player.level().setBlock(blockHit.getBlockPos(), replace, 0);
-            }
+        if (!MainUtil.canInteractWithBlock(player, pos)) {
+            return false;
+        }
+        Level level = player.level();
+        BlockPos claimTestPos = (level.getBlockState(pos).canBeReplaced()
+                && !level.getBlockState(pos.below()).canBeReplaced())
+                ? pos.below()
+                : pos;
+        if (!MainUtil.canPlaceOnClaim(player, claimTestPos)) {
+            return false;
         }
         return true;
     }
@@ -3920,7 +3905,11 @@ public class MainUtil {
                 if (
                         FateTypes.canSeeInTheDark(LE)
                                 ||
-                                (stand instanceof BlackSabbathEntity bse && !bse.isRemoved() && bse.shouldFloat)
+                                (((StandUser) LE).roundabout$getStandPowers() instanceof PowersBlackSabbath pbs &&
+                pbs.selecting)
+                                ||
+                                (((StandUser) LE).roundabout$getStandPowers() instanceof PowersManhattanTransfer pmt &&
+                                        (pmt.isPiloting() || (pmt.visionModeClient && pmt.isActive())))
                                 ||
                                 (Objects.nonNull(stand) && stand instanceof StarPlatinumEntity SE && LE instanceof ServerPlayer PE && SE.getScoping() &&
                                         SE.level().dimensionTypeId() == LE.level().dimensionTypeId())
@@ -3931,9 +3920,7 @@ public class MainUtil {
                 } else {
                     MobEffectInstance ME = LE.getEffect(MobEffects.NIGHT_VISION);
                     if (ME != null && ME.isInfiniteDuration() && ME.getAmplifier() == 20) {
-                        if (!((StandUser) LE).roundabout$getActive()) {
-                            LE.removeEffect(MobEffects.NIGHT_VISION);
-                        }
+                        LE.removeEffect(MobEffects.NIGHT_VISION);
                     }
                 }
             }
@@ -4166,6 +4153,12 @@ public class MainUtil {
             if (player != null) {
                 if (((StandUser)player).roundabout$getStandPowers() instanceof NewPunchingStand pgs){
                     pgs.summonPunchTicks = 0;
+                }
+            }
+        } else if (context == PacketDataIndex.ARE_WE_CLASHIIIING_ARE_WE_THERE_YET) {
+            if (player != null) {
+                if (!((StandUser)player).roundabout$getStandPowers().isClashing()){
+                    ((StandUser)player).roundabout$getStandPowers().endClash2();
                 }
             }
         }
@@ -4554,6 +4547,12 @@ public class MainUtil {
                         S2CPacketUtil.beamVampireData(player);
                     }
                 }
+            }
+        } else if (context == PacketDataIndex.DIVE_DOWN) {
+
+            if (((StandUser) player).roundabout$getStandPowers() instanceof
+                    PowersDiverDown ps){
+                ps.completeDive2(player.level().getEntity(data));
             }
         }
     }

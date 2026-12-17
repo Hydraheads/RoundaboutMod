@@ -74,6 +74,7 @@ public class RoundaboutFabricClient implements ClientModInitializer {
                 ModBlocks.GLASS_DOOR,
                 ModBlocks.ICE_SPIKE,
                 ModBlocks.CLIMBING_WIRE,
+                ModBlocks.WOOD_BRIDGE,
                 ModBlocks.CHAMOMILE,
                 ModBlocks.MINT,
                 ModBlocks.MELON_PARFAIT,
@@ -144,5 +145,6 @@ public class RoundaboutFabricClient implements ClientModInitializer {
                     return -1;
                 },
                 ModItems.WRECKING_BALL);
+        ColorProviderRegistry.BLOCK.register(WoodBridgeColorHelper::getBlockColor, ModBlocks.WOOD_BRIDGE);
     }
 }
