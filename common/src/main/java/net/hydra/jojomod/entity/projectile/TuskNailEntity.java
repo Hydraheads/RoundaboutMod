@@ -255,7 +255,7 @@ public class TuskNailEntity extends AbstractArrow {
     private TuskHoleEntity createHole(BlockHitResult bhr, Vec3 pos) {
         if (this.getOwner() instanceof LivingEntity LE && bhr != null) {
             TuskHoleEntity tuskHoleEntity = new TuskHoleEntity(this.level(), LE);
-            if (this.getExtra() == GOLDEN) {tuskHoleEntity.setLifeSpan(150);}
+            tuskHoleEntity.setLifeSpan(this.getExtra() == GOLDEN ? 150 : 60);
             if(bhr != null) {
                 Direction dir = bhr.getDirection();
                 if (dir != Direction.DOWN && dir != Direction.UP) {
@@ -326,7 +326,8 @@ public class TuskNailEntity extends AbstractArrow {
                             } else if (this.getAct() == 4 && getExtra() != WALL_BREAKER) {
                                 MainUtil.takeUnresistableKnockbackWithY(ent,0.05F,0,-1,0);
                                 if (ent instanceof Mob && !MainUtil.isBossMob(ent) && !MainUtil.getReducedDamage(ent)) {
-                                    ((StandUser)ent).roundabout$setDazed((byte) 2);
+                                    ((StandUser)ent).roundabout$setDazed((byte) 20);
+                                    MainUtil.takeUnresistableKnockbackWithY(ent,0,0,1,0);
                                 }
                             }
 
