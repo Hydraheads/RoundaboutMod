@@ -581,6 +581,23 @@ public class PowersCatchTheRainbow extends NewDashPreset {
                     su.roundabout$setIsRainWalking(false);
                 }
             }
+
+            if (!this.self.level().isClientSide()) {
+                if(OffhandItemToReturn != null){
+                    if(this.self.getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof AirItem){
+                        this.self.setItemInHand(InteractionHand.OFF_HAND,OffhandItemToReturn);
+                    }else {
+                        ItemEntity $$4 = new ItemEntity(this.getSelf().level(), this.getSelf().getX(),
+                                this.getSelf().getY() + this.getSelf().getEyeHeight(), this.getSelf().getZ(),
+                                OffhandItemToReturn);
+                        $$4.setPickUpDelay(1);
+                        $$4.setThrower(this.getSelf().getUUID());
+                        PowerTypes.copyPlaneOfExisting(self,$$4);
+                        this.getSelf().level().addFreshEntity($$4);
+                    }
+                    OffhandItemToReturn = null;
+                }
+            }
         }
 
         if (dropTimer > 0) {
@@ -673,19 +690,11 @@ public class PowersCatchTheRainbow extends NewDashPreset {
                         armGoneTicks = 0;
                         OffHandReturnServer();
                     }
-                    if(OffhandItemToReturn != null){
-                        if(this.self.getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof AirItem){
-                            this.self.setItemInHand(InteractionHand.OFF_HAND,OffhandItemToReturn);
-                        }else {
-                            this.self.spawnAtLocation(OffhandItemToReturn);
-                        }
-                        OffhandItemToReturn = null;
-                    }
-                }else{
+                }/*else{
                     if(MainUtil.cheapDistanceTo(this.self.getX(),this.self.getY(),this.self.getZ(), Off_hand_entity.getX(), Off_hand_entity.getY(), Off_hand_entity.getZ())<1.5 && Off_hand_entity.StartupTicks == 0 ) {
                         armGoneTicks = 0;
                     }
-                }
+                }*/
             }
         }
     }
@@ -1011,16 +1020,9 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
     private boolean OffHandReturnServer() {
         if(!HasOffHand) {
-            ItemEntity $$2 = new ItemEntity(this.self.level(), this.self.getX(), this.self.getY() + 1, this.self.getZ(), Off_hand_entity.getMainHandItem());
-
             this.setCooldown(PowerIndex.SKILL_2, (ClientNetworking.getAppropriateConfig().catchTheRainbowSettings.catchTheRainbowArmThrowCooldown));
 
-            Player player = (Player) this.self;
-            if (this.self.getMainHandItem().getItem() instanceof AirItem) {
-                this.self.setItemInHand(InteractionHand.OFF_HAND, Off_hand_entity.getMainHandItem());
-            } else {
-                this.self.spawnAtLocation(Off_hand_entity.getMainHandItem());
-            }
+            OffhandItemToReturn = Off_hand_entity.getMainHandItem();
 
             Off_hand_entity.setUser(null);
             Off_hand_entity.discard();
