@@ -366,23 +366,27 @@ public class PowersBadCompany extends NewDashPreset {
 
             case SKILL_3_NORMAL -> { dash(); }
             case SKILL_4_NORMAL -> { openBadCompanyDefense(); }
+            case SKILL_4_CROUCH -> { openBadCompanyDefense(); }
         }
     }
 
     private void selectOrUnselectTank() {
+        if (!canExecuteMoveWithLevel(getMineAndAutoMineLevel())) { return; }
+
         Entity target  = MainUtil.getTargetEntity(self,8);
         BCTank targetTank = null;
         if (target instanceof BCTank tank) { targetTank = tank; }
 
         if (targetTank != null) {
             if (selectedTank == targetTank) {
-                if (selectedTank.getIsMining()) {
-                    tryIntPowerPacket(PowerIndex.POWER_2_SNEAK, selectedTank.getId());
-                }
+                tryIntPowerPacket(PowerIndex.POWER_2_SNEAK, -1);
                 selectedTank = null;
             }else {
+                tryIntPowerPacket(PowerIndex.POWER_2_SNEAK, targetTank.getId());
                 selectedTank = targetTank;
             }
+        }else {
+            TankMiningClient();
         }
     }
 
@@ -467,8 +471,6 @@ public class PowersBadCompany extends NewDashPreset {
             }
             lastWalkedForwardsTroops.clear();
         }
-
-
 
         if (toggleCheck) { return; }
 
@@ -737,18 +739,33 @@ public class PowersBadCompany extends NewDashPreset {
     public boolean tryIntPower(int move, boolean forced, int chargeTime){
         if (move == PowerIndex.POWER_2) { summonTroop((byte)chargeTime); }
         if (move == PowerIndex.POWER_2_SNEAK) {
-            Entity ent = self.level().getEntity(chargeTime);
-            if (ent instanceof BCTank tank) {
-                tank.setIsMining(!tank.getIsMining());
+            if (chargeTime == -1) {
+                if (selectedTank != null) {
+                    selectedTank.setIsMining(false);
+                    selectedTank = null;
+                }
+            } else {
+                Entity ent = self.level().getEntity(chargeTime);
+                if (ent instanceof BCTank tank) { selectedTank = tank; }
             }
         }
 
         return super.tryIntPower(move, forced, chargeTime);
     }
-
-    public boolean tryTripleIntPower(int move, boolean forced, int x, int y, int z) {
-
-        return super.tryTripleIntPower(move, forced, x, y, z);
+    @Override
+    public boolean tryPosPower(int move, boolean forced, Vec3 pos) {
+        switch (move) {
+            case PowerIndex.POWER_2_EXTRA -> {
+                if (selectedTank != null) {
+                    if (selectedTank.getIsMining()) {
+                        selectedTank.setIsMining(false);
+                    }else {
+                        selectedTank.setIsMining(true,pos);
+                    }
+                }
+            }
+        }
+        return super.tryPosPower(move, forced, pos);
     }
 
     @Override
@@ -766,11 +783,24 @@ public class PowersBadCompany extends NewDashPreset {
         }
     }
 
+    public void TankMiningClient() {
+        if (canExecuteMoveWithLevel(getMineAndAutoMineLevel()) && selectedTank != null) {
+            Vec3 vec3d = this.getSelf().getEyePosition(0);
+            Vec3 vec3d2 = this.getSelf().getViewVector(0);
+            Vec3 vec3d3 = vec3d.add(vec3d2.x * 20, vec3d2.y * 20, vec3d2.z * 20);
+            BlockHitResult blockHit = this.self.level().clip(new ClipContext(vec3d, vec3d3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.self));
+
+            tryPosPowerPacket(PowerIndex.POWER_2_EXTRA, blockHit.getLocation());
+        }
+    }
     public boolean holdDownClick = false;
 
     @Override
     public void buttonInputAttack(boolean keyIsDown, Options options) {
-        holdDownClick = keyIsDown;
+        if (selectedTank != null) {
+            if (keyIsDown) { TankMiningClient(); }
+        }
+        //holdDownClick = keyIsDown;
     }
 
     private void addTroop(BCTroop troop) {

@@ -1807,7 +1807,8 @@ public class PowersWhiteAlbum extends NewDashPreset {
                 if (!this.getSelf().onGround() && !prevKey && airAttackCooldown == 0 && activePowerPhase == 0) {
                     this.tryPower(PowerIndex.POWER_4_BONUS);
                     this.tryPowerPacket(PowerIndex.POWER_4_BONUS);
-                } else if (isHoldingSneak() && activePowerPhase == 0) {
+                } else if (!isHoldingSneak() && activePowerPhase == 0 &&
+                getActivePower() != PowerIndex.SNEAK_ATTACK_CHARGE) {
                     this.tryPower(PowerIndex.ATTACK);
                 } else if (!prevKey) {
                     if (canAttack3()) {

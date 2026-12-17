@@ -1414,7 +1414,7 @@ public class PowersKingNothing extends NewDashPreset {
         return getSelf() instanceof ServerPlayer SP && SP.level().getGameRules().getBoolean(
                 ModGamerules.ROUNDABOUT_STAND_GRIEFING) && !SP.blockActionRestricted(SP.level(), pos,
                 SP.gameMode.getGameModeForPlayer()) && SP.level().mayInteract(SP, pos) && MainUtil.canInteractWithBlock(
-                SP, pos);
+                SP, pos) && MainUtil.canPlaceOnClaim(SP, pos);
     }
 
     public boolean tryPlaceBlock(BlockItem blockItem, BlockHitResult blockHit, BlockPos bpos, BlockState bstate,
@@ -2646,7 +2646,7 @@ public class PowersKingNothing extends NewDashPreset {
             default -> throw new IllegalStateException("Unexpected value: " + getMemorizedScentType());
         };
         if (isxRayMode() || isOre) {
-            range *= ClientNetworking.getAppropriateConfig().kingNothingSettings.xRayRangeReductionPercentv2 / 100;
+            range *= ClientNetworking.getAppropriateConfig().kingNothingSettings.xRayRangeReductionPercentv3 / 100;
         }
         return range;
     }

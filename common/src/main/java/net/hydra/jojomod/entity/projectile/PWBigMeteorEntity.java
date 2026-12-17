@@ -20,6 +20,7 @@ import net.hydra.jojomod.stand.powers.PowersMagiciansRed;
 import net.hydra.jojomod.stand.powers.PowersPlanetWaves;
 import net.hydra.jojomod.util.ExplosionUtil;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.S2CPacketUtil;
 import net.hydra.jojomod.util.gravity.GravityAPI;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.client.particle.SplashParticle;
@@ -31,6 +32,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.*;
@@ -156,7 +158,7 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
         this(ModEntities.PW_BIG_METEOR, $$1.getX(), $$1.getEyeY() - 0.1F, $$1.getZ(), $$2);
         this.setOwner($$1);
     }
-    private static final int MAX_BLOCKS_DISINTEGRATED = 150;
+    private static final int MAX_BLOCKS_DISINTEGRATED = 90;
     private int blocksDisintegrated = 0;
     private boolean missedPlayer = false;
     private boolean disintegrationSoundPlayed = false;
@@ -165,7 +167,6 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
     private static final int MAX_SLOW_TICKS = 60;
     private boolean stopParticles = false;
     public boolean isBundle = false;
-    public int saneAgeTicking;
     public int inWaterTicks = 0;
     private Vec3 spawnPosition = null;
     private static final double MAX_TRAVEL_DISTANCE = 200.0;
@@ -195,6 +196,16 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
     }
 
 
+    private static final EntityDataAccessor<Boolean> SHOULD_SHRINK = SynchedEntityData.defineId(PWBigMeteorEntity.class, EntityDataSerializers.BOOLEAN);
+
+    public boolean getShouldShrink() {
+        return this.entityData.get(SHOULD_SHRINK);
+    }
+
+    public void setShouldShrink(boolean scale) {
+        this.entityData.set(SHOULD_SHRINK, scale);
+    }
+
     private static final EntityDataAccessor<Byte> PLANET_SKIN = SynchedEntityData.defineId(PWBigMeteorEntity.class, EntityDataSerializers.BYTE);
     public byte getSkin() {
         return this.entityData.get(PLANET_SKIN);
@@ -207,6 +218,23 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
     int getPrepTime(){
         return prepTime;
     }
+
+    public float getRenderSize() {
+        return renderSize;
+    }
+
+    public void setRenderSize(float renderSize) {
+        this.renderSize = renderSize;
+    }
+
+    public float getLastRenderSize() {
+        return lastRenderSize;
+    }
+
+    public float renderSize = 0;
+    public float lastRenderSize = 0;
+    public int saneAgeTicking;
+
 
     public Vec3 shootDirection = null;
     @Override
@@ -222,7 +250,7 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
 
         if(getPrepTime() < 40){
             if(!level().isClientSide()) {
-                setBigMeteorScale((float) 0.025 * getPrepTime());
+                setBigMeteorScale((float) 2.5 * getPrepTime());
             }
             prepTime++;
             if(getPrepTime() == 39){
@@ -248,6 +276,20 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
                 this.xRotO = newPitch;
             }
         }
+        if(this.level().isClientSide() && saneAgeTicking != this.tickCount){
+            if(!getShouldShrink()) {
+                if (lastRenderSize < 100) {
+                    if (prepTime < 40) {
+                        lastRenderSize += 2.5f;
+                    }
+                } else {
+                    lastRenderSize = 100;
+                }
+            } else {
+                lastRenderSize -= 2.5f * (10 / distanceTo(this.getUser()));
+            }
+        }
+        saneAgeTicking = this.tickCount;
         if (this.level().isClientSide()) return;
         if (spawnPosition == null) {
             spawnPosition = this.position();
@@ -290,7 +332,7 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
 
             //distance from user
             if (!slowing
-                    && distance <= 7.2    //osea que tanto te perdona
+                    && distance <= 6.6    //osea que tanto te perdona
                     && approachDot > 0.9) {//0.9 = casi golpe directo
                 //0.5 = more forgiving cone
                 if(getPrepTime() == 40) {
@@ -321,80 +363,104 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
                     this.onHitEntity(entityHitResult);
                 }
             return;
+        } else {
+            if(!level().isClientSide) {
+                setShouldShrink(true);
+            }
         }
 
-        double distance = this.distanceTo(user);
+        if(getShouldShrink()) {
+            double distance = this.distanceTo(user);
 
 
-        float dissolveStrength = (float) Mth.clamp(
-                1.0 - (distance / 10.0),
-                0.0,
-                1.0
-        );
+            float dissolveStrength = (float) Mth.clamp(
+                    1.0 - (distance / 10.0),
+                    0.0,
+                    1.0
+            );
 
 // scales from 0.03 to 0.12
-        float shrinkRate = 0.03f + dissolveStrength * 0.09f;
+            float shrinkRate = 3.5f + dissolveStrength * 0.09f;
 
-        double velocityScale = 0.82 - (dissolveStrength * 0.18);
+            double velocityScale = 0.72 - (dissolveStrength * 0.18);
 
-        this.setDeltaMovement(
-                this.getDeltaMovement().scale(velocityScale)
-        );
-
-        float scale = getBigMeteorScale();
-        scale = Math.max(0f, scale - shrinkRate);
-
-        setBigMeteorScale(scale);
-
-        if (!disintegrationSoundPlayed) {
-            disintegrationSoundPlayed = true;
-
-            this.level().playSound(
-                    null,
-                    this.getX(),
-                    this.getY(),
-                    this.getZ(),
-                    ModSounds.PLANET_WAVES_DISINTEGRATION_EVENT,
-                    SoundSource.PLAYERS,
-                    1.5F,
-                    1.0F
+            this.setDeltaMovement(
+                    this.getDeltaMovement().scale(velocityScale)
             );
-        }
 
-        if (scale <= 0.02F) {
-            if(inWaterTicks >= 5){
-                //Meteor drop config
-                if(ClientNetworking.getAppropriateConfig().PlanetWavesSettings.bigMeteorDropsNuggetsInWater) {
-                    int i = random.nextInt(1, 101);
-                    int count = random.nextInt(1, 4);
-                    ItemStack item = ItemStack.EMPTY;
-                    if(i > 90) {
-                        if (i > 95) {
-                            if(i == 100){
-                                item = new ItemStack(Items.IRON_INGOT);
-                                count = 1;
+            float scale = getBigMeteorScale();
+            scale = Math.max(0f, scale - shrinkRate);
+
+            if(scale < getBigMeteorScale()) {
+                setBigMeteorScale(scale);
+            }
+
+            if (!disintegrationSoundPlayed) {
+                disintegrationSoundPlayed = true;
+
+                this.level().playSound(
+                        null,
+                        this.getX(),
+                        this.getY(),
+                        this.getZ(),
+                        ModSounds.PLANET_WAVES_DISINTEGRATION_EVENT,
+                        SoundSource.PLAYERS,
+                        1.5F,
+                        1.0F
+                );
+            }
+
+            if (scale <= 5F) {
+                if (inWaterTicks >= 5) {
+                    //Meteor drop config
+                    if (ClientNetworking.getAppropriateConfig().PlanetWavesSettings.bigMeteorDropsNuggetsInWater) {
+                        int i = random.nextInt(1, 101);
+                        int count = random.nextInt(1, 4);
+                        ItemStack item = ItemStack.EMPTY;
+                        if (i > 90) {
+                            if (i > 95) {
+                                if (i == 100) {
+                                    item = new ItemStack(Items.IRON_INGOT);
+                                    count = 1;
+                                } else {
+                                    item = new ItemStack(Items.IRON_NUGGET);
+                                }
                             } else {
-                                item = new ItemStack(Items.IRON_NUGGET);
-                            }
-                        } else {
-                            if(i == 95){
-                                item = new ItemStack(Items.GOLD_INGOT);
-                                count = 1;
-                            } else {
-                                item = new ItemStack(Items.GOLD_NUGGET);
+                                if (i == 95) {
+                                    item = new ItemStack(Items.GOLD_INGOT);
+                                    count = 1;
+                                } else {
+                                    item = new ItemStack(Items.GOLD_NUGGET);
+                                }
                             }
                         }
+                        item.setCount(count);
+                        ItemEntity $$4 = new ItemEntity(this.level(), this.getX(), this.getY(), this.getZ(), item.copy());
+                        $$4.setPickUpDelay(20);
+                        this.level().addFreshEntity($$4);
                     }
-                    item.setCount(count);
-                    ItemEntity $$4 = new ItemEntity(this.level(), this.getX(), this.getY(), this.getZ(), item.copy());
-                    $$4.setPickUpDelay(20);
-                    this.level().addFreshEntity($$4);
                 }
+                this.discard();
             }
-            this.discard();
         }
     }
 
+
+    public void transformPWBigMeteor(PWBigMeteorEntity value){
+        float size = value.getMeteorScale();
+        if(!getShouldShrink()) {
+            if (size < 100) {
+                size += 1;
+                value.setBigMeteorScale(size);
+            }
+            return;
+        } else {
+            if (size > 0) {
+                size -= 2.5f;
+                value.setBigMeteorScale(size);
+            }
+        }
+    }
 
     public double getRandomY(double $$0) {
         return this.getY((2.0 * this.random.nextDouble() - 1.0) * $$0);
@@ -407,6 +473,7 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
 
     private boolean exploded = false;
     private boolean processingExplosion = false;
+    public boolean griefing = false;
 
     private void explodeAndIgnite() {
 
@@ -437,7 +504,11 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
 
                 if (isProtectedBlock(state, pos)) continue;
 
-                this.level().destroyBlock(pos, false);
+                if(this.getUser() instanceof ServerPlayer P) {
+                    if (griefing && MainUtil.canPlaceOnClaim(P, pos)) {
+                        this.level().destroyBlock(pos, false);
+                    }
+                }
             }
 
 
@@ -466,7 +537,11 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
                 BlockState fire = Blocks.FIRE.defaultBlockState();
 
                 if (fire.canSurvive(this.level(), pos)) {
-                    this.level().setBlock(pos, fire, 3);
+                    if(this.getUser() instanceof ServerPlayer P) {
+                        if (griefing && MainUtil.canPlaceOnClaim(P, pos)) {
+                            this.level().setBlock(pos, fire, 3);
+                        }
+                    }
                 }
             }
         }
@@ -474,7 +549,9 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
 
         if (user instanceof StandUser SU &&
                 SU.roundabout$getStandPowers() instanceof PowersPlanetWaves PPW) {
-
+            if (PPW.getSelf() instanceof Player) {
+                PPW.nullBigMeteor();
+            }
             PPW.addEXP(7);
         }
 
@@ -504,7 +581,7 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
         Vec3 movementDir = this.getDeltaMovement().normalize();
         double approachDot = movementDir.dot(toUser);
 
-        if (approachDot <= 0.0D) {
+        if (approachDot <= 0.5D) {
             explodeAndIgnite();
             return;
         }
@@ -514,30 +591,46 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
 
         if (state.isAir()) return;
 
-        if (state.is(Blocks.BEDROCK) || state.is(Blocks.BARRIER)) {
+        if (state.is(Blocks.BEDROCK)) {
             explodeAndIgnite();
+            return;
+        } else if (state.is(Blocks.BARRIER)){
             return;
         }
 
         BlockPos center = this.blockPosition();
-        System.out.println(blocksDisintegrated);
 
         if (!isProtectedBlock(state, pos)) {
             for (BlockPos radPos : BlockPos.betweenClosed(
                     center.offset(-1, -1, -1),
                     center.offset(1, 1, 1))) {
                 BlockState radState = this.level().getBlockState(radPos);
-                if(!radState.isAir() && !isProtectedBlock(radState, radPos)) {
-                    blocksDisintegrated++;
+                if(this.getUser() instanceof ServerPlayer P) {
+                    if (griefing && MainUtil.canPlaceOnClaim(P, radPos)) {
+                        if (!radState.isAir() && !isProtectedBlock(radState, radPos)) {
+                            blocksDisintegrated++;
+                        }
+                        this.level().destroyBlock(radPos, false);
+                    } else {
+                            if (!radState.isAir() && !isProtectedBlock(radState, radPos)) {
+                                blocksDisintegrated++;
+                            }
+                    }
                 }
-                this.level().destroyBlock(radPos, false);
 
-                if (blocksDisintegrated >= MAX_BLOCKS_DISINTEGRATED) {
-                    explodeAndIgnite();
+                if(blocksDisintegrated > MAX_BLOCKS_DISINTEGRATED){
+                    return;
+                }
+                if (blocksDisintegrated == MAX_BLOCKS_DISINTEGRATED) {
+                    if(canExplode) {
+                        explodeAndIgnite();
+                        canExplode = false;
+                    }
                 }
         }
         }
     }
+    boolean canExplode = true;
 
     public LivingEntity getUser() {
         if (this.level().getEntity(this.getUserID()) instanceof LivingEntity LE) {
@@ -727,8 +820,9 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
         super.defineSynchedData();
 
         this.entityData.define(USER_ID, -1);
-        this.entityData.define(BIG_METEOR_SCALE, 0.025F);
+        this.entityData.define(BIG_METEOR_SCALE, 0.0F);
         this.entityData.define(PLANET_SKIN, (byte) 0);
+        this.entityData.define(SHOULD_SHRINK, false);
     }
 
     public SimpleParticleType getFlameParticle(){

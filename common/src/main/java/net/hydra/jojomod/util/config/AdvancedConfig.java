@@ -949,6 +949,14 @@ public class AdvancedConfig implements Cloneable {
             )
     );
 
+    public List<String> spinEffectSwapv1 = new ArrayList<>(
+            Arrays.asList(
+                    "minecraft:slowness:minecraft:weakness",
+                    "minecraft:blindness:minecraft:darkness",
+                    "minecraft:hunger:minecraft:nausea"
+            )
+    );
+
     public Set<String> silverChariotRapierSlashBreakableBlocksV2 = new HashSet<>(
             Arrays.asList(
                     "minecraft:sunflower",

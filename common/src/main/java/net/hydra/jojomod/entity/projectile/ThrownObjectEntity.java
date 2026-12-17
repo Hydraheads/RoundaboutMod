@@ -531,9 +531,10 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
 
         if (!this.level().isClientSide) {
             if (hadTreeImbue) {
-                if (!treeGrew && !this.getItem().isEmpty()) {
+                if (!this.getItem().isEmpty()) {
                     dropItem($$0.getBlockPos().relative($$0.getDirection()));
                 }
+                this.discard();
                 return;
             }
             if (!this.getItem().isEmpty()) {
@@ -623,7 +624,7 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
 private void bridgePlace(BlockHitResult $$0,Player P) {
         Direction dir = $$0.getDirection();
         BlockPos origin = $$0.getBlockPos().relative(dir);
-        if (dir != Direction.UP && this.level().getBlockState(origin).isAir()) {
+        if (!dir.equals(Direction.UP) && !dir.equals(Direction.DOWN) && this.level().getBlockState(origin).isAir()) {
             int length = 0;
             for(int i=1;i<=ClimbingWireBlock.DISTANCE;i++) {
                 if (!this.level().getBlockState(origin.relative(dir,i)).isAir()) {

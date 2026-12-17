@@ -32,6 +32,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -155,6 +156,17 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
     public void setMeteorScale(float scale) {
         this.entityData.set(METEOR_SCALE, scale);
     }
+
+    private static final EntityDataAccessor<Boolean> SHOULD_SHRINK = SynchedEntityData.defineId(PWMeteorEntity.class, EntityDataSerializers.BOOLEAN);
+
+    public boolean getShouldShrink() {
+        return this.entityData.get(SHOULD_SHRINK);
+    }
+
+    public void setShouldShrink(boolean scale) {
+        this.entityData.set(SHOULD_SHRINK, scale);
+    }
+
     public Vec3 storeVec;
 
     public void setUser(LivingEntity User) {
@@ -178,7 +190,6 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
     }
 
     public boolean isBundle = false;
-    public int saneAgeTicking;
     public int inWaterTicks = 0;
     private Vec3 spawnPosition = null;
     private static final double MAX_TRAVEL_DISTANCE = 200.0;
@@ -192,11 +203,14 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
             stopParticles = true;
         }
     }
+
     private boolean playedDisintegrationSound = false;
+
     public void setTargetPos(Vec3 pos) {
         this.targetPos = pos;
         this.fixedTarget = pos != null;
     }
+
     private int chainIndex = 0;
     private boolean isChainStarter = false;
     private int chainSpawnDelay = 0;
@@ -212,32 +226,50 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
 
         this.chainSpawnDelay = CHAIN_CHILD_INTERVAL;
     }
+
     int prepTime = 0;
-    int getPrepTime(){
+
+    int getPrepTime() {
         return prepTime;
     }
 
     public Vec3 shootDirection = null;
 
+    public float getRenderSize() {
+        return renderSize;
+    }
+
+    public void setRenderSize(float renderSize) {
+        this.renderSize = renderSize;
+    }
+
+    public float getLastRenderSize() {
+        return lastRenderSize;
+    }
+
+    public float renderSize = 0;
+    public float lastRenderSize = 0;
+    public int saneAgeTicking;
+
     @Override
     public void tick() {
         super.tick();
-        if(getPrepTime() < 40){
+        if (getPrepTime() < 40) {
             prepTime++;
-            setMeteorScale((float) 0.025 * getPrepTime());
-            if(getPrepTime() == 39){
-                if(shootDirection != null) {
+            setMeteorScale((float) 2.5 * getPrepTime());
+            if (getPrepTime() == 39) {
+                if (shootDirection != null) {
                     this.shoot(shootDirection.x, shootDirection.y, shootDirection.z, 1.8F, 0.0F);
                 }
             } else {
-                if(getPrepTime() <= 1){
+                if (getPrepTime() <= 1) {
                     setDeltaMovement(this.getDeltaMovement().scale(0.1));
                 }
             }
         }
         Vec3 vel = this.getDeltaMovement();
         if (vel.lengthSqr() > 1.0E-7) {
-            float newYaw   = (float) (Mth.atan2(vel.x, vel.z) * (180F / Math.PI));
+            float newYaw = (float) (Mth.atan2(vel.x, vel.z) * (180F / Math.PI));
             float newPitch = -(float) (Mth.atan2(vel.y, Math.sqrt(vel.x * vel.x + vel.z * vel.z)) * (180F / Math.PI));
 
             this.setYRot(newYaw);
@@ -249,6 +281,20 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
             }
         }
 
+        if(this.level().isClientSide() && saneAgeTicking != this.tickCount){
+            if(!getShouldShrink()) {
+                if (lastRenderSize < 100) {
+                    if (prepTime < 40) {
+                        lastRenderSize += 2.5f;
+                    }
+                } else {
+                    lastRenderSize = 100;
+                }
+            } else {
+                lastRenderSize -= 2.5f * (10 / distanceTo(this.getUser()));
+            }
+        }
+        saneAgeTicking = this.tickCount;
         if (this.level().isClientSide()) return;
         if (spawnPosition == null) {
             spawnPosition = this.position();
@@ -295,7 +341,7 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
                     force = towardUser.scale(0.35);
                 } else {
                     force = towardUser.scale((double) (ClientNetworking.getAppropriateConfig()
-                            .PlanetWavesSettings.meteorTrackingPower) /200);// mientras mas grande mas targeting fuerte
+                            .PlanetWavesSettings.meteorTrackingPower) / 200);// mientras mas grande mas targeting fuerte
 
 
                     if (velocity.y < 0) {
@@ -323,7 +369,7 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
             chainSpawnDelay = CHAIN_CHILD_INTERVAL;
 
             PWMeteorEntity extra = new PWMeteorEntity(this.standUser, this.level());
-            if(this instanceof PWStarEntity){
+            if (this instanceof PWStarEntity) {
                 extra = new PWStarEntity(this.standUser, this.level());
             }
             extra.setSkin(getSkin());
@@ -331,6 +377,7 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
             extra.setOwner(this.standUser);
             extra.setTrackingUser(this.trackingUser);
             extra.setChain(childrenSpawnedCount, false);
+            extra.griefing = this.griefing;
 
             double angle = this.random.nextDouble() * Math.PI * 2.0;
             double radius = 1.2 + this.random.nextDouble() * 1.5; // 1.2–2.7 block spread
@@ -377,58 +424,79 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
             double distance = this.distanceTo(user);
 
             if (!punishesOwner && !slowing && distance <= 7.2 && approachDot > 0.9) {
-                if(getPrepTime() == 40) {
+                if (getPrepTime() == 40) {
                     slowing = true;
                     disintegrationSoundPlayed = false;
                 }
             }
         }
-
         if (!slowing) {
             if (forcedDeltaMovement != null) {
                 this.setDeltaMovement(forcedDeltaMovement);
             }
             return;
+        } else {
+            if(!level().isClientSide) {
+                setShouldShrink(true);
+            }
         }
+        if(getShouldShrink()) {
+            if(!level().isClientSide()) {
+                double distance = this.distanceTo(user);
 
-        double distance = this.distanceTo(user);
+                float dissolveStrength = (float) Mth.clamp(
+                        1.0 - (distance / 10.0),
+                        0.0,
+                        1.0
+                );
 
-        float dissolveStrength = (float) Mth.clamp(
-                1.0 - (distance / 10.0),
-                0.0,
-                1.0
-        );
+                float shrinkRate = 4f + dissolveStrength * 0.09f;
 
-        float shrinkRate = 0.03f + dissolveStrength * 0.09f;
+                double velocityScale = 0.82 - (dissolveStrength * 0.18);
 
-        double velocityScale = 0.82 - (dissolveStrength * 0.18);
+                this.setDeltaMovement(this.getDeltaMovement().scale(velocityScale));
 
-        this.setDeltaMovement(this.getDeltaMovement().scale(velocityScale));
+                float scale = getMeteorScale();
+                scale = Math.max(0f, scale - shrinkRate);
+                setMeteorScale(scale);
 
-        float scale = getMeteorScale();
-        scale = Math.max(0f, scale - shrinkRate);
-        setMeteorScale(scale);
+                if (!disintegrationSoundPlayed) {
+                    disintegrationSoundPlayed = true;
 
-        if (!disintegrationSoundPlayed) {
-            disintegrationSoundPlayed = true;
+                    this.level().playSound(
+                            null,
+                            this.getX(),
+                            this.getY(),
+                            this.getZ(),
+                            ModSounds.PLANET_WAVES_DISINTEGRATION_EVENT,
+                            SoundSource.PLAYERS,
+                            0.5F,
+                            1.0F
+                    );
+                }
 
-            this.level().playSound(
-                    null,
-                    this.getX(),
-                    this.getY(),
-                    this.getZ(),
-                    ModSounds.PLANET_WAVES_DISINTEGRATION_EVENT,
-                    SoundSource.PLAYERS,
-                    0.5F,
-                    1.0F
-            );
-        }
-
-        if (scale <= 0.02F) {
-            this.discard();
+                if (scale <= 5F) {
+                    this.discard();
+                }
+            }
         }
     }
 
+    public void transformPWMeteor(PWMeteorEntity value){
+            float size = value.getMeteorScale();
+            if(!getShouldShrink()) {
+                if (size < 100) {
+                    size += 1;
+                    value.setMeteorScale(size);
+                }
+                return;
+            } else {
+                if (size > 0) {
+                    size -= 2.5f;
+                    value.setMeteorScale(size);
+                }
+            }
+    }
 
     public double getRandomY(double $$0) {
         return this.getY((2.0 * this.random.nextDouble() - 1.0) * $$0);
@@ -439,6 +507,7 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
         this.punishesOwner = value;
     }
     private boolean processingExplosion = false;
+    public boolean griefing = false;
     @Override
     protected void onHitBlock(BlockHitResult hit) {
         if (this.level().isClientSide()) return;
@@ -469,7 +538,11 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
                 BlockPos pos = hit.getBlockPos();
                 BlockState state = this.level().getBlockState(pos);
                 if (state.getBlock() instanceof net.minecraft.world.level.block.AbstractGlassBlock || state.getBlock() instanceof IronBarsBlock || state.getBlock() instanceof GlassDoorBlock) {
-                    this.level().destroyBlock(pos, false);
+                    if(this.getUser() instanceof ServerPlayer P) {
+                        if (griefing && MainUtil.canPlaceOnClaim(P, pos)) {
+                            this.level().destroyBlock(pos, false);
+                        }
+                    }
                 }
             }
             checkEntityCollisionThroughBlock();
@@ -676,7 +749,7 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
                     }
                     MainUtil.makeBleed(LE, 1, 100, gotten);
 
-                    LE.setSecondsOnFire(4);
+                    LE.setSecondsOnFire(1);
                 }
             }
         }
@@ -704,6 +777,7 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
             this.entityData.define(PLANET_SKIN,(byte) 0);
             this.entityData.define(USER_ID, -1);
             this.entityData.define(METEOR_SCALE, 0.025F);
+            this.entityData.define(SHOULD_SHRINK, false);
     }
 
     @Override

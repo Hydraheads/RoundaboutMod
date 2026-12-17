@@ -23,6 +23,7 @@ import java.util.Collections;
 
 public class DNACreationEntity extends LivingEntity {
     private static final EntityDataAccessor<ItemStack> DATA_ITEM = SynchedEntityData.defineId(DNACreationEntity.class, EntityDataSerializers.ITEM_STACK);
+    private static final EntityDataAccessor<Integer> DATA_TRANSFORM_TICKS = SynchedEntityData.defineId(DNACreationEntity.class, EntityDataSerializers.INT);
 
     public DNACreationEntity(EntityType<? extends LivingEntity> type, Level level) {
         super(type, level);
@@ -38,6 +39,18 @@ public class DNACreationEntity extends LivingEntity {
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(DATA_ITEM, ItemStack.EMPTY);
+        this.entityData.define(DATA_TRANSFORM_TICKS, 0);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_TRANSFORM_TICKS.equals(key) && this.level().isClientSide()) {
+            int syncedTicks = this.getTransformTicks();
+            if (Math.abs(this.tickCount - syncedTicks) > 2) {
+                this.tickCount = syncedTicks;
+            }
+        }
     }
 
     @Override
@@ -46,7 +59,7 @@ public class DNACreationEntity extends LivingEntity {
         if (!this.getDNAItem().isEmpty()) {
             tag.put("DNAItem", this.getDNAItem().save(new CompoundTag()));
         }
-        tag.putInt("TransformTicks", this.tickCount);
+        tag.putInt("TransformTicks", this.getTransformTicks());
     }
 
     @Override
@@ -56,7 +69,9 @@ public class DNACreationEntity extends LivingEntity {
             this.setDNAItem(ItemStack.of(tag.getCompound("DNAItem")));
         }
         if (tag.contains("TransformTicks")) {
-            this.tickCount = tag.getInt("TransformTicks");
+            int savedTicks = tag.getInt("TransformTicks");
+            this.tickCount = savedTicks;
+            this.setTransformTicks(savedTicks);
         }
     }
 
@@ -82,11 +97,21 @@ public class DNACreationEntity extends LivingEntity {
         return this.entityData.get(DATA_ITEM);
     }
 
+    public int getTransformTicks() {
+        return this.entityData.get(DATA_TRANSFORM_TICKS);
+    }
+
+    public void setTransformTicks(int ticks) {
+        this.entityData.set(DATA_TRANSFORM_TICKS, ticks);
+    }
+
     @Override
     public void tick() {
         super.tick();
 
         if (!this.level().isClientSide()) {
+            this.setTransformTicks(this.tickCount);
+
             ItemStack dnaStack = this.getDNAItem();
             if (dnaStack.isEmpty()) {
                 this.discard();

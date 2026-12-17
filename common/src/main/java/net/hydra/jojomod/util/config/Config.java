@@ -586,6 +586,8 @@ public class Config implements Cloneable {
         public Boolean bitesTheDustDayGlobalRewind;
         @IntOption(group = "inherit", value = 3, min = 0, max = 72000)
         public Integer maximunBiteTheDustCombatActivations;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean experimentalAntiClaimBypassingSystem;
     }
     
     public static class SoftAndWetSettings {
@@ -1296,8 +1298,8 @@ public class Config implements Cloneable {
         public Float mobTrackingRange;
         @FloatOption(group = "inherit", value = 32F)
         public Float blockTrackingRangev2;
-        @FloatOption(group = "inherit", value = 33.3F)
-        public Float xRayRangeReductionPercentv2;
+        @FloatOption(group = "inherit", value = 25.0F)
+        public Float xRayRangeReductionPercentv3;
         @FloatOption(group = "inherit", value = 64F, min = -1F)
         public Float playerTrackingRange;
         @IntOption(group = "inherit", value = 2, min = 1)
@@ -1373,6 +1375,8 @@ public class Config implements Cloneable {
         public Integer goldExperienceCooldownItemImbue;
         @IntOption(group = "inherit", value = 600, min = 0, max = 72000)
         public Integer goldExperienceCooldownLifePunch;
+        @IntOption(group = "inherit", value = 120, min = 0, max = 72000)
+        public Integer goldExperienceCooldownLifePunchCancel;
         @IntOption(group = "inherit", value = 240, min = 0, max = 72000)
         public Integer goldExperienceCooldownLifePunchBonemeal;
         @IntOption(group = "inherit", value = 60, min = 0, max = 72000)

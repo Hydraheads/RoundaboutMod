@@ -55,6 +55,7 @@ public interface GELifeform {
                 && !(entity instanceof GELifeform)
                 && !(entity instanceof StandEntity)
                 && !(PowerTypes.isInADifferentExistence((Entity) this, entity))
-                && !(entity instanceof OwnableEntity TA && TA.getOwner() != null && TA.getOwner().is(getCreator()));
+                && !(entity instanceof OwnableEntity TA && TA.getOwner() != null && TA.getOwner().is(getCreator()))
+                && !(entity instanceof Player PE && PE.isSpectator());
     }
 }

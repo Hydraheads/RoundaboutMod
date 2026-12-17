@@ -103,12 +103,8 @@ public class VoiceData {
         this.self.level().playSound(null, this.self, se, this.self.getSoundSource(), 2F, 1F);
     }
     // use for voicelines that nobody else should here, i.e. Diavolo saying "epitaph"
-    public void playSoundClient(SoundEvent se, int ticksLasting) {
-        if (!inTheMiddleOfTalking() && this.self.level().isClientSide()) {
-            talkingTicks = ticksLasting;
-            this.self.level().playLocalSound(this.self.getX(), this.self.getY(), this.self.getZ(), se, this.self.getSoundSource(), 1, 1, false);
-        }
-    }
+    // there used to be a method here for client voices, but the client doesn't store the voice data,
+    // so instead look at PowersKingCrimson and copy how it handles voicelines via s2c sound packets
 
 
     public void challengeId(int tickCount, int challengeID){
