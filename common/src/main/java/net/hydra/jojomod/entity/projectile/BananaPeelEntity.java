@@ -32,6 +32,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class BananaPeelEntity extends ThrowableItemProjectile {
+    // will make a config option at some point
+    public static final int MAXIMUM_TICKS_BEFORE_SLIPPABLE = 10;
+
+    private int ticksUntilSlippable = MAXIMUM_TICKS_BEFORE_SLIPPABLE;
+
     public BananaPeelEntity(EntityType<? extends ThrowableItemProjectile> $$0, Level $$1) {
         super($$0, $$1);
     }
@@ -97,11 +102,18 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
         this.setPos($$6, $$7, $$8);
 
         setOnGround(isGrounded);
-
-        List<Entity> toSlip = level().getEntities(this, getBoundingBox(), this::canSlipEntity);
-        toSlip.forEach(this::slipEntity);
-        if (!toSlip.isEmpty()) {
-            discard();
+        if (!isGrounded) {
+            ticksUntilSlippable = MAXIMUM_TICKS_BEFORE_SLIPPABLE;
+        }
+        else if (ticksUntilSlippable > 0) {
+            ticksUntilSlippable--;
+        }
+        else {
+            List<Entity> toSlip = level().getEntities(this, getBoundingBox(), this::canSlipEntity);
+            toSlip.forEach(this::slipEntity);
+            if (!toSlip.isEmpty()) {
+                discard();
+            }
         }
     }
 
@@ -117,7 +129,7 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
         for (Entity slipEnt : slipped) {
             Vec3 slipMovement = new Vec3(deltaMovement.x * -4, 0.25, deltaMovement.z * -4);
             slipEnt.setDeltaMovement(slipMovement);
-            // ((StandUser) slipEnt).roundabout$setRestrainedTicks((int) (slipMovement.length() * 100));
+            slipEnt.fallDistance += 1;
         }
     }
 
@@ -126,6 +138,7 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
                 && !(ent instanceof Player PE && PE.isCrouching())
                 && ent.onGround()
                 && onGround()
+                && getDeltaMovement().equals(Vec3.ZERO)
                 && !MainUtil.isBossMob(ent);
     }
 }
