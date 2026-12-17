@@ -586,6 +586,8 @@ public class Config implements Cloneable {
         public Boolean bitesTheDustDayGlobalRewind;
         @IntOption(group = "inherit", value = 3, min = 0, max = 72000)
         public Integer maximunBiteTheDustCombatActivations;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean experimentalAntiClaimBypassingSystem;
     }
     
     public static class SoftAndWetSettings {

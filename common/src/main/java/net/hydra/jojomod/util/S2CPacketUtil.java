@@ -201,20 +201,15 @@ public class S2CPacketUtil {
             );
         }
     }
-    public static void sendPlaySoundPacket(Player player, int entID, byte soundID, boolean isVoice){
+    public static void sendPlaySoundPacket(Player player, int entID, byte soundID){
         if (player instanceof ServerPlayer SP) {
             ModMessageEvents.sendToPlayer(SP,
                     ServerToClientPackets.S2CPackets.MESSAGES.PlaySound.value,
                     entID,
-                    soundID,
-                    isVoice
+                    soundID
             );
         }
     }
-    public static void sendPlaySoundPacket(Player player, int entID, byte soundID) {
-        sendPlaySoundPacket(player, entID, soundID, false);
-    }
-
     public static void sendCancelSoundPacket(Player player, int entID, byte soundID){
         if (player instanceof ServerPlayer SP) {
             ModMessageEvents.sendToPlayer(SP,
