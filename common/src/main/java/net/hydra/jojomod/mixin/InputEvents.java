@@ -1325,10 +1325,16 @@ public abstract class InputEvents implements IInputEvents {
         if (player != null) {
 
             if (player.isAlive()) {
+                boolean TSJumping = ((StandUser) player).roundabout$getTSJump();
+                if (player.isSpectator()) {
+                    if (TSJumping){
+                        this.roundabout$SetTSJump(false);
+                    }
+                    return;
+                }
                 ((StandUser) player).roundabout$getStandPowers().updateGuard(
                         roundabout$sameKeyTwo(KeyInputRegistry.guardKey) || options.keyUse.isDown());
                 /**Time Stop Levitation*/
-                boolean TSJumping = ((StandUser)player).roundabout$getTSJump();
                 if (((TimeStop)player.level()).isTimeStoppingEntity(player) || PowerTypes.isErasingTime(player)
                         || ((StandUser)player).roundabout$getStandPowers() instanceof PowersGER) {
                     if (player.getAbilities().flying && TSJumping) {
