@@ -4417,7 +4417,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                 basis *= g;
             }
             if (attackTimeDuring > 0){
-                basis *= 0.7f;
+                basis *= 0.75f;
             }
         }
         return super.inputSpeedModifiers(basis);
@@ -4933,7 +4933,12 @@ public class PowersGoldExperience extends BlockGrabPreset {
         boolean standOn = PowerTypes.hasStandActive(playerEntity);
         int j = scaledHeight / 2 - 7 - 4;
         int k = scaledWidth / 2 - 8;
-        if (standOn && this.getActivePower() == PowerIndex.BARRAGE_2 && attackTimeDuring > -1) {
+        if (this.getActivePower() == LIFE_PUNCH){
+            Entity TE = this.getTargetEntity(playerEntity, impaleRange);
+            if (TE != null) {
+                context.blit(StandIcons.JOJO_ICONS, k, j, 193, 0, 15, 6);
+            }
+        } else if (standOn && this.getActivePower() == PowerIndex.BARRAGE_2 && attackTimeDuring > -1) {
             int ClashTime = 15 - Math.round(((float) attackTimeDuring / this.getKickBarrageLength()) * 15);
             context.blit(StandIcons.JOJO_ICONS, k, j, 193, 6, 15, 6);
             context.blit(StandIcons.JOJO_ICONS, k, j, 193, 30, ClashTime, 6);

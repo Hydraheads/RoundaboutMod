@@ -9,8 +9,11 @@ import net.hydra.jojomod.block.WoodBridgeBlockEntity;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.event.ModGamerules;
 import net.hydra.jojomod.event.ModParticles;
+import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.index.SpinThrowOptions;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
+import net.hydra.jojomod.event.powers.SpinUser;
+import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.SteelBallItem;
 import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.sound.ModSounds;
@@ -133,6 +136,12 @@ public class SteelBallEntity extends AbstractArrow {
 
     // for reconstruction throw
     private static final int MAX_WALL_BRIDGE_LENGTH = 10;
+
+    // for nerve strike
+    private static final int NERVE_STRIKE_DURATION_TICKS = 20;
+    private static final int NERVE_STRIKE_COOLDOWN_TICKS = 60; // duration + delay
+    private static final double TRANSFER_STRIKE_RADIUS = 2.5D;
+
 
     public SteelBallEntity(EntityType<? extends SteelBallEntity> type, Level level) {
         super(type, level);
@@ -452,6 +461,27 @@ public class SteelBallEntity extends AbstractArrow {
             if (!activeSet.add(target.getId())) {
                 return;
             }
+        }
+
+        if (isNerveStrikeEnabled()) {
+            if (!isSpiral && !isBoomerang) {
+                this.dealtDamage = true;
+            }
+            if (!this.level().isClientSide) {
+                boolean applied = applyNerveStrikeHit(target, owner, isTransferStrikeEnabled());
+                if (applied && owner instanceof Player player
+                        && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spinPowers) {
+                    spinPowers.addSpinExp(5);
+                }
+                this.level().playSound(null, target.getX(), target.getY(), target.getZ(),
+                        applied ? SoundEvents.AMETHYST_BLOCK_RESONATE : ModSounds.HARPOON_HIT_EVENT,
+                        SoundSource.PLAYERS, 0.9F, applied ? 1.25F : 0.85F);
+            }
+            ((ISuperThrownAbstractArrow) this).roundabout$cancelSuperThrow();
+            if (!isSpiral && !isBoomerang) {
+                this.setDeltaMovement(this.getDeltaMovement().multiply(-0.01D, -0.1D, -0.01D));
+            }
+            return;
         }
 
         float damage = 5.0F;
@@ -1676,6 +1706,49 @@ public class SteelBallEntity extends AbstractArrow {
 
     // reconstructing throw end
 
+    // nerve strike start
+
+    public static boolean applyNerveStrikeHit(Entity hitTarget, @Nullable Entity owner, boolean transferStrike) {
+        if (transferStrike) {
+            boolean appliedAny = false;
+            for (LivingEntity nearby : findTransferTargets(hitTarget, owner)) {
+                if (tryApplyNerveStrike(nearby)) {
+                    appliedAny = true;
+                }
+            }
+            return appliedAny;
+        }
+        return hitTarget instanceof LivingEntity living && tryApplyNerveStrike(living);
+    }
+
+    private static boolean tryApplyNerveStrike(LivingEntity target) {
+        if (!target.isAlive() || !(target instanceof SpinUser user)) {
+            return false;
+        }
+        if (user.roundabout$getNerveStrikeTicks() > 0 || user.roundabout$getNerveStrikeCooldownTicks() > 0) {
+            return false;
+        }
+        user.roundabout$setNerveStrikeTicks(NERVE_STRIKE_DURATION_TICKS);
+        user.roundabout$setNerveStrikeCooldownTicks(NERVE_STRIKE_COOLDOWN_TICKS);
+        return true;
+    }
+
+    // nerve strike end
+
+    // transfer strike start
+
+    public static List<LivingEntity> findTransferTargets(Entity hitTarget, @Nullable Entity owner) {
+        AABB area = hitTarget.getBoundingBox().inflate(TRANSFER_STRIKE_RADIUS);
+        return hitTarget.level().getEntitiesOfClass(LivingEntity.class, area, entity ->
+                entity != hitTarget
+                        && entity.isAlive()
+                        && !entity.isSpectator()
+                        && (owner == null || !owner.getUUID().equals(entity.getUUID()))
+                        && !PowerTypes.isInADifferentExistence(hitTarget, entity));
+    }
+
+    // transfer strike end
+
     @Override
     protected boolean canHitEntity(Entity entity) {
         byte throwType = getFlightThrowType();
@@ -1795,6 +1868,12 @@ public class SteelBallEntity extends AbstractArrow {
     }
     public boolean isEarthImpactEnabled() {
         return SpinThrowOptions.EARTH_IMPACT.isEnabled(getThrowConfigMask());
+    }
+    public boolean isNerveStrikeEnabled() {
+        return SpinThrowOptions.NERVE_STRIKE.isEnabled(getThrowConfigMask());
+    }
+    public boolean isTransferStrikeEnabled() {
+        return SpinThrowOptions.TRANSFER_STRIKE.isEnabled(getThrowConfigMask());
     }
 
     protected byte getFlightThrowType() {

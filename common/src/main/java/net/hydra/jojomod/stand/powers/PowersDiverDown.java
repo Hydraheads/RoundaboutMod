@@ -5116,9 +5116,7 @@ public class PowersDiverDown extends NewPunchingStand {
         int k = scaledWidth / 2 - 8;
 
         if (!isDiveActive() && !hasLimbsDeployed() && !isPiloting()) {
-            Roundabout.LOGGER.info("1");
             if (this.getActivePower() == DIVER_SUBMERGE_START){
-                Roundabout.LOGGER.info("2");
                 Entity TE = this.getTargetEntity(playerEntity, DIVE_REACH);
                 if (TE != null) {
                     context.blit(StandIcons.JOJO_ICONS, k, j, 193, 0, 15, 6);
