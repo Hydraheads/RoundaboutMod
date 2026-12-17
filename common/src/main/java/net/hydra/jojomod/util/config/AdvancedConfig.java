@@ -13,6 +13,7 @@ import java.util.*;
 
 public class AdvancedConfig implements Cloneable {
     private static AdvancedConfig SERVER_OINLY_INSTANCE = new AdvancedConfig();
+    private static AdvancedConfig LOCAL_INSTANCE = new AdvancedConfig();
 
     public AdvancedConfig() {
     }
@@ -21,17 +22,25 @@ public class AdvancedConfig implements Cloneable {
         return SERVER_OINLY_INSTANCE;
     }
 
+    public static AdvancedConfig getLocalInstance() {
+        return LOCAL_INSTANCE;
+    }
+
 
     @Override
     public AdvancedConfig clone() {
         return ConfigManager.GSON.fromJson(ConfigManager.GSON.toJson(this), AdvancedConfig.class);
     }
 
+    static void updateLocal(AdvancedConfig config) {
+        LOCAL_INSTANCE = config;
+    }
+
     static void updateServer(AdvancedConfig config) {
         SERVER_OINLY_INSTANCE = config;
     }
 
-    public Set<String> standArrowPoolv10 = new HashSet<>(
+    public Set<String> standArrowPoolv11 = new HashSet<>(
             Arrays.asList(
                     "roundabout:star_platinum_disc",
                     "roundabout:the_world_disc",
@@ -45,11 +54,12 @@ public class AdvancedConfig implements Cloneable {
                     "roundabout:killer_queen_disc",
                     "roundabout:diver_down_disc",
                     "roundabout:green_day_disc",
-                    "roundabout:purple_haze_disc"
+                    "roundabout:purple_haze_disc",
+                    "roundabout:gold_experience_disc"
                     // "roundabout:silver_chariot_disc"
             )
     );
-    public Set<String> standArrowSecondaryPoolv11 = new HashSet<>(
+    public Set<String> standArrowSecondaryPoolv12 = new HashSet<>(
             Arrays.asList(
                     "roundabout:cinderella_disc",
                     "roundabout:hey_ya_disc",
@@ -60,10 +70,11 @@ public class AdvancedConfig implements Cloneable {
                     "roundabout:california_king_bed_disc",
                     "roundabout:lyin_eyes_disc",
                     "roundabout:black_sabbath_disc",
-                    "roundabout:20th_century_boy_disc"
+                    "roundabout:20th_century_boy_disc",
+                    "roundabout:king_nothing_disc"
             )
     );
-    public Set<String> naturalStandUserMobPoolv13 = new HashSet<>(
+    public Set<String> naturalStandUserMobPoolv15 = new HashSet<>(
             Arrays.asList(
                     "roundabout:star_platinum_disc",
                     "roundabout:the_world_disc",
@@ -81,7 +92,9 @@ public class AdvancedConfig implements Cloneable {
                     "roundabout:killer_queen_disc",
                     "roundabout:diver_down_disc",
                     "roundabout:lyin_eyes_disc",
-                    "roundabout:black_sabbath_disc"
+                    "roundabout:black_sabbath_disc",
+                    "roundabout:king_nothing_disc",
+                    "roundabout:gold_experience_disc"
                     // "roundabout:silver_chariot_disc"
             )
     );
@@ -933,6 +946,14 @@ public class AdvancedConfig implements Cloneable {
                     "minecraft:bubble_coral_fan",
                     "minecraft:fire_coral_fan",
                     "minecraft:horn_coral_fan"
+            )
+    );
+
+    public List<String> spinEffectSwapv1 = new ArrayList<>(
+            Arrays.asList(
+                    "minecraft:slowness:minecraft:weakness",
+                    "minecraft:blindness:minecraft:darkness",
+                    "minecraft:hunger:minecraft:nausea"
             )
     );
 

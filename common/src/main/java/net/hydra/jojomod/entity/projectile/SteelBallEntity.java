@@ -2,10 +2,18 @@ package net.hydra.jojomod.entity.projectile;
 
 import net.hydra.jojomod.access.IPowersPlayer;
 import net.hydra.jojomod.access.ISuperThrownAbstractArrow;
+import net.hydra.jojomod.block.ClimbingWireBlock;
+import net.hydra.jojomod.block.ModBlocks;
+import net.hydra.jojomod.block.WoodBridgeBlock;
+import net.hydra.jojomod.block.WoodBridgeBlockEntity;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.event.ModGamerules;
+import net.hydra.jojomod.event.ModParticles;
+import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.index.SpinThrowOptions;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
+import net.hydra.jojomod.event.powers.SpinUser;
+import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.SteelBallItem;
 import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.sound.ModSounds;
@@ -126,6 +134,15 @@ public class SteelBallEntity extends AbstractArrow {
     private int billiardPowerStacks = 0;
     private final Set<Integer> billiardHitProjectileIds = new HashSet<>();
 
+    // for reconstruction throw
+    private static final int MAX_WALL_BRIDGE_LENGTH = 10;
+
+    // for nerve strike
+    private static final int NERVE_STRIKE_DURATION_TICKS = 20;
+    private static final int NERVE_STRIKE_COOLDOWN_TICKS = 60; // duration + delay
+    private static final double TRANSFER_STRIKE_RADIUS = 2.5D;
+
+
     public SteelBallEntity(EntityType<? extends SteelBallEntity> type, Level level) {
         super(type, level);
     }
@@ -160,6 +177,11 @@ public class SteelBallEntity extends AbstractArrow {
         this.entityData.define(DATA_THROW_TYPE, SpinGeneralPowers.THROW_STRAIGHT);
         this.entityData.define(DATA_BOOMERANG_PHASE, (byte) 0);
         this.entityData.define(DATA_THROW_CONFIG, 0);
+    }
+
+    // used for wrecking ball
+    protected boolean tickCustomFlight() {
+        return false;
     }
 
     @Override
@@ -239,7 +261,7 @@ public class SteelBallEntity extends AbstractArrow {
                 tickSpiralFlight();
             } else if (isBoomerang) {
                 tickBoomerangFlight(owner);
-            } else {
+            } else if (!tickCustomFlight()) {
                 Vec3 vel = this.getDeltaMovement();
                 this.setDeltaMovement(vel.x, vel.y + 0.05D, vel.z);
             }
@@ -330,6 +352,22 @@ public class SteelBallEntity extends AbstractArrow {
             return;
         }
         this.playSound(ModSounds.HARPOON_GROUND_EVENT, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
+
+        if (!this.level().isClientSide && isReconstructingThrowEnabled() && this.level().getBlockState(hitResult.getBlockPos()).is(BlockTags.LOGS)) {
+            if (tryReconstructLogBridge(hitResult)) {
+                this.playSound(SoundEvents.WOOD_PLACE, 1.2F, 0.9F);
+                this.dealtDamage = true;
+                return;
+            }
+        }
+
+        if (!this.level().isClientSide && isReconstructingThrowEnabled() && !isEarthImpactEnabled()) {
+            if (tryReconstructWallBridge(hitResult)) {
+                this.playSound(SoundEvents.STONE_PLACE, 1.2F, 0.9F);
+                this.dealtDamage = true;
+                return;
+            }
+        }
 
         if (getFlightThrowType() != SpinGeneralPowers.THROW_STRAIGHT || bounceCount >= MAX_BOUNCES) {
             if (getFlightThrowType() == SpinGeneralPowers.THROW_BOOMERANG) {
@@ -423,6 +461,27 @@ public class SteelBallEntity extends AbstractArrow {
             if (!activeSet.add(target.getId())) {
                 return;
             }
+        }
+
+        if (isNerveStrikeEnabled()) {
+            if (!isSpiral && !isBoomerang) {
+                this.dealtDamage = true;
+            }
+            if (!this.level().isClientSide) {
+                boolean applied = applyNerveStrikeHit(target, owner, isTransferStrikeEnabled());
+                if (applied && owner instanceof Player player
+                        && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spinPowers) {
+                    spinPowers.addSpinExp(5);
+                }
+                this.level().playSound(null, target.getX(), target.getY(), target.getZ(),
+                        applied ? SoundEvents.AMETHYST_BLOCK_RESONATE : ModSounds.HARPOON_HIT_EVENT,
+                        SoundSource.PLAYERS, 0.9F, applied ? 1.25F : 0.85F);
+            }
+            ((ISuperThrownAbstractArrow) this).roundabout$cancelSuperThrow();
+            if (!isSpiral && !isBoomerang) {
+                this.setDeltaMovement(this.getDeltaMovement().multiply(-0.01D, -0.1D, -0.01D));
+            }
+            return;
         }
 
         float damage = 5.0F;
@@ -1305,6 +1364,391 @@ public class SteelBallEntity extends AbstractArrow {
 
     // billiard shot end
 
+    // reconstructing throw start
+
+    private boolean tryReconstructLogBridge(BlockHitResult hitResult) {
+        if (!this.level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)) {
+            return false;
+        }
+
+        BlockPos hitPos = hitResult.getBlockPos().immutable();
+        BlockState hitState = this.level().getBlockState(hitPos);
+        if (!hitState.is(BlockTags.LOGS)) {
+            return false;
+        }
+
+        Entity owner = this.getOwner();
+        Direction hitFace = hitResult.getDirection();
+        Direction extendDir = hitFace.getAxis().isHorizontal()
+                ? hitFace
+                : this.getDirection().getOpposite();
+
+        // get all logs above the hit log
+        List<BlockPos> aboveLogs = new ArrayList<>();
+        Set<BlockPos> visitedLogs = new HashSet<>();
+        ArrayDeque<BlockPos> logQueue = new ArrayDeque<>();
+        logQueue.add(hitPos);
+        visitedLogs.add(hitPos);
+
+        while (!logQueue.isEmpty() && aboveLogs.size() < 32) {
+            BlockPos curr = logQueue.poll();
+            if (!this.level().getBlockState(curr).is(BlockTags.LOGS)) {
+                continue;
+            }
+            if (owner instanceof Player player
+                    && !MainUtil.canPlaceOnClaim(player, new BlockHitResult(Vec3.atCenterOf(curr), hitFace, curr, false))) {
+                continue;
+            }
+
+            if (curr.getY() > hitPos.getY()) {
+                aboveLogs.add(curr);
+            }
+
+            for (BlockPos offset : BlockPos.betweenClosed(curr.offset(-1, 0, -1), curr.offset(1, 1, 1))) {
+                BlockPos next = offset.immutable();
+                if (next.getY() >= hitPos.getY() && visitedLogs.add(next)) {
+                    logQueue.add(next);
+                }
+            }
+        }
+
+        if (aboveLogs.isEmpty()) {
+            return false;
+        }
+
+        // get the leaves of the tree
+        record LeafNode(BlockPos pos, int dist) {}
+
+        Set<BlockPos> treeLeaves = new LinkedHashSet<>();
+        Set<BlockPos> visitedLeaves = new HashSet<>(aboveLogs);
+        visitedLeaves.add(hitPos);
+        ArrayDeque<LeafNode> leafQueue = new ArrayDeque<>();
+
+        for (BlockPos logPos : aboveLogs) {
+            leafQueue.add(new LeafNode(logPos, 0));
+        }
+        leafQueue.add(new LeafNode(hitPos, 0));
+
+        while (!leafQueue.isEmpty() && treeLeaves.size() < 192) {
+            LeafNode curr = leafQueue.poll();
+            boolean fromHitStump = curr.pos().equals(hitPos);
+
+            for (Direction dir : Direction.values()) {
+                BlockPos neighbor = curr.pos().relative(dir);
+                BlockState neighborState = this.level().getBlockState(neighbor);
+                if (!neighborState.is(BlockTags.LEAVES)) {
+                    continue;
+                }
+                if (neighborState.hasProperty(LeavesBlock.PERSISTENT) && neighborState.getValue(LeavesBlock.PERSISTENT)) {
+                    continue;
+                }
+
+                int neighborDist = neighborState.hasProperty(LeavesBlock.DISTANCE)
+                        ? neighborState.getValue(LeavesBlock.DISTANCE)
+                        : curr.dist() + 1;
+
+                boolean nearCutBase = neighbor.getY() <= hitPos.getY()
+                        && Math.abs(neighbor.getX() - hitPos.getX()) <= 2
+                        && Math.abs(neighbor.getZ() - hitPos.getZ()) <= 2;
+
+                if (fromHitStump && !nearCutBase) {
+                    continue;
+                }
+                if (neighborDist < curr.dist() || (neighborDist == curr.dist() && !nearCutBase)) {
+                    continue;
+                }
+                if (!visitedLeaves.add(neighbor)) {
+                    continue;
+                }
+                if (owner instanceof Player player
+                        && !MainUtil.canPlaceOnClaim(player, new BlockHitResult(Vec3.atCenterOf(neighbor), Direction.UP, neighbor, false))) {
+                    continue;
+                }
+
+                treeLeaves.add(neighbor);
+                leafQueue.add(new LeafNode(neighbor, neighborDist));
+            }
+        }
+
+        // ensure the block can be placed, return false if not
+        BlockPos firstPos = hitPos.relative(extendDir, 1);
+        BlockState firstState = this.level().getBlockState(firstPos);
+        boolean firstClear = firstState.isAir() || firstState.canBeReplaced() || treeLeaves.contains(firstPos);
+        if (!firstClear) {
+            return false;
+        }
+        if (owner instanceof Player player
+                && !MainUtil.canPlaceOnClaim(player, new BlockHitResult(Vec3.atCenterOf(firstPos), extendDir, firstPos, false))) {
+            return false;
+        }
+
+        // delete the logs and leaves
+        for (BlockPos logPos : aboveLogs) {
+            BlockState logState = this.level().getBlockState(logPos);
+            if (!logState.is(BlockTags.LOGS)) {
+                continue;
+            }
+            if (this.level() instanceof ServerLevel) {
+                Vec3 center = logPos.getCenter();
+                sendParticlesIfPossible(this, this.level(),
+                        new BlockParticleOption(ParticleTypes.BLOCK, logState),
+                        center.x, center.y, center.z,
+                        8, 0.25D, 0.25D, 0.25D, 0.15D);
+                ((ServerLevel)this.level()).sendParticles(ModParticles.GOLDEN_SPIRAL,center.x, center.y, center.z,
+                        3, 0.25D, 0.25D, 0.25D, 0.15D);
+            }
+            this.level().setBlock(logPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        }
+
+        for (BlockPos leafPos : treeLeaves) {
+            BlockState leafState = this.level().getBlockState(leafPos);
+            if (!leafState.is(BlockTags.LEAVES)) {
+                continue;
+            }
+            if (this.level() instanceof ServerLevel) {
+                Vec3 center = leafPos.getCenter();
+                sendParticlesIfPossible(this, this.level(),
+                        new BlockParticleOption(ParticleTypes.BLOCK, leafState),
+                        center.x, center.y, center.z,
+                        2, 0.2D, 0.2D, 0.2D, 0.1D);
+            }
+            this.level().setBlock(leafPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        }
+
+        // build the bridge
+        // max length is 2x how many blocks you used
+        int maxLength = 2 * Math.min(WoodBridgeBlock.DISTANCE, aboveLogs.size());
+        int neededDrop = (owner != null && owner.getBlockY() < hitPos.getY())
+                ? (hitPos.getY() - owner.getBlockY())
+                : 0;
+
+        int distToOwner = (owner != null)
+                ? (owner.getBlockX() - hitPos.getX()) * extendDir.getStepX()
+                + (owner.getBlockZ() - hitPos.getZ()) * extendDir.getStepZ()
+                : maxLength;
+
+        boolean canBendDown = neededDrop > 0 && maxLength >= 2;
+        int verticalTargetCount = canBendDown ? Math.min(neededDrop + 1, maxLength - 1) : 0;
+        int maxHorizAllowed = canBendDown ? Math.max(1, maxLength - verticalTargetCount) : maxLength;
+        int horizSteps = canBendDown
+                ? Mth.clamp(distToOwner - 1, 1, maxHorizAllowed)
+                : maxLength;
+
+        int placed = 0;
+        BlockPos currentPos = hitPos;
+
+        for (int step = 1; step <= horizSteps && placed < maxLength; step++) {
+            BlockPos bridgePos = hitPos.relative(extendDir, step);
+            BlockState existing = this.level().getBlockState(bridgePos);
+
+            if (!existing.isAir() && !existing.canBeReplaced()) {
+                break;
+            }
+            if (owner instanceof Player player
+                    && !MainUtil.canPlaceOnClaim(player, new BlockHitResult(Vec3.atCenterOf(bridgePos), extendDir, bridgePos, false))) {
+                break;
+            }
+
+            placeBridgeSegment(bridgePos, hitState, extendDir, false);
+            currentPos = bridgePos;
+            placed++;
+        }
+
+        if (canBendDown && placed > 0) {
+            BlockPos dropPos = currentPos.relative(extendDir);
+            for (int drop = 0; drop < verticalTargetCount && placed < maxLength; drop++) {
+                BlockState existing = this.level().getBlockState(dropPos);
+
+                if (!existing.isAir() && !existing.canBeReplaced()) {
+                    break;
+                }
+                if (owner instanceof Player player
+                        && !MainUtil.canPlaceOnClaim(player, new BlockHitResult(Vec3.atCenterOf(dropPos), extendDir, dropPos, false))) {
+                    break;
+                }
+
+                placeBridgeSegment(dropPos, hitState, extendDir, true);
+                dropPos = dropPos.below();
+                placed++;
+            }
+        }
+
+        this.level().gameEvent(this, GameEvent.BLOCK_CHANGE, hitPos);
+        return true;
+    }
+
+    private void placeBridgeSegment(BlockPos pos, BlockState sourceLogState, Direction facing, boolean vertical) {
+        this.level().setBlockAndUpdate(pos,
+                ModBlocks.WOOD_BRIDGE.defaultBlockState()
+                        .setValue(WoodBridgeBlock.FACING, facing)
+                        .setValue(WoodBridgeBlock.VERTICAL, vertical)
+        );
+
+        if (this.level().getBlockEntity(pos) instanceof WoodBridgeBlockEntity bridgeBE) {
+            bridgeBE.setSourceLogState(sourceLogState);
+        }
+
+        if (this.level() instanceof ServerLevel) {
+            Vec3 center = pos.getCenter();
+            sendParticlesIfPossible(this, this.level(),
+                    new BlockParticleOption(ParticleTypes.BLOCK, sourceLogState),
+                    center.x, center.y, center.z,
+                    4, 0.15D, 0.15D, 0.15D, 0.15D);
+        }
+    }
+
+    private boolean tryReconstructWallBridge(BlockHitResult hitResult) {
+        if (!this.level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)) {
+            return false;
+        }
+
+        BlockPos hitPos = hitResult.getBlockPos().immutable();
+        BlockState hitState = this.level().getBlockState(hitPos);
+        if (hitState.isAir() || !hitState.getFluidState().isEmpty()) {
+            return false;
+        }
+
+        Entity owner = this.getOwner();
+        Direction hitFace = hitResult.getDirection();
+        Direction extendDir = hitFace.getAxis().isHorizontal()
+                ? hitFace
+                : this.getDirection().getOpposite();
+
+        // get possible bridge positions
+        List<BlockPos> targetPositions = new ArrayList<>();
+        for (int step = 1; step <= MAX_WALL_BRIDGE_LENGTH; step++) {
+            BlockPos bridgePos = hitPos.relative(extendDir, step);
+            BlockState existing = this.level().getBlockState(bridgePos);
+
+            if (!existing.isAir() && !existing.canBeReplaced()) {
+                break;
+            }
+            if (owner instanceof Player player
+                    && !MainUtil.canPlaceOnClaim(player, new BlockHitResult(Vec3.atCenterOf(bridgePos), extendDir, bridgePos, false))) {
+                break;
+            }
+            targetPositions.add(bridgePos);
+        }
+
+        if (targetPositions.isEmpty()) {
+            return false;
+        }
+
+        // start gathering blocks around the place
+        Set<BlockPos> targetSet = new HashSet<>(targetPositions);
+        List<BlockPos> candidates = new ArrayList<>();
+        int searchRadius = 3;
+
+        for (BlockPos pos : BlockPos.betweenClosed(
+                hitPos.offset(-searchRadius, -1, -searchRadius),
+                hitPos.offset(searchRadius, searchRadius, searchRadius))) {
+            BlockPos immutable = pos.immutable();
+            if (immutable.equals(hitPos) || targetSet.contains(immutable)) {
+                continue;
+            }
+
+            BlockState state = this.level().getBlockState(immutable);
+            if (state.isAir() || !state.getFluidState().isEmpty() || state.canBeReplaced() || state.hasBlockEntity()) {
+                continue;
+            }
+            if (!Block.isShapeFullBlock(state.getCollisionShape(this.level(), immutable))) {
+                continue;
+            }
+            if (!canIronLevelBreak(immutable, state, owner)) {
+                continue;
+            }
+
+            candidates.add(immutable);
+        }
+
+        if (candidates.isEmpty()) {
+            return false;
+        }
+
+        candidates.sort(Comparator
+                .comparingDouble((BlockPos p) -> p.distSqr(hitPos) + (p.getY() < hitPos.getY() ? 4.0D : 0.0D)));
+
+        int bridgeCount = Math.min(targetPositions.size(), candidates.size());
+
+        // drag blocks to the position thing
+        for (int i = 0; i < bridgeCount; i++) {
+            BlockPos sourcePos = candidates.get(i);
+            BlockPos targetPos = targetPositions.get(i);
+            BlockState sourceState = this.level().getBlockState(sourcePos);
+
+            if (this.level() instanceof ServerLevel) {
+                Vec3 srcCenter = Vec3.atCenterOf(sourcePos);
+                sendParticlesIfPossible(this, this.level(),
+                        new BlockParticleOption(ParticleTypes.BLOCK, sourceState),
+                        srcCenter.x, srcCenter.y, srcCenter.z,
+                        6, 0.2D, 0.2D, 0.2D, 0.15D);
+            }
+
+            this.level().setBlock(sourcePos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+
+            ReturningObjectEntity ret = new ReturningObjectEntity(
+                    ModEntities.RETURNING_OBJECT,
+                    this.level(),
+                    targetPos,
+                    targetPos,
+                    targetPos
+            );
+            ret.setPos(sourcePos.getX() + 0.5D, sourcePos.getY() + 0.5D, sourcePos.getZ() + 0.5D);
+            ret.setState(sourceState);
+            ret.setLifetime(i * 2);
+
+            this.level().addFreshEntity(ret);
+        }
+
+        this.level().gameEvent(this, GameEvent.BLOCK_CHANGE, hitPos);
+        return true;
+    }
+
+    // reconstructing throw end
+
+    // nerve strike start
+
+    public static boolean applyNerveStrikeHit(Entity hitTarget, @Nullable Entity owner, boolean transferStrike) {
+        if (transferStrike) {
+            boolean appliedAny = false;
+            for (LivingEntity nearby : findTransferTargets(hitTarget, owner)) {
+                if (tryApplyNerveStrike(nearby)) {
+                    appliedAny = true;
+                }
+            }
+            return appliedAny;
+        }
+        return hitTarget instanceof LivingEntity living && tryApplyNerveStrike(living);
+    }
+
+    private static boolean tryApplyNerveStrike(LivingEntity target) {
+        if (!target.isAlive() || !(target instanceof SpinUser user)) {
+            return false;
+        }
+        if (user.roundabout$getNerveStrikeTicks() > 0 || user.roundabout$getNerveStrikeCooldownTicks() > 0) {
+            return false;
+        }
+        user.roundabout$setNerveStrikeTicks(NERVE_STRIKE_DURATION_TICKS);
+        user.roundabout$setNerveStrikeCooldownTicks(NERVE_STRIKE_COOLDOWN_TICKS);
+        return true;
+    }
+
+    // nerve strike end
+
+    // transfer strike start
+
+    public static List<LivingEntity> findTransferTargets(Entity hitTarget, @Nullable Entity owner) {
+        AABB area = hitTarget.getBoundingBox().inflate(TRANSFER_STRIKE_RADIUS);
+        return hitTarget.level().getEntitiesOfClass(LivingEntity.class, area, entity ->
+                entity != hitTarget
+                        && entity.isAlive()
+                        && !entity.isSpectator()
+                        && (owner == null || !owner.getUUID().equals(entity.getUUID()))
+                        && !PowerTypes.isInADifferentExistence(hitTarget, entity));
+    }
+
+    // transfer strike end
+
     @Override
     protected boolean canHitEntity(Entity entity) {
         byte throwType = getFlightThrowType();
@@ -1419,9 +1863,29 @@ public class SteelBallEntity extends AbstractArrow {
     public boolean isBilliardShotEnabled() {
         return SpinThrowOptions.BILLIARD_SHOT.isEnabled(getThrowConfigMask());
     }
+    public boolean isReconstructingThrowEnabled() {
+        return SpinThrowOptions.RECONSTRUCTING_THROW.isEnabled(getThrowConfigMask());
+    }
+    public boolean isEarthImpactEnabled() {
+        return SpinThrowOptions.EARTH_IMPACT.isEnabled(getThrowConfigMask());
+    }
+    public boolean isNerveStrikeEnabled() {
+        return SpinThrowOptions.NERVE_STRIKE.isEnabled(getThrowConfigMask());
+    }
+    public boolean isTransferStrikeEnabled() {
+        return SpinThrowOptions.TRANSFER_STRIKE.isEnabled(getThrowConfigMask());
+    }
 
     protected byte getFlightThrowType() {
         return this.getThrowType();
+    }
+
+    protected boolean hasDealtDamage() {
+        return this.dealtDamage;
+    }
+
+    protected void setDealtDamage(boolean dealtDamage) {
+        this.dealtDamage = dealtDamage;
     }
 
     @Override

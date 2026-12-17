@@ -1,8 +1,6 @@
 package net.hydra.jojomod.util.config;
 
-import com.google.gson.FieldNamingPolicy;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
+import com.google.gson.*;
 
 import com.mojang.datafixers.util.Pair;
 import net.hydra.jojomod.Roundabout;
@@ -34,6 +32,9 @@ import java.util.Set;
 public abstract class ConfigManager {
     public static final Gson GSON = new GsonBuilder().setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
             .setPrettyPrinting()
+            .create();
+    private static final Gson NETWORK_GSON = new GsonBuilder()
+            .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
             .create();
     private static Path clientConfigPath;
     private static Path localConfigPath;
@@ -514,6 +515,27 @@ public abstract class ConfigManager {
                 }
             }
         }
+        if (getAdvancedConfig().spinEffectSwapv1 != null) {
+            MainUtil.SPIN_EFFECT_SWAP.clear();
+            for (String entry : getAdvancedConfig().spinEffectSwapv1) {
+                try {
+                    String[] split = entry.split(":");
+                    if (split.length != 4) {
+                        Roundabout.LOGGER.warn("Invalid Spin Effect Swap entry: {}", entry);
+                        continue;
+                    }
+                    ResourceLocation effect1id = new ResourceLocation(split[0],split[1]);
+                    ResourceLocation effect2id = new ResourceLocation(split[2],split[3]);
+                    MobEffect effect1 = BuiltInRegistries.MOB_EFFECT.get(effect1id);
+                    MobEffect effect2 = BuiltInRegistries.MOB_EFFECT.get(effect2id);
+                    MainUtil.SPIN_EFFECT_SWAP.put(effect1, effect2);
+                    MainUtil.SPIN_EFFECT_SWAP.put(effect2, effect1);
+                }
+                catch (Exception e) {
+                    Roundabout.LOGGER.error("Failed to parse Spin Effect Swap entry '{}'", entry, e);
+                }
+            }
+        }
     }
     public static void loadThrownItemDestructionBlacklist()
     {
@@ -675,11 +697,11 @@ public abstract class ConfigManager {
 
     public static void loadStandArrowPool()
     {
-        if (getAdvancedConfig().standArrowPoolv10 != null)
+        if (getAdvancedConfig().standArrowPoolv11 != null)
         {
             ModItems.STAND_ARROW_POOL.clear();
 
-            for (String disc : getAdvancedConfig().standArrowPoolv10)
+            for (String disc : getAdvancedConfig().standArrowPoolv11)
             {
                 String[] split = disc.split(":");
 
@@ -700,11 +722,11 @@ public abstract class ConfigManager {
                 }
             }
         }
-        if (getAdvancedConfig().naturalStandUserMobPoolv13 != null)
+        if (getAdvancedConfig().naturalStandUserMobPoolv15 != null)
         {
             ModItems.STAND_ARROW_POOL_FOR_MOBS.clear();
 
-            for (String disc : getAdvancedConfig().naturalStandUserMobPoolv13)
+            for (String disc : getAdvancedConfig().naturalStandUserMobPoolv15)
             {
                 String[] split = disc.split(":");
 
@@ -756,11 +778,11 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().standArrowSecondaryPoolv11 != null)
+        if (getAdvancedConfig().standArrowSecondaryPoolv12 != null)
         {
             ModItems.STAND_ARROW_SECONDARY_STAND_POOL.clear();
 
-            for (String disc : getAdvancedConfig().standArrowSecondaryPoolv11)
+            for (String disc : getAdvancedConfig().standArrowSecondaryPoolv12)
             {
                 String[] split = disc.split(":");
 
@@ -880,7 +902,8 @@ public abstract class ConfigManager {
     private static void loadAdvancedConfig() {
         AdvancedConfig config = loadAdvanced();
         validateFields(config);
-        AdvancedConfig.updateServer(config);
+        AdvancedConfig.updateLocal(config);
+        AdvancedConfig.updateServer(config.clone());
         saveAdvacedConfig();
         Roundabout.LOGGER.info("Loaded advanced config");
     }
@@ -955,11 +978,24 @@ public abstract class ConfigManager {
     }
 
     public static String serializeConfig() {
-        return GSON.toJson(Config.getLocalInstance());
+        return NETWORK_GSON.toJson(Config.getLocalInstance());
     }
 
-    public static void deserializeConfig(String serialized) {
-        Config.updateServer(GSON.fromJson(serialized, Config.class));
+    public static String serializeAdvancedConfig() {
+        return NETWORK_GSON.toJson(AdvancedConfig.getLocalInstance());
+    }
+
+    public static void deserializeConfig(String serialized, String advancedSerialized) {
+        Config.updateServer(NETWORK_GSON.fromJson(serialized, Config.class));
+        if (advancedSerialized != null && !advancedSerialized.isEmpty()) {
+            AdvancedConfig.updateServer(NETWORK_GSON.fromJson(advancedSerialized, AdvancedConfig.class));
+            loadBlacklists();
+            loadBlacklists2();
+            loadThrownItemDestructionBlacklist();
+            loadStandArrowPool();
+            loadFoodClear();
+            foodParticleParser();
+        }
     }
 
     private static ClientConfig DEFAULT_CLIENT_CONFIG;
@@ -981,7 +1017,8 @@ public abstract class ConfigManager {
     private static AdvancedConfig loadAdvanced() {
         AdvancedConfig loaded = loadAdvanced(new AdvancedConfig(), advancedConfigPath);
         validateFields(loaded);
-        AdvancedConfig.updateServer(loaded);
+        AdvancedConfig.updateLocal(loaded);
+        AdvancedConfig.updateServer(loaded.clone());
 
         DEFAULT_ADVANCED_CONFIG = loaded.clone();
 
@@ -1078,7 +1115,7 @@ public abstract class ConfigManager {
         saveClient(ClientConfig.getLocalInstance(), clientConfigPath);
     }
     public static void saveAdvacedConfig() {
-        saveAdvanced(AdvancedConfig.getInstance(), advancedConfigPath);
+        saveAdvanced(AdvancedConfig.getLocalInstance(), advancedConfigPath);
     }
     public static void saveLocalConfig() {
         validateFields(Config.getLocalInstance());

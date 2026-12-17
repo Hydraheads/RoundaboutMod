@@ -14,7 +14,11 @@ import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.*;
+import net.hydra.jojomod.event.powers.visagedata.VisageData;
 import net.hydra.jojomod.item.FirearmItem;
+import net.hydra.jojomod.item.JackalRifleItem;
+import net.hydra.jojomod.item.MaskItem;
+import net.hydra.jojomod.item.TommyGunItem;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
@@ -55,10 +59,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import com.google.common.collect.Lists;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 import static net.hydra.jojomod.event.index.PowerIndex.*;
 
@@ -524,6 +525,8 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
     private int rainExtraTime = 0;
 
+    private boolean lastTickFullDodge = false;
+
     @Override
     public void tickPower() {
         super.tickPower();
@@ -537,8 +540,16 @@ public class PowersCatchTheRainbow extends NewDashPreset {
                 FirearmItem gun = (FirearmItem) stack.getItem();
                 gun.cancelReload(stack, (Player)this.self);
             }
+            if (ctrDodgeTicks == 1) {
+                lastTickFullDodge = true;
+            }
         }else{
-            if (!self.level().isClientSide()) setNoAnimation();
+            if (!self.level().isClientSide()) {
+                if (lastTickFullDodge) {
+                    setNoAnimation();
+                    lastTickFullDodge = false;
+                }
+            }
         }
 
         if (self.onGround()) {
@@ -568,6 +579,23 @@ public class PowersCatchTheRainbow extends NewDashPreset {
             if (((Player) self).getAbilities().flying) {
                 if (this.self instanceof StandUser su){
                     su.roundabout$setIsRainWalking(false);
+                }
+            }
+
+            if (!this.self.level().isClientSide()) {
+                if(OffhandItemToReturn != null){
+                    if(this.self.getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof AirItem){
+                        this.self.setItemInHand(InteractionHand.OFF_HAND,OffhandItemToReturn);
+                    }else {
+                        ItemEntity $$4 = new ItemEntity(this.getSelf().level(), this.getSelf().getX(),
+                                this.getSelf().getY() + this.getSelf().getEyeHeight(), this.getSelf().getZ(),
+                                OffhandItemToReturn);
+                        $$4.setPickUpDelay(1);
+                        $$4.setThrower(this.getSelf().getUUID());
+                        PowerTypes.copyPlaneOfExisting(self,$$4);
+                        this.getSelf().level().addFreshEntity($$4);
+                    }
+                    OffhandItemToReturn = null;
                 }
             }
         }
@@ -662,19 +690,11 @@ public class PowersCatchTheRainbow extends NewDashPreset {
                         armGoneTicks = 0;
                         OffHandReturnServer();
                     }
-                    if(OffhandItemToReturn != null){
-                        if(this.self.getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof AirItem){
-                            this.self.setItemInHand(InteractionHand.OFF_HAND,OffhandItemToReturn);
-                        }else {
-                            this.self.spawnAtLocation(OffhandItemToReturn);
-                        }
-                        OffhandItemToReturn = null;
-                    }
-                }else{
+                }/*else{
                     if(MainUtil.cheapDistanceTo(this.self.getX(),this.self.getY(),this.self.getZ(), Off_hand_entity.getX(), Off_hand_entity.getY(), Off_hand_entity.getZ())<1.5 && Off_hand_entity.StartupTicks == 0 ) {
                         armGoneTicks = 0;
                     }
-                }
+                }*/
             }
         }
     }
@@ -986,8 +1006,7 @@ public class PowersCatchTheRainbow extends NewDashPreset {
                 }
                 if (isClient()) {
                     if (HasOffHand) {
-                        AbstractClientPlayer abstractClientPlayer = (AbstractClientPlayer) this.self;
-                        if ((abstractClientPlayer).getModelName().equals("default")) {
+                        if (isWideSkin()) {
                             tryPowerPacket(POWER_2);
                         } else {
                             tryPowerPacket(OFF_HAND_THROW_SLIM);
@@ -1001,16 +1020,9 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
     private boolean OffHandReturnServer() {
         if(!HasOffHand) {
-            ItemEntity $$2 = new ItemEntity(this.self.level(), this.self.getX(), this.self.getY() + 1, this.self.getZ(), Off_hand_entity.getMainHandItem());
-
             this.setCooldown(PowerIndex.SKILL_2, (ClientNetworking.getAppropriateConfig().catchTheRainbowSettings.catchTheRainbowArmThrowCooldown));
 
-            Player player = (Player) this.self;
-            if (this.self.getMainHandItem().getItem() instanceof AirItem) {
-                this.self.setItemInHand(InteractionHand.OFF_HAND, Off_hand_entity.getMainHandItem());
-            } else {
-                this.self.spawnAtLocation(Off_hand_entity.getMainHandItem());
-            }
+            OffhandItemToReturn = Off_hand_entity.getMainHandItem();
 
             Off_hand_entity.setUser(null);
             Off_hand_entity.discard();
@@ -1031,6 +1043,22 @@ public class PowersCatchTheRainbow extends NewDashPreset {
             }
         }
         return true;
+    }
+
+    public boolean isWideSkin() {
+        boolean isWide = ((AbstractClientPlayer) this.self).getModelName().equals("default");
+
+        IPlayerEntity pl = ((IPlayerEntity) self);
+        ItemStack visage = pl.roundabout$getMaskSlot();
+        if (Objects.nonNull(visage)) {
+            if (visage.getItem() instanceof MaskItem MI) {
+                VisageData data = MI.visageData.generateVisageData(self);
+                if (data.isCharacterVisage()) {
+                    isWide = !data.isSlim();
+                }
+            }
+        }
+        return isWide;
     }
 
     public void addAdditionalSaveData(CompoundTag $$0) {
@@ -1104,6 +1132,10 @@ public class PowersCatchTheRainbow extends NewDashPreset {
     }
     @Override
     public boolean interceptAllInteractions(){
+        if (!HasOffHand &&
+                (this.self.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof TommyGunItem || this.self.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof JackalRifleItem)) {
+            return true;
+        }
             return ctrDodgeTicks != 0;
     }
     @Override

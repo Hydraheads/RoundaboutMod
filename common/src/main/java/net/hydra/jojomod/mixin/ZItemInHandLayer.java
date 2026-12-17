@@ -207,6 +207,13 @@ public class ZItemInHandLayer<T extends LivingEntity, M extends EntityModel<T> &
         return it;
     }
 
+    // GE item disguise
+    @ModifyVariable(method = "renderArmWithItem", at = @At("HEAD"), argsOnly = true)
+    private ItemStack roundabout$disguisePlayerThirdPersonItem(ItemStack stack) {
+        ItemStack fake = PowersGoldExperience.getDisguisedDisplayStack(stack);
+        return fake.isEmpty() ? stack : fake;
+    }
+
     @Shadow
     protected void renderArmWithItem(LivingEntity $$0, ItemStack $$1, ItemDisplayContext $$2, HumanoidArm $$3, PoseStack $$4, MultiBufferSource $$5, int $$6){
     }

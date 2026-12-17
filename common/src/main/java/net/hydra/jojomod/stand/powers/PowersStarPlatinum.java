@@ -1341,6 +1341,7 @@ public class PowersStarPlatinum extends TWAndSPSharedPowers {
                             || this.getSelf() instanceof AbstractVillager) && dist <= 8 && dist >= 5) {
                         if (!onCooldown(PowerIndex.SKILL_1)) {
                             ((StandUser) this.getSelf()).roundabout$tryPower(POWER_STAR_FINGER, true);
+                            setCooldown(PowerIndex.SKILL_1,ClientNetworking.getAppropriateConfig().starPlatinumSettings.starFingerCooldown);
                         }
                     } else if ((this.getSelf() instanceof Spider || this.getSelf() instanceof Slime
                             || this.getSelf() instanceof JotaroNPC || upAiNow

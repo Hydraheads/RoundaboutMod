@@ -52,14 +52,61 @@ public class BCTroop extends MultipleTypeStand {
         haveReachedPosition = false;
     }
 
+    public boolean canStandBeHurt() {return true;}
+
+    @Override
+    public boolean canBeHitByProjectile() {
+        return true;
+    }
+    @Override
+    public boolean isAttackable() {
+        return true;
+    }
+    @Override
+    public boolean isPickable() {
+        return true;
+    }
+    @Override
+    public boolean isInvulnerable() {
+        return false;
+    }
+    @Override
+    public boolean fireImmune() {
+        return false;
+    }
+    @Override
+    public boolean skipAttackInteraction(Entity $$0) {
+        return false;
+    }
+
     protected double directionToWalk = 0;
     protected Vec3 directionToWalkVec3 = Vec3.ZERO;
-    protected double directionToWalkTicks = 0;
+    public int directionToWalkTicks = 0;
 
     public void setDirection(double dir) {
-        directionToWalkTicks = getDirectionToWalkTicks();
+        setDirection(dir, getDirectionToWalkTicks());
+    }
+
+    public void setDirection(double dir, int ticks) {
+        directionToWalkTicks = ticks;
         directionToWalk = dir;
         directionToWalkVec3 = DamageHandler.getRotationVector(0, (float)dir).normalize();
+    }
+
+    public boolean marchForwards = false;
+
+    public void setMarchForwards(double dir) {
+        marchForwards = true;
+        directionToWalkTicks = 0;
+        haveReachedPosition = true;
+        getNavigation().stop();
+        directionToWalk = dir;
+        directionToWalkVec3 = DamageHandler.getRotationVector(0, (float)dir).normalize();
+    }
+
+    public void stopMarch() {
+        marchForwards = false;
+        getNavigation().stop();
     }
 
     protected boolean haveReachedPosition = true;
@@ -79,7 +126,11 @@ public class BCTroop extends MultipleTypeStand {
     public void remove(RemovalReason $$0) {
         super.remove($$0);
         if (getUser() != null && ((StandUser)getUser()).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
-            PBC.troopRemoved(this);
+            if (isDeadOrDying()) {
+                PBC.troopKilled(this);
+            }else {
+                PBC.troopRemoved(this);
+            }
         }
     }
 
@@ -106,7 +157,7 @@ public class BCTroop extends MultipleTypeStand {
         super.registerGoals();
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new ReturnToLeaderGoal(this, 1));
-        goalSelector.addGoal(2, new UserHurtTargetGoal(this));
+        //goalSelector.addGoal(2, new UserHurtTargetGoal(this));
     }
     public void tick() {
         super.tick();
@@ -146,6 +197,7 @@ public class BCTroop extends MultipleTypeStand {
     }
 
     protected float getGoToPositionSpeed() { return 1.45f; }
+    protected float getMarchSpeedModifier() { return 0.75f; }
     protected int getDirectionToWalkTicks() { return 30; }
 
     protected void tickPositionSeek() {
@@ -170,11 +222,16 @@ public class BCTroop extends MultipleTypeStand {
     protected void tickWalk() {
         if (directionToWalkTicks > 0) {
             Vec3 currentPos = getPosition(1);
-            Vec3 target = currentPos.add(directionToWalkVec3.scale(1));
+            Vec3 target = currentPos.add(directionToWalkVec3.scale(1.4));
 
             getMoveControl().setWantedPosition(target.x, target.y, target.z, getGoToPositionSpeed());
 
             directionToWalkTicks--;
+        }else if (marchForwards) {
+            Vec3 currentPos = getPosition(1);
+            Vec3 target = currentPos.add(directionToWalkVec3.scale(1.4));
+
+            getMoveControl().setWantedPosition(target.x, target.y, target.z, getMarchSpeedModifier());
         }
     }
 
@@ -260,7 +317,6 @@ public class BCTroop extends MultipleTypeStand {
 
         shootSingleBulletAtPosition(getEyePosition(1), target);
 
-
         rechargeCheck();
         return true;
     }
@@ -290,9 +346,9 @@ public class BCTroop extends MultipleTypeStand {
     public float getFireSoundVolume() { return 5.0F; }
 
     public boolean performAttack() {
-        if (getTarget() != null) {
-            if (distanceTo(getTarget()) <= getMaxShootDistance()) {
-                return shootAt(getTarget());
+        if (getUser() != null && getUser().getLastHurtMob() != null) {
+            if (distanceTo(getUser().getLastHurtMob()) <= getMaxShootDistance()) {
+                return shootAt(getUser().getLastHurtMob());
             }
         }
         return false;

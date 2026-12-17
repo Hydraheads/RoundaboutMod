@@ -1080,6 +1080,13 @@ public class FabricEntities {
                     EntityType.Builder.<AirLensEntity>of(AirLensEntity::new, MobCategory.MISC).
                             sized(5f, 5f).clientTrackingRange(16).build(Roundabout.MOD_ID+":air_lens_entity")
             );
+    public static final EntityType<SpinDashVibrationEntity> SPIN_DASH_VIBRATION =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "spin_dash_vibration"),
+                    EntityType.Builder.<SpinDashVibrationEntity>of(SpinDashVibrationEntity::new, MobCategory.MISC).
+                            sized(0.75f, 0.25f).clientTrackingRange(16).build(Roundabout.MOD_ID+":spin_dash_vibration")
+            );
         public static final EntityType<RoundaboutBulletEntity> ROUNDABOUT_BULLET_ENTITY =
                 Registry.register(
                         BuiltInRegistries.ENTITY_TYPE,
@@ -1789,6 +1796,7 @@ public class FabricEntities {
         ModEntities.SPIN_THROWN_ITEM = SPIN_THROWN_ITEM;
         ModEntities.CARVED_BALL = CARVED_BALL;
         ModEntities.AIR_LENS = AIR_LENS;
+        ModEntities.SPIN_DASH_VIBRATION = SPIN_DASH_VIBRATION;
                 ModEntities.ROUNDABOUT_BULLET_ENTITY = ROUNDABOUT_BULLET_ENTITY;
                 ModEntities.BAD_COMPANY_BULLET_ENTITY = BAD_COMPANY_BULLET_ENTITY;
                 ModEntities.BAD_COMPANY_TANK_MISSEL_ENTITY = BAD_COMPANY_TANK_MISSEL_ENTITY;
@@ -2125,7 +2133,7 @@ public class FabricEntities {
                 ModEntities.SNAKE, 2, 1, 2
         );
         BiomeModifications.addSpawn(
-                BiomeSelectors.tag(BiomeTags.IS_RIVER).or(BiomeSelectors.tag(BiomeTags.IS_OCEAN)),
+                BiomeSelectors.tag(BiomeTags.IS_RIVER),
                 MobCategory.WATER_CREATURE,
                 ModEntities.PIRANHA, 15, 3, 6
         );

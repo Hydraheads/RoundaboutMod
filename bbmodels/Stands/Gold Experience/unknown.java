@@ -1,4 +1,4 @@
-// Made with Blockbench 5.2.2
+// Made with Blockbench 5.1.1
 // Exported for Minecraft version 1.17 or later with Mojang mappings
 // Paste this class into your mod and generate all required imports
 
@@ -123,6 +123,8 @@ public class unknown<T extends Entity> extends EntityModel<T> {
 		PartDefinition right_shoulder = upper_right_arm.addOrReplaceChild("right_shoulder", CubeListBuilder.create().texOffs(109, 123).addBox(-0.5F, -1.0F, -1.0F, 1.0F, 2.0F, 2.0F, new CubeDeformation(0.12F))
 		.texOffs(115, 111).addBox(0.725F, -3.12F, 0.24F, 2.0F, 4.0F, 4.0F, new CubeDeformation(0.12F)), PartPose.offset(-4.825F, 0.05F, 0.0F));
 
+		PartDefinition right_shoulder_r1 = right_shoulder.addOrReplaceChild("right_shoulder_r1", CubeListBuilder.create().texOffs(109, 111).addBox(-2.1F, -2.2F, -1.75F, 2.0F, 4.0F, 4.0F, new CubeDeformation(0.12F)), PartPose.offsetAndRotation(0.65F, -0.92F, 2.49F, 0.0F, 3.1416F, 0.0F));
+
 		PartDefinition lower_right_arm = right_arm.addOrReplaceChild("lower_right_arm", CubeListBuilder.create().texOffs(69, 16).addBox(-2.0F, -0.25F, -2.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.0F))
 		.texOffs(0, 75).addBox(-2.0F, -0.05F, -2.0F, 4.0F, 4.0F, 4.0F, new CubeDeformation(0.21F))
 		.texOffs(86, 12).addBox(-2.0F, 0.75F, -2.0F, 4.0F, 5.0F, 4.0F, new CubeDeformation(0.25F)), PartPose.offset(-2.0F, 5.5F, 0.0F));
@@ -135,6 +137,8 @@ public class unknown<T extends Entity> extends EntityModel<T> {
 
 		PartDefinition left_shoulder = upper_left_arm.addOrReplaceChild("left_shoulder", CubeListBuilder.create().texOffs(109, 123).mirror().addBox(-0.5F, -1.0F, -1.0F, 1.0F, 2.0F, 2.0F, new CubeDeformation(0.12F)).mirror(false)
 		.texOffs(115, 111).mirror().addBox(-2.725F, -3.12F, 0.24F, 2.0F, 4.0F, 4.0F, new CubeDeformation(0.12F)).mirror(false), PartPose.offset(4.825F, 0.15F, 0.0F));
+
+		PartDefinition left_shoulder_r1 = left_shoulder.addOrReplaceChild("left_shoulder_r1", CubeListBuilder.create().texOffs(109, 111).mirror().addBox(0.1F, -2.2F, -1.75F, 2.0F, 4.0F, 4.0F, new CubeDeformation(0.12F)).mirror(false), PartPose.offsetAndRotation(-0.65F, -0.92F, 2.49F, 0.0F, 3.1416F, 0.0F));
 
 		PartDefinition lower_left_arm = left_arm.addOrReplaceChild("lower_left_arm", CubeListBuilder.create().texOffs(68, 6).addBox(-2.0F, -0.25F, -2.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.0F))
 		.texOffs(74, 36).addBox(-2.0F, -0.05F, -2.0F, 4.0F, 4.0F, 4.0F, new CubeDeformation(0.21F))

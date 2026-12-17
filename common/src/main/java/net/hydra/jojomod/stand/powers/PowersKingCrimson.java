@@ -34,6 +34,9 @@ import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.visagedata.VisageData;
+import net.hydra.jojomod.event.powers.visagedata.voicedata.DiavoloVoice;
+import net.hydra.jojomod.event.powers.visagedata.voicedata.GiornoVoice;
+import net.hydra.jojomod.event.powers.visagedata.voicedata.JotaroVoice;
 import net.hydra.jojomod.item.MaskItem;
 import net.hydra.jojomod.item.MaxStandDiscItem;
 import net.hydra.jojomod.item.ModItems;
@@ -126,8 +129,23 @@ public class PowersKingCrimson extends BlockGrabPreset {
     public int skipFatigue = 0;
 
     @Override
+    public void onReplenishCommand() { skipFatigue = 0; }
+
+    @Override
     protected Byte getSummonSound() {
         return SoundIndex.SUMMON_SOUND;
+    }
+
+    @Override
+    public void playSummonSound() {
+        if (this.self.isCrouching() || hasHandsOut()){
+            return;
+        }
+
+        if (this.self instanceof Player pe && ((IPlayerEntity)pe).roundabout$getVoiceData() instanceof DiavoloVoice DV){
+            DV.playSummon();
+        }
+        playStandUserOnlySoundsIfNearby(this.getSummonSound(), 10, false,false);
     }
 
     @Override
@@ -157,6 +175,10 @@ public class PowersKingCrimson extends BlockGrabPreset {
             return ModSounds.VAMPIRE_DRAIN_EVENT;
         }else if (soundChoice == SUMMON_ARMS) {
             return ModSounds.SUMMON_SOUND_EVENT;
+        } else if (soundChoice == DIAVOLO_EPITAPH_VOICE) {
+            return ModSounds.DIAVOLO_EPITAPH_EVENT;
+        } else if (soundChoice == DIAVOLO_TIME_ERASE_VOICE) {
+            return ModSounds.DIAVOLO_TIME_ERASE_EVENT;
         }
         return super.getSoundFromByte(soundChoice);
     }
@@ -197,6 +219,8 @@ public class PowersKingCrimson extends BlockGrabPreset {
     public static final byte DING_NOISE = 111;
     public static final byte DRAIN_NOISE = 112;
     public static final byte SUMMON_ARMS = 113;
+    public static final byte DIAVOLO_EPITAPH_VOICE = 114;
+    public static final byte DIAVOLO_TIME_ERASE_VOICE = 115;
 
     @Override
     public SoundEvent getImpaleSound() {
@@ -599,7 +623,7 @@ public class PowersKingCrimson extends BlockGrabPreset {
                 fclone.roundabout$setWidthFactor(((IPlayerEntity)PE).roundabout$getWidthFactor());
             }
 
-            fclone.setVisage(((IPlayerEntity)PE).roundabout$getMaskSlot());
+            fclone.setVisage(((IPlayerEntity)PE).roundabout$getMaskSlot().copy());
             boolean hadSpringLegs = ((StandUser) PE).roundabout$hasSpringLegs();
             boolean hadRibcageTrap = ((StandUser) PE).roundabout$hasRibcageTrap();
             fclone.setPlayer(PE);
@@ -2703,6 +2727,11 @@ public class PowersKingCrimson extends BlockGrabPreset {
                 ));
                 S2CPacketUtil.addEpitaph(pl, -1,  Vec3.ZERO, 0, 0);
                 S2CPacketUtil.sendPlaySoundPacket(pl,this.self.getId(),EPITAPH_NOISE);
+                if (((IPlayerEntity) pl).roundabout$getVoiceData() instanceof DiavoloVoice voice
+                        && voice.attackCooldown <= -1 && !voice.inTheMiddleOfTalking()) {
+                    voice.forceTalkingTicks(17);
+                    S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), DIAVOLO_EPITAPH_VOICE);
+                }
                 S2CPacketUtil.sendCancelSoundPacket(pl,this.self.getId(),EPITAPH_FADE_NOISE);
             } else {
 
@@ -3544,6 +3573,11 @@ public class PowersKingCrimson extends BlockGrabPreset {
                 ticksOfEraseLeft = timeEraseMaxTicks()-1;
                 S2CPacketUtil.sendSimpleByteToClientPacket(sp,PacketDataIndex.TIME_SKIP);
                 S2CPacketUtil.sendPlaySoundPacket(sp, this.self.getId(), TIME_ERASE);
+                if (((IPlayerEntity) sp).roundabout$getVoiceData() instanceof DiavoloVoice voice
+                        && voice.attackCooldown <= -1 && !voice.inTheMiddleOfTalking()) {
+                    voice.forceTalkingTicks(65);
+                    S2CPacketUtil.sendPlaySoundPacket(sp, this.self.getId(), DIAVOLO_TIME_ERASE_VOICE);
+                }
                 S2CPacketUtil.sendCancelSoundPacket(sp,this.self.getId(),TIME_ERASE_END);
                 saveDiscAndSync();
                 ticksOfEraseLeft++;

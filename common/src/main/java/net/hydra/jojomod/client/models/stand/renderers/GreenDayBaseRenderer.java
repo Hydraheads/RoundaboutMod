@@ -25,6 +25,8 @@ public class GreenDayBaseRenderer extends StandRenderer<GreenDayEntity> {
     private static final ResourceLocation SAVIOURS = new ResourceLocation(Roundabout.MOD_ID,"textures/stand/green_day/saviours_green_day.png");
     private static final ResourceLocation MOUTH = new ResourceLocation(Roundabout.MOD_ID,"textures/stand/green_day/mouth_green_day.png");
     protected static final ResourceLocation BETA = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/green_day/beta.png");
+    protected static final ResourceLocation CACTUS = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/green_day/cactus.png");
+    protected static final ResourceLocation LOCACACA = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/green_day/locacaca.png");
 
 
 
@@ -43,6 +45,8 @@ public class GreenDayBaseRenderer extends StandRenderer<GreenDayEntity> {
             case(GreenDayEntity.SAVIOURS) -> SAVIOURS;
             case(GreenDayEntity.MOUTH) -> MOUTH;
             case GreenDayEntity.BETA -> BETA;
+            case GreenDayEntity.CACTUS -> CACTUS;
+            case GreenDayEntity.LOCACACA -> LOCACACA;
             default -> PART_FIVE_GREEN_DAY;
 
         };

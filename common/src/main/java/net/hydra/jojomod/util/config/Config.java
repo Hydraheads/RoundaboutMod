@@ -134,6 +134,8 @@ public class Config implements Cloneable {
     @NestedOption(group = "modded")
     public KingCrimsonSettings kingCrimsonSettings;
     @NestedOption(group = "modded")
+    public BadCompanySettings badCompanySettings;
+    @NestedOption(group = "modded")
     public CatchTheRainbowSettings catchTheRainbowSettings;
     @NestedOption(group = "modded")
     public TheWorldSettings theWorldSettings;
@@ -300,6 +302,10 @@ public class Config implements Cloneable {
         public Boolean hexTwoSealsPotions;
         @BooleanOption(group = "inherit", value = true)
         public Boolean meleeSwapPenalty;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean summonPunch;
+        @IntOption(group = "inherit", value = 5)
+        public Integer summonPunchBonusCooldown;
         @BooleanOption(group = "inherit", value = false)
         public Boolean vampireUsesPotionEffectForNightVision;
         @IntOption(group = "inherit", value = 5, min = 0, max = 72000)
@@ -580,6 +586,8 @@ public class Config implements Cloneable {
         public Boolean bitesTheDustDayGlobalRewind;
         @IntOption(group = "inherit", value = 3, min = 0, max = 72000)
         public Integer maximunBiteTheDustCombatActivations;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean experimentalAntiClaimBypassingSystem;
     }
     
     public static class SoftAndWetSettings {
@@ -872,10 +880,6 @@ public class Config implements Cloneable {
         public Integer meteorshowerCooldown;
         @IntOption(group = "inherit", value = 200, min = 0, max = 72000)
         public Integer bigmeteorCooldown;
-        @IntOption(group = "inherit", value = 35, min = 0, max = 72000)
-        public Integer bigmeteorDistance;
-        @IntOption(group = "inherit", value = 30, min = 0, max = 72000)
-        public Integer meteorshowerDistance;
         @IntOption(group = "inherit", value = 50, min = 0, max = 72000)
         public Integer standtargetingCooldown;
         @IntOption(group = "inherit", value = 200, min = 0, max = 72000)
@@ -886,6 +890,8 @@ public class Config implements Cloneable {
         public Boolean PWCanonMovesOnly;
         @BooleanOption(group = "inherit", value = false)
         public Boolean PWtrackingmessage;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean bigMeteorDropsNuggetsInWater;
     }
     public static class PurpleHazeSettings {
         @BooleanOption(group = "inherit", value = true)
@@ -1291,9 +1297,9 @@ public class Config implements Cloneable {
         @FloatOption(group = "inherit", value = 64F)
         public Float mobTrackingRange;
         @FloatOption(group = "inherit", value = 32F)
-        public Float blockTrackingRange;
-        @FloatOption(group = "inherit", value = 37.5F)
-        public Float xRayRangeReductionPercent;
+        public Float blockTrackingRangev2;
+        @FloatOption(group = "inherit", value = 25.0F)
+        public Float xRayRangeReductionPercentv3;
         @FloatOption(group = "inherit", value = 64F, min = -1F)
         public Float playerTrackingRange;
         @IntOption(group = "inherit", value = 2, min = 1)
@@ -1357,11 +1363,11 @@ public class Config implements Cloneable {
         public Integer goldExperienceAttackMultOnMobs;
         @IntOption(group = "inherit", value = 15, min = 0, max = 72000)
         public Integer goldExperienceGuardPoints;
-        @IntOption(group = "inherit", value = 300, min = 0, max = 72000)
-        public Integer goldExperienceCooldownDNA;
-        @IntOption(group = "inherit", value = 160, min = 0, max = 72000)
-        public Integer goldExperienceCooldownAnimal;
         @IntOption(group = "inherit", value = 200, min = 0, max = 72000)
+        public Integer goldExperienceCooldownDNA;
+        @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
+        public Integer goldExperienceCooldownAnimal;
+        @IntOption(group = "inherit", value = 400, min = 0, max = 72000)
         public Integer goldExperienceCooldownHeal;
         @IntOption(group = "inherit", value = 60, min = 0, max = 72000)
         public Integer goldExperienceCooldownLifeSensor;
@@ -1369,15 +1375,17 @@ public class Config implements Cloneable {
         public Integer goldExperienceCooldownItemImbue;
         @IntOption(group = "inherit", value = 600, min = 0, max = 72000)
         public Integer goldExperienceCooldownLifePunch;
-        @IntOption(group = "inherit", value = 400, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 120, min = 0, max = 72000)
+        public Integer goldExperienceCooldownLifePunchCancel;
+        @IntOption(group = "inherit", value = 240, min = 0, max = 72000)
         public Integer goldExperienceCooldownLifePunchBonemeal;
         @IntOption(group = "inherit", value = 60, min = 0, max = 72000)
         public Integer goldExperienceCooldownVine;
         @IntOption(group = "inherit", value = 300, min = 0, max = 72000)
         public Integer goldExperienceCooldownTree;
-        @IntOption(group = "inherit", value = 240, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 200, min = 0, max = 72000)
         public Integer goldExperienceCooldownBramble;
-        @IntOption(group = "inherit", value = 320, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 280, min = 0, max = 72000)
         public Integer goldExperienceCooldownBush;
         @FloatOption(group = "inherit", value = 1, min = 0, max = 20)
         public Float initialHealBurst;
@@ -1397,6 +1405,10 @@ public class Config implements Cloneable {
         public Integer maxRequiemTime;
         @BooleanOption(group = "inherit", value = true)
         public Boolean enableInfiniteDeath;
+    }
+    public static class BadCompanySettings {
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean enableBadCompany;
     }
     public static class KingCrimsonSettings {
         @BooleanOption(group = "inherit", value = true)
@@ -1864,7 +1876,5 @@ public class Config implements Cloneable {
     public static class ExperimentalSettings {
         @IntOption(group = "inherit", value = 16)
         public Integer summonPunchTime;
-        @IntOption(group = "inherit", value = 10)
-        public Integer summonPunchBonusCooldown;
     }
 }

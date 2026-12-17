@@ -1,11 +1,8 @@
 package net.hydra.jojomod.entity.gold_experience;
 
 import net.hydra.jojomod.entity.stand.StandEntity;
-import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.index.PowerTypes;
-import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
-import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.stand.powers.PowersGoldExperience;
 import net.minecraft.nbt.CompoundTag;
@@ -15,13 +12,9 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
-import java.util.HashSet;
-import java.util.Set;
 import java.util.UUID;
 
 public class GEThornEntity extends Entity {
@@ -51,6 +44,10 @@ public class GEThornEntity extends Entity {
         super.tick();
 
         if (!this.level().isClientSide()) {
+            if (owner == null ){
+                this.discard();
+                return;
+            }
             if ((((StandUser) owner).roundabout$getStandPowers() instanceof PowersGoldExperience ge) && ge.isClashing()) {
                 this.discard();
                 return;
@@ -59,10 +56,10 @@ public class GEThornEntity extends Entity {
             if (!this.entityData.get(IS_WILTING)) {
                 LivingEntity caster = getOwner();
                 UUID casterUUID = this.ownerUUID != null ? this.ownerUUID : (caster != null ? caster.getUUID() : null);
-                Set<LivingEntity> damagedVictims = new HashSet<>();
 
                 for (LivingEntity target : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox())) {
                     if (!target.isAlive() || target.isSpectator()) continue;
+                    if (target instanceof StandEntity) continue;
                     if (PowerTypes.isInADifferentExistence(target, this)) continue;
                     if (target.invulnerableTime > 10) continue;
 
@@ -70,32 +67,17 @@ public class GEThornEntity extends Entity {
                     if (caster != null && target.is(caster)) continue;
                     if (casterUUID != null && casterUUID.equals(target.getUUID())) continue;
 
-                    // stand pair to user stuff
-                    if (target instanceof StandEntity stand) {
-                        LivingEntity standUser = stand.getUser();
-                        if (standUser != null) {
-                            if (caster != null && standUser.is(caster)) continue;
-                            if (casterUUID != null && casterUUID.equals(standUser.getUUID())) continue;
-                        }
-                    }
-
                     // pet exclusion
                     if (target instanceof TamableAnimal TA && TA.getOwner() != null && TA.getOwner().is(caster)) continue;
-
-                    LivingEntity actualVictim = (target instanceof StandEntity stand && stand.getUser() != null)
-                            ? stand.getUser()
-                            : target;
-                    if (damagedVictims.contains(actualVictim)) continue;
 
                     Vec3 prevVelocity = target.getDeltaMovement();
                     float damage = 0.4F; // it was 1.2F
                     if (caster != null && ((StandUser) caster).roundabout$getStandPowers() instanceof PowersGoldExperience gePowers) {
-                        damage = gePowers.getThornDamage(actualVictim);
+                        damage = gePowers.getThornDamage(target);
                     }
                     if (target.hurt(ModDamageTypes.of(target.level(), ModDamageTypes.BRAMBLE, caster != null ? caster : this), damage)) {
                         target.setDeltaMovement(prevVelocity);
                         target.hurtMarked = true;
-                        damagedVictims.add(actualVictim);
                     }
                 }
             }

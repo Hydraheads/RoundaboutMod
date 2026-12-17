@@ -218,7 +218,7 @@ public class ReturningObjectEntity extends ThrowableItemProjectile {
                             this.level().blockUpdated(ret,Blocks.AIR);
                             this.discard();
 
-                        /*    BlockPos s = this.getBoxStart();
+                            BlockPos s = this.getBoxStart();
                             BlockPos e = this.getBoxEnd();
                             int Sx = Math.min(s.getX(), e.getX());
                             int Sy = Math.min(s.getY(), e.getY());
@@ -233,7 +233,7 @@ public class ReturningObjectEntity extends ThrowableItemProjectile {
                                         this.level().blockUpdated(updater,Blocks.AIR);
                                     }
                                 }
-                            } */
+                            }
 
                         }
                     }

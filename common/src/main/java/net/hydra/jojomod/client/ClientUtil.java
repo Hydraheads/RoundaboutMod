@@ -158,6 +158,9 @@ public class ClientUtil {
         }
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null){
+            if (((StandUser)player).roundabout$isClashing()){
+                C2SPacketUtil.trySingleBytePacket(PacketDataIndex.ARE_WE_CLASHIIIING_ARE_WE_THERE_YET);
+            }
             if (!canRenderWorldMerge()){
                 D4CTickStart = player.tickCount;
             } else {
@@ -567,6 +570,19 @@ public class ClientUtil {
             }
     }
 
+    public static void preRenderPWMeteor(PWMeteorEntity ent, double $$1, double $$2, double $$3, float $$4, PoseStack pose, MultiBufferSource $$6){
+        if (((TimeStop)ent.level()).inTimeStopRange(ent)){
+            $$4 = 0;
+        }
+        ent.transformPWMeteor(ent);
+    }
+    public static void preRenderPWBigMeteor(PWBigMeteorEntity ent, double $$1, double $$2, double $$3, float $$4, PoseStack pose, MultiBufferSource $$6){
+        if (((TimeStop)ent.level()).inTimeStopRange(ent)){
+            $$4 = 0;
+        }
+        ent.transformPWBigMeteor(ent);
+    }
+
 
     public static void preRenderSurvivor(Entity ent, double $$1, double $$2, double $$3, float $$4, PoseStack pose, MultiBufferSource $$6) {
         float lerpYRot = (float) ((ILivingEntityAccess)ent).roundabout$getLerpYRot();
@@ -790,16 +806,19 @@ public class ClientUtil {
                 } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.SendConfig.value)) {
                     /**Read in Sent config*/
                     String config = (String)vargs[0];
-                    ClientNetworking.initialize(config);
+                    StringBuilder advancedConfig = new StringBuilder();
+                    for (int i = 1; i < vargs.length; i++) {
+                        advancedConfig.append((String)vargs[i]);
+                    }
+                    ClientNetworking.initialize(config, advancedConfig.toString());
                 } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.PlaySound.value)) {
                     /**Read in Sent config*/
                     int entId = (int) vargs[0];
                     byte soundID = (byte) vargs[1];
-                    boolean isVoice = (boolean) vargs[2];
                     Entity User = player.level().getEntity(entId);
                     if (User instanceof LivingEntity){
                         if (!PowerTypes.isInADifferentExistenceNoTE(User,player)){
-                            ((StandUserClient) User).roundabout$clientQueSound(soundID, isVoice);
+                            ((StandUserClient) User).roundabout$clientQueSound(soundID);
                         }
                     }
                 } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.StopSound.value)) {
@@ -2100,7 +2119,7 @@ public class ClientUtil {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null) {
             Entity User = player.level().getEntity(startPlayerID);
-            ((StandUserClient) User).roundabout$clientQueSound(soundQue, false);
+            ((StandUserClient) User).roundabout$clientQueSound(soundQue);
         }
     }
 
@@ -2454,6 +2473,10 @@ public class ClientUtil {
                 PW.setAttackTime(0);
                 PW.setActivePowerPhase(PW.getActivePowerPhaseMax());
                 PW.setAttackTimeMax(PowersWhiteAlbum.gap2);
+            }
+        } else if (context == PacketDataIndex.KN_SWITCH_POWERS) {
+            if (player != null && ((StandUser) player).roundabout$getStandPowers() instanceof PowersKingNothing PKN) {
+                PKN.switchPowers();
             }
         }
     } public static void handleSimpleBytePacketS2C(byte context){

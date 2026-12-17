@@ -705,6 +705,12 @@
       "roundabout:giorno_visage_createlife2"
     ]
   },
+  "giorno_diavolo": {
+    "subtitle": "sounds.roundabout.giorno_idle",
+    "sounds": [
+      "roundabout:giorno_diavolo"
+    ]
+  },
   "summon_king_crimson": {
     "subtitle": "sounds.roundabout.summon_king_crimson",
     "sounds": [
@@ -787,6 +793,73 @@
     "subtitle": "sounds.roundabout.epitaph_fade",
     "sounds": [
       "roundabout:epitaph_fade"
+    ]
+  },
+  "diavolo_idle": {
+    "subtitle": "sounds.roundabout.diavolo_idle",
+    "sounds": [
+      "roundabout:diavolo_idle1",
+      "roundabout:diavolo_idle2",
+      "roundabout:diavolo_idle3",
+      "roundabout:diavolo_idle4",
+      "roundabout:diavolo_idle5",
+      "roundabout:diavolo_idle6",
+      "roundabout:diavolo_idle7"
+    ]
+  },
+  "diavolo_kill": {
+    "subtitle": "sounds.roundabout.diavolo_idle",
+    "sounds": [
+      "roundabout:diavolo_kill1",
+      "roundabout:diavolo_kill2",
+      "roundabout:diavolo_kill3",
+      "roundabout:diavolo_kill4",
+      "roundabout:diavolo_kill5"
+    ]
+  },
+  "diavolo_hurt": {
+    "subtitle": "sounds.roundabout.diavolo_idle",
+    "sounds": [
+      "roundabout:diavolo_hurt1",
+      "roundabout:diavolo_hurt2",
+      "roundabout:diavolo_hurt3",
+      "roundabout:diavolo_hurt4"
+    ]
+  },
+  "diavolo_death": {
+    "subtitle": "sounds.roundabout.diavolo_idle",
+    "sounds": [
+      "roundabout:diavolo_die1",
+      "roundabout:diavolo_die2",
+      "roundabout:diavolo_die3"
+    ]
+  },
+  "diavolo_summon": {
+    "subtitle": "sounds.roundabout.diavolo_idle",
+    "sounds": [
+      "roundabout:diavolo_summon1",
+      "roundabout:diavolo_summon2"
+    ]
+  },
+  "diavolo_giorno": {
+    "subtitle": "sounds.roundabout.diavolo_idle",
+    "sounds": [
+      "roundabout:diavolo_giorno"
+    ]
+  },
+  "diavolo_epitaph": {
+    "subtitle": "sounds.roundabout.diavolo_idle",
+    "sounds": [
+      "roundabout:diavolo_epitaph1",
+      "roundabout:diavolo_epitaph2"
+    ]
+  },
+  "diavolo_time_erase": {
+    "subtitle": "sounds.roundabout.diavolo_idle",
+    "sounds": [
+      "roundabout:diavolo_time_erase1",
+      "roundabout:diavolo_time_erase2",
+      "roundabout:diavolo_time_erase3"
     ]
   },
   "summon_california": {
@@ -5369,12 +5442,6 @@
     "subtitle": "sounds.roundabout.ctr_detach_2",
     "sounds": [
       "roundabout:ctr_detach_2"
-    ]
-  },
-  "ctr_dodge": {
-    "subtitle": "sounds.roundabout.ctr_dodge",
-    "sounds": [
-      "roundabout:ctr_dodge"
     ]
   },
   "ctr_life_clutch": {

@@ -594,6 +594,13 @@ public class StandIcons {
     public static final ResourceLocation BAD_COMPANY_TANK_MINE_AIM = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/bad_company/tank_mine_aim.png");
 
+    public static final ResourceLocation BAD_COMPANY_TROOP_WALK = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/bad_company/troop_walk.png");
+    public static final ResourceLocation BAD_COMPANY_TANK_WALK = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/bad_company/tank_walk.png");
+    public static final ResourceLocation BAD_COMPANY_PLANE_WALK = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/bad_company/plane_walk.png");
+
     public static final ResourceLocation PLANET_WAVES_METEOR_SHOWER = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/planet_waves/meteor_shower.png");
     public static final ResourceLocation PLANET_WAVES_BIG_METEOR = new ResourceLocation(Roundabout.MOD_ID,
@@ -614,6 +621,10 @@ public class StandIcons {
             "textures/gui/icons/planet_waves/grab.png");
     public static final ResourceLocation PLANET_WAVES_COSMIC_ICON= new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/planet_waves/cosmic_icon.png");
+    public static final ResourceLocation PLANET_WAVES_METEOR_GRIEFING= new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/planet_waves/meteor_griefing_on.png");
+    public static final ResourceLocation PLANET_WAVES_METEOR_GRIEFING_OFF= new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/planet_waves/meteor_griefing_off.png");
 
 
     public static final ResourceLocation JJF_NORMAL_GRAVITY_ICON = new ResourceLocation(Roundabout.MOD_ID,
@@ -1347,6 +1358,8 @@ public class StandIcons {
             "textures/gui/icons/powers/spin/wb_surface_throw.png");
     public static final ResourceLocation WB_MOB_THROW = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/powers/spin/wb_mob_throw.png");
+    public static final ResourceLocation WB_AIM_THROW = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/wb_machine_gun_throw.png");
     public static final ResourceLocation SPIN_THROW_MENU = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/powers/spin/throw_menu.png");
     public static final ResourceLocation WB_THROW_MENU = new ResourceLocation(Roundabout.MOD_ID,

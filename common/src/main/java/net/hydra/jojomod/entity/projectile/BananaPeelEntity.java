@@ -1,16 +1,22 @@
 package net.hydra.jojomod.entity.projectile;
 
-import net.hydra.jojomod.access.IEntityAndData;
+import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.ModItems;
+import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -22,26 +28,117 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class BananaPeelEntity extends ThrowableItemProjectile {
+    // will make a config option at some point
+    public static final int MAXIMUM_TICKS_BEFORE_SLIPPABLE = 10;
+
+    private int ticksUntilSlippable = MAXIMUM_TICKS_BEFORE_SLIPPABLE;
+
     public BananaPeelEntity(EntityType<? extends ThrowableItemProjectile> $$0, Level $$1) {
         super($$0, $$1);
     }
 
     @Override
     public void tick() {
+        Vec3 ogDelta = getDeltaMovement();
+        Vec3 ogPos = getPosition(1);
         super.tick();
-        VoxelShape collider = level().getBlockState(blockPosition()).getCollisionShape(level(), blockPosition());
-        if (!collider.isEmpty() && !collider.bounds().contains(getX(), getY(), getZ())) {
-            Vec3 pos = new Vec3(blockPosition().getCenter().x(),
-                    blockPosition().getY() + level().getBlockState(blockPosition()).getCollisionShape(level(),
-                            blockPosition()).max(Direction.Axis.Y), blockPosition().getCenter().z());
-            setPos(pos);
-            setDeltaMovement(Vec3.ZERO);
+        setPos(ogPos);
+        setDeltaMovement(ogDelta);
+        HitResult $$0 = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
+        if ($$0.getType() == HitResult.Type.BLOCK) {
+            BlockPos $$2 = ((BlockHitResult)$$0).getBlockPos();
+            BlockState $$3 = this.level().getBlockState($$2);
+            if ($$3.is(Blocks.NETHER_PORTAL)) {
+                this.handleInsidePortal($$2);
+            } else if ($$3.is(Blocks.END_GATEWAY)) {
+                BlockEntity $$4 = this.level().getBlockEntity($$2);
+                if ($$4 instanceof TheEndGatewayBlockEntity && TheEndGatewayBlockEntity.canEntityTeleport(this)) {
+                    TheEndGatewayBlockEntity.teleportEntity(this.level(), $$2, $$3, this, (TheEndGatewayBlockEntity)$$4);
+                }
+            }
+        }
+
+        boolean isGrounded = false;
+        Vec3 $$5 = this.getDeltaMovement();
+        Vec3 collisionVec = $$5.add(getPosition(1));
+        BlockHitResult hitResult = level().clip(
+                new ClipContext(getPosition(1), getPosition(1).add($$5), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this));
+        if (hitResult.getType() == HitResult.Type.BLOCK) {
+            isGrounded = true;
+            collisionVec = hitResult.getLocation();
+        }
+        double $$6 = collisionVec.x();
+        double $$7 = collisionVec.y();
+        double $$8 = collisionVec.z();
+        float $$11;
+        if (this.isInWater()) {
+            for (int $$9 = 0; $$9 < 4; $$9++) {
+                this.level().addParticle(ParticleTypes.BUBBLE, $$6 - $$5.x * 0.25, $$7 - $$5.y * 0.25, $$8 - $$5.z * 0.25, $$5.x, $$5.y, $$5.z);
+            }
+
+            $$11 = 0.8F;
+        } else {
+            $$11 = 0.99F;
+        }
+
+        this.setDeltaMovement(collisionVec.subtract(getPosition(1)).scale((double)$$11));
+        if (!this.isNoGravity()) {
+            Vec3 $$13 = this.getDeltaMovement().subtract(0, this.getGravity(), 0);
+            if (level().clip(
+                    new ClipContext(getPosition(1), getPosition(1).add($$13), ClipContext.Block.COLLIDER,
+                            ClipContext.Fluid.ANY, this)).getType() != HitResult.Type.BLOCK) {
+                setDeltaMovement($$13);
+            }
+            else {
+                isGrounded = true;
+                setDeltaMovement(Vec3.ZERO);
+            }
+        }
+
+        this.setPos($$6, $$7, $$8);
+
+        setOnGround(isGrounded);
+        if (!isGrounded) {
+            ticksUntilSlippable = MAXIMUM_TICKS_BEFORE_SLIPPABLE;
+        }
+        else if (ticksUntilSlippable > 0) {
+            ticksUntilSlippable--;
+        }
+        else {
+            List<Entity> toSlip = level().getEntities(this, getBoundingBox(), this::canSlipEntity);
+            toSlip.forEach(this::slipEntity);
+            if (!toSlip.isEmpty()) {
+                discard();
+            }
         }
     }
 
-    @Override
     protected @NotNull Item getDefaultItem() {
         return ModItems.BANANA_PEEL;
+    }
+
+    public void slipEntity(Entity ent) {
+        List<Entity> slipped = new ArrayList<>();
+        ent.getPassengersAndSelf().forEach(slipped::add);
+        ent.unRide();
+        Vec3 deltaMovement = ent.getDeltaMovement();
+        for (Entity slipEnt : slipped) {
+            Vec3 slipMovement = new Vec3(deltaMovement.x * -4, 0.25, deltaMovement.z * -4);
+            slipEnt.setDeltaMovement(slipMovement);
+            slipEnt.fallDistance += 1;
+        }
+    }
+
+    private boolean canSlipEntity(Entity ent) {
+        return ent instanceof LivingEntity
+                && !(ent instanceof Player PE && PE.isCrouching())
+                && ent.onGround()
+                && onGround()
+                && getDeltaMovement().equals(Vec3.ZERO)
+                && !MainUtil.isBossMob(ent);
     }
 }

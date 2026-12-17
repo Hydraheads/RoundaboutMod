@@ -75,7 +75,9 @@ public class TuskNailEntity extends AbstractArrow {
         REDUCED = (byte) 2,
         GOLDEN = (byte) 3,
         WALL_BREAKER = (byte) 4,
-        REFLECTED = (byte) 5;
+        REFLECTED = (byte) 5,
+        BARRAGE_SHOT = (byte) 6,
+        HOLE_SHOT = (byte) 7;
 
 
     private static final EntityDataAccessor<Integer> ROUNDABOUT$ACT = SynchedEntityData.defineId(TuskNailEntity.class, EntityDataSerializers.INT);
@@ -116,8 +118,15 @@ public class TuskNailEntity extends AbstractArrow {
         return this.getAct() == 1 && this.life > 7;
     }
 
+    private boolean isWallPiercing() {
+        return this.getAct() == 4 && this.getExtra() == BARRAGE_SHOT;
+    }
+    private boolean isDeathPunchHole() {
+        return this.getAct() == 4 && this.getExtra() == HOLE_SHOT;
+    }
+
     public void tick() {
-        boolean b = this.getAct() == 4 && this.getExtra() != WALL_BREAKER;
+        boolean b = isWallPiercing();
         this.noPhysics = b;
         super.tick();
         if (b) {this.noPhysics = false;}
@@ -209,14 +218,16 @@ public class TuskNailEntity extends AbstractArrow {
                     30, 0.2, 0.05, 0.2, 0.3);
 
 
-            if (this.getAct() == 2 || this.getAct() == 3) {
+            if (this.getAct() != 1) {
                 if (!this.isInWater()) {
-                    createHole($$0);
+                    if (this.getExtra() != WALL_BREAKER) {
+                        createHole($$0);
+                    }
                     if (this.getExtra() == GOLDEN) {
                         radialExplosion(null);
                     }
 
-                    if (this.getOwner() != null && ((StandUser)this.getOwner()).roundabout$getUniqueStandModeToggle()) {
+                    if (this.getOwner() != null && ((StandUser)this.getOwner()).roundabout$getUniqueStandModeToggle() && this.getAct() != 4) {
                         BlockState blockState = this.level().getBlockState($$0.getBlockPos());
                         if  (MainUtil.isDestructible(this.level(),$$0.getBlockPos(),blockState)) {
                             this.level().destroyBlock($$0.getBlockPos(),false,this.getOwner());
@@ -244,13 +255,24 @@ public class TuskNailEntity extends AbstractArrow {
     private TuskHoleEntity createHole(BlockHitResult bhr, Vec3 pos) {
         if (this.getOwner() instanceof LivingEntity LE && bhr != null) {
             TuskHoleEntity tuskHoleEntity = new TuskHoleEntity(this.level(), LE);
-            if (this.getExtra() == GOLDEN) {tuskHoleEntity.setLifeSpan(150);}
+            tuskHoleEntity.setLifeSpan(this.getExtra() == GOLDEN ? 150 : 60);
             if(bhr != null) {
                 Direction dir = bhr.getDirection();
                 if (dir != Direction.DOWN && dir != Direction.UP) {
                     tuskHoleEntity.setClinging(dir);
                     pos = tuskHoleEntity.alignToDirection(pos, dir);
                 }
+            }
+            if (this.isDeathPunchHole() && this.getOwner() instanceof LivingEntity le && ((StandUser)le).roundabout$getStandPowers() instanceof PowersTusk PT ) {
+                tuskHoleEntity.setDeathPunch(true);
+                PT.deathHole = tuskHoleEntity;
+                PT.setActivePower(PowersTusk.DEATH_HOLE);
+                PT.setAttackTimeDuring(0);
+                if (PT.getSelf() instanceof Player P) {
+                    S2CPacketUtil.sendActivePowerPacket(P,PowersTusk.DEATH_HOLE);
+                    S2CPacketUtil.sendIntPowerDataPacket(P,PowersTusk.DEATH_PUNCH,this.getId());
+                }
+                tuskHoleEntity.setLifeSpan(60);
             }
             tuskHoleEntity.setPos(pos);
             this.level().addFreshEntity(tuskHoleEntity);
@@ -304,7 +326,8 @@ public class TuskNailEntity extends AbstractArrow {
                             } else if (this.getAct() == 4 && getExtra() != WALL_BREAKER) {
                                 MainUtil.takeUnresistableKnockbackWithY(ent,0.05F,0,-1,0);
                                 if (ent instanceof Mob && !MainUtil.isBossMob(ent) && !MainUtil.getReducedDamage(ent)) {
-                                    ((StandUser)ent).roundabout$setDazed((byte) 2);
+                                    ((StandUser)ent).roundabout$setDazed((byte) 20);
+                                    MainUtil.takeUnresistableKnockbackWithY(ent,0,0,1,0);
                                 }
                             }
 
@@ -331,7 +354,7 @@ public class TuskNailEntity extends AbstractArrow {
                             }
                         }
 
-                        if (this.getAct() == 4 && this.getExtra() != WALL_BREAKER) {
+                        if (this.isDeathPunchHole()) {
                             PT.punchOfDeath(this,$$0.getEntity());
                         }
 
