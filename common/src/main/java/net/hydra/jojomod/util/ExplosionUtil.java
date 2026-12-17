@@ -18,6 +18,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrownEnderpearl;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -229,19 +230,30 @@ public class ExplosionUtil {
 			if (dist2 <= explosionDistance) {
 				boolean shouldDrop = (useTool && causer instanceof Player PL && canMineWithAnyInventoryTool(PL, info, true)) && level.getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING_OBTAINMENT);
 
-				destroyBlockHandled(level, pos, shouldDrop, causer);
+				destroyBlockHandled(level, pos, shouldDrop, causer, location);
 			}
 		}
 	}
 
-	public static void destroyBlockHandled(Level level, BlockPos $$0, boolean $$1, @Nullable Entity $$2) {
+	public static void destroyBlockHandled(Level level, BlockPos $$0, boolean $$1, @Nullable Entity $$2, BlockPos origin) {
 		if ($$2 instanceof Player p) {
 			if (
 					!level.mayInteract(p, $$0)
 			) {
 				return;
 			}
+
+			if (ClientNetworking.getAppropriateConfig().killerQueenSettings.experimentalAntiClaimBypassingSystem) {
+				Vec3 target = $$0.getCenter();
+				Vec3 start = target.add(0, -0.25, 0);
+
+				BlockHitResult result = level.clip(new ClipContext(start, target, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+
+				if (!MainUtil.canPlaceOnClaim(p, result)){ return; }
+			}
 		}
+
+
 
 		BlockState $$4 = level.getBlockState($$0);
 		if (!$$4.isAir()) {

@@ -104,6 +104,10 @@ public class PowersKillerQueen extends NewPunchingStand {
     @Override public boolean canUseStandArrow() { return !canBitesTheDust(); }
 	@Override public boolean shouldStandArrowShake() { return !canBitesTheDust() && this.canExecuteMoveWithLevel(this.getBitesTheDustLevel()); }
 
+    private static Config.KillerQueenSettings getConfigs() {
+        return ClientNetworking.getAppropriateConfig().killerQueenSettings;
+    }
+
 	private static final byte
 		PLANTED=53,
 		DETONATE=54,
@@ -4873,9 +4877,12 @@ public class PowersKillerQueen extends NewPunchingStand {
             Vec3 vPos = Vec3.ZERO;
             Level level = this.getSelf().level();
 
+            boolean stopBecauseOfClaims = ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims
+                    && !ClientNetworking.getAppropriateConfig().killerQueenSettings.experimentalAntiClaimBypassingSystem;
+
             boolean canDestroyBlocks = isBlockDestructionEnabled() &&
                     ClientNetworking.getAppropriateConfig().killerQueenSettings.blocksDestruction &&
-                    !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims &&
+                    !stopBecauseOfClaims &&
                     level.getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING) &&
                     this.getSelf() instanceof Player && MainUtil.getIsGamemodeApproriateForGrief(self);
 
