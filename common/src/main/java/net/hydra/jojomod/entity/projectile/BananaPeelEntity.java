@@ -1,11 +1,13 @@
 package net.hydra.jojomod.entity.projectile;
 
 import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -42,20 +44,16 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
         setPos(ogPos);
         setDeltaMovement(ogDelta);
         HitResult $$0 = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
-        boolean $$1 = false;
         if ($$0.getType() == HitResult.Type.BLOCK) {
             BlockPos $$2 = ((BlockHitResult)$$0).getBlockPos();
             BlockState $$3 = this.level().getBlockState($$2);
             if ($$3.is(Blocks.NETHER_PORTAL)) {
                 this.handleInsidePortal($$2);
-                $$1 = true;
             } else if ($$3.is(Blocks.END_GATEWAY)) {
                 BlockEntity $$4 = this.level().getBlockEntity($$2);
                 if ($$4 instanceof TheEndGatewayBlockEntity && TheEndGatewayBlockEntity.canEntityTeleport(this)) {
                     TheEndGatewayBlockEntity.teleportEntity(this.level(), $$2, $$3, this, (TheEndGatewayBlockEntity)$$4);
                 }
-
-                $$1 = true;
             }
         }
 
@@ -82,9 +80,8 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
             $$11 = 0.99F;
         }
 
-        this.setOnGround(isGrounded);
         this.setDeltaMovement(collisionVec.subtract(getPosition(1)).scale((double)$$11));
-        if (!this.isNoGravity() && !onGround()) {
+        if (!this.isNoGravity()) {
             Vec3 $$13 = this.getDeltaMovement().subtract(0, this.getGravity(), 0);
             if (level().clip(
                     new ClipContext(getPosition(1), getPosition(1).add($$13), ClipContext.Block.COLLIDER,
@@ -92,15 +89,15 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
                 setDeltaMovement($$13);
             }
             else {
+                isGrounded = true;
                 setDeltaMovement(Vec3.ZERO);
             }
         }
 
         this.setPos($$6, $$7, $$8);
 
-        if (level().isClientSide) {
-            setOnGround(getDeltaMovement().equals(Vec3.ZERO));
-        }
+        setOnGround(isGrounded);
+
         List<Entity> toSlip = level().getEntities(this, getBoundingBox(), this::canSlipEntity);
         toSlip.forEach(this::slipEntity);
         if (!toSlip.isEmpty()) {
@@ -113,12 +110,22 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
     }
 
     public void slipEntity(Entity ent) {
-        // it will do things here
+        List<Entity> slipped = new ArrayList<>();
+        ent.getPassengersAndSelf().forEach(slipped::add);
+        ent.unRide();
+        Vec3 deltaMovement = ent.getDeltaMovement();
+        for (Entity slipEnt : slipped) {
+            Vec3 slipMovement = new Vec3(deltaMovement.x * -4, 0.25, deltaMovement.z * -4);
+            slipEnt.setDeltaMovement(slipMovement);
+            // ((StandUser) slipEnt).roundabout$setRestrainedTicks((int) (slipMovement.length() * 100));
+        }
     }
 
     private boolean canSlipEntity(Entity ent) {
-        return ent instanceof LivingEntity && !(ent instanceof Player PE && PE.isCrouching())
-                && new Vec3(ent.getDeltaMovement().x(), 0, ent.getDeltaMovement().z()).length() > 0
-                && ent.onGround() && onGround() && !MainUtil.isBossMob(ent);
+        return ent instanceof LivingEntity
+                && !(ent instanceof Player PE && PE.isCrouching())
+                && ent.onGround()
+                && onGround()
+                && !MainUtil.isBossMob(ent);
     }
 }
