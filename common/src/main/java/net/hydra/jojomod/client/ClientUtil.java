@@ -158,6 +158,9 @@ public class ClientUtil {
         }
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null){
+            if (((StandUser)player).roundabout$isClashing()){
+                C2SPacketUtil.trySingleBytePacket(PacketDataIndex.ARE_WE_CLASHIIIING_ARE_WE_THERE_YET);
+            }
             if (!canRenderWorldMerge()){
                 D4CTickStart = player.tickCount;
             } else {
@@ -565,6 +568,19 @@ public class ClientUtil {
                     }
                 }
             }
+    }
+
+    public static void preRenderPWMeteor(PWMeteorEntity ent, double $$1, double $$2, double $$3, float $$4, PoseStack pose, MultiBufferSource $$6){
+        if (((TimeStop)ent.level()).inTimeStopRange(ent)){
+            $$4 = 0;
+        }
+        ent.transformPWMeteor(ent);
+    }
+    public static void preRenderPWBigMeteor(PWBigMeteorEntity ent, double $$1, double $$2, double $$3, float $$4, PoseStack pose, MultiBufferSource $$6){
+        if (((TimeStop)ent.level()).inTimeStopRange(ent)){
+            $$4 = 0;
+        }
+        ent.transformPWBigMeteor(ent);
     }
 
 

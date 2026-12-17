@@ -515,6 +515,27 @@ public abstract class ConfigManager {
                 }
             }
         }
+        if (getAdvancedConfig().spinEffectSwapv1 != null) {
+            MainUtil.SPIN_EFFECT_SWAP.clear();
+            for (String entry : getAdvancedConfig().spinEffectSwapv1) {
+                try {
+                    String[] split = entry.split(":");
+                    if (split.length != 4) {
+                        Roundabout.LOGGER.warn("Invalid Spin Effect Swap entry: {}", entry);
+                        continue;
+                    }
+                    ResourceLocation effect1id = new ResourceLocation(split[0],split[1]);
+                    ResourceLocation effect2id = new ResourceLocation(split[2],split[3]);
+                    MobEffect effect1 = BuiltInRegistries.MOB_EFFECT.get(effect1id);
+                    MobEffect effect2 = BuiltInRegistries.MOB_EFFECT.get(effect2id);
+                    MainUtil.SPIN_EFFECT_SWAP.put(effect1, effect2);
+                    MainUtil.SPIN_EFFECT_SWAP.put(effect2, effect1);
+                }
+                catch (Exception e) {
+                    Roundabout.LOGGER.error("Failed to parse Spin Effect Swap entry '{}'", entry, e);
+                }
+            }
+        }
     }
     public static void loadThrownItemDestructionBlacklist()
     {

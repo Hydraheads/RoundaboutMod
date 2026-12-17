@@ -4507,7 +4507,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     /** Prevent you from hearing every hit in a rush */
     @Inject(method = "playHurtSound", at = @At(value = "HEAD"), cancellable = true, require = 0)
     protected void roundabout$PlayHurtSound(DamageSource $$0, CallbackInfo ci) {
-        if (this.roundabout$isDazed() || $$0.is(ModDamageTypes.STAND_RUSH)) {
+        if (this.roundabout$isDazed() || $$0.is(ModDamageTypes.STAND_RUSH) || $$0.is(ModDamageTypes.GER_STAND)) {
             ci.cancel();
         }
     }

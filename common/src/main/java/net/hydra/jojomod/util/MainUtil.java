@@ -269,6 +269,8 @@ public class MainUtil {
     public static final Map<Item, Boolean> GOLD_EXPERIENCE_IS_BABY = new HashMap<>();
     public static final List<Item> GOLD_EXPERIENCE_DISGUISE_ITEMS = new ArrayList<>();
 
+    public static final Map<MobEffect, MobEffect> SPIN_EFFECT_SWAP = new HashMap<>();
+
     public static final Map<Item, List<MobEffect>> foodCuresThat = new HashMap<>();
     public static final Map<Item, List<MobEffect>> foodAddsThat = new HashMap<>();
     public static final Map<Item, List<String>> specialFoodRemoves = new HashMap<>();
@@ -3046,7 +3048,8 @@ public class MainUtil {
                 || value.equals(ModEffects.STITCHED)
                 || value.equals(ModEffects.HAZE_VIRUS)
                 || value.equals(ModEffects.INFINITE_SPIN)
-                || value.equals(ModEffects.RECONSTRUCTION);
+                || value.equals(ModEffects.RECONSTRUCTION)
+                || value.equals(ModEffects.ATAXIA);
     }
 
     public static boolean hidesPotionEffectSwirl(MobEffect value) {
@@ -4155,6 +4158,12 @@ public class MainUtil {
                     pgs.summonPunchTicks = 0;
                 }
             }
+        } else if (context == PacketDataIndex.ARE_WE_CLASHIIIING_ARE_WE_THERE_YET) {
+            if (player != null) {
+                if (!((StandUser)player).roundabout$getStandPowers().isClashing()){
+                    ((StandUser)player).roundabout$getStandPowers().endClash2();
+                }
+            }
         }
     }
 
@@ -4541,6 +4550,12 @@ public class MainUtil {
                         S2CPacketUtil.beamVampireData(player);
                     }
                 }
+            }
+        } else if (context == PacketDataIndex.DIVE_DOWN) {
+
+            if (((StandUser) player).roundabout$getStandPowers() instanceof
+                    PowersDiverDown ps){
+                ps.completeDive2(player.level().getEntity(data));
             }
         }
     }

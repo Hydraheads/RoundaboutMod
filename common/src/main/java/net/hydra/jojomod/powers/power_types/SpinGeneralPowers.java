@@ -11,18 +11,12 @@ import net.hydra.jojomod.entity.AirLensEntity;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.SpinDashVibrationEntity;
 import net.hydra.jojomod.entity.UnburnableProjectile;
-import net.hydra.jojomod.entity.projectile.GasolineCanEntity;
-import net.hydra.jojomod.entity.projectile.GasolineSplatterEntity;
-import net.hydra.jojomod.entity.projectile.SteelBallEntity;
-import net.hydra.jojomod.entity.projectile.WreckingBallEntity;
+import net.hydra.jojomod.entity.projectile.*;
 import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.index.*;
-import net.hydra.jojomod.event.powers.DamageHandler;
-import net.hydra.jojomod.event.powers.StandPowers;
-import net.hydra.jojomod.event.powers.StandUser;
-import net.hydra.jojomod.event.powers.TimeStop;
+import net.hydra.jojomod.event.powers.*;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.item.SteelBallItem;
 import net.hydra.jojomod.item.WreckingBallItem;
@@ -43,6 +37,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -55,11 +50,15 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.GameEventTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
 import net.minecraft.world.entity.projectile.Fireball;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
@@ -70,6 +69,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.*;
 import net.minecraft.world.phys.*;
 import org.joml.Vector2i;
+import org.joml.Vector3f;
 
 import java.util.*;
 
@@ -88,7 +88,9 @@ public class SpinGeneralPowers extends GeneralPowers {
             SET_BOOMERANG_HOLD = 62,
             SPIN_FLATTEN = 63,
             TOGGLE_FLATTEN_SENSOR = 64,
-            THROW_CONFIG = 65;
+            THROW_CONFIG = 65,
+            BACKFLIP = 66,
+            SPIN_HARDENING = 67;
 
     // steel ball throw types
     // for the purposes of wrecking ball, STRAIGHT is the surface throw, BOOMERANG is mob throw, SPIRAL is minigun throw
@@ -127,6 +129,35 @@ public class SpinGeneralPowers extends GeneralPowers {
     private static final float SPIN_DASH_STRENGTH = 0.52F;
     private final int[] spinDashCooldowns = new int[MAX_SPIN_DASH_CHARGES];
     private int spinDashSpamDelay = 0;
+
+    // for spin backflip
+    private static final int SPIN_BACKFLIP_DURATION_TICKS = 16;
+    public static final Vector3f SPIN_PARTICLE_COLOR = new Vector3f(0.32F, 0.72F, 0.28F);
+    private static final int AIR_AIM_HOLD_TICKS = 20;
+    private static final int AIR_AIM_RAMP_TICKS = 14;
+    private static final int AIR_AIM_DURATION_TICKS = AIR_AIM_HOLD_TICKS + AIR_AIM_RAMP_TICKS;
+    private int airAimTicks = 0;
+    private Vec3 airAimVel = Vec3.ZERO;
+    private boolean wasAirAiming = false;
+    private boolean backflipAirborne = false;
+    private int backflipGraceTicks = 0;
+
+    // for spin hardening & debuff shift
+    private static final int SPIN_HARDENING_DURATION_TICKS = 10;
+    private static final double SPIN_HARDENING_DEFLECT_RANGE = 2.0D;
+    private static final int EFFECT_SWAP_WINDOW_TICKS = 40; // 2 seconds
+    private static final int CLIENT_SWAP_IGNORE_TICKS = 10;
+
+    private int hardeningTicks = 0;
+    private final Map<MobEffect, Integer> recentSwapEffects = new HashMap<>();
+    private final Map<MobEffect, EffectSnapshot> lastSeenEffects = new HashMap<>();
+    private final Map<MobEffect, Integer> clientSwapIgnoreTicks = new HashMap<>();
+
+    private record EffectSnapshot(int duration, int amplifier) {}
+
+    private static Map<MobEffect, MobEffect> getEffectSwap() {
+        return MainUtil.SPIN_EFFECT_SWAP;
+    }
 
     // for paths icons
     private static final int PATH_START_X = 80;
@@ -170,6 +201,110 @@ public class SpinGeneralPowers extends GeneralPowers {
 
     @Override
     public void tickPower() {
+        // spin hardening i guess
+        if (this.hardeningTicks > 0) {
+            this.self.setSprinting(false);
+            Vec3 vel = this.self.getDeltaMovement();
+            this.self.setDeltaMovement(0.0D, Math.min(vel.y, 0.0D), 0.0D);
+            this.self.xxa = 0.0F;
+            this.self.zza = 0.0F;
+            this.self.hasImpulse = true;
+
+            if (!this.self.level().isClientSide()) {
+                deflectNearbyProjectiles();
+            }
+            this.hardeningTicks--;
+            if (this.hardeningTicks <= 0 && this.getActivePower() == SPIN_HARDENING) {
+                this.setPowerNone();
+            }
+        }
+        updateRecentSwapEffects();
+        // backflip stuff wow
+        if (this.getActivePower() == BACKFLIP) {
+            if (this.attackTimeDuring > 2 && this.self.onGround()) {
+                this.self.fallDistance = Math.max(0.0F, this.self.fallDistance - 8.0F);
+                this.setPowerNone();
+            } else if (this.attackTimeDuring <= SPIN_BACKFLIP_DURATION_TICKS) {
+                if (isPacketPlayer() && !this.self.onGround()) {
+                    float yawRad = this.self.getYRot() * ((float) Math.PI / 180.0F);
+                    Vec3 arcPull = new Vec3(-Mth.sin(yawRad) * 0.032D, 0.0D, Mth.cos(yawRad) * 0.032D);
+                    Direction gravD = ((IGravityEntity) this.self).roundabout$getGravityDirection();
+                    if (gravD != Direction.DOWN) {
+                        arcPull = RotationUtil.vecPlayerToWorld(arcPull, gravD);
+                    }
+                    this.self.setDeltaMovement(this.self.getDeltaMovement().add(arcPull));
+                    this.self.hasImpulse = true;
+                }
+                if (!this.self.level().isClientSide()) {
+                    DustParticleOptions spinDust = new DustParticleOptions(SPIN_PARTICLE_COLOR, 1.0F);
+                    double spinAngle = this.attackTimeDuring * 0.9D;
+                    sendParticlesIfPossible(this.self.level(), spinDust,
+                            this.self.getX() + Math.cos(spinAngle) * 0.55D,
+                            this.self.getY() + 0.4D,
+                            this.self.getZ() + Math.sin(spinAngle) * 0.55D,
+                            1, 0.02D, 0.02D, 0.02D, 0.01D);
+                }
+            } else {
+                this.setPowerNone();
+            }
+        }
+
+        if (this.backflipGraceTicks > 0) {
+            this.backflipGraceTicks--;
+        }
+        // I know the docs said to slow you down while falling, but the breath of the wild aiming is cooler.
+        if (this.self.isInWater()
+                || this.self.isInLava()
+                || (this.self instanceof Player p && p.getAbilities().flying)) {
+            this.airAimTicks = 0;
+            this.airAimVel = Vec3.ZERO;
+            this.wasAirAiming = false;
+            this.backflipAirborne = false;
+            this.backflipGraceTicks = 0;
+        } else if (this.self.onGround()) {
+            this.airAimTicks = 0;
+            this.airAimVel = Vec3.ZERO;
+            this.wasAirAiming = false;
+            if (this.backflipGraceTicks <= 0) {
+                this.backflipAirborne = false;
+            }
+        } else if (this.backflipAirborne && isBallSpinning()) {
+            if (!this.wasAirAiming) {
+                this.airAimVel = this.self.getDeltaMovement();
+                this.wasAirAiming = true;
+            }
+
+            if (this.airAimTicks < AIR_AIM_DURATION_TICKS) {
+                this.airAimTicks++;
+                float timeScale;
+                if (this.airAimTicks <= AIR_AIM_HOLD_TICKS) {
+                    timeScale = 0.05F;
+                } else {
+                    float rampProgress = (float) (this.airAimTicks - AIR_AIM_HOLD_TICKS) / AIR_AIM_RAMP_TICKS;
+                    timeScale = Mth.lerp(rampProgress * rampProgress * rampProgress, 0.05F, 1.0F);
+                }
+
+                Vec3 gravStep = new Vec3(0.0D, -0.08D * timeScale, 0.0D);
+                Direction gravD = ((IGravityEntity) this.self).roundabout$getGravityDirection();
+                if (gravD != Direction.DOWN) {
+                    gravStep = RotationUtil.vecPlayerToWorld(gravStep, gravD);
+                }
+
+                double drag = Mth.lerp(timeScale, 1.0D, 0.96D);
+                this.airAimVel = this.airAimVel.add(gravStep).scale(drag);
+
+                this.self.setDeltaMovement(this.airAimVel.scale(timeScale));
+                this.self.fallDistance *= timeScale;
+            }
+        } else if (this.wasAirAiming) {
+
+            if (this.airAimTicks < AIR_AIM_DURATION_TICKS) {
+                this.self.setDeltaMovement(this.airAimVel);
+            }
+            this.wasAirAiming = false;
+            // prevents aiming to slow down twice in a row
+            this.backflipAirborne = false;
+        }
         super.tickPower();
 
         // tick independent dash charge timers on both sides
@@ -294,6 +429,10 @@ public class SpinGeneralPowers extends GeneralPowers {
                 case SKILL_3_NORMAL -> {
                     tryToDashClient();
                 }
+                // backflip
+                case SKILL_3_CROUCH -> {
+                    tryBackflipClient();
+                }
                 // air lens
                 case SKILL_4_CROUCH -> {
                     tryAirDistortion();
@@ -360,6 +499,12 @@ public class SpinGeneralPowers extends GeneralPowers {
         if (move == SPIN_FLATTEN) {
             executeSpinFlatten();
         }
+        if (move == BACKFLIP) {
+            return executeBackflip();
+        }
+        if (move == SPIN_HARDENING) {
+            return executeSpinHardening();
+        }
         return super.setPowerOther(move, lastMove);
     }
 
@@ -396,6 +541,359 @@ public class SpinGeneralPowers extends GeneralPowers {
         }
         return super.isServerControlledCooldown(num);
     }
+
+    @Override
+    public float inputSpeedModifiers(float basis) {
+        if (hardeningTicks > 0) {
+            return 0.2f;
+        }
+        return super.inputSpeedModifiers(basis);
+    }
+
+    // for spin hardening start
+
+    private boolean executeSpinHardening() {
+        if (this.self.level().isClientSide()) {
+            return false;
+        }
+
+        boolean isCreative = this.self instanceof Player player && player.isCreative();
+        if (!this.self.onGround()
+                || inFlattenMode()
+                || this.hardeningTicks > 0
+                || ((TimeStop) this.self.level()).CanTimeStopEntity(this.self)
+                || this.getStandUserSelf().roundabout$isPossessed()
+                || (!isCreative && !consumeSpinDashCharge())) {
+            return false;
+        }
+
+        cancelConsumableItem(this.getSelf());
+
+        if (swapActiveDebuffs()) {
+            playSoundIfPossible(this.self.level(), null, this.self.blockPosition(),
+                    SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9F, 1.15F);
+            this.setPowerNone();
+            return true;
+        }
+
+        this.setActivePower(SPIN_HARDENING);
+        this.setAttackTimeDuring(0);
+        this.hardeningTicks = SPIN_HARDENING_DURATION_TICKS;
+
+        if (this.self.position() != null) {
+            spawnDashVibrationEntity(this.self.position());
+        }
+
+        playSoundIfPossible(this.self.level(), null, this.self.blockPosition(),
+                SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.9F, 1.25F);
+
+        return true;
+    }
+
+    // for spin harden for the user specifically
+    private void deflectNearbyProjectiles() {
+        deflectProjectilesAround(this.self);
+    }
+
+    // to be used for nerve strike
+    public static void deflectProjectilesAround(LivingEntity entity) {
+        boolean isNerveStruck = entity instanceof SpinUser su && su.roundabout$isNerveStruck();
+        AABB box = entity.getBoundingBox().inflate(SPIN_HARDENING_DEFLECT_RANGE);
+
+        List<Projectile> projectiles = entity.level().getEntitiesOfClass(Projectile.class, box,
+                proj -> !proj.isRemoved()
+                        && !proj.onGround()
+                        && !proj.noPhysics
+                        && proj.getOwner() != entity
+                        && !PowerTypes.isInADifferentExistence(entity, proj)
+                        && !(proj instanceof WreckingBallSatelliteEntity sat
+                        && (sat.isReturning() || (isNerveStruck && sat.isNerveStrikeEnabled()))));
+
+        for (Projectile proj : projectiles) {
+            Vec3 vel = proj.getDeltaMovement();
+            if (vel.length() < 0.01D) {
+                continue;
+            }
+
+            float yawOffsetDeg = (entity.getRandom().nextFloat() - 0.5F) * 110.0F;
+            float yawRad = (entity.getYRot() + yawOffsetDeg) * ((float) Math.PI / 180.0F);
+            double horizSpeed = 0.14D + entity.getRandom().nextDouble() * 0.18D;
+            double dropSpeed = -0.18D - entity.getRandom().nextDouble() * 0.16D;
+
+            Vec3 reflected = new Vec3(
+                    -Mth.sin(yawRad) * horizSpeed,
+                    dropSpeed,
+                    Mth.cos(yawRad) * horizSpeed
+            );
+            Direction gravD = ((IGravityEntity) entity).roundabout$getGravityDirection();
+            if (gravD != Direction.DOWN) {
+                reflected = RotationUtil.vecPlayerToWorld(reflected, gravD);
+            }
+
+            proj.setDeltaMovement(reflected);
+            if (proj instanceof WreckingBallSatelliteEntity sat) {
+                sat.beginReturn();
+            } else if (!(proj instanceof SteelBallEntity)) {
+                proj.setOwner(entity);
+            }
+            proj.hasImpulse = true;
+            proj.hurtMarked = true;
+
+            if (proj instanceof AbstractHurtingProjectile hurting) {
+                Vec3 powerDir = reflected.normalize().scale(0.1D);
+                hurting.xPower = powerDir.x;
+                hurting.yPower = powerDir.y;
+                hurting.zPower = powerDir.z;
+            }
+
+            double horiz = Math.sqrt(reflected.x * reflected.x + reflected.z * reflected.z);
+            proj.setYRot((float) (Mth.atan2(reflected.x, reflected.z) * (180.0D / Math.PI)));
+            proj.setXRot((float) (Mth.atan2(reflected.y, horiz) * (180.0D / Math.PI)));
+            proj.yRotO = proj.getYRot();
+            proj.xRotO = proj.getXRot();
+
+            entity.level().playSound(null, proj.blockPosition(),
+                    SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.9F, 1.45F);
+            MainUtil.sendParticlesIfPossible(entity, entity.level(), ParticleTypes.CRIT,
+                    proj.getX(), proj.getY(), proj.getZ(),
+                    6, 0.1D, 0.1D, 0.1D, 0.08D);
+        }
+    }
+
+    private boolean isSwapCandidate(MobEffect effect, MobEffectInstance active, Map<MobEffect, MobEffect> swapMap) {
+        if (active.isInfiniteDuration()) {
+            return false;
+        }
+        MobEffect replacement = swapMap.get(effect);
+        if (replacement == null || replacement == effect) {
+            return false;
+        }
+        MobEffectInstance existingReplacement = this.self.getEffect(replacement);
+        return existingReplacement == null || !existingReplacement.isInfiniteDuration();
+    }
+
+    // basically just tracks to see if any effects were added recently :thumbsup:
+    private void updateRecentSwapEffects() {
+        if (this.self == null || !this.self.isAlive()) {
+            this.recentSwapEffects.clear();
+            this.lastSeenEffects.clear();
+            this.clientSwapIgnoreTicks.clear();
+            return;
+        }
+
+        this.recentSwapEffects.entrySet().removeIf(entry -> {
+            int next = entry.getValue() - 1;
+            if (next <= 0) {
+                return true;
+            }
+            entry.setValue(next);
+            return false;
+        });
+
+        this.clientSwapIgnoreTicks.entrySet().removeIf(entry -> {
+            int next = entry.getValue() - 1;
+            if (next <= 0) {
+                return true;
+            }
+            entry.setValue(next);
+            return false;
+        });
+
+        Map<MobEffect, MobEffect> swapMap = getEffectSwap();
+        Set<MobEffect> activeNow = new HashSet<>();
+
+        for (MobEffectInstance active : this.self.getActiveEffects()) {
+            MobEffect effect = active.getEffect();
+            activeNow.add(effect);
+
+            int duration = active.getDuration();
+            int amplifier = active.getAmplifier();
+            EffectSnapshot prev = this.lastSeenEffects.get(effect);
+            boolean newlyAdded = (prev == null);
+            boolean refreshed = prev != null
+                    && !active.isInfiniteDuration()
+                    && (amplifier > prev.amplifier() || duration > prev.duration() + 1);
+
+            this.lastSeenEffects.put(effect, new EffectSnapshot(duration, amplifier));
+
+            if (newlyAdded || refreshed) {
+                if (this.clientSwapIgnoreTicks.remove(effect) != null) {
+                    continue;
+                }
+                if (isSwapCandidate(effect, active, swapMap)) {
+                    this.recentSwapEffects.put(effect, EFFECT_SWAP_WINDOW_TICKS);
+                }
+            }
+        }
+
+        this.lastSeenEffects.keySet().retainAll(activeNow);
+        this.recentSwapEffects.keySet().retainAll(activeNow);
+    }
+
+    private void predictClientSwapEffects() {
+        Map<MobEffect, MobEffect> swapMap = getEffectSwap();
+        for (MobEffectInstance active : this.self.getActiveEffects()) {
+            MobEffect effect = active.getEffect();
+            if (!this.recentSwapEffects.containsKey(effect) || !isSwapCandidate(effect, active, swapMap)) {
+                continue;
+            }
+            MobEffect replacement = swapMap.get(effect);
+            this.clientSwapIgnoreTicks.put(replacement, CLIENT_SWAP_IGNORE_TICKS);
+            this.recentSwapEffects.remove(effect);
+        }
+    }
+
+    private boolean swapActiveDebuffs() {
+        Map<MobEffect, MobEffect> swapMap = getEffectSwap();
+        List<MobEffect> toRemove = new ArrayList<>();
+        List<MobEffectInstance> toAdd = new ArrayList<>();
+
+        for (MobEffectInstance active : this.self.getActiveEffects()) {
+            MobEffect effect = active.getEffect();
+            if (!this.recentSwapEffects.containsKey(effect) || !isSwapCandidate(effect, active, swapMap)) {
+                continue;
+            }
+            MobEffect replacement = swapMap.get(effect);
+            toRemove.add(effect);
+            toAdd.add(new MobEffectInstance(
+                    replacement,
+                    active.getDuration(),
+                    active.getAmplifier(),
+                    active.isAmbient(),
+                    active.isVisible(),
+                    active.showIcon()
+            ));
+        }
+
+        if (toAdd.isEmpty()) {
+            return false;
+        }
+
+        for (MobEffect oldEffect : toRemove) {
+            this.self.removeEffect(oldEffect);
+            this.recentSwapEffects.remove(oldEffect);
+            this.lastSeenEffects.remove(oldEffect);
+        }
+        for (MobEffectInstance newInst : toAdd) {
+            this.self.addEffect(newInst);
+            MobEffectInstance actual = this.self.getEffect(newInst.getEffect());
+            if (actual != null) {
+                this.lastSeenEffects.put(newInst.getEffect(),
+                        new EffectSnapshot(actual.getDuration(), actual.getAmplifier()));
+            }
+        }
+
+        return true;
+    }
+
+    // for spin hardening end
+
+    // for backflip start
+
+    public void tryBackflipClient() {
+        boolean isCreative = this.self instanceof Player player && player.isCreative();
+        if (this.self.onGround()
+                && !inFlattenMode()
+                && !((TimeStop) this.self.level()).CanTimeStopEntity(this.self)
+                && !this.getStandUserSelf().roundabout$isPossessed()
+                && (isCreative || getAvailableSpinDashCharges() == MAX_SPIN_DASH_CHARGES)) {
+
+            if (!isCreative) {
+                Arrays.fill(this.spinDashCooldowns, SPIN_DASH_RECHARGE_TICKS);
+                this.spinDashSpamDelay = SPIN_DASH_SPAM_DELAY_TICKS;
+                syncSpinDashGlobalCooldown();
+            }
+
+            if (this.self instanceof Player p) {
+                ((IPlayerEntity) p).roundabout$setClientDodgeTime(0);
+                p.getAbilities().flying = false;
+            }
+
+            StandUser su = this.getStandUserSelf();
+            su.roundabout$setLeapTicks(su.roundabout$getMaxLeapTicks());
+            su.roundabout$setLeapIntentionally(true);
+
+            float yawRad = this.self.getYRot() * ((float) Math.PI / 180.0F);
+            Vec3 backDir = new Vec3(-Mth.sin(yawRad), 0.0D, Mth.cos(yawRad));
+
+            float upFactor = Mth.clamp(-this.self.getXRot() / 90.0F, 0.0F, 1.0F);
+            double verticalVel = Mth.lerp(upFactor, 0.72D, 1.19D);
+            double horizontalVel = Mth.lerp(upFactor, 0.92D, 0.35D);
+
+            Vec3 launchVel = new Vec3(backDir.x * horizontalVel, verticalVel, backDir.z * horizontalVel);
+            Direction gravD = ((IGravityEntity) this.self).roundabout$getGravityDirection();
+            if (gravD != Direction.DOWN) {
+                launchVel = RotationUtil.vecPlayerToWorld(launchVel, gravD);
+            }
+
+            this.self.setDeltaMovement(launchVel);
+            this.self.hasImpulse = true;
+            this.backflipAirborne = true;
+            this.backflipGraceTicks = 3;
+
+            ((StandUser) this.getSelf()).roundabout$tryPower(BACKFLIP, true);
+            tryPowerPacket(BACKFLIP);
+        }
+    }
+
+    private boolean executeBackflip() {
+        if (this.self.level().isClientSide()) {
+            return false;
+        }
+
+        boolean isCreative = this.self instanceof Player player && player.isCreative();
+        if ((!this.self.onGround() && this.self.fallDistance >= 0.5F)
+                || inFlattenMode()
+                || ((TimeStop) this.self.level()).CanTimeStopEntity(this.self)
+                || this.getStandUserSelf().roundabout$isPossessed()
+                || (!isCreative && getAvailableSpinDashCharges() < MAX_SPIN_DASH_CHARGES)) {
+            this.setPowerNone();
+            return false;
+        }
+
+        if (!isCreative) {
+            Arrays.fill(this.spinDashCooldowns, SPIN_DASH_RECHARGE_TICKS);
+            this.spinDashSpamDelay = SPIN_DASH_SPAM_DELAY_TICKS;
+            syncSpinDashGlobalCooldown();
+        }
+
+        this.setActivePower(BACKFLIP);
+        this.setAttackTimeDuring(0);
+        this.backflipAirborne = true;
+        this.backflipGraceTicks = 3;
+
+        StandUser su = this.getStandUserSelf();
+        su.roundabout$setLeapTicks(su.roundabout$getMaxLeapTicks());
+        su.roundabout$setLeapIntentionally(true);
+
+        if (this.self instanceof Player p) {
+            p.getAbilities().flying = false;
+        }
+
+        playSoundIfPossible(this.self.level(), null, this.self.blockPosition(),
+                ModSounds.ANUBIS_BACKFLIP_EVENT, SoundSource.PLAYERS, 1.0F, 1.15F);
+
+        if (!PowerTypes.isErasingTime(this.self)) {
+            DustParticleOptions spinDust = new DustParticleOptions(SPIN_PARTICLE_COLOR, 1.25F);
+            for (int i = 0; i < 16; i++) {
+                double angle = i * (Math.PI * 2.0D / 16.0D);
+                double ox = Math.cos(angle) * 0.75D;
+                double oz = Math.sin(angle) * 0.75D;
+                sendParticlesIfPossible(this.self.level(), spinDust,
+                        this.self.getX() + ox, this.self.getY() + 0.15D, this.self.getZ() + oz,
+                        1, 0.0D, 0.05D, 0.0D, 0.02D);
+            }
+        }
+
+        return true;
+    }
+
+    @Override
+    public Vector3f getLeapColor() {
+        return SPIN_PARTICLE_COLOR;
+    }
+
+    // for backflip end
 
     // for dash start
 
@@ -451,6 +949,7 @@ public class SpinGeneralPowers extends GeneralPowers {
         if (this.getSelf().onGround() && !((TimeStop) this.getSelf().level()).CanTimeStopEntity(this.getSelf())
                 && !this.getStandUserSelf().roundabout$isPossessed()
                 && !inFlattenMode()
+                && this.hardeningTicks <= 0
                 && this.spinDashSpamDelay <= 0
                 && !this.onCooldown(PowerIndex.GLOBAL_DASH)) {
 
@@ -465,6 +964,21 @@ public class SpinGeneralPowers extends GeneralPowers {
             if (options.keyDown.isDown()) forward--;
             if (options.keyLeft.isDown()) strafe++;
             if (options.keyRight.isDown()) strafe--;
+
+            // spin hardening stuff
+            if (forward == 0 && strafe == 0) {
+                if (hasShiftableDebuff()) {
+                    predictClientSwapEffects();
+                    tryPowerPacket(SPIN_HARDENING);
+                    return;
+                }
+                this.hardeningTicks = SPIN_HARDENING_DURATION_TICKS;
+                this.self.setSprinting(false);
+                this.self.setDeltaMovement(0.0D, Math.min(this.self.getDeltaMovement().y, 0.0D), 0.0D);
+                ((StandUser) this.getSelf()).roundabout$tryPower(SPIN_HARDENING, true);
+                tryPowerPacket(SPIN_HARDENING);
+                return;
+            }
 
             int degrees = (int) (this.getSelf().getYRot() % 360);
             int backwards = 0;
@@ -1482,7 +1996,11 @@ public class SpinGeneralPowers extends GeneralPowers {
                 setSkillIcon(context, x, y, 2, StandIcons.SPIN_ITEM_THROW, PowerIndex.SKILL_2);
             }
             // Ability 3 (C)
-            renderSpinDashIcon(context, x, y);
+            if (isHoldingSneak()) {
+                renderSpinDashIcon(context, x, y, StandIcons.SPIN_PLACEHOLDER);
+            } else {
+                renderSpinDashIcon(context, x, y, StandIcons.DODGE);
+            }
             // Ability 4 (V)
             if (isHoldingSneak()) {
                 setSkillIcon(context, x, y, 4, StandIcons.SPIN_AIR_DISTORTION, PowerIndex.SKILL_4_SNEAK);
@@ -1532,7 +2050,7 @@ public class SpinGeneralPowers extends GeneralPowers {
         return $$1;
     }
 
-    private void renderSpinDashIcon(GuiGraphics context, int x, int y) {
+    private void renderSpinDashIcon(GuiGraphics context, int x, int y, ResourceLocation icon) {
         int slot = 3;
         int slotX = x + (slot * 25);
         int slotY = y - 1;
@@ -1547,7 +2065,7 @@ public class SpinGeneralPowers extends GeneralPowers {
         } else {
             context.setColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
-        context.blit(StandIcons.DODGE, slotX, slotY, 0, 0, 18, 18, 18, 18);
+        context.blit(icon, slotX, slotY, 0, 0, 18, 18, 18, 18);
 
         Font renderer = Minecraft.getInstance().font;
         int segWidth = 6;
@@ -1561,7 +2079,7 @@ public class SpinGeneralPowers extends GeneralPowers {
             if (!allDepletedOrInept) {
                 RenderSystem.enableBlend();
                 context.setColor(0.62F, 0.62F, 0.62F, 0.8F);
-                context.blit(StandIcons.DODGE, segX, slotY, i * segWidth, 0, segWidth, 18, 18, 18);
+                context.blit(icon, segX, slotY, i * segWidth, 0, segWidth, 18, 18, 18);
             }
 
             float progress = 1.0F - ((float) (1 + cd) / (1 + SPIN_DASH_RECHARGE_TICKS));
@@ -1647,4 +2165,29 @@ public class SpinGeneralPowers extends GeneralPowers {
     }
 
     // icons end
+
+    // getters and setters
+
+    public float getAirAimZoomMod() {
+        if (!this.wasAirAiming || this.airAimTicks >= AIR_AIM_DURATION_TICKS) {
+            return 1.0F;
+        }
+        float minZoom = 0.84F;
+        if (this.airAimTicks <= AIR_AIM_HOLD_TICKS) {
+            return minZoom;
+        }
+        float rampProgress = (float) (this.airAimTicks - AIR_AIM_HOLD_TICKS) / AIR_AIM_RAMP_TICKS;
+        return Mth.lerp(rampProgress * rampProgress * rampProgress, minZoom, 1.0F);
+    }
+
+    public boolean hasShiftableDebuff() {
+        Map<MobEffect, MobEffect> swapMap = getEffectSwap();
+        for (MobEffectInstance instance : this.self.getActiveEffects()) {
+            MobEffect effect = instance.getEffect();
+            if (this.recentSwapEffects.containsKey(effect) && isSwapCandidate(effect, instance, swapMap)) {
+                return true;
+            }
+        }
+        return false;
+    }
 }
