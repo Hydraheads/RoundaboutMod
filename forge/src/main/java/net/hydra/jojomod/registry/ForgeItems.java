@@ -667,7 +667,8 @@ public class ForgeItems {
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersD4C(null))));
     public static final RegistryObject<Item> MAX_STAND_DISC_D4C = addToWIPTab(ITEMS.register("max_d4c_disc",
             () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersD4C(null))));
-
+    public static final RegistryObject<Item> STAND_DISC_SEX_PISTOLS = addToWIPTab(ITEMS.register("sex_pistols_disc",
+            () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersSexPistols(null))));
     public static final RegistryObject<Item> STAND_DISC_KING_NOTHING = addToWIPTab(ITEMS.register("king_nothing_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersKingNothing(null))));
 
