@@ -54,7 +54,8 @@ public class FabricItems {
             new StandDiscItem(new Item.Properties().stacksTo(1), new PowersD4C(null)));
     public static Item MAX_STAND_DISC_D4C = registerItem("max_d4c_disc",
             new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersD4C(null)));
-
+    public static Item STAND_DISC_SEX_PISTOLS = registerItem("sex_pistols_disc",
+            new StandDiscItem(new Item.Properties().stacksTo(1), new PowersSexPistols(null)));
     public static Item STAND_DISC_JUSTICE = registerItem("justice_disc",
             new StandDiscItem(new Item.Properties().stacksTo(1), new PowersJustice(null)));
     public static Item MAX_STAND_DISC_JUSTICE= registerItem("max_justice_disc",
@@ -864,9 +865,6 @@ public class FabricItems {
                         entries.accept(MAX_STAND_DISC_RATT);
                         entries.accept(STAND_DISC_KILLER_QUEEN);
                         entries.accept(MAX_STAND_DISC_KILLER_QUEEN);
-                        entries.accept(STAND_DISC_GOLD_EXPERIENCE);
-                        entries.accept(MAX_STAND_DISC_GOLD_EXPERIENCE);
-                        entries.accept(CREATIVE_STAND_DISC_GER);
                         entries.accept(STAND_DISC_PURPLE_HAZE);
                         entries.accept(MAX_STAND_DISC_PURPLE_HAZE);
                         entries.accept(STAND_DISC_WHITE_ALBUM);
@@ -890,7 +888,6 @@ public class FabricItems {
                         entries.accept(STAND_DISC_MANDOM);
                         entries.accept(STAND_DISC_20_CENTURY_BOY);
                         entries.accept(STAND_DISC_CALIFORNIA_KING_BED);
-                        entries.accept(STAND_DISC_KING_NOTHING);
                         entries.accept(STAND_DISC_LYIN_EYES);
 
                     }).build());
@@ -923,8 +920,6 @@ public class FabricItems {
                         entries.accept(KOSAKU_MASK);
                         entries.accept(KIRASAKU_MASK);
                         entries.accept(HAYATO_KAWAJIRI_MASK);
-                        entries.accept(GIORNO_MASK);
-                        entries.accept(GIORNO_BOSS_MASK);
                         entries.accept(POLPO_MASK);
                         entries.accept(MISTA_MASK);
                         entries.accept(ABBACCHIO_MASK);
@@ -982,6 +977,11 @@ public class FabricItems {
                         entries.accept(FALCON_SPAWN_EGG);
                         entries.accept(STAND_DISC_D4C);
                         entries.accept(MAX_STAND_DISC_D4C);
+                        entries.accept(STAND_DISC_GOLD_EXPERIENCE);
+                        entries.accept(MAX_STAND_DISC_GOLD_EXPERIENCE);
+                        entries.accept(CREATIVE_STAND_DISC_GER);
+                        entries.accept(GIORNO_MASK);
+                        entries.accept(GIORNO_BOSS_MASK);
                         entries.accept(STEEL_BALL);
                         entries.accept(WRECKING_BALL);
                         entries.accept(PAINTING_SPIRAL);
@@ -1011,6 +1011,8 @@ public class FabricItems {
                         entries.accept(MAX_STAND_DISC_SILVER_CHARIOT);
                         entries.accept(STAND_DISC_WHITESNAKE);
                         entries.accept(MAX_STAND_DISC_WHITESNAKE);
+                        entries.accept(STAND_DISC_KING_NOTHING);
+                        entries.accept(STAND_DISC_SEX_PISTOLS);
                         if (ClientNetworking.getAppropriateConfig().whitesnakeSettings.sightDiscStealEnabled) {
                             entries.accept(SIGHT_DISC);
                         }

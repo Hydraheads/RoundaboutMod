@@ -667,6 +667,10 @@ public class ForgeItems {
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersD4C(null))));
     public static final RegistryObject<Item> MAX_STAND_DISC_D4C = addToWIPTab(ITEMS.register("max_d4c_disc",
             () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersD4C(null))));
+    public static final RegistryObject<Item> STAND_DISC_SEX_PISTOLS = addToWIPTab(ITEMS.register("sex_pistols_disc",
+            () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersSexPistols(null))));
+    public static final RegistryObject<Item> STAND_DISC_KING_NOTHING = addToWIPTab(ITEMS.register("king_nothing_disc",
+            () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersKingNothing(null))));
 
 
 
@@ -916,13 +920,6 @@ public class ForgeItems {
     public static final RegistryObject<Item> MAX_STAND_DISC_BAD_COMPANY = addToWIPTab(ITEMS.register("max_bad_company_disc",
             () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersBadCompany(null))));
 
-    public static final RegistryObject<Item> STAND_DISC_GOLD_EXPERIENCE = addToDiscTab(ITEMS.register("gold_experience_disc",
-            () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersGoldExperience(null))));
-    public static final RegistryObject<Item> MAX_STAND_DISC_GOLD_EXPERIENCE = addToDiscTab(ITEMS.register("max_gold_experience_disc",
-            () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersGoldExperience(null))));
-    public static final RegistryObject<Item> CREATIVE_STAND_DISC_GER = addToDiscTab(ITEMS.register("creative_gold_experience_requiem_disc",
-            () -> new CreativeStandDiscItem(new Item.Properties().stacksTo(1), new PowersGER(null))));
-
     public static final RegistryObject<Item> STAND_DISC_WHITE_ALBUM = addToDiscTab(ITEMS.register("white_album_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersWhiteAlbum(null))));
     public static final RegistryObject<Item> MAX_STAND_DISC_WHITE_ALBUM = addToDiscTab(ITEMS.register("max_white_album_disc",
@@ -991,6 +988,12 @@ public class ForgeItems {
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersDiverDown(null))));
     public static final RegistryObject<Item> MAX_STAND_DISC_DIVER_DOWN = addToDiscTab(ITEMS.register("max_diver_down_disc",
             () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersDiverDown(null))));
+    public static final RegistryObject<Item> STAND_DISC_GOLD_EXPERIENCE = addToWIPTab(ITEMS.register("gold_experience_disc",
+            () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersGoldExperience(null))));
+    public static final RegistryObject<Item> MAX_STAND_DISC_GOLD_EXPERIENCE = addToWIPTab(ITEMS.register("max_gold_experience_disc",
+            () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersGoldExperience(null))));
+    public static final RegistryObject<Item> CREATIVE_STAND_DISC_GER = addToWIPTab(ITEMS.register("creative_gold_experience_requiem_disc",
+            () -> new CreativeStandDiscItem(new Item.Properties().stacksTo(1), new PowersGER(null))));
 
     public static final RegistryObject<Item> STAND_DISC_OASIS = addToWIPTab(ITEMS.register("oasis_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersOasis(null))));
@@ -1032,8 +1035,6 @@ public class ForgeItems {
     public static final RegistryObject<Item> STAND_DISC_CENTURY_BOY = addToDiscTab(ITEMS.register("20th_century_boy_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new Powers20thCenturyBoy(null))));
 
-    public static final RegistryObject<Item> STAND_DISC_KING_NOTHING = addToDiscTab(ITEMS.register("king_nothing_disc",
-            () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersKingNothing(null))));
     public static final RegistryObject<Item> STAND_DISC_CALIFORNIA_KING_BED = addToDiscTab(ITEMS.register("california_king_bed_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersCalifornia(null))));
 
@@ -1121,10 +1122,6 @@ public class ForgeItems {
             "kirasaku_mask", () -> new MaskItem(new Item.Properties().stacksTo(1), new KirasakuVisage(null))));
     public static final RegistryObject<Item> HAYATO_KAWAJIRI_MASK = addToVisageTab(ITEMS.register(
             "hayato_kawajiri_mask", () -> new MaskItem(new Item.Properties().stacksTo(1), new HayatoVisage(null))));
-    public static final RegistryObject<Item> GIORNO_MASK = addToVisageTab(ITEMS.register("giorno_mask",
-            () -> new MaskItem(new Item.Properties().stacksTo(1), new GiornoVisage(null))));
-    public static final RegistryObject<Item> GIORNO_BOSS_MASK = addToVisageTab(ITEMS.register("giorno_boss_mask",
-            () -> new MaskItem(new Item.Properties().stacksTo(1), new GiornoBossVisage(null))));
     public static final RegistryObject<Item> POLPO_MASK = addToVisageTab(ITEMS.register("polpo_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new PolpoVisage(null))));
     public static final RegistryObject<Item> NARANCIA_GHIRGA_MASK = addToVisageTab(ITEMS.register("narancia_ghirga_mask",
@@ -1141,6 +1138,10 @@ public class ForgeItems {
             () -> new MaskItem(new Item.Properties().stacksTo(1), new GhiaccioVisage(null))));
     public static final RegistryObject<Item> CIOCCOLATA_MASK = addToVisageTab(ITEMS.register("cioccolata_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new CioccolataVisage(null))));
+    public static final RegistryObject<Item> GIORNO_MASK = addToWIPTab(ITEMS.register("giorno_mask",
+            () -> new MaskItem(new Item.Properties().stacksTo(1), new GiornoVisage(null))));
+    public static final RegistryObject<Item> GIORNO_BOSS_MASK = addToWIPTab(ITEMS.register("giorno_boss_mask",
+            () -> new MaskItem(new Item.Properties().stacksTo(1), new GiornoBossVisage(null))));
     public static final RegistryObject<Item> BOSS_MASK = addToVisageTab(ITEMS.register("boss_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new BossVisage(null))));
     public static final RegistryObject<Item> DIAVOLO_MASK = addToVisageTab(ITEMS.register("diavolo_mask",
