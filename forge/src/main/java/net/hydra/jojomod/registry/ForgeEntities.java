@@ -1370,6 +1370,12 @@ public class ForgeEntities {
                             clientTrackingRange(10).
                             build(new ResourceLocation(Roundabout.MOD_ID, "bad_company_tank").toString())
             );
+    public static final RegistryObject<EntityType<BCPlane>> BAD_COMPANY_PLANE =
+            ENTITY_TYPES.register("bad_company_plane", () ->
+                    EntityType.Builder.of(BCPlane::new, MobCategory.CREATURE).sized(BCPlane.width, BCPlane.height).
+                            clientTrackingRange(10).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "bad_company_plane").toString())
+            );
     public static final RegistryObject<EntityType<PHCapsuleEntity>> PH_CAPSULE =
             ENTITY_TYPES.register("ph_capsule", () ->
                     EntityType.Builder.<PHCapsuleEntity>of(PHCapsuleEntity::new, MobCategory.MISC).
