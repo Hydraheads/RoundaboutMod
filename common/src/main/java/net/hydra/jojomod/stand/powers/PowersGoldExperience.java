@@ -3757,8 +3757,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
             if (!MainUtil.canInteractWithBlock(player, airPos)) {
                 return false;
             }
-            BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(wallPos), facing, wallPos, false);
-            if (!MainUtil.canPlaceOnClaim(player, hit)) {
+            if (ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims) {
                 return false;
             }
         }
