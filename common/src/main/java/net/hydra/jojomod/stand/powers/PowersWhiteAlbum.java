@@ -1810,7 +1810,7 @@ public class PowersWhiteAlbum extends NewDashPreset {
                 } else if (!isHoldingSneak() && activePowerPhase == 0 &&
                 getActivePower() != PowerIndex.SNEAK_ATTACK_CHARGE) {
                     this.tryPower(PowerIndex.ATTACK);
-                } else if (!prevKey) {
+                } else if (!prevKey && isHoldingSneak()) {
                     if (canAttack3()) {
                         this.tryPower(PowerIndex.SNEAK_ATTACK_CHARGE);
                         this.tryPowerPacket(PowerIndex.SNEAK_ATTACK_CHARGE);

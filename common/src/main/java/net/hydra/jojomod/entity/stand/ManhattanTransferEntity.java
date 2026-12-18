@@ -426,7 +426,7 @@ public class ManhattanTransferEntity extends StandEntity {
 
     public boolean shootHattan() {
         if (!getHeldItemManhattan().isEmpty()) {
-            if((((StandUser)this.getUser()).roundabout$getStandPowers() instanceof PowersManhattanTransfer MT && MT.cursorMode && MT.isPiloting())){
+            if(this.getUser() != null && ((StandUser)this.getUser()).roundabout$getStandPowers() instanceof PowersManhattanTransfer MT && MT.cursorMode && MT.isPiloting()){
                 MT.powerActivate(PowerContext.SKILL_2_NORMAL);
             }
 
