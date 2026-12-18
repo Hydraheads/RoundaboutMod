@@ -55,11 +55,10 @@ public class FalconEntity extends ShoulderRidingEntity implements VariantHolder<
     private static final EntityDataAccessor<Byte> ANIM = SynchedEntityData.defineId(StrayCatEntity.class,
             EntityDataSerializers.BYTE);
 
-    private final byte
-        IDLE = 0;
+    private final byte IDLE = 0;
     private final byte FLAPPING = 1;
     private final byte FLYING = 2;
-    public final byte SIT = 3;
+    private final byte SIT = 3;
 
     public Byte getAnimation() {
         return this.entityData.get(ANIM);

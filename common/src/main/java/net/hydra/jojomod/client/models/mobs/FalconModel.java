@@ -123,10 +123,10 @@ public class FalconModel<T extends FalconEntity> extends HierarchicalModel<T> im
 		animate(falcon.flyingFlapAnimation, FalconAnimations.wing_flap, pAgeInTicks);
 	}
 
-	public void renderOnShoulder(PoseStack $$0, VertexConsumer $$1, int $$2, int $$3, float $$4, float $$5, float pNetHeadYaw, float pHeadPitch, int ticks) {
+	public void renderOnShoulder(PoseStack $$0, VertexConsumer $$1, int $$2, int $$3, float $$4, float $$5, float pNetHeadYaw, float pHeadPitch, int ticks, boolean baby) {
 		this.getHead().yRot = pNetHeadYaw * ((float) Math.PI / 180F);
 		this.getHead().xRot = pHeadPitch * ((float) Math.PI / 180F);
-		if (young) {
+		if (baby) {
 			$$0.pushPose();
 			$$0.scale(0.55f, 0.55f, 0.55f);
 			$$0.translate(0.0F, 19.0f / 16.0F, 0.0F);
