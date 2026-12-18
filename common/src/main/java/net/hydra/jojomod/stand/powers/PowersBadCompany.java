@@ -181,9 +181,8 @@ public class PowersBadCompany extends NewDashPreset {
     public boolean InfantryMenBundleIsLocked() {
         return !canExecuteMoveWithLevel(getInfantryMenBundleLevel());
     }
-    public boolean TankIsLocked() {
-        return !canExecuteMoveWithLevel(getTankLevel());
-    }
+    public boolean TankIsLocked() { return !canExecuteMoveWithLevel(getTankLevel()); }
+    public boolean PlaneIsLocked() { return !canExecuteMoveWithLevel(getPlaneLevel()); }
     public boolean canUsePlane() {
         return canExecuteMoveWithLevel(getPlaneLevel());
     }
@@ -689,6 +688,30 @@ public class PowersBadCompany extends NewDashPreset {
         return false;
     }
 
+
+    private boolean detectPlaneLimit() {
+        initActiveTroops();
+        int activeSoldiers = 0;
+        for (BCTroop troop : activeTroops) {
+            if (troop instanceof BCPlane) {
+                activeSoldiers += 1;
+            }
+        }
+        if (activeSoldiers >= getAvailableHelicopter()) {
+            if (self instanceof Player PL) {
+                PL.displayClientMessage(Component.translatable("stand.bad_company.plane_limit").withStyle(ChatFormatting.DARK_GREEN), true);
+            }
+
+            return true;
+
+        }
+
+        if (self instanceof Player PL) {
+            PL.displayClientMessage(Component.translatable("stand.bad_company.total_troops.plane", (activeSoldiers + 1), getAvailableHelicopter()).withStyle(ChatFormatting.GREEN), true);
+        }
+        return false;
+    }
+
     private void summonTroop(byte id) {
         checkTotalTroopsOut();
 
@@ -703,7 +726,7 @@ public class PowersBadCompany extends NewDashPreset {
         }else if (id == BUNDLE) {
             troop = spawnSoldier(true);
         }else if (id == HELICOPTER) {
-            playStandUserOnlySoundsIfNearby(HELICOPTER_SUMMON, 8, false, false);
+            troop = spawnPlane();
         }else if (id == TANK) {
             troop = spawnTank();
         }
@@ -793,12 +816,15 @@ public class PowersBadCompany extends NewDashPreset {
             tryPosPowerPacket(PowerIndex.POWER_2_EXTRA, blockHit.getLocation());
         }
     }
+
+
     public boolean holdDownClick = false;
 
     @Override
     public void buttonInputAttack(boolean keyIsDown, Options options) {
         if (selectedTank != null) {
-            if (keyIsDown) { TankMiningClient(); }
+            if (keyIsDown && !holdDownClick) { TankMiningClient(); }
+            holdDownClick = keyIsDown;
         }
         //holdDownClick = keyIsDown;
     }
@@ -817,6 +843,21 @@ public class PowersBadCompany extends NewDashPreset {
         activeTroops.add(troop);
     }
 
+    public BCPlane spawnPlane() { return spawnPlane(true); }
+    public BCPlane spawnPlane(boolean sound) {
+        if (isClient() || detectTroopLimit(BCPlane.getTroopValue())
+                || detectPlaneLimit() || PlaneIsLocked()) { return null; }
+
+        initActiveTroops();
+        BCPlane tank = ModEntities.BAD_COMPANY_PLANE.create(self.level());
+        if (tank != null) {
+            addTroop(tank);
+            if (sound) {
+                playStandUserOnlySoundsIfNearby(HELICOPTER_SUMMON, 8, false, false);
+            }
+        }
+        return tank;
+    }
     public BCTank spawnTank() { return spawnTank(true); }
     public BCTank spawnTank(boolean sound) {
         if (isClient() || detectTroopLimit(BCTank.getTroopValue())
