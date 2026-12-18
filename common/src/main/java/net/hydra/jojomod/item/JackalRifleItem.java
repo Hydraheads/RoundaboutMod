@@ -27,11 +27,7 @@ public class JackalRifleItem extends FirearmItem implements Vanishable {
     public Item getAmmoItem() { return ModItems.SNIPER_AMMO; }
     @Override
     public int getReloadCooldown(Player player) {
-        if (player instanceof StandUser user && user.roundabout$getStandPowers() instanceof PowersSexPistols) {
-            return 10;
-        } else {
             return 20;
-        }
     }
 
     @Override

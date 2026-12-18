@@ -28,9 +28,6 @@ public class TommyGunItem extends FirearmItem implements Vanishable {
 
     @Override
     public int getReloadCooldown(Player player) {
-        if (player instanceof StandUser user && user.roundabout$getStandPowers() instanceof PowersSexPistols) {
-            return 35;
-        }
         return 70;
     }
 
