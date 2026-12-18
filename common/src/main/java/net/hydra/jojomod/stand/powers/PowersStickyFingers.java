@@ -1393,7 +1393,7 @@ public class PowersStickyFingers extends NewPunchingStand {
 
     public static final byte MASS_UNZIP = PowerIndex.POWER_2;
     public static final int MASS_UNZIP_COOLDOWN = 200;
-    public static final int MASS_UNZIP_BARRAGE_SIDE = 7;
+    public static final int MASS_UNZIP_BARRAGE_SIDE = 3;
     public static final int MASS_UNZIP_MAX_ZIPPERS = MASS_UNZIP_BARRAGE_SIDE * MASS_UNZIP_BARRAGE_SIDE;
     public static final int MASS_UNZIP_BARRAGE_TICKS = ZipperEntity.OPEN_ANIM_TICKS;
 
