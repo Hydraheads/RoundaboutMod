@@ -865,15 +865,15 @@ public class FabricItems {
                         entries.accept(MAX_STAND_DISC_RATT);
                         entries.accept(STAND_DISC_KILLER_QUEEN);
                         entries.accept(MAX_STAND_DISC_KILLER_QUEEN);
+                        entries.accept(STAND_DISC_GOLD_EXPERIENCE);
+                        entries.accept(MAX_STAND_DISC_GOLD_EXPERIENCE);
+                        entries.accept(CREATIVE_STAND_DISC_GER);
                         entries.accept(STAND_DISC_PURPLE_HAZE);
                         entries.accept(MAX_STAND_DISC_PURPLE_HAZE);
                         entries.accept(STAND_DISC_WHITE_ALBUM);
                         entries.accept(MAX_STAND_DISC_WHITE_ALBUM);
                         entries.accept(STAND_DISC_KING_CRIMSON);
                         entries.accept(MAX_STAND_DISC_KING_CRIMSON);
-                        entries.accept(STAND_DISC_GOLD_EXPERIENCE);
-                        entries.accept(MAX_STAND_DISC_GOLD_EXPERIENCE);
-                        entries.accept(CREATIVE_STAND_DISC_GER);
                         entries.accept(STAND_DISC_GREEN_DAY);
                         entries.accept(MAX_STAND_DISC_GREEN_DAY);
                         entries.accept(STAND_DISC_DIVER_DOWN);

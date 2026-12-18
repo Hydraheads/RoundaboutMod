@@ -907,6 +907,13 @@ public class ForgeItems {
     public static final RegistryObject<Item> MAX_STAND_DISC_KILLER_QUEEN = addToDiscTab(ITEMS.register("max_killer_queen_disc",
             () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersKillerQueen(null))));
 
+    public static final RegistryObject<Item> STAND_DISC_GOLD_EXPERIENCE = addToDiscTab(ITEMS.register("gold_experience_disc",
+            () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersGoldExperience(null))));
+    public static final RegistryObject<Item> MAX_STAND_DISC_GOLD_EXPERIENCE = addToDiscTab(ITEMS.register("max_gold_experience_disc",
+            () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersGoldExperience(null))));
+    public static final RegistryObject<Item> CREATIVE_STAND_DISC_GER = addToDiscTab(ITEMS.register("creative_gold_experience_requiem_disc",
+            () -> new CreativeStandDiscItem(new Item.Properties().stacksTo(1), new PowersGER(null))));
+
     public static final RegistryObject<Item> STAND_DISC_PURPLE_HAZE = addToDiscTab(ITEMS.register("purple_haze_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersPurpleHaze(null))));
     public static final RegistryObject<Item> MAX_STAND_DISC_PURPLE_HAZE = addToDiscTab(ITEMS.register("max_purple_haze_disc",
@@ -926,12 +933,6 @@ public class ForgeItems {
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersKingCrimson(null))));
     public static final RegistryObject<Item> MAX_STAND_DISC_KING_CRIMSON = addToDiscTab(ITEMS.register("max_king_crimson_disc",
             () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersKingCrimson(null))));
-    public static final RegistryObject<Item> STAND_DISC_GOLD_EXPERIENCE = addToDiscTab(ITEMS.register("gold_experience_disc",
-            () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersGoldExperience(null))));
-    public static final RegistryObject<Item> MAX_STAND_DISC_GOLD_EXPERIENCE = addToDiscTab(ITEMS.register("max_gold_experience_disc",
-            () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersGoldExperience(null))));
-    public static final RegistryObject<Item> CREATIVE_STAND_DISC_GER = addToDiscTab(ITEMS.register("creative_gold_experience_requiem_disc",
-            () -> new CreativeStandDiscItem(new Item.Properties().stacksTo(1), new PowersGER(null))));
     public static final RegistryObject<Item> STAND_DISC_JJF = addToWIPTab(ITEMS.register("jumpin_jack_flash_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersJumpinJackFlash(null))));
     public static final RegistryObject<Item> MAX_STAND_DISC_JJF = addToWIPTab(ITEMS.register("max_jumpin_jack_flash_disc",
