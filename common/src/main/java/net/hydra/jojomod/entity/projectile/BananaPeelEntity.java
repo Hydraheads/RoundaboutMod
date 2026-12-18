@@ -1,18 +1,14 @@
 package net.hydra.jojomod.entity.projectile;
 
-import net.hydra.jojomod.Roundabout;
-import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
@@ -25,7 +21,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -39,6 +34,10 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
 
     public BananaPeelEntity(EntityType<? extends ThrowableItemProjectile> $$0, Level $$1) {
         super($$0, $$1);
+    }
+
+    public BananaPeelEntity(LivingEntity thrower, Level $$1) {
+        super(ModEntities.BANANA_PEEL, thrower, $$1);
     }
 
     @Override
@@ -122,14 +121,14 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
     }
 
     public void slipEntity(Entity ent) {
-        List<Entity> slipped = new ArrayList<>();
-        ent.getPassengersAndSelf().forEach(slipped::add);
+        List<Entity> toSlip = new ArrayList<>();
+        ent.getPassengersAndSelf().forEach(toSlip::add);
         ent.unRide();
         Vec3 deltaMovement = ent.getDeltaMovement();
-        for (Entity slipEnt : slipped) {
+        for (Entity slippee : toSlip) {
             Vec3 slipMovement = new Vec3(deltaMovement.x * -4, 0.25, deltaMovement.z * -4);
-            slipEnt.setDeltaMovement(slipMovement);
-            slipEnt.fallDistance += 1;
+            slippee.setDeltaMovement(slipMovement);
+            slippee.fallDistance += 1;
         }
     }
 
