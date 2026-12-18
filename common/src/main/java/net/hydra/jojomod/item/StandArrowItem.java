@@ -90,7 +90,7 @@ public class StandArrowItem extends RoundaboutArrowItem {
                     }
                     return InteractionResultHolder.consume($$3);
                 }
-            } else if(((StandUser) $$1).roundabout$getStandPowers().canUseStandArrow()) {
+            } else if(((StandUser) $$1).roundabout$getStandPowers().canUseStandArrow() && !$$1.isCrouching()) {
                 $$1.startUsingItem($$2);
                 if ($$0.isClientSide()) {
                     C2SPacketUtil.trySingleBytePacket(PacketDataIndex.SINGLE_BYTE_STAND_ARROW_START_SOUND);
