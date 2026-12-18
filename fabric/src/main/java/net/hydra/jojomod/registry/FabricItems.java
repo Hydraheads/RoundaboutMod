@@ -888,6 +888,7 @@ public class FabricItems {
                         entries.accept(STAND_DISC_MANDOM);
                         entries.accept(STAND_DISC_20_CENTURY_BOY);
                         entries.accept(STAND_DISC_CALIFORNIA_KING_BED);
+                        entries.accept(STAND_DISC_KING_NOTHING);
                         entries.accept(STAND_DISC_LYIN_EYES);
 
                     }).build());
@@ -1011,7 +1012,6 @@ public class FabricItems {
                         entries.accept(MAX_STAND_DISC_SILVER_CHARIOT);
                         entries.accept(STAND_DISC_WHITESNAKE);
                         entries.accept(MAX_STAND_DISC_WHITESNAKE);
-                        entries.accept(STAND_DISC_KING_NOTHING);
                         entries.accept(STAND_DISC_SEX_PISTOLS);
                         if (ClientNetworking.getAppropriateConfig().whitesnakeSettings.sightDiscStealEnabled) {
                             entries.accept(SIGHT_DISC);

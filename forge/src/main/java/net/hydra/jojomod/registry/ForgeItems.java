@@ -669,9 +669,6 @@ public class ForgeItems {
             () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersD4C(null))));
     public static final RegistryObject<Item> STAND_DISC_SEX_PISTOLS = addToWIPTab(ITEMS.register("sex_pistols_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersSexPistols(null))));
-    public static final RegistryObject<Item> STAND_DISC_KING_NOTHING = addToWIPTab(ITEMS.register("king_nothing_disc",
-            () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersKingNothing(null))));
-
 
 
     public static final RegistryObject<Item> SNUBNOSE_REVOLVER = addToTab(ITEMS.register("snubnose_revolver",
@@ -1037,6 +1034,10 @@ public class ForgeItems {
 
     public static final RegistryObject<Item> STAND_DISC_CALIFORNIA_KING_BED = addToDiscTab(ITEMS.register("california_king_bed_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersCalifornia(null))));
+
+    public static final RegistryObject<Item> STAND_DISC_KING_NOTHING = addToDiscTab(ITEMS.register("king_nothing_disc",
+            () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersKingNothing(null))));
+
 
     public static final RegistryObject<Item> STAND_DISC_LYIN_EYES = addToDiscTab(ITEMS.register("lyin_eyes_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersLyinEyes(null))));
