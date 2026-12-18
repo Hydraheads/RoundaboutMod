@@ -3750,14 +3750,8 @@ public class PowersGoldExperience extends BlockGrabPreset {
     }
 
     private boolean canPlaceVineOnFace(BlockPos wallPos, Direction facing, BlockPos airPos) {
-        if (!MainUtil.getIsGamemodeApproriateForGrief(this.self)) {
-            return false;
-        }
         if (this.self instanceof Player player) {
             if (!MainUtil.canInteractWithBlock(player, airPos)) {
-                return false;
-            }
-            if (ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims) {
                 return false;
             }
         }
