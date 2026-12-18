@@ -262,6 +262,7 @@ public class ModEntities {
     public static EntityType<FallenCreeper> FALLEN_CREEPER;
     public static EntityType<BCSoldier> BAD_COMPANY_SOLDIER;
     public static EntityType<BCTank> BAD_COMPANY_TANK;
+    public static EntityType<BCPlane> BAD_COMPANY_PLANE;
     public static EntityType<DNACreationEntity> DNA_CREATION_SPAWNER;
 
 
