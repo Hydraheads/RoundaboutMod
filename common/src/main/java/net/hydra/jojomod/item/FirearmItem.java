@@ -183,7 +183,7 @@ public abstract class FirearmItem extends Item {
         if (canStartReload(player) && ((isCrouchingOrSomething(player, itemStack) && hasAmmoInInventory(player) && getAmmo(itemStack) != getMaxAmmo()) || (isCrouchingOrSomething(player, itemStack) && player.isCreative()))) {
             if (!isReloading(itemStack)) {
                 setReloading(itemStack, true);
-                player.getCooldowns().addCooldown(this, getReloadCooldown());
+                player.getCooldowns().addCooldown(this, getReloadCooldown(player));
                 player.stopUsingItem();
                 ((StandUser) player).roundabout$getStandPowers().playSoundsIfNearby(getReloadSound(), 10, false);
             }
@@ -372,7 +372,7 @@ public abstract class FirearmItem extends Item {
     // you NEED to override these, even if you don't need to use them
     public abstract int getMaxAmmo();
     public abstract Item getAmmoItem();
-    public abstract int getReloadCooldown();
+    public abstract int getReloadCooldown(Player player);
     public abstract byte getReloadSound();
 
     public abstract int getFireCooldown();

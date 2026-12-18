@@ -373,7 +373,12 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
 
 
         if (block instanceof CropBlock) {
-            level().setBlock(pos, state.setValue(CropBlock.AGE, 0), 3);
+            BlockState st = state;
+            if (st.hasProperty(CropBlock.AGE)){
+                level().setBlock(pos, state.setValue(CropBlock.AGE, 0), 3);
+            } else if (st.hasProperty(BeetrootBlock.AGE)){
+                level().setBlock(pos, state.setValue(BeetrootBlock.AGE, 0), 3);
+            }
         } else if (block instanceof SweetBerryBushBlock) {
             int berries = 1 + serverLevel.random.nextInt(2);
             drops.clear();
