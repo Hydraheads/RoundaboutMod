@@ -36,7 +36,9 @@ public abstract class StarPlatinumExperienceOrb extends Entity {
     protected void roundabout$initinit(CallbackInfo ci) {
         if (PowerTypes.expStore != null) {
             if (PowerTypes.isInADifferentExistenceNoTE(PowerTypes.expStore,this)){
-                PowerTypes.copyPlaneOfExisting(PowerTypes.expStore,this);
+                if (!PowerTypes.isInDropSafeWorld(this)) {
+                    PowerTypes.copyPlaneOfExisting(PowerTypes.expStore, this);
+                }
             }
         }
     }

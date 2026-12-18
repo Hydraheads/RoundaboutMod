@@ -13,6 +13,7 @@ import net.hydra.jojomod.client.gui.diverdown.*;
 import net.hydra.jojomod.client.models.layers.anubis.AnubisLayer;
 import net.hydra.jojomod.client.models.visages.parts.FirstPersonArmsModel;
 import net.hydra.jojomod.client.models.visages.parts.FirstPersonArmsSlimModel;
+import net.hydra.jojomod.entity.BlockWallEntity;
 import net.hydra.jojomod.entity.KingCrimsonProjectionEntity;
 import net.hydra.jojomod.entity.TickableSoundInstances.RoadRollerAmbientSound;
 import net.hydra.jojomod.entity.TickableSoundInstances.RoadRollerExplosionSound;
@@ -3097,6 +3098,9 @@ public class ClientUtil {
                 } else if (su.roundabout$getBoundTo() != null) {
                     return true;
                 }
+            }
+            if (entity instanceof BlockWallEntity){
+                return true;
             }
             if (isUsingEpitaph()) {
                 Player pl = getPlayer();

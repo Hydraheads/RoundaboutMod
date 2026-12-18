@@ -457,7 +457,8 @@ public abstract class ZItemInHandRenderer {
                 int q = bl2 ? 1 : -1;
                 if ((itemStack.getUseAnimation() == UseAnim.SPEAR &&
                         (itemStack.is(ModItems.KNIFE) || itemStack.is(ModItems.KNIFE_BUNDLE)
-                                || itemStack.is(ModItems.MATCH) || itemStack.is(ModItems.MATCH_BUNDLE))) || itemStack.getItem() instanceof GlaiveItem) {
+                                || itemStack.is(ModItems.MATCH) || itemStack.is(ModItems.MATCH_BUNDLE)))
+                        || itemStack.getItem() instanceof GlaiveItem || itemStack.is(ModItems.BANANA_PEEL)) {
 
                     float knifeTime = 10f;
                     if (itemStack.is(ModItems.KNIFE) || itemStack.is(ModItems.MATCH)) {
