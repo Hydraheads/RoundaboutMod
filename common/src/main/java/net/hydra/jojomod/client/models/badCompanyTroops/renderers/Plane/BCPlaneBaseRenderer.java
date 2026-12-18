@@ -17,11 +17,11 @@ import org.jetbrains.annotations.Nullable;
 
 public class BCPlaneBaseRenderer extends StandRenderer<BCPlane> {
 
-    private static final ResourceLocation BETA = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/bad_company/plane/beta.png");
-    private static final ResourceLocation ANIME = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/bad_company/plane/anime.png");
-    private static final ResourceLocation MANGA = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/bad_company/plane/manga.png");
-    private static final ResourceLocation MARINE = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/bad_company/plane/marine.png");
-    private static final ResourceLocation SAND = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/bad_company/plane/sand.png");
+    private static final ResourceLocation BETA = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/bad_company/helicopter/beta.png");
+    private static final ResourceLocation ANIME = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/bad_company/helicopter/anime.png");
+    private static final ResourceLocation MANGA = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/bad_company/helicopter/manga.png");
+    private static final ResourceLocation MARINE = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/bad_company/helicopter/marine.png");
+    private static final ResourceLocation SAND = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/bad_company/helicopter/sand.png");
 
     public BCPlaneBaseRenderer(EntityRendererProvider.Context context, StandModel<BCPlane> entityModel, float f) {
         super(context, entityModel,f);

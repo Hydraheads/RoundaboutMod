@@ -95,6 +95,7 @@ public class ModItems {
     public static Item MAX_STAND_DISC_METALLICA;
     public static Item STAND_DISC_CREAM;
     public static Item MAX_STAND_DISC_CREAM;
+    public static Item STAND_DISC_SEX_PISTOLS;
     public static Item STAND_DISC_EMPEROR;
     public static Item MAX_STAND_DISC_EMPEROR;
     public static Item STAND_DISC_KING_NOTHING;
