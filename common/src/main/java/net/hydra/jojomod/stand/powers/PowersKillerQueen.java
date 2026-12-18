@@ -104,6 +104,10 @@ public class PowersKillerQueen extends NewPunchingStand {
     @Override public boolean canUseStandArrow() { return !canBitesTheDust(); }
 	@Override public boolean shouldStandArrowShake() { return !canBitesTheDust() && this.canExecuteMoveWithLevel(this.getBitesTheDustLevel()); }
 
+    private static Config.KillerQueenSettings getConfigs() {
+        return ClientNetworking.getAppropriateConfig().killerQueenSettings;
+    }
+
 	private static final byte
 		PLANTED=53,
 		DETONATE=54,
@@ -1671,92 +1675,6 @@ public class PowersKillerQueen extends NewPunchingStand {
             this.setCooldown(PowerIndex.SKILL_2, ClientNetworking.getAppropriateConfig().killerQueenSettings.mobPlantCooldown);
         }
     }
-
-    /*
-    @Override
-    public void punchImpact(Entity entity){
-        this.setAttackTimeDuring(-10);
-
-        if (entity != null && entity.distanceTo(self) > getReach()+1) {
-            entity = null;
-        }
-        if (entity != null) {
-            float pow;
-            float knockbackStrength;
-            boolean lasthit = false;
-            if (this.getActivePowerPhase() >= this.getActivePowerPhaseMax()) {
-                /*The last hit in a string has more power and knockback if you commit to it *
-                pow = getHeavyPunchStrength(entity);
-                knockbackStrength = 1F;
-                lasthit = true;
-            } else {
-                pow = getPunchStrength(entity);
-                knockbackStrength = 0.2F;
-            }
-            if (StandDamageEntityAttack(entity, pow, 0, this.self)) {
-                if (entity instanceof LivingEntity LE){
-
-                    if (lasthit){addEXP(2,LE);} else {addEXP(1,LE);}
-                }
-
-                takeDeterminedKnockback(this.self, entity, knockbackStrength);
-            } else {
-                if (this.activePowerPhase >= this.activePowerPhaseMax) {
-                    if (entity instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers().interceptGuard()
-                            && LE.isBlocking() && !((StandUser) LE).roundabout$isGuarding()){
-                        knockShield2(entity, 60);
-                    } else {
-                        knockShield2(entity, 40);
-                    }
-                }
-            }
-        } else {
-            // This is less accurate raycasting as it is server sided but it is important for particle effects
-            float distMax = this.getDistanceOut(this.self, this.getReach(), false);
-            float halfReach = (float) (distMax * 0.5);
-            Vec3 pointVec = DamageHandler.getRayPoint(self, halfReach);
-            if (!this.self.level().isClientSide) {
-                sendParticlesIfPossible(self.level(),ModParticles.PUNCH_MISS, pointVec.x, pointVec.y, pointVec.z,
-                        1, 0.0, 0.0, 0.0, 1);
-            }
-        }
-
-        SoundEvent SE;
-        float volume = 0.95F;
-        float pitch = 1F;
-        if (this.activePowerPhase >= this.activePowerPhaseMax) {
-
-            if (!this.self.level().isClientSide()) {
-                playTheLastHitSound();
-            }
-
-            if (entity != null) {
-                SE = getLastPunchHitSounds();
-                volume = 1.15F;
-                pitch = 1.2F;
-            } else {
-                SE = ModSounds.PUNCH_2_SOUND_EVENT;
-            }
-        } else {
-            if (entity != null) {
-                SE = getPunchHitSound();
-                pitch = 1.1F + 0.07F * activePowerPhase;
-                volume = 1.15F;
-            } else {
-                SE = ModSounds.PUNCH_1_SOUND_EVENT;
-            }
-        }
-
-        if (!this.self.level().isClientSide()) {
-            if (entity != null) {
-                hitParticles(entity);
-            } else {
-            }
-            playSoundIfPossible(self.level(),null, this.self.blockPosition(), SE, SoundSource.PLAYERS, volume, pitch);
-        }
-    }*/
-
-
 
     // realized that somebody had made the punchImpact more costumazable so now I just added the volume costumization to it
     public float getPunchLandVolume(){ return 1.15F; }
@@ -4873,9 +4791,12 @@ public class PowersKillerQueen extends NewPunchingStand {
             Vec3 vPos = Vec3.ZERO;
             Level level = this.getSelf().level();
 
+            boolean stopBecauseOfClaims = ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims
+                    && !ClientNetworking.getAppropriateConfig().killerQueenSettings.experimentalAntiClaimBypassingSystem;
+
             boolean canDestroyBlocks = isBlockDestructionEnabled() &&
                     ClientNetworking.getAppropriateConfig().killerQueenSettings.blocksDestruction &&
-                    !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims &&
+                    !stopBecauseOfClaims &&
                     level.getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING) &&
                     this.getSelf() instanceof Player && MainUtil.getIsGamemodeApproriateForGrief(self);
 

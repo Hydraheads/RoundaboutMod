@@ -793,12 +793,15 @@ public class PowersBadCompany extends NewDashPreset {
             tryPosPowerPacket(PowerIndex.POWER_2_EXTRA, blockHit.getLocation());
         }
     }
+
+
     public boolean holdDownClick = false;
 
     @Override
     public void buttonInputAttack(boolean keyIsDown, Options options) {
         if (selectedTank != null) {
-            if (keyIsDown) { TankMiningClient(); }
+            if (keyIsDown && !holdDownClick) { TankMiningClient(); }
+            holdDownClick = keyIsDown;
         }
         //holdDownClick = keyIsDown;
     }

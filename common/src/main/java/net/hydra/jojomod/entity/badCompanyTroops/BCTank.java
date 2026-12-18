@@ -109,22 +109,11 @@ public class BCTank extends BCTroop{
 
     protected void tickWalk() {
         if (getIsMining()) {
-            Vec3 vec3d = getEyePosition(0);
-            Vec3 vec3d2 = miningTarget.normalize();
-            Vec3 vec3d3 = vec3d.add(
-                    vec3d2.x * getMaxShootDistance()-2,
-                    vec3d2.y * getMaxShootDistance()-2,
-                    vec3d2.z * getMaxShootDistance()-2
-            );
-            BlockHitResult blockHit = level().clip(new ClipContext(vec3d, vec3d3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-            if (blockHit.getType() != BlockHitResult.Type.BLOCK) {
-                Vec3 currentPos = getPosition(1);
-                Vec3 target = currentPos.add(directionToWalkVec3.scale(1.4));
 
-                getMoveControl().setWantedPosition(target.x, target.y, target.z, getMarchSpeedModifier());
-            }else {
-                getNavigation().stop();
-            }
+            Vec3 currentPos = getPosition(1);
+            Vec3 target = currentPos.add(directionToWalkVec3.scale(1.4));
+
+            getMoveControl().setWantedPosition(target.x, target.y, target.z, getMarchSpeedModifier());
 
         }else {
             super.tickWalk();
