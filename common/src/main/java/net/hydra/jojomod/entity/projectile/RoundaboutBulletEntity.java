@@ -241,9 +241,13 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
             float damage = getBulletDamage();
             float damageManhattan = this.manhattanDamage;
 
+            boolean sniperGood = false;
+
             if (getAmmoType() == SNIPER) {
                 float multiplier = Math.min(travelTicks / 7.0F, 1.0F);
                 damage = damage * multiplier;
+
+                sniperGood = multiplier > 0.5f;
 
                 if (MainUtil.isBossMob(livingEntity)) {
                     damage = Math.min(damage, ClientNetworking.getAppropriateConfig().itemSettings.rifleDamage / 3F);
@@ -278,8 +282,8 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
                 boolean didDamage = livingEntity.hurt(ModDamageTypes.of(level(), getDamageType(), this, this.getOwner()), damage);
 
                 if (didDamage) {
-                    if (getAmmoType() == SNIPER) {
-                        this.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
+                    if (getAmmoType() == SNIPER && getOwner() != null && sniperGood) {
+                        getOwner().playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
                     }
                     applyEffect(livingEntity);
                     PowersGoldExperience.applyTreeImbueOnProjectileHit(this, livingEntity);

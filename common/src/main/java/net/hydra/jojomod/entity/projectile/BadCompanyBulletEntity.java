@@ -72,7 +72,7 @@ public class BadCompanyBulletEntity extends AbstractArrow implements ITrailedEnt
         return 0.05f;
     }
     private float getBulletDamageMob() {
-        return 0.75f;
+        return 0.25f;
     }
 
     @Override
