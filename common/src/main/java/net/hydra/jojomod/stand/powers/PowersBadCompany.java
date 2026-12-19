@@ -67,8 +67,17 @@ public class PowersBadCompany extends NewDashPreset {
 
     @Override
     public void onStandSummon(boolean desummon) {
-        if (desummon) { clearAvailableTargets(); }
+        if (desummon) {
+            clearAvailableTargets();
+
+            int cooldown = totalTroopsOut * getUnsummonTickPerTroop();
+            setCooldown(PowerIndex.SKILL_4, cooldown);
+        }
+
+
     }
+
+    private int getUnsummonTickPerTroop() { return 10; }
 
     public Component getPosName(byte posID){ return Component.empty(); }
     public List<Byte> getPosList(){
@@ -322,7 +331,7 @@ public class PowersBadCompany extends NewDashPreset {
             setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.NO_CD);
         }
 
-        setSkillIcon(context, x, y, 4, StandIcons.BAD_COMPANY_FORMATION_MAKER, PowerIndex.NO_CD);
+        setSkillIcon(context, x, y, 4, StandIcons.BAD_COMPANY_FORMATION_MAKER, PowerIndex.SKILL_4);
 
         super.renderIcons(context, x, y);
     }
@@ -1211,13 +1220,16 @@ public class PowersBadCompany extends NewDashPreset {
         availableTargets.clear();
     }
 
+    private LivingEntity lastTargetCheck = null;
+
+
     private void updateAvailableTargets() {
         if (isClient() || self == null || !((StandUser)self).roundabout$getActive()) { return; }
 
         initAvailableTargets();
         LivingEntity lastHurt = self.getLastHurtMob();
 
-        if (lastHurt != null
+        if (lastHurt != null && lastHurt != lastTargetCheck
                 && !lastHurt.isDeadOrDying()
                 && !lastHurt.isRemoved()) {
             if (wantsToAttack(lastHurt)) {
@@ -1226,6 +1238,7 @@ public class PowersBadCompany extends NewDashPreset {
                 availableTargets.remove(lastHurt);
             }
         }
+        lastTargetCheck = lastHurt;
 
         for (LivingEntity entity : availableTargets) {
             if (entity == null || !wantsToAttack(entity)) {
