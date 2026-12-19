@@ -1923,14 +1923,20 @@ public class PowersD4C extends NewPunchingStand {
         return false;
     }
     public void receiveTaskFromServer(BlockPos start, BlockPos end, byte taskType){
+
         altStartBlockPos = start;
         altEndBlockPos = end;
         storedTask = taskType;
     }
     public void taskMinion(D4CCloneEntity d4CCloneEntity){
-        d4CCloneEntity.altStartBlockPos = altStartBlockPos;
-        d4CCloneEntity.altEndBlockPos = altEndBlockPos;
-        d4CCloneEntity.storedTask = storedTask;
+        if ((MainUtil.getIsGamemodeApproriateForGrief(self) &&
+                !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims) || storedTask == 0
+        || storedTask == HUNTING) {
+            d4CCloneEntity.resetBuildTask();
+            d4CCloneEntity.altStartBlockPos = altStartBlockPos;
+            d4CCloneEntity.altEndBlockPos = altEndBlockPos;
+            d4CCloneEntity.storedTask = storedTask;
+        }
     }
 
 
@@ -2023,7 +2029,7 @@ public class PowersD4C extends NewPunchingStand {
     public void worldMergingClient(){
 
         if (isInSelectionMode){
-            sendTaskToServer(FARMING);
+            sendTaskToServer(BUILDING);
             return;
         }
         if (PowerTypes.isInD4CWorld(self)){
