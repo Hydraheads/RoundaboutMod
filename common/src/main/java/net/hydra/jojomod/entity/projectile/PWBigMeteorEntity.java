@@ -246,7 +246,7 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
         double d = this.getX() + vec3.x;
         double e = this.getY() + vec3.y;
         double f = this.getZ() + vec3.z;
-        this.level().addParticle(this.getFlameParticle(), d, e + real - (0.85 - getBigMeteorScale()), f, 0.0, 0.0, 0.0);
+        this.level().addParticle(this.getFlameParticle(), d, e + real - (0.85 - (getBigMeteorScale() / 100)), f, 0.0, 0.0, 0.0);
 
         if(getPrepTime() < 40){
             if(!level().isClientSide()) {
