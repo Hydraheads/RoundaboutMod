@@ -26,7 +26,6 @@ import net.hydra.jojomod.event.*;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.*;
 import net.hydra.jojomod.particles.ColorParticleOptions;
-import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.stand.powers.PowersJustice;
 import net.hydra.jojomod.stand.powers.PowersMagiciansRed;
@@ -2000,6 +1999,9 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 }
             }
         }
+        if (roundabout$bananaCooldownTicks > -1) {
+            roundabout$bananaCooldownTicks--;
+        }
         // }
     }
 
@@ -2239,6 +2241,24 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     @Unique
     public int roundabout$getMaxBucketGasolineTime() {
         return MainUtil.maxBucketGasTicks();
+    }
+
+    @Unique
+    private int roundabout$bananaCooldownTicks = -1;
+
+    @Override
+    public void roundabout$setBananaSlipCooldown(int slipCooldown) {
+        roundabout$bananaCooldownTicks = slipCooldown;
+    }
+
+    @Override
+    public int roundabout$getBananaSlipCooldown() {
+        return roundabout$bananaCooldownTicks;
+    }
+
+    @Override
+    public boolean roundabout$isOnBananaSlipCooldown() {
+        return roundabout$bananaCooldownTicks > 0;
     }
 
     @Override

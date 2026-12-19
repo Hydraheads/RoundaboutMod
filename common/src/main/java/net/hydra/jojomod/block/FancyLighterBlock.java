@@ -13,6 +13,7 @@ import net.hydra.jojomod.mixin.items.FancyLighterItemEntity;
 import net.hydra.jojomod.mixin.justice.JusticeCreeper;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersBlackSabbath;
+import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -191,39 +192,46 @@ public class FancyLighterBlock extends BaseEntityBlock {
                     boolean userPowers = ownerEntity instanceof Player p && ((IPlayerEntity)p).roundabout$getPower() == PowerTypes.STAND.ordinal();
                     if (stepper.getUUID() != fbe.getOwner() && !(stepper instanceof FallenMob)) {
                         if(userPowers) {
-                            if (bs.tickDown2 <= -9) {
-                                if (!((StandUser) se).roundabout$getActive()) {
-                                    ((StandUser) se).roundabout$setActive(true);
-                                }
-
-                                if (!bs.blackSabbathTargets.contains(stepper)) {
-                                    bs.selectTargetSecond(stepper);
-                                }
+                            //System.out.println(bs.lighterPause);
+                            if(bs.lighterPause <= 1) {
                                 if (bs.moveMode != 3) {
-                                    bs.setThree();
-                                    bs.setTickBeforeHunt(20);
+                                    if (bs.tickDown2 <= -9) {
+                                        if (!((StandUser) se).roundabout$getActive()) {
+                                            ((StandUser) se).roundabout$setActive(true);
+                                        }
 
-                                    if (bs.blackSelect != null) {
-                                        bs.blackSelect.forceDespawnSet = true;
-                                    }
-                                    if (bs.getStandEntity(bs.self) != null) {
-                                        bs.getStandEntity(bs.self).forceDespawnSet = true;
-                                    }
-                                }
+                                        if (!bs.blackSabbathTargets.contains(stepper)) {
+                                            bs.selectTargetSecond(stepper);
+                                        }
+                                        if (bs.moveMode != 3) {
+                                            bs.setThree();
+                                            bs.setTickBeforeHunt(20);
 
-                                List<LivingEntity> lvent = stepper.level().getEntitiesOfClass(LivingEntity.class, stepper.getBoundingBox().inflate(ClientNetworking.getAppropriateConfig().blackSabbathSettings.lighterWitnessRange), (livingEntity) -> {
-                                    return true;
-                                });
-                                if (lvent != null && !lvent.isEmpty()) {
-                                    for (LivingEntity value : lvent) {
-                                        if (value.hasLineOfSight(stepper)) {
-                                            if (!(value instanceof StandEntity || value instanceof RoadRollerEntity || value.is(bs.self))) {
-                                                bs.selectTargetSecond(value);
+                                            if (bs.blackSelect != null) {
+                                                bs.blackSelect.forceDespawnSet = true;
+                                            }
+                                            if (bs.getStandEntity(bs.self) != null) {
+                                                bs.getStandEntity(bs.self).forceDespawnSet = true;
+                                            }
+                                        }
+
+                                        List<LivingEntity> lvent = stepper.level().getEntitiesOfClass(LivingEntity.class, stepper.getBoundingBox().inflate(ClientNetworking.getAppropriateConfig().blackSabbathSettings.lighterWitnessRange), (livingEntity) -> {
+                                            return true;
+                                        });
+                                        if (lvent != null && !lvent.isEmpty()) {
+                                            for (LivingEntity value : lvent) {
+                                                if (value.hasLineOfSight(stepper)) {
+                                                    if (!bs.blackSabbathTargets.contains(value))
+                                                        if (!(value instanceof StandEntity || value instanceof RoadRollerEntity || value.is(bs.self))) {
+                                                            bs.selectTargetSecond(value);
+                                                        }
+                                                }
                                             }
                                         }
                                     }
                                 }
                             }
+                            bs.lighterPause = 20;
                         }
                     }
                 }

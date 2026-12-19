@@ -206,6 +206,8 @@ public class PowersBlackSabbath extends NewDashPreset {
 
     }
 
+    public int lighterPause = 0;
+
     public void setNull(){
         moveMode = 0;
         if (this.getSelf() instanceof Player) {
@@ -766,6 +768,15 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
                         }
                 }
             }
+        }
+
+        if(lighterPause >= 1){
+            lighterPause--;
+        }
+        System.out.println(lighterPause);
+        System.out.println(blackSabbathTargets.isEmpty() + " level is: " + this.self.level());
+        if(blackSabbathTargets.isEmpty() && moveMode == 0){
+
         }
 
         if(tickBeforeHunt > 0){
