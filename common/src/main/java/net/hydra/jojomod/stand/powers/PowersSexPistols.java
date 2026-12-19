@@ -146,15 +146,17 @@ public class PowersSexPistols extends NewDashPreset {
             }
         }
         Entity TE = getTarget();
-        if (this.sexPistolsTarget.contains(entity)) {
-            if (!(TE instanceof StandEntity) && !TE.isInvisible() && TE instanceof LivingEntity && !(TE instanceof RoadRollerEntity)) {
-                if (TE instanceof Player p && (p.isCreative() || p.isSpectator())) {
-                    return false;
+        if(TE instanceof LivingEntity LE) {
+            if (this.sexPistolsTarget.contains(entity)) {
+                if (!(LE instanceof StandEntity) && !LE.isInvisible() && LE instanceof LivingEntity && !(LE instanceof RoadRollerEntity)) {
+                    if (LE instanceof Player p && (p.isCreative() || p.isSpectator())) {
+                        return false;
+                    }
+                    return true;
                 }
+            } else if (this.sexPistolsTarget.contains(entity) && self.hasLineOfSight(entity) && !entity.isInvisible() && !(entity instanceof RoadRollerEntity)) {
                 return true;
             }
-        } else if (this.sexPistolsTarget.contains(entity) && self.hasLineOfSight(entity) && !entity.isInvisible() && !(entity instanceof RoadRollerEntity)) {
-            return true;
         }
         return false;
     }
