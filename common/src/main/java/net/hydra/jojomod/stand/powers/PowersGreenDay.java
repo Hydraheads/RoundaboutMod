@@ -222,8 +222,7 @@ public class PowersGreenDay extends NewPunchingStand {
             setSkillIcon(context, x, y, 2, StandIcons.LOCKED, PowerIndex.NO_CD, true);
         }
 
-
-        if (isHoldingSneak())
+         if (isHoldingSneak())
             if (canExecuteMoveWithLevel(2)) {
                 setSkillIcon(context, x, y, 3, StandIcons.GREEN_DAY_MOLD_LEAP, PowerIndex.GLOBAL_DASH);
             } else {
@@ -237,11 +236,14 @@ public class PowersGreenDay extends NewPunchingStand {
             } else {
                 setSkillIcon(context, x, y, 3, StandIcons.LOCKED, PowerIndex.SKILL_EXTRA,true);
             }
-        else
-            setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
-        if (canVault() ) {
-            setSkillIcon(context, x, y, 3, StandIcons.GREEN_DAY_VAULT, PowerIndex.GLOBAL_DASH);
+        else{
+            if (canVault() ) {
+                setSkillIcon(context, x, y, 3, StandIcons.GREEN_DAY_VAULT, PowerIndex.GLOBAL_DASH);
+            } else {
+                setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
+            }
         }
+
         if (isHoldingSneak())
             if (canExecuteMoveWithLevel(4)) {
                 setSkillIcon(context, x, y, 1, StandIcons.GREEN_DAY_ARM_RETURN_RIGHT, PowerIndex.SKILL_1_SNEAK);

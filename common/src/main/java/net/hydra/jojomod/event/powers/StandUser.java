@@ -326,6 +326,10 @@ public interface StandUser {
     int roundabout$getMaxGasolineTime();
     int roundabout$getMaxBucketGasolineTime();
 
+    int roundabout$getBananaSlipCooldown();
+    void roundabout$setBananaSlipCooldown(int slipCooldown);
+    boolean roundabout$isOnBananaSlipCooldown();
+
     void roundabout$setIdleTime(int roundaboutIdleTime);
     void roundabout$setLocacacaCurse(byte locacacaCurse);
     byte roundabout$getLocacacaCurse();
