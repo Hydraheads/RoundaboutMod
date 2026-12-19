@@ -9,6 +9,7 @@ import net.hydra.jojomod.entity.projectile.PWStarEntity;
 import net.hydra.jojomod.entity.stand.*;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.item.MaxStandDiscItem;
+import net.hydra.jojomod.particles.ColorParticleOptions;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -493,6 +494,11 @@ public class PowersPlanetWaves extends NewDashPreset {
         if(isTravelling)return;
         if (this.onCooldown(PowerIndex.SKILL_1)) return;
         if (this.self.level().dimension() == Level.NETHER) return;
+          /*      ((ServerLevel) self.level()).sendParticles(
+                ColorParticleOptions.fromPackedColor(ModParticles.PW_METEOR_WARNING, 0xffea00),
+                self.getX(), self.getY(), self.getZ(),
+                1, 0.005, 0.01, 0.005, 0.02
+                );*/
 
         Level level = this.self.level();
         if (level.isClientSide()) return;
