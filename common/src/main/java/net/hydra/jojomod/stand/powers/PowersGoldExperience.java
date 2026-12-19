@@ -1623,6 +1623,14 @@ public class PowersGoldExperience extends BlockGrabPreset {
             }
         }
         clearImbue(sourceStack);
+        if (projectile instanceof ThrowableItemProjectile tip) {
+            ItemStack projStack = tip.getItem();
+            if (getImbueData(projStack) != null) {
+                ItemStack cleaned = projStack.copy();
+                clearImbue(cleaned);
+                tip.setItem(cleaned);
+            }
+        }
     }
 
     public static void applyTreeImbueOnProjectileHit(Projectile projectile, Entity target) {
