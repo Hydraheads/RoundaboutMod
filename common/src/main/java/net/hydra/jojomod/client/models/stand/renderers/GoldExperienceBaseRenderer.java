@@ -23,7 +23,7 @@ public class GoldExperienceBaseRenderer extends StandRenderer<GoldExperienceEnti
     public static final ResourceLocation JOJOVELLER = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/jojoveller.png");
     public static final ResourceLocation TITLE_PAGE = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/title_page.png");
     public static final ResourceLocation CATERPILLAR = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/caterpillar.png");
-    //public static final ResourceLocation YELLOW_EVENT = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/yellow_event.png");
+    public static final ResourceLocation COPPER = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/copper.png");
 
     public GoldExperienceBaseRenderer(EntityRendererProvider.Context context, StandModel<GoldExperienceEntity> entityModel, float f) {
         super(context, entityModel, f);
@@ -64,9 +64,9 @@ public class GoldExperienceBaseRenderer extends StandRenderer<GoldExperienceEnti
         if (bt == GoldExperienceEntity.CATERPILLAR) {
             return CATERPILLAR;
         }
-        /*if (bt == GoldExperienceEntity.YELLOW_EVENT) {
-            return YELLOW_EVENT;
-        }*/
+        if (bt == GoldExperienceEntity.COPPER) {
+            return COPPER;
+        }
         return PART_5;
     }
 
