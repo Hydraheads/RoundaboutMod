@@ -126,6 +126,8 @@ public class BCSoldier extends BCTroop {
         }
     }
 
+    private int bundleShootingTicks = -1;
+
     public void tick() {
         super.tick();
         hasParachuteOff = !onGround() && !(isInWater() || isInLava()) && !isDisplay;
@@ -144,7 +146,7 @@ public class BCSoldier extends BCTroop {
             }else if (getNavigation().isInProgress()|| marchForwards) {
                 setAnim(WALK_GUN);
             } else {
-                if (shootingTicks > 0) {
+                if (shootingTicks > 0 || bundleShootingTicks > -1) {
                     setAnim(SHOOT_GUN);
                 }else {
                     setAnim(IDLE_GUN);
@@ -152,6 +154,26 @@ public class BCSoldier extends BCTroop {
             }
         }
         shootingTicks--;
+        if (getTarget() == null) { bundleShootingTicks = -1; }
+
+        if (bundleShootingTicks > -1) {
+            Vec3 target = getTarget().getEyePosition(1);
+
+            if (bundleShootingTicks == 10) {
+                shootSingleBulletAtPosition(getEyePosition(1).add(0.3f, -0.1f, 0.65f * 0.3f), target);
+            }else if (bundleShootingTicks == 8) {
+                shootSingleBulletAtPosition(getEyePosition(1).add(0f, -0.1f, 1.15f * 0.3f), target);
+            }else if (bundleShootingTicks == 6) {
+                shootSingleBulletAtPosition(getEyePosition(1).add(-0.3f, -0.1f, 0.65f * 0.3f), target);
+            }else if (bundleShootingTicks == 4) {
+                shootSingleBulletAtPosition(getEyePosition(1).add(0.3f, -0.1f, -0.65f * 0.3f), target);
+            }else if (bundleShootingTicks == 2) {
+                shootSingleBulletAtPosition(getEyePosition(1).add(0f, -0.1f, -1.15f * 0.3f), target);
+            }else if (bundleShootingTicks == 0) {
+                shootSingleBulletAtPosition(getEyePosition(1).add(-0.3f, -0.1f, -0.65 * 0.3f), target);
+            }
+            bundleShootingTicks--;
+        }
 
     }
 
@@ -205,6 +227,8 @@ public class BCSoldier extends BCTroop {
         if (bulletsLeft <= 0 || fireCooldown > 0) { return false; }
 
         if (getBundle()) {
+            bundleShootingTicks = 11;
+            /*
             shootSingleBulletAtPosition(getEyePosition(1).add(0.3f, -0.1f, 0.65f * 0.3f), target);
             shootSingleBulletAtPosition(getEyePosition(1).add(0f, -0.1f, 1.15f * 0.3f), target);
             shootSingleBulletAtPosition(getEyePosition(1).add(-0.3f, -0.1f, 0.65f * 0.3f), target);
@@ -212,6 +236,7 @@ public class BCSoldier extends BCTroop {
             shootSingleBulletAtPosition(getEyePosition(1).add(0.3f, -0.1f, -0.65f * 0.3f), target);
             shootSingleBulletAtPosition(getEyePosition(1).add(0f, -0.1f, -1.15f * 0.3f), target);
             shootSingleBulletAtPosition(getEyePosition(1).add(-0.3f, -0.1f, -0.65 * 0.3f), target);
+            */
 
         }else {
             shootSingleBulletAtPosition(getEyePosition(1).add(0, -0.2f, 0), target);
@@ -226,20 +251,20 @@ public class BCSoldier extends BCTroop {
     }
 
     public SoundEvent getFireSound() {
-        if (getBundle()) { return ModSounds.BC_BUNDLE_SHOT_EVENT; }
+        //if (getBundle()) { return ModSounds.BC_BUNDLE_SHOT_EVENT; }
         return ModSounds.BC_SOLDIER_SHOT_EVENT;
     }
 
     public float getFireSoundVolume() {
         if (getBundle()) {
-            return 0.2F;
+            //return 0.2F;
         }
         return 4.5F + (getRandom().nextFloat()*0.5F);
     }
 
     public int getFireCooldownMax() {
         if (getBundle()) {
-            return 4;
+            return 15;
         }else {
             return 2;
         }

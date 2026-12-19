@@ -55,8 +55,17 @@ public class PWStarRenderer extends EntityRenderer<PWStarEntity> {
 
             this.model.setLayerRotation((float) Math.toRadians(90.0F), 0.0F, -2.5F, 0.0F);
 
-            float scale = entity.getMeteorScale();
-            float finalScale = 2.6f * scale;
+            float rsize = 100;
+            if(entity.getShouldShrink()){
+                if (entity.getRenderSize() > 0) {
+                    entity.setRenderSize(Math.max((float) (entity.getLastRenderSize() - (partialTick)), 0));
+                }
+            } else {
+                if (entity.getRenderSize() < 100) {
+                    entity.setRenderSize(Math.min((float) (entity.getLastRenderSize() + (partialTick)), rsize));
+                }
+            }
+            float finalScale = 2.4f * (entity.getRenderSize() / 100);
             poseStack.scale(finalScale, finalScale, finalScale);
 
             ResourceLocation texture = getTextureLocation(entity);

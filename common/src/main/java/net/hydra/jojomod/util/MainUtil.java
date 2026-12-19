@@ -3909,7 +3909,7 @@ public class MainUtil {
                         FateTypes.canSeeInTheDark(LE)
                                 ||
                                 (((StandUser) LE).roundabout$getStandPowers() instanceof PowersBlackSabbath pbs &&
-                pbs.selecting)
+                pbs.moveMode == 2)
                                 ||
                                 (((StandUser) LE).roundabout$getStandPowers() instanceof PowersManhattanTransfer pmt &&
                                         (pmt.isPiloting() || (pmt.visionModeClient && pmt.isActive())))

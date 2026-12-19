@@ -7,10 +7,7 @@ import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import net.hydra.jojomod.access.IEntityAndData;
 import net.hydra.jojomod.access.ILevelRenderer;
-import net.hydra.jojomod.client.ClientEffectUtil;
-import net.hydra.jojomod.client.ClientUtil;
-import net.hydra.jojomod.client.GERNetherIllusionHelper;
-import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.client.*;
 import net.hydra.jojomod.entity.KingCrimsonCloneEntity;
 import net.hydra.jojomod.entity.TimeSkipSnapshot;
 import net.hydra.jojomod.entity.objects.GrabbedMobSoul;
@@ -1112,5 +1109,20 @@ public abstract class ZLevelRenderer implements ILevelRenderer {
         } else if (GERNetherIllusionHelper.active) {
             ci.cancel();
         }
+    }
+
+    @Inject(method = "renderLevel", at = @At("TAIL"))
+    private void roundabout$renderGoldenRatio(
+            PoseStack poseStack,
+            float partialTick,
+            long finishNanoTime,
+            boolean renderBlockOutline,
+            Camera camera,
+            GameRenderer gameRenderer,
+            LightTexture lightTexture,
+            Matrix4f projectionMatrix,
+            CallbackInfo ci
+    ) {
+        GoldenRatioClient.render(poseStack, camera, partialTick);
     }
 }

@@ -4683,9 +4683,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
             case GoldExperienceEntity.CATERPILLAR -> {
                 return Component.translatable("skins.roundabout.gold_experience.caterpillar");
             }
-            /*case GoldExperienceEntity.YELLOW_EVENT -> {
-                return Component.translatable("skins.roundabout.gold_experience.yellow_event");
-            }*/
+            case GoldExperienceEntity.COPPER -> {
+                return Component.translatable("skins.roundabout.gold_experience.copper");
+            }
             default -> {
                 return Component.translatable("skins.roundabout.gold_experience.base");
             }
@@ -4708,6 +4708,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                 l.add(GoldExperienceEntity.JOJOVELLER);
             }
             if (Level > 3 || bypass) {
+                l.add(GoldExperienceEntity.COPPER);
                 l.add(GoldExperienceEntity.PS2);
             }
             if (Level > 4 || bypass) {
