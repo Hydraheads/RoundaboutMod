@@ -477,6 +477,18 @@ public class PowersPlanetWaves extends NewDashPreset {
             }
         }
     }
+
+    protected final Vec3 calculateViewVector(float p_20172_, float p_20173_) {
+        float f = p_20172_ * ((float)Math.PI / 180F);
+        float f1 = -p_20173_ * ((float)Math.PI / 180F);
+        float f2 = Mth.cos(f1);
+        float f3 = Mth.sin(f1);
+        float f4 = Mth.cos(f);
+        float f5 = Mth.sin(f);
+        return new Vec3((double)(f3 * f4), (double)(-f5), (double)(f2 * f4));
+    }
+
+
     private void meteorshower() {
         if(isTravelling)return;
         if (this.onCooldown(PowerIndex.SKILL_1)) return;
@@ -484,28 +496,27 @@ public class PowersPlanetWaves extends NewDashPreset {
 
         Level level = this.self.level();
         if (level.isClientSide()) return;
+        float trueXrot = Math.min(self.getViewXRot(1f), 89.9f);
+        Vec3 viewVectorTrue = this.calculateViewVector(trueXrot, self.getViewYRot(1f));
 
         Vec3 eyePos = this.self.getEyePosition(1.0F);
-        Vec3 lookVec = this.self.getViewVector(1.0F).normalize();
+        Vec3 lookVec = viewVectorTrue.normalize();
+        Vec3 lookVecEmergency = new Vec3(lookVec.x, 0, lookVec.z).normalize();
 
-        double spawnDistance = 30/*ClientNetworking.getAppropriateConfig()
-                .PlanetWavesSettings.meteorshowerDistance*/;
+        double spawnDistance = 30;
 
         Vec3 spawnPos = eyePos.add(lookVec.scale(spawnDistance));
+        Vec3 spawnPos2 = eyePos.add(lookVecEmergency.scale(spawnDistance));
 
         if (this.self.level().dimension() != Level.END) {
             double minSpawnY;
             if (instandtargeting() && standTargetPos != null) {
-                minSpawnY = standTargetPos.y + 5.0; // no nacer debajo del nivel del objetivo
+                minSpawnY = standTargetPos.y + 2.0; // no nacer debajo del nivel del objetivo
             } else {
-                minSpawnY = this.self.getY() + 5.0;
+                minSpawnY = this.self.getY() + 2.0;
             }
             if (spawnPos.y < minSpawnY) {
-                spawnPos = new Vec3(
-                        spawnPos.x,
-                        minSpawnY,
-                        spawnPos.z
-                );
+                spawnPos = spawnPos2;
             }
         }
         Vec3 targetPos;
@@ -546,7 +557,7 @@ public class PowersPlanetWaves extends NewDashPreset {
 
         meteor.absMoveTo(spawnPos.x, spawnPos.y, spawnPos.z);
         if (!level.noCollision(meteor)) {
-            return;
+          //  return;
         }
         BlockState state = level.getBlockState(meteor.blockPosition());
         if(state != null && state.is(Blocks.WATER)){
@@ -622,27 +633,27 @@ public class PowersPlanetWaves extends NewDashPreset {
         if (this.self.level().dimension() == Level.NETHER) return;
         if (this.onCooldown(PowerIndex.SKILL_2)) return;
 
+        float trueXrot = Math.min(self.getViewXRot(1f), 89.9f);
+        Vec3 viewVectorTrue = this.calculateViewVector(trueXrot, self.getViewYRot(1f));
+
         Vec3 eyePos = this.self.getEyePosition(1.0F);
-        Vec3 lookVec = this.self.getViewVector(1.0F).normalize();
+        Vec3 lookVec = viewVectorTrue.normalize();
+        Vec3 lookVecEmergency = new Vec3(lookVec.x, 0, lookVec.z).normalize();
 
         double spawnDistance = 30;
 
         Vec3 spawnPos = eyePos.add(lookVec.scale(spawnDistance));
-
+        Vec3 spawnPos2 = eyePos.add(lookVecEmergency.scale(spawnDistance));
 
         if (this.self.level().dimension() != Level.END) {
             double minSpawnY;
             if (instandtargeting() && standTargetPos != null) {
-                minSpawnY = standTargetPos.y + 5.0; // no nacer debajo del nivel del objetivo
+                minSpawnY = standTargetPos.y + 2.0; // no nacer debajo del nivel del objetivo
             } else {
-                minSpawnY = this.self.getY() + 5.0;
+                minSpawnY = this.self.getY() + 2.0;
             }
             if (spawnPos.y < minSpawnY) {
-                spawnPos = new Vec3(
-                        spawnPos.x,
-                        minSpawnY,
-                        spawnPos.z
-                );
+                spawnPos = spawnPos2;
             }
         }
 
@@ -680,7 +691,7 @@ public class PowersPlanetWaves extends NewDashPreset {
 
 
         if (!level.noCollision(meteor)) {
-            return;
+          //  return;
         }
         BlockState state = level.getBlockState(meteor.blockPosition());
         if(state != null && state.is(Blocks.WATER)){
@@ -1012,8 +1023,6 @@ public class PowersPlanetWaves extends NewDashPreset {
         if (self.level().isClientSide()) {
             return;
         }
-
-      //  System.out.println(bigMeteor + "  " + isClient());
 
         if(bigMeteor != null && forgetTicks < 200) {
             forgetTicks++;

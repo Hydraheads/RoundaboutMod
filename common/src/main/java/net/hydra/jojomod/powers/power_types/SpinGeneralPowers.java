@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.hydra.jojomod.access.*;
 import net.hydra.jojomod.client.ClientUtil;
+import net.hydra.jojomod.client.GoldenRatioClient;
 import net.hydra.jojomod.client.KeyInputRegistry;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.gui.PowerInventoryScreen;
@@ -335,6 +336,15 @@ public class SpinGeneralPowers extends GeneralPowers {
 
         // client ticks
         if (this.self.level().isClientSide()) {
+            // golden ratio thing
+            if (isPacketPlayer() && this.self instanceof Player player) {
+                if (isBallSpinning() && !isHoldingWreckingBallSpecifically()) {
+                    GoldenRatioClient.tick(player);
+                } else {
+                    GoldenRatioClient.clear();
+                }
+            }
+
             // sync throw config with the server
             if (!this.clientSyncedThrowConfig) {
                 this.clientSyncedThrowConfig = true;

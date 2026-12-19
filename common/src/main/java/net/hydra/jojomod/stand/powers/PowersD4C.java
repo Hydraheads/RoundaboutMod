@@ -126,6 +126,9 @@ public class PowersD4C extends NewPunchingStand {
 
 
     public static final byte FARMING = 1;
+    public static final byte BUILDING = 2;
+    public static final byte MINING = 3;
+    public static final byte HUNTING = 4;
 
     @Override
     public float getSoundPitchFromByte(byte soundChoice){
@@ -1920,16 +1923,20 @@ public class PowersD4C extends NewPunchingStand {
         return false;
     }
     public void receiveTaskFromServer(BlockPos start, BlockPos end, byte taskType){
+
         altStartBlockPos = start;
         altEndBlockPos = end;
         storedTask = taskType;
-        Roundabout.LOGGER.info(""+taskType);
     }
     public void taskMinion(D4CCloneEntity d4CCloneEntity){
-        Roundabout.LOGGER.info("yeah this works");
-        d4CCloneEntity.altStartBlockPos = altStartBlockPos;
-        d4CCloneEntity.altEndBlockPos = altEndBlockPos;
-        d4CCloneEntity.storedTask = storedTask;
+        if ((MainUtil.getIsGamemodeApproriateForGrief(self) &&
+                !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims) || storedTask == 0
+        || storedTask == HUNTING) {
+            d4CCloneEntity.resetBuildTask();
+            d4CCloneEntity.altStartBlockPos = altStartBlockPos;
+            d4CCloneEntity.altEndBlockPos = altEndBlockPos;
+            d4CCloneEntity.storedTask = storedTask;
+        }
     }
 
 
@@ -2022,7 +2029,7 @@ public class PowersD4C extends NewPunchingStand {
     public void worldMergingClient(){
 
         if (isInSelectionMode){
-            sendTaskToServer(FARMING);
+            sendTaskToServer(BUILDING);
             return;
         }
         if (PowerTypes.isInD4CWorld(self)){
