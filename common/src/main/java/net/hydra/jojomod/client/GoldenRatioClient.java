@@ -21,7 +21,9 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class GoldenRatioClient {
     private static final List<ResourceLocation> GOLDEN_RATIO_FRAMES = List.of(
@@ -46,6 +48,7 @@ public class GoldenRatioClient {
     private static final int CHARGE_TICKS = 16;
 
     private static final List<Integer> SPOTS = new ArrayList<>();
+    private static final Set<Integer> SCANNED_ENTITIES = new HashSet<>();
     private static int focusedEntityId = -1;
     private static int focusTicks = 0;
     private static int prevFocusTicks = 0;
@@ -90,14 +93,30 @@ public class GoldenRatioClient {
             }
         }
 
-        if (bestId == -1 || bestId != focusedEntityId) {
-            focusedEntityId = bestId;
+        if (bestId == -1) {
+            focusedEntityId = -1;
             focusTicks = 0;
             prevFocusTicks = 0;
+        } else if (bestId != focusedEntityId) {
+            focusedEntityId = bestId;
+            int startTicks = SCANNED_ENTITIES.contains(bestId) ? CHARGE_TICKS : 0;
+            focusTicks = startTicks;
+            prevFocusTicks = startTicks;
+        } else if (SCANNED_ENTITIES.contains(bestId)) {
+            focusTicks = CHARGE_TICKS;
+            prevFocusTicks = CHARGE_TICKS;
         } else {
             prevFocusTicks = focusTicks;
             focusTicks = Math.min(CHARGE_TICKS, focusTicks + 1);
+            if (focusTicks >= CHARGE_TICKS) {
+                SCANNED_ENTITIES.add(bestId);
+            }
         }
+
+        SCANNED_ENTITIES.removeIf(id -> {
+            Entity e = player.level().getEntity(id);
+            return e == null || !e.isAlive() || e.isRemoved();
+        });
     }
 
     public static void clear() {
@@ -105,6 +124,7 @@ public class GoldenRatioClient {
         focusedEntityId = -1;
         focusTicks = 0;
         prevFocusTicks = 0;
+        SCANNED_ENTITIES.clear();
     }
 
     public static void render(PoseStack poseStack, Camera camera, float partialTick) {
@@ -141,17 +161,20 @@ public class GoldenRatioClient {
             double ez = Mth.lerp(partialTick, entity.zo, entity.getZ());
 
             boolean focused = (entityId == focusedEntityId);
-            float progress = focused
+            boolean scanned = SCANNED_ENTITIES.contains(entityId);
+            float progress = scanned
+                    ? 1.0F
+                    : (focused
                     ? Mth.clamp(Mth.lerp(partialTick, prevFocusTicks, focusTicks) / (float) CHARGE_TICKS, 0.0F, 1.0F)
-                    : 0.0F;
+                    : 0.0F);
 
-            int frameIndex = focused ? getFrameIndex(progress) : 0;
+            int frameIndex = (scanned || focused) ? getFrameIndex(progress) : 0;
             RenderSystem.setShaderTexture(0, GOLDEN_RATIO_FRAMES.get(frameIndex));
 
             poseStack.pushPose();
             poseStack.translate(ex - camPos.x, ey - camPos.y, ez - camPos.z);
             poseStack.mulPose(camera.rotation());
-            drawQuad(poseStack.last().pose(), progress, focused, ageTicks);
+            drawQuad(poseStack.last().pose(), progress, focused || scanned, ageTicks);
             poseStack.popPose();
         }
 
@@ -201,5 +224,9 @@ public class GoldenRatioClient {
         buffer.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
         emitFullQuad(buffer, matrix, halfW, halfH, 1.0F, 1.0F, 1.0F, 1.0F);
         tesselator.end();
+    }
+
+    public static boolean hasScannedEntity() {
+        return !SCANNED_ENTITIES.isEmpty();
     }
 }
