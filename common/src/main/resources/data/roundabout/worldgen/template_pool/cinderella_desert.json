@@ -1,5 +1,5 @@
 {
-  "name": "roundabout:cinderella",
+  "name": "roundabout:cinderella_desert",
   "fallback": "minecraft:empty",
   "elements": [
     {
@@ -7,7 +7,7 @@
       "element": {
         "element_type": "minecraft:single_pool_element",
         "projection": "rigid",
-        "location": "roundabout:cinderella",
+        "location": "roundabout:cinderella_desert",
         "processors": "minecraft:empty",
         "override_liquid_settings": "ignore_waterlogging"
       }

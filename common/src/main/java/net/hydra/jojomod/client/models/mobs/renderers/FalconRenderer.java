@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.client.models.layers.ModEntityRendererClient;
 import net.hydra.jojomod.client.models.mobs.FalconModel;
+import net.hydra.jojomod.client.models.mobs.layers.FalconScaffLayer;
 import net.hydra.jojomod.entity.mobs.FalconEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -24,6 +25,7 @@ public class FalconRenderer<T extends FalconEntity>
 
     public FalconRenderer(EntityRendererProvider.Context context) {
         super(context,new FalconModel<>(context.bakeLayer(ModEntityRendererClient.FALCON_LAYER)),0.125F);
+        addLayer(new FalconScaffLayer(this));
     }
 
     @Override

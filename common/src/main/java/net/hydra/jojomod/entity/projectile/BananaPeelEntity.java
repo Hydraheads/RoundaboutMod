@@ -1,6 +1,7 @@
 package net.hydra.jojomod.entity.projectile;
 
 import net.hydra.jojomod.entity.ModEntities;
+import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.core.BlockPos;
@@ -123,11 +124,13 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
     public void slipEntity(Entity ent) {
         List<Entity> toSlip = new ArrayList<>();
         ent.getPassengersAndSelf().forEach(toSlip::add);
+        toSlip.removeIf(entity ->  !canSlipEntity(entity));
         ent.unRide();
         Vec3 deltaMovement = ent.getDeltaMovement();
         for (Entity slippee : toSlip) {
             Vec3 slipMovement = new Vec3(deltaMovement.x * -4, 0.25, deltaMovement.z * -4);
             slippee.setDeltaMovement(slipMovement);
+            ((StandUser) slippee).roundabout$setBananaSlipCooldown(10);
             slippee.fallDistance += 1;
         }
     }
@@ -138,6 +141,7 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
                 && ent.onGround()
                 && onGround()
                 && getDeltaMovement().equals(Vec3.ZERO)
+                && !((StandUser) ent).roundabout$isOnBananaSlipCooldown()
                 && !MainUtil.isBossMob(ent);
     }
 }
