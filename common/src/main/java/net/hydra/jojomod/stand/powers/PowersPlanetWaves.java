@@ -557,7 +557,7 @@ public class PowersPlanetWaves extends NewDashPreset {
 
         meteor.absMoveTo(spawnPos.x, spawnPos.y, spawnPos.z);
         if (!level.noCollision(meteor)) {
-            return;
+          //  return;
         }
         BlockState state = level.getBlockState(meteor.blockPosition());
         if(state != null && state.is(Blocks.WATER)){
@@ -691,7 +691,7 @@ public class PowersPlanetWaves extends NewDashPreset {
 
 
         if (!level.noCollision(meteor)) {
-            return;
+          //  return;
         }
         BlockState state = level.getBlockState(meteor.blockPosition());
         if(state != null && state.is(Blocks.WATER)){
