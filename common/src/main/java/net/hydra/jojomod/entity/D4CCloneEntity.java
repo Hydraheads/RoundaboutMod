@@ -725,6 +725,10 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
             return false;
         }
 
+        if (storedTask != 0 && storedTask != PowersD4C.HUNTING){
+            return false;
+        }
+
         return true;
     }
 
