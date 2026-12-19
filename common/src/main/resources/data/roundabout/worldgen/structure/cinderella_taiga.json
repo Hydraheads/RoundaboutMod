@@ -3,8 +3,8 @@
   "step": "surface_structures",
   "terrain_adaptation": "beard_thin",
   "spawn_overrides": {},
-  "start_pool": "roundabout:cinderella",
-  "biomes": "#roundabout:has_structure/cinderella",
+  "start_pool": "roundabout:cinderella_taiga",
+  "biomes": "#roundabout:has_structure/cinderella_taiga",
   "size": 1,
   "start_height": {
     "absolute": 0
