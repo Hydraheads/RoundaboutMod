@@ -194,7 +194,7 @@ public class BCTroop extends MultipleTypeStand {
     protected int getDirectionToWalkTicks() { return 30; }
 
     protected void tickTargetUpdate() {
-        if (!level().isClientSide() && getUser() != null && ((StandUser)getUser()).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
+        if (tickCount % 10 == 0 && !level().isClientSide() && getUser() != null && ((StandUser)getUser()).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
             setTarget(PBC.getAvailableTarget(this));
         }
     }

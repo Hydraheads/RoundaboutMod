@@ -130,7 +130,7 @@ public class BCSoldier extends BCTroop {
 
     public void tick() {
         super.tick();
-        hasParachuteOff = !onGround() && !(isInWater() || isInLava()) && !isDisplay;
+        hasParachuteOff = !onGround() && !(isInWater() || isInLava() || wasTouchingWater) && !isDisplay;
 
         if (hasParachuteOff && !wasParachuteOff && formationSummonTicks <= 0) {
             level().playSound(null, blockPosition(), ModSounds.BC_PARACHUTE_OPEN_EVENT, SoundSource.AMBIENT, 0.5f, 1.0f);
@@ -228,26 +228,23 @@ public class BCSoldier extends BCTroop {
 
         if (getBundle()) {
             bundleShootingTicks = 11;
-            /*
-            shootSingleBulletAtPosition(getEyePosition(1).add(0.3f, -0.1f, 0.65f * 0.3f), target);
-            shootSingleBulletAtPosition(getEyePosition(1).add(0f, -0.1f, 1.15f * 0.3f), target);
-            shootSingleBulletAtPosition(getEyePosition(1).add(-0.3f, -0.1f, 0.65f * 0.3f), target);
-
-            shootSingleBulletAtPosition(getEyePosition(1).add(0.3f, -0.1f, -0.65f * 0.3f), target);
-            shootSingleBulletAtPosition(getEyePosition(1).add(0f, -0.1f, -1.15f * 0.3f), target);
-            shootSingleBulletAtPosition(getEyePosition(1).add(-0.3f, -0.1f, -0.65 * 0.3f), target);
-            */
-
         }else {
             shootSingleBulletAtPosition(getEyePosition(1).add(0, -0.2f, 0), target);
         }
 
-        rechargeCheck();
         return true;
     }
 
-    public void shootSingleBulletAt(Vec3 positionShoot, LivingEntity target) {
-        shootSingleBulletAtPosition(positionShoot, target.getEyePosition(1));
+    public void shootSingleBulletAtPosition(Vec3 positionShoot, Vec3 targetPosition) {
+        super.shootSingleBulletAtPosition(positionShoot, targetPosition);
+        rechargeCheck();
+    }
+
+    public int getBulletsAmount() {
+        if (getBundle()) {
+            return 72;
+        }
+        return 12;
     }
 
     public SoundEvent getFireSound() {
