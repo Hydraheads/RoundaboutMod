@@ -184,6 +184,7 @@
   "roundabout.coffin_sleep": "Leave Coffin",
 
   "item.roundabout.star_platinum_disc": "Stand Disc",
+  "item.roundabout.sex_pistols_disc": "Stand Disc",
   "item.roundabout.white_album_disc": "Stand Disc",
   "item.roundabout.20th_century_boy_disc": "Stand Disc",
   "item.roundabout.the_world_disc": "Stand Disc",
@@ -246,6 +247,7 @@
   "item.roundabout.whitesnake_disc": "Stand Disc",
   "item.roundabout.max_whitesnake_disc": "Stand Disc+",
   "item.roundabout.king_nothing_disc": "Stand Disc",
+  "item.roundabout.sex_pistols_disc.desc": "Sex Pistols",
   "item.roundabout.d4c_disc.desc": "D4C",
   "item.roundabout.silver_chariot_disc.desc": "Silver Chariot",
   "item.roundabout.green_day_disc.desc": "Green Day",
@@ -3347,6 +3349,8 @@
   "skins.roundabout.king_nothing.diamond": "Shiny Diamond",
   "skins.roundabout.king_nothing.the_world": "King Timeless",
   "skins.roundabout.king_nothing.king_steve": "King Steve",
+  "skins.roundabout.king_nothing.beach": "Beach",
+  "skins.roundabout.king_nothing.soul_sand": "Soul King",
 
   "skins.roundabout.star_platinum.base": "Part 3",
   "skins.roundabout.star_platinum.manga": "Manga",

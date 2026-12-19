@@ -1,14 +1,14 @@
 {
   "structures": [
     {
-      "structure": "roundabout:cinderella",
+      "structure": "roundabout:cinderella_taiga",
       "weight": 1
     }
   ],
   "placement": {
     "type": "minecraft:random_spread",
     "spacing": 55,
-    "separation": 54,
-    "salt": 99271345
+    "separation": 13,
+    "salt": 99271347
   }
 }
