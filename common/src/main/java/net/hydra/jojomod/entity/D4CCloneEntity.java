@@ -67,10 +67,7 @@ import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Unique;
 
 import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 public class D4CCloneEntity extends CloneEntity implements ContainerListener,HasCustomInventoryScreen {
     @Unique
@@ -785,6 +782,7 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         buildStandPosition = null;
         buildColumns.clear();
         buildPatrolRoute.clear();
+        buildAccessiblePositions.clear();
         buildTaskActive = false;
         arrivedAtBuildZone = false;
         getNavigation().stop();
@@ -828,6 +826,8 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
 
             getNavigation().stop();
             arrivedAtBuildZone = true;
+
+            calculateBuildAccessibility();
             beginBuildScan();
         }
         if (buildPlaceCooldown > 0) {
@@ -870,7 +870,8 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
 
             BlockState state = level().getBlockState(pos);
 
-            if (!state.canBeReplaced()) {
+            if (!state.canBeReplaced()
+                    || !buildAccessiblePositions.contains(pos)) {
                 buildCurrentY++;
                 continue;
             }
@@ -990,6 +991,108 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         }
         return false;
     }
+
+    private final Set<BlockPos> buildAccessiblePositions = new HashSet<>();
+    private Direction getBuildSide() {
+        int minX = Math.min(altStartBlockPos.getX(), altEndBlockPos.getX());
+        int maxX = Math.max(altStartBlockPos.getX(), altEndBlockPos.getX());
+        int minZ = Math.min(altStartBlockPos.getZ(), altEndBlockPos.getZ());
+        int maxZ = Math.max(altStartBlockPos.getZ(), altEndBlockPos.getZ());
+
+        if (buildStandPosition.getX() < minX) {
+            return Direction.WEST;
+        }
+        if (buildStandPosition.getX() > maxX) {
+            return Direction.EAST;
+        }
+        if (buildStandPosition.getZ() < minZ) {
+            return Direction.NORTH;
+        }
+        if (buildStandPosition.getZ() > maxZ) {
+            return Direction.SOUTH;
+        }
+
+        return Direction.NORTH;
+    }
+
+    //prevents you from building inside of structures that your clone isn't in (filling someone's house with cement from the outside lol)
+    private void calculateBuildAccessibility() {
+        buildAccessiblePositions.clear();
+
+        if (altStartBlockPos == null || altEndBlockPos == null
+                || buildStandPosition == null) {
+            return;
+        }
+
+        int selectionMinX = Math.min(altStartBlockPos.getX(), altEndBlockPos.getX());
+        int selectionMaxX = Math.max(altStartBlockPos.getX(), altEndBlockPos.getX());
+        int selectionMinY = Math.min(altStartBlockPos.getY(), altEndBlockPos.getY());
+        int selectionMaxY = Math.max(altStartBlockPos.getY(), altEndBlockPos.getY());
+        int selectionMinZ = Math.min(altStartBlockPos.getZ(), altEndBlockPos.getZ());
+        int selectionMaxZ = Math.max(altStartBlockPos.getZ(), altEndBlockPos.getZ());
+
+        Direction side = getBuildSide();
+        int searchMinX = selectionMinX;
+        int searchMaxX = selectionMaxX;
+        int searchMinZ = selectionMinZ;
+        int searchMaxZ = selectionMaxZ;
+
+        switch (side) {
+            case WEST -> searchMinX--;
+            case EAST -> searchMaxX++;
+            case NORTH -> searchMinZ--;
+            case SOUTH -> searchMaxZ++;
+        }
+
+        int searchMinY = Math.min(selectionMinY, buildStandPosition.getY());
+        int searchMaxY = Math.max(selectionMaxY, buildStandPosition.getY());
+
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        Set<BlockPos> visited = new HashSet<>();
+
+        BlockPos start = buildStandPosition.immutable();
+
+        queue.add(start);
+
+        while (!queue.isEmpty()) {
+            BlockPos pos = queue.removeFirst();
+
+            if (!visited.add(pos)) {
+                continue;
+            }
+
+            if (pos.getX() < searchMinX || pos.getX() > searchMaxX
+                    || pos.getY() < searchMinY || pos.getY() > searchMaxY
+                    || pos.getZ() < searchMinZ || pos.getZ() > searchMaxZ) {
+                continue;
+            }
+
+            if (!level().hasChunkAt(pos)) {
+                continue;
+            }
+
+            BlockState state = level().getBlockState(pos);
+
+            if (!state.getCollisionShape(level(), pos).isEmpty()) {
+                continue;
+            }
+
+            if (pos.getX() >= selectionMinX && pos.getX() <= selectionMaxX
+                    && pos.getY() >= selectionMinY && pos.getY() <= selectionMaxY
+                    && pos.getZ() >= selectionMinZ && pos.getZ() <= selectionMaxZ) {
+                buildAccessiblePositions.add(pos.immutable());
+            }
+
+            for (Direction direction : Direction.values()) {
+                BlockPos neighbor = pos.relative(direction);
+
+                if (!visited.contains(neighbor)) {
+                    queue.addLast(neighbor);
+                }
+            }
+        }
+    }
+
     /** Building Code ends here*/
 
     //Selection Task Block
