@@ -2,20 +2,48 @@ package net.hydra.jojomod.stand.powers;
 
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.entity.corpses.FallenMob;
+import net.hydra.jojomod.entity.projectile.RoadRollerEntity;
+import net.hydra.jojomod.entity.stand.BlackSabbathEntity;
+import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.powers.StandPowers;
+import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
+import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class PowersSexPistols extends NewDashPreset {
-    public List<LivingEntity> sexPistolsTargets = new ArrayList<>();
+    static final byte
+            CLIENT_SYNC_REMOVE_TARGET = 100;
+    public List<LivingEntity> addTargetEntity(LivingEntity LE){
+        if (sexPistolsTarget == null){
+            sexPistolsTarget = new ArrayList<>();
+        }
+        sexPistolsTarget.add(LE);
+        return sexPistolsTarget;
+    }
+    public List<LivingEntity> removeTargetEntities(LivingEntity LE) {
+        if (sexPistolsTarget == null) {
+            sexPistolsTarget = new ArrayList<>();
+        }
+        sexPistolsTarget.remove(LE);
+        return sexPistolsTarget;
+    }
+    public List<LivingEntity> sexPistolsTarget = new ArrayList<>();
+    public boolean isTargeting = false;
     @Override
     public boolean isSecondaryStand() {return true;}
     public PowersSexPistols(LivingEntity self) {
@@ -32,7 +60,8 @@ public class PowersSexPistols extends NewDashPreset {
     public Component ifWipListDevStatus() {return Component.translatable(  "roundabout.dev_status.active").withStyle(ChatFormatting.GREEN);}
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
-            setSkillIcon(context, x, y, 2, StandIcons.SEX_PISTOLS_TARGET, PowerIndex.SKILL_2);
+        if (isTargeting){setSkillIcon(context, x, y, 2, StandIcons.SEX_PISTOLS_TARGETING, PowerIndex.SKILL_2);
+        }else {setSkillIcon(context, x, y, 2, StandIcons.SEX_PISTOLS_TARGET, PowerIndex.SKILL_2);}
             setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
         super.renderIcons(context, x, y);
     }
@@ -48,8 +77,110 @@ public class PowersSexPistols extends NewDashPreset {
             }
         }
     }
-    public void targetSelectToggle(){}
+    public void targetSelectToggle(){
+      if (isTargeting == true){
+       isTargeting = false;
+      }else {isTargeting = true;}
+    }
+    boolean holdAttack = false;
+    public void buttonInputAttack(boolean keyIsDown, Options options) {
+        if (keyIsDown) {
+            if (!holdAttack) {
+                holdAttack = true;
+                if (isTargeting == true) {
+                    if(!this.sexPistolsTarget.contains(getTarget())){
+                        selectTargetClient();
+                    } else {
+                        unselectClient();
+                    }
+                }
+            }
+        } else if (holdAttack){
+            holdAttack = false;
+        }
+    }
     @Override
     public Component ifWipListDev() {return Component.literal(  "Scary Chat, Igpp, Bungus, Dogael, and The Trans-fem Duck ").withStyle(ChatFormatting.YELLOW);}
+    public void selectTargetClient(){
+        Entity TE = getTarget();
+        if (TE != null) {
+            if(TE instanceof LivingEntity LE) {
+                if(!sexPistolsTarget.contains(LE)) {
+                    this.addTargetEntity(LE);
+                    int id = LE.getId();
+                    tryIntPower(PowersBlackSabbath.CLIENT_SYNC_TARGET, true, id);
+                    tryIntPowerPacket(PowersBlackSabbath.CLIENT_SYNC_TARGET, id);
+                    if(this.isClient()) {
+                        this.self.playSound(ModSounds.BLACK_SABBATH_SELECT_ADD_EVENT, 1F, 0.8F);
+                    }
+                }
+            }
+        }
+    }
+    private Entity getTarget() {
+        Entity target = MainUtil.getTargetEntity(this.getSelf(),100,10);
+        if (target instanceof LivingEntity LE) {
+            if (LE.isInvisible() || LE instanceof RoadRollerEntity || LE.isDeadOrDying() || LE.isRemoved() || !LE.isAlive() || LE instanceof StandEntity || LE instanceof Player p && (p.isCreative() || p.isSpectator()) || LE instanceof FallenMob) {
+                return null;
+            }
+            if (LE.distanceTo(self) > 15 && !(sexPistolsTarget != null && sexPistolsTarget.contains(LE))){
+                return null;
+            }
+        }
+        return target;
+    }
+    @Override
+    public boolean highlightsEntity(Entity entity,Player player){
+        if(self != null) {
+            Entity TE = getTarget();
+            if (TE != null && TE.is(entity)) {
+                if (TE instanceof LivingEntity) {
+                    if (TE.isInvisible() || TE instanceof RoadRollerEntity || TE.isRemoved() || !TE.isAlive() || TE instanceof StandEntity || TE instanceof Player p && (p.isCreative() || p.isSpectator()) || TE instanceof FallenMob) {
+                        return false;
+                    }
+                    if (TE.distanceTo(self) > 15 && !(sexPistolsTarget != null && sexPistolsTarget.contains(TE))) {
+                        return false;
+                    }
+                    return true;
+                }
+            }
+        }
+        Entity TE = getTarget();
+        if (this.sexPistolsTarget.contains(entity)) {
+            if (!(TE instanceof StandEntity) && !TE.isInvisible() && TE instanceof LivingEntity && !(TE instanceof RoadRollerEntity)) {
+                if (TE instanceof Player p && (p.isCreative() || p.isSpectator())) {
+                    return false;
+                }
+                return true;
+            }
+        } else if (this.sexPistolsTarget.contains(entity) && self.hasLineOfSight(entity) && !entity.isInvisible() && !(entity instanceof RoadRollerEntity)) {
+            return true;
+        }else return false;
+    }
+    public int highlightsEntityColor(Entity ent, Player player){
+        Entity TE = getTarget();
+        if(sexPistolsTarget.contains(ent) && TE != null && TE.is(ent)) {
+            return 14877186;
+        } else if (sexPistolsTarget.contains(ent) && self.hasLineOfSight(ent) && !ent.isInvisible() && !(ent instanceof RoadRollerEntity) && isTargeting == true){
+            return 6684708;
+        } else {
+            return 9371857;
+        }
+    }
+    public void unselectClient(){
+        Entity TE = getTarget();
+        if (TE != null) {
+            if (TE instanceof LivingEntity LE) {
+                if(sexPistolsTarget.contains(LE)) {
+                    this.removeTargetEntities(LE);
+                    tryIntPower(PowersSexPistols.CLIENT_SYNC_REMOVE_TARGET, true, LE.getId());
+                    tryIntPowerPacket(PowersSexPistols.CLIENT_SYNC_REMOVE_TARGET, LE.getId());
+                    if(this.isClient()) {
+                        this.self.playSound(ModSounds.BLACK_SABBATH_SELECT_REMOVE_EVENT, 1F, 0.8F);
+                    }
+                }
+            }
+        }
+    }
 }
 
