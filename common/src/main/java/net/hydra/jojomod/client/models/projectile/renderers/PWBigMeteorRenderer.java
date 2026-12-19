@@ -57,7 +57,6 @@ public class PWBigMeteorRenderer extends EntityRenderer<PWBigMeteorEntity> {
 
         this.model.setLayerRotation((float) Math.toRadians(90.0F), 0.0F, -2.5F, 0.0F);
 
-        float scale = entity.getMeteorScale();
         float rsize = 100;
         if(entity.getShouldShrink()){
             if (entity.getRenderSize() > 0) {
@@ -69,7 +68,6 @@ public class PWBigMeteorRenderer extends EntityRenderer<PWBigMeteorEntity> {
             }
         }
         float finalScale = 3.5f * (entity.getRenderSize() / 100);
-        //float finalScale = 3.5f * scale;
         poseStack.scale(finalScale, finalScale, finalScale);
 
         ResourceLocation texture = getTextureLocation(entity);

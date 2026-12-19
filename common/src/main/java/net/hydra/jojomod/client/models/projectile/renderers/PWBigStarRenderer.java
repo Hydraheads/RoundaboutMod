@@ -58,8 +58,17 @@ public class PWBigStarRenderer extends EntityRenderer<PWBigStarEntity>{
         poseStack.mulPose(Axis.YP.rotationDegrees(yaw));
         poseStack.mulPose(Axis.XP.rotationDegrees(pitch));
 
-        float scale = entity.getMeteorScale();
-        float finalScale = 3.5f * scale;
+        float rsize = 100;
+        if(entity.getShouldShrink()){
+            if (entity.getRenderSize() > 0) {
+                entity.setRenderSize(Math.max((float) (entity.getLastRenderSize() - (partialTick)), 0));
+            }
+        } else {
+            if (entity.getRenderSize() < 100) {
+                entity.setRenderSize(Math.min((float) (entity.getLastRenderSize() + (partialTick)), rsize));
+            }
+        }
+        float finalScale = 3.5f * (entity.getRenderSize() / 100);
         poseStack.scale(finalScale, finalScale, finalScale);
 
         ResourceLocation texture = getTextureLocation(entity);
