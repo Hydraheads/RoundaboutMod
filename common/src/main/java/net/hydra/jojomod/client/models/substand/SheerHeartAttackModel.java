@@ -21,10 +21,8 @@ public class SheerHeartAttackModel<T extends SheerHeartAttackEntity> extends Sta
 		this.head = this.stand2.getChild("head");
 		this.torch = this.head.getChild("torch");
 	}
-	
-	private final ModelPart stand;
+
 	private final ModelPart stand2;
-	private final ModelPart head;
 	private final ModelPart torch;
 
 	@Override
