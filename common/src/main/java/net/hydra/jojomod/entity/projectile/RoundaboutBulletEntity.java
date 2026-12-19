@@ -278,7 +278,9 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
                 boolean didDamage = livingEntity.hurt(ModDamageTypes.of(level(), getDamageType(), this, this.getOwner()), damage);
 
                 if (didDamage) {
-                    //this.playSound(SoundEvents.PLAYER_ATTACK_STRONG, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
+                    if (getAmmoType() == SNIPER) {
+                        this.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
+                    }
                     applyEffect(livingEntity);
                     PowersGoldExperience.applyTreeImbueOnProjectileHit(this, livingEntity);
                     PowersKillerQueen.handleProjectileContact(this, livingEntity);

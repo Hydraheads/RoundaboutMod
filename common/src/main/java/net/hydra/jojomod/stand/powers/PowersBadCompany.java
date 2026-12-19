@@ -1240,13 +1240,16 @@ public class PowersBadCompany extends NewDashPreset {
         }
         lastTargetCheck = lastHurt;
 
+        List<LivingEntity> toRemove = Lists.newArrayList();
+
         for (LivingEntity entity : availableTargets) {
             if (entity == null || !wantsToAttack(entity)) {
-                availableTargets.remove(entity);
+                toRemove.add(entity);
             }else if (entity.isRemoved() || entity.isDeadOrDying()) {
-                availableTargets.remove(entity);
+                toRemove.add(entity);
             }
         }
+        for (LivingEntity ent : toRemove) { availableTargets.remove(ent); }
     }
 
     public LivingEntity getAvailableTarget(BCTroop troop) {
