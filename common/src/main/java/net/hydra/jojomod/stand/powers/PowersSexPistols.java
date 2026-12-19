@@ -105,7 +105,7 @@ public class PowersSexPistols extends NewDashPreset {
         Entity TE = getTarget();
         if (TE != null) {
             if(TE instanceof LivingEntity LE) {
-                if(!sexPistolsTarget.contains(LE)) {
+                    sexPistolsTarget.clear();
                     this.addTargetEntity(LE);
                     int id = LE.getId();
                     tryIntPower(PowersBlackSabbath.CLIENT_SYNC_TARGET, true, id);
@@ -113,7 +113,7 @@ public class PowersSexPistols extends NewDashPreset {
                     if(this.isClient()) {
                         this.self.playSound(ModSounds.BLACK_SABBATH_SELECT_ADD_EVENT, 1F, 0.8F);
                     }
-                }
+
             }
         }
     }
@@ -155,11 +155,12 @@ public class PowersSexPistols extends NewDashPreset {
                         }
                         return true;
                     }
-                } else if (this.sexPistolsTarget.contains(entity) && self.hasLineOfSight(entity) && !entity.isInvisible() && !(entity instanceof RoadRollerEntity)) {
-                    return true;
                 }
             }
-        }
+                }if (this.sexPistolsTarget.contains(entity) && self.hasLineOfSight(entity) && !entity.isInvisible() && !(entity instanceof RoadRollerEntity)) {
+                return true;
+            }
+
         return false;
     }
     public int highlightsEntityColor(Entity ent, Player player){
