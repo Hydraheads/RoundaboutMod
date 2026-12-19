@@ -131,31 +131,33 @@ public class PowersSexPistols extends NewDashPreset {
     }
     @Override
     public boolean highlightsEntity(Entity entity,Player player){
-        if(self != null) {
-            Entity TE = getTarget();
-            if (TE != null && TE.is(entity)) {
-                if (TE instanceof LivingEntity) {
-                    if (TE.isInvisible() || TE instanceof RoadRollerEntity || TE.isRemoved() || !TE.isAlive() || TE instanceof StandEntity || TE instanceof Player p && (p.isCreative() || p.isSpectator()) || TE instanceof FallenMob) {
-                        return false;
+        if(isTargeting) {
+            if (self != null) {
+                Entity TE = getTarget();
+                if (TE != null && TE.is(entity)) {
+                    if (TE instanceof LivingEntity) {
+                        if (TE.isInvisible() || TE instanceof RoadRollerEntity || TE.isRemoved() || !TE.isAlive() || TE instanceof StandEntity || TE instanceof Player p && (p.isCreative() || p.isSpectator()) || TE instanceof FallenMob) {
+                            return false;
+                        }
+                        if (TE.distanceTo(self) > 15 && !(sexPistolsTarget != null && sexPistolsTarget.contains(TE))) {
+                            return false;
+                        }
+                        return true;
                     }
-                    if (TE.distanceTo(self) > 15 && !(sexPistolsTarget != null && sexPistolsTarget.contains(TE))) {
-                        return false;
-                    }
-                    return true;
                 }
             }
-        }
-        Entity TE = getTarget();
-        if(TE instanceof LivingEntity LE) {
-            if (this.sexPistolsTarget.contains(entity)) {
-                if (!(LE instanceof StandEntity) && !LE.isInvisible() && LE instanceof LivingEntity && !(LE instanceof RoadRollerEntity)) {
-                    if (LE instanceof Player p && (p.isCreative() || p.isSpectator())) {
-                        return false;
+            Entity TE = getTarget();
+            if (TE instanceof LivingEntity LE) {
+                if (this.sexPistolsTarget.contains(entity)) {
+                    if (!(LE instanceof StandEntity) && !LE.isInvisible() && LE instanceof LivingEntity && !(LE instanceof RoadRollerEntity)) {
+                        if (LE instanceof Player p && (p.isCreative() || p.isSpectator())) {
+                            return false;
+                        }
+                        return true;
                     }
+                } else if (this.sexPistolsTarget.contains(entity) && self.hasLineOfSight(entity) && !entity.isInvisible() && !(entity instanceof RoadRollerEntity)) {
                     return true;
                 }
-            } else if (this.sexPistolsTarget.contains(entity) && self.hasLineOfSight(entity) && !entity.isInvisible() && !(entity instanceof RoadRollerEntity)) {
-                return true;
             }
         }
         return false;
