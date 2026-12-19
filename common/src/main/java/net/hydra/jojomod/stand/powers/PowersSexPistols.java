@@ -155,7 +155,8 @@ public class PowersSexPistols extends NewDashPreset {
             }
         } else if (this.sexPistolsTarget.contains(entity) && self.hasLineOfSight(entity) && !entity.isInvisible() && !(entity instanceof RoadRollerEntity)) {
             return true;
-        }else return false;
+        }
+        return false;
     }
     public int highlightsEntityColor(Entity ent, Player player){
         Entity TE = getTarget();
