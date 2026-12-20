@@ -1,16 +1,20 @@
 package net.hydra.jojomod.stand.powers;
 
 import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.client.hud.SexBulletsHudManager;
+import net.hydra.jojomod.client.hud.StandHudRender;
 import net.hydra.jojomod.entity.corpses.FallenMob;
 import net.hydra.jojomod.entity.projectile.RoadRollerEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.powers.StandPowers;
+import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -56,6 +60,19 @@ public class PowersSexPistols extends NewDashPreset {
 
     @Override
     public Component ifWipListDevStatus() {return Component.translatable(  "roundabout.dev_status.active").withStyle(ChatFormatting.GREEN);}
+
+    @Override
+    public void onStandSummon(boolean desummon) {
+        super.onStandSummon(desummon);
+
+        if (desummon) {
+            bullets.clear();
+        }else {
+            initCharacters();
+        }
+    }
+
+
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
         if (isTargeting){setSkillIcon(context, x, y, 2, StandIcons.SEX_PISTOLS_TARGETING, PowerIndex.SKILL_2);
@@ -114,7 +131,7 @@ public class PowersSexPistols extends NewDashPreset {
         }
     }
     @Override
-    public Component ifWipListDev() {return Component.literal(  "Scary Chat, Igpp, Bungus, Dogael, and The Trans-fem Duck ").withStyle(ChatFormatting.YELLOW);}
+    public Component ifWipListDev() {return Component.literal(  "Scary Chat, Igpp, Bungus, Dogael, and The Fem Duck ").withStyle(ChatFormatting.YELLOW);}
     public void selectTargetClient(){
         Entity TE = getTarget();
         if (TE != null) {
@@ -125,7 +142,7 @@ public class PowersSexPistols extends NewDashPreset {
                     tryIntPower(CLIENT_SYNC_ADD_TARGET, true, id);
                     tryIntPowerPacket(CLIENT_SYNC_ADD_TARGET, id);
                     if(this.isClient()) {
-                        this.self.playSound(ModSounds.BLACK_SABBATH_SELECT_ADD_EVENT, 1F, 0.8F);
+                        this.self.playSound(ModSounds.JUSTICE_SELECT_EVENT, 1F, 0.8F);
                     }
 
             }
@@ -196,7 +213,7 @@ public class PowersSexPistols extends NewDashPreset {
                     tryIntPower(CLIENT_SYNC_REMOVE_TARGET, true, LE.getId());
                     tryIntPowerPacket(CLIENT_SYNC_REMOVE_TARGET, LE.getId());
                     if(this.isClient()) {
-                        this.self.playSound(ModSounds.BLACK_SABBATH_SELECT_REMOVE_EVENT, 1F, 0.8F);
+                        this.self.playSound(ModSounds.JUSTICE_SELECT_ATTACK_EVENT, 1F, 0.8F);
                     }
                 }
             }
@@ -212,6 +229,18 @@ public class PowersSexPistols extends NewDashPreset {
     }
 
     /** "TAMAGOCHI" CODE DOWN BELLOW! please let only "tamagochi" code below here **/
+
+
+    @Override
+    public boolean replaceHudActively() {
+        return ((StandUser)self).roundabout$getActive();
+    }
+
+    @Override
+    public void getReplacementHUD(GuiGraphics context, Player cameraPlayer, int screenWidth, int screenHeight, int x,
+                                  boolean removeNum) {
+        SexBulletsHudManager.render(context, cameraPlayer, screenWidth, screenHeight, x, this);
+    }
 
 
     public HashSet<SexBulletCharacter> bullets = new HashSet<>();
@@ -266,7 +295,6 @@ public class PowersSexPistols extends NewDashPreset {
         private int tickAnimationStart = 0;
 
         public int getAnimationTicks() { return tickCount - tickAnimationStart; }
-
     }
 
 
