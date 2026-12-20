@@ -1,6 +1,7 @@
 package net.hydra.jojomod.entity;
 
 import com.google.common.collect.Lists;
+import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.AccessCropBlock;
 import net.hydra.jojomod.access.IEntityAndData;
 import net.hydra.jojomod.access.IItemEntityAccess;
@@ -33,9 +34,11 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.*;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -54,6 +57,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.DirectionalPlaceContext;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
@@ -62,15 +67,13 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Unique;
 
 import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 public class D4CCloneEntity extends CloneEntity implements ContainerListener,HasCustomInventoryScreen {
     @Unique
@@ -785,6 +788,7 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         buildStandPosition = null;
         buildColumns.clear();
         buildPatrolRoute.clear();
+        buildAccessiblePositions.clear();
         buildTaskActive = false;
         arrivedAtBuildZone = false;
         getNavigation().stop();
@@ -828,6 +832,8 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
 
             getNavigation().stop();
             arrivedAtBuildZone = true;
+
+            calculateBuildAccessibility();
             beginBuildScan();
         }
         if (buildPlaceCooldown > 0) {
@@ -870,7 +876,8 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
 
             BlockState state = level().getBlockState(pos);
 
-            if (!state.canBeReplaced()) {
+            if (!state.canBeReplaced()
+                    || !buildAccessiblePositions.contains(pos)) {
                 buildCurrentY++;
                 continue;
             }
@@ -990,7 +997,243 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         }
         return false;
     }
+
+    private final Set<BlockPos> buildAccessiblePositions = new HashSet<>();
+    private Direction getBuildSide() {
+        int minX = Math.min(altStartBlockPos.getX(), altEndBlockPos.getX());
+        int maxX = Math.max(altStartBlockPos.getX(), altEndBlockPos.getX());
+        int minZ = Math.min(altStartBlockPos.getZ(), altEndBlockPos.getZ());
+        int maxZ = Math.max(altStartBlockPos.getZ(), altEndBlockPos.getZ());
+
+        if (buildStandPosition.getX() < minX) {
+            return Direction.WEST;
+        }
+        if (buildStandPosition.getX() > maxX) {
+            return Direction.EAST;
+        }
+        if (buildStandPosition.getZ() < minZ) {
+            return Direction.NORTH;
+        }
+        if (buildStandPosition.getZ() > maxZ) {
+            return Direction.SOUTH;
+        }
+
+        return Direction.NORTH;
+    }
+
+    //prevents you from building inside of structures that your clone isn't in (filling someone's house with cement from the outside lol)
+    private void calculateBuildAccessibility() {
+        buildAccessiblePositions.clear();
+
+        if (altStartBlockPos == null || altEndBlockPos == null
+                || buildStandPosition == null) {
+            return;
+        }
+
+        int selectionMinX = Math.min(altStartBlockPos.getX(), altEndBlockPos.getX());
+        int selectionMaxX = Math.max(altStartBlockPos.getX(), altEndBlockPos.getX());
+        int selectionMinY = Math.min(altStartBlockPos.getY(), altEndBlockPos.getY());
+        int selectionMaxY = Math.max(altStartBlockPos.getY(), altEndBlockPos.getY());
+        int selectionMinZ = Math.min(altStartBlockPos.getZ(), altEndBlockPos.getZ());
+        int selectionMaxZ = Math.max(altStartBlockPos.getZ(), altEndBlockPos.getZ());
+
+        Direction side = getBuildSide();
+        int searchMinX = selectionMinX;
+        int searchMaxX = selectionMaxX;
+        int searchMinZ = selectionMinZ;
+        int searchMaxZ = selectionMaxZ;
+
+        switch (side) {
+            case WEST -> searchMinX--;
+            case EAST -> searchMaxX++;
+            case NORTH -> searchMinZ--;
+            case SOUTH -> searchMaxZ++;
+        }
+
+        int searchMinY = Math.min(selectionMinY, buildStandPosition.getY());
+        int searchMaxY = Math.max(selectionMaxY, buildStandPosition.getY());
+
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        Set<BlockPos> visited = new HashSet<>();
+
+        BlockPos start = buildStandPosition.immutable();
+
+        queue.add(start);
+
+        while (!queue.isEmpty()) {
+            BlockPos pos = queue.removeFirst();
+
+            if (!visited.add(pos)) {
+                continue;
+            }
+
+            if (pos.getX() < searchMinX || pos.getX() > searchMaxX
+                    || pos.getY() < searchMinY || pos.getY() > searchMaxY
+                    || pos.getZ() < searchMinZ || pos.getZ() > searchMaxZ) {
+                continue;
+            }
+
+            if (!level().hasChunkAt(pos)) {
+                continue;
+            }
+
+            BlockState state = level().getBlockState(pos);
+
+            if (!state.getCollisionShape(level(), pos).isEmpty()) {
+                continue;
+            }
+
+            if (pos.getX() >= selectionMinX && pos.getX() <= selectionMaxX
+                    && pos.getY() >= selectionMinY && pos.getY() <= selectionMaxY
+                    && pos.getZ() >= selectionMinZ && pos.getZ() <= selectionMaxZ) {
+                buildAccessiblePositions.add(pos.immutable());
+            }
+
+            for (Direction direction : Direction.values()) {
+                BlockPos neighbor = pos.relative(direction);
+
+                if (!visited.contains(neighbor)) {
+                    queue.addLast(neighbor);
+                }
+            }
+        }
+    }
+
     /** Building Code ends here*/
+
+
+    /** Mining Code, this is going to be particularly hard because pathfinding is really really awful with the conditions
+     * present for a mob mining*/
+
+    private BlockPos miningTarget;
+    private float miningProgress;
+
+
+    private static final int MINING_SCAN_DELAY = 40;
+
+    private float getMiningProgress(BlockPos pos, BlockState state) {
+        float hardness = state.getDestroySpeed(level(), pos);
+
+        if (hardness < 0) {
+            return 0;
+        }
+
+        ItemStack tool = getMainHandItem();
+
+        float speed = tool.isEmpty() ? 1.0F : tool.getDestroySpeed(state);
+
+        // Efficiency
+        int efficiency = EnchantmentHelper.getBlockEfficiency(this);
+
+        if (efficiency > 0 && speed > 1.0F) {
+            speed += efficiency * efficiency + 1;
+        }
+
+        // Haste
+        if (hasEffect(MobEffects.DIG_SPEED)) {
+            speed *= 1.0F + (getEffect(MobEffects.DIG_SPEED).getAmplifier() + 1) * 0.2F;
+        }
+
+        if (hasEffect(MobEffects.DIG_SLOWDOWN)) {
+            int amplifier = getEffect(MobEffects.DIG_SLOWDOWN).getAmplifier();
+
+            speed *= switch (amplifier) {
+                case 0 -> 0.3F;
+                case 1 -> 0.09F;
+                case 2 -> 0.0027F;
+                default -> 0.00081F;
+            };
+        }
+
+        // Underwater mining penalty, unless the clone has Aqua Affinity.
+        if (isEyeInFluid(FluidTags.WATER)
+                && !EnchantmentHelper.hasAquaAffinity(this)) {
+            speed /= 5.0F;
+        }
+
+        if (!onGround()) {
+            speed /= 5.0F;
+        }
+
+        boolean correctTool = !state.requiresCorrectToolForDrops()
+                || tool.isCorrectToolForDrops(state);
+
+        return speed / hardness / (correctTool ? 30.0F : 100.0F);
+    }
+
+    private void tickMiningProgress() {
+        if (miningTarget == null) {
+            return;
+        }
+
+        BlockState state = level().getBlockState(miningTarget);
+
+        miningProgress += getMiningProgress(miningTarget, state);
+        int stage = Math.min(9, (int) (miningProgress * 10));
+
+        if (level() instanceof ServerLevel serverLevel) {
+            serverLevel.destroyBlockProgress(
+                    getId(),
+                    miningTarget,
+                    stage
+            );
+        }
+
+        if (miningProgress >= 1.0F) {
+            finishMiningBlock(miningTarget, state);
+        }
+    }
+
+    private void finishMiningBlock(BlockPos pos, BlockState state) {
+        if (!(level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+
+        if (!serverLevel.getBlockState(pos).equals(state)) {
+            return;
+        }
+
+        ItemStack tool = getMainHandItem();
+
+        List<ItemStack> drops = Block.getDrops(
+                state,
+                serverLevel,
+                pos,
+                serverLevel.getBlockEntity(pos),
+                this,
+                tool
+        );
+
+        if (!serverLevel.destroyBlock(pos, false, this)) {
+            return;
+        }
+
+        for (ItemStack drop : drops) {
+            Block.popResource(serverLevel, pos, drop);
+        }
+
+        if (!tool.isEmpty()) {
+            tool.getItem().mineBlock(tool,serverLevel, state, pos, this);
+        }
+    }
+
+    private void resetMiningOverlayOnly() {
+        if (miningTarget != null && level() instanceof ServerLevel serverLevel) {
+            serverLevel.destroyBlockProgress(getId(), miningTarget, -1);
+        }
+    }
+
+    public void tickMiningTask(){
+
+    }
+
+    public void resetMiningTask() {
+        resetMiningOverlayOnly();
+        miningTarget = null;
+        miningProgress = 0;
+    }
+
+    /** Mining Code End*/
 
     //Selection Task Block
     public BlockPos altStartBlockPos = null;
@@ -1271,7 +1514,9 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
             scanTotalBlocks = 0;
             farmTargetTicks = 0;
         }
-
+        if (storedTask != PowersD4C.MINING) {
+            resetMiningTask();
+        }
         if (storedTask != PowersD4C.BUILDING && buildTaskActive) {
             resetBuildTask();
         }
@@ -1281,6 +1526,8 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
                 tickFarmTask();
             } else if (storedTask == PowersD4C.BUILDING) {
                 tickBuildTask();
+            } else if (storedTask == PowersD4C.MINING) {
+                tickMiningTask();
             }
         }
 
@@ -1540,6 +1787,7 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         super.aiStep();
     }
     public void die(DamageSource sauce) {
+        resetMiningOverlayOnly();
         if (!this.isRemoved() && !this.dead) {
             dropAll();
         }

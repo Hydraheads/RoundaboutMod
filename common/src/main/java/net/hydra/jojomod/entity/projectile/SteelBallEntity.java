@@ -142,6 +142,9 @@ public class SteelBallEntity extends AbstractArrow {
     private static final int NERVE_STRIKE_COOLDOWN_TICKS = 60; // duration + delay
     private static final double TRANSFER_STRIKE_RADIUS = 2.5D;
 
+    // for golden ratio
+    private boolean goldenRatio = false;
+
 
     public SteelBallEntity(EntityType<? extends SteelBallEntity> type, Level level) {
         super(type, level);
@@ -504,6 +507,11 @@ public class SteelBallEntity extends AbstractArrow {
             skyHit = true;
         }
 
+        // increase damage if gold is ratio
+        if (this.goldenRatio) {
+            damage += 1;
+        }
+
         if (target.hurt(source, damage)) {
             if (target.getType() == EntityType.ENDERMAN) {
                 return;
@@ -521,6 +529,9 @@ public class SteelBallEntity extends AbstractArrow {
                         ? this.getDeltaMovement().normalize()
                         : Vec3.directionFromRotation(this.getXRot(), this.getYRot()).normalize();
                 MainUtil.takeKnockbackWithY(livingTarget, 1.4F + (0.3F * this.billiardPowerStacks), -pushDir.x, -0.45D, -pushDir.z);
+            }
+            if (this.goldenRatio) {
+                MainUtil.makeBleed(target, 0, 100, owner);
             }
             if (target instanceof LivingEntity livingTarget) {
                 this.doPostHurtEffects(livingTarget);
@@ -1766,6 +1777,16 @@ public class SteelBallEntity extends AbstractArrow {
         }
         return super.canHitEntity(entity);
     }
+
+    // transfer strike end
+
+    // golden ratio start
+
+    public void setGoldenRatio(boolean goldenRatio) {
+        this.goldenRatio = goldenRatio;
+    }
+
+    // golden ratio end
 
     @Override
     protected ItemStack getPickupItem() {

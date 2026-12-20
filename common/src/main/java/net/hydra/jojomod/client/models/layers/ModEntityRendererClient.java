@@ -61,6 +61,7 @@ public class ModEntityRendererClient {
     public static final ModelLayerLocation SOFT_AND_WET_KILLER_QUEEN_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "killer_queen"), "main");
     public static final ModelLayerLocation CINDERELLA_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "cinderella"), "main");
     public static final ModelLayerLocation CALIFORNIA_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "california_king_bed"), "main");
+    public static final ModelLayerLocation OZON_BABY_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "ozon_baby"), "main");
     public static final ModelLayerLocation PLANET_WAVES_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "planet_waves"), "main");
     public static final ModelLayerLocation PLANET_WAVES_SPARTA_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "planet_waves_sparta"), "main");
     public static final ModelLayerLocation PLANET_WAVES_COSMIC_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "planet_waves_cosmic"), "main");

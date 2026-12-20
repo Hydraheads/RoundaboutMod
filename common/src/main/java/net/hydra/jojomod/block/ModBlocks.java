@@ -216,6 +216,8 @@ public class ModBlocks {
                     new WoodType("roundabout:ginkgo", BlockSetType.OAK)
             );
 
+    public static Block OZON_BABY;
+    public static BlockEntityType<OzonBabyBlockEntity> OZON_BABY_BLOCK_ENTITY;
     public static Block GINKGO_LOG;
     public static Block GINKGO_PLANKS;
     public static Block GINKGO_LEAVES;
@@ -1116,7 +1118,13 @@ public class ModBlocks {
                     .noOcclusion()
                     .ignitedByLava()
     );
-
+    public static final Block OZON_BABY_PROPERTIES =
+            new OzonBabyBlock(
+                    BlockBehaviour.Properties.of()
+                            .strength(1.5F)
+                            .sound(SoundType.WOOD)
+                            .noOcclusion()
+            );
     public static Block GINKGO_LOG_PROPERTIES = new RotatedPillarBlock(
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD)

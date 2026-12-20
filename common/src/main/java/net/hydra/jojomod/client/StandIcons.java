@@ -1084,6 +1084,11 @@ public class StandIcons {
     public static final ResourceLocation PH_HEAVY_PUNCH = Roundabout.location("textures/gui/icons/purple_haze/ph_heavy_punch.png");
     public static final ResourceLocation PH_HEAVY_KICK = Roundabout.location("textures/gui/icons/purple_haze/ph_heavy_kick.png");
 
+    public static final ResourceLocation PRESSURE_VISION_OFF = Roundabout.location("textures/gui/icons/ozon_baby/pressure_off.png");
+    public static final ResourceLocation PRESSURE_VISION_ON = Roundabout.location("textures/gui/icons/ozon_baby/pressure_on.png");
+    public static final ResourceLocation CREATE_OB_HOUSE = Roundabout.location("textures/gui/icons/ozon_baby/create_ozon_baby.png");
+    public static final ResourceLocation UNCREATE_OB_HOUSE = Roundabout.location("textures/gui/icons/ozon_baby/uncreate_ozon_baby.png");
+
     public static final ResourceLocation ANUBIS_MEMORY = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/anubis_memory.png");
     public static final ResourceLocation ANUBIS_ALLURING_LIGHT = Roundabout.location("textures/gui/icons/anubis/alluring_light.png");

@@ -621,7 +621,9 @@ public class PowersD4C extends NewPunchingStand {
     public boolean highlightsEntity(Entity ent,Player player){
         if (isInSelectionMode) {
             if (cloneInStore != null && ent != null && cloneInStore.getUUID().equals(ent.getUUID())) {
-                return true;
+                if (!isInBlockMode) {
+                    return true;
+                }
             }
             if (ent instanceof D4CCloneEntity drc && selectedClones != null && selectedClones.contains(drc)){
                 return true;
@@ -637,7 +639,8 @@ public class PowersD4C extends NewPunchingStand {
     public int highlightsEntityColor(Entity ent, Player player){
         if (isInSelectionMode && ent instanceof D4CCloneEntity dcent) {
             if (selectedClones != null && selectedClones.contains(dcent)){
-                if (cloneInStore != null && cloneInStore.getUUID().equals(ent.getUUID())) {
+                if (cloneInStore != null && cloneInStore.getUUID().equals(ent.getUUID()) &&
+                !isInBlockMode) {
                     return 16449791;
                 } else {
                     return 65400;
@@ -2029,7 +2032,7 @@ public class PowersD4C extends NewPunchingStand {
     public void worldMergingClient(){
 
         if (isInSelectionMode){
-            sendTaskToServer(BUILDING);
+            sendTaskToServer(MINING);
             return;
         }
         if (PowerTypes.isInD4CWorld(self)){

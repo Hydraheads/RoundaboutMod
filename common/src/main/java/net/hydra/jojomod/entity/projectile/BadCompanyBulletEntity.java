@@ -1,10 +1,8 @@
 package net.hydra.jojomod.entity.projectile;
 
-import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IAbstractArrowAccess;
 import net.hydra.jojomod.access.IEnderMan;
 import net.hydra.jojomod.access.ITrailedEntity;
-import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.badCompanyTroops.BCTroop;
@@ -21,6 +19,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -38,9 +37,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class BadCompanyBulletEntity extends AbstractArrow implements ITrailedEntity {
 
@@ -72,8 +68,11 @@ public class BadCompanyBulletEntity extends AbstractArrow implements ITrailedEnt
 
     }
 
-    private float getBulletDamage() {
-        return 0.08f;
+    private float getBulletDamagePlayer() {
+        return 0.05f;
+    }
+    private float getBulletDamageMob() {
+        return 0.25f;
     }
 
     @Override
@@ -117,18 +116,22 @@ public class BadCompanyBulletEntity extends AbstractArrow implements ITrailedEnt
                 livingEntity.hurtTime = 0;
             }
 
-            float damage = getBulletDamage();
+            float damage = getBulletDamagePlayer();
 
 
             if (MainUtil.getReducedDamage(livingEntity)) {
                 //damage = (float) (damage * (ClientNetworking.getAppropriateConfig().itemSettings.gunDamageOnPlayers * 0.01));
-                damage *= 0.55F;
             } else {
+                damage = getBulletDamageMob();
                 //damage = (float) (damage * (ClientNetworking.getAppropriateConfig().itemSettings.gunDamageOnMobs * 0.01));
-
             }
 
-            boolean didDamage = livingEntity.hurt(ModDamageTypes.of(level(), getDamageType(), this.getOwner()), damage);
+            DamageSource dmg = ModDamageTypes.of(livingEntity.level(), getDamageType());
+            if (this.getOwner() != null) {
+                dmg = ModDamageTypes.of(livingEntity.level(), getDamageType(),this,this.getOwner());
+            }
+
+            boolean didDamage = livingEntity.hurt(dmg, damage);
 
             if (didDamage) {
                 livingEntity.invulnerableTime = 10;
@@ -138,6 +141,7 @@ public class BadCompanyBulletEntity extends AbstractArrow implements ITrailedEnt
                         PBC.addEXP(1, livingEntity);
                     }
                 }
+                livingEntity.setDeltaMovement(livingEntity.getDeltaMovement().scale(0.4f));
             }
 
         }else if (entity instanceof GentlyWeepsEntity gwe){
@@ -156,9 +160,7 @@ public class BadCompanyBulletEntity extends AbstractArrow implements ITrailedEnt
         this.discard();
     }
 
-    ResourceKey<DamageType> getDamageType(){
-        return ModDamageTypes.BAD_COMPANY_BULLET;
-    }
+    ResourceKey<DamageType> getDamageType(){ return ModDamageTypes.BAD_COMPANY_BULLET; }
 
     protected void onHitBlock2(BlockHitResult $$0) {
         ((IAbstractArrowAccess)this).roundabout$setLastState(this.level().getBlockState($$0.getBlockPos()));

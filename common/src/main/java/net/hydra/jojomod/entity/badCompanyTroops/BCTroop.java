@@ -1,10 +1,8 @@
 package net.hydra.jojomod.entity.badCompanyTroops;
 
 import net.hydra.jojomod.entity.goals.badCompanyGoals.ReturnToLeaderGoal;
-import net.hydra.jojomod.entity.goals.badCompanyGoals.UserHurtTargetGoal;
 import net.hydra.jojomod.entity.projectile.BadCompanyBulletEntity;
 import net.hydra.jojomod.entity.stand.MultipleTypeStand;
-import net.hydra.jojomod.event.index.BadCompanyTactics;
 import net.hydra.jojomod.event.index.PacketDataIndex;
 import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.StandUser;
@@ -14,17 +12,11 @@ import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
-
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.raid.Raider;
@@ -166,6 +158,7 @@ public class BCTroop extends MultipleTypeStand {
             discard();
         }
 
+        tickTargetUpdate();
         tickPositionSeek();
         tickWalk();
 
@@ -199,6 +192,12 @@ public class BCTroop extends MultipleTypeStand {
     protected float getGoToPositionSpeed() { return 1.45f; }
     protected float getMarchSpeedModifier() { return 0.75f; }
     protected int getDirectionToWalkTicks() { return 30; }
+
+    protected void tickTargetUpdate() {
+        if (tickCount % 10 == 0 && !level().isClientSide() && getUser() != null && ((StandUser)getUser()).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
+            setTarget(PBC.getAvailableTarget(this));
+        }
+    }
 
     protected void tickPositionSeek() {
         if (haveReachedPosition) {return;}
@@ -346,9 +345,9 @@ public class BCTroop extends MultipleTypeStand {
     public float getFireSoundVolume() { return 5.0F; }
 
     public boolean performAttack() {
-        if (getUser() != null && getUser().getLastHurtMob() != null) {
-            if (distanceTo(getUser().getLastHurtMob()) <= getMaxShootDistance()) {
-                return shootAt(getUser().getLastHurtMob());
+        if (getTarget() != null) {
+            if (distanceTo(getTarget()) <= getMaxShootDistance()) {
+                return shootAt(getTarget());
             }
         }
         return false;
