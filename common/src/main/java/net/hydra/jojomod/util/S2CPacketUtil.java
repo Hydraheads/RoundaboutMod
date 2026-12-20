@@ -428,6 +428,13 @@ public class S2CPacketUtil {
             );
         }
     }
+    public static void bulletLandingSound(Player player, byte bulletType){
+        if (player instanceof ServerPlayer SP) {
+            ModMessageEvents.sendToPlayer(SP,
+                    ServerToClientPackets.S2CPackets.MESSAGES.BulletLandingSound.value, bulletType
+            );
+        }
+    }
     public static void creamUpdateTransformTimer(Player player, int time){
         if (player instanceof ServerPlayer SP) {
             ModMessageEvents.sendToPlayer(SP,
