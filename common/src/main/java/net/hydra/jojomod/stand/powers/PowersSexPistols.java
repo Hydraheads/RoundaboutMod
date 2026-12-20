@@ -17,8 +17,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
 public class PowersSexPistols extends NewDashPreset {
@@ -199,5 +202,74 @@ public class PowersSexPistols extends NewDashPreset {
             }
         }
     }
+
+    public void tickPower() {
+        super.tickPower();
+
+        if (bullets != null) {
+            for (SexBulletCharacter bullet : bullets) { bullet.tick(); }
+        }
+    }
+
+    /** "TAMAGOCHI" CODE DOWN BELLOW! please let only "tamagochi" code below here **/
+
+
+    public HashSet<SexBulletCharacter> bullets = new HashSet<>();
+
+    public void initCharacters() {
+        if (bullets == null) {bullets = new HashSet<>();}
+        bullets.clear();
+
+        bullets.add(new SexBulletCharacter(SexBulletCharacter.NUMBA1, 0, 0));
+        bullets.add(new SexBulletCharacter(SexBulletCharacter.NUMBA2, 40, 0));
+    }
+
+    public static class SexBulletCharacter {
+        public static final byte
+            NUMBA1 = 0,
+            NUMBA2 = 1,
+            NUMBA3 = 2,
+            NUMBA4 = 3,
+            NUMBA5 = 4,
+            NUMBA6 = 5,
+            NUMBA7 = 6,
+
+            IDLE = 0,
+            JUMPY = 1,
+            WALKING_RIGHT = 2,
+            WALKING_LEFT = 3;
+
+
+        public int positionX = 0;
+        public int positionY = 0;
+
+        final byte id;
+        public byte currentAction = IDLE;
+
+        public int tickCount = 0;
+
+        public SexBulletCharacter(byte id, int x, int y) {
+            this.id = id;
+            positionX = x;
+            positionY = y;
+        }
+
+        public void setAction(byte action) {
+            tickAnimationStart = tickCount;
+            currentAction = action;
+        }
+
+        public void tick() {
+            tickCount++;
+        }
+
+        private int tickAnimationStart = 0;
+
+        public int getAnimationTicks() { return tickCount - tickAnimationStart; }
+
+    }
+
+
+
 }
 
