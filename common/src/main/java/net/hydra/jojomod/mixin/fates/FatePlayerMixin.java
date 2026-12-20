@@ -137,7 +137,7 @@ public abstract class FatePlayerMixin extends LivingEntity implements IFatePlaye
     @Unique
     @Override
     public boolean rdbt$isTransforming(){
-        if (((StandUser)this).roundabout$getStandPowers() instanceof PowersGoldExperience GE
+        if (((StandUser)((Player) (Object) this)).roundabout$getStandPowers() instanceof PowersGoldExperience GE
                 && GE.getActivePower() == PowersGoldExperience.REQUIEM) {
             return true;
         }
