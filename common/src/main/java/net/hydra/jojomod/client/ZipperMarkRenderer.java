@@ -34,7 +34,8 @@ public final class ZipperMarkRenderer {
                 || minecraft.player.distanceToSqr(target) > 32.0D * 32.0D) return;
 
         int level = PowersStickyFingers.getClientTagLevel(target);
-        if (level <= 0) return;
+        int partialProgress = PowersStickyFingers.getClientTagPartialProgress(target);
+        if (level <= 0 && partialProgress <= 0) return;
 
         EntityRenderDispatcher dispatcher = minecraft.getEntityRenderDispatcher();
         poseStack.pushPose();
@@ -45,21 +46,17 @@ public final class ZipperMarkRenderer {
         ResourceLocation icon = level >= 8 ? ZIPPER_ICON_RED : level >= 4 ? ZIPPER_ICON_GOLD : ZIPPER_ICON;
         VertexConsumer vertex = buffers.getBuffer(RenderType.entityTranslucent(icon));
         float spacing = 0.115F;
-        float firstX = -((level - 1) * spacing) / 2.0F;
+        float markWidth = 0.104F;
+        float partialWidth = markWidth * (partialProgress / 100.0F);
+        float totalWidth = level * spacing + partialWidth;
+        float firstX = -totalWidth * 0.5F;
         for (int i = 0; i < level; i++) {
-            Matrix4f matrix = poseStack.last().pose();
-            Matrix3f normal = poseStack.last().normal();
-            float centerX = firstX + i * spacing;
-            float halfWidth = 0.052F;
-            float halfHeight = 0.10F;
-            vertex.vertex(matrix, centerX - halfWidth, -halfHeight, 0.0F).color(255, 255, 255, 255).uv(0, 1)
-                    .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(15728880).normal(normal, 0, 0, -1).endVertex();
-            vertex.vertex(matrix, centerX + halfWidth, -halfHeight, 0.0F).color(255, 255, 255, 255).uv(1, 1)
-                    .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(15728880).normal(normal, 0, 0, -1).endVertex();
-            vertex.vertex(matrix, centerX + halfWidth, halfHeight, 0.0F).color(255, 255, 255, 255).uv(1, 0)
-                    .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(15728880).normal(normal, 0, 0, -1).endVertex();
-            vertex.vertex(matrix, centerX - halfWidth, halfHeight, 0.0F).color(255, 255, 255, 255).uv(0, 0)
-                    .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(15728880).normal(normal, 0, 0, -1).endVertex();
+            float centerX = firstX + (i * spacing) + markWidth * 0.5F;
+            addMarkQuad(vertex, poseStack, centerX, markWidth);
+        }
+        if (partialProgress > 0) {
+            float centerX = firstX + (level * spacing) + partialWidth * 0.5F;
+            addMarkQuad(vertex, poseStack, centerX, Math.max(0.008F, partialWidth));
         }
 
         poseStack.pushPose();
@@ -71,5 +68,20 @@ public final class ZipperMarkRenderer {
                 poseStack.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, 15728880);
         poseStack.popPose();
         poseStack.popPose();
+    }
+
+    private static void addMarkQuad(VertexConsumer vertex, PoseStack poseStack, float centerX, float width) {
+        Matrix4f matrix = poseStack.last().pose();
+        Matrix3f normal = poseStack.last().normal();
+        float halfWidth = width * 0.5F;
+        float halfHeight = 0.10F;
+        vertex.vertex(matrix, centerX - halfWidth, -halfHeight, 0.0F).color(255, 255, 255, 255).uv(0, 1)
+                .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(15728880).normal(normal, 0, 0, -1).endVertex();
+        vertex.vertex(matrix, centerX + halfWidth, -halfHeight, 0.0F).color(255, 255, 255, 255).uv(1, 1)
+                .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(15728880).normal(normal, 0, 0, -1).endVertex();
+        vertex.vertex(matrix, centerX + halfWidth, halfHeight, 0.0F).color(255, 255, 255, 255).uv(1, 0)
+                .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(15728880).normal(normal, 0, 0, -1).endVertex();
+        vertex.vertex(matrix, centerX - halfWidth, halfHeight, 0.0F).color(255, 255, 255, 255).uv(0, 0)
+                .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(15728880).normal(normal, 0, 0, -1).endVertex();
     }
 }

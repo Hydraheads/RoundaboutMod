@@ -46,6 +46,8 @@ public class ZipperDebrisEntity extends Entity {
     public static final int MAX_LIFE = 60;
 
     private UUID ownerUUID = null;
+    private UUID guillotineTargetUUID = null;
+    private boolean guillotineProjectile = false;
     private float damage = 1.5F;
     private int life = 0;
     private int returnTicks = 0;
@@ -71,6 +73,22 @@ public class ZipperDebrisEntity extends Entity {
             debris.setDeltaMovement(out.add((level.random.nextDouble() - 0.5D) * 0.35D,
                     0.12D + level.random.nextDouble() * 0.2D, (level.random.nextDouble() - 0.5D) * 0.35D));
         }
+        level.addFreshEntity(debris);
+    }
+
+    /** Fires a broken block fragment toward the target for Sticky Fingers' Guillotine. */
+    public static void launchAtTarget(ServerLevel level, UUID owner, BlockState state, Vec3 pos,
+                                      LivingEntity target) {
+        if (state.isAir() || target == null || !target.isAlive()) return;
+        ZipperDebrisEntity debris = new ZipperDebrisEntity(ModEntities.ZIPPER_DEBRIS, level);
+        debris.ownerUUID = owner;
+        debris.guillotineTargetUUID = target.getUUID();
+        debris.guillotineProjectile = true;
+        debris.damage = 0.0F;
+        debris.entityData.set(BLOCK, state);
+        debris.setPos(pos.x, pos.y, pos.z);
+        Vec3 aim = target.position().add(0.0D, target.getBbHeight() * 0.55D, 0.0D).subtract(pos);
+        debris.setDeltaMovement(aim.normalize().scale(1.15D));
         level.addFreshEntity(debris);
     }
 
@@ -180,6 +198,10 @@ public class ZipperDebrisEntity extends Entity {
             if (this.onGround() || this.verticalCollision) this.setDeltaMovement(this.getDeltaMovement().x, 0.0D, this.getDeltaMovement().z);
             return;
         }
+        if (guillotineProjectile) {
+            tickGuillotineProjectile();
+            return;
+        }
         life++;
         Vec3 motion = this.getDeltaMovement();
         this.setDeltaMovement(motion.x * 0.99D, motion.y - 0.04D, motion.z * 0.99D);
@@ -197,6 +219,47 @@ public class ZipperDebrisEntity extends Entity {
         if (life > 3 && (this.onGround() || this.horizontalCollision || this.verticalCollision || life > MAX_LIFE)) {
             burst();
         }
+    }
+
+    private void tickGuillotineProjectile() {
+        if (this.level().isClientSide()) return;
+        life++;
+        Entity found = ((ServerLevel) this.level()).getEntity(guillotineTargetUUID);
+        if (!(found instanceof LivingEntity target) || !target.isAlive()) {
+            burst();
+            return;
+        }
+        Vec3 aim = target.position().add(0.0D, target.getBbHeight() * 0.55D, 0.0D).subtract(this.position());
+        if (aim.lengthSqr() <= 0.8D || this.getBoundingBox().inflate(0.25D).intersects(target.getBoundingBox())) {
+            hitGuillotineTarget(target);
+            burst();
+            return;
+        }
+        if (life > 60) {
+            burst();
+            return;
+        }
+        this.setDeltaMovement(aim.normalize().scale(1.15D));
+        this.move(MoverType.SELF, this.getDeltaMovement());
+    }
+
+    private void hitGuillotineTarget(LivingEntity target) {
+        Entity owner = ownerUUID == null ? null : this.level().getPlayerByUUID(ownerUUID);
+        DamageSource source = owner != null
+                ? ModDamageTypes.of(this.level(), ModDamageTypes.STAND, this, owner)
+                : ModDamageTypes.of(this.level(), ModDamageTypes.STAND, this);
+        if (target instanceof net.minecraft.world.entity.player.Player) {
+            // Leave players at 5/20 of their maximum health without healing them.
+            target.setHealth(Math.min(target.getHealth(), Math.max(1.0F, target.getMaxHealth() * 0.25F)));
+            target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.hydra.jojomod.event.ModEffects.BLEED,
+                    PowersStickyFingers.GUILLOTINE_BLEED_TICKS,
+                    PowersStickyFingers.GUILLOTINE_BLEED_LEVEL - 1));
+            return;
+        }
+        float lethalDamage = Math.max(target.getHealth() + 1.0F, target.getMaxHealth() * 2.0F);
+        target.hurt(source, lethalDamage);
+        if (target.isAlive()) target.die(source);
     }
 
     private boolean canHit(LivingEntity entity) {

@@ -119,7 +119,9 @@ public class ZipperRenderer extends EntityRenderer<ZipperEntity> {
             float angle = (float) Math.toDegrees(Math.atan2(face.getStepX(), face.getStepZ()));
             poseStack.mulPose(Axis.YP.rotationDegrees(angle));
         }
-        renderCrossFaceLinks(entity, state, age, open, poseStack, buffer, light);
+        // Keep corner-connected zippers on their own block faces. A single planar
+        // bridge across two perpendicular faces produced a diagonal smear at
+        // wall/floor junctions; the zippers still share the same opening group.
         int dimensionFrame = ((int) ((entity.tickCount + partialTicks) / 2.0F)) % DIMENSION_FRAME_COUNT;
         boolean unzipSurface = state == ZipperEntity.STATE_NEUTRAL || state == ZipperEntity.STATE_OPENING
                 || state == ZipperEntity.STATE_TUNNEL || state == ZipperEntity.STATE_CLOSING;
@@ -193,12 +195,22 @@ public class ZipperRenderer extends EntityRenderer<ZipperEntity> {
 
     private static SpriteFrame getSpriteFrame(ZipperEntity entity, int state, float age,
                                               float open, float partialTicks) {
-        if (state == ZipperEntity.STATE_NEUTRAL
-                || state == ZipperEntity.STATE_LATCH_ARMING
-                || state == ZipperEntity.STATE_LATCH_READY
-                || state == ZipperEntity.STATE_LATCH_RIDING
-                || state == ZipperEntity.STATE_LATCH_RETRACTING) {
+        if (state == ZipperEntity.STATE_NEUTRAL) {
             return new SpriteFrame(ZipperSpriteAtlas.UNZIP_SMALL_OPEN, 0);
+        }
+        if (state == ZipperEntity.STATE_LATCH_ARMING) {
+            float progress = Mth.clamp(age / ZipperEntity.LATCH_ARM_TICKS, 0.0F, 1.0F);
+            return new SpriteFrame(ZipperSpriteAtlas.UNZIP_SMALL_OPEN,
+                    ZipperSpriteAtlas.frameAtProgress(progress, ZipperSpriteAtlas.UNZIP_SMALL_OPEN));
+        }
+        if (state == ZipperEntity.STATE_LATCH_READY || state == ZipperEntity.STATE_LATCH_RIDING) {
+            return new SpriteFrame(ZipperSpriteAtlas.UNZIP_SMALL_OPEN,
+                    ZipperSpriteAtlas.UNZIP_SMALL_OPEN.frameCount() - 1);
+        }
+        if (state == ZipperEntity.STATE_LATCH_RETRACTING) {
+            float progress = Mth.clamp(age / ZipperEntity.CLOSE_ANIM_TICKS, 0.0F, 1.0F);
+            return new SpriteFrame(ZipperSpriteAtlas.UNZIP_SMALL_CLOSE,
+                    ZipperSpriteAtlas.frameAtProgress(progress, ZipperSpriteAtlas.UNZIP_SMALL_CLOSE));
         }
         if (state == ZipperEntity.STATE_OPENING) {
             return new SpriteFrame(ZipperSpriteAtlas.UNZIP_SMALL_OPEN,

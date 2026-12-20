@@ -1514,6 +1514,10 @@ public class ClientUtil {
         stickyColorShiftEndTick = player.tickCount + Math.max(0, durationTicks);
     }
 
+    public static void clearStickyColorShiftShader() {
+        stickyColorShiftEndTick = -1;
+    }
+
     public static boolean isStickyColorShiftShaderActive() {
         LocalPlayer player = Minecraft.getInstance().player;
         return player != null && stickyColorShiftEndTick > player.tickCount;

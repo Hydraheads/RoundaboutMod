@@ -175,6 +175,8 @@ public class ZipperStorageEntity extends ZipperEntity {
         if (mobMode || !isStickyFingersUser(player)) {
             return InteractionResult.PASS;
         }
+        // Reserve sneak + M2 for the Sticky Fingers zipper removal chord.
+        if (player.isShiftKeyDown()) return InteractionResult.PASS;
         if (this.level().isClientSide()) {
             return InteractionResult.SUCCESS;
         }

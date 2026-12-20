@@ -11,6 +11,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -111,8 +112,9 @@ public class StickyFingersFistEntity extends ThrowableItemProjectile {
         Entity owner = this.getOwner();
         if (target instanceof LivingEntity living && target != owner && !(target instanceof StandEntity)
                 && owner instanceof LivingEntity attacker) {
+            float baseDamage = living instanceof Player ? 2.0F : 7.0F;
             boolean damaged = living.hurt(this.damageSources().thrown(this, attacker),
-                    PowersStickyFingers.applyZipModeDamage(attacker, 6.0F));
+                    PowersStickyFingers.applyZipModeDamage(attacker, baseDamage));
             if (damaged) {
                 if (attacker instanceof StandUser standUser
                         && standUser.roundabout$getStandPowers() instanceof PowersStickyFingers powers) {

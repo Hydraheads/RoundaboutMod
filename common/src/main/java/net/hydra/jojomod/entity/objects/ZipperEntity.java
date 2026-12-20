@@ -10,6 +10,7 @@ import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.access.IStickyFingersDismemberment;
 import net.hydra.jojomod.stand.powers.PowersStickyFingers;
 import net.hydra.jojomod.sound.ModSounds;
@@ -78,14 +79,14 @@ public class ZipperEntity extends Entity {
     private static final int OPEN_ACTION_SWALLOW = 3;
     private static final int OPEN_ACTION_PASSAGE_EXIT = 4;
 
-    public static final int NEUTRAL_LIFE = 400;
+    public static final double OWNER_ZIPPER_RANGE = 64.0D;
     public static final int HIDE_TICKS = 160;
     public static final int TUNNEL_TICKS = 100;
     public static final int OPEN_ANIM_TICKS = 8;
     /** Zipper time before it retracts (20 ticks = 1 second) **/
     public static final int CLOSE_ANIM_TICKS = 20;
     public static final int REJOIN_TICKS = ZipperSpaceBlockEntity.RETURN_ANIMATION_TICKS + 2;
-    private static final int LATCH_ARM_TICKS = 20;
+    public static final int LATCH_ARM_TICKS = 20;
     private static final int LATCH_READY_TICKS = 400;
     private static final int LATCH_RIDE_TICKS = 20; // Retained for short non-player rides.
 
@@ -134,6 +135,8 @@ public class ZipperEntity extends Entity {
     private int pendingReleaseTicks = 0;
     private Vec3 latchVelocity = Vec3.ZERO;
     private int latchRiderId = -1;
+    private boolean guillotineGroundAnimation = false;
+    private int guillotineGroundMaxTicks = 160;
     private boolean latchRiderPreviousNoGravity;
     private boolean latchRiderPreviousNoPhysics;
     private boolean latchRiderGravitySaved;
@@ -172,6 +175,14 @@ public class ZipperEntity extends Entity {
         ZipperEntity zipper = new ZipperEntity(ModEntities.ZIPPER, level);
         zipper.setup(owner, anchor, face, baseY, true);
         return zipper;
+    }
+
+    /** Opens a short-lived decorative zipper on a surface for Sticky Fingers' Guillotine. */
+    public void startGuillotineGroundAnimation(int appearDelay) {
+        guillotineGroundAnimation = true;
+        guillotineGroundMaxTicks = Math.max(40, appearDelay + OPEN_ANIM_TICKS + 100);
+        setState(STATE_OPENING);
+        this.entityData.set(STATE_START, this.tickCount + Math.max(0, appearDelay));
     }
 
     public static ZipperEntity createLatch(Level level, LivingEntity owner, BlockPos anchor,
@@ -223,6 +234,11 @@ public class ZipperEntity extends Entity {
     /** Barrage zippers break their block exactly as the opening animation finishes, then vanish. */
     public void startSynchronizedMining(int appearDelay) {
         startMining(appearDelay, 0, true);
+    }
+
+    /** Material toughness adds a hold after the opening animation before this zipper breaks its block. */
+    public void startSynchronizedMining(int appearDelay, int materialDelay) {
+        startMining(appearDelay, Math.max(0, materialDelay), true);
     }
 
     private void startMining(int appearDelay, int mineTicks, boolean vanishOnMine) {
@@ -690,6 +706,11 @@ public class ZipperEntity extends Entity {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
+        if (player instanceof IStickyFingersDismemberment state && state.roundabout$isInZipperDimension()) {
+            return InteractionResult.CONSUME;
+        }
+        // Sneak + M2 is the modifier for Skill 4's zipper removal action.
+        if (player.isShiftKeyDown()) return InteractionResult.PASS;
         if (getState() == STATE_LATCH_READY) {
             if (!this.level().isClientSide()) {
                 triggerLatchRide(player);
@@ -715,8 +736,16 @@ public class ZipperEntity extends Entity {
         if (attacker == null) {
             attacker = source.getDirectEntity();
         }
+        if (attacker instanceof Player player && player instanceof IStickyFingersDismemberment state
+                && state.roundabout$isInZipperDimension()) {
+            return false;
+        }
         if (attacker instanceof Player player && isOwner(player) && getState() == STATE_NEUTRAL) {
             startOpening(OPEN_ACTION_TUNNEL);
+            return true;
+        }
+        if (attacker instanceof Player && getState() == STATE_NEUTRAL) {
+            discard();
             return true;
         }
         if (getState() == STATE_LATCH_READY && attacker instanceof LivingEntity living) {
@@ -749,6 +778,20 @@ public class ZipperEntity extends Entity {
         this.level().playSound(null, this.blockPosition(), ModSounds.SF_HIT_ZIPPER_EVENT,
                 SoundSource.PLAYERS, 0.9F, 1.0F);
         sparkBurst(this.position().add(0.0D, 0.5D, 0.0D), 10);
+    }
+
+    /** Lets the rider press Sneak + C again to leave the moving zipper immediately. */
+    public static boolean dismountLatchRider(Entity rider) {
+        if (rider == null || rider.level().isClientSide() && !(rider instanceof Player)) return false;
+        AABB search = rider.getBoundingBox().inflate(3.0D, 3.0D, 3.0D);
+        for (ZipperEntity zipper : rider.level().getEntitiesOfClass(ZipperEntity.class, search,
+                candidate -> candidate.getState() == STATE_LATCH_RIDING
+                        && candidate.entityData.get(LATCH_RIDER) == rider.getId())) {
+            if (rider.level().isClientSide()) zipper.restoreClientLatchGravity();
+            else zipper.endLatchRide(rider);
+            return true;
+        }
+        return false;
     }
 
     /** True while this zipper is an open (or opening) passage the owner can close: not storage, not mini. */
@@ -1200,7 +1243,7 @@ public class ZipperEntity extends Entity {
             close();
             return;
         }
-        releaseOwnerSwallowedAtExit(owner);
+        releaseOwnerSwallowedAtExit(owner, 0);
         for (ZipperEntity member : members) {
             member.entityData.set(HOLLOW, true);
         }
@@ -1253,18 +1296,11 @@ public class ZipperEntity extends Entity {
         }
         Entity target = serverLevel.getEntity(pendingCapture);
         pendingCapture = null;
-        // Recheck before damage: stands must never be pulled into or hurt by the portal.
+        // Recheck before storing: stands must never be pulled into the portal.
         if (target == null || !target.isAlive() || target instanceof StandEntity
                 || target instanceof ZipperEntity || isOwner(target)) {
             close();
             return;
-        }
-        if (target instanceof LivingEntity living && living.isAlive()) {
-            int marks = getOwnerTagLevel(living);
-            DamageSource entryDamage = getOwnerPlayer() != null
-                    ? ModDamageTypes.of(serverLevel, ModDamageTypes.STAND, this, getOwnerPlayer())
-                    : ModDamageTypes.of(serverLevel, ModDamageTypes.STAND, this);
-            living.hurt(entryDamage, PowersStickyFingers.applyZipModeDamage(getOwnerPlayer(), getZipperDamage(marks)));
         }
         if (target != null && target.isAlive() && swallowed.size() < MAX_SWALLOWED && swallowEntity(target)) {
             retainAfterClose = true;
@@ -1286,13 +1322,13 @@ public class ZipperEntity extends Entity {
 
         UUID id = entity.getUUID();
         swallowed.add(id);
-        int tagLevel = entity instanceof LivingEntity living ? getOwnerTagLevel(living) : 0;
         boolean wasInZipperDimension = entity instanceof IStickyFingersDismemberment state
                 && state.roundabout$isInZipperDimension();
         swallowedStates.put(id, new StoredEntityState(entity.isNoGravity(), entity.isInvisible(),
-                entity.isInvulnerable(), entity instanceof Mob mob && mob.isNoAi(), tagLevel,
+                entity.isInvulnerable(), entity.noPhysics, entity instanceof Mob mob && mob.isNoAi(),
                 wasInZipperDimension));
         entity.setNoGravity(true);
+        entity.noPhysics = true;
         entity.setInvisible(true);
         if (entity instanceof LivingEntity living) {
             living.setInvulnerable(true);
@@ -1312,19 +1348,6 @@ public class ZipperEntity extends Entity {
         return true;
     }
 
-    private int getOwnerTagLevel(LivingEntity target) {
-        Player owner = getOwnerPlayer();
-        if (owner instanceof StandUser standUser
-                && standUser.roundabout$getStandPowers() instanceof PowersStickyFingers powers) {
-            return powers.getTagLevel(target);
-        }
-        return 0;
-    }
-
-    private float getZipperDamage(int tagLevel) {
-        return 2.0F + Mth.clamp(tagLevel, 0, PowersStickyFingers.TAG_MAX_LEVEL) * 2.0F;
-    }
-
     private void holdSwallowed() {
         if (swallowed.isEmpty() || !(this.level() instanceof ServerLevel serverLevel)) {
             return;
@@ -1334,6 +1357,7 @@ public class ZipperEntity extends Entity {
             Entity entity = serverLevel.getEntity(id);
             if (entity != null && entity.isAlive()) {
                 entity.setNoGravity(true);
+                entity.noPhysics = true;
                 entity.setInvisible(true);
                 if (entity instanceof LivingEntity living) {
                     living.setInvulnerable(true);
@@ -1346,7 +1370,7 @@ public class ZipperEntity extends Entity {
     }
 
     public void releaseSwallowed() {
-        releaseSwallowedAt(computeReleasePosition(), getOwnerPlayer(), true, getFace());
+        releaseSwallowedAt(computeReleasePosition(), getFace());
     }
 
     private Vec3 computeReleasePosition() {
@@ -1355,7 +1379,12 @@ public class ZipperEntity extends Entity {
                 face.getStepY() * 0.85D, face.getStepZ() * 0.85D);
     }
 
-    private void releaseOwnerSwallowedAtExit(Player owner) {
+    /** Releases entities stored in another zipper owned by this player at this new zipper's location. */
+    public void releaseStoredEntitiesAtExit() {
+        releaseOwnerSwallowedAtExit(getOwnerPlayer(), 0);
+    }
+
+    private void releaseOwnerSwallowedAtExit(Player owner, int delayTicks) {
         if (!(this.level() instanceof ServerLevel serverLevel)) return;
         UUID ownerId = getOwnerUUID();
         if (ownerId == null) return;
@@ -1365,11 +1394,10 @@ public class ZipperEntity extends Entity {
         // emitted separately with a short interval, like a zipper opening in sequence.
         Vec3 exit = computeReleasePosition();
 
-        int remainingCooldown = Math.max(0, PowersStickyFingers.UNZIP_COOLDOWN - this.tickCount);
         for (Entity entity : serverLevel.getAllEntities()) {
             if (entity instanceof ZipperEntity source && source != this
                     && ownerId.equals(source.getOwnerUUID()) && !source.swallowed.isEmpty()) {
-                source.beginStaggeredRelease(exit, owner, getFace(), remainingCooldown);
+                source.beginStaggeredRelease(exit, owner, getFace(), Math.max(0, delayTicks));
             }
         }
     }
@@ -1392,8 +1420,7 @@ public class ZipperEntity extends Entity {
 
         UUID id = swallowed.isEmpty() ? null : swallowed.remove(0);
         if (id != null) {
-            Player owner = pendingReleaseOwner == null ? null : serverLevel.getPlayerByUUID(pendingReleaseOwner);
-            releaseOneSwallowed(id, pendingReleaseExit, owner, true, pendingReleaseFace);
+            releaseOneSwallowed(id, pendingReleaseExit, pendingReleaseFace);
             swallowedStates.remove(id);
             pendingReleaseTicks = 10;
         }
@@ -1404,34 +1431,30 @@ public class ZipperEntity extends Entity {
         }
     }
 
-    private void releaseOneSwallowed(UUID id, Vec3 exit, Player owner, boolean damageOnExit, Direction exitFace) {
+    private void releaseOneSwallowed(UUID id, Vec3 exit, Direction exitFace) {
         if (!(this.level() instanceof ServerLevel serverLevel)) return;
         Entity entity = serverLevel.getEntity(id);
         if (entity == null || !entity.isAlive()) return;
 
         StoredEntityState flags = swallowedStates.getOrDefault(id, StoredEntityState.DEFAULT);
-        entity.moveTo(exit.x, exit.y, exit.z, entity.getYRot(), entity.getXRot());
-        // Every entity ejected from the zipper returns to ordinary world gravity,
-        // even if it had noGravity enabled before it was swallowed.
+        // Stored entities must rejoin normal world physics. Restoring a stale
+        // noPhysics/noGravity flag here can make mobs pass through the floor or float.
         entity.setNoGravity(false);
+        entity.noPhysics = false;
         entity.setInvisible(flags.invisible());
         if (entity instanceof LivingEntity living) {
             living.setInvulnerable(false);
             if (living instanceof Mob mob) mob.setNoAi(flags.noAi());
-            if (damageOnExit) {
-                DamageSource source = owner != null
-                        ? ModDamageTypes.of(serverLevel, ModDamageTypes.STAND, this, owner)
-                        : ModDamageTypes.of(serverLevel, ModDamageTypes.STAND, this);
-                living.hurt(source, PowersStickyFingers.applyZipModeDamage(owner,
-                        getZipperDamage(flags.tagLevel())));
-            }
             living.setInvulnerable(flags.invulnerable());
         }
         if (entity instanceof IStickyFingersDismemberment zipperState) {
             zipperState.roundabout$setInZipperDimension(false);
         }
-        Vec3 motion = new Vec3(exitFace.getStepX() * 0.45D,
-                Math.min(-0.08D, exitFace.getStepY() * 0.45D + 0.2D), exitFace.getStepZ() * 0.45D);
+        Vec3 safeExit = findSafeSwallowedExit(entity, exit, exitFace);
+        entity.moveTo(safeExit.x, safeExit.y, safeExit.z, entity.getYRot(), entity.getXRot());
+        // Give a small nudge out of the zipper without launching the entity upward.
+        Vec3 motion = new Vec3(exitFace.getStepX() * 0.08D,
+                Math.max(0.0D, exitFace.getStepY() * 0.025D), exitFace.getStepZ() * 0.08D);
         if (entity instanceof LivingEntity living) living.fallDistance = 0.0F;
         entity.setDeltaMovement(motion);
         entity.hurtMarked = true;
@@ -1440,13 +1463,38 @@ public class ZipperEntity extends Entity {
                 SoundSource.PLAYERS, 0.9F, 1.05F);
     }
 
-    private void releaseSwallowedAt(Vec3 exit, Player owner, boolean damageOnExit, Direction exitFace) {
+    private Vec3 findSafeSwallowedExit(Entity entity, Vec3 preferred, Direction exitFace) {
+        Vec3 normal = new Vec3(exitFace.getStepX(), exitFace.getStepY(), exitFace.getStepZ());
+        Vec3 lateral = exitFace.getAxis() == Direction.Axis.X ? new Vec3(0, 0, 1) : new Vec3(1, 0, 0);
+        double[] normalOffsets = {0.15D, 0.35D, 0.60D, 0.90D, 1.20D};
+        double[] lateralOffsets = {0.0D, -0.5D, 0.5D, -1.0D, 1.0D};
+        double[] verticalOffsets = {0.0D, 0.25D, 0.50D, 0.85D, 1.20D, 1.75D};
+        AABB body = entity.getBoundingBox();
+        for (double up : verticalOffsets) {
+            for (double outward : normalOffsets) {
+                for (double side : lateralOffsets) {
+                    Vec3 candidate = preferred.add(normal.scale(outward)).add(lateral.scale(side))
+                            .add(0.0D, up, 0.0D);
+                    AABB candidateBox = body.move(candidate.subtract(entity.position()));
+                    if (this.level().noCollision(entity, candidateBox)) return candidate;
+                }
+            }
+        }
+        // Last-resort collision-free position directly outside the surface.
+        for (double up = 2.0D; up <= 5.0D; up += 0.5D) {
+            Vec3 candidate = preferred.add(normal.scale(1.0D)).add(0.0D, up, 0.0D);
+            if (this.level().noCollision(entity, body.move(candidate.subtract(entity.position())))) return candidate;
+        }
+        return preferred.add(normal.scale(1.0D)).add(0.0D, 5.0D, 0.0D);
+    }
+
+    private void releaseSwallowedAt(Vec3 exit, Direction exitFace) {
         if (swallowed.isEmpty()) {
             swallowedStates.clear();
             return;
         }
         for (UUID id : new ArrayList<>(swallowed)) {
-            releaseOneSwallowed(id, exit, owner, damageOnExit, exitFace);
+            releaseOneSwallowed(id, exit, exitFace);
         }
         swallowed.clear();
         swallowedStates.clear();
@@ -1456,9 +1504,10 @@ public class ZipperEntity extends Entity {
     }
 
     private record LatchSurface(Direction face, Vec3 point, Vec3 movement, double score) { }
-    private record StoredEntityState(boolean noGravity, boolean invisible, boolean invulnerable, boolean noAi,
-                                     int tagLevel, boolean inZipperDimension) {
-        private static final StoredEntityState DEFAULT = new StoredEntityState(false, false, false, false, 0, false);
+    private record StoredEntityState(boolean noGravity, boolean invisible, boolean invulnerable,
+                                     boolean noPhysics, boolean noAi, boolean inZipperDimension) {
+        private static final StoredEntityState DEFAULT = new StoredEntityState(false, false, false, false,
+                false, false);
     }
 
     public void close() {
@@ -1515,8 +1564,51 @@ public class ZipperEntity extends Entity {
             tickClientParticles();
             return;
         }
+        if (getState() != STATE_CLOSING && ownerMustRemoveZippers()) {
+            handleOwnerCleanup();
+        }
         stateTicks++;
         serverTick();
+    }
+
+    private boolean ownerMustRemoveZippers() {
+        if (this.getOwnerUUID() == null) return true;
+        Player owner = getOwnerPlayer();
+        if (owner == null || !owner.isAlive() || owner.distanceToSqr(this) > OWNER_ZIPPER_RANGE * OWNER_ZIPPER_RANGE) {
+            return true;
+        }
+        return !(owner instanceof StandUser standUser
+                && standUser.roundabout$getStandPowers() instanceof PowersStickyFingers
+                && PowerTypes.hasStandActive(owner));
+    }
+
+    private void handleOwnerCleanup() {
+        Player owner = getOwnerPlayer();
+        if (!swallowed.isEmpty()) releaseSwallowed();
+        if (getState() == STATE_HIDING) {
+            endHiding(owner, owner != null && this.level() instanceof ServerLevel serverLevel
+                    ? findEmergencyExit(serverLevel, owner) : null);
+        } else {
+            if (getState() == STATE_LATCH_RIDING) restoreLatchRider();
+            close();
+        }
+    }
+
+    /** Removes this zipper when its owner aims at it with the Sticky Fingers removal chord. */
+    public void removeByOwner(Player player) {
+        if (this.level().isClientSide() || player == null || !isOwner(player) || this.isRemoved()) return;
+        if (!swallowed.isEmpty()) releaseSwallowed();
+        if (getState() == STATE_HIDING) {
+            endHiding(player, findEmergencyExit((ServerLevel) this.level(), player));
+        } else if (getState() == STATE_LATCH_RIDING) {
+            restoreLatchRider();
+            discard();
+        } else if (getState() == STATE_NEUTRAL || getState() == STATE_LATCH_ARMING
+                || getState() == STATE_LATCH_READY || getState() == STATE_LATCH_RETRACTING) {
+            discard();
+        } else {
+            close();
+        }
     }
 
     protected void serverTick() {
@@ -1538,16 +1630,16 @@ public class ZipperEntity extends Entity {
                     close();
                     return;
                 }
-                if (stateTicks > NEUTRAL_LIFE && swallowed.isEmpty()) {
-                    close();
-                    return;
-                }
                 if (swallowed.size() < MAX_SWALLOWED) {
                     Entity approaching = findApproachingEntity(owner);
                     if (approaching != null) startCaptureOpening(approaching);
                 }
             }
             case STATE_OPENING -> {
+                if (guillotineGroundAnimation) {
+                    if (stateTicks >= guillotineGroundMaxTicks) close();
+                    break;
+                }
                 if (stateTicks >= OPEN_ANIM_TICKS) {
                     int action = pendingOpenAction;
                     pendingOpenAction = 0;
@@ -1647,11 +1739,12 @@ public class ZipperEntity extends Entity {
             latchSurfaceFace = surface.face();
             this.entityData.set(FACE, latchSurfaceFace.get3DDataValue());
             movement = surface.movement();
-            if (!movement.equals(Vec3.ZERO)
-                    && !this.level().noCollision(player, player.getBoundingBox().move(movement))) {
-                movement = Vec3.ZERO;
+            if (movement.lengthSqr() < 1.0E-6D
+                    || !this.level().noCollision(player, player.getBoundingBox().move(movement))) {
+                endLatchRide(player);
+                return;
             }
-            if (!movement.equals(Vec3.ZERO)) latchVelocity = movement;
+            latchVelocity = movement;
             this.setPos(getLatchSurfaceZipperPosition(surface, movement));
         } else {
             movement = getLatchRideMovement(rider, latchVelocity);
@@ -1742,18 +1835,26 @@ public class ZipperEntity extends Entity {
         }
         rider.setNoGravity(true);
         if (rider instanceof Player player) {
+            if (player.isShiftKeyDown()) {
+                restoreClientLatchGravity();
+                return;
+            }
             player.noPhysics = false;
             player.xxa = 0.0F;
             player.zza = 0.0F;
             player.setSwimming(true);
             player.setPose(Pose.SWIMMING);
             LatchSurface surface = findLatchSurface(player, player.getLookAngle().normalize());
-            if (surface == null) return;
+            if (surface == null) {
+                restoreClientLatchGravity();
+                return;
+            }
             latchSurfaceFace = surface.face();
             Vec3 movement = surface.movement();
-            if (!movement.equals(Vec3.ZERO)
-                    && !this.level().noCollision(player, player.getBoundingBox().move(movement))) {
-                movement = Vec3.ZERO;
+            if (movement.lengthSqr() < 1.0E-6D
+                    || !this.level().noCollision(player, player.getBoundingBox().move(movement))) {
+                restoreClientLatchGravity();
+                return;
             }
             player.setDeltaMovement(movement);
             this.setPos(getLatchSurfaceZipperPosition(surface, movement));
@@ -1776,14 +1877,17 @@ public class ZipperEntity extends Entity {
             }
             clientLatchRiderId = -1;
         }
+        if (this.level().isClientSide() && ClientUtil.getPlayer() != null) {
+            ClientUtil.clearStickyColorShiftShader();
+        }
     }
 
     private void endLatchRide(Entity rider) {
-        if (rider instanceof Player player && player.isAlive()) {
-            Vec3 safeExit = findLatchSafeExit(player);
-            if (safeExit != null) player.setPos(safeExit.x, safeExit.y, safeExit.z);
-        }
-        if (rider != null && rider.isAlive()) {
+        if (rider != null) {
+            if (rider instanceof Player player && player.isAlive()) {
+                Vec3 safeExit = findLatchSafeExit(player);
+                if (safeExit != null) player.setPos(safeExit.x, safeExit.y, safeExit.z);
+            }
             if (latchRiderGravitySaved) {
                 rider.setNoGravity(latchRiderPreviousNoGravity);
                 rider.noPhysics = latchRiderPreviousNoPhysics;
@@ -1792,7 +1896,7 @@ public class ZipperEntity extends Entity {
                     player.setPose(latchRiderPreviousPose);
                 }
             }
-            if (rider instanceof Player) {
+            if (rider instanceof Player || !rider.isAlive()) {
                 // Stop all zipper carry velocity. Normal gravity takes over on
                 // the next player tick, so the rider cannot continue drifting up.
                 rider.setDeltaMovement(Vec3.ZERO);
@@ -1889,7 +1993,7 @@ public class ZipperEntity extends Entity {
             return;
         }
         float hardness = Math.max(0.0F, state.getDestroySpeed(serverLevel, anchor));
-        float damage = Mth.clamp(1.0F + hardness * 1.2F, 1.0F, 5.0F);
+        float damage = Mth.clamp(1.0F + hardness * 0.8F, 1.0F, 12.0F);
         Direction face = getFace();
         Vec3 center = Vec3.atCenterOf(anchor).add(face.getStepX() * 0.55D, face.getStepY() * 0.55D, face.getStepZ() * 0.55D);
         if (serverLevel.getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)) {
@@ -2010,8 +2114,8 @@ public class ZipperEntity extends Entity {
             if (state.hasUUID("id")) {
                 swallowedStates.put(state.getUUID("id"), new StoredEntityState(
                         state.getBoolean("noGravity"), state.getBoolean("invisible"),
-                        state.getBoolean("invulnerable"), state.getBoolean("noAi"), state.getInt("tagLevel"),
-                        state.getBoolean("inZipperDimension")));
+                        state.getBoolean("invulnerable"), state.getBoolean("noPhysics"),
+                        state.getBoolean("noAi"), state.getBoolean("inZipperDimension")));
             }
         }
     }
@@ -2072,8 +2176,8 @@ public class ZipperEntity extends Entity {
             entry.putBoolean("noGravity", state.noGravity());
             entry.putBoolean("invisible", state.invisible());
             entry.putBoolean("invulnerable", state.invulnerable());
+            entry.putBoolean("noPhysics", state.noPhysics());
             entry.putBoolean("noAi", state.noAi());
-            entry.putInt("tagLevel", state.tagLevel());
             entry.putBoolean("inZipperDimension", state.inZipperDimension());
             stateList.add(entry);
         }
