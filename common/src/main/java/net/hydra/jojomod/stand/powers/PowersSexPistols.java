@@ -131,7 +131,7 @@ public class PowersSexPistols extends NewDashPreset {
         }
     }
     @Override
-    public Component ifWipListDev() {return Component.literal(  "Scary Chat, Igpp, Bungus, Dogael, and The Trans-fem Duck ").withStyle(ChatFormatting.YELLOW);}
+    public Component ifWipListDev() {return Component.literal(  "Scary Chat, Igpp, Bungus, Dogael, and The Fem Duck ").withStyle(ChatFormatting.YELLOW);}
     public void selectTargetClient(){
         Entity TE = getTarget();
         if (TE != null) {
