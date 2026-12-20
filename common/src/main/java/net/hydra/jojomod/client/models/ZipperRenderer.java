@@ -133,7 +133,7 @@ public class ZipperRenderer extends EntityRenderer<ZipperEntity> {
                         - Mth.clamp(age / ZipperEntity.CLOSE_ANIM_TICKS, 0.0F, 1.0F);
                 default -> 0.0F;
             };
-            renderSurfaceAutoTile(entity, poseStack, buffer, light, openedAmount);
+            renderSurfaceAutoTile(entity, poseStack, buffer, light, openedAmount, partialTicks);
             poseStack.popPose();
             super.render(entity, yaw, partialTicks, poseStack, buffer, light);
             return;
@@ -147,6 +147,22 @@ public class ZipperRenderer extends EntityRenderer<ZipperEntity> {
             ZipperSpriteAtlas.draw(spriteConsumer, poseStack.last(), spriteFrame.sprite(), spriteFrame.frame(),
                     -layout.width() / 2.0F, 0.0F, layout.width() / 2.0F, length,
                     0.025F, light);
+            if (entity.isMini() && state != ZipperEntity.STATE_MINING) {
+                float hardwareOpen = switch (state) {
+                    case ZipperEntity.STATE_CLOSING, ZipperEntity.STATE_LATCH_RETRACTING ->
+                            1.0F - Mth.clamp(age / ZipperEntity.CLOSE_ANIM_TICKS, 0.0F, 1.0F);
+                    case ZipperEntity.STATE_LATCH_ARMING ->
+                            Mth.clamp(age / ZipperEntity.LATCH_ARM_TICKS, 0.0F, 1.0F);
+                    case ZipperEntity.STATE_LATCH_READY, ZipperEntity.STATE_LATCH_RIDING,
+                         ZipperEntity.STATE_TUNNEL -> 1.0F;
+                    default -> open;
+                };
+                poseStack.pushPose();
+                poseStack.translate(0.0F, length * 0.5F, 0.0F);
+                ZipperHardwareModel.render(poseStack, buffer, entity.getSurfaceTileConnectionMask(), hardwareOpen,
+                        entity.tickCount + partialTicks, light);
+                poseStack.popPose();
+            }
             poseStack.popPose();
             super.render(entity, yaw, partialTicks, poseStack, buffer, light);
             return;
@@ -238,8 +254,10 @@ public class ZipperRenderer extends EntityRenderer<ZipperEntity> {
     }
 
     private static void renderSurfaceAutoTile(ZipperEntity entity, PoseStack poseStack,
-                                              MultiBufferSource buffers, int light, float openedAmount) {
-        int frame = ZipperSpriteAtlas.zipperTileFrame(entity.getSurfaceTileConnectionMask());
+                                              MultiBufferSource buffers, int light, float openedAmount,
+                                              float partialTicks) {
+        int connectionMask = entity.getSurfaceTileConnectionMask();
+        int frame = ZipperSpriteAtlas.zipperTileFrame(connectionMask);
         float progress = Mth.clamp(openedAmount, 0.0F, 1.0F);
         if (progress <= 0.001F) {
             ZipperSpriteAtlas.Sprite sprite = ZipperSpriteAtlas.ZIPPER_TILES_CLOSED;
@@ -261,6 +279,10 @@ public class ZipperRenderer extends EntityRenderer<ZipperEntity> {
                     poseStack.last(), opened, frame, -0.5F, -0.5F, 0.5F, 0.5F,
                     0.025F, light, openAlpha);
         }
+        // Add a shallow, animated metal tooth mesh above the existing auto-tile art.
+        // Shared render types batch the geometry; no extra entities or per-frame model objects are created.
+        ZipperHardwareModel.render(poseStack, buffers, connectionMask, progress,
+                entity.tickCount + partialTicks, light);
     }
 
     private static void renderSurfacePath(List<ZipperEntity.ZipperPathCell> path, float open, int state,

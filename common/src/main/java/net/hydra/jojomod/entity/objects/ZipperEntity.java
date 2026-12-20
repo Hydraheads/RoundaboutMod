@@ -135,6 +135,8 @@ public class ZipperEntity extends Entity {
     private int pendingReleaseTicks = 0;
     private Vec3 latchVelocity = Vec3.ZERO;
     private int latchRiderId = -1;
+    private long surfaceTileMaskCacheTime = Long.MIN_VALUE;
+    private int surfaceTileMaskCache;
     private boolean guillotineGroundAnimation = false;
     private int guillotineGroundMaxTicks = 160;
     private boolean latchRiderPreviousNoGravity;
@@ -267,6 +269,7 @@ public class ZipperEntity extends Entity {
     }
 
     public void setState(int state) {
+        surfaceTileMaskCacheTime = Long.MIN_VALUE;
         this.entityData.set(STATE, state);
         this.entityData.set(STATE_START, this.tickCount);
         this.stateTicks = 0;
@@ -318,7 +321,11 @@ public class ZipperEntity extends Entity {
 
     /** Returns the cardinal auto-tile mask for edge-adjacent zipper blocks. */
     public int getSurfaceTileConnectionMask() {
-        if (!canJoinZipperGroup(this) || this.getVehicle() != null) return 0;
+        long now = this.level().getGameTime();
+        if (surfaceTileMaskCacheTime == now) return surfaceTileMaskCache;
+        surfaceTileMaskCacheTime = now;
+        surfaceTileMaskCache = 0;
+        if (!canJoinZipperGroup(this) || this.getVehicle() != null) return surfaceTileMaskCache;
         Direction face = getFace();
         BlockPos own = getAnchor();
         int mask = 0;
@@ -347,7 +354,8 @@ public class ZipperEntity extends Entity {
             else if (du == 0 && dv == -1) mask |= 16;
             else if (du == -1 && dv == 0) mask |= 64;
         }
-        return mask;
+        surfaceTileMaskCache = mask;
+        return surfaceTileMaskCache;
     }
 
     private List<ZipperEntity> getConnectedZippers(boolean sameFaceOnly) {
