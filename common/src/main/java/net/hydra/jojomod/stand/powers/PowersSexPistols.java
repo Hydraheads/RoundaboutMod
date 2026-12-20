@@ -27,20 +27,19 @@ import java.util.List;
 
 public class PowersSexPistols extends NewDashPreset {
     static final byte
-            CLIENT_SYNC_REMOVE_TARGET = 100;
-    public List<LivingEntity> addTargetEntity(LivingEntity LE){
+            CLIENT_SYNC_REMOVE_TARGET = 100,
+            CLIENT_SYNC_ADD_TARGET = 101;
+    public void addTargetEntity(LivingEntity LE){
         if (sexPistolsTarget == null){
             sexPistolsTarget = new ArrayList<>();
         }
         sexPistolsTarget.add(LE);
-        return sexPistolsTarget;
     }
-    public List<LivingEntity> removeTargetEntities(LivingEntity LE) {
+    public void removeTargetEntities(LivingEntity LE) {
         if (sexPistolsTarget == null) {
             sexPistolsTarget = new ArrayList<>();
         }
         sexPistolsTarget.remove(LE);
-        return sexPistolsTarget;
     }
     public List<LivingEntity> sexPistolsTarget = new ArrayList<>();
     public boolean isTargeting = false;
@@ -77,11 +76,27 @@ public class PowersSexPistols extends NewDashPreset {
             }
         }
     }
-    public void targetSelectToggle(){
-      if (isTargeting == true){
-       isTargeting = false;
-      }else {isTargeting = true;}
+
+
+    @Override
+    public boolean tryIntPower(int move, boolean forced, int chargeTime){
+        if (move == CLIENT_SYNC_ADD_TARGET) {
+            Entity target = self.level().getEntity(chargeTime);
+            if (target instanceof LivingEntity LE) {
+                this.addTargetEntity(LE);
+            }
+        }else if (move == CLIENT_SYNC_REMOVE_TARGET) {
+            Entity target = self.level().getEntity(chargeTime);
+            if (target instanceof LivingEntity LE) {
+                this.removeTargetEntities(LE);
+            }
+        }
+
+        return super.tryIntPower(move,forced,chargeTime);
     }
+
+    public void targetSelectToggle(){ isTargeting = !isTargeting; }
+
     boolean holdAttack = false;
     public void buttonInputAttack(boolean keyIsDown, Options options) {
         if (keyIsDown) {
@@ -108,8 +123,8 @@ public class PowersSexPistols extends NewDashPreset {
                 if(!sexPistolsTarget.contains(LE)) {
                     this.addTargetEntity(LE);
                     int id = LE.getId();
-                    tryIntPower(PowersBlackSabbath.CLIENT_SYNC_TARGET, true, id);
-                    tryIntPowerPacket(PowersBlackSabbath.CLIENT_SYNC_TARGET, id);
+                    tryIntPower(CLIENT_SYNC_ADD_TARGET, true, id);
+                    tryIntPowerPacket(CLIENT_SYNC_ADD_TARGET, id);
                     if(this.isClient()) {
                         this.self.playSound(ModSounds.BLACK_SABBATH_SELECT_ADD_EVENT, 1F, 0.8F);
                     }
@@ -178,8 +193,8 @@ public class PowersSexPistols extends NewDashPreset {
             if (TE instanceof LivingEntity LE) {
                 if(sexPistolsTarget.contains(LE)) {
                     this.removeTargetEntities(LE);
-                    tryIntPower(PowersSexPistols.CLIENT_SYNC_REMOVE_TARGET, true, LE.getId());
-                    tryIntPowerPacket(PowersSexPistols.CLIENT_SYNC_REMOVE_TARGET, LE.getId());
+                    tryIntPower(CLIENT_SYNC_REMOVE_TARGET, true, LE.getId());
+                    tryIntPowerPacket(CLIENT_SYNC_REMOVE_TARGET, LE.getId());
                     if(this.isClient()) {
                         this.self.playSound(ModSounds.BLACK_SABBATH_SELECT_REMOVE_EVENT, 1F, 0.8F);
                     }
