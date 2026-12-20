@@ -8,12 +8,14 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.entity.ModEntities;
+import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
@@ -42,6 +44,8 @@ public class GoldenRatioClient {
 
     private static final float TEX_ASPECT = 1.0F;
     private static final float SPOT_HALF_WIDTH = 0.5F;
+    private static final float SIZE_SCALE = 0.5F;
+    private static final double SURFACE_MARGIN = 0.2D;
 
     private static final double SCAN_RANGE = 16.0D;
     private static final double FOCUS_CONE_DOT = 0.99D;
@@ -55,8 +59,7 @@ public class GoldenRatioClient {
     private static int lastActiveTick = -1;
 
     private static boolean isGoldenRatioEntity(Entity entity) {
-        // TODO: replace this with an advanced config
-        return entity.getType() == ModEntities.BUTTERFLY;
+        return MainUtil.SPIN_GOLDEN_RATIO.contains(entity.getType());
     }
 
     // checks for existing golden ratio stuff then lets the player scan them
@@ -160,6 +163,28 @@ public class GoldenRatioClient {
             double ey = Mth.lerp(partialTick, entity.yo, entity.getY()) + entity.getBbHeight() * 0.5D;
             double ez = Mth.lerp(partialTick, entity.zo, entity.getZ());
 
+            double dx = camPos.x - ex;
+            double dy = camPos.y - ey;
+            double dz = camPos.z - ez;
+            double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            if (dist > 1.0E-4D) {
+                double invDist = 1.0D / dist;
+                double nx = dx * invDist;
+                double ny = dy * invDist;
+                double nz = dz * invDist;
+
+                double bbHalfW = entity.getBbWidth() * 0.5D;
+                double bbHalfH = entity.getBbHeight() * 0.5D;
+                double surfaceOffset = (Math.abs(nx) + Math.abs(nz)) * bbHalfW
+                        + Math.abs(ny) * bbHalfH
+                        + SURFACE_MARGIN;
+                double pull = Math.min(surfaceOffset, Math.max(0.0D, dist - 0.25D));
+
+                ex += nx * pull;
+                ey += ny * pull;
+                ez += nz * pull;
+            }
+
             boolean focused = (entityId == focusedEntityId);
             boolean scanned = SCANNED_ENTITIES.contains(entityId);
             float progress = scanned
@@ -174,7 +199,7 @@ public class GoldenRatioClient {
             poseStack.pushPose();
             poseStack.translate(ex - camPos.x, ey - camPos.y, ez - camPos.z);
             poseStack.mulPose(camera.rotation());
-            drawQuad(poseStack.last().pose(), progress, focused || scanned, ageTicks);
+            drawQuad(poseStack.last().pose(), progress, focused || scanned, ageTicks, getSpotHalfWidth(entity));
             poseStack.popPose();
         }
 
@@ -189,6 +214,12 @@ public class GoldenRatioClient {
             return 0;
         }
         return Mth.clamp((int) (progress * lastIndex), 0, lastIndex);
+    }
+
+    // scales the ratio based on the entity
+    private static float getSpotHalfWidth(Entity entity) {
+        float maxDim = Math.max(entity.getBbWidth(), entity.getBbHeight());
+        return Math.max(SPOT_HALF_WIDTH, maxDim * SIZE_SCALE);
     }
 
     private static void emitQuadVertex(BufferBuilder buffer, Matrix4f matrix,
@@ -214,10 +245,10 @@ public class GoldenRatioClient {
         emitQuadVertex(buffer, matrix, -1.0F, 1.0F, halfW, halfH, r, g, b, a);
     }
 
-    private static void drawQuad(Matrix4f matrix, float progress, boolean focused, float ageTicks) {
+    private static void drawQuad(Matrix4f matrix, float progress, boolean focused, float ageTicks, float baseHalfWidth) {
         float scale = (focused && progress >= 1.0F) ? 1.0F : (focused ? Mth.lerp(progress, 0.95F, 1.0F) : 0.9F);
-        float halfW = SPOT_HALF_WIDTH * scale;
-        float halfH = (SPOT_HALF_WIDTH / TEX_ASPECT) * scale;
+        float halfW = baseHalfWidth * scale;
+        float halfH = (baseHalfWidth / TEX_ASPECT) * scale;
 
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder buffer = tesselator.getBuilder();
