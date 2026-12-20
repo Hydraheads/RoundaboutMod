@@ -91,7 +91,8 @@ public class SpinGeneralPowers extends GeneralPowers {
             TOGGLE_FLATTEN_SENSOR = 64,
             THROW_CONFIG = 65,
             BACKFLIP = 66,
-            SPIN_HARDENING = 67;
+            SPIN_HARDENING = 67,
+            SET_GOLDEN_RATIO = 68;
 
     // steel ball throw types
     // for the purposes of wrecking ball, STRAIGHT is the surface throw, BOOMERANG is mob throw, SPIRAL is minigun throw
@@ -148,17 +149,18 @@ public class SpinGeneralPowers extends GeneralPowers {
     private static final double SPIN_HARDENING_DEFLECT_RANGE = 2.0D;
     private static final int EFFECT_SWAP_WINDOW_TICKS = 40; // 2 seconds
     private static final int CLIENT_SWAP_IGNORE_TICKS = 10;
-
     private int hardeningTicks = 0;
+
     private final Map<MobEffect, Integer> recentSwapEffects = new HashMap<>();
     private final Map<MobEffect, EffectSnapshot> lastSeenEffects = new HashMap<>();
     private final Map<MobEffect, Integer> clientSwapIgnoreTicks = new HashMap<>();
-
     private record EffectSnapshot(int duration, int amplifier) {}
-
     private static Map<MobEffect, MobEffect> getEffectSwap() {
         return MainUtil.SPIN_EFFECT_SWAP;
     }
+
+    // for golden ratio
+    private boolean goldenRatioActive = false;
 
     // for paths icons
     private static final int PATH_START_X = 80;
@@ -321,6 +323,10 @@ public class SpinGeneralPowers extends GeneralPowers {
 
         // server ticks
         if (!this.self.level().isClientSide() && this.self.level() instanceof ServerLevel serverLevel) {
+            // for golden ratio
+            if (this.goldenRatioActive && (!isBallSpinning() || isHoldingWreckingBallSpecifically())) {
+                this.goldenRatioActive = false;
+            }
             // for flatten sculk sensor thing
             if (inFlattenMode() && this.flattenSensorActive) {
                 if (this.flattenEventListener == null) {
@@ -340,8 +346,10 @@ public class SpinGeneralPowers extends GeneralPowers {
             if (isPacketPlayer() && this.self instanceof Player player) {
                 if (isBallSpinning() && !isHoldingWreckingBallSpecifically()) {
                     GoldenRatioClient.tick(player);
+                    syncGoldenRatioClient(GoldenRatioClient.hasScannedEntity());
                 } else {
                     GoldenRatioClient.clear();
+                    syncGoldenRatioClient(false);
                 }
             }
 
@@ -479,6 +487,10 @@ public class SpinGeneralPowers extends GeneralPowers {
         if (move == THROW_CONFIG) {
             this.throwConfig = passedInt;
         }
+        if (move == SET_GOLDEN_RATIO) {
+            this.goldenRatioActive = (passedInt == 1) && isBallSpinning() && !isHoldingWreckingBallSpecifically();
+            return true;
+        }
         return super.tryIntPower(move, forced, passedInt);
     }
 
@@ -559,6 +571,27 @@ public class SpinGeneralPowers extends GeneralPowers {
         }
         return super.inputSpeedModifiers(basis);
     }
+
+    // golden ratio start
+
+    public void syncGoldenRatioClient(boolean active) {
+        if (this.goldenRatioActive != active) {
+            this.goldenRatioActive = active;
+            if (this.self != null && this.self.level().isClientSide()) {
+                tryIntPowerPacket(SET_GOLDEN_RATIO, active ? 1 : 0);
+            }
+        }
+    }
+
+    public boolean isGoldenRatioActive() {
+        return this.goldenRatioActive;
+    }
+
+    public void setGoldenRatioActive(boolean active) {
+        this.goldenRatioActive = active;
+    }
+
+    // golden ratio end
 
     // for spin hardening start
 
