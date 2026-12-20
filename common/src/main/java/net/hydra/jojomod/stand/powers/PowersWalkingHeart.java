@@ -701,6 +701,7 @@ public class PowersWalkingHeart extends NewDashPreset {
     public void setShootTicks(int shootTicks){
         this.shootTicks = Mth.clamp(shootTicks,0,getMaxShootTicks());
         if (this.shootTicks >= getMaxShootTicks() && self.level().isClientSide()){
+            tryPower(PowerIndex.POWER_4);
             tryPowerPacket(PowerIndex.POWER_4);
         }
 
@@ -1363,8 +1364,9 @@ public class PowersWalkingHeart extends NewDashPreset {
                             PacketDataIndex.QUERY_STAND_UPDATE_2
                     );
                 }
-                if (inCombatMode() && isBlockedByStone()) {
-                    switchModes();
+                if (inCombatMode() && isBlockedByStone() && !self.level().isClientSide()) {
+                    this.tryPower(PowerIndex.POWER_4, true);
+                    tryPowerPacket(PowerIndex.POWER_4);
                 }
 
                 if (hasExtendedHeelsForWalking()) {
