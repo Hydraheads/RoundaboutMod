@@ -1102,7 +1102,8 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
     /** Building Code ends here*/
 
 
-    /** Mining Code*/
+    /** Mining Code, this is going to be particularly hard because pathfinding is really really awful with the conditions
+     * present for a mob mining*/
 
     private BlockPos miningTarget;
     private float miningProgress;
@@ -1121,19 +1122,18 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
 
         float speed = tool.isEmpty() ? 1.0F : tool.getDestroySpeed(state);
 
-        // Efficiency.
+        // Efficiency
         int efficiency = EnchantmentHelper.getBlockEfficiency(this);
 
         if (efficiency > 0 && speed > 1.0F) {
             speed += efficiency * efficiency + 1;
         }
 
-        // Haste.
+        // Haste
         if (hasEffect(MobEffects.DIG_SPEED)) {
             speed *= 1.0F + (getEffect(MobEffects.DIG_SPEED).getAmplifier() + 1) * 0.2F;
         }
 
-        // Mining Fatigue.
         if (hasEffect(MobEffects.DIG_SLOWDOWN)) {
             int amplifier = getEffect(MobEffects.DIG_SLOWDOWN).getAmplifier();
 
@@ -1151,7 +1151,6 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
             speed /= 5.0F;
         }
 
-        // Being airborne also slows mining.
         if (!onGround()) {
             speed /= 5.0F;
         }
