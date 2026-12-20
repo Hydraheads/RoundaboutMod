@@ -408,6 +408,12 @@ public class ForgeItems {
             () -> new BlockItem(ForgeBlocks.WOOL_STAIRS_BROWN.get(),
                     new Item.Properties()
             )));
+    public static final RegistryObject<Item> OZON_BABY =
+            ITEMS.register("ozon_baby",
+                    () -> new OzonBabyItem(
+                            ForgeBlocks.OZON_BABY.get(),
+                            new Item.Properties().stacksTo(1)
+                    ));
     public static final RegistryObject<BlockItem> GINKGO_LOG_ITEM =
             addToBuildingTab(ITEMS.register("ginkgo_log",
                     () -> new BlockItem(ForgeBlocks.GINKGO_LOG.get(),
@@ -918,6 +924,9 @@ public class ForgeItems {
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersPurpleHaze(null))));
     public static final RegistryObject<Item> MAX_STAND_DISC_PURPLE_HAZE = addToDiscTab(ITEMS.register("max_purple_haze_disc",
             () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersPurpleHaze(null))));
+
+    public static final RegistryObject<Item> STAND_DISC_OZON_BABY = addToWIPTab(ITEMS.register("ozon_baby_disc",
+            () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersOzonBaby(null))));
 
  	public static final RegistryObject<Item> STAND_DISC_BAD_COMPANY = addToWIPTab(ITEMS.register("bad_company_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersBadCompany(null))));

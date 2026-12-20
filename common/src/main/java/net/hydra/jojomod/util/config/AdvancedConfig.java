@@ -956,6 +956,34 @@ public class AdvancedConfig implements Cloneable {
                     "minecraft:hunger:minecraft:nausea"
             )
     );
+    public List<String> spinGoldenRatiov1 = new ArrayList<>(
+            Arrays.asList(
+                    "minecraft:wolf",
+                    "minecraft:fox",
+                    "minecraft:cat",
+                    "minecraft:ocelot",
+                    "minecraft:squid",
+                    "minecraft:glow_squid",
+                    "minecraft:parrot",
+                    "minecraft:horse",
+                    "minecraft:pig",
+                    "minecraft:chicken",
+                    "minecraft:cow",
+                    "minecraft:sheep",
+                    "minecraft:frog",
+                    "minecraft:allay",
+                    "minecraft:cod",
+                    "minecraft:salmon",
+                    "minecraft:bee",
+                    "minecraft:bat",
+                    "minecraft:axolotl",
+                    "minecraft:strider",
+                    "minecraft:dolphin",
+                    "roundabout:butterfly",
+                    "roundabout:snake",
+                    "roundabout:piranha"
+            )
+    );
 
     public Set<String> silverChariotRapierSlashBreakableBlocksV2 = new HashSet<>(
             Arrays.asList(

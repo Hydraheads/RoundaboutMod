@@ -17,6 +17,7 @@ minecraft {
 dependencies {
      compileOnly group:'org.spongepowered', name:'mixin', version:'0.8.5'
      implementation group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.1'
+     compileOnly "io.github.llamalad7:mixinextras-common:0.5.5"
 }
 
 publishing {
@@ -30,5 +31,6 @@ publishing {
         maven {
             url "file://" + System.getenv("local_maven")
         }
+        mavenCentral()
     }
 }

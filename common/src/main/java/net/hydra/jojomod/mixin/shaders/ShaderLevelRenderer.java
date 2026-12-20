@@ -1,6 +1,8 @@
 package net.hydra.jojomod.mixin.shaders;
 
 import com.google.common.collect.ImmutableList;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
@@ -216,14 +218,14 @@ public class ShaderLevelRenderer {
         }
     }
 
-    @Redirect(method = "renderSky", at = @At(value = "INVOKE",
+    @WrapOperation(method = "renderSky", at = @At(value = "INVOKE",
             target = "Lcom/mojang/blaze3d/vertex/VertexBuffer;drawWithShader(Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lnet/minecraft/client/renderer/ShaderInstance;)V",
             ordinal = 1))
-    private void roundabout$skipVoidPlaneDuringAtaxia(VertexBuffer instance, Matrix4f modelView, Matrix4f projection, ShaderInstance shader) {
+    private void roundabout$skipVoidPlaneDuringAtaxia(VertexBuffer instance, Matrix4f modelView, Matrix4f projection, ShaderInstance shader, Operation<Void> original) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && mc.player.hasEffect(ModEffects.ATAXIA)) {
             return;
         }
-        instance.drawWithShader(modelView, projection, shader);
+        original.call(instance, modelView, projection, shader);
     }
 }

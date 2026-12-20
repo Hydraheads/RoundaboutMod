@@ -270,6 +270,7 @@ public class MainUtil {
     public static final List<Item> GOLD_EXPERIENCE_DISGUISE_ITEMS = new ArrayList<>();
 
     public static final Map<MobEffect, MobEffect> SPIN_EFFECT_SWAP = new HashMap<>();
+    public static final Set<EntityType<?>> SPIN_GOLDEN_RATIO = new HashSet<>();
 
     public static final Map<Item, List<MobEffect>> foodCuresThat = new HashMap<>();
     public static final Map<Item, List<MobEffect>> foodAddsThat = new HashMap<>();

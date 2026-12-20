@@ -427,6 +427,16 @@ public class ForgeBlocks {
             () -> ModBlocks.GAMBLING_TABLE_PROPERTIES);
     public static final RegistryObject<BlockEntityType<GamblingTableBlockEntity>> GAMBLING_TABLE_BLOCK_ENTITY =
             BLOCK_ENTITIES.register("gambling_table", () -> BlockEntityType.Builder.of(GamblingTableBlockEntity::new, GAMBLING_TABLE.get()).build(null));
+    public static final RegistryObject<Block> OZON_BABY = BLOCKS.register("ozon_baby",
+            () -> ModBlocks.OZON_BABY_PROPERTIES);
+    public static final RegistryObject<BlockEntityType<OzonBabyBlockEntity>>
+            OZON_BABY_BLOCK_ENTITY = BLOCK_ENTITIES.register(
+            "ozon_baby",
+            () -> BlockEntityType.Builder.of(
+                    OzonBabyBlockEntity::new,
+                    OZON_BABY.get()
+            ).build(null)
+    );
     public static final RegistryObject<Block> GINKGO_LOG = BLOCKS.register("ginkgo_log",
             () -> GINKGO_LOG_PROPERTIES);
     public static final RegistryObject<Block> GINKGO_PLANKS = BLOCKS.register("ginkgo_planks",
