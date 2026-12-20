@@ -536,6 +536,23 @@ public abstract class ConfigManager {
                 }
             }
         }
+        if (getAdvancedConfig().spinGoldenRatiov1 != null) {
+            MainUtil.SPIN_EFFECT_SWAP.clear();
+            for (String entry : getAdvancedConfig().spinGoldenRatiov1) {
+                try {
+                    ResourceLocation entityId = ResourceLocation.tryParse(entry);
+                    if (entityId == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(entityId)) {
+                        Roundabout.LOGGER.warn("Invalid Golden Ratio entry: {}", entry);
+                        continue;
+                    }
+                    EntityType<?> entity = BuiltInRegistries.ENTITY_TYPE.get(entityId);
+                    MainUtil.SPIN_GOLDEN_RATIO.add(entity);
+                }
+                catch (Exception e) {
+                    Roundabout.LOGGER.error("Failed to parse Golden Ratio entry '{}'", entry, e);
+                }
+            }
+        }
     }
     public static void loadThrownItemDestructionBlacklist()
     {

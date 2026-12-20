@@ -407,10 +407,12 @@ public class Powers20thCenturyBoy extends NewDashPreset {
             }
         }
 
-        if (self.isPassenger()) {
-            Vec3 vec = self.getVehicle().getDismountLocationForPassenger(self);
-            self.stopRiding();
-            self.dismountTo(vec.x, vec.y, vec.z);
+        if (invincible) {
+            if (self.isPassenger() && !self.level().isClientSide()) {
+                Vec3 vec = self.getVehicle().getDismountLocationForPassenger(self);
+                self.stopRiding();
+                self.dismountTo(vec.x, vec.y, vec.z);
+            }
         }
         ((ILivingEntityAccess) self).roundabout$setSharedFlag(7, false);
         ((ILivingEntityAccess) self).roundabout$setSharedFlag(4, false);
@@ -843,7 +845,9 @@ public class Powers20thCenturyBoy extends NewDashPreset {
                 } else {
                     if (!self.level().isClientSide()) {
                         setCooldownCheck();
-                        setInvincibleState(false);
+                        if (invincibleState) {
+                            setInvincibleState(false);
+                        }
                     }
                 }
             }
