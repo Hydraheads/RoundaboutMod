@@ -50,7 +50,6 @@ public class FalconShoulderLayer<T extends LivingEntity, M extends HumanoidModel
                 $$0.translate($$8 ? 0.4F : -0.4F, PL.isCrouching() ? -1.3F : -1.5F, 0.0F);
                 FalconEntity.Variant $$11 = FalconEntity.Variant.byId($$9.getInt("Variant"));
                 int age = $$9.getInt("Age");
-                //Roundabout.LOGGER.info("Age: " + age + " forced Age? " + $$9.getInt("ForcedAge"));
                 boolean young = age < 0;
                 VertexConsumer $$12 = $$1.getBuffer(ModStrayModels.falconShoulderLayer.model.renderType(FalconRenderer.getVariantTexture($$11)));
                 ModStrayModels.falconShoulderLayer.model.renderOnShoulder($$0, $$12, $$2, OverlayTexture.NO_OVERLAY, $$4, $$5, $$6, $$7, PL.tickCount, young);

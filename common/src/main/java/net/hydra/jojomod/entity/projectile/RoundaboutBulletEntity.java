@@ -15,6 +15,7 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersGoldExperience;
 import net.hydra.jojomod.stand.powers.PowersKillerQueen;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.S2CPacketUtil;
 import net.hydra.jojomod.util.TrailData;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -241,9 +242,13 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
             float damage = getBulletDamage();
             float damageManhattan = this.manhattanDamage;
 
+            boolean sniperGood = false;
+
             if (getAmmoType() == SNIPER) {
                 float multiplier = Math.min(travelTicks / 7.0F, 1.0F);
                 damage = damage * multiplier;
+
+                sniperGood = multiplier > 0.5f;
 
                 if (MainUtil.isBossMob(livingEntity)) {
                     damage = Math.min(damage, ClientNetworking.getAppropriateConfig().itemSettings.rifleDamage / 3F);
@@ -278,7 +283,15 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
                 boolean didDamage = livingEntity.hurt(ModDamageTypes.of(level(), getDamageType(), this, this.getOwner()), damage);
 
                 if (didDamage) {
-                    //this.playSound(SoundEvents.PLAYER_ATTACK_STRONG, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
+                    if (getOwner() instanceof Player PL) {
+                        if (getAmmoType() == SNIPER ) {
+                            if (sniperGood) {
+                                S2CPacketUtil.bulletLandingSound(PL, getAmmoType());
+                            }
+                        }else {
+                            S2CPacketUtil.bulletLandingSound(PL, getAmmoType());
+                        }
+                    }
                     applyEffect(livingEntity);
                     PowersGoldExperience.applyTreeImbueOnProjectileHit(this, livingEntity);
                     PowersKillerQueen.handleProjectileContact(this, livingEntity);

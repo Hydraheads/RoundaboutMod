@@ -2,6 +2,7 @@ package net.hydra.jojomod.stand.powers;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
@@ -32,11 +33,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityDimensions;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.monster.AbstractIllager;
+import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -62,6 +64,20 @@ public class PowersBadCompany extends NewDashPreset {
     public boolean canSummonStandAsEntity(){
         return false;
     }
+
+    @Override
+    public void onStandSummon(boolean desummon) {
+        if (desummon) {
+            clearAvailableTargets();
+
+            int cooldown = totalTroopsOut * getUnsummonTickPerTroop();
+            setCooldown(PowerIndex.SKILL_4, cooldown);
+        }
+
+
+    }
+
+    private int getUnsummonTickPerTroop() { return 10; }
 
     public Component getPosName(byte posID){ return Component.empty(); }
     public List<Byte> getPosList(){
@@ -95,6 +111,7 @@ public class PowersBadCompany extends NewDashPreset {
         list.add(SAND_SKIN);
         return list;
     }
+
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
@@ -311,10 +328,10 @@ public class PowersBadCompany extends NewDashPreset {
         }
 
         if (!isHoldingSneak()) {
-            setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.NO_CD);
+            setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
         }
 
-        setSkillIcon(context, x, y, 4, StandIcons.BAD_COMPANY_FORMATION_MAKER, PowerIndex.NO_CD);
+        setSkillIcon(context, x, y, 4, StandIcons.BAD_COMPANY_FORMATION_MAKER, PowerIndex.SKILL_4);
 
         super.renderIcons(context, x, y);
     }
@@ -988,12 +1005,7 @@ public class PowersBadCompany extends NewDashPreset {
     }
 
     @Override
-    public boolean returnFakeStandForHud(){
-        if(this.self != null) {
-            return true;
-        }
-        return false;
-    }
+    public boolean returnFakeStandForHud(){ return this.self != null; }
 
     @Override
     public StandEntity getStandForHUDIfFake(){
@@ -1116,6 +1128,7 @@ public class PowersBadCompany extends NewDashPreset {
     public void tickPower() {
         super.tickPower();
 
+        updateAvailableTargets();
         tickTroopsRegen();
 
         /*if (isClient() && self.isCrouching()) {
@@ -1193,9 +1206,107 @@ public class PowersBadCompany extends NewDashPreset {
             regenPlanesTicks = -1;
         }
 
-        if (!isClient() && syncClient) {
-            saveDiscAndSync();
+        if (!isClient() && syncClient) { saveDiscAndSync();}
+    }
+
+    private HashSet<LivingEntity> availableTargets = new HashSet<>();
+
+    private void initAvailableTargets() {
+        if (availableTargets == null) { availableTargets = new HashSet<>(); }
+    }
+
+    private void clearAvailableTargets() {
+        initAvailableTargets();
+        availableTargets.clear();
+    }
+
+    private LivingEntity lastTargetCheck = null;
+
+
+    private void updateAvailableTargets() {
+        if (isClient() || self == null || !((StandUser)self).roundabout$getActive()) { return; }
+
+        initAvailableTargets();
+        LivingEntity lastHurt = self.getLastHurtMob();
+
+        if (lastHurt != null && lastHurt != lastTargetCheck
+                && !lastHurt.isDeadOrDying()
+                && !lastHurt.isRemoved()) {
+            if (wantsToAttack(lastHurt)) {
+                availableTargets.add(lastHurt);
+            } else {
+                availableTargets.remove(lastHurt);
+            }
         }
+        lastTargetCheck = lastHurt;
+
+        List<LivingEntity> toRemove = Lists.newArrayList();
+
+        for (LivingEntity entity : availableTargets) {
+            if (entity == null || !wantsToAttack(entity)) {
+                toRemove.add(entity);
+            }else if (entity.isRemoved() || entity.isDeadOrDying()) {
+                toRemove.add(entity);
+            }
+        }
+        for (LivingEntity ent : toRemove) { availableTargets.remove(ent); }
+    }
+
+    public LivingEntity getAvailableTarget(BCTroop troop) {
+        if (troop == null || troop.isRemoved() || troop.isDeadOrDying()
+                || self == null || self.isDeadOrDying() || self.isRemoved()) {
+            return null;
+        }
+        initAvailableTargets();
+
+        float rangeSqr = troop.getMaxShootDistance() * troop.getMaxShootDistance();
+        float nearestRecord = rangeSqr+1.0f;
+
+        LivingEntity currentTarget = null;
+
+        for (LivingEntity target : availableTargets) {
+            float distant = (float)troop.distanceToSqr(target);
+            if (distant > rangeSqr || distant > nearestRecord) {
+                Roundabout.LOGGER.info("distant: " + distant + " rangeSqr: " + rangeSqr + " nearestRecord: " + nearestRecord);
+
+                continue; }
+
+            currentTarget = target;
+            nearestRecord = distant;
+        }
+
+        return currentTarget;
+    }
+
+    public boolean wantsToAttack(LivingEntity target) {
+        if (self == null || self == target) return false;
+
+        if (target instanceof StandEntity SE && SE.getUser() == self) {
+            return false;
+        }
+
+        if (self.isAlliedTo(target)) { return false; }
+
+        if (self instanceof Mob M) { if (M.getTarget() == target) { return true; } }
+
+        if (self instanceof Raider && target instanceof Raider) { return false; }
+
+        if ((self instanceof AbstractVillager || self instanceof IronGolem) && (target instanceof AbstractVillager || target instanceof IronGolem)) {
+            return false;
+        }
+
+        if ((self instanceof AbstractVillager || self instanceof IronGolem) && (target instanceof Raider)) {
+            return true;
+        }
+        if ((target instanceof AbstractVillager || target instanceof IronGolem) && (self instanceof Raider)) {
+            return true;
+        }
+
+        if ((target instanceof TamableAnimal TA && TA.isOwnedBy(self)) || (self instanceof TamableAnimal TA1 && TA1.isOwnedBy(target))) {
+            return false;
+        }
+
+        return true;
     }
 
 
