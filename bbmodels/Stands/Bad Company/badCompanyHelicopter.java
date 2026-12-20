@@ -41,7 +41,8 @@ public class helicopter2<T extends Entity> extends EntityModel<T> {
 
 		PartDefinition cube_r1 = body.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(30, 6).addBox(-1.0F, -1.5F, -1.0F, 2.0F, 3.0F, 2.0F, new CubeDeformation(-0.1F)), PartPose.offsetAndRotation(0.4985F, 0.0F, -8.5F, -0.6981F, 0.0F, 0.0F));
 
-		PartDefinition propeller = body.addOrReplaceChild("propeller", CubeListBuilder.create().texOffs(28, 30).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 0.0F, 12.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.4985F, -2.5F, -6.0F, 0.0F, -1.5708F, 0.0F));
+		PartDefinition propeller = body.addOrReplaceChild("propeller", CubeListBuilder.create().texOffs(28, 30).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 0.0F, 12.0F, new CubeDeformation(0.0F))
+		.texOffs(28, 42).addBox(-6.0F, 0.1F, -6.0F, 12.0F, 0.0F, 12.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.4985F, -2.5F, -6.0F, 0.0F, -1.5708F, 0.0F));
 
 		PartDefinition propellerSmol = body.addOrReplaceChild("propellerSmol", CubeListBuilder.create().texOffs(0, -3).addBox(0.0F, -1.5F, -1.5F, 0.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offset(-0.0015F, 0.0F, 0.0F));
 
