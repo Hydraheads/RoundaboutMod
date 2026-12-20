@@ -462,7 +462,6 @@ public class StandHudRender {
 
         StandUser standUser = ((StandUser) playerEntity);
 
-
         int l;
         int k;
         l = scaledHeight - 32 + 3;
@@ -479,19 +478,6 @@ public class StandHudRender {
             bleh+=5;
             context.blit(StandIcons.JOJO_ICONS_2, x, l, 0, bleh, blt2, 5);
         }
-
-//        int u = 182;
-//        k = scaledWidth / 2 - 5;
-//        l = scaledHeight - 31 - 8;
-
-        //context.blit(StandIcons.JOJO_ICONS_2, k, l, u, 40, 9, 11);
-
-        /*if (st >= sc) {
-            context.blit(StandIcons.JOJO_ICONS_2, k, l, u, 0, 9, 9);
-        } else {
-            context.blit(StandIcons.JOJO_ICONS_2, k, l, u, 0, 9, 9);
-        }*/
-
 
     }
 
