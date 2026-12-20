@@ -1009,9 +1009,11 @@ public class ClientUtil {
                     byte sigmaByte = (byte) vargs[0];
                     playBulletLandingSound(player, sigmaByte);
                 } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.SyncPossessor.value)) {
-                    Player possessed = (Player) player.level().getEntity((int)vargs[0]);
-                    LivingEntity target = (LivingEntity) player.level().getEntity((int)vargs[1]);
-                    ((StandUser)possessed).roundabout$getPossessor().setTarget(target);
+                    Entity posp =  player.level().getEntity((int)vargs[0]);
+                    if (posp instanceof Player possessed && ((StandUser)possessed).roundabout$getPossessor() != null){
+                        LivingEntity target = (LivingEntity) player.level().getEntity((int)vargs[1]);
+                        ((StandUser)possessed).roundabout$getPossessor().setTarget(target);
+                    }
                 } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.ShatterIce.value)) {
                     int i = (int) vargs[0];
                     Entity target = player.level().getEntity(i);

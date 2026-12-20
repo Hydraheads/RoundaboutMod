@@ -1,8 +1,5 @@
 package net.hydra.jojomod.mixin.gold_experience;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import net.hydra.jojomod.stand.powers.PowersGoldExperience;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,8 +17,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(BowItem.class)
 public abstract class GEBowItemMixin {
 
-    @WrapOperation(method = "releaseUsing", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"))
-    private boolean roundabout$transferTreeImbueToArrow(Level level, Entity entity, Operation<Boolean> original, @Local(argsOnly = true) ItemStack bow, @Local(argsOnly = true) LivingEntity shooter) {
+    @Redirect(method = "releaseUsing", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"))
+    private boolean roundabout$transferTreeImbueToArrow(Level level, Entity entity, ItemStack bow, Level levelArg, LivingEntity shooter, int timeLeft) {
         if (entity instanceof AbstractArrow arrowEntity && shooter instanceof Player player) {
             ItemStack ammoStack = player.getProjectile(bow);
             if (PowersGoldExperience.isTreeImbuedProjectileItem(ammoStack)) {
@@ -37,6 +34,6 @@ public abstract class GEBowItemMixin {
                 }
             }
         }
-        return original.call(level, entity);
+        return level.addFreshEntity(entity);
     }
 }
