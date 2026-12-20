@@ -115,8 +115,8 @@ public class PowersGoldExperience extends BlockGrabPreset {
             ITEM_THROW = 60,
             TREE = 61,
             LIFE_SENSOR = 63,
-            HEAL_CHARGE = 64,
-            REQUIEM = 90;
+            HEAL_CHARGE = 64;
+    public static final byte REQUIEM = 90;
 
     // move bytes found in other moves
     public static final byte ITEM_IMBUE = 62;

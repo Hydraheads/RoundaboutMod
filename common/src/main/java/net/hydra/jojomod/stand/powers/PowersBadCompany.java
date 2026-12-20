@@ -328,7 +328,7 @@ public class PowersBadCompany extends NewDashPreset {
         }
 
         if (!isHoldingSneak()) {
-            setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.NO_CD);
+            setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
         }
 
         setSkillIcon(context, x, y, 4, StandIcons.BAD_COMPANY_FORMATION_MAKER, PowerIndex.SKILL_4);

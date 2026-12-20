@@ -165,6 +165,17 @@ public class ClientConfig implements Cloneable {
         public Float hazeFieldOpacity;
         @BooleanOption(group = "inherit", value = false)
         public Boolean standShowName;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean sniperBulletLandingSound;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean snubnoseBulletLandingSound;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean tommyGunBulletLandingSound;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean coltBulletLandingSound;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean berettaBulletLandingSound;
+
     }
     public static class ConfigSettings {
 

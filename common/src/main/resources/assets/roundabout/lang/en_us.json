@@ -4467,6 +4467,17 @@
   "config.roundabout.standShowName.name": "Stands Show Their Name",
   "config.roundabout.standShowName.desc": "If stands should show their nametag. Intended for people that have difficulties to identify stands cause of colorblindess.",
 
+  "config.roundabout.sniperBulletLandingSound.name": "Sniper Landing Sound",
+  "config.roundabout.sniperBulletLandingSound.desc": "When enable, shooting someone with a Sniper will give a sound feedback, in this case only when far enough.",
+  "config.roundabout.snubnoseBulletLandingSound.name": "Snubnose Landing Sound",
+  "config.roundabout.snubnoseBulletLandingSound.desc": "When enable, shooting someone with a Snubnose will give a sound feedback.",
+  "config.roundabout.coltBulletLandingSound.name": "Colt Landing Sound",
+  "config.roundabout.coltBulletLandingSound.desc": "When enable, shooting someone with a Colt will give a sound feedback.",
+  "config.roundabout.berettaBulletLandingSound.name": "Beretta Landing Sound",
+  "config.roundabout.berettaBulletLandingSound.desc": "When enable, shooting someone with a Beretta will give a sound feedback.",
+  "config.roundabout.tommyGunBulletLandingSound.name": "Tommy Gun Landing Sound",
+  "config.roundabout.tommyGunBulletLandingSound.desc": "When enable, shooting someone with a Tommy Gun will give a sound feedback.",
+
   "config.roundabout.whiteListModdedMobs.name": "Whitelist Modded Mobs",
   "config.roundabout.whiteListModdedMobs.desc": "By default, d4c creates parallel mobs for modded mobs with world merging. It operates through a blacklist in the advanced config. Turning this on makes it a whitelist in case you want to keep these parallel mobs strictly vanilla to avoid conflicts.",
 
