@@ -254,7 +254,12 @@ public class GEFoxEntity extends Fox implements GELifeform {
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
+        super.registerGoals();
         super.readAdditionalSaveData(tag);
+        this.goalSelector.removeAllGoals(goal -> true);
+        registerGoals();
+
+
         if (tag.hasUUID("CreatorUUID")) {
             this.creatorUUID = tag.getUUID("CreatorUUID");
         }
