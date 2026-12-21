@@ -18,6 +18,7 @@ import org.jetbrains.annotations.Nullable;
 public class OzonBabyRenderer extends StandRenderer<OzonBabyEntity> {
 
     public static final ResourceLocation PART8 = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/ozon_baby/part8.png");
+    public static final ResourceLocation NIGHT = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/ozon_baby/night.png");
 
     public OzonBabyRenderer(EntityRendererProvider.Context context) {
         super(context, new OzonBabyModel<>(context.bakeLayer(ModEntityRendererClient.OZON_BABY_LAYER)), 0f);
@@ -29,8 +30,8 @@ public class OzonBabyRenderer extends StandRenderer<OzonBabyEntity> {
     public ResourceLocation getTextureLocation(OzonBabyEntity entity) {
         switch (entity.getSkin())
         {
-            /*case (PurpleHazeEntity.MANGA):
-                return MANGA;*/
+            case (OzonBabyEntity.NIGHT):
+                return NIGHT;
             default:
                 return PART8;
         }

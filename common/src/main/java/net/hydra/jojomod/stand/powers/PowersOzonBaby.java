@@ -135,9 +135,9 @@ public class PowersOzonBaby extends NewDashPreset {
     }
 
     public static Component getSkinNameT(byte skinId){
-        /*if (skinId == CinderellaEntity.MANGA_SKIN) {
-            return Component.translatable("skins.roundabout.cinderella.manga");
-        } if (skinId == CinderellaEntity.ZOMBIE_SKIN) {
+        if (skinId == OzonBabyEntity.NIGHT) {
+            return Component.translatable("skins.roundabout.ozon_baby.night");
+        }/* if (skinId == CinderellaEntity.ZOMBIE_SKIN) {
             return Component.translatable("skins.roundabout.cinderella.zombie");
         } if (skinId == CinderellaEntity.JACK_SKIN) {
             return Component.translatable("skins.roundabout.cinderella.jack_in_the_box");
@@ -186,6 +186,7 @@ public class PowersOzonBaby extends NewDashPreset {
     public List<Byte> getSkinList() {
         List<Byte> $$1 = Lists.newArrayList();
         $$1.add(OzonBabyEntity.PART8);
+        $$1.add(OzonBabyEntity.NIGHT);
         return $$1;
     }
     /*@Override
