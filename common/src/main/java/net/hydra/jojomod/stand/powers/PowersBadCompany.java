@@ -764,7 +764,7 @@ public class PowersBadCompany extends NewDashPreset {
                         break;
                     }
                 }
-                
+
                 if (isTroopCheck) {
                     double rot = (this.getSelf().getYHeadRot() % 360);
                     troop.setMarchForwards(rot);
@@ -872,10 +872,15 @@ public class PowersBadCompany extends NewDashPreset {
 
     private void addTroop(BCTroop troop) {
         troop.setUser(self);
+        Vec3 targetPos = self.getPosition(1);
+
+        if (troop instanceof BCPlane) {
+            targetPos = self.getEyePosition();
+        }
         troop.absMoveTo(
-                self.getPosition(1).x,
-                self.getPosition(1).y,
-                self.getPosition(1).z
+                targetPos.x,
+                targetPos.y,
+                targetPos.z
         );
         troop.setYRot(self.getYRot());
         self.level().addFreshEntity(troop);
