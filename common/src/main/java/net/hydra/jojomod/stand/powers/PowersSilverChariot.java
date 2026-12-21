@@ -428,9 +428,9 @@ public class PowersSilverChariot extends NewPunchingStand {
     @Override
     public Component getSkinName(byte skinId) {
         switch (skinId) {
-            case SilverChariotEntity.PART_3 -> {
-                return Component.translatable("skins.roundabout.silver_chariot.part_3");
-            }
+            // case SilverChariotEntity.PART_3 -> {
+            //    return Component.translatable("skins.roundabout.silver_chariot.part_3");
+            // }
             case SilverChariotEntity.PART_3_GREY -> {
                 return Component.translatable("skins.roundabout.silver_chariot.part_3_grey");
             }
@@ -488,6 +488,66 @@ public class PowersSilverChariot extends NewPunchingStand {
             case SilverChariotEntity.YELLOW -> {
                 return Component.translatable("skins.roundabout.silver_chariot.yellow");
             }
+            case SilverChariotEntity.A_GO_GO -> {
+                return Component.translatable("skins.roundabout.silver_chariot.a_go_go");
+            }
+            case SilverChariotEntity.ARCADE_A -> {
+                return Component.translatable("skins.roundabout.silver_chariot.arcade_a");
+            }
+            case SilverChariotEntity.ARCADE_B -> {
+                return Component.translatable("skins.roundabout.silver_chariot.arcade_b");
+            }
+            case SilverChariotEntity.ARCADE_C -> {
+                return Component.translatable("skins.roundabout.silver_chariot.arcade_c");
+            }
+            case SilverChariotEntity.ARCADE_D -> {
+                return Component.translatable("skins.roundabout.silver_chariot.arcade_d");
+            }
+            case SilverChariotEntity.ARCADE_E -> {
+                return Component.translatable("skins.roundabout.silver_chariot.arcade_e");
+            }
+            case SilverChariotEntity.BLACK_A -> {
+                return Component.translatable("skins.roundabout.silver_chariot.black_a");
+            }
+            case SilverChariotEntity.BLACK_B -> {
+                return Component.translatable("skins.roundabout.silver_chariot.black_b");
+            }
+            case SilverChariotEntity.BLACK_C -> {
+                return Component.translatable("skins.roundabout.silver_chariot.black_c");
+            }
+            case SilverChariotEntity.BLACK_D -> {
+                return Component.translatable("skins.roundabout.silver_chariot.black_d");
+            }
+            case SilverChariotEntity.BLACK_E -> {
+                return Component.translatable("skins.roundabout.silver_chariot.black_e");
+            }
+            case SilverChariotEntity.EOH_A -> {
+                return Component.translatable("skins.roundabout.silver_chariot.eoh_a");
+            }
+            case SilverChariotEntity.EOH_B -> {
+                return Component.translatable("skins.roundabout.silver_chariot.eoh_b");
+            }
+            case SilverChariotEntity.EOH_C -> {
+                return Component.translatable("skins.roundabout.silver_chariot.eoh_c");
+            }
+            case SilverChariotEntity.EOH_D -> {
+                return Component.translatable("skins.roundabout.silver_chariot.eoh_d");
+            }
+            case SilverChariotEntity.GIOGIO -> {
+                return Component.translatable("skins.roundabout.silver_chariot.giogio");
+            }
+            case SilverChariotEntity.HFTF -> {
+                return Component.translatable("skins.roundabout.silver_chariot.hftf");
+            }
+            case SilverChariotEntity.JOJOS_VENTURE -> {
+                return Component.translatable("skins.roundabout.silver_chariot.jojos_venture");
+            }
+            case SilverChariotEntity.SFC -> {
+                return Component.translatable("skins.roundabout.silver_chariot.sfc");
+            }
+            case SilverChariotEntity.SUSHIRO_TAPESTRY -> {
+                return Component.translatable("skins.roundabout.silver_chariot.sushiro_tapestry");
+            }
             case SilverChariotEntity.PHARAOH -> {
                 return Component.translatable("skins.roundabout.silver_chariot.pharaoh");
             }
@@ -507,7 +567,7 @@ public class PowersSilverChariot extends NewPunchingStand {
 
         // Unable to switch skin if the stand is in control mode
         // or is not armoured
-        if (isPiloting() || getRegainingArmourFromDesummon() || !getArmoured() || this.activePower == SILVER_CHARIOT_SELF_GRAB) {
+        if (isPiloting() || getRegainingArmourFromDesummon() || !getArmoured() || this.activePower == SILVER_CHARIOT_SELF_GRAB || this.activePower == SILVER_CHARIOT_RAPIER_SPIN) {
             if (this.getStandEntity(self) instanceof SilverChariotEntity SCE) {
                 $$1.add(SCE.getSkin());
                 return $$1;
@@ -536,11 +596,32 @@ public class PowersSilverChariot extends NewPunchingStand {
         $$1.add(SilverChariotEntity.SANDY);
         $$1.add(SilverChariotEntity.TURQUOISE);
         $$1.add(SilverChariotEntity.YELLOW);
+        $$1.add(SilverChariotEntity.A_GO_GO);
+        $$1.add(SilverChariotEntity.ARCADE_A);
+        $$1.add(SilverChariotEntity.ARCADE_B);
+        $$1.add(SilverChariotEntity.ARCADE_C);
+        $$1.add(SilverChariotEntity.ARCADE_D);
+        $$1.add(SilverChariotEntity.ARCADE_E);
+        $$1.add(SilverChariotEntity.BLACK_A);
+        $$1.add(SilverChariotEntity.BLACK_B);
+        $$1.add(SilverChariotEntity.BLACK_C);
+        $$1.add(SilverChariotEntity.BLACK_D);
+        $$1.add(SilverChariotEntity.BLACK_E);
+        $$1.add(SilverChariotEntity.EOH_A);
+        $$1.add(SilverChariotEntity.EOH_B);
+        $$1.add(SilverChariotEntity.EOH_C);
+        $$1.add(SilverChariotEntity.EOH_D);
+        $$1.add(SilverChariotEntity.GIOGIO);
+        $$1.add(SilverChariotEntity.HFTF);
+        $$1.add(SilverChariotEntity.JOJOS_VENTURE);
+        $$1.add(SilverChariotEntity.SFC);
+        $$1.add(SilverChariotEntity.SUSHIRO_TAPESTRY);
         $$1.add(SilverChariotEntity.PHARAOH);
         $$1.add(SilverChariotEntity.ANUBIS_CHARIOT);
         */
 
         $$1.add(SilverChariotEntity.PART_3);
+        $$1.add(SilverChariotEntity.PART_3_GREY);
         if (self instanceof Player player) {
             byte level = ((IPlayerEntity) player).roundabout$getStandLevel();
             ItemStack disc = ((StandUser) player).roundabout$getStandDisc();
@@ -548,21 +629,35 @@ public class PowersSilverChariot extends NewPunchingStand {
                     || !disc.isEmpty() && disc.getItem() instanceof MaxStandDiscItem;
 
             if (level > 1 || bypass) {
-                $$1.add(SilverChariotEntity.PART_3_GREY);
                 $$1.add(SilverChariotEntity.PART_3_MANGA);
+                $$1.add(SilverChariotEntity.A_GO_GO);
+                $$1.add(SilverChariotEntity.GIOGIO);
+                $$1.add(SilverChariotEntity.HFTF);
+                $$1.add(SilverChariotEntity.JOJOS_VENTURE);
+                $$1.add(SilverChariotEntity.SFC);
+                $$1.add(SilverChariotEntity.SUSHIRO_TAPESTRY);
             }
             if (level > 2 || bypass) {
-                $$1.add(SilverChariotEntity.JOJONIUM_A);
                 $$1.add(SilverChariotEntity.AQUA);
                 $$1.add(SilverChariotEntity.AZURE);
                 $$1.add(SilverChariotEntity.BLUE);
                 $$1.add(SilverChariotEntity.CRYSTAL);
+                $$1.add(SilverChariotEntity.BLACK_A);
+                $$1.add(SilverChariotEntity.BLACK_B);
+                $$1.add(SilverChariotEntity.BLACK_C);
+                $$1.add(SilverChariotEntity.BLACK_D);
+                $$1.add(SilverChariotEntity.BLACK_E);
             }
             if (level > 3 || bypass) {
+                $$1.add(SilverChariotEntity.JOJONIUM_A);
                 $$1.add(SilverChariotEntity.JOJONIUM_B);
                 $$1.add(SilverChariotEntity.JOJONIUM_C);
                 $$1.add(SilverChariotEntity.TURQUOISE);
                 $$1.add(SilverChariotEntity.PURPLE);
+                $$1.add(SilverChariotEntity.EOH_A);
+                $$1.add(SilverChariotEntity.EOH_B);
+                $$1.add(SilverChariotEntity.EOH_C);
+                $$1.add(SilverChariotEntity.EOH_D);
             }
             if (level > 4 || bypass) {
                 $$1.add(SilverChariotEntity.PART_5);
@@ -570,6 +665,11 @@ public class PowersSilverChariot extends NewPunchingStand {
                 $$1.add(SilverChariotEntity.PASSIONE);
                 $$1.add(SilverChariotEntity.SANDY);
                 $$1.add(SilverChariotEntity.YELLOW);
+                $$1.add(SilverChariotEntity.ARCADE_A);
+                $$1.add(SilverChariotEntity.ARCADE_B);
+                $$1.add(SilverChariotEntity.ARCADE_C);
+                $$1.add(SilverChariotEntity.ARCADE_D);
+                $$1.add(SilverChariotEntity.ARCADE_E);
             }
             if (level > 5 || bypass) {
                 $$1.add(SilverChariotEntity.PHARAOH);
@@ -2190,9 +2290,9 @@ public class PowersSilverChariot extends NewPunchingStand {
                 }
 
                 if (canExecuteMoveWithLevel(getControlModeLevel()) && !isPiloting()) {
-                    setSkillIcon(context, x, y, 2, StandIcons.SILVER_CHARIOT_CONTROL_MODE_ON, PowerIndex.SKILL_2);
-                } else if (canExecuteMoveWithLevel(getControlModeLevel()) && isPiloting()) {
                     setSkillIcon(context, x, y, 2, StandIcons.SILVER_CHARIOT_CONTROL_MODE_OFF, PowerIndex.SKILL_2);
+                } else if (canExecuteMoveWithLevel(getControlModeLevel()) && isPiloting()) {
+                    setSkillIcon(context, x, y, 2, StandIcons.SILVER_CHARIOT_CONTROL_MODE_ON, PowerIndex.SKILL_2);
                 } else {
                     setSkillIcon(context, x, y, 2, StandIcons.LOCKED, PowerIndex.NO_CD,true);
                 }
@@ -2288,9 +2388,9 @@ public class PowersSilverChariot extends NewPunchingStand {
                 }
 
                 if (canExecuteMoveWithLevel(getControlModeLevel()) && !isPiloting()) {
-                    setSkillIcon(context, x, y, 2, StandIcons.SILVER_CHARIOT_CONTROL_MODE_ON, PowerIndex.SKILL_2);
-                } else if (canExecuteMoveWithLevel(getControlModeLevel()) && isPiloting()) {
                     setSkillIcon(context, x, y, 2, StandIcons.SILVER_CHARIOT_CONTROL_MODE_OFF, PowerIndex.SKILL_2);
+                } else if (canExecuteMoveWithLevel(getControlModeLevel()) && isPiloting()) {
+                    setSkillIcon(context, x, y, 2, StandIcons.SILVER_CHARIOT_CONTROL_MODE_ON, PowerIndex.SKILL_2);
                 } else {
                     setSkillIcon(context, x, y, 2, StandIcons.LOCKED, PowerIndex.NO_CD,true);
                 }
@@ -6131,7 +6231,7 @@ public class PowersSilverChariot extends NewPunchingStand {
                 // boolean isRapierShotHoldActive = this.getActivePower() == SILVER_CHARIOT_RAPIER_SHOT_HOLD;
                 // boolean isRapierShotReleaseActive = this.getActivePower() == SILVER_CHARIOT_RAPIER_SHOT;
                 boolean isRapierShotReleased = this.getActivePower() == SILVER_CHARIOT_RAPIER_SHOT;
-                if (dist <= 20 && !onCooldown(SKILL_SILVER_CHARIOT_SWORD_SHOOT_INDEX)) {
+                if (dist <= 5 && !onCooldown(SKILL_SILVER_CHARIOT_SWORD_SHOOT_INDEX)) {
                     if (!isRapierShotReleased) {
                         rotateMobHead(attackTarget);
                         ((StandUser) this.getSelf()).roundabout$tryPower(SILVER_CHARIOT_RAPIER_SHOT, true);
