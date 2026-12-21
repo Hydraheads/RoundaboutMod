@@ -712,6 +712,9 @@ public class PowersCatchTheRainbow extends NewDashPreset {
                     self.setHealth(1);
                     self.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 1), this.self);
                     self.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 60, 10), this.self);
+                    if (this.self instanceof Player pl) {
+                        pl.getFoodData().setFoodLevel(pl.getFoodData().getFoodLevel() / 2);
+                    }
                     getStandUserSelf().roundabout$setDazed((byte) 0);
                     OffHandReturnServer();
                     playSoundIfPossible(self.level(), null, self.blockPosition(), ModSounds.VAMPIRE_AWAKEN_EVENT,
@@ -830,8 +833,8 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
     @Override
     public void onActuallyHurt(DamageSource $$0, float $$1){
-        if ($$1 >= 3.0f) {
-            stunTicks = 40;
+        if ($$1 >= 3f) {
+            stunTicks = (int) $$1 * 10;
         }
     }
 
