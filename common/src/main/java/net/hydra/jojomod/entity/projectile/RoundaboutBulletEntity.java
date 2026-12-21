@@ -252,7 +252,10 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
 
                 Vec3 bulletPositioning = livingEntity.getPosition(1).subtract(getPosition(1)).normalize();
 
-                if (lookingDir.distanceTo(bulletPositioning) < 0.6) { damage *= 4; }
+                if (lookingDir.distanceTo(bulletPositioning) < 0.6) {
+                    damage *= 4;
+                    this.playSound(ModSounds.HARPOON_CRIT_EVENT, 1F, 1.0F);
+                }
             }
 
             float damageManhattan = this.manhattanDamage;
