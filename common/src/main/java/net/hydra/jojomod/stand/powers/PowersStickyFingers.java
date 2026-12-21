@@ -317,6 +317,12 @@ public class PowersStickyFingers extends NewPunchingStand {
         }
     }
 
+    @Override
+    public void onStandSummon(boolean desummon) {
+        if (desummon && !this.self.level().isClientSide()) restoreTrackedMobLimbs();
+        super.onStandSummon(desummon);
+    }
+
     public void dashOrVaultClient() {
         if (!doVault()) {
             dash();
@@ -446,7 +452,7 @@ public class PowersStickyFingers extends NewPunchingStand {
     }
 
     public static final int TAG_DURATION = 600;
-    public static final int TAG_MAX_LEVEL = 3;
+    public static final int TAG_MAX_LEVEL = 4;
     private static final int PUNCH_HITS_PER_ZIPPER_MARK = 4;
 
     public static final int ZIPPER_PART_HEAD = 1;
@@ -472,9 +478,14 @@ public class PowersStickyFingers extends NewPunchingStand {
     private final Map<UUID, BarrageMarkProgress> normalBarrageMarkProgress = new HashMap<>();
     private final Set<UUID> normalBarrageMarkedTargets = new HashSet<>();
     private final Map<UUID, DazedMob> sneakBarrageDazedMobs = new HashMap<>();
+    private final Map<UUID, Map<Integer, MobLimbReturn>> droppedMobLimbs = new HashMap<>();
 
     private record DazedMob(int entityId, boolean hadNoAi, long restoreAt) {}
     private record BarrageMarkProgress(int hits, long expiresAt) {}
+    private record MobLimbReturn(BlockPos dropPos, long pickupAfter, long autoReturnAt) {}
+    private static final int MOB_LIMB_PICKUP_DELAY = 60;
+    private static final int MOB_LIMB_AUTO_RETURN_DELAY = 240;
+    private static final double MOB_LIMB_PICKUP_RADIUS_SQR = 1.75D * 1.75D;
 
     private static final byte SNEAK_ZIPPER_BARRAGE = 105;
     private static final int SNEAK_BARRAGE_WINDUP_TICKS = 4;
@@ -593,13 +604,19 @@ public class PowersStickyFingers extends NewPunchingStand {
     }
 
     private void applyDismembermentForLevel(LivingEntity target, int level) {
-        if (!target.isAlive()) return;
-        showDismemberedPart(target, ZIPPER_PART_LEFT_ARM | ZIPPER_PART_RIGHT_ARM);
-        if (level >= 2) {
-            showDismemberedPart(target, ZIPPER_PART_LEFT_LEG | ZIPPER_PART_RIGHT_LEG);
+        if (!target.isAlive() || level <= 0) return;
+        int partMask = ZIPPER_PART_LEFT_LEG;
+        if (level >= 2) partMask |= ZIPPER_PART_LEFT_ARM;
+        if (level >= 3) partMask |= ZIPPER_PART_HEAD;
+        if (level >= 4) {
+            partMask = ZIPPER_PART_HEAD | ZIPPER_PART_LEFT_ARM | ZIPPER_PART_RIGHT_ARM
+                    | ZIPPER_PART_LEFT_LEG | ZIPPER_PART_RIGHT_LEG | ZIPPER_PART_TORSO;
         }
-        if (level >= 3) {
-            showDismemberedPart(target, ZIPPER_PART_HEAD);
+        showDismemberedPart(target, partMask);
+        if (level >= TAG_MAX_LEVEL && target instanceof Mob) {
+            float lethalDamage = Math.max(target.getHealth() + 1.0F, target.getMaxHealth() * 2.0F);
+            target.hurt(ModDamageTypes.of(target.level(), ModDamageTypes.STAND, this.self), lethalDamage);
+            if (target.isAlive()) target.kill();
         }
     }
 
@@ -620,6 +637,7 @@ public class PowersStickyFingers extends NewPunchingStand {
         int oldMask = dismemberment.roundabout$getStickyFingersDismemberment();
         int addedParts = part & ~oldMask;
         if (addedParts == 0) return;
+        if (target instanceof Mob mob) trackDroppedMobLimbs(mob, addedParts);
         dismemberment.roundabout$setStickyFingersDismemberment(oldMask | part);
         int graftMask = dismemberment.roundabout$getStickyFingersGraftMask() & ~part;
         dismemberment.roundabout$setStickyFingersGraftMask(graftMask);
@@ -631,6 +649,75 @@ public class PowersStickyFingers extends NewPunchingStand {
             serverLevel.sendParticles(ModParticles.ZIPPER_SPARK, target.getX(),
                     target.getY() + target.getBbHeight() * 0.52D, target.getZ(),
                     12, 0.25D, 0.35D, 0.25D, 0.025D);
+        }
+    }
+
+    private void trackDroppedMobLimbs(Mob mob, int parts) {
+        if (!(mob.level() instanceof ServerLevel serverLevel)) return;
+        long now = serverLevel.getGameTime();
+        Map<Integer, MobLimbReturn> limbs = droppedMobLimbs.computeIfAbsent(mob.getUUID(), ignored -> new HashMap<>());
+        for (int bit : new int[]{ZIPPER_PART_HEAD, ZIPPER_PART_LEFT_ARM, ZIPPER_PART_RIGHT_ARM,
+                ZIPPER_PART_LEFT_LEG, ZIPPER_PART_RIGHT_LEG, ZIPPER_PART_TORSO}) {
+            if ((parts & bit) != 0) {
+                limbs.put(bit, new MobLimbReturn(mob.blockPosition().immutable(),
+                        now + MOB_LIMB_PICKUP_DELAY, now + MOB_LIMB_AUTO_RETURN_DELAY));
+            }
+        }
+    }
+
+    private void tickDroppedMobLimbs() {
+        if (!(this.self.level() instanceof ServerLevel serverLevel) || droppedMobLimbs.isEmpty()) return;
+        long now = serverLevel.getGameTime();
+        var mobIterator = droppedMobLimbs.entrySet().iterator();
+        while (mobIterator.hasNext()) {
+            Map.Entry<UUID, Map<Integer, MobLimbReturn>> mobEntry = mobIterator.next();
+            Entity entity = serverLevel.getEntity(mobEntry.getKey());
+            if (!(entity instanceof Mob mob) || !mob.isAlive()
+                    || !(mob instanceof IStickyFingersDismemberment state)) {
+                mobIterator.remove();
+                continue;
+            }
+            int restoreMask = 0;
+            var limbIterator = mobEntry.getValue().entrySet().iterator();
+            while (limbIterator.hasNext()) {
+                Map.Entry<Integer, MobLimbReturn> limbEntry = limbIterator.next();
+                MobLimbReturn limb = limbEntry.getValue();
+                boolean walkedOverLimb = now >= limb.pickupAfter()
+                        && mob.position().distanceToSqr(Vec3.atCenterOf(limb.dropPos())) <= MOB_LIMB_PICKUP_RADIUS_SQR;
+                if (walkedOverLimb || now >= limb.autoReturnAt()) {
+                    restoreMask |= limbEntry.getKey();
+                    limbIterator.remove();
+                }
+            }
+            if (restoreMask != 0) restoreMobParts(mob, state, restoreMask);
+            if (mobEntry.getValue().isEmpty()) mobIterator.remove();
+        }
+    }
+
+    private void restoreTrackedMobLimbs() {
+        if (!(this.self.level() instanceof ServerLevel serverLevel) || droppedMobLimbs.isEmpty()) return;
+        for (UUID mobId : new ArrayList<>(droppedMobLimbs.keySet())) {
+            Entity entity = serverLevel.getEntity(mobId);
+            if (entity instanceof Mob mob && mob instanceof IStickyFingersDismemberment state) {
+                int parts = droppedMobLimbs.get(mobId).keySet().stream().reduce(0, (mask, bit) -> mask | bit);
+                restoreMobParts(mob, state, parts);
+            }
+        }
+        droppedMobLimbs.clear();
+    }
+
+    private void restoreMobParts(Mob mob, IStickyFingersDismemberment state, int parts) {
+        int restored = state.roundabout$getStickyFingersDismemberment() & parts;
+        if (restored == 0) return;
+        state.roundabout$setStickyFingersDismemberment(
+                state.roundabout$getStickyFingersDismemberment() & ~restored);
+        S2CPacketUtil.sendGenericIntIntToAll(PacketDataIndex.S2C_ZIPPER_LIMB_ANIMATION, mob.getId(), restored);
+        mob.level().playSound(null, mob.blockPosition(), ModSounds.SF_ZIPPER_BREAK_EVENT,
+                SoundSource.PLAYERS, 0.8F, 1.2F);
+        if (mob.level() instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ModParticles.ZIPPER_SPARK, mob.getX(),
+                    mob.getY() + mob.getBbHeight() * 0.5D, mob.getZ(),
+                    10 + Integer.bitCount(restored) * 4, 0.25D, 0.3D, 0.25D, 0.02D);
         }
     }
 
@@ -781,7 +868,8 @@ public class PowersStickyFingers extends NewPunchingStand {
     @Override
     public boolean StandDamageEntityAttack(Entity target, float pow, float knockbackStrength, Entity attacker) {
         boolean hit = super.StandDamageEntityAttack(target, applyZipModeDamage(attacker, pow), knockbackStrength, attacker);
-        if (hit && attacker == this.self && target instanceof LivingEntity living && !(target instanceof StandEntity)
+        if (hit && !(attacker instanceof ZipperDebrisEntity) && attacker == this.self
+                && target instanceof LivingEntity living && !(target instanceof StandEntity)
                 && !this.self.level().isClientSide()) {
             addPunchHitTag(living);
         }
@@ -790,7 +878,8 @@ public class PowersStickyFingers extends NewPunchingStand {
 
     @Override
     public boolean StandRushDamageEntityAttack(Entity target, float pow, float knockbackStrength, Entity attacker) {
-        if (attacker == this.self && areZipMarksEnabled() && target instanceof LivingEntity living) {
+        if (!(attacker instanceof ZipperDebrisEntity) && attacker == this.self
+                && areZipMarksEnabled() && target instanceof LivingEntity living) {
             // Barrage damage bypasses StandDamageEntityAttack, so cap it here and keep it nonlethal.
             float nonlethalChip = Math.max(0.0F, Math.min(0.05F, living.getHealth() - 0.01F));
             boolean hit = super.StandRushDamageEntityAttack(target, nonlethalChip, knockbackStrength, attacker);
@@ -1076,7 +1165,13 @@ public class PowersStickyFingers extends NewPunchingStand {
     private void removeTargetedZipperClient() {
         if (!this.self.level().isClientSide()) return;
         EntityHitResult hit = MainUtil.rayCastEntityHitResult(this.self, 8.0F);
-        if (hit == null || !(hit.getEntity() instanceof ZipperEntity)) return;
+        if (hit == null) return;
+        if (hit.getEntity() instanceof Mob mob && getClientDismembermentMask(mob) != 0) {
+            tryPower(ZIPPER_REMOVE, true);
+            tryPowerPacket(ZIPPER_REMOVE);
+            return;
+        }
+        if (!(hit.getEntity() instanceof ZipperEntity)) return;
         HitResult blockHit = this.self.pick(8.0F, 1.0F, false);
         if (blockHit instanceof BlockHitResult block && block.getType() == HitResult.Type.BLOCK
                 && block.getLocation().distanceToSqr(this.self.getEyePosition())
@@ -1249,8 +1344,8 @@ public class PowersStickyFingers extends NewPunchingStand {
             applyDismembermentForLevel(target, level);
             int duration = 30 + level * 12;
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration,
-                    level >= 6 ? 2 : 1, false, true));
-            target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, duration, level >= 6 ? 1 : 0,
+                    level >= TAG_MAX_LEVEL ? 2 : 1, false, true));
+            target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, duration, level >= TAG_MAX_LEVEL ? 1 : 0,
                     false, true));
             if (this.self.level() instanceof ServerLevel serverLevel) {
                 serverLevel.sendParticles(ModParticles.ZIPPER_SPARK, target.getX(),
@@ -1482,8 +1577,8 @@ public class PowersStickyFingers extends NewPunchingStand {
             this.animateStand(StandEntity.BARRAGE);
             LivingEntity target = findSneakBarrageTarget();
             if (target != null) {
-                // Two immediate tags make this barrage much faster than ordinary punches.
-                // deliberately bypasses damage and only dazes non-player mobs.
+                // Sneak barrage quickly builds three of the four available marks without dealing damage.
+                addTag(target);
                 addTag(target);
                 addTag(target);
                 if (target instanceof Mob mob && !(target instanceof Player)) {
@@ -1899,7 +1994,12 @@ public class PowersStickyFingers extends NewPunchingStand {
             }
         } else if (move == ZIPPER_REMOVE) {
             EntityHitResult hit = MainUtil.rayCastEntityHitResult(this.self, 8.0F);
-            if (hit != null && hit.getEntity() instanceof ZipperEntity zipper
+            if (hit != null && hit.getEntity() instanceof Mob mob
+                    && mob instanceof IStickyFingersDismemberment state
+                    && state.roundabout$getStickyFingersDismemberment() != 0) {
+                restoreMobParts(mob, state, state.roundabout$getStickyFingersDismemberment());
+                droppedMobLimbs.remove(mob.getUUID());
+            } else if (hit != null && hit.getEntity() instanceof ZipperEntity zipper
                     && this.self instanceof Player player) {
                 HitResult blockHit = this.self.pick(8.0F, 1.0F, false);
                 if (!(blockHit instanceof BlockHitResult block) || block.getType() != HitResult.Type.BLOCK
@@ -2523,6 +2623,7 @@ public class PowersStickyFingers extends NewPunchingStand {
             this.poseStand(OffsetIndex.FOLLOW);
         }
         if (!this.self.level().isClientSide()) {
+            tickDroppedMobLimbs();
             if (grappleTicks > 0) {
                 if (this.self.hurtTime > 0 || latchedFist == null || latchedFist.isRemoved()
                         || !latchedFist.isLatched()) {
@@ -2578,13 +2679,13 @@ public class PowersStickyFingers extends NewPunchingStand {
                 } else if (maxReleaseTicks % 4 == 0) {
                     int openedPartIndex = (MAX_RELEASE_WINDUP - maxReleaseTicks) / 4 - 1;
                     int[] zipperParts = { ZIPPER_PART_RIGHT_ARM, ZIPPER_PART_LEFT_ARM,
-                            ZIPPER_PART_RIGHT_LEG, ZIPPER_PART_LEFT_LEG, ZIPPER_PART_HEAD };
-                    int partCount = maxReleaseLevel >= 3 ? 5 : maxReleaseLevel >= 2 ? 4 : 2;
+                            ZIPPER_PART_RIGHT_LEG, ZIPPER_PART_LEFT_LEG, ZIPPER_PART_HEAD, ZIPPER_PART_TORSO };
+                    int partCount = maxReleaseLevel >= 4 ? 6 : maxReleaseLevel >= 3 ? 5
+                            : maxReleaseLevel >= 2 ? 4 : 2;
                     if (openedPartIndex >= 0 && openedPartIndex < partCount) {
                         showDismemberedPart(target, zipperParts[openedPartIndex]);
                     }
-                    int pulsesLeft = Math.max(1, (maxReleaseLevel >= 3 ? 5 : maxReleaseLevel >= 2 ? 4 : 2)
-                            - Math.max(0, openedPartIndex));
+                    int pulsesLeft = Math.max(1, partCount - Math.max(0, openedPartIndex));
                     float pulseDamage = maxReleaseDamageRemaining / pulsesLeft;
                     float nonlethalDamage = Math.min(pulseDamage,
                             Math.max(0.0F, target.getHealth() - 1.0F));

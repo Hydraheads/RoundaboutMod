@@ -43,7 +43,7 @@ public final class ZipperMarkRenderer {
         poseStack.mulPose(dispatcher.cameraOrientation());
         poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180.0F));
 
-        ResourceLocation icon = level >= 8 ? ZIPPER_ICON_RED : level >= 4 ? ZIPPER_ICON_GOLD : ZIPPER_ICON;
+        ResourceLocation icon = level >= 4 ? ZIPPER_ICON_RED : level >= 2 ? ZIPPER_ICON_GOLD : ZIPPER_ICON;
         VertexConsumer vertex = buffers.getBuffer(RenderType.entityTranslucent(icon));
         float spacing = 0.115F;
         float markWidth = 0.104F;
@@ -74,7 +74,8 @@ public final class ZipperMarkRenderer {
         Matrix4f matrix = poseStack.last().pose();
         Matrix3f normal = poseStack.last().normal();
         float halfWidth = width * 0.5F;
-        float halfHeight = 0.10F;
+        // The supplied zipper mark is a tall icon; keep its native ~0.82 width/height ratio.
+        float halfHeight = width * 0.608F;
         vertex.vertex(matrix, centerX - halfWidth, -halfHeight, 0.0F).color(255, 255, 255, 255).uv(0, 1)
                 .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(15728880).normal(normal, 0, 0, -1).endVertex();
         vertex.vertex(matrix, centerX + halfWidth, -halfHeight, 0.0F).color(255, 255, 255, 255).uv(1, 1)

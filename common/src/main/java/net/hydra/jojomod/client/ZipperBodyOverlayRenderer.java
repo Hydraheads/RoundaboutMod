@@ -52,8 +52,8 @@ public final class ZipperBodyOverlayRenderer {
                 || !(user.roundabout$getStandPowers() instanceof PowersStickyFingers powers)
                 || (!powers.areZipMarksEnabled() && !PowersStickyFingers.isClientForcedTag(target)))) return;
 
-        ResourceLocation texture = level >= 8 ? ZIPPER_OVERLAY_HIGH
-                : level >= 4 ? ZIPPER_OVERLAY_MID : ZIPPER_OVERLAY_LOW;
+        ResourceLocation texture = level >= 4 ? ZIPPER_OVERLAY_HIGH
+                : level >= 2 ? ZIPPER_OVERLAY_MID : ZIPPER_OVERLAY_LOW;
         poseStack.pushPose();
         Map<ModelPart, Boolean> previousVisibility = new IdentityHashMap<>();
         if (disassembledPlayer && model instanceof HumanoidModel<?> humanoid) {
