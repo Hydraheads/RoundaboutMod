@@ -11,10 +11,7 @@ import net.hydra.jojomod.event.index.SoundIndex;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.sound.ModSounds;
-import net.hydra.jojomod.stand.powers.PowersCatchTheRainbow;
-import net.hydra.jojomod.stand.powers.PowersGoldExperience;
-import net.hydra.jojomod.stand.powers.PowersGreenDay;
-import net.hydra.jojomod.stand.powers.PowersWhitesnake;
+import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.event.powers.whitesnake.WhitesnakeControlInventory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -183,7 +180,7 @@ public abstract class FirearmItem extends Item {
         if (canStartReload(player) && ((isCrouchingOrSomething(player, itemStack) && hasAmmoInInventory(player) && getAmmo(itemStack) != getMaxAmmo()) || (isCrouchingOrSomething(player, itemStack) && player.isCreative()))) {
             if (!isReloading(itemStack)) {
                 setReloading(itemStack, true);
-                player.getCooldowns().addCooldown(this, getReloadCooldown());
+                player.getCooldowns().addCooldown(this, getReloadCooldown(player));
                 player.stopUsingItem();
                 ((StandUser) player).roundabout$getStandPowers().playSoundsIfNearby(getReloadSound(), 10, false);
             }
@@ -249,6 +246,11 @@ public abstract class FirearmItem extends Item {
 
             LivingEntity shotSource = player;
             RoundaboutBulletEntity bullet = new RoundaboutBulletEntity(level, shotSource);
+
+            // for sexBullets
+            if (((StandUser) player).roundabout$getStandPowers() instanceof PowersSexPistols) {
+                bullet.isSexBulletShoot = true;
+            }
 
             // for whitesnake
             if (canWhitesnakeUse() && WhitesnakeControlInventory.isActive(player)
@@ -372,7 +374,7 @@ public abstract class FirearmItem extends Item {
     // you NEED to override these, even if you don't need to use them
     public abstract int getMaxAmmo();
     public abstract Item getAmmoItem();
-    public abstract int getReloadCooldown();
+    public abstract int getReloadCooldown(Player player);
     public abstract byte getReloadSound();
 
     public abstract int getFireCooldown();

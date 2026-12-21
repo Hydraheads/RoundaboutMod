@@ -54,7 +54,8 @@ public class FabricItems {
             new StandDiscItem(new Item.Properties().stacksTo(1), new PowersD4C(null)));
     public static Item MAX_STAND_DISC_D4C = registerItem("max_d4c_disc",
             new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersD4C(null)));
-
+    public static Item STAND_DISC_SEX_PISTOLS = registerItem("sex_pistols_disc",
+            new StandDiscItem(new Item.Properties().stacksTo(1), new PowersSexPistols(null)));
     public static Item STAND_DISC_JUSTICE = registerItem("justice_disc",
             new StandDiscItem(new Item.Properties().stacksTo(1), new PowersJustice(null)));
     public static Item MAX_STAND_DISC_JUSTICE= registerItem("max_justice_disc",
@@ -217,7 +218,8 @@ public class FabricItems {
             new StandDiscItem(new Item.Properties().stacksTo(1), new PowersCalifornia(null)));
     public static Item STAND_DISC_ACHTUNG = registerItem("achtung_baby_disc",
             new StandDiscItem(new Item.Properties().stacksTo(1), new PowersAchtungBaby(null)));
-
+    public static Item STAND_DISC_OZON_BABY = registerItem("ozon_baby_disc",
+            new StandDiscItem(new Item.Properties().stacksTo(1), new PowersOzonBaby(null)));
    public static Item STAND_DISC_DIVER_DOWN = registerItem("diver_down_disc",
             new StandDiscItem(new Item.Properties().stacksTo(1), new PowersDiverDown(null)));
     public static Item MAX_STAND_DISC_DIVER_DOWN = registerItem("max_diver_down_disc",
@@ -313,6 +315,7 @@ public class FabricItems {
     public static Item STAND_DISC = registerItem("stand_disc", new EmptyStandDiscItem(new Item.Properties().stacksTo(1)));
     public static Item COFFEE_GUM = registerItem("coffee_gum", new Item(new Item.Properties().food(ModFoodComponents.COFFEE_GUM)));
 
+    public static Item OZON_BABY = ModBlocks.OZON_BABY.asItem();
     public static Item GINKGO_LOG = ModBlocks.GINKGO_LOG.asItem();
     public static Item GINKGO_PLANKS = ModBlocks.GINKGO_PLANKS.asItem();
     public static Item GINKGO_LEAVES = ModBlocks.GINKGO_LEAVES.asItem();
@@ -923,8 +926,6 @@ public class FabricItems {
                         entries.accept(KOSAKU_MASK);
                         entries.accept(KIRASAKU_MASK);
                         entries.accept(HAYATO_KAWAJIRI_MASK);
-                        entries.accept(GIORNO_MASK);
-                        entries.accept(GIORNO_BOSS_MASK);
                         entries.accept(POLPO_MASK);
                         entries.accept(MISTA_MASK);
                         entries.accept(ABBACCHIO_MASK);
@@ -982,6 +983,9 @@ public class FabricItems {
                         entries.accept(FALCON_SPAWN_EGG);
                         entries.accept(STAND_DISC_D4C);
                         entries.accept(MAX_STAND_DISC_D4C);
+                        entries.accept(STAND_DISC_OZON_BABY);
+                        entries.accept(GIORNO_MASK);
+                        entries.accept(GIORNO_BOSS_MASK);
                         entries.accept(STEEL_BALL);
                         entries.accept(WRECKING_BALL);
                         entries.accept(PAINTING_SPIRAL);
@@ -1011,6 +1015,7 @@ public class FabricItems {
                         entries.accept(MAX_STAND_DISC_SILVER_CHARIOT);
                         entries.accept(STAND_DISC_WHITESNAKE);
                         entries.accept(MAX_STAND_DISC_WHITESNAKE);
+                        entries.accept(STAND_DISC_SEX_PISTOLS);
                         if (ClientNetworking.getAppropriateConfig().whitesnakeSettings.sightDiscStealEnabled) {
                             entries.accept(SIGHT_DISC);
                         }
@@ -1150,6 +1155,7 @@ public class FabricItems {
         ModItems.STAND_DISC_SURVIVOR = STAND_DISC_SURVIVOR;
         ModItems.STAND_DISC_CALIFORNIA_KING_BED = STAND_DISC_CALIFORNIA_KING_BED;
         ModItems.STAND_DISC_ACHTUNG = STAND_DISC_ACHTUNG;
+        ModItems.STAND_DISC_OZON_BABY = STAND_DISC_OZON_BABY;
         ModItems.STAND_DISC_CENTURY_BOY = STAND_DISC_20_CENTURY_BOY;
         ModItems.STAND_DISC_LYIN_EYES = STAND_DISC_LYIN_EYES;
         ModItems.STAND_DISC_METALLICA = STAND_DISC_METALLICA;
@@ -1220,6 +1226,7 @@ public class FabricItems {
         ModItems.MINT_SEEDS = MINT_SEEDS;
         ModItems.CHAMOMILE = CHAMOMILE;
         ModItems.MINT = MINT;
+        ModItems.OZON_BABY = OZON_BABY;
         ModItems.GINKGO_LOG = GINKGO_LOG;
         ModItems.GINKGO_PLANKS = GINKGO_PLANKS;
         ModItems.GINKGO_LEAVES = GINKGO_LEAVES;

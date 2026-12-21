@@ -115,8 +115,8 @@ public class PowersGoldExperience extends BlockGrabPreset {
             ITEM_THROW = 60,
             TREE = 61,
             LIFE_SENSOR = 63,
-            HEAL_CHARGE = 64,
-            REQUIEM = 90;
+            HEAL_CHARGE = 64;
+    public static final byte REQUIEM = 90;
 
     // move bytes found in other moves
     public static final byte ITEM_IMBUE = 62;
@@ -1623,6 +1623,14 @@ public class PowersGoldExperience extends BlockGrabPreset {
             }
         }
         clearImbue(sourceStack);
+        if (projectile instanceof ThrowableItemProjectile tip) {
+            ItemStack projStack = tip.getItem();
+            if (getImbueData(projStack) != null) {
+                ItemStack cleaned = projStack.copy();
+                clearImbue(cleaned);
+                tip.setItem(cleaned);
+            }
+        }
     }
 
     public static void applyTreeImbueOnProjectileHit(Projectile projectile, Entity target) {
@@ -3750,15 +3758,8 @@ public class PowersGoldExperience extends BlockGrabPreset {
     }
 
     private boolean canPlaceVineOnFace(BlockPos wallPos, Direction facing, BlockPos airPos) {
-        if (!MainUtil.getIsGamemodeApproriateForGrief(this.self)) {
-            return false;
-        }
         if (this.self instanceof Player player) {
             if (!MainUtil.canInteractWithBlock(player, airPos)) {
-                return false;
-            }
-            BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(wallPos), facing, wallPos, false);
-            if (!MainUtil.canPlaceOnClaim(player, hit)) {
                 return false;
             }
         }
@@ -4682,9 +4683,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
             case GoldExperienceEntity.CATERPILLAR -> {
                 return Component.translatable("skins.roundabout.gold_experience.caterpillar");
             }
-            /*case GoldExperienceEntity.YELLOW_EVENT -> {
-                return Component.translatable("skins.roundabout.gold_experience.yellow_event");
-            }*/
+            case GoldExperienceEntity.COPPER -> {
+                return Component.translatable("skins.roundabout.gold_experience.copper");
+            }
             default -> {
                 return Component.translatable("skins.roundabout.gold_experience.base");
             }
@@ -4707,6 +4708,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                 l.add(GoldExperienceEntity.JOJOVELLER);
             }
             if (Level > 3 || bypass) {
+                l.add(GoldExperienceEntity.COPPER);
                 l.add(GoldExperienceEntity.PS2);
             }
             if (Level > 4 || bypass) {

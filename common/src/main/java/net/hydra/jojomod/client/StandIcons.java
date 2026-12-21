@@ -1084,6 +1084,11 @@ public class StandIcons {
     public static final ResourceLocation PH_HEAVY_PUNCH = Roundabout.location("textures/gui/icons/purple_haze/ph_heavy_punch.png");
     public static final ResourceLocation PH_HEAVY_KICK = Roundabout.location("textures/gui/icons/purple_haze/ph_heavy_kick.png");
 
+    public static final ResourceLocation PRESSURE_VISION_OFF = Roundabout.location("textures/gui/icons/ozon_baby/pressure_off.png");
+    public static final ResourceLocation PRESSURE_VISION_ON = Roundabout.location("textures/gui/icons/ozon_baby/pressure_on.png");
+    public static final ResourceLocation CREATE_OB_HOUSE = Roundabout.location("textures/gui/icons/ozon_baby/create_ozon_baby.png");
+    public static final ResourceLocation UNCREATE_OB_HOUSE = Roundabout.location("textures/gui/icons/ozon_baby/uncreate_ozon_baby.png");
+
     public static final ResourceLocation ANUBIS_MEMORY = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/anubis_memory.png");
     public static final ResourceLocation ANUBIS_ALLURING_LIGHT = Roundabout.location("textures/gui/icons/anubis/alluring_light.png");
@@ -1135,6 +1140,8 @@ public class StandIcons {
     public static final ResourceLocation TUSK_OPPOSITE = Roundabout.location("textures/gui/icons/tusk/opposite.png");
     public static final ResourceLocation TUSK_WALL_BREAKER = Roundabout.location("textures/gui/icons/tusk/wall_breaker.png");
 
+    public static final ResourceLocation SEX_PISTOLS_TARGET = new ResourceLocation(Roundabout.MOD_ID, "textures/gui/icons/sex_pistols/pistols_target.png");
+    public static final ResourceLocation SEX_PISTOLS_TARGETING = new ResourceLocation(Roundabout.MOD_ID, "textures/gui/icons/sex_pistols/pistols_targeting.png");
 
     public static final ResourceLocation SOFT_AND_WET_BARRAGE = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/soft_and_wet/barrage.png");

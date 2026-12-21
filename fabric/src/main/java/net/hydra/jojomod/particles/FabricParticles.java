@@ -110,9 +110,8 @@ public class FabricParticles {
     public static final ParticleType<ColorParticleOptions> PW_FIREBALL_EXPLOSION = createColorParticleType(true);
     public static final ParticleType<ColorParticleOptions> PW_BLASTWAVE_EXPLOSION = createColorParticleType(true);
     public static final ParticleType<ColorParticleOptions> PW_MUSHROOM_EXPLOSION = createColorParticleType(true);
-    public static final SimpleParticleType PW_BLUE_FIREBALL_EXPLOSION = FabricParticleTypes.simple();
-    public static final SimpleParticleType PW_BLUE_BLASTWAVE_EXPLOSION = FabricParticleTypes.simple();
-    public static final SimpleParticleType PW_BLUE_MUSHROOM_EXPLOSION = FabricParticleTypes.simple();
+    public static final ParticleType<ColorParticleOptions> PW_METEOR_WARNING = createColorParticleType(true);
+    public static final ParticleType<ColorParticleOptions> PW_METEOR_WARNING_FAST = createColorParticleType(true);
     public static final SimpleParticleType BLACK_SABBATH_MOVING_RIPPLE = FabricParticleTypes.simple();
     public static final SimpleParticleType BLACK_SABBATH_IDLE_RIPPLE = FabricParticleTypes.simple();
 
@@ -256,6 +255,8 @@ public class FabricParticles {
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("pw_fireball_explosion"), PW_FIREBALL_EXPLOSION);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("pw_blastwave_explosion"), PW_BLASTWAVE_EXPLOSION);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("pw_mushroom_explosion"), PW_MUSHROOM_EXPLOSION);
+        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("pw_meteor_warning"), PW_METEOR_WARNING);
+        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("pw_meteor_warning_fast"), PW_METEOR_WARNING_FAST);
 
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("purple_haze_smoke"), PURPLE_HAZE_SMOKE);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("distortion_smoke"), DISTORTION_SMOKE);
@@ -392,6 +393,8 @@ public class FabricParticles {
         ModParticles.PW_FIREBALL_EXPLOSION = PW_FIREBALL_EXPLOSION;
         ModParticles.PW_BLASTWAVE_EXPLOSION = PW_BLASTWAVE_EXPLOSION;
         ModParticles.PW_MUSHROOM_EXPLOSION = PW_MUSHROOM_EXPLOSION;
+        ModParticles.PW_METEOR_WARNING = PW_METEOR_WARNING;
+        ModParticles.PW_METEOR_WARNING_FAST = PW_METEOR_WARNING_FAST;
         ModParticles.BLACK_SABBATH_MOVING_RIPPLE = BLACK_SABBATH_MOVING_RIPPLE;
         ModParticles.BLACK_SABBATH_IDLE_RIPPLE = BLACK_SABBATH_IDLE_RIPPLE;
 

@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.hydra.jojomod.access.*;
 import net.hydra.jojomod.client.ClientUtil;
+import net.hydra.jojomod.client.GoldenRatioClient;
 import net.hydra.jojomod.client.KeyInputRegistry;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.gui.PowerInventoryScreen;
@@ -11,18 +12,13 @@ import net.hydra.jojomod.entity.AirLensEntity;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.SpinDashVibrationEntity;
 import net.hydra.jojomod.entity.UnburnableProjectile;
-import net.hydra.jojomod.entity.projectile.GasolineCanEntity;
-import net.hydra.jojomod.entity.projectile.GasolineSplatterEntity;
-import net.hydra.jojomod.entity.projectile.SteelBallEntity;
-import net.hydra.jojomod.entity.projectile.WreckingBallEntity;
+import net.hydra.jojomod.entity.projectile.*;
 import net.hydra.jojomod.event.AbilityIconInstance;
+import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.index.*;
-import net.hydra.jojomod.event.powers.DamageHandler;
-import net.hydra.jojomod.event.powers.StandPowers;
-import net.hydra.jojomod.event.powers.StandUser;
-import net.hydra.jojomod.event.powers.TimeStop;
+import net.hydra.jojomod.event.powers.*;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.item.SteelBallItem;
 import net.hydra.jojomod.item.WreckingBallItem;
@@ -96,7 +92,8 @@ public class SpinGeneralPowers extends GeneralPowers {
             TOGGLE_FLATTEN_SENSOR = 64,
             THROW_CONFIG = 65,
             BACKFLIP = 66,
-            SPIN_HARDENING = 67;
+            SPIN_HARDENING = 67,
+            SET_GOLDEN_RATIO = 68;
 
     // steel ball throw types
     // for the purposes of wrecking ball, STRAIGHT is the surface throw, BOOMERANG is mob throw, SPIRAL is minigun throw
@@ -138,7 +135,7 @@ public class SpinGeneralPowers extends GeneralPowers {
 
     // for spin backflip
     private static final int SPIN_BACKFLIP_DURATION_TICKS = 16;
-    private static final Vector3f SPIN_PARTICLE_COLOR = new Vector3f(0.32F, 0.72F, 0.28F);
+    public static final Vector3f SPIN_PARTICLE_COLOR = new Vector3f(0.32F, 0.72F, 0.28F);
     private static final int AIR_AIM_HOLD_TICKS = 20;
     private static final int AIR_AIM_RAMP_TICKS = 14;
     private static final int AIR_AIM_DURATION_TICKS = AIR_AIM_HOLD_TICKS + AIR_AIM_RAMP_TICKS;
@@ -153,17 +150,21 @@ public class SpinGeneralPowers extends GeneralPowers {
     private static final double SPIN_HARDENING_DEFLECT_RANGE = 2.0D;
     private static final int EFFECT_SWAP_WINDOW_TICKS = 40; // 2 seconds
     private static final int CLIENT_SWAP_IGNORE_TICKS = 10;
-
     private int hardeningTicks = 0;
+
     private final Map<MobEffect, Integer> recentSwapEffects = new HashMap<>();
     private final Map<MobEffect, EffectSnapshot> lastSeenEffects = new HashMap<>();
     private final Map<MobEffect, Integer> clientSwapIgnoreTicks = new HashMap<>();
-
     private record EffectSnapshot(int duration, int amplifier) {}
-
     private static Map<MobEffect, MobEffect> getEffectSwap() {
         return MainUtil.SPIN_EFFECT_SWAP;
     }
+
+    // for golden ratio
+    private boolean goldenRatioActive = false;
+    private static final int RATIO_AUTO_CHARGE_REQ = 80; // 4 seconds
+    private int autoChargeTicks = 0;
+    private int prevAutoChargeTicks = 0;
 
     // for paths icons
     private static final int PATH_START_X = 80;
@@ -324,8 +325,33 @@ public class SpinGeneralPowers extends GeneralPowers {
         }
         syncSpinDashGlobalCooldown();
 
+        // auto golden ratio charge
+        // TODO: add the level lock here for auto spin
+        if (!this.self.level().isClientSide() || isPacketPlayer()) {
+            this.prevAutoChargeTicks = this.autoChargeTicks;
+            if (this.isBallSpinning() && !isHoldingWreckingBallSpecifically()) {
+                if (!this.self.hasEffect(ModEffects.BLEED)) {
+                    if (this.autoChargeTicks < RATIO_AUTO_CHARGE_REQ) {
+                        this.autoChargeTicks++;
+                    } else if (!this.self.level().isClientSide()) {
+                        this.goldenRatioActive = true;
+                    }
+                } else if (!this.goldenRatioActive) {
+                    this.autoChargeTicks = 0;
+                    this.prevAutoChargeTicks = 0;
+                }
+            } else {
+                this.autoChargeTicks = 0;
+                this.prevAutoChargeTicks = 0;
+            }
+        }
+
         // server ticks
         if (!this.self.level().isClientSide() && this.self.level() instanceof ServerLevel serverLevel) {
+            // for golden ratio
+            if (this.goldenRatioActive && (!isBallSpinning() || isHoldingWreckingBallSpecifically())) {
+                this.goldenRatioActive = false;
+            }
             // for flatten sculk sensor thing
             if (inFlattenMode() && this.flattenSensorActive) {
                 if (this.flattenEventListener == null) {
@@ -341,6 +367,34 @@ public class SpinGeneralPowers extends GeneralPowers {
 
         // client ticks
         if (this.self.level().isClientSide()) {
+            // golden ratio thing
+            if (isPacketPlayer() && this.self instanceof Player player) {
+                if (isBallSpinning() && !isHoldingWreckingBallSpecifically()) {
+                    GoldenRatioClient.tick(player);
+                    syncGoldenRatioClient(GoldenRatioClient.hasScannedEntity());
+                } else {
+                    GoldenRatioClient.clear();
+                    syncGoldenRatioClient(false);
+                }
+            }
+            // auto charge
+            if (isPacketPlayer() && this.self instanceof Player player) {
+                if (isBallSpinning() && !isHoldingWreckingBallSpecifically()) {
+                    GoldenRatioClient.tick(player);
+                    boolean autoCharged = this.autoChargeTicks >= RATIO_AUTO_CHARGE_REQ;
+                    syncGoldenRatioClient(GoldenRatioClient.hasScannedEntity() || autoCharged);
+                    GoldenRatioClient.setAutoChargeState(
+                            this.prevAutoChargeTicks,
+                            this.autoChargeTicks,
+                            RATIO_AUTO_CHARGE_REQ,
+                            this.goldenRatioActive
+                    );
+                } else {
+                    GoldenRatioClient.clear();
+                    syncGoldenRatioClient(false);
+                }
+            }
+
             // sync throw config with the server
             if (!this.clientSyncedThrowConfig) {
                 this.clientSyncedThrowConfig = true;
@@ -475,6 +529,10 @@ public class SpinGeneralPowers extends GeneralPowers {
         if (move == THROW_CONFIG) {
             this.throwConfig = passedInt;
         }
+        if (move == SET_GOLDEN_RATIO) {
+            this.goldenRatioActive = (passedInt == 1) && isBallSpinning() && !isHoldingWreckingBallSpecifically();
+            return true;
+        }
         return super.tryIntPower(move, forced, passedInt);
     }
 
@@ -556,6 +614,27 @@ public class SpinGeneralPowers extends GeneralPowers {
         return super.inputSpeedModifiers(basis);
     }
 
+    // golden ratio start
+
+    public void syncGoldenRatioClient(boolean active) {
+        if (this.goldenRatioActive != active) {
+            this.goldenRatioActive = active;
+            if (this.self != null && this.self.level().isClientSide()) {
+                tryIntPowerPacket(SET_GOLDEN_RATIO, active ? 1 : 0);
+            }
+        }
+    }
+
+    public boolean isGoldenRatioActive() {
+        return this.goldenRatioActive;
+    }
+
+    public void setGoldenRatioActive(boolean active) {
+        this.goldenRatioActive = active;
+    }
+
+    // golden ratio end
+
     // for spin hardening start
 
     private boolean executeSpinHardening() {
@@ -596,40 +675,52 @@ public class SpinGeneralPowers extends GeneralPowers {
         return true;
     }
 
+    // for spin harden for the user specifically
     private void deflectNearbyProjectiles() {
-        AABB box = this.self.getBoundingBox().inflate(SPIN_HARDENING_DEFLECT_RANGE);
-        Vec3 center = this.self.position().add(0.0D, this.self.getBbHeight() * 0.5D, 0.0D);
+        deflectProjectilesAround(this.self);
+    }
 
-        List<Projectile> projectiles = this.self.level().getEntitiesOfClass(Projectile.class, box,
+    // to be used for nerve strike
+    public static void deflectProjectilesAround(LivingEntity entity) {
+        boolean isNerveStruck = entity instanceof SpinUser su && su.roundabout$isNerveStruck();
+        AABB box = entity.getBoundingBox().inflate(SPIN_HARDENING_DEFLECT_RANGE);
+
+        List<Projectile> projectiles = entity.level().getEntitiesOfClass(Projectile.class, box,
                 proj -> !proj.isRemoved()
                         && !proj.onGround()
-                        && proj.getOwner() != this.self
-                        && !PowerTypes.isInADifferentExistence(this.self, proj));
+                        && !proj.noPhysics
+                        && proj.getOwner() != entity
+                        && !PowerTypes.isInADifferentExistence(entity, proj)
+                        && !(proj instanceof WreckingBallSatelliteEntity sat
+                        && (sat.isReturning() || (isNerveStruck && sat.isNerveStrikeEnabled()))));
 
         for (Projectile proj : projectiles) {
             Vec3 vel = proj.getDeltaMovement();
-            double speed = vel.length();
-            if (speed < 0.01D) {
+            if (vel.length() < 0.01D) {
                 continue;
             }
 
-            float yawOffsetDeg = (this.self.getRandom().nextFloat() - 0.5F) * 110.0F;
-            float yawRad = (this.self.getYRot() + yawOffsetDeg) * ((float) Math.PI / 180.0F);
-            double horizSpeed = 0.14D + this.self.getRandom().nextDouble() * 0.18D;
-            double dropSpeed = -0.18D - this.self.getRandom().nextDouble() * 0.16D;
+            float yawOffsetDeg = (entity.getRandom().nextFloat() - 0.5F) * 110.0F;
+            float yawRad = (entity.getYRot() + yawOffsetDeg) * ((float) Math.PI / 180.0F);
+            double horizSpeed = 0.14D + entity.getRandom().nextDouble() * 0.18D;
+            double dropSpeed = -0.18D - entity.getRandom().nextDouble() * 0.16D;
 
             Vec3 reflected = new Vec3(
                     -Mth.sin(yawRad) * horizSpeed,
                     dropSpeed,
                     Mth.cos(yawRad) * horizSpeed
             );
-            Direction gravD = ((IGravityEntity) this.self).roundabout$getGravityDirection();
+            Direction gravD = ((IGravityEntity) entity).roundabout$getGravityDirection();
             if (gravD != Direction.DOWN) {
                 reflected = RotationUtil.vecPlayerToWorld(reflected, gravD);
             }
 
             proj.setDeltaMovement(reflected);
-            proj.setOwner(this.self);
+            if (proj instanceof WreckingBallSatelliteEntity sat) {
+                sat.beginReturn();
+            } else if (!(proj instanceof SteelBallEntity)) {
+                proj.setOwner(entity);
+            }
             proj.hasImpulse = true;
             proj.hurtMarked = true;
 
@@ -640,15 +731,15 @@ public class SpinGeneralPowers extends GeneralPowers {
                 hurting.zPower = powerDir.z;
             }
 
-            double horiz= Math.sqrt(reflected.x * reflected.x + reflected.z * reflected.z);
+            double horiz = Math.sqrt(reflected.x * reflected.x + reflected.z * reflected.z);
             proj.setYRot((float) (Mth.atan2(reflected.x, reflected.z) * (180.0D / Math.PI)));
             proj.setXRot((float) (Mth.atan2(reflected.y, horiz) * (180.0D / Math.PI)));
             proj.yRotO = proj.getYRot();
             proj.xRotO = proj.getXRot();
 
-            playSoundIfPossible(this.self.level(), null, proj.blockPosition(),
+            entity.level().playSound(null, proj.blockPosition(),
                     SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.9F, 1.45F);
-            sendParticlesIfPossible(this.self.level(), ParticleTypes.CRIT,
+            MainUtil.sendParticlesIfPossible(entity, entity.level(), ParticleTypes.CRIT,
                     proj.getX(), proj.getY(), proj.getZ(),
                     6, 0.1D, 0.1D, 0.1D, 0.08D);
         }

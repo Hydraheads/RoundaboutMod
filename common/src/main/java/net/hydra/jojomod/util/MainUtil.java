@@ -270,6 +270,7 @@ public class MainUtil {
     public static final List<Item> GOLD_EXPERIENCE_DISGUISE_ITEMS = new ArrayList<>();
 
     public static final Map<MobEffect, MobEffect> SPIN_EFFECT_SWAP = new HashMap<>();
+    public static final Set<EntityType<?>> SPIN_GOLDEN_RATIO = new HashSet<>();
 
     public static final Map<Item, List<MobEffect>> foodCuresThat = new HashMap<>();
     public static final Map<Item, List<MobEffect>> foodAddsThat = new HashMap<>();
@@ -1826,6 +1827,7 @@ public class MainUtil {
         CompoundTag compoundtag = tag.getCompound("roundabout");
         mob.roundabout$setBubbleEncased(compoundtag.getByte("bubbleEncased"));
         mob.roundabout$setHeat(compoundtag.getByte("heat"));
+        mob.roundabout$setPressure(compoundtag.getInt("pressure"));
         if (compoundtag.contains("sealedTicks")) {
             mob.roundabout$setSealedTicksAgnostic(compoundtag.getInt("sealedTicks"));
         }
@@ -1869,6 +1871,7 @@ public class MainUtil {
         CompoundTag compoundtag = tag.getCompound("roundabout");
         compoundtag.putByte("bubbleEncased", mob.roundabout$getBubbleEncased());
         compoundtag.putInt("heat", mob.roundabout$getHeat());
+        compoundtag.putInt("pressure", mob.roundabout$getPressure());
         compoundtag.putBoolean("expTaken", mob.rdbt$getExperienceTaken());
 
         if (mob.rdbt$getFleshBud() != null) {
@@ -2833,7 +2836,7 @@ public class MainUtil {
         if (sauce.is(ModDamageTypes.STAND) || sauce.is(ModDamageTypes.PENETRATING_STAND)
                 || sauce.is(ModDamageTypes.STAR_FINGER)
                 || sauce.is(ModDamageTypes.STAND_RUSH) || sauce.is(ModDamageTypes.CROSSFIRE)
-                || sauce.is(ModDamageTypes.EXPLOSIVE_STAND)
+                || sauce.is(ModDamageTypes.EXPLOSIVE_STAND) || sauce.is(ModDamageTypes.BAD_COMPANY_BULLET)
                 || sauce.is(ModDamageTypes.GO_BEYOND)
                 || sauce.is(ModDamageTypes.STAND_BRAWL)
                 || sauce.is(ModDamageTypes.CHESS_STRIKE)
@@ -3909,7 +3912,7 @@ public class MainUtil {
                         FateTypes.canSeeInTheDark(LE)
                                 ||
                                 (((StandUser) LE).roundabout$getStandPowers() instanceof PowersBlackSabbath pbs &&
-                pbs.selecting)
+                pbs.moveMode == 2)
                                 ||
                                 (((StandUser) LE).roundabout$getStandPowers() instanceof PowersManhattanTransfer pmt &&
                                         (pmt.isPiloting() || (pmt.visionModeClient && pmt.isActive())))

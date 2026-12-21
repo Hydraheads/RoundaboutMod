@@ -78,6 +78,7 @@ public class ModEntities {
     public static EntityType<TrackingCloudEntity> TRACKING_CLOUD;
     public static EntityType<CinderellaEntity> CINDERELLA;
     public static EntityType<CaliforniaKingBedEntity> CALIFORNIA_KING_BED;
+    public static EntityType<OzonBabyEntity> OZON_BABY;
     public static EntityType<PlanetWavesEntity> PLANET_WAVES;
     public static EntityType<PlanetWavesSpartaEntity> PLANET_WAVES_SPARTA;
     public static EntityType<PlanetWavesCosmicEntity> PLANET_WAVES_COSMIC;
@@ -262,6 +263,7 @@ public class ModEntities {
     public static EntityType<FallenCreeper> FALLEN_CREEPER;
     public static EntityType<BCSoldier> BAD_COMPANY_SOLDIER;
     public static EntityType<BCTank> BAD_COMPANY_TANK;
+    public static EntityType<BCPlane> BAD_COMPANY_PLANE;
     public static EntityType<DNACreationEntity> DNA_CREATION_SPAWNER;
 
 

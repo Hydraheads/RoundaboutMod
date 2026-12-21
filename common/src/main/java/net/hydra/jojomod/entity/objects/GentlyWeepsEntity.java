@@ -59,7 +59,7 @@ public class GentlyWeepsEntity extends WhiteAlbumFreezingEntity {
 
     @Override
     public boolean canBeHitByProjectile() {
-        return this.isAlive();
+        return this.isAlive() && !this.getBled();
     }
 
     @Override

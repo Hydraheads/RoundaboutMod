@@ -1,5 +1,7 @@
 package net.hydra.jojomod.mixin.items;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.hydra.jojomod.client.KeyInputRegistry;
 import net.hydra.jojomod.item.FirearmItem;
 import net.hydra.jojomod.item.SteelBallItem;
@@ -16,7 +18,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import javax.annotation.Nullable;
@@ -80,14 +81,13 @@ public abstract class FirearmMinecraftStartAttackMixin {
         }
     }
 
-    @Redirect(
+    @WrapOperation(
             method = "handleKeybinds",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;isDown()Z")
     )
-    private boolean roundabout$toggleSteelBallUse(KeyMapping instance) {
+    private boolean roundabout$toggleSteelBallUse(KeyMapping instance, Operation<Boolean> original) {
+        boolean isDown = original.call(instance);
         if (instance == this.options.keyUse && this.player != null) {
-            boolean isDown = instance.isDown();
-
             if (this.rdbt$steelBallJustToggledOff) {
                 if (isDown) {
                     while (this.options.keyUse.consumeClick()) {
@@ -107,7 +107,7 @@ public abstract class FirearmMinecraftStartAttackMixin {
                 return true;
             }
         }
-        return instance.isDown();
+        return isDown;
     }
 
     @Inject(method = "handleKeybinds()V", at = @At("RETURN"))

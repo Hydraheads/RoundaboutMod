@@ -43,14 +43,7 @@ public class CatchTheRainbowLayer<T extends LivingEntity, A extends HumanoidMode
                     StandUser user = ((StandUser) livent);
                     boolean hasCatchTheRainbowOut = (PowerTypes.hasStandActive(livent) && user.roundabout$getStandPowers() instanceof PowersCatchTheRainbow);
 
-                    //int heyTicks = user.roundabout$getCatchTheRainbowVanishTicks();
-                    int rainbowTicks = MainUtil.getWornStandVanishticksSafe(user, PowersCatchTheRainbow.class);/*0;
-
-                    if (user.roundabout$getStandPowers() instanceof PowersCatchTheRainbow) {
-                        rainbowTicks = user.roundabout$getCurrentStandVanishTicks();
-                    }else if (user.roundabout$getPreviousStandPowers() instanceof PowersCatchTheRainbow) {
-                        rainbowTicks = user.roundabout$getPreviousStandVanishTicks();
-                    }*/
+                    int rainbowTicks = MainUtil.getWornStandVanishticksSafe(user, PowersCatchTheRainbow.class);
 
                     if (rainbowTicks > 0 || hasCatchTheRainbowOut) {
                         byte skin = user.roundabout$getStandSkin();

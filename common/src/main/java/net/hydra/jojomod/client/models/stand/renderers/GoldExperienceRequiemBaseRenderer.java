@@ -25,7 +25,7 @@ public class GoldExperienceRequiemBaseRenderer extends StandRenderer<GoldExperie
     public static final ResourceLocation TITLE_PAGE = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience_requiem/title_page.png");
     public static final ResourceLocation CATERPILLAR = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience_requiem/caterpillar.png");
     public static final ResourceLocation BETA = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience_requiem/beta.png");
-    //public static final ResourceLocation YELLOW_EVENT = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience_requiem/yellow_event.png");
+    public static final ResourceLocation COPPER = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience_requiem/copper.png");
 
     public GoldExperienceRequiemBaseRenderer(EntityRendererProvider.Context context, StandModel<GoldExperienceRequiemEntity> entityModel, float f) {
         super(context, entityModel, f);
@@ -63,9 +63,9 @@ public class GoldExperienceRequiemBaseRenderer extends StandRenderer<GoldExperie
         if (bt == GoldExperienceEntity.CATERPILLAR) {
             return CATERPILLAR;
         }
-        /*if (bt == GoldExperienceEntity.YELLOW_EVENT) {
-            return YELLOW_EVENT;
-        }*/
+        if (bt == GoldExperienceEntity.COPPER) {
+            return COPPER;
+        }
         return PART_5;
     }
 

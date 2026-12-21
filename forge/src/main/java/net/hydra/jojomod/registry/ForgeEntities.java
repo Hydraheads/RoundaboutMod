@@ -565,6 +565,12 @@ public class ForgeEntities {
                             clientTrackingRange(14).
                             build(new ResourceLocation(Roundabout.MOD_ID, "california_king_bed").toString())
             );
+    public static final RegistryObject<EntityType<OzonBabyEntity>> OZON_BABY =
+            ENTITY_TYPES.register("ozon_baby", () ->
+                    EntityType.Builder.of(OzonBabyEntity::new, MobCategory.MISC).sized(0.75F, 2.05f).
+                            clientTrackingRange(14).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "ozon_baby").toString())
+            );
     public static final RegistryObject<EntityType<PlanetWavesEntity>> PLANET_WAVES =
             ENTITY_TYPES.register("planet_waves", () ->
                     EntityType.Builder.of(PlanetWavesEntity::new, MobCategory.MISC).sized(0.75F, 2.05f).
@@ -1369,6 +1375,12 @@ public class ForgeEntities {
                     EntityType.Builder.of(BCTank::new, MobCategory.CREATURE).sized(BCTank.width, BCTank.height).
                             clientTrackingRange(10).
                             build(new ResourceLocation(Roundabout.MOD_ID, "bad_company_tank").toString())
+            );
+    public static final RegistryObject<EntityType<BCPlane>> BAD_COMPANY_PLANE =
+            ENTITY_TYPES.register("bad_company_plane", () ->
+                    EntityType.Builder.of(BCPlane::new, MobCategory.CREATURE).sized(BCPlane.width, BCPlane.height).
+                            clientTrackingRange(10).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "bad_company_plane").toString())
             );
     public static final RegistryObject<EntityType<PHCapsuleEntity>> PH_CAPSULE =
             ENTITY_TYPES.register("ph_capsule", () ->

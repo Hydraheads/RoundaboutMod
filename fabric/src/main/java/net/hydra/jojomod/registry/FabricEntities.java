@@ -632,6 +632,13 @@ public class FabricEntities {
                     EntityType.Builder.of(CaliforniaKingBedEntity::new, MobCategory.MISC).
                             sized(0.75f, 2.05f).clientTrackingRange(14).build(Roundabout.MOD_ID+":california_king_bed")
             );
+    public static final EntityType<OzonBabyEntity> OZON_BABY =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    Roundabout.location("ozon_baby"),
+                    EntityType.Builder.of(OzonBabyEntity::new, MobCategory.MISC).
+                            sized(0.75f, 2.05f).clientTrackingRange(14).build(Roundabout.MOD_ID+":ozon_baby")
+            );
         public static final EntityType<PlanetWavesEntity> PLANET_WAVES =
                 Registry.register(
                         BuiltInRegistries.ENTITY_TYPE,
@@ -1656,6 +1663,13 @@ public class FabricEntities {
                     EntityType.Builder.of(BCTank::new, MobCategory.CREATURE).
                             sized(BCTank.width, BCTank.height).clientTrackingRange(30).build(Roundabout.MOD_ID+":bad_company_tank")
             );
+    public static final EntityType<BCPlane> BAD_COMPANY_PLANE =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "bad_company_plane"),
+                    EntityType.Builder.of(BCPlane::new, MobCategory.CREATURE).
+                            sized(BCPlane.width, BCPlane.height).clientTrackingRange(30).build(Roundabout.MOD_ID+":bad_company_plane")
+            );
     public static final EntityType<SheerHeartAttackEntity> SHEER_HEART_ATTACK =
             Registry.register(
                     BuiltInRegistries.ENTITY_TYPE,
@@ -1739,6 +1753,7 @@ public class FabricEntities {
                 ModEntities.BLOCK_BOMB = BLOCK_BOMB;
                 ModEntities.CINDERELLA = CINDERELLA;
                 ModEntities.CALIFORNIA_KING_BED = CALIFORNIA_KING_BED;
+                ModEntities.OZON_BABY = OZON_BABY;
                 ModEntities.PLANET_WAVES = PLANET_WAVES;
                 ModEntities.PLANET_WAVES_SPARTA = PLANET_WAVES_SPARTA;
                 ModEntities.PLANET_WAVES_COSMIC = PLANET_WAVES_COSMIC;
@@ -1871,6 +1886,7 @@ public class FabricEntities {
 
                 ModEntities.BAD_COMPANY_SOLDIER = BAD_COMPANY_SOLDIER;
                 ModEntities.BAD_COMPANY_TANK = BAD_COMPANY_TANK;
+                ModEntities.BAD_COMPANY_PLANE = BAD_COMPANY_PLANE;
 
 
                 ModEntities.FALLEN_ZOMBIE = FALLEN_ZOMBIE;
@@ -2040,6 +2056,7 @@ public class FabricEntities {
                 FabricDefaultAttributeRegistry.register(ANUBIS, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(CINDERELLA, CinderellaEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(CALIFORNIA_KING_BED, CaliforniaKingBedEntity.createStandAttributes());
+                FabricDefaultAttributeRegistry.register(OZON_BABY, OzonBabyEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(PEARL_JAM, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(PLANET_WAVES, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(PLANET_WAVES_SPARTA, StandEntity.createStandAttributes());
@@ -2088,6 +2105,7 @@ public class FabricEntities {
                 FabricDefaultAttributeRegistry.register(PURPLE_SMOKE, PurpleSmokeEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(BAD_COMPANY_SOLDIER, BCSoldier.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(BAD_COMPANY_TANK, BCTank.createStandAttributes());
+                FabricDefaultAttributeRegistry.register(BAD_COMPANY_PLANE, BCPlane.createStandAttributes());
 
         FabricDefaultAttributeRegistry.register(CTR_BARRIER, CTRbarrierEntity.createStandAttributes());
 

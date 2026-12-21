@@ -42,7 +42,10 @@ public class BananaPeelRenderer extends EntityRenderer<BananaPeelEntity> {
             ClientUtil.saveBufferTexture = RL;
 
             $$3.mulPose(Axis.XP.rotationDegrees(-180.0F));
-
+            if ($$0.isThrown()) {
+                float spin = ($$0.tickCount + $$2) * 50f;
+                $$3.mulPose(Axis.YP.rotationDegrees(spin));
+            }
             $$3.scale(1.1f, 1.1f, 1.1f);
 
             VertexConsumer $$6 = ItemRenderer.getFoilBufferDirect($$4, this.model.renderType(RL), false, false);
