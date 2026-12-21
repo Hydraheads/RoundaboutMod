@@ -200,9 +200,6 @@ public class PowersBadCompany extends NewDashPreset {
     }
     public boolean TankIsLocked() { return !canExecuteMoveWithLevel(getTankLevel()); }
     public boolean PlaneIsLocked() { return !canExecuteMoveWithLevel(getPlaneLevel()); }
-    public boolean canUsePlane() {
-        return canExecuteMoveWithLevel(getPlaneLevel());
-    }
 
     public int getTroopLimit() {
         if (!ClientNetworking.getAppropriateConfig().standLevelingSettings.enableStandLeveling) {
