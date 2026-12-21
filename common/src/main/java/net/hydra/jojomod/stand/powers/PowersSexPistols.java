@@ -151,7 +151,7 @@ public class PowersSexPistols extends NewDashPreset {
             if (LE.isInvisible() || LE instanceof RoadRollerEntity || LE.isDeadOrDying() || LE.isRemoved() || !LE.isAlive() || LE instanceof StandEntity || LE instanceof Player p && (p.isCreative() || p.isSpectator()) || LE instanceof FallenMob) {
                 return null;
             }
-            if (LE.distanceTo(self) > 15 && !(sexPistolsTarget != null && sexPistolsTarget.is(LE))){
+            if (LE.distanceTo(self) > 25 && !(sexPistolsTarget != null && sexPistolsTarget.is(LE))){
                 return null;
             }
         }
@@ -167,7 +167,7 @@ public class PowersSexPistols extends NewDashPreset {
                         if (TE.isInvisible() || TE instanceof RoadRollerEntity || TE.isRemoved() || !TE.isAlive() || TE instanceof StandEntity || TE instanceof Player p && (p.isCreative() || p.isSpectator()) || TE instanceof FallenMob) {
                             return false;
                         }
-                        if (TE.distanceTo(self) > 15 && !(sexPistolsTarget != null && sexPistolsTarget.is(TE))) {
+                        if (TE.distanceTo(self) > 25 && !(sexPistolsTarget != null && sexPistolsTarget.is(TE))) {
                             return false;
                         }
                         return true;
