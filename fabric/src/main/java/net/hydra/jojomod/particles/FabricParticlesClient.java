@@ -100,6 +100,7 @@ public class FabricParticlesClient {
         ParticleFactoryRegistry.getInstance().register(FabricParticles.PW_BLASTWAVE_EXPLOSION, PWBlastwaveExplosionParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.PW_MUSHROOM_EXPLOSION, PWMushroomExplosionParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.PW_METEOR_WARNING, PlanetWavesMeteorWarning.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(FabricParticles.PW_METEOR_WARNING_FAST, PlanetWavesMeteorWarningFast.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.BLACK_SABBATH_MOVING_RIPPLE, BlackSabbathMovingRippleParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.BLACK_SABBATH_IDLE_RIPPLE, BlackSabbathIdleRippleParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.PURPLE_HAZE_SMOKE, PurpleHazeSmokeParticle.Provider::new);

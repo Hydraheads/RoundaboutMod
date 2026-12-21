@@ -11,10 +11,7 @@ import net.hydra.jojomod.event.index.SoundIndex;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.sound.ModSounds;
-import net.hydra.jojomod.stand.powers.PowersCatchTheRainbow;
-import net.hydra.jojomod.stand.powers.PowersGoldExperience;
-import net.hydra.jojomod.stand.powers.PowersGreenDay;
-import net.hydra.jojomod.stand.powers.PowersWhitesnake;
+import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.event.powers.whitesnake.WhitesnakeControlInventory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -249,6 +246,11 @@ public abstract class FirearmItem extends Item {
 
             LivingEntity shotSource = player;
             RoundaboutBulletEntity bullet = new RoundaboutBulletEntity(level, shotSource);
+
+            // for sexBullets
+            if (((StandUser) player).roundabout$getStandPowers() instanceof PowersSexPistols) {
+                bullet.isSexBulletShoot = true;
+            }
 
             // for whitesnake
             if (canWhitesnakeUse() && WhitesnakeControlInventory.isActive(player)
