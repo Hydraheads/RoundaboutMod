@@ -1,5 +1,6 @@
 {
 	"credit": "Made with Blockbench",
+	"render_type": "minecraft:cutout",
 	"textures": {
 		"1": "roundabout:block/ozon_baby",
 		"particle": "roundabout:block/ozon_baby"
