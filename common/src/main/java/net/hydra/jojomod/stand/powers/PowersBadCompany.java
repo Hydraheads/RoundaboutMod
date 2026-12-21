@@ -749,6 +749,30 @@ public class PowersBadCompany extends NewDashPreset {
         }
 
         if (troop != null) {
+            if (lastWalkedForwardsTroops == null) { lastWalkedForwardsTroops = new HashSet<>(); }
+            if (!lastWalkedForwardsTroops.isEmpty()) {
+                boolean isTroopCheck = false;
+                for (BCTroop t : lastWalkedForwardsTroops) {
+                    if (t instanceof BCSoldier && (id == INFANTRYMEN || id == BUNDLE)) {
+                        isTroopCheck = true;
+                        break;
+                    }else if (t instanceof BCTank && (id == TANK)) {
+                        isTroopCheck = true;
+                        break;
+                    }else if (t instanceof BCPlane && (id == HELICOPTER)) {
+                        isTroopCheck = true;
+                        break;
+                    }
+                }
+                
+                if (isTroopCheck) {
+                    double rot = (this.getSelf().getYHeadRot() % 360);
+                    troop.setMarchForwards(rot);
+                    syncTotalTroopsOut();
+                    return;
+                }
+            }
+
             float range = 6;
 
             Vec3 vec3d = this.getSelf().getEyePosition(0);
