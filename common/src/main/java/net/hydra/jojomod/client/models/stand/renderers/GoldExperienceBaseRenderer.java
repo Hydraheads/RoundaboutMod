@@ -24,6 +24,7 @@ public class GoldExperienceBaseRenderer extends StandRenderer<GoldExperienceEnti
     public static final ResourceLocation TITLE_PAGE = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/title_page.png");
     public static final ResourceLocation CATERPILLAR = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/caterpillar.png");
     public static final ResourceLocation COPPER = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/copper.png");
+    public static final ResourceLocation DAHLIA = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/dahlia.png");
 
     public GoldExperienceBaseRenderer(EntityRendererProvider.Context context, StandModel<GoldExperienceEntity> entityModel, float f) {
         super(context, entityModel, f);
@@ -66,6 +67,9 @@ public class GoldExperienceBaseRenderer extends StandRenderer<GoldExperienceEnti
         }
         if (bt == GoldExperienceEntity.COPPER) {
             return COPPER;
+        }
+        if (bt == GoldExperienceEntity.DAHLIA) {
+            return DAHLIA;
         }
         return PART_5;
     }
