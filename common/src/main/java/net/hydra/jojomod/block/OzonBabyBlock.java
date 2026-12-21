@@ -1,5 +1,6 @@
 package net.hydra.jojomod.block;
 
+import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.stand.powers.PowersOzonBaby;
 import net.hydra.jojomod.util.PressureUtil;
@@ -8,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -15,6 +17,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class OzonBabyBlock extends BaseEntityBlock {
 
@@ -51,8 +55,10 @@ public class OzonBabyBlock extends BaseEntityBlock {
             );
         }
     }
-    private static final double PRESSURE_RADIUS = 100.0;
-    private static final int PRESSURE_INCREASE = 2;
+    private static final double PRESSURE_RADIUS = ClientNetworking.getAppropriateConfig()
+            .OzonBabySettings.PressureRadius;
+    private static final int PRESSURE_INCREASE = ClientNetworking.getAppropriateConfig()
+            .OzonBabySettings.PressureIncreaseRate;
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
             Level level, BlockState state, BlockEntityType<T> type) {
@@ -67,7 +73,42 @@ public class OzonBabyBlock extends BaseEntityBlock {
                 OzonBabyBlock::tick
         );
     }
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos,
+                         BlockState newState, boolean isMoving) {
 
+        if (!state.is(newState.getBlock())) {
+
+            if (level instanceof ServerLevel serverLevel
+                    && level.getBlockEntity(pos) instanceof OzonBabyBlockEntity ozon) {
+
+                ServerPlayer owner = ozon.getOwnerUUID() == null
+                        ? null
+                        : serverLevel.getServer().getPlayerList()
+                          .getPlayer(ozon.getOwnerUUID());
+
+                if (owner != null
+                        && ((StandUser) owner).roundabout$getStandPowers()
+                        instanceof PowersOzonBaby powers
+                        && powers.isOzonBabyActive(ozon.getInstanceUUID())) {
+
+                    powers.removeOzonBaby();
+                }
+            }
+        }
+
+        super.onRemove(state, level, pos, newState, isMoving);
+    }
+    private static final VoxelShape SHAPE =
+            box(0, 0, 0, 16, 9, 16);
+
+    @Override
+    public VoxelShape getShape(BlockState state,
+                               BlockGetter level,
+                               BlockPos pos,
+                               CollisionContext context) {
+        return SHAPE;
+    }
     public static void tick(Level level, BlockPos pos,
                             BlockState state, OzonBabyBlockEntity ozon) {
 

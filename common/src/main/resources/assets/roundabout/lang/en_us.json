@@ -4882,6 +4882,11 @@
   "config.roundabout.DivinationTableXPCost.name": "Divination Table XP Cost",
   "config.roundabout.DivinationTableXPCost.desc": "The amount of experience levels needed to add a stand to an arrow using the divination table.",
 
+  "config.roundabout.PressureRadius.name": "Pressure Radius",
+  "config.roundabout.PressureRadius.desc": "The radius affected by ozon baby´s block.",
+  "config.roundabout.PressureIncreaseRate.name": "Divination Table XP Cost",
+  "config.roundabout.PressureIncreaseRate.desc": "The amount of pressure you gain every second you stay inside the radius.",
+
   "config.roundabout.silverChariot.name": "",
   "config.roundabout.silverChariot.desc": "",
   "config.roundabout.enableSilverChariot.name": "Enable Silver Chariot",
