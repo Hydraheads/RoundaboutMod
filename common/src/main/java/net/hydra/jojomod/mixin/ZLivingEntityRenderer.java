@@ -1,5 +1,7 @@
 package net.hydra.jojomod.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
@@ -459,9 +461,9 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
 
     // risky because it's brittle, but it honestly might just work
     // unsure if the brittle part is due to it using redirect, but the swap of all redirects to WrapOperation means that it shouldn't be as brittle
-    @Redirect(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isPassenger()Z"))
-    private boolean roundabout$allowWalkingAnimation(LivingEntity instance) {
-        return instance.isPassenger()
+   @WrapOperation(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isPassenger()Z"))
+    private boolean roundabout$allowWalkingAnimation(LivingEntity instance, Operation<Boolean> original) {
+       return original.call(instance)
                && !(instance.getVehicle() instanceof AnubisPossessorEntity)
                && !(instance.getVehicle() instanceof CommandDiscPossession);
    }

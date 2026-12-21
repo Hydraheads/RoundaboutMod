@@ -105,7 +105,8 @@ public class CTRbarrierEntity extends StandEntity {
                     } else if (mob instanceof LivingEntity && mob != User){
                         if (isInRain(mob)) {
                             if (!(mob instanceof Player pl && pl.isCreative())) {
-                                MainUtil.makeBleed(mob, 1, 80, User);
+                                MainUtil.makeBleed(mob, 1, 120, User);
+
                                 if (((StandUser) User).roundabout$getStandPowers() instanceof PowersCatchTheRainbow PCR) {
                                     if (PCR.barrierState == 1) {
                                         mob.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.SHARP_RAINDROP), 2);

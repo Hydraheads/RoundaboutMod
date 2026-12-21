@@ -1,5 +1,7 @@
 package net.hydra.jojomod.mixin.gui;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.hydra.jojomod.client.gui.diverdown.custom_workbench_texture.DiverDownStonecutterScreen;
 import net.minecraft.client.gui.screens.inventory.StonecutterScreen;
 import net.minecraft.resources.ResourceLocation;
@@ -10,19 +12,19 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(StonecutterScreen.class)
 public class DiverDownStonecutterScreenMixin {
 
-    @Redirect(method = "renderBg", at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/screens/inventory/StonecutterScreen;BG_LOCATION:Lnet/minecraft/resources/ResourceLocation;"))
-    private ResourceLocation roundabout$diverDownStonecutterBg() {
+    @WrapOperation(method = "renderBg", at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/screens/inventory/StonecutterScreen;BG_LOCATION:Lnet/minecraft/resources/ResourceLocation;"))
+    private ResourceLocation roundabout$diverDownStonecutterBg(Operation<ResourceLocation> original) {
         if ((Object) this instanceof DiverDownStonecutterScreen) {
             return DiverDownStonecutterScreen.TEXTURE;
         }
-        return new ResourceLocation("textures/gui/container/stonecutter.png");
+        return original.call();
     }
 
-    @Redirect(method = "renderButtons", at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/screens/inventory/StonecutterScreen;BG_LOCATION:Lnet/minecraft/resources/ResourceLocation;"))
-    private ResourceLocation roundabout$diverDownStonecutterButtons() {
+    @WrapOperation(method = "renderButtons", at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/screens/inventory/StonecutterScreen;BG_LOCATION:Lnet/minecraft/resources/ResourceLocation;"))
+    private ResourceLocation roundabout$diverDownStonecutterButtons(Operation<ResourceLocation> original) {
         if ((Object) this instanceof DiverDownStonecutterScreen) {
             return DiverDownStonecutterScreen.TEXTURE;
         }
-        return new ResourceLocation("textures/gui/container/stonecutter.png");
+        return original.call();
     }
 }

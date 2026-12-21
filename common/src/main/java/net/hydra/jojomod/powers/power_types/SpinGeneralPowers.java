@@ -14,6 +14,7 @@ import net.hydra.jojomod.entity.SpinDashVibrationEntity;
 import net.hydra.jojomod.entity.UnburnableProjectile;
 import net.hydra.jojomod.entity.projectile.*;
 import net.hydra.jojomod.event.AbilityIconInstance;
+import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.index.*;
@@ -161,6 +162,9 @@ public class SpinGeneralPowers extends GeneralPowers {
 
     // for golden ratio
     private boolean goldenRatioActive = false;
+    private static final int RATIO_AUTO_CHARGE_REQ = 80; // 4 seconds
+    private int autoChargeTicks = 0;
+    private int prevAutoChargeTicks = 0;
 
     // for paths icons
     private static final int PATH_START_X = 80;
@@ -321,6 +325,27 @@ public class SpinGeneralPowers extends GeneralPowers {
         }
         syncSpinDashGlobalCooldown();
 
+        // auto golden ratio charge
+        // TODO: add the level lock here for auto spin
+        if (!this.self.level().isClientSide() || isPacketPlayer()) {
+            this.prevAutoChargeTicks = this.autoChargeTicks;
+            if (this.isBallSpinning() && !isHoldingWreckingBallSpecifically()) {
+                if (!this.self.hasEffect(ModEffects.BLEED)) {
+                    if (this.autoChargeTicks < RATIO_AUTO_CHARGE_REQ) {
+                        this.autoChargeTicks++;
+                    } else if (!this.self.level().isClientSide()) {
+                        this.goldenRatioActive = true;
+                    }
+                } else if (!this.goldenRatioActive) {
+                    this.autoChargeTicks = 0;
+                    this.prevAutoChargeTicks = 0;
+                }
+            } else {
+                this.autoChargeTicks = 0;
+                this.prevAutoChargeTicks = 0;
+            }
+        }
+
         // server ticks
         if (!this.self.level().isClientSide() && this.self.level() instanceof ServerLevel serverLevel) {
             // for golden ratio
@@ -347,6 +372,23 @@ public class SpinGeneralPowers extends GeneralPowers {
                 if (isBallSpinning() && !isHoldingWreckingBallSpecifically()) {
                     GoldenRatioClient.tick(player);
                     syncGoldenRatioClient(GoldenRatioClient.hasScannedEntity());
+                } else {
+                    GoldenRatioClient.clear();
+                    syncGoldenRatioClient(false);
+                }
+            }
+            // auto charge
+            if (isPacketPlayer() && this.self instanceof Player player) {
+                if (isBallSpinning() && !isHoldingWreckingBallSpecifically()) {
+                    GoldenRatioClient.tick(player);
+                    boolean autoCharged = this.autoChargeTicks >= RATIO_AUTO_CHARGE_REQ;
+                    syncGoldenRatioClient(GoldenRatioClient.hasScannedEntity() || autoCharged);
+                    GoldenRatioClient.setAutoChargeState(
+                            this.prevAutoChargeTicks,
+                            this.autoChargeTicks,
+                            RATIO_AUTO_CHARGE_REQ,
+                            this.goldenRatioActive
+                    );
                 } else {
                     GoldenRatioClient.clear();
                     syncGoldenRatioClient(false);

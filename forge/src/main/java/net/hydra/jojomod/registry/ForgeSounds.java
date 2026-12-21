@@ -163,6 +163,10 @@ public class ForgeSounds {
             register(ModSounds.GENTLY_WEEPS, ModSounds.GENTLY_WEEPS_ID);
     public static final RegistryObject<SoundEvent> DING_EVENT =
             register(ModSounds.DING, ModSounds.DING_ID);
+    public static final RegistryObject<SoundEvent> SEX_PISTOLS_DESELECT_EVENT =
+            register(ModSounds.SEX_PISTOLS_DESELECT, ModSounds.SEX_PISTOLS_DESELECT_ID);
+    public static final RegistryObject<SoundEvent> SEX_PISTOLS_SELECT_EVENT =
+            register(ModSounds.SEX_PISTOLS_SELECT, ModSounds.SEX_PISTOLS_SELECT_ID);
     public static final RegistryObject<SoundEvent> BANISH_EVENT =
             register(ModSounds.BANISH, ModSounds.BANISH_ID);
     public static final RegistryObject<SoundEvent> IRON_BALL_BOUNCE_EVENT =
