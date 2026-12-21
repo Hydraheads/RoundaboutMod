@@ -555,9 +555,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         Vec3 targetPos;
 
         if (instandtargeting() && standTargetPos != null) {
-
             targetPos = standTargetPos;
-
         } else if (this.isHoldingSneak()) {
 
 
@@ -622,7 +620,6 @@ public class PowersPlanetWaves extends NewDashPreset {
             S2CPacketUtil.sendCooldownSyncPacket(sp, PowerIndex.SKILL_1,
                     ClientNetworking.getAppropriateConfig().PlanetWavesSettings.meteorshowerCooldown);
         }
-        syncStandMode();
     }
 
     public boolean checkIfThePingIsNotInTheAir(BlockPos bpos, BlockState bState){
