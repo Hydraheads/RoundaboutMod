@@ -140,7 +140,7 @@ public class PowersSexPistols extends NewDashPreset {
                 tryIntPower(CLIENT_SYNC_ADD_TARGET, true, id);
                 tryIntPowerPacket(CLIENT_SYNC_ADD_TARGET, id);
                 if(this.isClient()) {
-                    this.self.playSound(ModSounds.JUSTICE_SELECT_EVENT, 1F, 0.8F);
+                    this.self.playSound(ModSounds.SEX_PISTOLS_SELECT_EVENT, 1F, 0.8F);
                 }
             }
         }
@@ -211,7 +211,7 @@ public class PowersSexPistols extends NewDashPreset {
                     tryIntPower(CLIENT_SYNC_REMOVE_TARGET, true, LE.getId());
                     tryIntPowerPacket(CLIENT_SYNC_REMOVE_TARGET, LE.getId());
                     if(this.isClient()) {
-                        this.self.playSound(ModSounds.JUSTICE_SELECT_ATTACK_EVENT, 1F, 0.8F);
+                        this.self.playSound(ModSounds.SEX_PISTOLS_DESELECT_EVENT, 1F, 0.8F);
                     }
                 }
             }
