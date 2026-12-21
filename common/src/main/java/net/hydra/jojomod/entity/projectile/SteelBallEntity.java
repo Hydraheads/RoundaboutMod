@@ -1,5 +1,6 @@
 package net.hydra.jojomod.entity.projectile;
 
+import net.hydra.jojomod.access.IMob;
 import net.hydra.jojomod.access.IPowersPlayer;
 import net.hydra.jojomod.access.ISuperThrownAbstractArrow;
 import net.hydra.jojomod.block.ClimbingWireBlock;
@@ -15,12 +16,15 @@ import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.SpinUser;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.SteelBallItem;
+import net.hydra.jojomod.particles.ColorParticleOptions;
 import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -31,12 +35,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.animal.Bee;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -53,6 +58,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.*;
+import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -145,6 +151,19 @@ public class SteelBallEntity extends AbstractArrow {
     // for golden ratio
     private boolean goldenRatio = false;
 
+    // for earth impact
+    // unfortunately rkinda required to be a ynced data type because of the cobweb on the ball effect
+    private static final EntityDataAccessor<Boolean> DATA_HAS_COBWEB =
+            SynchedEntityData.defineId(SteelBallEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_EARTH_CARVING =
+            SynchedEntityData.defineId(SteelBallEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final int EARTH_CLOUD_DURATION = 100;
+    private static final float EARTH_CLOUD_RADIUS = 3.0F;
+    private static final int COBWEB_SLOW_TICKS = 100;
+    private static final int COBWEB_SLOW_AMPLIFIER = 3;
+    private boolean earthImpactRockUsed = false;
+    private boolean wasInWater = false;
+
 
     public SteelBallEntity(EntityType<? extends SteelBallEntity> type, Level level) {
         super(type, level);
@@ -180,6 +199,8 @@ public class SteelBallEntity extends AbstractArrow {
         this.entityData.define(DATA_THROW_TYPE, SpinGeneralPowers.THROW_STRAIGHT);
         this.entityData.define(DATA_BOOMERANG_PHASE, (byte) 0);
         this.entityData.define(DATA_THROW_CONFIG, 0);
+        this.entityData.define(DATA_HAS_COBWEB, false);
+        this.entityData.define(DATA_EARTH_CARVING, false);
     }
 
     // used for wrecking ball
@@ -191,6 +212,10 @@ public class SteelBallEntity extends AbstractArrow {
     public void tick() {
         if (isTechnicianMode()) {
             tickTechnicianBall();
+            return;
+        }
+        if (isEarthCarving()) {
+            tickEarthCarving();
             return;
         }
         Entity owner = this.getOwner();
@@ -271,6 +296,17 @@ public class SteelBallEntity extends AbstractArrow {
         }
 
         super.tick();
+
+        if (!this.level().isClientSide && isEarthImpactEnabled() && !(this.dealtDamage || this.isNoPhysics())) {
+            tickEarthImpactPassThrough();
+        }
+        if (this.level().isClientSide && this.hasCobweb() && this.tickCount % 2 == 0) {
+            this.level().addParticle(
+                    new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COBWEB.defaultBlockState()),
+                    this.getX(), this.getY(), this.getZ(),
+                    0.0D, 0.0D, 0.0D
+            );
+        }
 
         if (!this.level().isClientSide && isSpiral && !(this.dealtDamage || this.isNoPhysics())) {
             AABB aoeBox = this.getBoundingBox().inflate(0.6D);
@@ -354,6 +390,10 @@ public class SteelBallEntity extends AbstractArrow {
             }
             return;
         }
+        if (isEarthCarving()) {
+            return;
+        }
+
         this.playSound(ModSounds.HARPOON_GROUND_EVENT, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
 
         if (!this.level().isClientSide && isReconstructingThrowEnabled() && this.level().getBlockState(hitResult.getBlockPos()).is(BlockTags.LOGS)) {
@@ -370,6 +410,10 @@ public class SteelBallEntity extends AbstractArrow {
                 this.dealtDamage = true;
                 return;
             }
+        }
+
+        if (isEarthImpactEnabled() && handleEarthImpactBlock(hitResult)) {
+            return;
         }
 
         if (getFlightThrowType() != SpinGeneralPowers.THROW_STRAIGHT || bounceCount >= MAX_BOUNCES) {
@@ -484,6 +528,9 @@ public class SteelBallEntity extends AbstractArrow {
             if (!isSpiral && !isBoomerang) {
                 this.setDeltaMovement(this.getDeltaMovement().multiply(-0.01D, -0.1D, -0.01D));
             }
+            if (!this.level().isClientSide && this.hasCobweb() && target instanceof LivingEntity livingTarget) {
+                applyCobwebNet(livingTarget);
+            }
             return;
         }
 
@@ -515,6 +562,9 @@ public class SteelBallEntity extends AbstractArrow {
         if (target.hurt(source, damage)) {
             if (target.getType() == EntityType.ENDERMAN) {
                 return;
+            }
+            if (!this.level().isClientSide && this.hasCobweb() && target instanceof LivingEntity livingTarget) {
+                applyCobwebNet(livingTarget);
             }
             if (!this.level().isClientSide && owner instanceof Player player
                     && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spinPowers) {
@@ -823,7 +873,7 @@ public class SteelBallEntity extends AbstractArrow {
 
     private void processWallShotgun(BlockPos pos, BlockState state, Direction face, Entity owner) {
         if (state.isAir() || state.canBeReplaced()) {
-            retractTechnicianBall();
+            finishWallCarving();
             return;
         }
 
@@ -852,14 +902,16 @@ public class SteelBallEntity extends AbstractArrow {
         if (this.wallChargeTicks >= WALL_CHARGE_TICKS) {
             clearBreakProgress();
             fireWallShotgunBlast(pos, state, outNormal, owner);
-            retractTechnicianBall();
+            finishWallCarving();
         }
     }
 
     // TAKE THIS STROHEIM!!!!! WALL BLAST!!!!!
     private void fireWallShotgunBlast(BlockPos pos, BlockState state, Vec3 outNormal, Entity owner) {
-        Vec3 spawnOrigin = this.position().add(outNormal.scale(0.3D));
+        fireWallShotgunBlast(pos, state, outNormal, owner, this.position().add(outNormal.scale(0.3D)));
+    }
 
+    private void fireWallShotgunBlast(BlockPos pos, BlockState state, Vec3 outNormal, Entity owner, Vec3 spawnOrigin) {
         for (int i = 0; i < WALL_BALL_COUNT; i++) {
             CarvedBallEntity miniBall = new CarvedBallEntity(this.level(), owner, state);
             miniBall.setPos(spawnOrigin.x, spawnOrigin.y, spawnOrigin.z);
@@ -1788,6 +1840,345 @@ public class SteelBallEntity extends AbstractArrow {
 
     // golden ratio end
 
+    // for earth impact start
+
+    public boolean hasCobweb() {
+        return this.entityData.get(DATA_HAS_COBWEB);
+    }
+
+    public void setHasCobweb(boolean hasCobweb) {
+        this.entityData.set(DATA_HAS_COBWEB, hasCobweb);
+    }
+
+    // WHY DON'T YOU HAVE A STONE CHECK MOJANG
+    private static boolean isRockBlock(BlockState state) {
+        return state.is(BlockTags.BASE_STONE_OVERWORLD)
+                || state.is(BlockTags.BASE_STONE_NETHER)
+                || state.is(BlockTags.STONE_BRICKS)
+                || state.is(BlockTags.TERRACOTTA)
+                || state.is(Blocks.COBBLESTONE)
+                || state.is(Blocks.MOSSY_COBBLESTONE)
+                || state.is(Blocks.COBBLED_DEEPSLATE)
+                || state.is(Blocks.SANDSTONE)
+                || state.is(Blocks.RED_SANDSTONE)
+                || state.is(Blocks.END_STONE)
+                || state.is(Blocks.SMOOTH_BASALT)
+                || state.is(Blocks.CALCITE)
+                || state.is(Blocks.DRIPSTONE_BLOCK)
+                || state.is(Blocks.POINTED_DRIPSTONE);
+    }
+
+    public boolean isEarthCarving() {
+        return this.entityData.get(DATA_EARTH_CARVING);
+    }
+
+    private boolean handleEarthImpactBlock(BlockHitResult hitResult) {
+        BlockPos hitPos = hitResult.getBlockPos();
+        BlockState hitState = this.level().getBlockState(hitPos);
+
+        if (isRockBlock(hitState) && !this.earthImpactRockUsed) {
+            startEarthCarving(hitResult);
+            return true;
+        }
+
+        if (!this.level().isClientSide && (hitState.is(BlockTags.DIRT) || hitState.is(BlockTags.SAND))) {
+            Vec3 outNormal = Vec3.atLowerCornerOf(hitResult.getDirection().getNormal());
+            Vec3 spawnOrigin = hitResult.getLocation().add(outNormal.scale(0.3D));
+            spawnVisionCloud(spawnOrigin, hitState, false);
+        }
+        return false;
+    }
+
+    private void startEarthCarving(BlockHitResult hitResult) {
+        BlockPos hitPos = hitResult.getBlockPos().immutable();
+        Direction hitFace = hitResult.getDirection();
+
+        this.earthImpactRockUsed = true;
+        this.anchoredBlockPos = hitPos;
+        this.entityData.set(DATA_ANCHORED_FACE, hitFace);
+        this.entityData.set(DATA_EARTH_CARVING, true);
+        this.setDeltaMovement(Vec3.ZERO);
+        this.setNoGravity(true);
+        this.setNoPhysics(false);
+        this.inGround = false;
+        this.wallChargeTicks = 0;
+        this.lastBreakStage = -1;
+
+        Vec3 hitLoc = hitResult.getLocation();
+        Vec3 normalOffset = Vec3.atLowerCornerOf(hitFace.getNormal()).scale(0.05D);
+        this.setPos(hitLoc.x + normalOffset.x, hitLoc.y + normalOffset.y, hitLoc.z + normalOffset.z);
+
+        this.playSound(ModSounds.HARPOON_GROUND_EVENT, 1.4F, 0.85F);
+        if (!this.level().isClientSide) {
+            this.level().gameEvent(this, GameEvent.HIT_GROUND, this.blockPosition());
+        }
+    }
+
+    private void tickEarthCarving() {
+        Entity owner = this.getOwner();
+        this.xo = this.getX();
+        this.yo = this.getY();
+        this.zo = this.getZ();
+        this.tickCount++;
+        this.setNoGravity(true);
+        this.setDeltaMovement(Vec3.ZERO);
+
+        if (!this.level().isClientSide) {
+            if (this.anchoredBlockPos == null || owner == null || !owner.isAlive() || this.distanceToSqr(owner) > 4096.0D) {
+                finishWallCarving();
+                return;
+            }
+            BlockState state = this.level().getBlockState(this.anchoredBlockPos);
+            processWallShotgun(this.anchoredBlockPos, state, getAnchoredFace(), owner);
+        }
+    }
+
+    private void finishWallCarving() {
+        if (isTechnicianMode()) {
+            retractTechnicianBall();
+            return;
+        }
+        this.entityData.set(DATA_EARTH_CARVING, false);
+        clearBreakProgress();
+        this.anchoredBlockPos = null;
+        this.wallChargeTicks = 0;
+        if (getFlightThrowType() == SpinGeneralPowers.THROW_BOOMERANG) {
+            this.boomerangWallReset = true;
+            this.setBoomerangPhase((byte) 2);
+        }
+        this.dealtDamage = true;
+        this.setNoPhysics(true);
+        this.setNoGravity(true);
+        this.inGround = false;
+    }
+
+    private void tickEarthImpactPassThrough() {
+        Vec3 prevPos = new Vec3(this.xo, this.yo, this.zo);
+        Vec3 currPos = this.position();
+
+        BlockHitResult waterHit = this.level().clip(new ClipContext(
+                prevPos, currPos, ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, this
+        ));
+        boolean enteredWater = false;
+        Vec3 vaporPos = currPos;
+        if (waterHit.getType() == HitResult.Type.BLOCK
+                && this.level().getFluidState(waterHit.getBlockPos()).is(FluidTags.WATER)) {
+            enteredWater = !this.wasInWater;
+            vaporPos = waterHit.getLocation();
+            this.wasInWater = true;
+        } else {
+            boolean inWaterNow = this.isInWater() || this.level().getFluidState(this.blockPosition()).is(FluidTags.WATER);
+            if (inWaterNow && !this.wasInWater) {
+                enteredWater = true;
+            }
+            this.wasInWater = inWaterNow;
+        }
+        if (enteredWater) {
+            spawnVisionCloud(vaporPos, Blocks.WATER.defaultBlockState(), true);
+        }
+
+        if (!this.hasCobweb() && this.level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)) {
+            AABB sweep = prevPos.distanceToSqr(currPos) > 64.0D
+                    ? this.getBoundingBox().inflate(0.2D)
+                    : this.getBoundingBox().expandTowards(this.xo - this.getX(), this.yo - this.getY(), this.zo - this.getZ()).inflate(0.1D);
+            Entity owner = this.getOwner();
+
+            for (BlockPos pos : BlockPos.betweenClosed(
+                    Mth.floor(sweep.minX), Mth.floor(sweep.minY), Mth.floor(sweep.minZ),
+                    Mth.floor(sweep.maxX), Mth.floor(sweep.maxY), Mth.floor(sweep.maxZ))) {
+                BlockState state = this.level().getBlockState(pos);
+                if (!state.is(Blocks.COBWEB)) {
+                    continue;
+                }
+                BlockPos immutable = pos.immutable();
+                if (owner instanceof Player player
+                        && !MainUtil.canPlaceOnClaim(player, new BlockHitResult(Vec3.atCenterOf(immutable), Direction.UP, immutable, false))) {
+                    continue;
+                }
+                this.level().setBlock(immutable, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                this.level().gameEvent(this, GameEvent.BLOCK_DESTROY, immutable);
+                this.setHasCobweb(true);
+                this.level().playSound(null, immutable, SoundEvents.WOOL_BREAK, SoundSource.BLOCKS, 1.0F, 0.9F);
+                if (this.level() instanceof ServerLevel) {
+                    sendParticlesIfPossible(this, this.level(),
+                            new BlockParticleOption(ParticleTypes.BLOCK, state),
+                            immutable.getX() + 0.5D, immutable.getY() + 0.5D, immutable.getZ() + 0.5D,
+                            10, 0.25D, 0.25D, 0.25D, 0.08D);
+                }
+                break;
+            }
+        }
+    }
+
+    private void spawnVisionCloud(Vec3 pos, BlockState state, boolean isWater) {
+        int hexColor = state.is(BlockTags.SAND)
+                ? (state.is(Blocks.RED_SAND) ? 0xBF6636 : 0xDBCC8F)
+                : 0x8C6942;
+        ParticleOptions cloudParticle = isWater
+                ? ParticleTypes.CAMPFIRE_COSY_SMOKE
+                : ColorParticleOptions.fromPackedColor(ModParticles.PURPLE_HAZE_SMOKE, hexColor);
+
+        if (this.level() instanceof ServerLevel) {
+            if (isWater) {
+                sendParticlesIfPossible(this, this.level(), ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                        pos.x, pos.y + 0.6D, pos.z,
+                        22, 1.1D, 0.8D, 1.1D, 0.01D);
+                sendParticlesIfPossible(this, this.level(), ParticleTypes.SPLASH,
+                        pos.x, pos.y + 0.2D, pos.z,
+                        18, 0.9D, 0.3D, 0.9D, 0.15D);
+            } else {
+                sendParticlesIfPossible(this, this.level(), cloudParticle,
+                        pos.x, pos.y + 0.9D, pos.z,
+                        35, 1.3D, 0.9D, 1.3D, 0.02D);
+                sendParticlesIfPossible(this, this.level(), new BlockParticleOption(ParticleTypes.BLOCK, state),
+                        pos.x, pos.y + 0.2D, pos.z,
+                        20, 0.8D, 0.3D, 0.8D, 0.18D);
+            }
+        }
+
+        if (isWater) {
+            this.level().playSound(null, pos.x, pos.y, pos.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.9F, 1.1F);
+            this.level().playSound(null, pos.x, pos.y, pos.z, SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 0.8F, 1.2F);
+        } else {
+            this.level().playSound(null, pos.x, pos.y, pos.z, state.getSoundType().getBreakSound(), SoundSource.BLOCKS, 1.2F, 0.75F);
+        }
+
+        double cloudY = pos.y + (isWater ? 0.5D : 1.0D);
+        // this is basically the thing that lingering potions and stuff use
+        AreaEffectCloud cloud = new AreaEffectCloud(this.level(), pos.x, cloudY, pos.z) {
+            @Override
+            public void tick() {
+                super.tick();
+                if (this.level().isClientSide || this.isRemoved()) {
+                    return;
+                }
+
+                float currentRadius;
+                if (this.tickCount < 8) {
+                    currentRadius = Mth.lerp(this.tickCount / 8.0F, 1.0F, EARTH_CLOUD_RADIUS);
+                } else if (this.tickCount > EARTH_CLOUD_DURATION - 25) {
+                    float fade = (EARTH_CLOUD_DURATION - this.tickCount) / 25.0F;
+                    currentRadius = Math.max(0.5F, EARTH_CLOUD_RADIUS * fade);
+                } else {
+                    currentRadius = EARTH_CLOUD_RADIUS;
+                }
+
+                spawnCloudSphereParticles(this, cloudParticle, currentRadius);
+
+                if (this.tickCount % 5 == 0) {
+                    applyCloudEffects(this, currentRadius, isWater);
+                }
+            }
+        };
+
+        if (this.getOwner() instanceof LivingEntity livingOwner) {
+            cloud.setOwner(livingOwner);
+        }
+        cloud.setRadius(0.0F);
+        cloud.setDuration(EARTH_CLOUD_DURATION);
+        cloud.setWaitTime(0);
+        cloud.setRadiusOnUse(0.0F);
+        cloud.setDurationOnUse(0);
+        cloud.setRadiusPerTick(0.0F);
+        this.level().addFreshEntity(cloud);
+    }
+
+    // stolen from purple haze cloud
+    private static void spawnCloudSphereParticles(AreaEffectCloud cloud, ParticleOptions options, float range) {
+        if (!(cloud.level() instanceof ServerLevel)) {
+            return;
+        }
+
+        RandomSource random = cloud.level().getRandom();
+        double cx = cloud.getX();
+        double cy = cloud.getY();
+        double cz = cloud.getZ();
+        double radius = Math.max(range * 0.95D, 0.5D);
+
+        // interior
+        int interiorTarget = 20;
+        int maxAttempts = interiorTarget * 3;
+        int spawned = 0;
+        int attempts = 0;
+        while (spawned < interiorTarget && attempts < maxAttempts) {
+            attempts++;
+            double dx = (random.nextDouble() * 2.0D - 1.0D) * radius;
+            double dy = (random.nextDouble() * 2.0D - 1.0D) * radius;
+            double dz = (random.nextDouble() * 2.0D - 1.0D) * radius;
+            if (dx * dx + dy * dy + dz * dz > radius * radius) {
+                continue;
+            }
+            sendParticlesIfPossible(cloud, cloud.level(), options,
+                    cx + dx, cy + dy, cz + dz,
+                    1, 0.0D, 0.0D, 0.0D, 0.01D);
+            spawned++;
+        }
+
+        // exterior shell
+        int borderCount = (int) (12 + range * 4);
+        for (int i = 0; i < borderCount; i++) {
+            double y = random.nextDouble() * 2.0D - 1.0D;
+            double theta = random.nextDouble() * Math.PI * 2.0D;
+            double ring = Math.sqrt(1.0D - y * y);
+            double r = radius * (0.9D + random.nextDouble() * 0.1D);
+
+            double dx = Math.cos(theta) * ring * r;
+            double dy = y * r;
+            double dz = Math.sin(theta) * ring * r;
+
+            sendParticlesIfPossible(cloud, cloud.level(), options,
+                    cx + dx, cy + dy, cz + dz,
+                    1, 0.0D, 0.0D, 0.0D, 0.0D);
+        }
+    }
+
+    private static void applyCloudEffects(AreaEffectCloud cloud, float range, boolean isWater) {
+        double r = range * 0.95D;
+        double r2 = r * r;
+        AABB box = new AABB(cloud.position(), cloud.position()).inflate(range);
+
+        for (LivingEntity living : cloud.level().getEntitiesOfClass(LivingEntity.class, box)) {
+            if (!living.isAlive() || living.isSpectator()) {
+                continue;
+            }
+            double dx = living.getX() - cloud.getX();
+            double dy = (living.getY() + living.getBbHeight() * 0.5D) - cloud.getY();
+            double dz = living.getZ() - cloud.getZ();
+            if (dx * dx + dy * dy + dz * dz > r2) {
+                continue;
+            }
+            if (PowerTypes.isInADifferentExistence(cloud, living)) {
+                continue;
+            }
+
+            living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 30, 0, false, false, true));
+            // TODO: see if i can make this true invis like metallica or achtung baby
+            living.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 30, 0, false, false, false));
+
+            if (!isWater && living instanceof Mob mob) {
+                ((IMob) mob).roundabout$setConfusionTicks(5);
+            }
+        }
+    }
+
+    private void applyCobwebNet(LivingEntity target) {
+        this.setHasCobweb(false);
+        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, COBWEB_SLOW_TICKS, COBWEB_SLOW_AMPLIFIER));
+        Vec3 v = target.getDeltaMovement();
+        target.setDeltaMovement(v.x * 0.2D, Math.min(v.y, 0.05D), v.z * 0.2D);
+        target.hurtMarked = true;
+
+        this.level().playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.WOOL_BREAK, SoundSource.PLAYERS, 1.2F, 0.8F);
+        if (this.level() instanceof ServerLevel) {
+            sendParticlesIfPossible(this, this.level(),
+                    new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COBWEB.defaultBlockState()),
+                    target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(),
+                    18, target.getBbWidth() * 0.4D, target.getBbHeight() * 0.35D, target.getBbWidth() * 0.4D, 0.08D);
+        }
+    }
+
+    // for earth impact end
+
     @Override
     protected ItemStack getPickupItem() {
         return this.steelBallItem.isEmpty() ? ItemStack.EMPTY : this.steelBallItem.copy();
@@ -1811,6 +2202,9 @@ public class SteelBallEntity extends AbstractArrow {
             }
             return;
         }
+        if (isEarthCarving()) {
+            return;
+        }
         if (this.ownedBy(player) || this.getOwner() == null) {
             super.playerTouch(player);
         }
@@ -1827,6 +2221,9 @@ public class SteelBallEntity extends AbstractArrow {
         this.setThrowType(tag.getByte("ThrowType"));
         this.setThrowConfigMask(tag.getInt("ThrowConfig"));
         this.billiardPowerStacks = tag.getInt("BilliardPowerStacks");
+        this.setHasCobweb(tag.getBoolean("HasCobweb"));
+        this.earthImpactRockUsed = tag.getBoolean("EarthImpactRockUsed");
+        this.wasInWater = tag.getBoolean("WasInWater");
     }
 
     @Override
@@ -1840,6 +2237,9 @@ public class SteelBallEntity extends AbstractArrow {
         tag.putByte("ThrowType", this.getThrowType());
         tag.putInt("ThrowConfig", this.getThrowConfigMask());
         tag.putInt("BilliardPowerStacks", this.billiardPowerStacks);
+        tag.putBoolean("HasCobweb", this.hasCobweb());
+        tag.putBoolean("EarthImpactRockUsed", this.earthImpactRockUsed);
+        tag.putBoolean("WasInWater", this.wasInWater);
     }
 
     @Override
