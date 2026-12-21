@@ -1,5 +1,6 @@
 package net.hydra.jojomod.entity.projectile;
 
+import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IAbstractArrowAccess;
 import net.hydra.jojomod.access.IEnderMan;
 import net.hydra.jojomod.access.IProjectileAccess;
@@ -14,11 +15,11 @@ import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersGoldExperience;
 import net.hydra.jojomod.stand.powers.PowersKillerQueen;
+import net.hydra.jojomod.util.DebugParticles;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
 import net.hydra.jojomod.util.TrailData;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -27,6 +28,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -41,10 +43,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEntity {
     private final TrailData trailData = new TrailData(16, new Vec3(0, 0.1, 0), 12);
@@ -191,6 +189,8 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
 
     public boolean isHattan = false;
     public boolean isKillerQueen = false;
+    public boolean isSexBulletShoot = true;
+    public boolean isSexBulletRedirected = false;
     public float manhattanDamage = 0.0F;
     public float manhattanStandDamage = 0.0F;
 
@@ -240,6 +240,21 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
             }
 
             float damage = getBulletDamage();
+
+            if (!isSexBulletRedirected && isSexBulletShoot) {
+                float bodyYrot = livingEntity.getYRot() % 360;
+
+                Vec3 lookingDir = new Vec3(
+                        Mth.sin(bodyYrot * ((float) Math.PI / 180)),
+                        0,
+                        -Mth.cos(bodyYrot * ((float) Math.PI / 180))
+                ).normalize().scale(-1); // took from purple strangle
+
+                Vec3 bulletPositioning = livingEntity.getPosition(1).subtract(getPosition(1)).normalize();
+
+                if (lookingDir.distanceTo(bulletPositioning) < 0.6) { damage *= 4; }
+            }
+
             float damageManhattan = this.manhattanDamage;
 
             boolean sniperGood = false;
