@@ -187,7 +187,7 @@ public class PowersBadCompany extends NewDashPreset {
     public int getAvailableTanks() {return getMaxTanks() - (getCreative() ? 0 : killedTanks); }
     public int getAvailableHelicopter() { return getMaxHelicopter() - (getCreative() ? 0 : killedPlanes); }
 
-    public static int getMaximunTroopLimit() {return 25;} // possible config
+    public static int getMaximunTroopLimit() {return 25;} // possible config, note: make sure it is at least 11 cause leveling
 
     public static int getInfantryMenBundleLevel() {return 2;}
     public static int getShrankTrapLevel() {return 2;}
@@ -200,9 +200,6 @@ public class PowersBadCompany extends NewDashPreset {
     }
     public boolean TankIsLocked() { return !canExecuteMoveWithLevel(getTankLevel()); }
     public boolean PlaneIsLocked() { return !canExecuteMoveWithLevel(getPlaneLevel()); }
-    public boolean canUsePlane() {
-        return canExecuteMoveWithLevel(getPlaneLevel());
-    }
 
     public int getTroopLimit() {
         if (!ClientNetworking.getAppropriateConfig().standLevelingSettings.enableStandLeveling) {
@@ -764,7 +761,7 @@ public class PowersBadCompany extends NewDashPreset {
                         break;
                     }
                 }
-                
+
                 if (isTroopCheck) {
                     double rot = (this.getSelf().getYHeadRot() % 360);
                     troop.setMarchForwards(rot);
@@ -872,10 +869,15 @@ public class PowersBadCompany extends NewDashPreset {
 
     private void addTroop(BCTroop troop) {
         troop.setUser(self);
+        Vec3 targetPos = self.getPosition(1);
+
+        if (troop instanceof BCPlane) {
+            targetPos = self.getEyePosition();
+        }
         troop.absMoveTo(
-                self.getPosition(1).x,
-                self.getPosition(1).y,
-                self.getPosition(1).z
+                targetPos.x,
+                targetPos.y,
+                targetPos.z
         );
         troop.setYRot(self.getYRot());
         self.level().addFreshEntity(troop);

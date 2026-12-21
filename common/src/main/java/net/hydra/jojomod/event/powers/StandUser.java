@@ -56,6 +56,8 @@ public interface StandUser {
     void roundabout$updateStandOutPosition(FollowingStandEntity passenger);
     void roundabout$setHeat(int e);
     int roundabout$getHeat();
+    int roundabout$getPressure();
+    void roundabout$setPressure(int pressure);
     void roundabout$setExplosionInflation(int e);
     int roundabout$getExplosionInflation();
 

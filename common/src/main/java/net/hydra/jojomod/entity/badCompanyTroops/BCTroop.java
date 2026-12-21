@@ -190,7 +190,7 @@ public class BCTroop extends MultipleTypeStand {
     }
 
     protected float getGoToPositionSpeed() { return 1.45f; }
-    protected float getMarchSpeedModifier() { return 0.75f; }
+    protected float getMarchSpeedModifier() { return 0.85f; }
     protected int getDirectionToWalkTicks() { return 30; }
 
     protected void tickTargetUpdate() {

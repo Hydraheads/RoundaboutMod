@@ -248,14 +248,11 @@ public class BCSoldier extends BCTroop {
     }
 
     public SoundEvent getFireSound() {
-        //if (getBundle()) { return ModSounds.BC_BUNDLE_SHOT_EVENT; }
         return ModSounds.BC_SOLDIER_SHOT_EVENT;
     }
 
     public float getFireSoundVolume() {
-        if (getBundle()) {
-            //return 0.2F;
-        }
+
         return 4.5F + (getRandom().nextFloat()*0.5F);
     }
 
@@ -269,17 +266,11 @@ public class BCSoldier extends BCTroop {
 
     public float getFireSoundPitch() {
         return 1f;
-        //Random random = new Random();
-        //return random.nextFloat(1.7F - 1.5F) + 1.5F;
     }
 
     protected int getRechargeTime() {
         return 50 + (getBundle() ? 50 : 0);
     }
 
-
     public int shootingTicks = 0;
-
-
-
 }
