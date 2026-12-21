@@ -265,7 +265,7 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
                 }
             } else {
                 if (getPrepTime() <= 1) {
-                    setDeltaMovement(this.getDeltaMovement().scale(0.1));
+                    setDeltaMovement(this.getDeltaMovement().scale(0.025));
                 }
             }
         }
