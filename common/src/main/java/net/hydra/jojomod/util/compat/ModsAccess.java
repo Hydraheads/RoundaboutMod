@@ -16,14 +16,21 @@ public class ModsAccess {
         modListAcessor = modlist;
     }
 
-    public <T> Optional<T> runIfInstalled(MODS mod, Supplier<Supplier<T>> toRun) {
+    public static boolean isLoaded(MODS mod) {
+        if (modListAcessor == null) {
+            return false;
+        }
+        return modListAcessor.isLoaded(mod.value);
+    }
+
+    public static <T> Optional<T> runIfInstalled(MODS mod, Supplier<Supplier<T>> toRun) {
         if (modListAcessor != null) {
             return modListAcessor.runIfInstalled(mod, toRun);
         }
         return Optional.empty();
     }
 
-    public void executeIfInstalled(MODS mod, Supplier<Runnable> toExecute) {
+    public static  void executeIfInstalled(MODS mod, Supplier<Runnable> toExecute) {
         modListAcessor.executeIfInstalled(mod, toExecute);
     }
 }

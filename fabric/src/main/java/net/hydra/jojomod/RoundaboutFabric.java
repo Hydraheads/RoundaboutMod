@@ -16,6 +16,8 @@ import net.hydra.jojomod.networking.FabricJJFNetworking;
 import net.hydra.jojomod.particles.FabricParticles;
 import net.hydra.jojomod.registry.*;
 import net.hydra.jojomod.sound.ModSounds;
+import net.hydra.jojomod.util.compat.MODS;
+import net.hydra.jojomod.util.compat.ModsAccess;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.hydra.jojomod.world.FabricGamerules;
 import net.hydra.jojomod.world.gen.ModWorldGeneration;
@@ -61,6 +63,8 @@ public class RoundaboutFabric implements ModInitializer {
                 "roundabout-block_blacklist"
         );
          **/
+
+        ModsAccess.setModListAcessor(new ModListFabric());
 
         FabricLootTables.modifyLootTables();
 

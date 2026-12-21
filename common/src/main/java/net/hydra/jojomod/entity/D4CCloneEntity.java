@@ -1102,14 +1102,25 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
     /** Building Code ends here*/
 
 
-    /** Mining Code, this is going to be particularly hard because pathfinding is really really awful with the conditions
+    /** Mining Code, this was particularly hard because pathfinding is really really awful with the conditions
      * present for a mob mining*/
 
     private BlockPos miningTarget;
     private float miningProgress;
+    private int miningSwingCooldown;
 
+    private int miningScanCooldown;
+    private int miningScanCurrentPoint;
+    private int miningScanTotalBlocks;
+    private BlockPos miningBestTarget;
+    private ItemEntity miningDropTarget;
 
-    private static final int MINING_SCAN_DELAY = 40;
+    private boolean miningPathStarted;
+    private boolean miningDropPathStarted;
+    private ItemEntity miningDropFailedItem;
+    private int miningDropRetryCooldown;
+
+    private static final int MINING_SCAN_DELAY = 8;
 
     private float getMiningProgress(BlockPos pos, BlockState state) {
         float hardness = state.getDestroySpeed(level(), pos);
@@ -1121,19 +1132,14 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         ItemStack tool = getMainHandItem();
 
         float speed = tool.isEmpty() ? 1.0F : tool.getDestroySpeed(state);
-
-        // Efficiency
         int efficiency = EnchantmentHelper.getBlockEfficiency(this);
 
         if (efficiency > 0 && speed > 1.0F) {
             speed += efficiency * efficiency + 1;
         }
-
-        // Haste
         if (hasEffect(MobEffects.DIG_SPEED)) {
             speed *= 1.0F + (getEffect(MobEffects.DIG_SPEED).getAmplifier() + 1) * 0.2F;
         }
-
         if (hasEffect(MobEffects.DIG_SLOWDOWN)) {
             int amplifier = getEffect(MobEffects.DIG_SLOWDOWN).getAmplifier();
 
@@ -1144,13 +1150,10 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
                 default -> 0.00081F;
             };
         }
-
-        // Underwater mining penalty, unless the clone has Aqua Affinity.
         if (isEyeInFluid(FluidTags.WATER)
                 && !EnchantmentHelper.hasAquaAffinity(this)) {
             speed /= 5.0F;
         }
-
         if (!onGround()) {
             speed /= 5.0F;
         }
@@ -1159,6 +1162,99 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
                 || tool.isCorrectToolForDrops(state);
 
         return speed / hardness / (correctTool ? 30.0F : 100.0F);
+    }
+    private boolean tickMiningDrops() {
+        if (miningDropRetryCooldown > 0) {
+            miningDropRetryCooldown--;
+
+            if (miningDropRetryCooldown == 0) {
+                miningDropFailedItem = null;
+            }
+        }
+
+        if (miningDropTarget != null) {
+            if (!miningDropTarget.isAlive()
+                    || miningDropTarget.getItem().isEmpty()) {
+                miningDropTarget = null;
+                miningDropPathStarted = false;
+                return false;
+            }
+
+            if (distanceToSqr(miningDropTarget) <= 2.25D) {
+                ItemEntity item = miningDropTarget;
+
+                touch(item);
+
+                getNavigation().stop();
+                miningDropTarget = null;
+                miningDropPathStarted = false;
+
+                if (item.isAlive() && !item.getItem().isEmpty()) {
+                    miningDropFailedItem = item;
+                    miningDropRetryCooldown = 20;
+                }
+
+                return false;
+            }
+
+            // The previous path ended without reaching pickup range.
+            if (miningDropPathStarted && getNavigation().isDone()) {
+                miningDropFailedItem = miningDropTarget;
+                miningDropRetryCooldown = 20;
+
+                miningDropTarget = null;
+                miningDropPathStarted = false;
+                return false;
+            }
+
+            if (!miningDropPathStarted) {
+                Path path = getNavigation().createPath(
+                        miningDropTarget.blockPosition(), 0
+                );
+
+                if (path == null || !path.canReach()) {
+                    miningDropFailedItem = miningDropTarget;
+                    miningDropRetryCooldown = 20;
+
+                    miningDropTarget = null;
+                    return false;
+                }
+
+                getNavigation().moveTo(path, 1.0D);
+                miningDropPathStarted = true;
+            }
+
+            return true;
+        }
+
+        List<ItemEntity> items = level().getEntitiesOfClass(
+                ItemEntity.class,
+                getBoundingBox().inflate(12.0D),
+                item -> item.isAlive()
+                        && !item.hasPickUpDelay()
+                        && !item.getItem().isEmpty()
+                        && item != miningDropFailedItem
+        );
+
+        ItemEntity closest = null;
+        double closestDistance = Double.MAX_VALUE;
+
+        for (ItemEntity item : items) {
+            double distance = item.distanceToSqr(this);
+
+            if (distance < closestDistance) {
+                closestDistance = distance;
+                closest = item;
+            }
+        }
+
+        if (closest != null) {
+            miningDropTarget = closest;
+            miningDropPathStarted = false;
+            return tickMiningDrops();
+        }
+
+        return false;
     }
 
     private void tickMiningProgress() {
@@ -1190,6 +1286,8 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         }
 
         if (!serverLevel.getBlockState(pos).equals(state)) {
+            resetMiningProgress();
+            miningScanCooldown = 5;
             return;
         }
 
@@ -1205,6 +1303,8 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         );
 
         if (!serverLevel.destroyBlock(pos, false, this)) {
+            resetMiningProgress();
+            miningScanCooldown = 5;
             return;
         }
 
@@ -1215,6 +1315,8 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         if (!tool.isEmpty()) {
             tool.getItem().mineBlock(tool,serverLevel, state, pos, this);
         }
+
+        resetMiningProgress();
     }
 
     private void resetMiningOverlayOnly() {
@@ -1223,16 +1325,307 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         }
     }
 
-    public void tickMiningTask(){
+    private void resetMiningProgress() {
+        boolean hadMiningTarget = miningTarget != null;
 
-    }
-
-    public void resetMiningTask() {
         resetMiningOverlayOnly();
+
         miningTarget = null;
         miningProgress = 0;
+        miningSwingCooldown = 0;
+        miningPathStarted = false;
+        miningDropPathStarted = false;
+        miningDropFailedItem = null;
+        miningDropRetryCooldown = 0;
+
+        if (hadMiningTarget) {
+            getNavigation().stop();
+        }
     }
 
+
+    private void resetMiningTask() {
+        boolean hadMiningTarget = miningTarget != null;
+
+        resetMiningOverlayOnly();
+
+        miningTarget = null;
+        miningProgress = 0;
+        miningSwingCooldown = 0;
+
+        miningDropTarget = null;
+
+        miningScanCooldown = 0;
+        miningScanCurrentPoint = 0;
+        miningScanTotalBlocks = 0;
+        miningBestTarget = null;
+        miningDropTarget = null;
+        if (hadMiningTarget) {
+            getNavigation().stop();
+        }
+    }
+    private void tickMiningTask() {
+        if (altStartBlockPos == null || altEndBlockPos == null) {
+            resetMiningTask();
+            return;
+        }
+        if (miningTarget != null) {
+            tickMiningTarget();
+            return;
+        }
+        //the clones pick up drops on the ground too
+        if (tickMiningDrops()) {
+            return;
+        }
+
+        if (miningScanCooldown > 0) {
+            miningScanCooldown--;
+            return;
+        }
+
+        scanForMiningTarget();
+    }
+
+    private void scanForMiningTarget() {
+        if (miningScanTotalBlocks <= 0) {
+            int minX = Math.min(altStartBlockPos.getX(), altEndBlockPos.getX());
+            int minY = Math.min(altStartBlockPos.getY(), altEndBlockPos.getY());
+            int minZ = Math.min(altStartBlockPos.getZ(), altEndBlockPos.getZ());
+
+            int maxX = Math.max(altStartBlockPos.getX(), altEndBlockPos.getX());
+            int maxY = Math.max(altStartBlockPos.getY(), altEndBlockPos.getY());
+            int maxZ = Math.max(altStartBlockPos.getZ(), altEndBlockPos.getZ());
+
+            int width = maxX - minX + 1;
+            int height = maxY - minY + 1;
+            int depth = maxZ - minZ + 1;
+
+            miningScanTotalBlocks = width * height * depth;
+            miningScanCurrentPoint = 0;
+            miningBestTarget = null;
+        }
+
+        int minX = Math.min(altStartBlockPos.getX(), altEndBlockPos.getX());
+        int minY = Math.min(altStartBlockPos.getY(), altEndBlockPos.getY());
+        int minZ = Math.min(altStartBlockPos.getZ(), altEndBlockPos.getZ());
+
+        int width = Math.abs(altEndBlockPos.getX() - altStartBlockPos.getX()) + 1;
+        int height = Math.abs(altEndBlockPos.getY() - altStartBlockPos.getY()) + 1;
+
+        int scanned = 0;
+
+        while (miningScanCurrentPoint < miningScanTotalBlocks
+                && scanned < MAX_BLOCK_SCAN) {
+
+            int index = miningScanCurrentPoint++;
+
+            int x = minX + (index % width);
+            int y = minY + ((index / width) % height);
+            int z = minZ + (index / (width * height));
+
+            BlockPos pos = new BlockPos(x, y, z);
+            scanned++;
+
+            if (!level().hasChunkAt(pos)) {
+                continue;
+            }
+
+            BlockState state = level().getBlockState(pos);
+
+            if (!isMineableBlock(pos, state)) {
+                continue;
+            }
+
+            if (miningBestTarget == null
+                    || pos.distToCenterSqr(position())
+                    < miningBestTarget.distToCenterSqr(position())) {
+                miningBestTarget = pos.immutable();
+            }
+        }
+
+        //done with scan
+        if (miningScanCurrentPoint >= miningScanTotalBlocks) {
+            if (miningBestTarget != null) {
+
+                miningTarget = miningBestTarget.immutable();
+                miningProgress = 0;
+
+                miningBestTarget = null;
+                miningScanCurrentPoint = 0;
+                miningScanTotalBlocks = 0;
+                return;
+            }
+
+            miningScanCurrentPoint = 0;
+            miningScanTotalBlocks = 0;
+            miningBestTarget = null;
+            miningScanCooldown = MINING_SCAN_DELAY;
+
+        }
+    }
+    private boolean isMineableBlock(BlockPos pos, BlockState state) {
+        if (state.isAir() || !level().hasChunkAt(pos)) {
+            return false;
+        }
+
+        return state.getDestroySpeed(level(), pos) >= 0;
+    }
+
+    private void tickMiningTarget() {
+        if (miningTarget == null) {
+            return;
+        }
+
+        if (!level().hasChunkAt(miningTarget)) {
+            resetMiningProgress();
+            return;
+        }
+
+        BlockState state = level().getBlockState(miningTarget);
+
+        if (!isMineableBlock(miningTarget, state)) {
+            resetMiningProgress();
+            miningScanCooldown = 4;
+            return;
+        }
+
+        double dx = miningTarget.getX() + 0.5 - getX();
+        double dz = miningTarget.getZ() + 0.5 - getZ();
+
+        double horizontalDistanceSqr = dx * dx + dz * dz;
+
+        // this is what controls how close it is to the block it is mining before it starts to mine
+        boolean closeEnough =
+                horizontalDistanceSqr <= 2.25
+                        && Math.abs(getY() - (miningTarget.getY() + 0.5)) <= 4.0;
+
+        if (!closeEnough) {
+            resetMiningOverlayOnly();
+
+
+            if (!miningPathStarted || getNavigation().isDone()) {
+                miningPathStarted = false;
+
+                Path path = findMiningPath(miningTarget);
+
+                if (path == null || !path.canReach()) {
+                    resetMiningProgress();
+
+                    // This is to prevent them from getting stuck, they will constantly brute force recalculating
+                    Path wanderPath = findRandomWanderPath();
+                    double seedX = (Math.random()-0.5F)*0.5F;
+                    double seedZ = (Math.random()-0.5F)*0.5F;
+                    setDeltaMovement(seedX,0,seedZ);
+
+                    if (wanderPath != null && wanderPath.canReach()) {
+                        getNavigation().moveTo(wanderPath, 1.0D);
+                    }
+
+                    miningScanCooldown = 0;
+                    return;
+                }
+
+                getNavigation().moveTo(path, 1.0D);
+                miningPathStarted = true;
+            }
+
+            return;
+        }
+
+        getNavigation().stop();
+        miningPathStarted = false;
+        faceBlock(miningTarget);
+
+        if (miningSwingCooldown > 0) {
+            miningSwingCooldown--;
+        } else {
+            swing(InteractionHand.MAIN_HAND);
+            miningSwingCooldown = 6;
+        }
+
+        tickMiningProgress();
+    }
+    private Path findRandomWanderPath() {
+        for (int i = 0; i < 16; i++) {
+            BlockPos target = blockPosition().offset(
+                    level().getRandom().nextInt(17) - 8,
+                    level().getRandom().nextInt(5) - 2,
+                    level().getRandom().nextInt(17) - 8
+            );
+
+            if (!level().hasChunkAt(target)) {
+                continue;
+            }
+
+            Path path = getNavigation().createPath(target, 0);
+
+            if (path != null && path.canReach()) {
+                return path;
+            }
+        }
+
+        return null;
+    }
+    private Path findMiningPath(BlockPos target) {
+        Path bestPath = null;
+        double bestDistance = Double.MAX_VALUE;
+
+        Direction[] directions = {
+                Direction.NORTH,
+                Direction.SOUTH,
+                Direction.EAST,
+                Direction.WEST
+        };
+
+        int[] yOffsets = {3,2, 1, 0, -1,-2,-3};
+
+        for (int yOffset : yOffsets) {
+            for (Direction direction : directions) {
+                BlockPos standPos = target.relative(direction).above(yOffset);
+
+                if (!level().hasChunkAt(standPos)
+                        || !level().hasChunkAt(standPos.above())
+                        || !level().hasChunkAt(standPos.below())) {
+                    continue;
+                }
+
+                BlockState feet = level().getBlockState(standPos);
+                BlockState head = level().getBlockState(standPos.above());
+                BlockState floor = level().getBlockState(standPos.below());
+
+                boolean feetBlocked =
+                        !feet.getCollisionShape(level(), standPos).isEmpty();
+
+                boolean headBlocked =
+                        !head.getCollisionShape(level(), standPos.above()).isEmpty();
+
+                boolean noFloor =
+                        floor.getCollisionShape(level(), standPos.below()).isEmpty();
+
+                if (feetBlocked || headBlocked || noFloor) {
+                    continue;
+                }
+
+                Path path = getNavigation().createPath(standPos, 0);
+
+                if (path == null) {
+                    continue;
+                }
+
+                if (!path.canReach()) {
+                    continue;
+                }
+
+                double distance = standPos.distToCenterSqr(position());
+
+                if (distance < bestDistance) {
+                    bestDistance = distance;
+                    bestPath = path;
+                }
+            }
+        }
+        return bestPath;
+    }
     /** Mining Code End*/
 
     //Selection Task Block
