@@ -187,7 +187,7 @@ public class PowersBadCompany extends NewDashPreset {
     public int getAvailableTanks() {return getMaxTanks() - (getCreative() ? 0 : killedTanks); }
     public int getAvailableHelicopter() { return getMaxHelicopter() - (getCreative() ? 0 : killedPlanes); }
 
-    public static int getMaximunTroopLimit() {return 25;} // possible config
+    public static int getMaximunTroopLimit() {return 25;} // possible config, note: make sure it is at least 11 cause leveling
 
     public static int getInfantryMenBundleLevel() {return 2;}
     public static int getShrankTrapLevel() {return 2;}
