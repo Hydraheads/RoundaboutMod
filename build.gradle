@@ -48,6 +48,14 @@ subprojects {
             name = 'BlameJared Maven (JEI / CraftTweaker / Bookshelf)'
             url = 'https://maven.blamejared.com'
         }
+        maven {
+            name = "Xaero's Maven"
+            url = "https://chocolateminecraft.com/maven"
+        }
+        maven {
+            name = "Fuzs Mod Resources"
+            url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/"
+        }
     }
 
     tasks.withType(JavaCompile).configureEach {
@@ -78,5 +86,9 @@ subprojects {
             expand expandProps
         }
         inputs.properties(expandProps)
+    }
+
+    dependencies {
+        compileOnly "xaero.pac:open-parties-and-claims-common-${minecraft_version}:${opac_version}"
     }
 }
