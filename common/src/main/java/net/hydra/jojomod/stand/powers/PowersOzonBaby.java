@@ -76,7 +76,11 @@ public class PowersOzonBaby extends NewDashPreset {
             case SKILL_1_NORMAL, SKILL_1_CROUCH-> {
                 OzonVisionClient();
             }
-            case SKILL_2_NORMAL, SKILL_2_CROUCH-> {
+            case SKILL_2_NORMAL, SKILL_2_CROUCH -> {
+                if (this.getSelf().level().isClientSide()) {
+                    this.ozonBabyActive = !this.ozonBabyActive;
+                }
+
                 this.tryPowerPacket(PowerIndex.POWER_2);
             }
             case SKILL_3_NORMAL, SKILL_3_CROUCH -> {
@@ -194,6 +198,7 @@ public class PowersOzonBaby extends NewDashPreset {
         super.onStandSwitch();
 
         this.pressureVision = false;
+        this.ozonBabyActive = false;
 
         if (!isClient()) {
             removeOzonBaby();

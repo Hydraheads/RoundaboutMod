@@ -3,9 +3,18 @@ package net.hydra.jojomod.util;
 import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.stand.powers.PowersOzonBaby;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 public class PressureUtil {
 
@@ -92,11 +101,80 @@ public class PressureUtil {
 
                 MainUtil.makeBleed(LE, 0, 40, null);
             }
+            if (!isInsidePressureZone(entity)) {
+                if (pressure > 0) {
+                    addPressure(entity, -1);
+                } else if (pressure < 0) {
+                    addPressure(entity, 1);
+                }
+            }
+        }
+    }
+    private static final Map<ServerLevel, Map<BlockPos, Double>>
+            pressureZones = new WeakHashMap<>();
+    public static void registerPressureZone(
+            ServerLevel level, BlockPos pos, double radius) {
 
-            if (pressure > 0) {     //aca excluyo si en area cuando lo haga
-                addPressure(entity, -1);
-            } else if (pressure < 0) {
-                addPressure(entity, 1);
+        pressureZones.computeIfAbsent(level, key -> new HashMap<>())
+                .put(pos.immutable(), radius);
+    }
+    public static boolean isInsidePressureZone(Entity entity) {
+
+        if (!(entity.level() instanceof ServerLevel level)) {
+            return false;
+        }
+
+        Map<BlockPos, Double> zones = pressureZones.get(level);
+
+        if (zones == null) {
+            return false;
+        }
+
+        zones.keySet().removeIf(pos ->
+                !level.hasChunkAt(pos)
+                        || !level.getBlockState(pos).is(ModBlocks.OZON_BABY));
+
+        for (Map.Entry<BlockPos, Double> zone : zones.entrySet()) {
+
+            BlockPos pos = zone.getKey();
+            double radius = zone.getValue();
+
+            if (entity.distanceToSqr(
+                    pos.getX() + 0.5,
+                    pos.getY() + 0.5,
+                    pos.getZ() + 0.5) <= radius * radius) {
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+    public static void applyPressureArea(
+            Level level, BlockPos pos, double radius, int amount) {
+
+        if (level.isClientSide()) {
+            return;
+        }
+
+        AABB area = new AABB(pos).inflate(radius);
+
+        for (LivingEntity LE : level.getEntitiesOfClass(
+                LivingEntity.class, area)) {
+
+            if (LE instanceof StandEntity
+                    || !LE.isAlive()
+                    || ((StandUser) LE).roundabout$getStandPowers()
+                    instanceof PowersOzonBaby) {
+                continue;
+            }
+
+            if (LE.distanceToSqr(
+                    pos.getX() + 0.5,
+                    pos.getY() + 0.5,
+                    pos.getZ() + 0.5) <= radius * radius) {
+
+                addPressure(LE, amount);
             }
         }
     }

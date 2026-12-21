@@ -260,7 +260,7 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
                     }
                 } else {
                     if (getPrepTime() <= 1) {
-                        setDeltaMovement(this.getDeltaMovement().scale(0.1));
+                        setDeltaMovement(this.getDeltaMovement().scale(0.025));
                     }
                 }
             }
