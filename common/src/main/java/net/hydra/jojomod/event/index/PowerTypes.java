@@ -11,12 +11,15 @@ import net.hydra.jojomod.entity.KingCrimsonCloneEntity;
 import net.hydra.jojomod.entity.projectile.BloodSplatterEntity;
 import net.hydra.jojomod.entity.stand.FollowingStandEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
+import net.hydra.jojomod.entity.visages.CloneEntity;
 import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
+import net.hydra.jojomod.event.powers.SpinUser;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.fates.powers.AbilityScapeBasis;
 import net.hydra.jojomod.powers.GeneralPowers;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.powers.power_types.StandGeneralPowers;
 import net.hydra.jojomod.powers.power_types.VampireGeneralPowers;
 import net.hydra.jojomod.sound.ModSounds;
@@ -52,7 +55,7 @@ public enum PowerTypes {
     STAND(new StandGeneralPowers()),
     VAMPIRE(new VampireGeneralPowers()),
     HAMON(new GeneralPowers()),
-    SPIN(new GeneralPowers());
+    SPIN(new SpinGeneralPowers());
 
     public final GeneralPowers generalPowers;
 
@@ -202,6 +205,9 @@ public enum PowerTypes {
         return false;
     }
 
+    public static boolean shouldTreatAsPlayer(LivingEntity LE) {
+        return LE instanceof Player || LE instanceof CloneEntity CE && CE.shouldBeTreatedAsPlayer();
+    }
 
     public static boolean isUsingPower(Entity ent){
         if (ent instanceof Player pl){
@@ -234,6 +240,9 @@ public enum PowerTypes {
             boolean hasStand = user.roundabout$hasAStand();
             if (hasStand){
                 powerList.add(STAND);
+            }
+            if (((SpinUser) pl).roundabout$hasSpin()) {
+                powerList.add(SPIN);
             }
         }
         return powerList;
@@ -284,6 +293,12 @@ public enum PowerTypes {
     //10 = time erase
     //11 = man in the mirror
     //12 = gold experience life punch
+    //13 = GER infinite death loop
+
+    public static boolean isInDropSafeWorld(Entity entity){
+        byte bt = getPlaneOfExisting(entity);
+        return bt == 12 || bt == 13;
+    }
     public static byte getPlaneOfExisting(Entity entity){
         if (entity != null){
             if (PowerTypes.isErasingTime(entity)){
@@ -474,7 +489,7 @@ public enum PowerTypes {
         return 200;
     }
     public static int getForeignWorldMaxTime(byte worldType){
-        if (worldType == 0 || worldType == 10){
+        if (worldType == 0 || worldType == 10 || worldType == 13){
             return -1;
         }
         if (worldType <= 8){
@@ -613,6 +628,10 @@ public enum PowerTypes {
                 if (FateTypes.isVampire(pl)) {
                     return true;
                 }
+            } else if (bt == SPIN.ordinal()) {
+                if (((SpinUser) entity).roundabout$hasSpin()) {
+                    return true;
+                }
             }
         }
         return false;
@@ -632,6 +651,11 @@ public enum PowerTypes {
                     ((StandUser)entity).roundabout$setActive(false);
                     setPowerType(entity, (byte) NONE.ordinal());
                 }
+            } else if (bt == SPIN.ordinal()) {
+                if (!((SpinUser) entity).roundabout$hasSpin()) {
+                    ((StandUser) entity).roundabout$setActive(false);
+                    setPowerType(entity, (byte) NONE.ordinal());
+                }
             }
 
             if (bt == NONE.ordinal()){
@@ -639,6 +663,8 @@ public enum PowerTypes {
                     setPowerType(entity, (byte) STAND.ordinal());
                 } else if (FateTypes.isVampire(pl)){
                     setPowerType(entity, (byte) VAMPIRE.ordinal());
+                } else if (((SpinUser)entity).roundabout$hasSpin()){
+                    setPowerType(entity, (byte) SPIN.ordinal());
                 }
             }
         }

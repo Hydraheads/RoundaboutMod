@@ -1,6 +1,7 @@
 package net.hydra.jojomod.registry;
 
 import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.menu.DivinationTableMenu;
 import net.hydra.jojomod.menu.LyinEyesInventoryMenu;
 import net.hydra.jojomod.menu.ModMenus;
 import net.hydra.jojomod.menu.GamblingTableMenu;
@@ -49,7 +50,11 @@ public final class FabricMenus {
             new ResourceLocation(Roundabout.MOD_ID, "lyin_eyes_inventory"),
             new MenuType<>(LyinEyesInventoryMenu::new, FeatureFlags.DEFAULT_FLAGS)
     );
-
+    public static final MenuType<DivinationTableMenu> DIVINATION_TABLE = Registry.register(
+            BuiltInRegistries.MENU,
+            new ResourceLocation(Roundabout.MOD_ID, "divination_table"),
+            new MenuType<>(DivinationTableMenu::new, FeatureFlags.DEFAULT_FLAGS)
+    );
     private FabricMenus() {
     }
 
@@ -61,6 +66,7 @@ public final class FabricMenus {
         ModMenus.DIVER_DOWN_LOOM = DIVER_DOWN_LOOM;
         ModMenus.GAMBLING_TABLE = GAMBLING_TABLE;
         ModMenus.LYIN_EYES_INVENTORY = LYIN_EYES_INVENTORY;
+        ModMenus.DIVINATION_TABLE = DIVINATION_TABLE;
     }
 
 }

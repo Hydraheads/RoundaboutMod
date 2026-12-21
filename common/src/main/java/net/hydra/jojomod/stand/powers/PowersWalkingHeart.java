@@ -701,6 +701,7 @@ public class PowersWalkingHeart extends NewDashPreset {
     public void setShootTicks(int shootTicks){
         this.shootTicks = Mth.clamp(shootTicks,0,getMaxShootTicks());
         if (this.shootTicks >= getMaxShootTicks() && self.level().isClientSide()){
+            tryPower(PowerIndex.POWER_4);
             tryPowerPacket(PowerIndex.POWER_4);
         }
 
@@ -1363,8 +1364,9 @@ public class PowersWalkingHeart extends NewDashPreset {
                             PacketDataIndex.QUERY_STAND_UPDATE_2
                     );
                 }
-                if (inCombatMode() && isBlockedByStone()) {
-                    switchModes();
+                if (inCombatMode() && isBlockedByStone() && !self.level().isClientSide()) {
+                    this.tryPower(PowerIndex.POWER_4, true);
+                    tryPowerPacket(PowerIndex.POWER_4);
                 }
 
                 if (hasExtendedHeelsForWalking()) {
@@ -1645,7 +1647,7 @@ public class PowersWalkingHeart extends NewDashPreset {
         $$1.add(drawSingleGUIIcon(context, 18, leftPos + placement, topPos + 80, 0, "ability.roundabout.dodge",
                 "instruction.roundabout.press_skill", StandIcons.DODGE,3,level,bypass));
         $$1.add(drawSingleGUIIcon(context, 18, leftPos + placement, topPos + 99, getPushLevel(), "ability.roundabout.spike_push",
-                "instruction.roundabout.press_skill_crouch", StandIcons.PUSH_SPIKE,3,level,bypass));
+                "instruction.roundabout.press_skill_crouch", StandIcons.PUSH_SPIKE,2,level,bypass));
         $$1.add(drawSingleGUIIcon(context, 18, leftPos + placement, topPos + 118, getPullLevel(), "ability.roundabout.spike_pull",
                 "instruction.roundabout.press_skill_crouch", StandIcons.PULL_SPIKE,3,level,bypass));
         placement+=19;

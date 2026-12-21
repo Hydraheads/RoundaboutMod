@@ -8,7 +8,6 @@ import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.stand.powers.PowersWhitesnake;
-import net.hydra.jojomod.event.powers.whitesnake.WhitesnakeControlInventory;
 import net.hydra.jojomod.util.C2SPacketUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.gravity.RotationUtil;
@@ -61,6 +60,10 @@ public class WhitesnakeEntity extends FollowingStandEntity {
     public static final byte DISC_STEAL_WINDUP = 88;
     public static final byte DISC_STEAL_RELEASE = 89;
     public static final byte ACID_TOSS = 90;
+    public static final byte FORCE_INSERT_WINDUP = 91;
+    public static final byte FORCE_INSERT_RUN = 92;
+    public static final byte FORCE_INSERT_GRAB = 93;
+    public static final byte FORCE_INSERT_HOLD = 94;
     private static final EntityDataAccessor<Optional<UUID>> DISGUISE_ID = SynchedEntityData.defineId(
             WhitesnakeEntity.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<String> DISGUISE_NAME = SynchedEntityData.defineId(
@@ -103,6 +106,10 @@ public class WhitesnakeEntity extends FollowingStandEntity {
     public final AnimationState discStealWindup = new AnimationState();
     public final AnimationState discStealRelease = new AnimationState();
     public final AnimationState acidToss = new AnimationState();
+    public final AnimationState forceInsertWindup = new AnimationState();
+    public final AnimationState forceInsertRun = new AnimationState();
+    public final AnimationState forceInsertGrab = new AnimationState();
+    public final AnimationState forceInsertHold = new AnimationState();
     public final AnimationState meltingIdle = new AnimationState();
     public final AnimationState meltingSwim = new AnimationState();
     public final AnimationState itemGrab = new AnimationState();
@@ -141,54 +148,23 @@ public class WhitesnakeEntity extends FollowingStandEntity {
         entityData.define(REMOTE_MODE, REMOTE_MODE_NONE);
     }
 
-    public boolean isDisguised() {
-        return entityData.get(DISGUISE_ID).isPresent() && !entityData.get(DISGUISE_NAME).isEmpty();
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        entityData.get(DISGUISE_ID).ifPresent(id -> tag.putUUID("DisguiseId", id));
+        if (!entityData.get(DISGUISE_NAME).isEmpty()) tag.putString("DisguiseName", entityData.get(DISGUISE_NAME));
     }
 
-    @Nullable
-    public GameProfile getDisguiseProfile() {
-        Optional<UUID> id = entityData.get(DISGUISE_ID);
-        String name = entityData.get(DISGUISE_NAME);
-        return id.isPresent() && !name.isEmpty() ? new GameProfile(id.get(), name) : null;
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.hasUUID("DisguiseId") && tag.contains("DisguiseName")) {
+            entityData.set(DISGUISE_ID, Optional.of(tag.getUUID("DisguiseId")));
+            entityData.set(DISGUISE_NAME, tag.getString("DisguiseName"));
+        }
     }
 
-    public String getDisguiseName() {
-        return entityData.get(DISGUISE_NAME);
-    }
-
-    public void setDisguise(GameProfile profile) {
-        entityData.set(DISGUISE_ID, Optional.of(profile.getId()));
-        entityData.set(DISGUISE_NAME, profile.getName());
-        entityData.set(DISGUISE_FLICKER_START, tickCount);
-    }
-
-    public void clearDisguise() {
-        entityData.set(DISGUISE_ID, Optional.empty());
-        entityData.set(DISGUISE_NAME, "");
-        entityData.set(DISGUISE_FLICKER_START, -1000);
-    }
-
-    public boolean isDisguiseFlickering(float partialTick) {
-        float elapsed = tickCount + partialTick - entityData.get(DISGUISE_FLICKER_START);
-        return elapsed >= 0.0F && elapsed < 18.0F;
-    }
-
-    public boolean shouldRenderDisguiseDuringFlicker(float partialTick) {
-        float elapsed = tickCount + partialTick - entityData.get(DISGUISE_FLICKER_START);
-        return ((int) (elapsed / 3.0F) & 1) == 1;
-    }
-
-    public boolean isDisguiseGuarding() {
-        LivingEntity user = getUser();
-        return isDisguised() && user != null && ((StandUser) user).roundabout$getStandPowers().isGuarding();
-    }
-
-    public boolean isDisguiseMining() {
-        LivingEntity user = getUser();
-        return isDisguised() && user != null
-                && ((StandUser) user).roundabout$getStandPowers().getActivePower() == PowerIndex.MINING;
-    }
-
+    // Remote Mode State
     public boolean isAutoModeActive() {
         return entityData.get(REMOTE_MODE) == REMOTE_MODE_AUTO;
     }
@@ -215,13 +191,18 @@ public class WhitesnakeEntity extends FollowingStandEntity {
     private void setRemoteMode(byte mode) {
         if (entityData.get(REMOTE_MODE) == mode) return;
         entityData.set(REMOTE_MODE, mode);
-        boolean controlled = mode != REMOTE_MODE_NONE || mode == REMOTE_MODE_RETREAT;
+        boolean controlled = isRemoteControlled();
         if (controlled) ((IGravityEntity) this).roundabout$setGravityDirection(Direction.DOWN);
         controlDimensionsActive = controlled;
         meltingDimensionsActive = controlled && isMeltingModeActive();
         if (!controlled) setPose(Pose.STANDING);
         refreshDimensions();
-        updateControlVisibility(controlled);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (REMOTE_MODE.equals(key)) updateControlVisibility(isRemoteControlled());
     }
 
     public boolean isControlModeActive() {
@@ -229,21 +210,46 @@ public class WhitesnakeEntity extends FollowingStandEntity {
     }
 
     @Override
-    public double getPunchYaw(double yaw, double multiplier) {
-        LivingEntity user = getUser();
-        if (!isRemoteControlled() && user != null
-                && ((StandUser) user).roundabout$getStandPowers() instanceof PowersWhitesnake powers
-                && powers.isAcidTossActive()) {
-            return 0.0D;
-        }
-        return super.getPunchYaw(yaw, multiplier);
-    }
-
-    @Override
     public boolean isRemoteControlled() {
         return entityData.get(REMOTE_MODE) != REMOTE_MODE_NONE;
     }
 
+    private void updateControlVisibility(boolean controlled) {
+        if (!level().isClientSide() || forceVisible == controlled) return;
+        forceVisible = controlled;
+        if (controlled) fadePercent = 1.0F;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        boolean controlled = isRemoteControlled();
+        boolean melting = isMeltingModeActive();
+        if (controlDimensionsActive != controlled || meltingDimensionsActive != melting) {
+            controlDimensionsActive = controlled;
+            meltingDimensionsActive = melting;
+            if (!controlled) setPose(Pose.STANDING);
+            refreshDimensions();
+        }
+        if (!level().isClientSide() && isDisguised()) {
+            LivingEntity user = getUser();
+            if (!controlled || user == null || !((StandUser) user).roundabout$getActive()) clearDisguise();
+        }
+        if (!level().isClientSide()) {
+            tickPressurePlates(controlled);
+            tickControlBlockInteractions();
+            tickMeltingHoverMeter(controlled);
+            tickMeltingAcid(controlled);
+        }
+        if (level().isClientSide() && isControlModeActive() && !melting) {
+            tickControlBodyRotation();
+        } else {
+            controlBodyRotationActive = false;
+        }
+        if (isMeltingModeActive()) setSprinting(false);
+    }
+
+    // Movement and Collision
     @Override
     public boolean lockPos() {
         return !isRemoteControlled();
@@ -323,97 +329,115 @@ public class WhitesnakeEntity extends FollowingStandEntity {
         hurtMarked = false;
     }
 
-    public int getMeltingHoverCharge() {
-        return entityData.get(MELTING_HOVER_CHARGE);
-    }
-
-    public int getMaxMeltingHoverCharge() {
-        return entityData.get(MELTING_HOVER_MAX_CHARGE);
-    }
-
-    private static int configuredMeltingHoverCharge() {
-        return Math.max(1, ClientNetworking.getAppropriateConfig().whitesnakeSettings.meltingModeHoverDuration);
-    }
-
-    public boolean isMeltingHovering() {
-        return entityData.get(MELTING_HOVERING);
-    }
-
-    public void setMeltingHovering(boolean hovering) {
-        entityData.set(MELTING_HOVERING, hovering && getMeltingHoverCharge() > 0);
-    }
-
-    public void setMeltingModeActive(boolean active) {
-        entityData.set(MELTING_MODE_ACTIVE, active);
-    }
-
-    public boolean isMeltingModeActive() {
-        return isRemoteControlled() && entityData.get(MELTING_MODE_ACTIVE);
-    }
-
-    public float getMeltingSwimBlend(float partialTick) {
-        return Mth.lerp(partialTick, meltingSwimBlendOld, meltingSwimBlend);
-    }
-
-    public float getMeltingAcidTossBlend(float partialTick) {
-        return Mth.lerp(partialTick, meltingAcidTossBlendOld, meltingAcidTossBlend);
+    @Override
+    public boolean isControlledByLocalInstance() {
+        if (isControlModeActive() && isForceInserting()) return false;
+        LivingEntity user = getUser();
+        if (user instanceof Player player) {
+            if (((StandUser) player).roundabout$getStandPowers().isPiloting()) {
+                LivingEntity controlled = ((StandUser) player).roundabout$getStandPowers().getPilotingStand();
+                if (controlled != null && controlled.is(this)) {
+                    return player.isLocalPlayer();
+                }
+            }
+        }
+        return super.isControlledByLocalInstance();
     }
 
     @Override
-    public void tick() {
-        super.tick();
-        boolean controlled = isRemoteControlled();
-        updateControlVisibility(controlled);
-        boolean melting = isMeltingModeActive();
-        if (controlDimensionsActive != controlled || meltingDimensionsActive != melting) {
-            controlDimensionsActive = controlled;
-            meltingDimensionsActive = melting;
-            if (!controlled) setPose(Pose.STANDING);
-            refreshDimensions();
-        }
-        if (!level().isClientSide() && isDisguised()) {
-            LivingEntity user = getUser();
-            if (!controlled || user == null || !((StandUser) user).roundabout$getActive()) clearDisguise();
-        }
-        if (!level().isClientSide() && getUser() instanceof Player player
-                && WhitesnakeControlInventory.controlledStand(player) == this) {
-            WhitesnakeControlInventory.pickupNearby(player);
-        }
-        if (!level().isClientSide()) {
-            tickPressurePlates(controlled);
-            tickControlBlockInteractions();
-            tickMeltingHoverMeter(controlled);
-            tickMeltingAcid(controlled);
-        }
-        if (level().isClientSide() && isControlModeActive() && !melting) {
-            tickControlBodyRotation();
-        } else {
-            controlBodyRotationActive = false;
-        }
-        if (isMeltingModeActive()) setSprinting(false);
+    public boolean isEffectiveAi() {
+        return (isRetreatActive() || isAutoModeActive()) ? !level().isClientSide() : !isRemoteControlled() && super.isEffectiveAi();
     }
 
-    private void tickControlBodyRotation() {
-        if (!controlBodyRotationActive) {
-            controlBodyYaw = yBodyRot;
-            controlBodyRotationActive = true;
-        }
-        double xMovement = getX() - xo;
-        double zMovement = getZ() - zo;
-        if (xMovement * xMovement + zMovement * zMovement > 0.0025D) {
-            float movementYaw = (float) (Mth.atan2(zMovement, xMovement) * Mth.RAD_TO_DEG) - 90.0F;
-            if (Math.abs(Mth.wrapDegrees(getYRot() - movementYaw)) > 95.0F) {
-                movementYaw += 180.0F;
+    public Vec3 threatMovement(Vec3 move) {
+        if ((getUser() != null) && (((StandUser) getUser()).roundabout$getStandPowers() instanceof PowersWhitesnake PW)) {
+            // stops movement when reaching max range
+            double nextX = getX() + move.x;
+            double nextZ = getZ() + move.z;
+            int maxRange = PW.getMaxPilotRange();
+
+            double moveX = move.x;
+            double moveZ = move.z;
+
+            if (moveX != 0 && Math.abs(nextX - getUser().getX()) > maxRange) {
+                double stopX = Mth.clamp(nextX, getUser().getX() - maxRange, getUser().getX() + maxRange);
+                moveX = Mth.clamp(stopX - getX(), Math.min(0.0D, moveX), Math.max(0.0D, moveX));
             }
-            controlBodyYaw = Mth.rotLerp(0.3F, controlBodyYaw, movementYaw);
+
+            if (moveZ != 0 && Math.abs(nextZ - getUser().getZ()) > maxRange) {
+                double stopZ = Mth.clamp(nextZ, getUser().getZ() - maxRange, getUser().getZ() + maxRange);
+                moveZ = Mth.clamp(stopZ - getZ(), Math.min(0.0D, moveZ), Math.max(0.0D, moveZ));
+            }
+
+            return new Vec3(moveX, move.y, moveZ);
         }
-        float headDifference = Mth.wrapDegrees(getYRot() - controlBodyYaw);
-        if (Math.abs(headDifference) > 50.0F) {
-            controlBodyYaw += headDifference - Math.copySign(50.0F, headDifference);
-        }
-        setYBodyRot(controlBodyYaw);
+        return move;
     }
 
+    @Override
+    public void move(MoverType moverType, Vec3 movement) {
+        if (isControlModeActive()) {
+            Direction gravity = ((IGravityEntity) this).roundabout$getGravityDirection();
+            Vec3 move = RotationUtil.vecPlayerToWorld(movement, gravity);
+            Vec3 vec3 = threatMovement(move);
+            if (vec3.x != move.x || vec3.z != move.z) {
+                Vec3 velocity = RotationUtil.vecPlayerToWorld(getDeltaMovement(), gravity);
+                setDeltaMovement(RotationUtil.vecWorldToPlayer(new Vec3(
+                        vec3.x != move.x ? 0.0D : velocity.x,
+                        velocity.y,
+                        vec3.z != move.z ? 0.0D : velocity.z), gravity));
+                movement = RotationUtil.vecWorldToPlayer(vec3, gravity);
+            }
+        }
+        super.move(moverType, movement);
+    }
+
+    @Override
+    public void travel(Vec3 movement) {
+        if (isControlModeActive() && isForceInserting()) {
+            setDeltaMovement(Vec3.ZERO);
+            return;
+        }
+        if ((isRetreatActive() || isAutoModeActive())) {
+            super.travel(movement);
+            return;
+        }
+        if (isRemoteControlled()) {
+            if (level().isClientSide() && isControlledByLocalInstance()) {
+                super.travel(new Vec3(controlStrafe, movement.y, controlForward));
+                C2SPacketUtil.updatePilot(this);
+            } else {
+                super.travel(Vec3.ZERO);
+            }
+            return;
+        }
+        super.travel(movement);
+    }
+
+    @Override
+    public void moveRelative(float p_19921_, Vec3 p_19922_) {
+        if (isAutoModeActive() && getUser() instanceof StandUser user
+                && user.roundabout$getStandPowers() instanceof PowersWhitesnake powers) {
+            p_19921_ = powers.inputSpeedModifiers(p_19921_);
+        }
+        Vec3 vec3 = getInputVector(p_19922_, p_19921_, this.getYRot());
+        if (!isControlModeActive()) vec3 = threatMovement(vec3);
+        this.setDeltaMovement(this.getDeltaMovement().add(vec3));
+    }
+
+    private static Vec3 getInputVector(Vec3 p_20016_, float p_20017_, float p_20018_) {
+        double d0 = p_20016_.lengthSqr();
+        if (d0 < 1.0E-7D) {
+            return Vec3.ZERO;
+        } else {
+            Vec3 vec3 = (d0 > 1.0D ? p_20016_.normalize() : p_20016_).scale((double)p_20017_);
+            float f = Mth.sin(p_20018_ * ((float)Math.PI / 180F));
+            float f1 = Mth.cos(p_20018_ * ((float)Math.PI / 180F));
+            return new Vec3(vec3.x * (double)f1 - vec3.z * (double)f, vec3.y, vec3.z * (double)f1 + vec3.x * (double)f);
+        }
+    }
+
+    // World Interactions
     private void tickPressurePlates(boolean controlled) {
         if (!controlled || level().isClientSide()) return;
         double inset = 1.0E-4D;
@@ -441,10 +465,43 @@ public class WhitesnakeEntity extends FollowingStandEntity {
         state.getBlock().stepOn(level(), pos, state, this);
     }
 
-    private void updateControlVisibility(boolean controlled) {
-        if (!level().isClientSide() || forceVisible == controlled) return;
-        forceVisible = controlled;
-        if (controlled) fadePercent = 1.0F;
+    @Override
+    public boolean isIgnoringBlockTriggers() {
+        return !isRemoteControlled();
+    }
+
+    @Override
+    protected Entity.MovementEmission getMovementEmission() {
+        return isRemoteControlled() ? MovementEmission.ALL : super.getMovementEmission();
+    }
+
+    // Melting Mode
+    public int getMeltingHoverCharge() {
+        return entityData.get(MELTING_HOVER_CHARGE);
+    }
+
+    public int getMaxMeltingHoverCharge() {
+        return entityData.get(MELTING_HOVER_MAX_CHARGE);
+    }
+
+    private static int configuredMeltingHoverCharge() {
+        return Math.max(1, ClientNetworking.getAppropriateConfig().whitesnakeSettings.meltingModeHoverDuration);
+    }
+
+    public boolean isMeltingHovering() {
+        return entityData.get(MELTING_HOVERING);
+    }
+
+    public void setMeltingHovering(boolean hovering) {
+        entityData.set(MELTING_HOVERING, hovering && getMeltingHoverCharge() > 0);
+    }
+
+    public void setMeltingModeActive(boolean active) {
+        entityData.set(MELTING_MODE_ACTIVE, active);
+    }
+
+    public boolean isMeltingModeActive() {
+        return isRemoteControlled() && entityData.get(MELTING_MODE_ACTIVE);
     }
 
     private void tickMeltingHoverMeter(boolean controlled) {
@@ -522,27 +579,6 @@ public class WhitesnakeEntity extends FollowingStandEntity {
     }
 
     @Override
-    public HumanoidArm getMainArm() {
-        return isDisguised() ? HumanoidArm.RIGHT : super.getMainArm();
-    }
-
-    @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        entityData.get(DISGUISE_ID).ifPresent(id -> tag.putUUID("DisguiseId", id));
-        if (!entityData.get(DISGUISE_NAME).isEmpty()) tag.putString("DisguiseName", entityData.get(DISGUISE_NAME));
-    }
-
-    @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        if (tag.hasUUID("DisguiseId") && tag.contains("DisguiseName")) {
-            entityData.set(DISGUISE_ID, Optional.of(tag.getUUID("DisguiseId")));
-            entityData.set(DISGUISE_NAME, tag.getString("DisguiseName"));
-        }
-    }
-
-    @Override
     public boolean hurt(DamageSource source, float amount) {
         if (source.is(DamageTypes.GENERIC_KILL) || source.is(DamageTypes.FELL_OUT_OF_WORLD)){
             discard();
@@ -605,16 +641,6 @@ public class WhitesnakeEntity extends FollowingStandEntity {
     }
 
     @Override
-    public boolean isIgnoringBlockTriggers() {
-        return !isRemoteControlled();
-    }
-
-    @Override
-    protected Entity.MovementEmission getMovementEmission() {
-        return isRemoteControlled() ? MovementEmission.ALL : super.getMovementEmission();
-    }
-
-    @Override
     public boolean fireImmune() {
         return !isRemoteControlled();
     }
@@ -635,113 +661,103 @@ public class WhitesnakeEntity extends FollowingStandEntity {
         return isRemoteControlled() || super.canBeAffected(effect);
     }
 
-    @Override
-    public boolean isControlledByLocalInstance() {
+    // Animations
+    public boolean isDisguised() {
+        return entityData.get(DISGUISE_ID).isPresent() && !entityData.get(DISGUISE_NAME).isEmpty();
+    }
+
+    @Nullable
+    public GameProfile getDisguiseProfile() {
+        Optional<UUID> id = entityData.get(DISGUISE_ID);
+        String name = entityData.get(DISGUISE_NAME);
+        return id.isPresent() && !name.isEmpty() ? new GameProfile(id.get(), name) : null;
+    }
+
+    public String getDisguiseName() {
+        return entityData.get(DISGUISE_NAME);
+    }
+
+    public void setDisguise(GameProfile profile) {
+        entityData.set(DISGUISE_ID, Optional.of(profile.getId()));
+        entityData.set(DISGUISE_NAME, profile.getName());
+        entityData.set(DISGUISE_FLICKER_START, tickCount);
+    }
+
+    public void clearDisguise() {
+        entityData.set(DISGUISE_ID, Optional.empty());
+        entityData.set(DISGUISE_NAME, "");
+        entityData.set(DISGUISE_FLICKER_START, -1000);
+    }
+
+    public boolean isDisguiseFlickering(float partialTick) {
+        float elapsed = tickCount + partialTick - entityData.get(DISGUISE_FLICKER_START);
+        return elapsed >= 0.0F && elapsed < 18.0F;
+    }
+
+    public boolean shouldRenderDisguiseDuringFlicker(float partialTick) {
+        float elapsed = tickCount + partialTick - entityData.get(DISGUISE_FLICKER_START);
+        return ((int) (elapsed / 3.0F) & 1) == 1;
+    }
+
+    public boolean isDisguiseGuarding() {
         LivingEntity user = getUser();
-        if (user instanceof Player player) {
-            if (((StandUser) player).roundabout$getStandPowers().isPiloting()) {
-                LivingEntity controlled = ((StandUser) player).roundabout$getStandPowers().getPilotingStand();
-                if (controlled != null && controlled.is(this)) {
-                    return player.isLocalPlayer();
-                }
-            }
-        }
-        return super.isControlledByLocalInstance();
+        return isDisguised() && user != null && ((StandUser) user).roundabout$getStandPowers().isGuarding();
+    }
+
+    public boolean isDisguiseMining() {
+        LivingEntity user = getUser();
+        return isDisguised() && user != null
+                && ((StandUser) user).roundabout$getStandPowers().getActivePower() == PowerIndex.MINING;
     }
 
     @Override
-    public boolean isEffectiveAi() {
-        return (isRetreatActive() || isAutoModeActive()) ? !level().isClientSide() : !isRemoteControlled() && super.isEffectiveAi();
+    public HumanoidArm getMainArm() {
+        return isDisguised() ? HumanoidArm.RIGHT : super.getMainArm();
     }
 
-    public Vec3 threatMovement(Vec3 move) {
-        if ((getUser() != null) && (((StandUser) getUser()).roundabout$getStandPowers() instanceof PowersWhitesnake PW)) {
-            // stops movement when reaching max range
-            double nextX = getX() + move.x;
-            double nextZ = getZ() + move.z;
-            int maxRange = PW.getMaxPilotRange();
+    public float getMeltingSwimBlend(float partialTick) {
+        return Mth.lerp(partialTick, meltingSwimBlendOld, meltingSwimBlend);
+    }
 
-            double moveX = move.x;
-            double moveZ = move.z;
+    public float getMeltingAcidTossBlend(float partialTick) {
+        return Mth.lerp(partialTick, meltingAcidTossBlendOld, meltingAcidTossBlend);
+    }
 
-            if (moveX != 0 && Math.abs(nextX - getUser().getX()) > maxRange) {
-                double stopX = Mth.clamp(nextX, getUser().getX() - maxRange, getUser().getX() + maxRange);
-                moveX = Mth.clamp(stopX - getX(), Math.min(0.0D, moveX), Math.max(0.0D, moveX));
+    private void tickControlBodyRotation() {
+        if (!controlBodyRotationActive) {
+            controlBodyYaw = yBodyRot;
+            controlBodyRotationActive = true;
+        }
+        double xMovement = getX() - xo;
+        double zMovement = getZ() - zo;
+        if (xMovement * xMovement + zMovement * zMovement > 0.0025D) {
+            float movementYaw = (float) (Mth.atan2(zMovement, xMovement) * Mth.RAD_TO_DEG) - 90.0F;
+            if (Math.abs(Mth.wrapDegrees(getYRot() - movementYaw)) > 95.0F) {
+                movementYaw += 180.0F;
             }
-
-            if (moveZ != 0 && Math.abs(nextZ - getUser().getZ()) > maxRange) {
-                double stopZ = Mth.clamp(nextZ, getUser().getZ() - maxRange, getUser().getZ() + maxRange);
-                moveZ = Mth.clamp(stopZ - getZ(), Math.min(0.0D, moveZ), Math.max(0.0D, moveZ));
-            }
-
-            return new Vec3(moveX, move.y, moveZ);
+            controlBodyYaw = Mth.rotLerp(0.3F, controlBodyYaw, movementYaw);
         }
-        return move;
+        float headDifference = Mth.wrapDegrees(getYRot() - controlBodyYaw);
+        if (Math.abs(headDifference) > 50.0F) {
+            controlBodyYaw += headDifference - Math.copySign(50.0F, headDifference);
+        }
+        setYBodyRot(controlBodyYaw);
     }
 
-    @Override
-    public void move(MoverType moverType, Vec3 movement) {
-        if (isControlModeActive()) {
-            Direction gravity = ((IGravityEntity) this).roundabout$getGravityDirection();
-            Vec3 move = RotationUtil.vecPlayerToWorld(movement, gravity);
-            Vec3 vec3 = threatMovement(move);
-            if (vec3.x != move.x || vec3.z != move.z) {
-                Vec3 velocity = RotationUtil.vecPlayerToWorld(getDeltaMovement(), gravity);
-                setDeltaMovement(RotationUtil.vecWorldToPlayer(new Vec3(
-                        vec3.x != move.x ? 0.0D : velocity.x,
-                        velocity.y,
-                        vec3.z != move.z ? 0.0D : velocity.z), gravity));
-                movement = RotationUtil.vecWorldToPlayer(vec3, gravity);
-            }
-        }
-        super.move(moverType, movement);
-    }
-
-    @Override
-    public void travel(Vec3 movement) {
-        if ((isRetreatActive() || isAutoModeActive())) {
-            super.travel(movement);
-            return;
-        }
-        if (isRemoteControlled()) {
-            if (level().isClientSide() && isControlledByLocalInstance()) {
-                super.travel(new Vec3(controlStrafe, movement.y, controlForward));
-                C2SPacketUtil.updatePilot(this);
-            } else {
-                super.travel(Vec3.ZERO);
-            }
-            return;
-        }
-        super.travel(movement);
-    }
-
-    @Override
-    public void moveRelative(float p_19921_, Vec3 p_19922_) {
-        if (isAutoModeActive() && getUser() instanceof StandUser user
-                && user.roundabout$getStandPowers() instanceof PowersWhitesnake powers) {
-            p_19921_ = powers.inputSpeedModifiers(p_19921_);
-        }
-        Vec3 vec3 = getInputVector(p_19922_, p_19921_, this.getYRot());
-        if (!isControlModeActive()) vec3 = threatMovement(vec3);
-        this.setDeltaMovement(this.getDeltaMovement().add(vec3));
-    }
-
-    private static Vec3 getInputVector(Vec3 p_20016_, float p_20017_, float p_20018_) {
-        double d0 = p_20016_.lengthSqr();
-        if (d0 < 1.0E-7D) {
-            return Vec3.ZERO;
-        } else {
-            Vec3 vec3 = (d0 > 1.0D ? p_20016_.normalize() : p_20016_).scale((double)p_20017_);
-            float f = Mth.sin(p_20018_ * ((float)Math.PI / 180F));
-            float f1 = Mth.cos(p_20018_ * ((float)Math.PI / 180F));
-            return new Vec3(vec3.x * (double)f1 - vec3.z * (double)f, vec3.y, vec3.z * (double)f1 + vec3.x * (double)f);
-        }
+    public boolean isForceInserting() {
+        byte animation = getAnimation();
+        return animation == FORCE_INSERT_WINDUP || animation == FORCE_INSERT_RUN
+                || animation == FORCE_INSERT_GRAB || animation == FORCE_INSERT_HOLD;
     }
 
     @Override
     public void setupAnimationStates() {
         super.setupAnimationStates();
         byte animation = getAnimation();
+        forceInsertWindup.animateWhen(animation == FORCE_INSERT_WINDUP, tickCount);
+        forceInsertRun.animateWhen(animation == FORCE_INSERT_RUN, tickCount);
+        forceInsertGrab.animateWhen(animation == FORCE_INSERT_GRAB, tickCount);
+        forceInsertHold.animateWhen(animation == FORCE_INSERT_HOLD, tickCount);
         boolean melting = isMeltingModeActive();
         boolean meltingIdle = melting && animation == IDLE;
         boolean meltingMoving = meltingIdle && this.walkAnimation.speed() > 0.01F;
@@ -772,13 +788,7 @@ public class WhitesnakeEntity extends FollowingStandEntity {
             this.meltingSwim.startIfStopped(this.tickCount);
         }
         else this.meltingSwim.stop();
-        if (melting) {
-            if (meltingAcidToss || meltingAcidTossBlend > 0.0F) {
-                this.acidToss.startIfStopped(this.tickCount);
-            } else {
-                this.acidToss.stop();
-            }
-        }
+        this.acidToss.animateWhen(meltingAcidTossBlend > 0.0F, this.tickCount);
 
         if (animation != BARRAGE) this.hideFists.startIfStopped(this.tickCount);
         else this.hideFists.stop();
@@ -794,10 +804,6 @@ public class WhitesnakeEntity extends FollowingStandEntity {
         else this.discStealWindup.stop();
         if (animation == DISC_STEAL_RELEASE) this.discStealRelease.startIfStopped(this.tickCount);
         else this.discStealRelease.stop();
-        if (!melting) {
-            if (animation == ACID_TOSS) this.acidToss.startIfStopped(this.tickCount);
-            else this.acidToss.stop();
-        }
         if (animation == ITEM_GRAB) this.itemGrab.startIfStopped(this.tickCount);
         else this.itemGrab.stop();
         if (animation == ITEM_THROW) this.itemThrow.startIfStopped(this.tickCount);

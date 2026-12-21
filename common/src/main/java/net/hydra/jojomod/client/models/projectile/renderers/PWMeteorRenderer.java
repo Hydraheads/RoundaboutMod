@@ -7,12 +7,10 @@ import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.models.layers.ModEntityRendererClient;
 import net.hydra.jojomod.client.models.projectile.PWMeteorModel;
-import net.hydra.jojomod.entity.projectile.CrossfireHurricaneEntity;
+import net.hydra.jojomod.client.models.projectile.PWStarModel;
 import net.hydra.jojomod.entity.projectile.PWMeteorEntity;
-import net.hydra.jojomod.event.index.StandFireType;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
-import net.hydra.jojomod.stand.powers.PowersMagiciansRed;
 import net.hydra.jojomod.stand.powers.PowersPlanetWaves;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -25,7 +23,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 
 public class PWMeteorRenderer extends EntityRenderer<PWMeteorEntity> {
-
     private final PWMeteorModel model;
 
     public PWMeteorRenderer(EntityRendererProvider.Context ctx) {
@@ -57,8 +54,18 @@ public class PWMeteorRenderer extends EntityRenderer<PWMeteorEntity> {
 
         this.model.setLayerRotation((float) Math.toRadians(90.0F), 0.0F, -2.5F, 0.0F);
 
-        float scale = entity.getMeteorScale();
-        float finalScale = 2.6f * scale;
+        float rsize = 100;
+        if(entity.getShouldShrink()){
+            if (entity.getRenderSize() > 0) {
+                entity.setRenderSize(Math.max((float) (entity.getLastRenderSize() - (partialTick)), 0));
+            }
+        } else {
+            if (entity.getRenderSize() < 100) {
+                entity.setRenderSize(Math.min((float) (entity.getLastRenderSize() + (partialTick)), rsize));
+            }
+        }
+        float finalScale = 2.4f * (entity.getRenderSize() / 100);
+
         poseStack.scale(finalScale, finalScale, finalScale);
 
         ResourceLocation texture = getTextureLocation(entity);
@@ -93,26 +100,32 @@ public class PWMeteorRenderer extends EntityRenderer<PWMeteorEntity> {
     public static final ResourceLocation PW_METEOR_WHITE_TEXTURE = new ResourceLocation(Roundabout.MOD_ID, "textures/entity/projectile/pw_meteor_white.png");
     public static final ResourceLocation PW_METEOR_COMET_TEXTURE = new ResourceLocation(Roundabout.MOD_ID, "textures/entity/projectile/pw_meteor_comet.png");
     public static final ResourceLocation PW_METEOR_GRAPE_TEXTURE = new ResourceLocation(Roundabout.MOD_ID, "textures/entity/projectile/pw_meteor_grape.png");
+    public static final ResourceLocation PW_METEOR_EXILED_TEXTURE = new ResourceLocation(Roundabout.MOD_ID, "textures/entity/projectile/pw_star.png");
 
     @Override
     public ResourceLocation getTextureLocation(PWMeteorEntity entity) {
         LivingEntity user = entity.getUser();
-        if (user != null && ((StandUser) user).roundabout$getStandPowers() instanceof PowersPlanetWaves PPW) {
-            byte sft = PPW.getFireballColor();
-            if (sft == 3) {
+       // if (user != null && ((StandUser) user).roundabout$getStandPowers() instanceof PowersPlanetWaves PPW) {
+
+            int sft = entity.getSkin();
+
+            if (sft == 3 || sft == 12) {
                 return PW_METEOR_BLUE_TEXTURE;
             } else if (sft == 4) {
                 return PW_METEOR_PURPLE_TEXTURE;
             } else if (sft == 5) {
                 return PW_METEOR_GREEN_TEXTURE;
-            } else if (sft == 6) {
+            } else if (sft == 6 || sft == 11 || sft == 9) {
                 return PW_METEOR_WATER_TEXTURE;
             } else if (sft == 7) {
                 return PW_METEOR_COMET_TEXTURE;
             } else if (sft == 8) {
                 return PW_METEOR_GRAPE_TEXTURE;
+            } else if (sft == 10){
+                return PW_METEOR_EXILED_TEXTURE;
             }
-        }
+
+      //  }
         return PW_METEOR_TEXTURE;
     }
 }

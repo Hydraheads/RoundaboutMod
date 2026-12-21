@@ -29,10 +29,17 @@ public class ClientConfig implements Cloneable {
     @Hidden
     @NestedOption(group = "modded")
     public ClientConfig.AnubisMemories anubisMemories;
+
+    @CommentedOption(comment = "FILE FORM OF BAD COMPANY FORMATIONS, SCROLL DOWN")
+    @Hidden
+    @NestedOption(group = "modded")
+    public ClientConfig.BadCompanyFormations badCompanyFormations;
+
     @CommentedOption(comment = "FILE FORM OF GREEN DAY'S ALLY LIST, SCROLL DOWN")
     @Hidden
     @NestedOption(group = "modded")
     public ClientConfig.GreenDayAllyList greenDayAllyList;
+
     @CommentedOption(comment = "THE ACTUAL SETTINGS")
     @NestedOption(group = "modded")
     public ClientConfig.GeneralSettings generalSettings;
@@ -40,6 +47,8 @@ public class ClientConfig implements Cloneable {
     public Boolean pressingAbilityKeysSummonsStands;
     @BooleanOption(group = "inherit", value = false)
     public Boolean enablePickyIconRendering;
+    @BooleanOption(group = "inherit", value = false)
+    public Boolean useOldKeybindIndicatorv2;
     @IntOption(group = "inherit", value = 50, min = 0, max = 72000)
     public Integer maxMirrorRendersAtOnceSetToZeroToDisable;
     @BooleanOption(group = "inherit", value = false)
@@ -81,6 +90,10 @@ public class ClientConfig implements Cloneable {
     public Integer abilityIconHudX;
     @IntOption(group = "inherit", value = 5, min = 0, max = 72000)
     public Integer abilityIconHudY;
+    @IntOption(group = "inherit", value = -3, min = -16, max = 72000)
+    public Integer abilityKeybindIconHudX;
+    @IntOption(group = "inherit", value = 17, min = -16, max = 72000)
+    public Integer abilityKeybindIconHudY;
 
     @BooleanOption(group = "inherit", value = true)
     public Boolean enableBowlerHatRender;
@@ -111,13 +124,15 @@ public class ClientConfig implements Cloneable {
     @NestedOption(group = "modded")
     public ClientConfig.DiverDownSettings diverDownSettings;
     @NestedOption(group = "modded")
+    public ClientConfig.GoldExperienceSettings goldExperienceSettings;
+    @NestedOption(group = "modded")
     public ClientConfig.SilverChariotSettings silverChariotSettings;
     @NestedOption(group = "modded")
     public ClientConfig.LyinEyesSettings lyinEyesSettings;
     @NestedOption(group = "modded")
-    public ClientConfig.KingNothingSettings kingNothingSettings;
-    @NestedOption(group = "modded")
     public ClientConfig.CatchTheRainbowSettings catchTheRainbowSettings;
+    @NestedOption(group = "modded")
+    public ClientConfig.KingNothingSettings kingNothingSettings;
   /*  @NestedOption(group = "modded")
     public ClientConfig.StandTweakSettings standTweakSettings; */
 
@@ -150,6 +165,17 @@ public class ClientConfig implements Cloneable {
         public Float hazeFieldOpacity;
         @BooleanOption(group = "inherit", value = false)
         public Boolean standShowName;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean sniperBulletLandingSound;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean snubnoseBulletLandingSound;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean tommyGunBulletLandingSound;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean coltBulletLandingSound;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean berettaBulletLandingSound;
+
     }
     public static class ConfigSettings {
 
@@ -229,6 +255,8 @@ public class ClientConfig implements Cloneable {
         public Integer goldExperienceCurrentAnimal;
         @IntOption(group = "inherit", value = 0, min = 0, max = 1)
         public Integer silverChariotSwordProjectileType;
+        @IntOption(group = "inherit", value = 0, min = 0, max = 255)
+        public Integer spinThrowConfig;
     }
     public static class VanillaMCTweaks {
         @BooleanOption(group = "inherit", value = true)
@@ -260,10 +288,6 @@ public class ClientConfig implements Cloneable {
         @BooleanOption(group = "inherit", value = true)
         public Boolean itemToolsProtection;
     }
-    public static class KingNothingSettings {
-        @BooleanOption(group = "inherit", value = true)
-        public Boolean highlightInItemTrack;
-    }
     public static class WhitesnakeSettings {
         @BooleanOption(group = "inherit", value = false)
         public Boolean forceThirdPersonInControlMode;
@@ -276,11 +300,13 @@ public class ClientConfig implements Cloneable {
         @BooleanOption(group = "inherit", value = false)
         public Boolean forceThirdPersonInGroundDive;
     }
+    public static class GoldExperienceSettings {
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean showRTZSkyboxUser;
+    }
     public static class SilverChariotSettings {
         @BooleanOption(group = "inherit", value = false)
         public Boolean silverChariotForceThirdPersonInControlMode;
-        // @BooleanOption(group = "inherit", value = true)
-        // public Boolean silverChariotUniqueControlModeEntityRendering;
         // @BooleanOption(group = "inherit", value = true)
         // public Boolean silverChariotControlModeVisualEffectLostSight;
         @BooleanOption(group = "inherit", value = true)
@@ -289,14 +315,54 @@ public class ClientConfig implements Cloneable {
         public Integer silverChariotAfterimagesMaxAmount;
         @IntOption(group = "inherit", value = 5, min = 1, max = 20)
         public Integer silverChariotTickIntervalBetweenAfterimage;
-        // @FloatOption(group = "inherit", value = 1F, min = 0, max = 1)
-        // public Float silverChariotAfterimageOpacity;
         @BooleanOption(group = "inherit", value = false)
-        public Boolean silverChariotShouldRenderAfterimagesWhileUserInFirstPerson;
-        @FloatOption(group = "inherit", value = 0.9F, min = 0.01F, max = 1F)
-        public Float silverChariotAfterimageSpeed;
-        @BooleanOption(group = "inherit", value = true)
-        public Boolean silverChariotShouldForceLeftMainArmWithPart5SkinInArmSummonMode;
+        public Boolean shouldRenderAfterimagesWhileUserInFirstPersonSC;
+        @FloatOption(group = "inherit", value = 0.9F, min = 0F, max = 10F)
+        public Float silverChariotAfterimageBaseSpeed;
+        @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
+        public Integer silverChariotAfterimageSpeedMultiplier;
+        // @BooleanOption(group = "inherit", value = true)
+        // public Boolean forceLeftMainArmPart5SkinArmSummonModeSC;
+        @FloatOption(group = "inherit", value = 0.2F, min = 0F, max = 10F)
+        public Float silverChariotUnarmouredBaseOscillationSpeed;
+        @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
+        public Integer silverChariotUnarmouredOscillationSpeedMultiplier;
+        @FloatOption(group = "inherit", value = 0.2F, min = 0F, max = 10F)
+        public Float silverChariotAfterimageBaseOscillationSpeed;
+        @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
+        public Integer silverChariotAfterimageOscillationSpeedMultiplier;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean shouldAlwaysRenderItemInOffhandSC;
+
+        // Debugging, please do not remove it yet, I will remove it later
+
+        @FloatOption(group = "inherit", value = 180.0F, min = -360F, max = 360F)
+        public Float swordRotateX;
+        @FloatOption(group = "inherit", value = 180.0F, min = -360F, max = 360F)
+        public Float swordRotateY;
+        @FloatOption(group = "inherit", value = 0.0F, min = -360F, max = 360F)
+        public Float swordRotateZ;
+
+        @FloatOption(group = "inherit", value = 1F, min = -360F, max = 360F)
+        public Float swordTranslateX;
+        @FloatOption(group = "inherit", value = 0.7F, min = -360F, max = 360F)
+        public Float swordTranslateY;
+        @FloatOption(group = "inherit", value = -1.3F, min = -360F, max = 360F)
+        public Float swordTranslateZ;
+
+        @FloatOption(group = "inherit", value = 1F, min = -360F, max = 360F)
+        public Float leftScaleX;
+        @FloatOption(group = "inherit", value = 1F, min = -360F, max = 360F)
+        public Float leftScaleY;
+        @FloatOption(group = "inherit", value = 1F, min = -360F, max = 360F)
+        public Float leftScaleZ;
+
+        @FloatOption(group = "inherit", value = 0F, min = -360F, max = 360F)
+        public Float leftTranslateX;
+        @FloatOption(group = "inherit", value = 0F, min = -360F, max = 360F)
+        public Float leftTranslateY;
+        @FloatOption(group = "inherit", value = 0F, min = -360F, max = 360F)
+        public Float leftTranslateZ;
     }
     public static class LyinEyesSettings {
         @BooleanOption(group = "inherit", value = false)
@@ -317,6 +383,10 @@ public class ClientConfig implements Cloneable {
     public static class CatchTheRainbowSettings {
         @BooleanOption(group = "inherit", value = false)
         public Boolean catchTheRainbowAlternateRainWalk;
+    }
+    public static class KingNothingSettings {
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean trackingConfigFastToggle;
     }
     public static class AnubisSettings {
         @BooleanOption(group = "inherit", value = false)
@@ -380,6 +450,41 @@ public class ClientConfig implements Cloneable {
         }
         public String getFromMemory() {
             return AllyListUUIDS;
+        }
+    }
+
+    public static class BadCompanyFormations {
+        @StringOption(group = "inherit", value = "")
+        public String formation1;
+        @StringOption(group = "inherit", value = "")
+        public String formation2;
+        @StringOption(group = "inherit", value = "")
+        public String formation3;
+        @StringOption(group = "inherit", value = "")
+        public String formation4;
+
+        public void saveToMemory(int index, String id) {
+            switch (index) {
+                case 1 -> formation1 = id;
+                case 2 -> formation2 = id;
+                case 3 -> formation3 = id;
+                case 4 -> formation4 = id;
+                default -> Roundabout.LOGGER.warn("Invalid Formation save Id " + index);
+            }
+        }
+        public String getFromMemory(int index) {
+            if (index > 0 && index < 5) {
+                return switch (index) {
+                    case 1 -> formation1;
+                    case 2 -> formation2;
+                    case 3 -> formation3;
+                    case 4 -> formation4;
+                    default -> formation1;
+                };
+            } else {
+                Roundabout.LOGGER.warn("Invalid Formation Load Id " + index);
+                return "";
+            }
         }
     }
 

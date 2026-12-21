@@ -2,6 +2,9 @@ package net.hydra.jojomod.event.powers.visagedata;
 
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.visages.JojoNPC;
+import net.hydra.jojomod.event.powers.visagedata.voicedata.DiavoloVoice;
+import net.hydra.jojomod.event.powers.visagedata.voicedata.GiornoVoice;
+import net.hydra.jojomod.event.powers.visagedata.voicedata.VoiceData;
 import net.hydra.jojomod.item.ModItems;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.entity.LivingEntity;
@@ -50,5 +53,14 @@ public class BossVisage extends VisageData {
     }
     public String getSkinPath(){
         return "boss";
+    }
+
+    @Override
+    public boolean hasVoices(){
+        return true;
+    }
+    @Override
+    public VoiceData voiceData(LivingEntity self){
+        return new DiavoloVoice(self);
     }
 }

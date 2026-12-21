@@ -2,6 +2,7 @@ package net.hydra.jojomod.registry;
 
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.particles.ColorParticleOptions;
+import net.hydra.jojomod.particles.GESkinCrackParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraftforge.registries.DeferredRegister;
@@ -352,30 +353,21 @@ public class ForgeParticles {
             "black_sabbath_idle_ripple",
             () -> new SimpleParticleType(true)
     );
-    public static final RegistryObject<SimpleParticleType> PW_FIREBALL_EXPLOSION = PARTICLES.register(
+    public static final RegistryObject<ParticleType<ColorParticleOptions>> PW_FIREBALL_EXPLOSION = PARTICLES.register(
             "pw_fireball_explosion",
-            () -> new SimpleParticleType(true)
-    );
-    public static final RegistryObject<SimpleParticleType> PW_BLASTWAVE_EXPLOSION = PARTICLES.register(
+            () -> createColorParticleType(true));
+    public static final RegistryObject<ParticleType<ColorParticleOptions>> PW_BLASTWAVE_EXPLOSION = PARTICLES.register(
             "pw_blastwave_explosion",
-            () -> new SimpleParticleType(true)
-    );
-    public static final RegistryObject<SimpleParticleType> PW_MUSHROOM_EXPLOSION = PARTICLES.register(
+            () -> createColorParticleType(true));
+    public static final RegistryObject<ParticleType<ColorParticleOptions>> PW_MUSHROOM_EXPLOSION = PARTICLES.register(
             "pw_mushroom_explosion",
-            () -> new SimpleParticleType(true)
-    );
-    public static final RegistryObject<SimpleParticleType> PW_BLUE_FIREBALL_EXPLOSION = PARTICLES.register(
-            "pw_blue_fireball_explosion",
-            () -> new SimpleParticleType(true)
-    );
-    public static final RegistryObject<SimpleParticleType> PW_BLUE_BLASTWAVE_EXPLOSION = PARTICLES.register(
-            "pw_blue_blastwave_explosion",
-            () -> new SimpleParticleType(true)
-    );
-    public static final RegistryObject<SimpleParticleType> PW_BLUE_MUSHROOM_EXPLOSION = PARTICLES.register(
-            "pw_blue_mushroom_explosion",
-            () -> new SimpleParticleType(true)
-    );
+            () -> createColorParticleType(true));
+    public static final RegistryObject<ParticleType<ColorParticleOptions>> PW_METEOR_WARNING = PARTICLES.register(
+            "pw_meteor_warning",
+            () -> createColorParticleType(true));
+    public static final RegistryObject<ParticleType<ColorParticleOptions>> PW_METEOR_WARNING_FAST = PARTICLES.register(
+            "pw_meteor_warning_fast",
+            () -> createColorParticleType(true));
 
     public static final RegistryObject<ParticleType<ColorParticleOptions>> PURPLE_HAZE_SMOKE =
             PARTICLES.register("purple_haze_smoke", () -> createColorParticleType(true));
@@ -407,6 +399,11 @@ public class ForgeParticles {
             "alluring_light",
             () -> new SimpleParticleType(true)
     );
+    public static final RegistryObject<SimpleParticleType> SLIPSTREAM = PARTICLES.register(
+            "slipstream",
+            () -> new SimpleParticleType(true)
+    );
+
     public static final RegistryObject<SimpleParticleType> DUST_CRUMBLE = PARTICLES.register(
             "dust_crumble",
             () -> new SimpleParticleType(true)
@@ -439,6 +436,10 @@ public class ForgeParticles {
             "golden_spiral",
             () -> new SimpleParticleType(true)
     );
+    public static final RegistryObject<SimpleParticleType> INFINITE_SPIN = PARTICLES.register(
+            "infinite_spin",
+            () -> new SimpleParticleType(true)
+    );
 
     public static final RegistryObject<SimpleParticleType> METALLICA_FIELD_PNG = PARTICLES.register("metallica_field_png", () -> new SimpleParticleType(true));
 
@@ -467,9 +468,35 @@ public class ForgeParticles {
             () -> new SimpleParticleType(true));
     public static final RegistryObject<SimpleParticleType> GE_WAVE = PARTICLES.register("ge_wave",
             () -> new SimpleParticleType(true));
+    public static final RegistryObject<SimpleParticleType> GOLDEN_CLOUD = PARTICLES.register("golden_cloud",
+            () -> new SimpleParticleType(true));
+    public static final RegistryObject<SimpleParticleType> GOLDEN_CLOUD_SMALL_A = PARTICLES.register("golden_cloud_small_a",
+            () -> new SimpleParticleType(true));
+    public static final RegistryObject<SimpleParticleType> GOLDEN_CLOUD_SMALL_B = PARTICLES.register("golden_cloud_small_b",
+            () -> new SimpleParticleType(true));
+    public static final RegistryObject<SimpleParticleType> GOLDEN_CLOUD_SMALL_C = PARTICLES.register("golden_cloud_small_c",
+            () -> new SimpleParticleType(true));
+    public static final RegistryObject<SimpleParticleType> GOLDEN_CLOUD_SMALL_D = PARTICLES.register("golden_cloud_small_d",
+            () -> new SimpleParticleType(true));
+    public static final RegistryObject<ParticleType<GESkinCrackParticleOptions>> GE_SKIN_CRACK =
+            PARTICLES.register("ge_skin_crack", () -> createGESkinCrackParticleType(true));
+    public static final RegistryObject<SimpleParticleType> REQUIEM_FLARE = PARTICLES.register("requiem_flare",
+            () -> new SimpleParticleType(true));
 
     public static final RegistryObject<SimpleParticleType> RAIN_BUBBLE = PARTICLES.register(
             "rain_bubble",
+            () -> new SimpleParticleType(true)
+    );
+    public static final RegistryObject<SimpleParticleType> RAIN_SHARD_1 = PARTICLES.register(
+            "rain_shard_1",
+            () -> new SimpleParticleType(true)
+    );
+    public static final RegistryObject<SimpleParticleType> RAIN_SHARD_2 = PARTICLES.register(
+            "rain_shard_2",
+            () -> new SimpleParticleType(true)
+    );
+    public static final RegistryObject<SimpleParticleType> RAIN_SHARD_3 = PARTICLES.register(
+            "rain_shard_3",
             () -> new SimpleParticleType(true)
     );
 
@@ -478,6 +505,15 @@ public class ForgeParticles {
             @Override
             public com.mojang.serialization.Codec<ColorParticleOptions> codec() {
                 return ColorParticleOptions.codec(this);
+            }
+        };
+    }
+
+    public static @NotNull ParticleType<GESkinCrackParticleOptions> createGESkinCrackParticleType(boolean alwaysSpawn) {
+        return new ParticleType<>(alwaysSpawn, GESkinCrackParticleOptions.DESERIALIZER) {
+            @Override
+            public com.mojang.serialization.Codec<GESkinCrackParticleOptions> codec() {
+                return GESkinCrackParticleOptions.CODEC;
             }
         };
     }

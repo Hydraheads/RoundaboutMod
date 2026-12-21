@@ -10,6 +10,7 @@ import net.hydra.jojomod.entity.BlockWallEntity;
 import net.hydra.jojomod.entity.StepRuleEntity;
 import net.hydra.jojomod.entity.pathfinding.AnubisPossessorEntity;
 import net.hydra.jojomod.entity.pathfinding.CommandDiscPossession;
+import net.hydra.jojomod.entity.pathfinding.TuskHoleEntity;
 import net.hydra.jojomod.entity.projectile.GoBeyondEntity;
 import net.hydra.jojomod.entity.stand.FollowingStandEntity;
 import net.hydra.jojomod.event.TimeStopInstance;
@@ -347,9 +348,9 @@ public class TimeStopWorld implements TimeStop {
     /**Code this to check if they are able to use powers mid TS*/
     @Override
     public boolean CanTimeStopEntity(Entity entity){
-        if (entity instanceof AnubisPossessorEntity APE && APE.getUser() != null && !this.CanTimeStopEntity(APE.getUser()) ) {
-            return false;
-        }
+        if (entity instanceof AnubisPossessorEntity APE && APE.getUser() != null && !this.CanTimeStopEntity(APE.getUser()) ) {return false;}
+        if (entity instanceof TuskHoleEntity THE && THE.isDeathPunch()) {return false;}
+
         if (entity instanceof CommandDiscPossession possession && possession.getUser() != null
                 && !this.CanTimeStopEntity(possession.getUser())) {
             return false;

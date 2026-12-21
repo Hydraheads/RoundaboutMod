@@ -11,7 +11,9 @@ import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.client.gui.GamblingTableScreen;
 import net.hydra.jojomod.client.gui.LyinEyesInventoryScreen;
 import net.hydra.jojomod.item.FancyLighterItem;
+import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.item.StrayCatItem;
+import net.hydra.jojomod.item.WreckingBallItem;
 import net.hydra.jojomod.particles.FabricParticlesClient;
 import net.hydra.jojomod.registry.FabricEntityClient;
 import net.hydra.jojomod.registry.FabricItems;
@@ -24,6 +26,7 @@ import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.level.FoliageColor;
 
 public class RoundaboutFabricClient implements ClientModInitializer {
@@ -65,11 +68,13 @@ public class RoundaboutFabricClient implements ClientModInitializer {
                 ModBlocks.CULTIVATED_CHERRY_SAPLING,
                 ModBlocks.CULTIVATED_OAK_SAPLING,
                 ModBlocks.CULTIVATED_LOCACACA,
+                ModBlocks.CULTIVATED_JUNGLE_SAPLING,
                 ModBlocks.FOG_TRAP,
                 ModBlocks.POISON_TRAIL_MUSHROOM,
                 ModBlocks.GLASS_DOOR,
                 ModBlocks.ICE_SPIKE,
                 ModBlocks.CLIMBING_WIRE,
+                ModBlocks.WOOD_BRIDGE,
                 ModBlocks.CHAMOMILE,
                 ModBlocks.MINT,
                 ModBlocks.MELON_PARFAIT,
@@ -81,7 +86,7 @@ public class RoundaboutFabricClient implements ClientModInitializer {
                 ModBlocks.GE_VINE);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.translucent(), ModBlocks.WHITE_ALBUM_ICE_BLOCK,
                 ModBlocks.COLD_AIR,ModBlocks.D4C_PORTAL, ModBlocks.FREEZING_AIR, ModBlocks.STICKY_ICE,
-                ModBlocks.WHITE_ALBUM_ICE_SLAB, ModBlocks.HALLUCINATORY_ACID,
+                ModBlocks.WHITE_ALBUM_ICE_SLAB, ModBlocks.HALLUCINATORY_ACID,ModBlocks.OZON_BABY,
                 ModBlocks.HALLUCINATORY_ACID_WALL);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), ModBlocks.WALL_LANTERN);
         FabricParticlesClient.registerClientParticles();
@@ -94,6 +99,7 @@ public class RoundaboutFabricClient implements ClientModInitializer {
         MenuScreens.register(FabricMenus.DIVER_DOWN_STONECUTTER, DiverDownStonecutterScreen::new);
         MenuScreens.register(FabricMenus.DIVER_DOWN_LOOM, DiverDownLoomScreen::new);
         //DD menus end
+        MenuScreens.register(FabricMenus.DIVINATION_TABLE, DivinationTableScreen::new);
         MenuScreens.register(FabricMenus.GAMBLING_TABLE, GamblingTableScreen::new);
         MenuScreens.register(FabricMenus.LYIN_EYES_INVENTORY, LyinEyesInventoryScreen::new);
         registerWhitesnakeClient();
@@ -127,5 +133,18 @@ public class RoundaboutFabricClient implements ClientModInitializer {
             }
             return FoliageColor.getDefaultColor();
         }, ModBlocks.GE_VINE);
+        ColorProviderRegistry.ITEM.register(
+                (stack, tintIndex) -> tintIndex == 0 ? ((DyeableLeatherItem) stack.getItem()).getColor(stack) : -1,
+                ModItems.STEEL_BALL);
+        ColorProviderRegistry.ITEM.register(
+                (stack, tintIndex) -> {
+                    if (stack.getItem() instanceof WreckingBallItem wb) {
+                        if (tintIndex == 0) return wb.getColor(stack);
+                        if (tintIndex == 1) return wb.getSatelliteColor(stack);
+                    }
+                    return -1;
+                },
+                ModItems.WRECKING_BALL);
+        ColorProviderRegistry.BLOCK.register(WoodBridgeColorHelper::getBlockColor, ModBlocks.WOOD_BRIDGE);
     }
 }

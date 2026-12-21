@@ -714,12 +714,18 @@ public abstract class GravityLivingEntityMixin extends Entity implements IGravit
                 Vec3 vec3d = this.position().subtract(RotationUtil.vecPlayerToWorld(this.position().subtract(this.getRandomX(0.5),
                         this.getRandomY(),
                         this.getRandomZ(0.5)), gravityDirection));
+                double offsetX = 0;
+                double offsetZ = 0;
+                if (level().isClientSide()){
+                    offsetX = HallucinationRenderOffset.forEntity((LivingEntity) (Object) this).x;
+                    offsetZ = HallucinationRenderOffset.forEntity((LivingEntity) (Object) this).z;
+                }
                 this.level()
                         .addParticle(
                                 $$4 ? ParticleTypes.AMBIENT_ENTITY_EFFECT : ParticleTypes.ENTITY_EFFECT,
-                                vec3d.x + HallucinationRenderOffset.forEntity((LivingEntity) (Object) this).x
+                                vec3d.x + offsetX
                                 ,vec3d.y,
-                                vec3d.z + HallucinationRenderOffset.forEntity((LivingEntity) (Object) this).z,
+                                vec3d.z + offsetZ,
                                 $$7,
                                 $$8,
                                 $$9

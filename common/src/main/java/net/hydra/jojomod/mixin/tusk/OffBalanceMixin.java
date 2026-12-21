@@ -2,6 +2,7 @@ package net.hydra.jojomod.mixin.tusk;
 
 import net.hydra.jojomod.access.AccessAbstractSkeleton;
 import net.hydra.jojomod.access.IMob;
+import net.hydra.jojomod.entity.AirLensEntity;
 import net.hydra.jojomod.event.ModEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -26,11 +27,16 @@ public abstract class OffBalanceMixin extends Entity implements TraceableEntity 
     private float roundabout$modifyAccuracy(float h) {
         if (this.getOwner() != null) {
             if (this.getOwner() instanceof LivingEntity LE) {
-                if (LE instanceof AbstractSkeleton){
+                if (LE instanceof AbstractSkeleton skeleton){
                     IMob access = ((IMob) LE);
                     boolean stolen = access.rdbt$getStolen();
                     if (stolen){
                         h*=5;
+                    }
+
+                    LivingEntity target = skeleton.getTarget();
+                    if (target != null && isInsideAirLens(target)) {
+                        h *= 6;
                     }
                 }
 
@@ -41,5 +47,12 @@ public abstract class OffBalanceMixin extends Entity implements TraceableEntity 
         }
 
         return h;
+    }
+
+    private static boolean isInsideAirLens(LivingEntity entity) {
+        return !entity.level().getEntitiesOfClass(
+                AirLensEntity.class,
+                entity.getBoundingBox(),
+                lens -> lens.position().distanceToSqr(entity.getBoundingBox().getCenter()) <= lens.getRadius() * lens.getRadius()).isEmpty();
     }
 }

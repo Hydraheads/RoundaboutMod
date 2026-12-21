@@ -7,6 +7,7 @@ import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.models.layers.ModEntityRendererClient;
 import net.hydra.jojomod.client.models.stand.renderers.SilverChariotBaseRenderer;
+import net.hydra.jojomod.entity.stand.SilverChariotEntity;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -15,13 +16,23 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class SilverChariotRapierPlatformBlockEntityRenderer implements BlockEntityRenderer<SilverChariotRapierPlatformBlockEntity> {
 
-    private final ModelPart blade;
+    // private final ModelPart blade;
+
+    private final Map<Byte, ModelPart> bladeModels = new HashMap<>();
+    private final ModelPart defaultBlade;
 
     public SilverChariotRapierPlatformBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
         super();
-        this.blade = bakeSwordBlade(context, ModEntityRendererClient.SILVER_CHARIOT_SWORD_PROJECTILE_LAYER);
+        // this.blade = bakeSwordBlade(context, ModEntityRendererClient.SILVER_CHARIOT_SWORD_PROJECTILE_LAYER);
+        this.defaultBlade = bakeSwordBlade(context, ModEntityRendererClient.SILVER_CHARIOT_SWORD_PROJECTILE_LAYER);
+        this.bladeModels.put((byte) 0, this.defaultBlade);
+        this.bladeModels.put(SilverChariotEntity.PHARAOH, bakeSwordBlade(context, ModEntityRendererClient.SILVER_CHARIOT_PHARAOH_SWORD_PROJECTILE_LAYER));
+        this.bladeModels.put(SilverChariotEntity.ANUBIS_CHARIOT, bakeSwordBlade(context, ModEntityRendererClient.SILVER_CHARIOT_ANUBIS_SWORD_PROJECTILE_LAYER));
     }
 
     private static ModelPart bakeSwordBlade(BlockEntityRendererProvider.Context context, ModelLayerLocation layer) {
@@ -113,9 +124,11 @@ public class SilverChariotRapierPlatformBlockEntityRenderer implements BlockEnti
             }
             poseStack.scale(1.0F, -1.0F, -1.0F);
             // VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entityCutoutNoCull(SilverChariotBaseRenderer.getSkin(silverChariotRapierPlatformBlockEntity.standSkin)));
-            VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entityTranslucent(SilverChariotBaseRenderer.getSkin(silverChariotRapierPlatformBlockEntity.standSkin)));
-
-            blade.render(poseStack, vertexConsumer, i, i1);
+            byte skin = silverChariotRapierPlatformBlockEntity.standSkin;
+            VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entityTranslucent(SilverChariotBaseRenderer.getSkin(skin)));
+            ModelPart bladeToRender = this.bladeModels.getOrDefault(skin, defaultBlade);
+            bladeToRender.render(poseStack, vertexConsumer, i, i1);
+            // blade.render(poseStack, vertexConsumer, i, i1);
 
             ClientUtil.popPoseAndCooperate(poseStack,6);
         }

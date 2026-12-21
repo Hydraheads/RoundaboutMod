@@ -885,9 +885,9 @@ public class PowersMagiciansRed extends NewPunchingStand {
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.getSelf()));
         if (blockHit.getType() == HitResult.Type.BLOCK){
             grabBlock2 = blockHit.getBlockPos();
-            if (this.self.level().getBlockState(grabBlock2).is(Blocks.CAMPFIRE)){
+            if (this.self.level().getBlockState(grabBlock2).getBlock() instanceof CampfireBlock){
                 return blockHit.getBlockPos();
-            } else if (this.self.level().getBlockState(grabBlock2).is(Blocks.CANDLE)){
+            } else if (this.self.level().getBlockState(grabBlock2).getBlock() instanceof CandleBlock){
                 return blockHit.getBlockPos();
             } else if (this.self.level().getBlockState(grabBlock2).getBlock() instanceof FrozenBlock){
                 return blockHit.getBlockPos();
@@ -1308,7 +1308,6 @@ public class PowersMagiciansRed extends NewPunchingStand {
     public static final byte FIRESTORM = 106;
     public static final byte CRY_3_NOISE = 107;
     public static final byte BIND_CHARGE_NOISE = 108;
-
     @Override
     public boolean canLightFurnace(){
         return true;
@@ -2344,29 +2343,6 @@ public class PowersMagiciansRed extends NewPunchingStand {
         }
     }
 
-    public boolean crossfireDamageEntityAttack(Entity target, float pow, float knockbackStrength, Entity attacker){
-        if (attacker instanceof TamableAnimal TA){
-            if (target instanceof TamableAnimal TT && TT.getOwner() != null
-                    && TA.getOwner() != null && TT.getOwner().is(TA.getOwner())){
-                return false;
-            }
-        } else if (attacker instanceof AbstractVillager){
-            if (target instanceof AbstractVillager){
-                return false;
-            }
-        }
-        if (DamageHandler.CrossfireDamageEntity(target,pow, attacker)){
-            if (attacker instanceof LivingEntity LE){
-                LE.setLastHurtMob(target);
-            }
-            if (target instanceof LivingEntity && knockbackStrength > 0) {
-                ((LivingEntity) target).knockback(knockbackStrength * 0.5f, Mth.sin(attacker.getYRot() * ((float) Math.PI / 180)), -Mth.cos(attacker.getYRot() * ((float) Math.PI / 180)));
-            }
-            return true;
-        }
-        return false;
-    }
-
 
     private float getRangedBarrage2HitStrength(Entity entity){
 
@@ -2842,7 +2818,7 @@ public class PowersMagiciansRed extends NewPunchingStand {
     public boolean setFire(){
         if (grabBlock != null){
             BlockState state = this.self.level().getBlockState(grabBlock);
-            if (state.is(Blocks.CAMPFIRE)) {
+            if (state.getBlock() instanceof CampfireBlock) {
                 if (!state.getValue(CampfireBlock.LIT) && this.getSelf().level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING) && !(this.self instanceof ServerPlayer SP && SP.gameMode.getGameModeForPlayer() == GameType.ADVENTURE)) {
                     this.getSelf().level().setBlockAndUpdate(grabBlock, state.setValue(CampfireBlock.LIT, true));
                 }
@@ -3133,7 +3109,9 @@ public class PowersMagiciansRed extends NewPunchingStand {
                     for (int i = 0; i< listE.size(); i++){
                         if (!(targetEntity != null && listE.get(i).is(targetEntity)) && listE.get(i).distanceTo(this.self) < distMax) {
                             if (!(listE.get(i) instanceof StandEntity)) {
-                                C2SPacketUtil.standPunchPacket(listE.get(i).getId(), (byte) (this.activePowerPhase + 50));
+                                if (!PowerTypes.isInADifferentExistence(listE.get(i),self)) {
+                                    C2SPacketUtil.standPunchPacket(listE.get(i).getId(), (byte) (this.activePowerPhase + 50));
+                                }
                             }
                         }
                     }
@@ -3157,8 +3135,10 @@ public class PowersMagiciansRed extends NewPunchingStand {
                 for (int i = 0; i< listE.size(); i++){
                     if (!(storeEnt != null && listE.get(i).is(storeEnt) && listE.get(i).distanceTo(this.self) < distMax)) {
                         if (!(listE.get(i) instanceof StandEntity)) {
-                            this.setActivePowerPhase((byte) (this.getActivePowerPhase()+50));
-                            punchImpact(listE.get(i));
+                            if (!PowerTypes.isInADifferentExistence(listE.get(i),self)) {
+                                this.setActivePowerPhase((byte) (this.getActivePowerPhase() + 50));
+                                punchImpact(listE.get(i));
+                            }
                         }
                     }
                 }
@@ -3168,26 +3148,32 @@ public class PowersMagiciansRed extends NewPunchingStand {
     }
 
     @Override
+    public boolean standOutLongEnough(){
+        return (swappedNerf <= 20);
+    }
+
+    @Override
     public boolean setPowerGuard() {
         return super.setPowerGuard();
     }
-
     public int drillTime = -1;
     public boolean drillT = false;
     public boolean doRedBindAttack(){
+        if (getActivePower() == PowerIndex.POWER_1) {
             drillT = true;
             this.setCooldown(PowerIndex.SKILL_1, ClientNetworking.getAppropriateConfig().magiciansRedSettings.redBindDazeAttackCooldown);
             if (!this.self.level().isClientSide()) {
-                playSoundIfPossible(self.level(),null, this.self.blockPosition(), ModSounds.FIRE_BLAST_EVENT, SoundSource.PLAYERS, 1F, 1F);
+                playSoundIfPossible(self.level(), null, this.self.blockPosition(), ModSounds.FIRE_BLAST_EVENT, SoundSource.PLAYERS, 1F, 1F);
                 drillTime = 80;
                 addEXP(6, leaded);
                 ((StandUser) leaded).roundabout$setRedBound(true);
-                sendParticlesIfPossible(self.level(),getFlameParticle(), leaded.getX(),
+                sendParticlesIfPossible(self.level(), getFlameParticle(), leaded.getX(),
                         leaded.getY() + (leaded.getBbHeight() * 0.5), leaded.getZ(),
                         10,
                         0.25, 0.25, 0.25,
                         0.005);
             }
+        }
         return true;
     }
 

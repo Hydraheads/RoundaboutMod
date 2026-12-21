@@ -6,8 +6,6 @@ import net.hydra.jojomod.block.handBlock.HandBlockEntity;
 import net.hydra.jojomod.item.FogBlockItem;
 import net.hydra.jojomod.item.FogCoatBlockItem;
 import net.minecraft.Util;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.item.Item;
@@ -29,8 +27,6 @@ import java.util.*;
 
 import static net.hydra.jojomod.block.ModBlocks.*;
 import static net.hydra.jojomod.registry.ForgeCreativeTab.FOG_TAB_ITEMS;
-import static net.hydra.jojomod.registry.ForgeCreativeTab.addToFogTab;
-import static net.hydra.jojomod.registry.ForgeItems.ITEMS;
 
 @Mod.EventBusSubscriber(modid = Roundabout.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class ForgeBlocks {
@@ -67,6 +63,9 @@ public class ForgeBlocks {
     );
     public static final RegistryObject<Block> CLIMBING_WIRE = BLOCKS.register("climbing_wire",
             () -> CLIMBING_WIRE_PROPERTIES
+    );
+    public static final RegistryObject<Block> WOOD_BRIDGE = BLOCKS.register("wood_bridge",
+            () -> WOOD_BRIDGE_PROPERTIES
     );
     public static final RegistryObject<Block> FROZEN_DIRT = BLOCKS.register("frozen_dirt",
             () -> FROZEN_DIRT_PROPERTIES
@@ -308,6 +307,8 @@ public class ForgeBlocks {
     public static final RegistryObject<Block> CULTIVATED_OAK_SAPLING = BLOCKS.register("cultivated_oak_sapling",
             () -> ModBlocks.cultivationPot(Blocks.OAK_SAPLING)
     );
+    public static final RegistryObject<Block> CULTIVATED_JUNGLE_SAPLING = BLOCKS.register("cultivated_jungle_sapling",
+            () -> ModBlocks.cultivationPot(Blocks.JUNGLE_SAPLING));
 
     public static final RegistryObject<Block> MELON_PARFAIT = BLOCKS.register("melon_parfait",
             () -> MELON_PARFAIT_PROPERTIES);
@@ -428,6 +429,16 @@ public class ForgeBlocks {
             () -> ModBlocks.GAMBLING_TABLE_PROPERTIES);
     public static final RegistryObject<BlockEntityType<GamblingTableBlockEntity>> GAMBLING_TABLE_BLOCK_ENTITY =
             BLOCK_ENTITIES.register("gambling_table", () -> BlockEntityType.Builder.of(GamblingTableBlockEntity::new, GAMBLING_TABLE.get()).build(null));
+    public static final RegistryObject<Block> OZON_BABY = BLOCKS.register("ozon_baby",
+            () -> ModBlocks.OZON_BABY_PROPERTIES);
+    public static final RegistryObject<BlockEntityType<OzonBabyBlockEntity>>
+            OZON_BABY_BLOCK_ENTITY = BLOCK_ENTITIES.register(
+            "ozon_baby",
+            () -> BlockEntityType.Builder.of(
+                    OzonBabyBlockEntity::new,
+                    OZON_BABY.get()
+            ).build(null)
+    );
     public static final RegistryObject<Block> GINKGO_LOG = BLOCKS.register("ginkgo_log",
             () -> GINKGO_LOG_PROPERTIES);
     public static final RegistryObject<Block> GINKGO_PLANKS = BLOCKS.register("ginkgo_planks",
@@ -472,6 +483,15 @@ public class ForgeBlocks {
             () -> GINKGO_BUTTON_PROPERTIES);
     public static final RegistryObject<Block> GINKGO_FALLEN_LEAVES = BLOCKS.register("ginkgo_fallen_leaves",
             () -> GINKGO_FALLEN_LEAVES_PROPERTIES);
+    public static final RegistryObject<Block> DIVINATION_TABLE = BLOCKS.register("divination_table",
+            () -> DIVINATION_TABLE_PROPERTIES);
+    public static final RegistryObject<BlockEntityType<DivinationTableBlockEntity>> DIVINATION_TABLE_BLOCK_ENTITY =
+            BLOCK_ENTITIES.register("divination_table", () -> BlockEntityType.Builder.of(DivinationTableBlockEntity::new, DIVINATION_TABLE.get()).build(null));
+
+    public static final RegistryObject<Block> SUPERFLY_BLOCK = BLOCKS.register("superfly_block",
+            () -> SUPERFLY_BLOCK_PROPERTIES);
+    public static final RegistryObject<BlockEntityType<SuperflyBlockEntity>> SUPERFLY_BLOCK_ENTITY =
+            BLOCK_ENTITIES.register("superfly_block", () -> BlockEntityType.Builder.of(SuperflyBlockEntity::new, SUPERFLY_BLOCK.get()).build(null));
 
     public static final RegistryObject<BlockEntityType<OasisMudBlockEntity>> OASIS_MUD_BLOCK_ENTITY = BLOCK_ENTITIES.register("oasis_mud_block",
             () -> BlockEntityType.Builder.of(OasisMudBlockEntity::new, OASIS_MUD_BLOCK.get()).build(Util.fetchChoiceType(References.BLOCK_ENTITY, "oasis_mud_block")));
@@ -481,6 +501,8 @@ public class ForgeBlocks {
             () -> BlockEntityType.Builder.of(StereoBlockEntity::new, STEREO.get()).build(Util.fetchChoiceType(References.BLOCK_ENTITY, "stereo")));
     public static final RegistryObject<BlockEntityType<HandBlockEntity>> HAND_BLOCK_ENTITY = BLOCK_ENTITIES.register("hand_block",
             () -> BlockEntityType.Builder.of(HandBlockEntity::new, HAND_BLOCK.get()).build(Util.fetchChoiceType(References.BLOCK_ENTITY, "hand_block")));
+    public static final RegistryObject<BlockEntityType<WoodBridgeBlockEntity>> WOOD_BRIDGE_BLOCK_ENTITY = BLOCK_ENTITIES.register("wood_bridge",
+            () -> BlockEntityType.Builder.of(WoodBridgeBlockEntity::new, WOOD_BRIDGE.get()).build(Util.fetchChoiceType(References.BLOCK_ENTITY, "wood_bridge")));
     public static final RegistryObject<BlockEntityType<StandFireBlockEntity>> STAND_FIRE_BLOCK_ENTITY = BLOCK_ENTITIES.register("stand_fire",
             () -> BlockEntityType.Builder.of(StandFireBlockEntity::new, STAND_FIRE.get()).build(Util.fetchChoiceType(References.BLOCK_ENTITY, "stand_fire")));
     public static final RegistryObject<BlockEntityType<BubbleScaffoldBlockEntity>> BUBBLE_SCAFFOLD_BLOCK_ENTITY = BLOCK_ENTITIES.register("block_scaffold",

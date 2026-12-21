@@ -27,6 +27,22 @@ public final class SpreadContactSystem {
     private SpreadContactSystem() {
     }
 
+    public static void checkField(LivingEntity entity, ZeroGravityState state) {
+        if (!state.isSpread() || !(entity.level() instanceof ServerLevel level)) return;
+        if (!entity.isAlive() || entity.getUUID().equals(state.getOwnerUUID())) {
+            endSpread(entity, state);
+            return;
+        }
+        if (state.isFieldCenter()) return;
+        ZeroGravityState.SpreadField field = state.getField();
+        Entity origin = field == null ? null : level.getEntity(field.origin());
+        if (!(origin instanceof LivingEntity living) || !living.isAlive()
+                || !(living instanceof ZeroGravityAccess access)
+                || access.jjf$getZeroGravityState().getField() != field) {
+            endSpread(entity, state);
+        }
+    }
+
     public static void tick(LivingEntity entity, ZeroGravityState state) {
         if (entity.level().isClientSide() || !state.isSpread()) {
             return;
@@ -38,8 +54,10 @@ public final class SpreadContactSystem {
         }
         int age = state.getZeroGravityTicks();
         float progress = Math.min(1.0F, age / (float) SPREAD_DURATION_TICKS);
-        float radius = (float) (CONTACT_DISTANCE
-                + (MAX_SPREAD_RADIUS - CONTACT_DISTANCE) * progress);
+        float radius = (float) CONTACT_DISTANCE;
+        if (state.isFieldCenter()) {
+            radius += (MAX_SPREAD_RADIUS - radius) * progress;
+        }
         state.setRadius(radius);
         if (age < SPREAD_ARM_TICKS || age % SPREAD_PULSE_TICKS != 0) {
             return;
@@ -52,7 +70,8 @@ public final class SpreadContactSystem {
         UUID ownerUUID = state.getOwnerUUID();
         int infected = 0;
         for (LivingEntity target : targets) {
-            if (target.distanceToSqr(entity) > radius * radius) {
+            if (target.getUUID().equals(ownerUUID)) continue;
+            if (state.isFieldCenter() && target.distanceToSqr(entity) > radius * radius) {
                 continue;
             }
             if (!(target instanceof ZeroGravityAccess access)) {
@@ -62,7 +81,7 @@ public final class SpreadContactSystem {
             if (targetState.isSpread()) {
                 continue;
             }
-            infect(entity, target, targetState, ownerUUID);
+            infect(entity, target, targetState, state);
             if (++infected >= MAX_TARGETS_PER_PULSE) {
                 break;
             }
@@ -121,15 +140,13 @@ public final class SpreadContactSystem {
             LivingEntity source,
             LivingEntity target,
             ZeroGravityState state,
-            UUID ownerUUID
+            ZeroGravityState sourceState
     ) {
         state.setSource(
                 ZeroGravitySource.SPREAD
         );
 
-        state.setOwnerUUID(
-                ownerUUID
-        );
+        state.inheritField(sourceState);
 
         state.resetZeroGravityTicks();
         state.resetAirPressureTicks();

@@ -31,7 +31,6 @@ import net.hydra.jojomod.entity.projectile.SoftAndWetBubbleEntity;
 import net.hydra.jojomod.entity.projectile.SoftAndWetPlunderBubbleEntity;
 import net.hydra.jojomod.entity.stand.*;
 import net.hydra.jojomod.entity.substand.EncasementBubbleEntity;
-import net.hydra.jojomod.entity.substand.MoldSporesEntity;
 import net.hydra.jojomod.entity.visages.CloneEntity;
 import net.hydra.jojomod.entity.visages.JojoNPC;
 import net.hydra.jojomod.event.ModEffects;
@@ -43,11 +42,13 @@ import net.hydra.jojomod.event.powers.*;
 import net.hydra.jojomod.fates.FatePowers;
 import net.hydra.jojomod.fates.powers.VampiricFate;
 import net.hydra.jojomod.powers.GeneralPowers;
+import net.hydra.jojomod.powers.power_types.PunchingGeneralPowers;
 import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.networking.ModPacketHandler;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.presets.BlockGrabPreset;
+import net.hydra.jojomod.stand.powers.presets.NewPunchingStand;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -124,6 +125,11 @@ import java.util.function.Predicate;
 public class MainUtil {
 
     public static boolean isClient = false;
+    public static boolean summonPunch = false;
+
+    public static boolean summonPunchIsEnabled(){
+        return ClientNetworking.getAppropriateConfig().miscellaneousSettings.summonPunch;
+    }
 
     public static boolean isClient() {
         return isClient;
@@ -242,6 +248,7 @@ public class MainUtil {
     public static final Map<String, Integer> SHA_CUSTOM_BLOCK_HEAT = new HashMap<>();
     public static final Map<String, Integer> SHA_CUSTOM_ENTITY_HEAT = new HashMap<>();
 
+    public static final Set<Block> SILVER_CHARIOT_RAPIER_SLASH_BREAKABLE_BLOCKS = new HashSet<>();
     public static final Map<Block, Block> SILVER_CHARIOT_BLOCK_TO_SLAB = new HashMap<>();
     public static final Set<Block> SILVER_CHARIOT_STATUE_MATERIAL_BLOCKS = new HashSet<>();
 
@@ -250,13 +257,20 @@ public class MainUtil {
 
     public static final Map<Item, Block> KING_NOTHING_BLOCK_FORM_PREDICT = new HashMap<>();
     public static final Map<Item, EntityType<?>> KING_NOTHING_ENTITY_FORM_PREDICT = new HashMap<>();
-    public static final Map<Block, Set<Block>> KING_NOTHING_BLOCK_GROUPS = new HashMap<>();
-    public static final Map<Block, Block> KING_NOTHING_BLOCK_KEYS = new HashMap<>();
+    public static final Map<Block, Block> KING_NOTHING_BLOCK_SNIFF_OVERRIDES = new HashMap<>();
+    public static final Map<EntityType<?>, EntityType<?>> KING_NOTHING_ENTITY_SNIFF_OVERRIDES = new HashMap<>();
+    public static final Map<String, Set<Block>> KING_NOTHING_BLOCK_GROUPS = new HashMap<>();
+    public static final Map<Block, String> KING_NOTHING_BLOCK_KEYS = new HashMap<>();
+    public static final Map<String, Set<EntityType<?>>> KING_NOTHING_ENTITY_GROUPS = new HashMap<>();
+    public static final Map<EntityType<?>, String> KING_NOTHING_ENTITY_KEYS = new HashMap<>();
 
     public static final Map<Item, EntityType> GOLD_EXPERIENCE_DNA_DROPS = new HashMap<>();
     public static final Map<Item, Float> GOLD_EXPERIENCE_TRANSFORM_RATE = new HashMap<>();
     public static final Map<Item, Boolean> GOLD_EXPERIENCE_IS_BABY = new HashMap<>();
     public static final List<Item> GOLD_EXPERIENCE_DISGUISE_ITEMS = new ArrayList<>();
+
+    public static final Map<MobEffect, MobEffect> SPIN_EFFECT_SWAP = new HashMap<>();
+    public static final Set<EntityType<?>> SPIN_GOLDEN_RATIO = new HashSet<>();
 
     public static final Map<Item, List<MobEffect>> foodCuresThat = new HashMap<>();
     public static final Map<Item, List<MobEffect>> foodAddsThat = new HashMap<>();
@@ -342,6 +356,9 @@ public class MainUtil {
 
     public static boolean isBlockDisassemblyBlacklisted(BlockState bs) {
         ResourceLocation rl = BuiltInRegistries.BLOCK.getKey(bs.getBlock());
+        if (bs.getBlock() instanceof CandleBlock){
+            return true;
+        }
         if (standDisassemblyBlacklist != null && !standDisassemblyBlacklist.isEmpty() && rl != null
                 && standDisassemblyBlacklist.contains(rl.toString())) {
             return true;
@@ -633,8 +650,8 @@ public class MainUtil {
                 && kingNothingBlockSniffBlacklist.contains(rl.toString());
     }
 
-    public static boolean isMobSniffBlacklisted(Entity ent) {
-        ResourceLocation rl = BuiltInRegistries.ENTITY_TYPE.getKey(ent.getType());
+    public static boolean isMobSniffBlacklisted(EntityType ent) {
+        ResourceLocation rl = BuiltInRegistries.ENTITY_TYPE.getKey(ent);
         return kingNothingMobSniffBlacklist != null && !kingNothingMobSniffBlacklist.isEmpty()
                 && kingNothingMobSniffBlacklist.contains(rl.toString());
     }
@@ -870,7 +887,8 @@ public class MainUtil {
     public static double getWorthyOdds(Mob mob) {
         if ((isBossMob(mob)
                 && !ClientNetworking.getAppropriateConfig().generalStandUserMobSettings.bossMobsCanNaturallyHaveStands)
-                || mob instanceof JojoNPC || mob instanceof StrayCatEntity || mob instanceof FallenMob || mob instanceof CloneEntity || isMobStandUserBlacklisted(mob)) {
+                || mob instanceof JojoNPC || mob instanceof StrayCatEntity || mob instanceof FallenMob || mob instanceof CloneEntity || isMobStandUserBlacklisted(mob)
+                || mob instanceof GELifeform) {
             return 0;
         }
         return ClientNetworking.getAppropriateConfig().generalStandUserMobSettings.worthyMobOdds;
@@ -894,8 +912,10 @@ public class MainUtil {
     public static double getStandUserOdds(Mob mob) {
         if ((isBossMob(mob)
                 && !ClientNetworking.getAppropriateConfig().generalStandUserMobSettings.bossMobsCanNaturallyHaveStands)
-                || mob instanceof JojoNPC || mob instanceof StrayCatEntity || mob instanceof FallenMob || mob instanceof CloneEntity || mob instanceof ZombieAesthetician
-                || isMobStandUserBlacklisted(mob)) {
+                || mob instanceof JojoNPC || mob instanceof StrayCatEntity
+                || mob instanceof FallenMob || mob instanceof CloneEntity
+                || mob instanceof ZombieAesthetician
+                || isMobStandUserBlacklisted(mob) || mob instanceof GELifeform) {
             return 0;
         } else if (mob instanceof AbstractVillager) {
             return ClientNetworking.getAppropriateConfig().generalStandUserMobSettings.standUserVillagerOdds;
@@ -1446,12 +1466,12 @@ public class MainUtil {
                     return ItemStack.EMPTY;
                 }
             }
-            if (su.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.hasStandActive(pl) && PowerTypes.hasHandsActive(pl)) {
+            if (su.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.hasStandActive(pl) && (PowerTypes.hasHandsActive(pl) || PSC.getArmSummonActive())) {
                 if (ES == EquipmentSlot.MAINHAND) {
                     if (PSC.self.getMainArm() == HumanoidArm.RIGHT) {
-                        return ItemStack.EMPTY;
+                        // return ItemStack.EMPTY;
                     } else if (PSC.self.getMainArm() == HumanoidArm.LEFT) {
-                        return ItemStack.EMPTY;
+                        // return ItemStack.EMPTY;
                     }
                 }
             }
@@ -1478,7 +1498,15 @@ public class MainUtil {
         }
         return stack;
     }
+    public static boolean hasSuit(Entity mob) {
+        if (mob instanceof LivingEntity LE
+                && ((StandUser) LE).roundabout$getStandPowers() instanceof PowersWhiteAlbum PWA &&
+                PWA.hasStandActive(LE)) {
+            return true;
+        }
 
+        return false;
+    }
     public static boolean canFreeze(Entity mob) {
         if (mob instanceof LivingEntity LE
                 && ((StandUser) LE).roundabout$getStandPowers() instanceof PowersWhiteAlbum PWA &&
@@ -1657,6 +1685,7 @@ public class MainUtil {
         playerNames.put("FieldstormDapper", UUID.fromString("4813e816-05b2-438b-8c59-5bfe9d78aa01"));
         playerNames.put("NashorSenpai", UUID.fromString("e7d78d2b-01c8-4e46-ae87-9905d1261847"));
         playerNames.put("DOGaelArts", UUID.fromString("c300afba-ba4b-40e0-82fc-da4ef159a42c"));
+        playerNames.put("JacobBoxCEO", UUID.fromString("17e74117-ff67-49c3-821f-0dca6bedfc6d"));
     }
 
     public static void makeMobBleed(Entity target) {
@@ -1798,6 +1827,7 @@ public class MainUtil {
         CompoundTag compoundtag = tag.getCompound("roundabout");
         mob.roundabout$setBubbleEncased(compoundtag.getByte("bubbleEncased"));
         mob.roundabout$setHeat(compoundtag.getByte("heat"));
+        mob.roundabout$setPressure(compoundtag.getInt("pressure"));
         if (compoundtag.contains("sealedTicks")) {
             mob.roundabout$setSealedTicksAgnostic(compoundtag.getInt("sealedTicks"));
         }
@@ -1841,6 +1871,7 @@ public class MainUtil {
         CompoundTag compoundtag = tag.getCompound("roundabout");
         compoundtag.putByte("bubbleEncased", mob.roundabout$getBubbleEncased());
         compoundtag.putInt("heat", mob.roundabout$getHeat());
+        compoundtag.putInt("pressure", mob.roundabout$getPressure());
         compoundtag.putBoolean("expTaken", mob.rdbt$getExperienceTaken());
 
         if (mob.rdbt$getFleshBud() != null) {
@@ -1893,6 +1924,7 @@ public class MainUtil {
             double velocityX, double velocityY, double velocityZ) {
         Entity entity = player.level().getEntity(entityInt);
         StandPowers powers = ((StandUser)player).roundabout$getStandPowers();
+        if (entity instanceof WhitesnakeEntity whitesnake && whitesnake.isForceInserting()) return;
         if (!(powers instanceof PowersManhattanTransfer pmt && entity instanceof ManhattanTransferEntity)) {
             if (!powers.isPiloting() || entity == null || entity != powers.getPilotingStand()) {
                 return;
@@ -1937,7 +1969,7 @@ public class MainUtil {
     public static boolean canCauseRejection(Entity ent) {
         if (ent instanceof Mob ME) {
             if (!(ME instanceof WitherBoss) && !(ME instanceof EnderDragon) && !(ME instanceof Warden)) {
-                if (((StandUser) ME).roundabout$getStandDisc().isEmpty() && !(ent instanceof StrayCatEntity)) {
+                if (((StandUser) ME).roundabout$getStandDisc().isEmpty() && !(ent instanceof StrayCatEntity) && !(ent instanceof GELifeform)) {
                     return true;
                 }
             }
@@ -1952,7 +1984,7 @@ public class MainUtil {
 
     public static boolean canGrantStand(Entity ent) {
         if (ent instanceof Mob ME) {
-            if (!(ME instanceof StandEntity) && !(ME instanceof StrayCatEntity) && !(ME instanceof FallenMob)) {
+            if (!(ME instanceof StandEntity) && !(ME instanceof StrayCatEntity) && !(ME instanceof FallenMob) && !(ME instanceof GELifeform)) {
                 if (((StandUser) ME).roundabout$getStandDisc().isEmpty()) {
                     return ((IMob) ME).roundabout$isWorthy();
                 }
@@ -1968,7 +2000,7 @@ public class MainUtil {
     }
 
     public static float gasDamageMultiplier() {
-        return (float) (0.82F * (ClientNetworking.getAppropriateConfig().itemSettings.gasolineExplosionDamage * 0.01));
+        return (float) (0.81F * (ClientNetworking.getAppropriateConfig().itemSettings.gasolineExplosionDamage * 0.01));
     }
 
     public static void makeBleed(Entity entity, int level, int ticks, Entity source) {
@@ -2512,41 +2544,26 @@ public class MainUtil {
         return true;
     }
 
-    // Couldn't find better wording but this tests if you're on claimed land that
-    // isn't yours
-    // It doesn't need the block hit to be on a claim
     public static boolean canPlaceOnClaim(Player player, BlockPos pos) {
-        // Seems counterintuitive but most abilities have their own ways of handling
-        // this, so I'll just make it return True.
+        return getIsGamemodeApproriateForObtainment(player) &&
+                !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
+    }
 
-        if (!ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims
-                || !MainUtil.getIsGamemodeApproriateForGrief(player)) {
-            return true;
-
+    // a check that simplifies a whole lot of different checks into 1 check
+    public static boolean canGriefBlockAt(Player player, BlockPos pos) {
+        if (!MainUtil.getIsGamemodeApproriateForGrief(player)) {
+            return false;
         }
-        boolean isLiquid = (!player.level().getBlockState(pos).isSolid() && !player.level().getBlockState(pos).isAir());
-        BlockState replace = player.level().getBlockState(pos);
-        // Always correct, but for some reason I need to put it as a conditional
-
-        BlockHitResult blockHit = new BlockHitResult(
-                new Vec3(pos.getX(), pos.getY(), pos.getZ()), Direction.UP,
-                pos, false);
-        if (Blocks.BARRIER.asItem() instanceof BlockItem barrier) {
-            barrier.place(new BlockPlaceContext(player, player.getUsedItemHand(),
-                    barrier.getDefaultInstance(), blockHit));
-            BlockPos placedBPos = blockHit.getBlockPos().relative(blockHit.getDirection());
-
-            player.level().destroyBlock(placedBPos, false, player);
-            if (!player.level().getBlockState(placedBPos).isAir()) {
-                player.level().removeBlock(placedBPos, false);
-                if (isLiquid) {
-                    player.level().setBlock(blockHit.getBlockPos(), replace, 0);
-                }
-                return false;
-            }
-            if (isLiquid) {
-                player.level().setBlock(blockHit.getBlockPos(), replace, 0);
-            }
+        if (!MainUtil.canInteractWithBlock(player, pos)) {
+            return false;
+        }
+        Level level = player.level();
+        BlockPos claimTestPos = (level.getBlockState(pos).canBeReplaced()
+                && !level.getBlockState(pos.below()).canBeReplaced())
+                ? pos.below()
+                : pos;
+        if (!MainUtil.canPlaceOnClaim(player, claimTestPos)) {
+            return false;
         }
         return true;
     }
@@ -2819,7 +2836,7 @@ public class MainUtil {
         if (sauce.is(ModDamageTypes.STAND) || sauce.is(ModDamageTypes.PENETRATING_STAND)
                 || sauce.is(ModDamageTypes.STAR_FINGER)
                 || sauce.is(ModDamageTypes.STAND_RUSH) || sauce.is(ModDamageTypes.CROSSFIRE)
-                || sauce.is(ModDamageTypes.EXPLOSIVE_STAND)
+                || sauce.is(ModDamageTypes.EXPLOSIVE_STAND) || sauce.is(ModDamageTypes.BAD_COMPANY_BULLET)
                 || sauce.is(ModDamageTypes.GO_BEYOND)
                 || sauce.is(ModDamageTypes.STAND_BRAWL)
                 || sauce.is(ModDamageTypes.CHESS_STRIKE)
@@ -2831,13 +2848,15 @@ public class MainUtil {
                 || sauce.is(ModDamageTypes.ANUBIS_POSSESS)
                 || sauce.is(ModDamageTypes.ANUBIS_SPIN)
                 || sauce.is(ModDamageTypes.DISINTEGRATION)
+                || sauce.is(ModDamageTypes.ARMTHROW)
                 || sauce.is(ModDamageTypes.KQ_EXPLOSION)
                 || sauce.is(ModDamageTypes.INFINITE_SPIN)
                 || sauce.is(ModDamageTypes.HAZE_VIRUS)
                 || sauce.is(ModDamageTypes.DISTORTION_VIRUS)
                 || sauce.is(ModDamageTypes.POD_BITE)
                 || sauce.is(ModDamageTypes.BITES_THE_DUST)
-                || sauce.is(ModDamageTypes.BRAMBLE)){
+                || sauce.is(ModDamageTypes.BRAMBLE)
+                || sauce.is(ModDamageTypes.GER_STAND)){
             return true;
         }
         return false;
@@ -2862,13 +2881,14 @@ public class MainUtil {
     public static boolean isArmorBypassingButNotShieldBypassing(DamageSource sauce, Entity target) {
         if (sauce.is(ModDamageTypes.STAND) || sauce.is(ModDamageTypes.CORPSE)
                 || sauce.is(ModDamageTypes.RIPPER_EYES)
-                || sauce.is(ModDamageTypes.STAND_BRAWL)
+                || sauce.is(ModDamageTypes.STAND_BRAWL) || sauce.is(ModDamageTypes.BAD_COMPANY_BULLET)
                 || sauce.is(ModDamageTypes.VAMPIRE) || sauce.is(ModDamageTypes.HAMON) ||
                 (sauce.is(ModDamageTypes.MARTIAL_ARTS) && getReducedDamage(target))
-                || sauce.is(ModDamageTypes.EXPLOSIVE_STAND) || sauce.is(ModDamageTypes.HEEL_SPIKE) ||
+                || sauce.is(ModDamageTypes.EXPLOSIVE_STAND) || sauce.is(ModDamageTypes.EXPLOSIVE_STAND_SNEAK) || sauce.is(ModDamageTypes.HEEL_SPIKE) ||
                 sauce.is(ModDamageTypes.CORPSE_ARROW) || sauce.is(ModDamageTypes.STAND_RUSH)
                 || sauce.is(ModDamageTypes.CROSSFIRE) ||
-                sauce.is(ModDamageTypes.CORPSE_EXPLOSION) || sauce.is(ModDamageTypes.BRAMBLE)) {
+                sauce.is(ModDamageTypes.CORPSE_EXPLOSION) || sauce.is(ModDamageTypes.BRAMBLE)
+                || sauce.is(ModDamageTypes.GER_STAND)) {
             return true;
         }
         return false;
@@ -2884,6 +2904,16 @@ public class MainUtil {
                 || source.is(DamageTypes.UNATTRIBUTED_FIREBALL)
                 || source.is(DamageTypes.FALLING_STALACTITE)
         ));
+    }
+
+    // call this at the top of things that should logically trigger RTZ (ex. black sabbath grab)
+    public static final void triggerRTZ(LivingEntity attacker, LivingEntity GERuser) {
+        if (attacker == null || GERuser == null || attacker == GERuser) {
+            return;
+        }
+
+        GERuser.invulnerableTime = 0;
+        GERuser.hurt(GERuser.damageSources().mobAttack(attacker), 1.0F);
     }
 
     /** Returns the vertical angle between two mobs in degrees */
@@ -3003,26 +3033,44 @@ public class MainUtil {
     }
 
     public static boolean isSpecialEffect(MobEffect value) {
-        return value.equals(ModEffects.BLEED) || value.equals(ModEffects.FACELESS)
-                || value.equals(ModEffects.BANISH) || value.equals(ModEffects.WARDING) || value.equals(ModEffects.HEX)
-                || value.equals(ModEffects.DOOMED) || value.equals(ModEffects.DOOM_IMMUNITY)
-                || value.equals(ModEffects.SWITCH) || value.equals(ModEffects.STAND_VIRUS) ||
-                value.equals(ModEffects.IMPRINTING) || value.equals(ModEffects.SWAPPED) ||
-                value.equals(ModEffects.SINGE)
-                || value.equals(ModEffects.STAND_MELTING) ||
-                value.equals(ModEffects.CAPTURING_LOVE) || value.equals(ModEffects.MELTING)
-                || value.equals(ModEffects.MOLD) || value.equals(ModEffects.STITCHED) || value.equals(ModEffects.RECONSTRUCTION);
+        return value.equals(ModEffects.BLEED)
+                || value.equals(ModEffects.FACELESS)
+                || value.equals(ModEffects.BANISH)
+                || value.equals(ModEffects.WARDING)
+                || value.equals(ModEffects.HEX)
+                || value.equals(ModEffects.DOOMED)
+                || value.equals(ModEffects.DOOM_IMMUNITY)
+                || value.equals(ModEffects.SWITCH)
+                || value.equals(ModEffects.STAND_VIRUS)
+                || value.equals(ModEffects.IMPRINTING)
+                || value.equals(ModEffects.SWAPPED)
+                || value.equals(ModEffects.SINGE)
+                || value.equals(ModEffects.STAND_MELTING)
+                || value.equals(ModEffects.CAPTURING_LOVE) || value.equals(ModEffects.MELTING)
+                || value.equals(ModEffects.MOLD)
+                || value.equals(ModEffects.STITCHED)
+                || value.equals(ModEffects.HAZE_VIRUS)
+                || value.equals(ModEffects.INFINITE_SPIN)
+                || value.equals(ModEffects.RECONSTRUCTION)
+                || value.equals(ModEffects.ATAXIA);
     }
 
     public static boolean hidesPotionEffectSwirl(MobEffect value) {
-        return value.equals(ModEffects.BLEED) || value.equals(ModEffects.CAPTURING_LOVE)
+        return value.equals(ModEffects.BLEED)
+                || value.equals(ModEffects.CAPTURING_LOVE)
                 || value.equals(ModEffects.FACELESS)
-                || value.equals(ModEffects.BANISH) || value.equals(ModEffects.WARDING) || value.equals(ModEffects.HEX)
+                || value.equals(ModEffects.BANISH)
+                || value.equals(ModEffects.WARDING)
+                || value.equals(ModEffects.HEX)
                 || value.equals(ModEffects.DOOMED)
-                || value.equals(ModEffects.SWITCH) || value.equals(ModEffects.MELTING) ||
-                value.equals(ModEffects.IMPRINTING) || value.equals(ModEffects.SWAPPED)
-                || value.equals(ModEffects.STAND_MELTING) ||
-                value.equals(ModEffects.SINGE) || value.equals(ModEffects.STITCHED);
+                || value.equals(ModEffects.SWITCH)
+                || value.equals(ModEffects.MELTING)
+                || value.equals(ModEffects.IMPRINTING)
+                || value.equals(ModEffects.SWAPPED)
+                || value.equals(ModEffects.STAND_MELTING)
+                || value.equals(ModEffects.SINGE)
+                || value.equals(ModEffects.INFINITE_SPIN)
+                || value.equals(ModEffects.STITCHED);
     }
 
     public static boolean isKnockbackResilient(LivingEntity LE) {
@@ -3853,6 +3901,38 @@ public class MainUtil {
         }
     }
 
+    public static void checkInternalNightVision(Entity entity){
+        if (entity.level().isClientSide()){
+            return;
+        }
+        if (ClientNetworking.getAppropriateConfig().miscellaneousSettings.vampireUsesPotionEffectForNightVision) {
+            if (entity instanceof LivingEntity LE) {
+                StandEntity stand = ((StandUser) LE).roundabout$getStandPowers().getStandEntity(LE);
+                if (
+                        FateTypes.canSeeInTheDark(LE)
+                                ||
+                                (((StandUser) LE).roundabout$getStandPowers() instanceof PowersBlackSabbath pbs &&
+                pbs.moveMode == 2)
+                                ||
+                                (((StandUser) LE).roundabout$getStandPowers() instanceof PowersManhattanTransfer pmt &&
+                                        (pmt.isPiloting() || (pmt.visionModeClient && pmt.isActive())))
+                                ||
+                                (Objects.nonNull(stand) && stand instanceof StarPlatinumEntity SE && LE instanceof ServerPlayer PE && SE.getScoping() &&
+                                        SE.level().dimensionTypeId() == LE.level().dimensionTypeId())
+                ) {
+                    if (!LE.hasEffect(MobEffects.NIGHT_VISION)) {
+                        LE.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, -1, 20, false, false), null);
+                    }
+                } else {
+                    MobEffectInstance ME = LE.getEffect(MobEffects.NIGHT_VISION);
+                    if (ME != null && ME.isInfiniteDuration() && ME.getAmplifier() == 20) {
+                        LE.removeEffect(MobEffects.NIGHT_VISION);
+                    }
+                }
+            }
+        }
+    }
+
     /**
      * A generalized packet for sending bytes to the server. Context is what to do
      * with the data byte
@@ -3918,7 +3998,7 @@ public class MainUtil {
             if (player != null && ((StandUser) player).roundabout$getStand() instanceof StarPlatinumEntity SE) {
                 SE.setScoping(true);
                 if (ClientNetworking
-                        .getAppropriateConfig().starPlatinumSettings.starPlatinumScopeUsesPotionEffectForNightVision) {
+                        .getAppropriateConfig().miscellaneousSettings.vampireUsesPotionEffectForNightVision) {
                     player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 1000000, 21, false, false), null);
                 }
             }
@@ -3926,7 +4006,7 @@ public class MainUtil {
             if (player != null && ((StandUser) player).roundabout$getStand() instanceof StarPlatinumEntity SE) {
                 SE.setScoping(false);
                 if (ClientNetworking
-                        .getAppropriateConfig().starPlatinumSettings.starPlatinumScopeUsesPotionEffectForNightVision) {
+                        .getAppropriateConfig().miscellaneousSettings.vampireUsesPotionEffectForNightVision) {
                     MobEffectInstance ME = player.getEffect(MobEffects.NIGHT_VISION);
                     if (ME != null && ME.getDuration() >= 100000 && ME.getDuration() >= 100000
                             && ME.getAmplifier() > 20) {
@@ -4063,6 +4143,30 @@ public class MainUtil {
                 fm.use(player.level(), player, hand);
                 FirearmItem.cycleReload = false;
             }
+        } else if (context == PacketDataIndex.EXIT_GER_CUTSCENE) {
+            if (PowerTypes.getPlaneOfExisting(player) == 13) {
+                PowerTypes.setPlaneOfExisting(player, (byte) 0);
+            }
+        } else if (context == PacketDataIndex.QUERY_SPIN_UPDATE) {
+            if (player != null) {
+                S2CPacketUtil.beamSpinData(player);
+            }
+        } else if (context == PacketDataIndex.QUERY_POWER_UPDATE) {
+            if (player != null) {
+                ((IPowersPlayer) player).rdbt$getPowers().serverQueried3();
+            }
+        } else if (context == PacketDataIndex.CANCEL_SUMMON_PUNCH) {
+            if (player != null) {
+                if (((StandUser)player).roundabout$getStandPowers() instanceof NewPunchingStand pgs){
+                    pgs.summonPunchTicks = 0;
+                }
+            }
+        } else if (context == PacketDataIndex.ARE_WE_CLASHIIIING_ARE_WE_THERE_YET) {
+            if (player != null) {
+                if (!((StandUser)player).roundabout$getStandPowers().isClashing()){
+                    ((StandUser)player).roundabout$getStandPowers().endClash2();
+                }
+            }
         }
     }
 
@@ -4149,7 +4253,8 @@ public class MainUtil {
      */
     public static void handleFloatPacketC2S(Player player, float data, byte context) {
         if (context == PacketDataIndex.FLOAT_VELOCITY_BARBED_WIRE) {
-            data = Math.min(data, 10F);
+            data*=0.5F;
+            data = Math.min(data, 12F);
             if (player.getVehicle() != null) {
                 if (player.getVehicle().hurt(ModDamageTypes.of(player.level(), ModDamageTypes.BARBED_WIRE), data)) {
                     MainUtil.makeBleed(player.getVehicle(), 0, 200, null);
@@ -4371,6 +4476,19 @@ public class MainUtil {
             ((StandUser) player).roundabout$setJumpImunityTicks(data);
         } else if (context == PacketDataIndex.INT_MOLD_GOING_DOWN) {
             ((StandUser) player).roundabout$setGoingDown(data == 1);
+        } else if (context == PacketDataIndex.MELEE_SWAP) {
+            if (((StandUser) player).roundabout$getStandPowers() instanceof
+                    NewPunchingStand ps){
+                ps.swappedNerf = data;
+            }
+        } else if (context == PacketDataIndex.D4C_ORDER_MINION) {
+            if (((StandUser) player).roundabout$getStandPowers() instanceof
+            PowersD4C powersD4C){
+                Entity entity = player.level().getEntity(data);
+                if (entity instanceof D4CCloneEntity d4CClone){
+                    powersD4C.taskMinion(d4CClone);
+                }
+            }
         } else if (context == PacketDataIndex.INT_VAMPIRE_SKILL_BUY) {
             VampireData vdata = ((IPlayerEntity) player).rdbt$getVampireData();
             if (vdata.getPoints() > 0) {
@@ -4435,6 +4553,12 @@ public class MainUtil {
                         S2CPacketUtil.beamVampireData(player);
                     }
                 }
+            }
+        } else if (context == PacketDataIndex.DIVE_DOWN) {
+
+            if (((StandUser) player).roundabout$getStandPowers() instanceof
+                    PowersDiverDown ps){
+                ps.completeDive2(player.level().getEntity(data));
             }
         }
     }
@@ -4947,5 +5071,20 @@ public class MainUtil {
             }
         }
         return false;
+    }
+
+    public static boolean isSpinFlattenPassable(BlockState state) {
+        Block block = state.getBlock();
+        return block instanceof IronBarsBlock
+                || block instanceof FenceBlock
+                || block instanceof ChainBlock
+                || block instanceof FenceGateBlock
+                || block instanceof RodBlock;
+    }
+
+    public static boolean isSqueezingThroughBars(Entity entity) {
+        AABB box = entity.getBoundingBox().deflate(0.02);
+        return BlockPos.betweenClosedStream(box).anyMatch(pos ->
+                isSpinFlattenPassable(entity.level().getBlockState(pos)));
     }
 }

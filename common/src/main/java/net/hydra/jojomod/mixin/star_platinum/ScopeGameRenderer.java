@@ -3,12 +3,14 @@ package net.hydra.jojomod.mixin.star_platinum;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.hydra.jojomod.access.IFatePlayer;
+import net.hydra.jojomod.access.IPowersPlayer;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.fates.FatePowers;
 import net.hydra.jojomod.item.FirearmItem;
 import net.hydra.jojomod.item.JackalRifleItem;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.stand.powers.PowersWhiteAlbum;
 import net.hydra.jojomod.stand.powers.PowersStickyFingers;
 import net.minecraft.client.Minecraft;
@@ -51,6 +53,12 @@ public class ScopeGameRenderer {
                 if (abstractclientplayer != null && Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
                     zoomMod *= 0.2F;
                 }
+            }
+            // decided to opt out of using the scope variable already present in game because that would also cause your mouse to slow down
+            // due to MouseHandlerMixin.
+            if (Minecraft.getInstance().options.getCameraType().isFirstPerson()
+                    && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers sgp) {
+                zoomMod *= sgp.getAirAimZoomMod();
             }
             if (SP.scopeLevel > 0 || zoomMod != 1) {
                 ci.cancel();

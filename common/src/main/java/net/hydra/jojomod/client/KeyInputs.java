@@ -35,6 +35,9 @@ public class KeyInputs {
             if (user.roundabout$getStandPowers().canSummonStand() && !user.roundabout$isSealed() && !user.roundabout$isPossessed()) {
                 if (((StandUser) player).roundabout$getSummonCD() && roundaboutClickCount == 0) {
                     if (user.roundabout$getActive()) {
+                        if (!user.roundabout$getStandPowers().canDesummonStand()) {
+                            return;
+                        }
                         user.roundabout$setSummonCD(8);
                         if (!(user.roundabout$getStandPowers() instanceof PowersWhitesnake powers
                                 && powers.tryRetreatBeforeUnsummon())) {

@@ -1,16 +1,19 @@
 package net.hydra.jojomod.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IDayInterpolationClientLevelData;
 import net.hydra.jojomod.access.IEntityAndData;
+import net.hydra.jojomod.access.IGravityEntity;
 import net.hydra.jojomod.client.ClientEffectUtil;
 import net.hydra.jojomod.client.ClientUtil;
+import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
+import net.hydra.jojomod.stand.powers.PowersBadCompany;
 import net.hydra.jojomod.stand.powers.PowersD4C;
 import net.hydra.jojomod.stand.powers.PowersDiverDown;
 import net.hydra.jojomod.stand.powers.PowersKingNothing;
+import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -18,12 +21,16 @@ import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3d;
+import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -35,7 +42,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 import oshi.util.tuples.Pair;
 
-import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -176,6 +184,8 @@ public class ZWorldRenderer {
             return;
         }
 
+        net.hydra.jojomod.client.JJFFieldRenderer.render(mc, camera, poseStack, partialTick);
+
         if (ClientUtil.getPlayer() != null
                 && ((StandUser) ClientUtil.getPlayer()).roundabout$getStandPowers() instanceof PowersD4C pd4) {
             if (pd4.isInSelectionMode) {
@@ -238,47 +248,81 @@ public class ZWorldRenderer {
         if (ClientUtil.getPlayer() != null
                 && ((StandUser) ClientUtil.getPlayer()).roundabout$getStandPowers() instanceof PowersDiverDown pdd) {
             if (pdd.isPiloting() && !pdd.detectedOres.isEmpty()) {
+                for (BlockPos pos : pdd.detectedOres) {
                     ClientEffectUtil.highlightBlocksThroughWalls(
                             poseStack,
                             mc.renderBuffers().bufferSource(),
                             camera,
-                            pdd.detectedOres,
+                            pos,
+                            pos,
                             0.0F, // R
                             0.9F, // G
                             0.85F, // B (makes diver down's green/teal color for highlighting)
                             1.0F // A
                     );
+                }
             }
         }
+
+
+
         // what is a mere president to the king?
         if (ClientUtil.getPlayer() != null
                 && ((StandUser) ClientUtil.getPlayer()).roundabout$getStandPowers() instanceof PowersKingNothing pkn) {
-            if (pkn.isTrackingItem()) {
-                int color = pkn.getVisualInfo().highlightColor();
+            if (pkn.isTrackingItem() || pkn.isTrackingMemorizedScent()) {
+                int hexColor = pkn.getVisualInfo().highlightColor();
                 Set<BlockPos> alreadyRendered = new HashSet<>();
-                for (Pair<BlockPos, BlockPos> posPair : pkn.itemHoldingBlockPairs) {
+                Vector3f color = new Vector3f(((hexColor >> 16) & 0xFF) / 255.0F, ((hexColor >> 8) & 0xFF) / 255.0F,
+                        (hexColor & 0xFF) / 255.0F);
+                for (Pair<BlockPos, BlockPos> posPair : pkn.highlightBPosPairs) {
+                    if (pkn.isxRayMode()) {
+                        ClientEffectUtil.highlightBlocksThroughWalls(
+                                poseStack,
+                                mc.renderBuffers().bufferSource(),
+                                camera,
+                                posPair.getA(),
+                                posPair.getB(),
+                                color.x, // R
+                                color.y, // G
+                                color.z, // B (makes diver down's green/teal color for highlighting)
+                                1.0F // A
+                        );
+                    }
                     ClientEffectUtil.renderPurpleBox(poseStack,
                             mc.renderBuffers().bufferSource(),
                             camera,
                             posPair.getA(),
                             posPair.getB(),
-                         ((color >> 16) & 0xFF) / 255.0F,
-                         ((color >> 8) & 0xFF) / 255.0F,
-                         (color & 0xFF) / 255.0F,
-                         1.0f);
+                            color.x,
+                            color.y,
+                            color.z,
+                            1.0f);
                     alreadyRendered.add(posPair.getA());
                     alreadyRendered.add(posPair.getB());
                 }
-                for (BlockPos pos : pkn.itemHoldingBlocks) {
+                for (BlockPos pos : pkn.highlightBPosses) {
                     if (alreadyRendered.contains(pos)) continue;
+                    if (pkn.isxRayMode()) {
+                        ClientEffectUtil.highlightBlocksThroughWalls(
+                                poseStack,
+                                mc.renderBuffers().bufferSource(),
+                                camera,
+                                pos,
+                                pos,
+                                color.x, // R
+                                color.y, // G
+                                color.z, // B (makes diver down's green/teal color for highlighting)
+                                1.0F // A
+                        );
+                    }
                     ClientEffectUtil.renderPurpleBox(poseStack,
                             mc.renderBuffers().bufferSource(),
                             camera,
                             pos,
                             pos,
-                            ((color >> 16) & 0xFF) / 255.0F,
-                            ((color >> 8) & 0xFF) / 255.0F,
-                            (color & 0xFF) / 255.0F,
+                            color.x,
+                            color.y,
+                            color.z,
                             1.0f);
                 }
             }

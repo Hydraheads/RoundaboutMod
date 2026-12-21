@@ -1,6 +1,7 @@
 package net.hydra.jojomod.client.models.stand;
 
 import net.hydra.jojomod.client.models.stand.animations.KingCrimsonAnimations;
+import net.hydra.jojomod.client.models.stand.animations.PurpleHazeAnimations;
 import net.hydra.jojomod.client.models.stand.animations.StandAnimations;
 import net.hydra.jojomod.client.models.stand.animations.StarPlatinumAnimations;
 import net.hydra.jojomod.client.models.stand.animations.WhitesnakeAnimations;
@@ -240,6 +241,10 @@ public class WhitesnakeModel extends StandModel<WhitesnakeEntity> {
         this.animate(entity.standLeapAnimationState, StandAnimations.STAND_LEAP, animationProgress, 1.0F);
         this.animate(entity.standLeapEndAnimationState, StandAnimations.STAND_LEAP_END, animationProgress, 3.0F);
         this.animate(entity.discStealWindup, WhitesnakeAnimations.DISC_STEAL_WINDUP, animationProgress, 1.0F);
+        this.animate(entity.forceInsertWindup, PurpleHazeAnimations.STRANGLE_WINDUP, animationProgress, 3.0F);
+        this.animate(entity.forceInsertRun, PurpleHazeAnimations.FLYLOOP, animationProgress, 1.0F);
+        this.animate(entity.forceInsertGrab, PurpleHazeAnimations.STRANGLE_GRAB, animationProgress, 1.0F);
+        this.animate(entity.forceInsertHold, PurpleHazeAnimations.STRANGLE_HOLD, animationProgress, 1.0F);
         this.animate(entity.discStealRelease, WhitesnakeAnimations.DISC_STEAL_RELEASE, animationProgress, 1.0F);
         if (entity.isMeltingModeActive()) {
             float partialTick = Mth.clamp(animationProgress - entity.tickCount, 0.0F, 1.0F);
@@ -252,8 +257,6 @@ public class WhitesnakeModel extends StandModel<WhitesnakeEntity> {
                     animationProgress, swimBlend);
             animateWeighted(entity.acidToss, WhitesnakeAnimations.MELTING_ACID_TOSS,
                     animationProgress, acidTossBlend);
-        } else {
-            this.animate(entity.acidToss, WhitesnakeAnimations.ACID_TOSS, animationProgress, 1.0F);
         }
     }
 

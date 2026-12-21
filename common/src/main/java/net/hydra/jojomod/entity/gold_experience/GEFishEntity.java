@@ -1,5 +1,6 @@
 package net.hydra.jojomod.entity.gold_experience;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.animal.Salmon;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -97,9 +99,19 @@ public class GEFishEntity extends Salmon implements GELifeform {
 
     @Override
     public boolean isInWater() {
+        if (super.isInWater()) {
+            return true;
+        }
         // used to make the fih not use the flop animation while it's skimming on the surface of water
-        boolean isWaterBelow = this.level().getFluidState(this.blockPosition().below()).is(FluidTags.WATER);
-        return super.isInWater() || isWaterBelow;
+        double checkY = this.getY() - 0.12D;
+        BlockPos checkPos = BlockPos.containing(this.getX(), checkY, this.getZ());
+        FluidState fluidState = this.level().getFluidState(checkPos);
+
+        if (fluidState.is(FluidTags.WATER)) {
+            double waterSurfaceY = checkPos.getY() + fluidState.getHeight(this.level(), checkPos);
+            return this.getY() <= waterSurfaceY + 0.12D;
+        }
+        return false;
     }
 
     @Override

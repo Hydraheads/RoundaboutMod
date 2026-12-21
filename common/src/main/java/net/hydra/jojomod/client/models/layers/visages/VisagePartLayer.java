@@ -38,6 +38,7 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -164,6 +165,7 @@ public class VisagePartLayer<T extends LivingEntity, A extends HumanoidModel<T>>
                 //int whiteAlbumTicks = user.roundabout$getWhiteAlbumVanishTicks();
                 int whiteAlbumTicks = MainUtil.getWornStandVanishticksSafe(user, PowersWhiteAlbum.class);
                 boolean hideExtraPartsWithSuit = false;
+                boolean hideExtraPartsWithCenturyBoy = false;
                 float heyFull = 0;
                 byte skin = user.roundabout$getStandSkin();
                 if (hasWhiteAlbumOut || whiteAlbumTicks > 0){
@@ -217,8 +219,23 @@ public class VisagePartLayer<T extends LivingEntity, A extends HumanoidModel<T>>
                     }
                 }
 
+                boolean hasSilverChariotArmSummonOut = user.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PSC.getArmSummonActive();
 
-                if (user.roundabout$getStandPowers() instanceof Powers20thCenturyBoy && PowerTypes.hasStandActive(entity) && user.roundabout$getIdlePos() == 0){hideExtraPartsWithSuit = true;}
+                boolean hideTopHat = false;
+
+                if (MainUtil.getWornStandVanishticksSafe(user, Powers20thCenturyBoy.class) > 0){
+                    byte pos = MainUtil.getWornStandIdleSafe(user, Powers20thCenturyBoy.class);
+                    if (!hideExtraPartsWithSuit) {
+                        hideExtraPartsWithCenturyBoy = true; // so lower parts like magenta cloth dont get hidden, which would look off
+                    }
+                    if (pos == 0) {
+                        hideExtraPartsWithSuit = true;
+                    }
+                    if (pos == 2) {
+                        hideTopHat = true;
+                    }
+
+                }
 
                 ItemStack hand = entity.getMainHandItem();
                 ItemStack offHand = entity.getOffhandItem();
@@ -237,6 +254,11 @@ public class VisagePartLayer<T extends LivingEntity, A extends HumanoidModel<T>>
                            }else{
                                hasCTRactive = false;
                            }
+                        }
+
+                        boolean isCrouching = false;
+                        if (entity instanceof Player PL) {
+                            isCrouching = PL.isCrouching();
                         }
                         /*
                         VisageRenderContext renderContext = new VisageRenderContext(entity, partialTicks);
@@ -259,6 +281,11 @@ public class VisagePartLayer<T extends LivingEntity, A extends HumanoidModel<T>>
                         if (vd.rendersBackpack() && !isBodyFrozen
                                 && !hideExtraPartsWithSuit) {
                             renderBackpack(poseStack, bufferSource, packedLight, entity, xx, yy, zz, partialTicks, path,
+                                    r, g, b);
+                        }
+                        if (vd.rendersMagentaCloth() && !isBodyFrozen
+                                && (!hideExtraPartsWithSuit || hideExtraPartsWithCenturyBoy)) {
+                            renderMagentaCloth(poseStack, bufferSource, packedLight, entity, xx, yy, zz, partialTicks, path,
                                     r, g, b);
                         }
                         if (vd.rendersBigHair() && !isHoldingBowlerHat && !isBodyFrozen
@@ -432,6 +459,11 @@ public class VisagePartLayer<T extends LivingEntity, A extends HumanoidModel<T>>
                             rendersTimHat(poseStack, bufferSource, packedLight, entity, xx, yy, zz, partialTicks, path,
                                     r, g, b);
                         }
+                        if (vd.rendersMagentaHat() && !isBodyFrozen && !isHoldingBowlerHat
+                                && !hideExtraPartsWithSuit && !hasCTRactive) {
+                            rendersMagentaHat(poseStack, bufferSource, packedLight, entity, xx, yy, zz, partialTicks, path,
+                                    r, g, b, hideTopHat);
+                        }
                         if (vd.rendersLegCloakPart() && !isBodyFrozen && !hideExtraPartsWithSuit) {
                             renderLegCloakPart(poseStack, bufferSource, packedLight, entity, xx, yy, zz, partialTicks, path,
                                     r, g, b);
@@ -440,9 +472,21 @@ public class VisagePartLayer<T extends LivingEntity, A extends HumanoidModel<T>>
                             renderSteelBallsPart(poseStack, bufferSource, packedLight, entity, xx, yy, zz, partialTicks, path,
                                     r, g, b);
                         }
+                        if (vd.rendersSkirt() && !isBodyFrozen && !hideExtraPartsWithSuit && !isCrouching) {
+                            renderSkirtPart(poseStack, bufferSource, packedLight, entity, xx, yy, zz, partialTicks, path,
+                                    r, g, b);
+                        }
+                        if (vd.rendersSkirt() && !isBodyFrozen && !hideExtraPartsWithSuit && isCrouching) {
+                            renderSkirtCrouchingPart(poseStack, bufferSource, packedLight, entity, xx, yy, zz, partialTicks, path,
+                                    r, g, b);
+                        }
                         if (vd.rendersAvdolHairPart() && !isBodyFrozen && !isHoldingBowlerHat
                                 && !hideExtraPartsWithSuit && !hasCTRactive) {
                             renderAvdolHair(poseStack, bufferSource, packedLight, entity, xx, yy, zz, partialTicks, path,
+                                    r, g, b);
+                        }
+                        if (vd.rendersYasuhoBreastPart()  && !hideExtraPartsWithSuit) {
+                            renderYasuhoBreastPart(poseStack, bufferSource, packedLight, entity, xx, yy, zz, partialTicks, path,
                                     r, g, b);
                         }
                         if (vd.rendersPlayerBreastPart()) {
@@ -464,6 +508,10 @@ public class VisagePartLayer<T extends LivingEntity, A extends HumanoidModel<T>>
                         if(vd.renderPolpoNose() && !hideExtraPartsWithSuit){
                             renderPolpoNose(poseStack, bufferSource, packedLight, entity, xx, yy, zz, partialTicks,
                                     r, g, b);
+                        }
+                        if (vd.rendersGiornoHair() && !isBodyFrozen && !MainUtil.isWearingEitherStoneMask(entity) && !hideExtraPartsWithSuit) {
+                            renderGiornoHair(poseStack, bufferSource, packedLight, entity, xx, yy, zz, partialTicks,
+                                    path, r, g, b);
                         }
                     }
                 }
@@ -710,6 +758,10 @@ public class VisagePartLayer<T extends LivingEntity, A extends HumanoidModel<T>>
 
 
                 //dibbo
+                if (net.hydra.jojomod.client.models.layers.JJFPlayerArmsOverlay.shouldRender(ogEnt)) {
+                    net.hydra.jojomod.client.models.layers.JJFPlayerArmsOverlay.render(
+                            ogEnt, getParentModel(), poseStack, bufferSource, packedLight);
+                }
                 if (((StandUser)ogEnt).roundabout$getArmVanishTicks() > 0 ||
                         (((StandUser)ogEnt).roundabout$getStandPowers().hasHandsOut() && ClientUtil.inPowerInventory)){
                     renderKingCrimsonArms(poseStack, bufferSource, packedLight, (T) ogEnt, xx, yy, zz, partialTicks,
@@ -812,8 +864,8 @@ public class VisagePartLayer<T extends LivingEntity, A extends HumanoidModel<T>>
                 r, g, b, 1, 1);
         ModStrayModels.starPlatinumArmsPart.render(entity, partialTicks, poseStack, bufferSource, packedLight,
                 r, g, b, 1, 1);
-        ModStrayModels.silverChariotArmsPart.render(entity, partialTicks, poseStack, bufferSource, packedLight,
-                r, g, b, 1, 1);
+        // ModStrayModels.silverChariotArmsPart.render(entity, partialTicks, poseStack, bufferSource, packedLight,
+        //         r, g, b, 1, 1);
         ClientUtil.popPoseAndCooperate(poseStack,32);
     }
     public void renderNormalBreast(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, T entity, float xx, float yy, float zz, float partialTicks, String path,
@@ -871,6 +923,15 @@ public class VisagePartLayer<T extends LivingEntity, A extends HumanoidModel<T>>
         ClientUtil.pushPoseAndCooperate(poseStack,34);
         getParentModel().body.translateAndRotate(poseStack);
         ModStrayModels.BackpackPart.render(entity, partialTicks, poseStack, bufferSource, packedLight,
+                r, g, b, 1, path);
+        ClientUtil.popPoseAndCooperate(poseStack,34);
+    }
+    public void renderMagentaCloth(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, T entity, float xx, float yy, float zz, float partialTicks, String path,
+                               float r, float g, float b) {
+
+        ClientUtil.pushPoseAndCooperate(poseStack,34);
+        getParentModel().body.translateAndRotate(poseStack);
+        ModStrayModels.magentaClothPart.render(entity, partialTicks, poseStack, bufferSource, packedLight,
                 r, g, b, 1, path);
         ClientUtil.popPoseAndCooperate(poseStack,34);
     }
@@ -935,6 +996,33 @@ public class VisagePartLayer<T extends LivingEntity, A extends HumanoidModel<T>>
         ModStrayModels.steelBallsPart.render(entity, partialTicks, poseStack, bufferSource, packedLight,
                 r, g, b, 1, path);
         ClientUtil.popPoseAndCooperate(poseStack,42);
+    }
+    public void renderSkirtPart(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, T entity, float xx, float yy, float zz, float partialTicks, String path,
+                                     float r, float g, float b) {
+
+        ClientUtil.pushPoseAndCooperate(poseStack,42);
+        getParentModel().body.translateAndRotate(poseStack);
+        ModStrayModels.SkirtPart.render(entity, partialTicks, poseStack, bufferSource, packedLight,
+                r, g, b, 1, path);
+        ClientUtil.popPoseAndCooperate(poseStack,42);
+    }
+    public void renderSkirtCrouchingPart(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, T entity, float xx, float yy, float zz, float partialTicks, String path,
+                                float r, float g, float b) {
+
+        ClientUtil.pushPoseAndCooperate(poseStack,42);
+        getParentModel().body.translateAndRotate(poseStack);
+        ModStrayModels.SkirtCrouchingPart.render(entity, partialTicks, poseStack, bufferSource, packedLight,
+                r, g, b, 1, path);
+        ClientUtil.popPoseAndCooperate(poseStack,42);
+    }
+    public void renderYasuhoBreastPart(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, T entity, float xx, float yy, float zz, float partialTicks, String path,
+                                       float r, float g, float b) {
+
+        ClientUtil.pushPoseAndCooperate(poseStack,36);
+        getParentModel().body.translateAndRotate(poseStack);
+        ModStrayModels.YasuhoBreastPart.render(entity, partialTicks, poseStack, bufferSource, packedLight,
+                r, g, b, 1, path);
+        ClientUtil.popPoseAndCooperate(poseStack,36);
     }
     public void renderDiegoHat(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, T entity, float xx, float yy, float zz, float partialTicks, String path,
                               float r, float g, float b) {
@@ -1414,6 +1502,15 @@ public class VisagePartLayer<T extends LivingEntity, A extends HumanoidModel<T>>
                 r, g, b, 1, path);
         ClientUtil.popPoseAndCooperate(poseStack,41);
     }
+    public void rendersMagentaHat(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, T entity, float xx, float yy, float zz, float partialTicks, String path,
+                              float r, float g, float b, boolean hideHat) {
+
+        ClientUtil.pushPoseAndCooperate(poseStack,41);
+        getParentModel().head.translateAndRotate(poseStack);
+        ModStrayModels.magentaHatPart.render(entity, partialTicks, poseStack, bufferSource, packedLight,
+                r, g, b, 1, path, hideHat);
+        ClientUtil.popPoseAndCooperate(poseStack,41);
+    }
     public void renderTasselHat(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, T entity, float xx, float yy, float zz, float partialTicks, String path,
                                  float r, float g, float b) {
 
@@ -1559,5 +1656,14 @@ public class VisagePartLayer<T extends LivingEntity, A extends HumanoidModel<T>>
         ModStrayModels.oyecomovaHatPart.render(entity, partialTicks, poseStack, bufferSource, packedLight,
                 r, g, b, 1, path);
         ClientUtil.popPoseAndCooperate(poseStack,49);
+    }
+    public void  renderGiornoHair(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, T entity,
+                                     float xx, float yy, float zz, float partialTicks, String path,
+                                     float r, float g, float b) {
+        ClientUtil.pushPoseAndCooperate(poseStack,48);
+        getParentModel().head.translateAndRotate(poseStack);
+        ModStrayModels.giornoHair.render(entity, partialTicks, poseStack, bufferSource, packedLight,
+                r, g, b, 1, "giorno");
+        ClientUtil.popPoseAndCooperate(poseStack,48);
     }
 }

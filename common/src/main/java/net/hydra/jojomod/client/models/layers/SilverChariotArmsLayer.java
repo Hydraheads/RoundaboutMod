@@ -3,13 +3,17 @@ package net.hydra.jojomod.client.models.layers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.ModStrayModels;
+import net.hydra.jojomod.client.models.stand.SilverChariotAnubisModel;
 import net.hydra.jojomod.client.models.stand.SilverChariotModel;
+import net.hydra.jojomod.client.models.stand.SilverChariotPharaohModel;
 import net.hydra.jojomod.client.models.stand.renderers.SilverChariotBaseRenderer;
 import net.hydra.jojomod.entity.stand.SilverChariotEntity;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.stand.powers.PowersSilverChariot;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.client.model.HumanoidModel;
@@ -35,6 +39,7 @@ public class SilverChariotArmsLayer<T extends LivingEntity, A extends HumanoidMo
 
     public static SilverChariotArmsLayer<?, ?> INSTANCE;
     private record ArmPair(ModelPart leftArm, ModelPart rightArm) {}
+    private record ArmModels(ArmPair firstPerson, ArmPair thirdPerson) {}
 
     private final Map<Byte, ArmPair> skinArmModels = new HashMap<>();
     private final ArmPair defaultArms;
@@ -44,7 +49,8 @@ public class SilverChariotArmsLayer<T extends LivingEntity, A extends HumanoidMo
         INSTANCE = this;
         this.defaultArms = bakeSilverChariotArms(SilverChariotModel.getTexturedModelData().bakeRoot());
         this.skinArmModels.put((byte) 0, this.defaultArms);
-        this.skinArmModels.put(SilverChariotEntity.PHARAOH, bakeSilverChariotArms(SilverChariotModel.getTexturedModelData().bakeRoot()));
+        this.skinArmModels.put(SilverChariotEntity.PHARAOH, bakeSilverChariotArms(SilverChariotPharaohModel.getTexturedModelData().bakeRoot()));
+        this.skinArmModels.put(SilverChariotEntity.ANUBIS_CHARIOT, bakeSilverChariotArms(SilverChariotAnubisModel.getTexturedModelData().bakeRoot()));
     }
     public SilverChariotArmsLayer(EntityRendererProvider.Context context, LivingEntityRenderer<T, A> livingEntityRenderer) {
         super(livingEntityRenderer);
@@ -69,6 +75,9 @@ public class SilverChariotArmsLayer<T extends LivingEntity, A extends HumanoidMo
             ResourceLocation texture = SilverChariotBaseRenderer.getSkin(skin);
             ArmPair arms = (ArmPair) ModStrayModels.chariotArmsLayer.skinArmModels.getOrDefault(skin, ModStrayModels.chariotArmsLayer.defaultArms);
 
+            this.resetModelParts(arms.rightArm(), true);
+            this.resetModelParts(arms.leftArm(), false);
+
             VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entityTranslucent(texture));
 
             arms.rightArm().setRotation(0.0F, 0.0F, 0.0F);
@@ -76,25 +85,45 @@ public class SilverChariotArmsLayer<T extends LivingEntity, A extends HumanoidMo
             arms.rightArm().setPos(1.1F, -1.0F, 0.0F);
             arms.leftArm().setPos(-1.1F, -1.0F, 0.0F);
 
-            if (SU.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PSC.hasHandsOut()) {
+            if (SU.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && (PSC.hasHandsOut() || PSC.getArmSummonActive()) && PowerTypes.hasStandActive(entity)) {
                 // Has to use the left arm for part 5 skins
                 if (SilverChariotEntity.isPart5Skin(skin) || (entity instanceof Player player && player.getMainArm() == HumanoidArm.LEFT)) {
                     poseStack.pushPose();
                     this.getParentModel().leftArm.translateAndRotate(poseStack);
                     // poseStack.scale(1.05F, 1.02F, 1.05F);
-                    poseStack.scale(1.20F, 1.12F, 1.20F);
+                    poseStack.scale(1.1F, 1.1F, 1.1F);
                     arms.leftArm.render(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 0.70F);
                     poseStack.popPose();
                 } else {
                     poseStack.pushPose();
                     this.getParentModel().rightArm.translateAndRotate(poseStack);
                     // poseStack.scale(1.05F, 1.02F, 1.05F);
-                    poseStack.scale(1.20F, 1.12F, 1.20F);
+                    poseStack.scale(1.1F, 1.1F, 1.1F);
                     arms.rightArm.render(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 0.70F);
                     poseStack.popPose();
                 }
             }
         }
+    }
+
+    public static float getTicks(LivingEntity livingEntity, float partialTicks) {
+        StandUser SU = (StandUser) livingEntity;
+        boolean active = (PowerTypes.isUsingStand(livingEntity) && SU.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PSC.getArmSummonActive());
+
+        int heyTicks = MainUtil.getWornStandVanishticksSafe(SU, PowersSilverChariot.class);
+        float heyFull = 0;
+        float fixedPartial = partialTicks - (int) partialTicks;
+        if (((TimeStop)livingEntity.level()).CanTimeStopEntity(livingEntity)){
+            fixedPartial = 0;
+        }
+        if (active){
+            heyFull = heyTicks+fixedPartial;
+            heyFull = Math.min(heyFull/10,1f);
+        } else {
+            heyFull = heyTicks-fixedPartial;
+            heyFull = Math.max(heyFull/10,0);
+        }
+        return heyFull;
     }
 
     public static void renderFirstPersonArm(PoseStack poseStack, MultiBufferSource bufferSource,
@@ -111,15 +140,26 @@ public class SilverChariotArmsLayer<T extends LivingEntity, A extends HumanoidMo
         ModelPart armToRender = isRightArm ? arms.rightArm() : arms.leftArm();
         ModelPart swordToRender = getSword(armToRender, isRightArm);
         ModelPart bladeToRender = getBlade(swordToRender, isRightArm);
+
+        float xRotateLeftArm = 0.0F;
+        float yRotateLeftArm = 0.0F;
+        float zRotateLeftArm = 0.0F;
+
+        float xRotateRightArm = 0.0F;
+        float yRotateRightArm = 0.0F;
+        float zRotateRightArm = 0.0F;
+
         // armToRender = swordToRender;
         armToRender.setRotation(0.0F, 0.0F, 0.0F);
         armToRender.setPos(isRightArm ? 1.0F : -1.0F, -1.0F, 0.0F);
         if (isRightArm) {
             // swordToRender.setRotation(45.0F * Mth.DEG_TO_RAD, 0.0F, 0.0F);
-            poseStack.mulPose(Axis.XP.rotationDegrees(45));
+            swordToRender.setRotation(xRotateRightArm * Mth.DEG_TO_RAD, yRotateRightArm * Mth.DEG_TO_RAD, zRotateRightArm * Mth.DEG_TO_RAD);
+            // poseStack.mulPose(Axis.XP.rotationDegrees(45));
         } else {
             // swordToRender.setRotation(-45.0F * Mth.DEG_TO_RAD, 0.0F, 0.0F);
-            poseStack.mulPose(Axis.XP.rotationDegrees(-45));
+            swordToRender.setRotation(xRotateLeftArm * Mth.DEG_TO_RAD, yRotateLeftArm * Mth.DEG_TO_RAD, zRotateLeftArm * Mth.DEG_TO_RAD);
+            // poseStack.mulPose(Axis.XP.rotationDegrees(-45));
         }
         // armToRender.setPos(isRightArm ? 1.0F : -1.0F, -1.0F, 0.0F);
         // poseStack.translate();
@@ -150,5 +190,16 @@ public class SilverChariotArmsLayer<T extends LivingEntity, A extends HumanoidMo
             return sword.getChild("left_blade");
         }
         // return sword;
+    }
+
+    private void resetModelParts(ModelPart arm, boolean isRightArm) {
+        arm.setRotation(0.0F, 0.0F, 0.0F);
+        arm.setPos(isRightArm ? 1.1F : -1.1F, -1.0F, 0.0F);
+
+        ModelPart sword = getSword(arm, isRightArm);
+        sword.setRotation(0.0F, 0.0F, 0.0F);
+
+        ModelPart blade = getBlade(sword, isRightArm);
+        blade.setRotation(0.0F, 0.0F, 0.0F);
     }
 }

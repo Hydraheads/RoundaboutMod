@@ -3,12 +3,10 @@ package net.hydra.jojomod.stand.powers;
 import com.google.common.collect.Lists;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.*;
 import net.hydra.jojomod.block.FancyLighterBlock;
-import net.hydra.jojomod.client.BitesTheDustIndicatorRenderer;
-import net.hydra.jojomod.client.ClientNetworking;
-import net.hydra.jojomod.client.ClientUtil;
-import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.client.*;
 import net.hydra.jojomod.client.hud.StandHudRender;
 import net.hydra.jojomod.entity.*;
 import net.hydra.jojomod.entity.corpses.FallenMob;
@@ -28,6 +26,7 @@ import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.*;
 import net.hydra.jojomod.event.powers.visagedata.voicedata.KiraPartFourVoice;
 import net.hydra.jojomod.item.*;
+import net.hydra.jojomod.mixin.access.AccessAbstractArrow;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewPunchingStand;
@@ -65,6 +64,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.Rabbit;
+import net.minecraft.world.entity.animal.SnowGolem;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.*;
@@ -103,6 +103,10 @@ public class PowersKillerQueen extends NewPunchingStand {
 
     @Override public boolean canUseStandArrow() { return !canBitesTheDust(); }
 	@Override public boolean shouldStandArrowShake() { return !canBitesTheDust() && this.canExecuteMoveWithLevel(this.getBitesTheDustLevel()); }
+
+    private static Config.KillerQueenSettings getConfigs() {
+        return ClientNetworking.getAppropriateConfig().killerQueenSettings;
+    }
 
 	private static final byte
 		PLANTED=53,
@@ -154,7 +158,8 @@ public class PowersKillerQueen extends NewPunchingStand {
         MOB_PLANT = 124,
         MOB_PLANT_WINDUP = 125,
         BTD_DAY_WINDUP = 126,
-        BTD_DAY_WINDUP_LINE = 127,
+            BTD_DAY_WINDUP_LINE = 127,
+            MOB_PLANT_WINDUP_QUIETER = 104,
 
     // Bomb Status things
 		BOMB_NONE=0,
@@ -379,7 +384,7 @@ public class PowersKillerQueen extends NewPunchingStand {
 
     public static final float mobPlantRange = 3.5F;
     public static final float impaleRange = 3.5F;
-    public static final float blockPlantRange = 3.5f;
+    public static final float blockPlantRange = 4.25f;
 
     public float getRange(float range) {
         return hasArmsOut ? range - 0.75f : range;
@@ -429,7 +434,7 @@ public class PowersKillerQueen extends NewPunchingStand {
         return ClientNetworking.getAppropriateConfig().killerQueenSettings.getMiningTierKq;
     }
 
-    public float getStrayCatAirBubbleSpeed() { return 0.2f;}
+    public float getStrayCatAirBubbleSpeed() { return 0.35f;}
 
     @Override public float getBarrageDamagePlayer(){ return 8; }
 
@@ -622,17 +627,12 @@ public class PowersKillerQueen extends NewPunchingStand {
     public boolean isEntityBomb(byte bStatus) {
         return bStatus == BOMB_ENTITY || bStatus == BUBBLE_CONTACT
                 || bStatus == BLOCK_CONTACT || bStatus == ITEM_CONTACT
-                || bStatus == BULLET_CONTACT || bStatus == ARROW_CONTACT
-                || bStatus == ARROW_BOMB || bStatus == ENTITY_CONTACT;
+                || bStatus == ENTITY_CONTACT || isItemSpecialBombOnly(bStatus);
     }
 
     public boolean isItemSpecialBombOnly(byte bStatus) {
         return bStatus == ARROW_BOMB || bStatus == ARROW_CONTACT
                 || bStatus == BULLET_CONTACT;
-    }
-
-    public boolean inBitesTheDustMode() {
-        return this.currentBombStatus == BITES_THE_DUST || this.currentBombStatus == BITES_THE_DUST_BIGGER;
     }
 
     // Level stufff
@@ -672,7 +672,7 @@ public class PowersKillerQueen extends NewPunchingStand {
         SAMURAI = 23,
         SPIRIT = 24,
         BETA = 25,
-        WEAKNESS = 26;
+        SNOWY = 26;
 
     @Override
     public List<Byte> getSkinList() {
@@ -705,7 +705,6 @@ public class PowersKillerQueen extends NewPunchingStand {
             if (Level > 3 || bypass){
                 l.add(CRACKED);
                 l.add(DEADLY);
-                l.add(WEAKNESS);
                 l.add(CREEPER);
                 l.add(GREY);
             }
@@ -718,6 +717,7 @@ public class PowersKillerQueen extends NewPunchingStand {
                 l.add(TAMA);
                 l.add(MEMENTO);
                 l.add(GUNPOWDER);
+                l.add(SNOWY);
             }
             if (Level > 6 || bypass){
                 l.add(STRAY);
@@ -771,6 +771,8 @@ public class PowersKillerQueen extends NewPunchingStand {
             }
         } else if (this.self instanceof Skeleton) {
             user.roundabout$setStandSkin(KillerQueenEntity.NOTW);
+        } else if (this.self instanceof SnowGolem) {
+            user.roundabout$setStandSkin(KillerQueenEntity.SNOWY);
         }
     }
 
@@ -1139,6 +1141,15 @@ public class PowersKillerQueen extends NewPunchingStand {
     	
     	return super.canAttack();
     }
+
+    @Override
+    public boolean cancelSprintJump(){
+        if (hasHandsOut() && getActivePower() == PowerIndex.POWER_2) {
+            return true;
+        }
+
+        return super.cancelSprintJump();
+    }
     
     @Override
     public boolean canAttack2() {
@@ -1180,7 +1191,7 @@ public class PowersKillerQueen extends NewPunchingStand {
             return true;
         }
         if (this.getActivePower() == PowerIndex.POWER_2) {
-            int cdr = ClientNetworking.getAppropriateConfig().killerQueenSettings.mobPlantCooldown;
+            int cdr = ClientNetworking.getAppropriateConfig().killerQueenSettings.mobPlantCooldown + 60;
             if (this.getSelf() instanceof Player) {
                 S2CPacketUtil.sendCooldownSyncPacket(((ServerPlayer) this.getSelf()), PowerIndex.SKILL_2, cdr);
             }
@@ -1342,7 +1353,8 @@ public class PowersKillerQueen extends NewPunchingStand {
                 float g = 1/f;
                 basis *= g;
             }
-            basis*=0.5f;
+            basis*= hasArmsOut ? 0.35F : 0.475F;
+
         } else if (this.getActivePower()==PowerIndex.POWER_1_SNEAK){
             if (this.getSelf().isCrouching()){
                 float f = Mth.clamp(0.3F + EnchantmentHelper.getSneakingSpeedBonus(this.getSelf()), 0.0F, 1.0F);
@@ -1652,7 +1664,9 @@ public class PowersKillerQueen extends NewPunchingStand {
 
                 if (this.self instanceof Player pl) {
                     S2CPacketUtil.sendIntPowerDataPacket(pl, PowersKillerQueen.ENTITY_BOMB, entID);
+
                     S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), MOB_PLANT);
+
                 }
             }
             if (this.getSelf() instanceof Player) {
@@ -1661,92 +1675,6 @@ public class PowersKillerQueen extends NewPunchingStand {
             this.setCooldown(PowerIndex.SKILL_2, ClientNetworking.getAppropriateConfig().killerQueenSettings.mobPlantCooldown);
         }
     }
-
-    /*
-    @Override
-    public void punchImpact(Entity entity){
-        this.setAttackTimeDuring(-10);
-
-        if (entity != null && entity.distanceTo(self) > getReach()+1) {
-            entity = null;
-        }
-        if (entity != null) {
-            float pow;
-            float knockbackStrength;
-            boolean lasthit = false;
-            if (this.getActivePowerPhase() >= this.getActivePowerPhaseMax()) {
-                /*The last hit in a string has more power and knockback if you commit to it *
-                pow = getHeavyPunchStrength(entity);
-                knockbackStrength = 1F;
-                lasthit = true;
-            } else {
-                pow = getPunchStrength(entity);
-                knockbackStrength = 0.2F;
-            }
-            if (StandDamageEntityAttack(entity, pow, 0, this.self)) {
-                if (entity instanceof LivingEntity LE){
-
-                    if (lasthit){addEXP(2,LE);} else {addEXP(1,LE);}
-                }
-
-                takeDeterminedKnockback(this.self, entity, knockbackStrength);
-            } else {
-                if (this.activePowerPhase >= this.activePowerPhaseMax) {
-                    if (entity instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers().interceptGuard()
-                            && LE.isBlocking() && !((StandUser) LE).roundabout$isGuarding()){
-                        knockShield2(entity, 60);
-                    } else {
-                        knockShield2(entity, 40);
-                    }
-                }
-            }
-        } else {
-            // This is less accurate raycasting as it is server sided but it is important for particle effects
-            float distMax = this.getDistanceOut(this.self, this.getReach(), false);
-            float halfReach = (float) (distMax * 0.5);
-            Vec3 pointVec = DamageHandler.getRayPoint(self, halfReach);
-            if (!this.self.level().isClientSide) {
-                sendParticlesIfPossible(self.level(),ModParticles.PUNCH_MISS, pointVec.x, pointVec.y, pointVec.z,
-                        1, 0.0, 0.0, 0.0, 1);
-            }
-        }
-
-        SoundEvent SE;
-        float volume = 0.95F;
-        float pitch = 1F;
-        if (this.activePowerPhase >= this.activePowerPhaseMax) {
-
-            if (!this.self.level().isClientSide()) {
-                playTheLastHitSound();
-            }
-
-            if (entity != null) {
-                SE = getLastPunchHitSounds();
-                volume = 1.15F;
-                pitch = 1.2F;
-            } else {
-                SE = ModSounds.PUNCH_2_SOUND_EVENT;
-            }
-        } else {
-            if (entity != null) {
-                SE = getPunchHitSound();
-                pitch = 1.1F + 0.07F * activePowerPhase;
-                volume = 1.15F;
-            } else {
-                SE = ModSounds.PUNCH_1_SOUND_EVENT;
-            }
-        }
-
-        if (!this.self.level().isClientSide()) {
-            if (entity != null) {
-                hitParticles(entity);
-            } else {
-            }
-            playSoundIfPossible(self.level(),null, this.self.blockPosition(), SE, SoundSource.PLAYERS, volume, pitch);
-        }
-    }*/
-
-
 
     // realized that somebody had made the punchImpact more costumazable so now I just added the volume costumization to it
     public float getPunchLandVolume(){ return 1.15F; }
@@ -1893,8 +1821,6 @@ public class PowersKillerQueen extends NewPunchingStand {
         } else if (move == STRAY_CAT_ADD) {
             boolean attempt = addStrayCatto();
             if (attempt && !isClient() && self instanceof Player PE) {
-                IPlayerEntity ipe = ((IPlayerEntity) PE);
-                //byte level = ipe.roundabout$getStandLevel();
                 ((ServerPlayer) this.self).displayClientMessage(Component.translatable("leveling.roundabout.levelup.moves").
                         withStyle(ChatFormatting.AQUA), true);
 
@@ -1945,6 +1871,12 @@ public class PowersKillerQueen extends NewPunchingStand {
             this.stopSoundsIfNearby(AIRBUBBLE, 100, false);
         }
 
+
+        if (getActivePower() == PowerIndex.POWER_2 && move != PowerIndex.POWER_2 ) {
+            int cdr = Math.round(ClientNetworking.getAppropriateConfig().killerQueenSettings.mobPlantCooldown * 0.75f);
+
+            this.setCooldown(PowerIndex.SKILL_2, cdr);
+        }
 
         StandEntity stand = getStandEntity(this.self);
 
@@ -2032,11 +1964,8 @@ public class PowersKillerQueen extends NewPunchingStand {
             case BTD_TICKS_DESACTIVATED -> {
                 if (data < 0) {
                     btdTicks = -1;
-                    //btdTicks = 0;
-                    //disabledBTDTicks = data;
                 }else {
                     btdTicks = data;
-                    //disabledBTDTicks = 0;
                 }
             }
             case BTD_ACTIVATIONS -> {
@@ -2231,6 +2160,9 @@ public class PowersKillerQueen extends NewPunchingStand {
                                 vec.x, vec.y, vec.z,
                                 4, 0.3, 0.1, 0.3, 0.01);
                     }
+                    if (bombEntity instanceof Projectile){
+                        bombEntity.discard();
+                    }
                 }
             }
 
@@ -2278,10 +2210,8 @@ public class PowersKillerQueen extends NewPunchingStand {
                     if (this.self instanceof Player pe && ((IPlayerEntity)pe).roundabout$getVoiceData() instanceof KiraPartFourVoice KV) {
                         if (!KV.inTheMiddleOfTalking()) {
                             KV.forceTalkingTicks(77);
-                            playSoundsIfNearby(BTD_DAY_WINDUP_LINE, 32, false);
+                            playSoundsIfNearby(BTD_DAY_WINDUP_LINE, 32, false, true);
                         }
-                    } else {
-                        playSoundsIfNearby(BTD_DAY_WINDUP_LINE, 32, false);
                     }
                 }
 
@@ -2385,9 +2315,7 @@ public class PowersKillerQueen extends NewPunchingStand {
             this.setAttackTimeMax(30);
             this.setAttackTime(0);
             this.setActivePowerPhase(this.getActivePowerPhaseMax());
-            if (!isClient()) {
-                itemThrow();
-            }
+            if (!isClient()) { itemThrow(); }
         }
     }
 
@@ -2893,8 +2821,8 @@ public class PowersKillerQueen extends NewPunchingStand {
                 this.bombBlock.discard();
                 this.bombBlock = null;
             }
-            //int cooldownAmount = ClientNetworking.getAppropriateConfig().killerQueenSettings.blockPlantCooldown;
-            int cooldownAmount = 20;
+            int cooldownAmount = ClientNetworking.getAppropriateConfig().killerQueenSettings.blockPlantCooldown/2 + 20;
+            //int cooldownAmount = 20;
             this.setCooldown(PowerIndex.SKILL_1, cooldownAmount);
             if (this.getSelf() instanceof Player P) {
                 S2CPacketUtil.sendCooldownSyncPacket(P, PowerIndex.SKILL_1, cooldownAmount);
@@ -2996,48 +2924,19 @@ public class PowersKillerQueen extends NewPunchingStand {
             syncBombStatus(NONE);
         }
     }
-   public void contactExplodeKnife(Entity ent) {
-        if (this.isContactModeEnabled() || this.detonateTimer > -1) {
-            setBombEntityAndSync(ent);
-            syncBombStatus(ARROW_CONTACT);
-            if (this.detonateTimer == -1) {
-                this.explode();
-            }
-        }else {
-            //defuseServer();
-            syncBombStatus(NONE);
-        }
-    }
-
     public void contactDetonate(Entity ent) {
-        syncBombStatus(ARROW_CONTACT);
         setBombEntityAndSync(ent);
+        syncBombStatus(ARROW_CONTACT);
 
         if (this.isContactModeEnabled()) {
             if (this.detonateTimer == -1) {
                 detonate();
             }
         }
-        /*if (this.isContactModeEnabled() || this.detonateTimer > -1) {
-            syncBombStatus(ARROW_CONTACT);
-            setBombEntityAndSync(ent);
-
-            if (this.self instanceof Player) {
-                S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(),
-                        PowersKillerQueen.ENTITY_BOMB, bombEntity.getId());
-            }
-
-
-            if (this.detonateTimer == -1) {
-                detonate();
-            }
-        } else {
-            defuseServer();
-            syncBombStatus(NONE);
-        }*/
     }
 
     public void blockContact(Entity ent) {
+
         if (this.isContactModeEnabled() || this.detonateTimer > -1) {
             setBombEntityAndSync(ent);
             bombBlock.discard();
@@ -3051,11 +2950,6 @@ public class PowersKillerQueen extends NewPunchingStand {
     public void bulletContacted(Entity ent) {
         setBombEntityAndSync(ent);
         syncBombStatus(BULLET_CONTACT);
-
-        if (this.self instanceof Player) {
-            S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(),
-                    PowersKillerQueen.ENTITY_BOMB, bombEntity.getId());
-        }
 
         if (this.isContactModeEnabled() || this.detonateTimer > -1) {
             if (this.detonateTimer == -1) {
@@ -3141,6 +3035,2118 @@ public class PowersKillerQueen extends NewPunchingStand {
             }
         }
     }
+
+    boolean hasArmsOut = false;
+    boolean isRenderingArms = false;
+
+    public void switchHands(){
+        if (!self.level().isClientSide()){
+            this.poseStand(OffsetIndex.FOLLOW);
+            animateStand(StandEntity.IDLE);
+            xTryPower(PowerIndex.NONE,true);
+            if (!hasArmsOut){
+                StandEntity stand = getStandUserSelf().roundabout$getStand();
+                if (stand != null){
+                    stand.forceDespawn(true);
+                }
+                isRenderingArms = true;
+                handTicks = getMaxHandTicks();
+
+                if (!self.isCrouching()) {
+                    playStandUserOnlySoundsIfNearby(SUMMON_ARMS, 10, true, false);
+                }
+            }
+            hasArmsOut = !hasArmsOut;
+            saveDiscAndSync();
+        }
+    }
+
+    public boolean blockPlantBomb() {
+    	if (!this.isClient() && currentBombStatus == BOMB_NONE) {
+
+            float range = getRange(blockPlantRange);
+
+            Vec3 vec3d = this.getSelf().getEyePosition(0);
+            Vec3 vec3d2 = this.getSelf().getViewVector(0);
+            Vec3 vec3d3 = vec3d.add(vec3d2.x * range, vec3d2.y * range, vec3d2.z * range);
+
+            BlockHitResult blockHit = this.getSelf().level().clip(new ClipContext(vec3d, vec3d3, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, this.getSelf()));
+            if (blockHit.getType() != HitResult.Type.BLOCK) { return true; }
+
+            if ( self instanceof Player player
+                    && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof KiraPartFourVoice voice && !hasHandsOut()) {
+                voice.playPrimaryBomb();
+            }
+
+            BlockPos pos = blockHit.getBlockPos();
+
+            this.bombBlock = ModEntities.BLOCK_BOMB.create(this.getSelf().level());
+            this.bombBlock.setUser(this.self);
+            this.bombBlock.setOnContact(isContactModeEnabled());
+            PowerTypes.copyPlaneOfExisting(self, bombBlock);
+
+            this.bombBlock.setBlockPos(pos);
+            this.self.level().addFreshEntity(this.bombBlock);
+            this.currentBombStatus = BOMB_BLOCK;
+
+            this.syncBombStatus(BOMB_BLOCK);
+
+            if (hasHandsOut()) {
+                refreshArms();
+                getStandUserSelf().roundabout$setStandAnimation(KillerQueenEntity.BLOCK_PLANT);
+            }else {
+                this.animateStand(KillerQueenEntity.BLOCK_PLANT);
+            }
+            this.poseStand(OffsetIndex.ATTACK);
+            this.setAttackTimeDuring(-blockPlantMaxTicks);
+            this.setActivePower(PowerIndex.POWER_1);
+
+            if (this.self instanceof ServerPlayer pl) {
+                S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), BLOCK_PLANT);
+            }
+
+            return true;
+    	}
+    	return true;
+    }
+
+    public void transferItem2BlockBom(BlockPos pos) {
+        this.currentBombStatus = BOMB_BLOCK;
+
+        this.syncBombStatus(BOMB_BLOCK);
+        this.bombBlock = ModEntities.BLOCK_BOMB.create(this.getSelf().level());
+        this.bombBlock.setUser(this.self);
+        this.bombBlock.setOnContact(isContactModeEnabled());
+        PowerTypes.copyPlaneOfExisting(self, bombBlock);
+
+        this.bombBlock.setBlockPos(pos);
+        this.self.level().addFreshEntity(this.bombBlock);
+
+
+        this.bombPlantedItem = null;
+    }
+
+    public boolean mobPlantBomb() {
+        if (currentBombStatus != BOMB_NONE) { return false; }
+
+        StandEntity stand = getStandEntity(this.self);
+        if (Objects.nonNull(stand) || hasHandsOut()){
+            this.setAttackTimeDuring(0);
+            this.setActivePower(PowerIndex.POWER_2);
+
+            if (hasHandsOut()) {
+                if (ClientNetworking.getAppropriateConfig().killerQueenSettings.sneakyKilling) {
+                    if (self instanceof Player PL) {
+                        S2CPacketUtil.sendPlaySoundPacket(PL, self.getId(), MOB_PLANT_WINDUP_QUIETER);
+                    }
+                }else {
+                    playSoundsIfNearby(MOB_PLANT_WINDUP_QUIETER, 27, false);
+                }
+            }else {
+                playSoundsIfNearby(MOB_PLANT_WINDUP, 32, false);
+            }
+
+            if (hasHandsOut()) {
+                getStandUserSelf().roundabout$setStandAnimation(KillerQueenEntity.MOB_PLANT);
+            }else {
+                this.animateStand(KillerQueenEntity.MOB_PLANT);
+            }
+            this.poseStand(OffsetIndex.GUARD);
+
+            return true;
+        }
+        return false;
+    }
+
+    public boolean startBiteTheDustPlant(){
+        if (this.canBitesTheDust() && !this.onCooldown(PowerIndex.SKILL_4)) {
+            StandEntity stand = getStandEntity(this.self);
+            if (Objects.nonNull(stand)) {
+                defuseServer();
+                animateStand(KillerQueenEntity.BITES_THE_DUST_FOLLOW);
+                this.attackTimeDuring = 0;
+                playSoundsIfNearby(BTD_NOISE, 27, false);
+                this.setActivePower(BITES_THE_DUST_CHASE);
+                this.poseStand(OffsetIndex.LOOSE);
+                stand.setFadePercent(50);
+
+                Vec2 twoVec = new Vec2((this.getSelf().getYHeadRot() % 360), (this.getSelf().getXRot()));
+                Direction gdir = ((IGravityEntity) this.self).roundabout$getGravityDirection();
+                Vec2 twoVecGrav = RotationUtil.rotPlayerToWorld(twoVec, gdir);
+                Vec3 threeVec = new Vec3(0, 0.25, 0);
+                threeVec = RotationUtil.vecPlayerToWorld(threeVec, gdir);
+
+                stand.setYRot(twoVec.x);
+                stand.setXRot(twoVec.y);
+                moveVec = DamageHandler.getRotationVector(
+                        twoVecGrav.y, (float) (twoVecGrav.x)).scale(1.8).add(threeVec.x, threeVec.y, threeVec.z);
+                stand.setPos(this.getSelf().getPosition(1).add(moveVec));
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean itemPlantBomb() {
+        if (!this.getSelf().level().isClientSide()) {
+            ItemStack stack = ((Player)this.getSelf()).getInventory().getItem(plantInventorySlot);
+
+            if (canItemPlantBomb(stack)) {
+
+                if (!hasHandsOut() && !(stack.getItem() instanceof WorthyArrowItem) && !(stack.getItem() instanceof StandArrowItem) && (
+                        stack.getItem() instanceof ArrowItem
+                                || stack.getItem() instanceof SpectralArrowItem
+                                || stack.getItem() instanceof SniperAmmoItem
+                                || stack.getItem() instanceof EnderpearlItem
+                                || stack.is(ModItems.KNIFE)
+                    )) {
+
+                    StandEntity standEntity = this.getStandEntity(getSelf());
+                    if (standEntity != null && standEntity.isAlive() && !standEntity.isRemoved() &&
+                            this.getSelf() instanceof Player) {
+                        /**Item throw*/
+                        standEntity.canAcquireHeldItem = true;
+                        standEntity.setHeldItem(stack.copyWithCount(1));
+                        playSoundIfPossible(self.level(),null, this.getSelf().blockPosition(), ModSounds.BLOCK_GRAB_EVENT, SoundSource.PLAYERS, 1.7F, 1.3F);
+                        setActivePower(ITEM_HOLDING);
+                        this.setAttackTimeDuring(0);
+                        poseStand(OffsetIndex.FOLLOW_NOLEAN);
+                    }else {
+                        return false;
+                    }
+
+                    animateStand(StandEntity.ITEM_GRAB);
+                }else {
+
+                    //checkForSkinUnlock(stack);
+
+                    bombPlantedItem = new BombPlantedItemEntity(
+                            ModEntities.BOMB_PLANTED_ITEM,
+                            self.level()
+                    );
+
+                    bombPlantedItem.setItem(stack.copyWithCount(1));
+
+                    bombPlantedItem.setPos(self.getEyePosition());
+                    bombPlantedItem.setDeltaMovement(self.getViewVector(1).scale(0.35f).add(0, 0.1, 0));
+
+                    bombPlantedItem.host = (Player) self;
+
+                    self.level().addFreshEntity(bombPlantedItem);
+
+                    syncBombStatus(BOMB_ITEM);
+                    this.setAttackTimeDuring(-15);
+
+                    if (hasHandsOut()) {
+                        refreshArms();
+                        getStandUserSelf().roundabout$setStandAnimation(StandEntity.ITEM_THROW);
+                    }else {
+                        animateStand(StandEntity.ITEM_THROW);
+                    }
+                }
+
+                stack.shrink(1);
+            }
+        }
+        return true;
+    }
+
+    public boolean sendOrReturnSHA(boolean shaThrow) {
+        if (canExecuteMoveWithLevel(getSheerHeartAttackLevel())) {
+            if (this.currentShaStatus == SHA_NONE) {
+
+                if (shaThrow) {
+                    this.animateStand(KillerQueenEntity.SHA_SHOOT);
+                    if (hasHandsOut()) {
+                        refreshArms();
+                        getStandUserSelf().roundabout$setStandAnimation(KillerQueenEntity.SHA_SHOOT);
+                    }
+
+                    playSoundIfPossible(self.level(),null, this.self.blockPosition(), getPunchLandSound(), SoundSource.PLAYERS, 0.9F, 1.0f);
+                    this.poseStand(OffsetIndex.ATTACK);
+                } else {
+                    this.animateStand(KillerQueenEntity.SHA_SEND);
+                    if (hasHandsOut()) {
+                        refreshArms();
+                        getStandUserSelf().roundabout$setStandAnimation(KillerQueenEntity.SHA_SEND);
+                    }
+
+                    playSoundIfPossible(self.level(),null, this.self.blockPosition(), getKocchiWoMiro(), SoundSource.PLAYERS, 0.9F, 1.0f);
+                    poseStand(OffsetIndex.GUARD_FURTHER_RIGHT);
+                }
+
+                this.setActivePower(PowerIndex.POWER_3);
+                this.setAttackTimeDuring(-15);
+            }
+
+            if (!this.getSelf().level().isClientSide()) {
+                if (SHA == null || SHA.isRemoved()) {
+                    SheerHeartAttackEntity sha = ModEntities.SHEER_HEART_ATTACK.create(this.getSelf().level());
+                    if (sha != null) {
+                        if ( self instanceof Player player
+                                && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof KiraPartFourVoice voice) {
+                            voice.playSecondaryBomb();
+                        }
+
+                        sha.setUser(this.self);
+                        sha.setXRot(this.self.getXRot());
+                        sha.setYRot(this.self.getYRot());
+                        if (shaThrow) {
+                            sha.setPos(this.self.getEyePosition());
+                        } else {
+                            sha.setPos(getRayBlock(this.self, 0.3f).add(0, 0.2, 0));
+                        }
+                        this.self.level().addFreshEntity(sha);
+
+                        SHA = sha;
+
+                        if (shaThrow) {
+                            SHA.shoot(getRayBlock(this.self, 6.5f));
+                        }
+                        this.syncShaStatus(SHA_SEND);
+                        if (this.self instanceof ServerPlayer) {
+                            S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(), PowersKillerQueen.ENTITY_SHA, this.SHA.getId());
+                        }
+                    }
+
+                } else {
+                    SHA.setHaveToReturn(!SHA.getHaveToReturn());
+                    if (SHA.getHaveToReturn()) {
+                        this.syncShaStatus(SHA_RETREAT);
+                    } else {
+                        this.syncShaStatus(SHA_SEND);
+                    }
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
+    public void detectIfShouldDefuse() {
+        if (this.currentBombStatus == BOMB_BLOCK) {
+            if (this.bombBlock == null) { this.defuseServer(); }
+            else if (this.bombBlock.blockGotDestroyed()) { this.defuseServer(); }
+            else if (this.bombBlock.level() != this.getSelf().level()) { this.defuseServer(); }
+            else if (this.bombBlock.isRemoved()) {this.defuseServer();}
+        }
+        else if (isEntityBomb(currentBombStatus)) {
+            if (this.bombEntity == null) {
+                if (currentBombStatus == ARROW_BOMB || currentBombStatus == ARROW_CONTACT) {
+                    Roundabout.LOGGER.info("Bomb got defused NULL status: " + currentBombStatus);
+                }
+                this.defuseServer();
+            }
+            else if (!this.bombEntity.isAlive()) {
+                if (currentBombStatus == ARROW_BOMB || currentBombStatus == ARROW_CONTACT) {
+                    Roundabout.LOGGER.info("Bomb got defused isAlive status: " + currentBombStatus);
+                }
+                this.defuseServer();
+            }
+            else if (this.bombEntity instanceof LivingEntity LE && LE.isDeadOrDying()) {
+                if (currentBombStatus == ARROW_BOMB || currentBombStatus == ARROW_CONTACT) {
+                    Roundabout.LOGGER.info("Bomb got defused DeadOrDying status: " + currentBombStatus);
+                }
+                this.defuseServer();
+            }
+            else if (this.bombEntity.level() != this.getSelf().level()) {
+                this.defuseServer();
+            }
+        }
+        else if (this.currentBombStatus == BOMB_BUBBLE) {
+            if (this.bombBubble == null) { this.defuseServer(); }
+            else if (this.bombBubble.isRemoved()) { this.defuseServer(); }
+        }
+        else if (this.currentBombStatus == BOMB_ITEM) {
+            if (bombPlantedItem == null) { this.defuseServer(); }
+            else if (bombPlantedItem.isRemoved()) { this.defuseServer(); }
+            else if (bombPlantedItem.level() != getSelf().level()) { this.defuseServer(); }
+        }
+
+    }
+
+    // Ticks things
+    
+    /**Punching stands only go for barrages when facing players, because barrages will be interrupted 100% of the time
+     * otherwise.*/
+    @Override
+    public void tickMobAI(LivingEntity attackTarget){
+
+        if (attackTarget != null && attackTarget.isAlive() && !this.isDazed(this.getSelf())) {
+            boolean upAiNow = upAi(attackTarget);
+            double dist = attackTarget.distanceTo(this.getSelf());
+            boolean isCreeper = this.getSelf() instanceof Creeper;
+            if (isCreeper) {
+                if (this.currentShaStatus == SHA_NONE) {
+                    ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.POWER_3, true);
+                }
+            } else {
+                if ((this.getActivePower() != PowerIndex.NONE)
+                        || dist <= 5){
+                    rotateMobHead(attackTarget);
+                }
+
+                if (this.attackTimeDuring == -1 || (this.attackTimeDuring < -1 && this.activePower == PowerIndex.ATTACK)) {
+                    Entity targetEntity = getTargetEntity(this.self, -1);
+                    if (targetEntity != null && targetEntity.is(attackTarget)) {
+                        double RNG = Math.random();
+
+                        if (RNG < 0.4 && dist > 5 && !onCooldown(BUBBLE_SEND_COOLDOWN) && currentBombStatus == BOMB_NONE && !wentForCharge) {
+                            ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.POWER_2_BLOCK, true);
+                            wentForCharge = true;
+                        }
+
+                        if (RNG < 0.3 && targetEntity instanceof Player && this.activePowerPhase <= 0 && !wentForCharge) {
+                            wentForCharge = true;
+                            ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.BARRAGE_CHARGE, true);
+
+                        } else if (!onCooldown(PowerIndex.SKILL_2) && dist <= (getRange(mobPlantRange) + 2.5)
+                                && RNG < 0.45 && !wentForCharge) {
+                            ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.POWER_2, true);
+                            wentForCharge = true;
+
+                        } else if (this.activePowerPhase < this.activePowerPhaseMax || this.attackTime >= this.attackTimeMax) {
+                            if ((RNG < 0.65 && (this.getSelf() instanceof Hoglin || this.getSelf() instanceof Ravager))) {
+                                ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.SNEAK_ATTACK_CHARGE, true);
+                                wentForCharge = false;
+                            } else {
+                                if (!onCooldown(PowerIndex.SKILL_2_SNEAK) && RNG >= 0.85 && dist <= 3 && !wentForCharge) {
+                                    ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.POWER_1_SNEAK, true);
+                                    wentForCharge = false;
+                                } else {
+                                    ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.ATTACK, true);
+                                    wentForCharge = false;
+                                }
+                            }
+                        }
+                    }
+                    else if (upAiNow && (this.getSelf() instanceof Piglin || this.getSelf() instanceof Spider
+                            || this.getSelf() instanceof AbstractIllager || this.getSelf() instanceof Raider) && dist <= 12 && dist >= 6) {
+                        if (!onCooldown(PowerIndex.SKILL_3) && this.currentShaStatus == SHA_NONE) {
+                            ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.POWER_3_BLOCK, true);
+                        }
+                    } else if ((this.getSelf() instanceof JojoNPC
+                             || this.getSelf() instanceof AbstractVillager
+                            || this.getSelf() instanceof Piglin || this.getSelf() instanceof Vindicator) &&
+                            dist <= 16 && dist >= 12 && this.currentBombStatus == BOMB_NONE && !wentForCharge
+                            && this.bombBubble == null && upAiNow) {
+                        ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.POWER_2_BLOCK, true);
+                        entityTargetBuffer = attackTarget;
+
+                    } else if (this.currentBombStatus == BOMB_NONE && !wentForCharge) {
+                        double RNG = Math.random();
+                        if (!onCooldown(PowerIndex.SKILL_2) && dist <= (mobPlantRange + 6.5)
+                                && RNG >= 0.70) {
+                            ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.POWER_2, true);
+                        }
+
+                    } else if (dist > 1.4 && !wentForCharge && currentBombStatus != BOMB_NONE) {
+
+                        if (this.currentBombStatus != BOMB_BUBBLE ) {
+                            ((StandUser) this.getSelf()).roundabout$tryPower(DETONATE, true);
+                        }else  {
+                            if (bombBubble == null) {
+                                defuseServer();
+                            }else if (targetEntity != null && bombBubble.distanceTo(targetEntity) < 1.3f) {
+                                ((StandUser) this.getSelf()).roundabout$tryPower(DETONATE, true);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
+    public void tickStandRejection(MobEffectInstance effect){
+        if (!this.isClient()) {
+            if (effect.getDuration() == 10) {
+                this.playStandUserOnlySoundsIfNearby(SHIBABA, 15, false,
+                        true);
+            }
+
+            if (effect.getDuration() % 40 == 0) {
+                float pow = 2.5f;
+                float kbs = 0.3f;
+
+                if (StandDamageEntityAttack(this.getSelf(), pow, 0, this.self)) {
+                    takeDeterminedKnockback(this.self, this.getSelf(), kbs);
+                    if ((kbs *= (float) (1.0 - ((LivingEntity)this.getSelf()).getAttributeValue(Attributes.KNOCKBACK_RESISTANCE))) <= 0.0) {
+                        return;
+                    }
+                    if (MainUtil.isKnockbackImmune(this.getSelf())){
+                        return;
+                    }
+                    this.getSelf().hurtMarked = true;
+                    Vec3 vec3d2 = new Vec3(Mth.sin(
+                            this.getSelf().getYRot() * ((float) Math.PI / 180)),
+                            0,
+                            -Mth.cos(this.getSelf().getYRot() * ((float) Math.PI / 180))).normalize().scale(kbs).reverse();
+                    this.getSelf().setDeltaMovement(- vec3d2.x,
+                            this.getSelf().onGround() ? 0.28 : 0,
+                            - vec3d2.z);
+                    this.getSelf().hasImpulse = true;
+                }
+
+
+                float radius = this.self.getBbWidth() * 0.5f + 0.05f;
+                ExplosionUtil.explodeEffects(this.self.getPosition(0), this.self, ModParticles.KILLER_QUEEN_EXPLOSION, radius, 12);
+                playSoundIfPossible(self.level(),null, this.self.getOnPos(), ModSounds.KILLER_QUEEN_EXPLOSION_EVENT, SoundSource.PLAYERS, 0.3F, 1.0f);
+            }
+        }
+    }
+
+    public final void packetNearby(Vector3f blip, int entId) {
+        if (!this.self.level().isClientSide) {
+            ServerLevel serverWorld = ((ServerLevel) this.self.level());
+            Vec3 userLocation = new Vec3(this.self.getX(),  this.self.getY(), this.self.getZ());
+            for (int j = 0; j < serverWorld.players().size(); ++j) {
+                ServerPlayer serverPlayerEntity = ((ServerLevel) this.self.level()).players().get(j);
+
+                if (((ServerLevel) serverPlayerEntity.level()) != serverWorld) {
+                    continue;
+                }
+
+                BlockPos blockPos = serverPlayerEntity.blockPosition();
+                if (blockPos.closerToCenterThan(userLocation, 100)) {
+                    S2CPacketUtil.sendBlipPacket(serverPlayerEntity, (byte) 2, entId,blip);
+                }
+            }
+        }
+    }
+
+    public final void packetNearby2() {
+        if (!this.self.level().isClientSide) {
+            ServerLevel serverWorld = ((ServerLevel) this.self.level());
+            for (int j = 0; j < serverWorld.players().size(); ++j) {
+                ServerPlayer serverPlayerEntity = ((ServerLevel) this.self.level()).players().get(j);
+
+                if (((ServerLevel) serverPlayerEntity.level()) != serverWorld) {
+                    continue;
+                }
+
+                int id = serverPlayerEntity.getId();
+                this.combatSavedBTDinit();
+                if (this.combatSavedBTD.containsKey(id)) {
+                    S2CPacketUtil.sendSimpleByteToClientPacket(serverPlayerEntity,PacketDataIndex.BITES_THE_DUST_COMBAT);
+                }
+            }
+        }
+    }
+
+    public final void packetDayMode(ServerPlayer serverPlayerEntity) {
+        ServerLevel serverWorld = ((ServerLevel) this.self.level());
+        if (( serverPlayerEntity.level()) == serverWorld) {
+            S2CPacketUtil.sendSimpleByteToClientPacket(serverPlayerEntity,PacketDataIndex.BITES_THE_DUST);
+        }
+    }
+
+    public void setBombEntityAndSync(Entity target) {
+        this.bombEntity = target;
+
+        if (this.self instanceof Player) {
+            int id  = -1;
+            if (bombEntity != null) {
+                id = bombEntity.getId();
+            }
+            bombEntityID = id;
+            S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(),
+                    PowersKillerQueen.ENTITY_BOMB, id);
+        }
+    }
+
+    public void detectContactActiveBomb() {
+        if (this.isContactModeEnabled() && activePower != DETONATE) {
+            if (this.currentBombStatus == BOMB_BLOCK && getActivePower() != PowerIndex.POWER_1) {
+                if(Objects.nonNull(this.bombBlock)) {
+                    Entity contact = detectContact(this.bombBlock, 0.2);
+                    if (contact != null) {
+                        this.syncBombStatus(BLOCK_CONTACT);
+                        this.bombBlock.discard();
+                        setBombEntityAndSync(contact);
+                        this.detonate();
+                    }
+                }
+            }else if (this.currentBombStatus == BOMB_ENTITY || this.currentBombStatus == ARROW_BOMB) {
+                if(Objects.nonNull(this.getBombEntity()) && activePower != PowerIndex.POWER_2 && !(bombEntity instanceof BombPlantedEnderpearl)) {
+                    if (!(
+                            ((getBombEntity() instanceof AbstractArrow KE) && !((IAbstractArrowAccess) KE).roundabout$GetInGround()) || (getBombEntity() instanceof RoundaboutBulletEntity)
+                    )) {
+                        Entity contact = detectContact(this.bombEntity, 0.1);
+                        if (contact != null) {
+                            if (this.currentBombStatus == ARROW_BOMB) {
+
+                                this.syncBombStatus(ARROW_CONTACT);
+
+                            }
+                            if (this.getBombEntity() instanceof AbstractArrow AR && AR.pickup == AbstractArrow.Pickup.DISALLOWED) {
+                                if (self instanceof Player PL && PL.getAbilities().instabuild) {
+                                    AR.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
+                                }else {
+                                    AR.pickup = AbstractArrow.Pickup.ALLOWED;
+                                }
+                            }
+
+                            if (currentBombStatus == BOMB_ENTITY) {
+                                syncBombStatus(ENTITY_CONTACT);
+                            }
+
+                            setBombEntityAndSync(contact);
+                            this.detonate();
+
+                        }
+                    }
+                }
+            }else if (this.currentBombStatus == BOMB_ITEM) {
+                if(Objects.nonNull(bombPlantedItem) && bombPlantedItem.safeContactTicks <= 0) {
+                    Entity contact = detectContact(bombPlantedItem, 0.2);
+                    if (contact != null) {
+                        bombPlantedItem.defuse();
+                        syncBombStatus(ITEM_CONTACT);
+                        setBombEntityAndSync(contact);
+                        this.detonate();
+                    }
+                }
+            }
+        }
+    }
+
+    public static void handleProjectileContact(Projectile proj, LivingEntity target) {
+        if (!(proj.getOwner() instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersKillerQueen PKQ && LE != target
+            && proj == PKQ.bombEntity && PKQ.getCurrentBombStatus() == ARROW_BOMB)) {
+            return;
+        }
+        Roundabout.LOGGER.info("bomb contact handlering");
+        if (PKQ.isContactModeEnabled() || PKQ.detonateTimer != -1) {
+            if (proj instanceof RoundaboutBulletEntity) {
+                Roundabout.LOGGER.info("bomb contact handlering: Bullet, bomb status:" + PKQ.getCurrentBombStatus());
+                PKQ.bulletContacted(target);
+            } else if (proj instanceof KnifeEntity) {
+                Roundabout.LOGGER.info("bomb contact handlering: Knife, bomb status:" + PKQ.getCurrentBombStatus());
+                PKQ.contactDetonate(target);
+            }
+            Roundabout.LOGGER.info("bomb contact handlering: bomb status after:" + PKQ.getCurrentBombStatus());
+
+        }
+    }
+
+    public static void handleProjectileFail(Projectile proj) {
+        if (!(proj.getOwner() instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersKillerQueen PKQ
+            && proj == PKQ.bombEntity && PKQ.getCurrentBombStatus() == ARROW_BOMB)) {
+            return;
+        }
+        Roundabout.LOGGER.info("bomb defuse handlering");
+
+        PKQ.defuseServer();
+    }
+
+    @Override
+    public void tickPower(){
+
+        if (mobPlantTicks > 0){ mobPlantTicks--; }
+        if (impaleTicks > 0){ impaleTicks--; }
+
+        if(disabledBTDTicks < 0) {disabledBTDTicks++; }
+        else if (btdTicks >= 0){ btdTicks++; }
+
+        if (!isClient()) {
+            StandEntity SE = this.getStandEntity(this.self);
+
+            if(SE instanceof KillerQueenEntity KQE) {
+                float value = (float)getNormalMaxGuardPoints() * (ClientNetworking.getAppropriateConfig().generalStandSettings.standGuardMultiplier*0.01f);
+
+                KQE.setBubbleShieldActive(
+                        this.getActivePower() == PowerIndex.GUARD && getStandUserSelf().roundabout$getGuardPoints() > value
+                );
+            }
+
+            tickBtdGuard();
+            if (inBitesTheDustMode() && bitesTheDustPlantedEntity != null) {
+                if (bitesTheDustPlantedEntity.getMaxHealth() > getMaxBTDHostHealth()) {
+                    btdDefuseServer();
+                } else if ( self instanceof Player player
+                        && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof KiraPartFourVoice voice && !voice.inTheMiddleOfTalking()) {
+                    Vec3 pos = bitesTheDustPlantedEntity.getPosition(1);
+
+                    if (!MainUtil.genHitbox(bitesTheDustPlantedEntity.level(),
+                            pos.x(), pos.y(), pos.z(), btdRange, btdRange, btdRange).isEmpty()) {
+                        voice.playBtdRange();
+                    }
+                }
+            }
+
+            if (PowerTypes.hasHandsActive(self)) {
+                StandUser userSelf = getStandUserSelf();
+                byte animationType = userSelf.roundabout$getStandAnimation();
+                if (animationType > 0) {
+                    if (animationType == KillerQueenEntity.MOB_PLANT && activePower != PowerIndex.POWER_2 && attackTimeDuring >= -1) {
+                        userSelf.roundabout$setStandAnimation(NONE);
+                    } else if (animationType == StandEntity.ITEM_THROW && attackTimeDuring >= -1) {
+                        userSelf.roundabout$setStandAnimation(NONE);
+                    } else if (animationType == KillerQueenEntity.BLOCK_PLANT && attackTimeDuring >= -1) {
+                        userSelf.roundabout$setStandAnimation(NONE);
+                    } else if (animationType == KillerQueenEntity.DETONATE && attackTimeDuring >= -1) {
+                        userSelf.roundabout$setStandAnimation(NONE);
+                    }
+                }
+            }
+
+            this.updateDetonate();
+
+            if (this.SHA != null && !this.SHA.isRemoved()) {
+                if ((this.SHA.shaIsNear() && this.SHA.getHaveToReturn()) || this.SHA.isRemoved() || this.inBitesTheDustMode()) {
+                    int shaCooldown = ClientNetworking.getAppropriateConfig().killerQueenSettings.sheerHeartAttackCooldown;
+
+                    shaCooldown = (int)Math.max(shaCooldown / Math.max(this.SHA.getMaxExplosions() - this.SHA.explosions + 1, 1), 60);
+
+                    if (this.SHA.throwStatus >= 1) { shaCooldown += ClientNetworking.getAppropriateConfig().killerQueenSettings.sheerHeartAttackThrowExtraCooldown; }
+
+                    this.setCooldown(SHA_COOLDOWN, shaCooldown);
+                    if (this.getSelf() instanceof Player P) {
+                        S2CPacketUtil.sendCooldownSyncPacket(P, SHA_COOLDOWN, shaCooldown);
+                    }
+
+                    this.SHA.unsummon();
+                    this.SHA = null;
+                    this.syncShaStatus(SHA_NONE);
+                }
+            }else if (this.currentShaStatus != SHA_NONE){
+                int shaCooldown = ClientNetworking.getAppropriateConfig().killerQueenSettings.sheerHeartAttackCooldown;
+                this.setCooldown(SHA_COOLDOWN, shaCooldown);
+                if (this.getSelf() instanceof Player P) {
+                    S2CPacketUtil.sendCooldownSyncPacket(P, SHA_COOLDOWN, shaCooldown);
+                }
+
+                this.syncShaStatus(SHA_NONE);
+            }
+
+            byte activePower = this.getActivePower();
+
+            this.detectContactActiveBomb();
+        }
+
+        super.tickPower();
+    }
+
+    @Override
+    public void tickPowerEnd() {
+        super.tickPowerEnd();
+        this.detectIfShouldDefuse();
+        if (!isClient() && this.getSelf().isAlive() && !this.getSelf().isRemoved()) {
+            if (this.getActivePower() == BITES_THE_DUST_CHASE) {
+                if (this.attackTimeDuring >= 70) {
+                    ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.NONE, true);
+                    StandEntity stand = getStandEntity(this.self);
+                    if (Objects.nonNull(stand)) { stand.setFadePercent(100); }
+
+                } else if (this.attackTimeDuring >= 0) {
+                    StandEntity stand = getStandEntity(this.self);
+                    if (Objects.nonNull(stand)) {
+                        AABB BB1 = stand.getBoundingBox();
+                        Vec3 vec3d = this.getSelf().getEyePosition(0);
+                        Vec3 vec3d2 = this.getSelf().getViewVector(0);
+                        Vec3 vec3d3 = vec3d.add(vec3d2.x * 20, vec3d2.y * 20, vec3d2.z * 20);
+                        double mag = 0.06F;
+
+                        moveVec = moveVec.add(
+                                vec3d3.subtract(this.getSelf().position().add(moveVec)).normalize().scale(mag)
+                        );
+                        Vec3 yes = this.getSelf().position().add(moveVec);
+                        double post = stand.position().distanceTo(vec3d3);
+
+                        if (post< 1.5){
+                            stand.setYRot(this.getSelf().getYHeadRot() % 360);
+                            stand.setXRot(this.getSelf().getXRot());
+                        } else {
+                            Direction gdir = ((IGravityEntity)this.self).roundabout$getGravityDirection();
+                            Vec2 grot = new Vec2(getLookAtPlaceYaw(stand,vec3d3),
+                                    getLookAtPlacePitch(stand,vec3d3)
+                            );
+                            grot =  RotationUtil.rotWorldToPlayer(grot,gdir);
+                            stand.setYRot(grot.x);
+                            stand.setXRot(grot.y);
+                        }
+
+                        if (post < 0.4){
+                            stand.setPos(vec3d3);
+                        } else {
+                            stand.setPos(yes);
+                        }
+
+                        if ((stand.isTechnicallyInWall()) ||
+                                stand.position().distanceTo(this.getSelf().position()) > 4.5){ // Maybe configurable distance?
+                            if ( this.attackTimeDuring < 35) {
+                                this.stopSoundsIfNearby(BTD_NOISE, 100, true);
+                            }
+                            ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.NONE, true);
+                            stand.setFadePercent(100);
+                        }
+
+                        AABB BB2 = stand.getBoundingBox();
+                        tryBitesTheDustPlant(stand, BB1, BB2);
+                    }
+                }
+            }
+            else if (inBitesTheDustMode()) {
+                StandEntity stand = this.getStandEntity(this.getSelf());
+
+                if ((bitesTheDustPlantedEntity != null && !bitesTheDustPlantedEntity.isRemoved() && bitesTheDustPlantedEntity.isAlive()
+                        && !((StandUser)bitesTheDustPlantedEntity).roundabout$hasAStand()) && canExecuteMoveWithLevel(getBitesTheDustLevel())
+                        && (canExecuteMoveWithLevel(getBitesTheDustDayLevel()) || currentBombStatus != BITES_THE_DUST_BIGGER)
+                        && PowerTypes.hasStandActivelyEquipped(self)
+                ) {
+                    if (Objects.nonNull(stand) && stand instanceof KillerQueenEntity KQE) {
+                        stand.setFadePercent(30);
+
+                        Vec3 pos = KQE.getBitesTheDustOffset(bitesTheDustPlantedEntity);
+
+                        stand.setPosRaw(pos.x, pos.y, pos.z);
+
+                        stand.setYRot(bitesTheDustPlantedEntity.getYHeadRot() % 360);
+                        stand.setXRot(bitesTheDustPlantedEntity.getXRot());
+                        stand.setYBodyRot(bitesTheDustPlantedEntity.getYHeadRot() % 360);
+                        stand.setYHeadRot(bitesTheDustPlantedEntity.getYHeadRot() % 360);
+                    }
+
+                }else {
+                    this.setPowerNone();
+                    this.btdDefuseServer();
+                }
+
+                if (this.currentBombStatus == BITES_THE_DUST) {
+                    detectBitedTheDustCombat();
+                } else if (this.currentBombStatus == BITES_THE_DUST_BIGGER) {
+                    detectBitedTheDustDay();
+                }
+            }
+        }
+    }
+
+    public void detectBitedTheDustCombat() {
+        bitedTheDustInit();
+        int minSecs = ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustCombatMinimunForFullBlow * 20;
+        float multiplier = 1.0f;
+        if (minSecs > 0) {
+            multiplier = 0.2f + 0.8f * (Math.min((float)this.btdTicks / (float)minSecs, 1.0f));
+        }
+
+        if (!bitedTheDust.isEmpty()) {
+            HashSet<Integer> toRemoveFromList = new HashSet<>();
+            for (int id : bitedTheDust.keySet()) {
+                Entity target = this.self.level().getEntity(id);
+
+                if (target != null && target.isAlive() && !target.isRemoved()) {
+                    int timeToDust = bitedTheDust.get(id);
+
+                    if (timeToDust == this.btdTicks) {
+                        if (((StandUser)target).roundabout$getStandPowers() instanceof PowersKingCrimson PKC && PKC.timeEraseActive) {
+                            target = PKC.activeClone;
+                        }
+                        DamageSource dmg = ModDamageTypes.of(target.level(), ModDamageTypes.BITES_THE_DUST, self);
+
+                        if (target instanceof LivingEntity LE && ClientNetworking.getAppropriateConfig().killerQueenSettings.sneakyKilling
+                                && (!LE.hasLineOfSight(this.getSelf()) || LE.distanceTo(self) > 28) && !MainUtil.isBossMob(target)){
+                            dmg = ModDamageTypes.of(target.level(), ModDamageTypes.BITES_THE_DUST, null);;
+                        }
+
+
+                        if (MainUtil.getReducedDamage(target)) {
+                            target.hurt(dmg,
+                                    ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustCombatPlayersDamage * multiplier);
+                        }else {
+                            target.hurt(dmg,
+                                    ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustCombatMobsDamage * multiplier);
+                        }
+
+                        if(!target.isAlive() && !MainUtil.isBossMob(target)){ S2CPacketUtil.shatterIce(target.getId()); }
+
+                        ExplosionUtil.explodeEffects(target.getPosition(1), target, getExplosionParticle(), 0.35f);
+                        if (this.self instanceof ServerPlayer pl) {
+                            S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), getExplosionByteSound());
+                        }
+                    }
+                }else {
+                    toRemoveFromList.add(id);
+                }
+            }
+
+            for (int id : toRemoveFromList) {
+                bitedTheDust.remove(id);
+            }
+        }
+    }
+
+    public void detectBitedTheDustDay() {
+        dayBitedTheDustinit();
+        float multiplier = 1.0f;
+
+        multiplier = 0.1f + 0.9f * (Math.min((float)this.btdTicks / (float)1000, 1.0f));
+
+        if (!dayBitedTheDust.isEmpty()) {
+            HashSet<Integer> toRemoveFromList = new HashSet<>();
+            for (int id : dayBitedTheDust.keySet()) {
+                Entity target = this.self.level().getEntity(id);
+
+                if (target != null && target.isAlive() && !target.isRemoved()) {
+                    int timeToDust = dayBitedTheDust.get(id);
+
+                    if (timeToDust == btdTicks) {
+                        DamageSource dmg = ModDamageTypes.of(target.level(), ModDamageTypes.BITES_THE_DUST, self);
+
+                        if (target instanceof LivingEntity LE && ClientNetworking.getAppropriateConfig().killerQueenSettings.sneakyKilling
+                                && (!LE.hasLineOfSight(this.getSelf()) || LE.distanceTo(self) > 28) && !MainUtil.isBossMob(target)){
+                            dmg = ModDamageTypes.of(target.level(), ModDamageTypes.BITES_THE_DUST, null);;
+                        }
+
+                        if ((PowerTypes.isExistentiallyElsewhere(target))) {
+                            if (((StandUser)target).roundabout$getStandPowers() instanceof
+                                    PowersKingCrimson pkc && pkc.timeEraseActive){
+                                target = pkc.activeClone;
+                            } else {
+                                //target = null;
+                            }
+                        }
+
+                        if(target != null) {
+                            if (MainUtil.getReducedDamage(target)) {
+                                target.hurt(dmg,
+                                        multiplier * ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustDayPlayersDamage);
+                            } else {
+                                target.hurt(dmg,
+                                        multiplier * ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustDayMobsDamage);
+                            }
+
+                            ExplosionUtil.explodeEffects(target.getPosition(1), target, getExplosionParticle(), 0.35f);
+                            if(!target.isAlive() && !MainUtil.isBossMob(target)){ S2CPacketUtil.shatterIce(target.getId()); }
+
+                            if (this.self instanceof ServerPlayer pl) {
+                                S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), getExplosionByteSound());
+                            }
+                        }
+                    }
+                }else {
+                    toRemoveFromList.add(id);
+                }
+            }
+
+            for (int id : toRemoveFromList) { bitedTheDust.remove(id); }
+        }
+    }
+
+    public Entity detectContact(Entity bomb, double inflate) {
+        double distRecord = -1.0;
+        Entity blowTarget = null;
+
+        AABB wallBox = bomb.getBoundingBox().inflate(inflate);
+
+        for (LivingEntity entity : bomb.level().getEntitiesOfClass(
+                LivingEntity.class, wallBox)) {
+
+            if (entity.equals(this.self) || entity.equals(bomb)
+                    || !entity.isAlive() || entity.isDeadOrDying()
+                    || PowerTypes.isInADifferentExistence(entity, bomb)
+                    || entity.isAlliedTo(self) || (((entity instanceof TamableAnimal TA) && (TA.getOwner() == self))
+            )
+            ) {
+                continue;
+            }
+
+            if (entity instanceof StandEntity SE) {
+                if (!SE.canStandBeHurt()
+                        || !(entity instanceof FollowingStandEntity FSE && FSE.isAttackable() && FSE.getOffsetType() != OffsetIndex.LOOSE
+                        && FSE.getOffsetType() != OffsetIndex.LOOSE_STYLE && FSE.getOffsetType() != OffsetIndex.LOOSE_NOLEAN)) {
+                    continue;
+                }
+            }
+
+            double dist = MainUtil.cheapDistanceTo(
+                    bomb.getX(),
+                    bomb.getY(),
+                    bomb.getZ(),
+                    entity.getX(),
+                    entity.getY(),
+                    entity.getZ()
+            );
+
+            if (distRecord == -1 || dist < distRecord) {
+                blowTarget = entity;
+                distRecord = dist;
+            }
+        }
+
+        return blowTarget;
+    }
+
+
+    // sound related stuff
+
+    @Override
+    public void playBarrageCrySound(){
+        if (!this.self.level().isClientSide()) {
+            if (this.self instanceof Player pe && ((IPlayerEntity)pe).roundabout$getVoiceData() instanceof KiraPartFourVoice JV) {
+                if (Math.random() > 0.7) {
+                    JV.playSoundIfPossible(ModSounds.KIRA4_KOICHI_1_EVENT, 42, 1, 2);
+                }
+            }
+        }
+        super.playBarrageCrySound();
+    }
+
+    @Override
+    public byte chooseBarrageSound(){ return SoundIndex.BARRAGE_CRY_SOUND;}
+
+    @Override
+    public void playSummonSound() {
+        if (this.self.isCrouching() || hasHandsOut()){
+            return;
+        }
+
+        if (this.self instanceof Player pe && ((IPlayerEntity)pe).roundabout$getVoiceData() instanceof KiraPartFourVoice JV ){
+            JV.playSummon();
+        }
+        playStandUserOnlySoundsIfNearby(this.getSummonSound(), 10, false,false);
+    }
+
+    @Override
+    protected Byte getSummonSound() {
+        return SoundIndex.SUMMON_SOUND;
+    }
+
+    protected SoundEvent getDetonateSound() {
+        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+        if (skn == KillerQueenEntity.MINESWEEPER) { return ModSounds.KQ_MINESWEEPER_DETONATE_EVENT; }
+
+        return ModSounds.KILLER_QUEEN_DETONATE_EVENT;
+    }
+
+
+    protected byte getBitesTheDustCombatByte() {
+        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+        if (skn == KillerQueenEntity.MINESWEEPER) { return SoundIndex.BITES_THE_DUST_MINESWEEPER; }
+
+        return SoundIndex.BITES_THE_DUST_COMBAT;
+    }
+
+    protected byte getBitesTheDustDayByte() {
+        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+        if (skn == KillerQueenEntity.MINESWEEPER) { return SoundIndex.BITES_THE_DUST_MINESWEEPER; }
+
+        return SoundIndex.BITES_THE_DUST_DAY;
+    }
+
+    protected SoundEvent getBitesTheDustNoiseSound() {
+        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+        if (skn == KillerQueenEntity.MINESWEEPER) {
+            return ModSounds.KQ_MINESWEEPER_BTD_NOISE_EVENT;
+        }
+        if (skn == SAMURAI || skn == SPIRIT) {
+            return ModSounds.KQ_SAMURAI_BTD_NOISE_EVENT;
+        }
+
+        return ModSounds.KILLER_QUEEN_BTD_NOISE_EVENT;
+    }
+
+    protected SoundEvent getBitesTheDustPlantSound() {
+        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+        if (skn == KillerQueenEntity.MINESWEEPER) {
+            return ModSounds.KQ_MINESWEEPER_BTD_PLANT_EVENT;
+        }
+        return ModSounds.KILLER_QUEEN_BTD_PLANTED_EVENT;
+    }
+
+    @Override
+    public SoundEvent getPunchLandSound() {
+        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+        if (skn == KillerQueenEntity.MINESWEEPER) {
+            return ModSounds.KQ_MINESWEEPER_PUNCH_1_EVENT;
+        }
+        return ModSounds.KILLER_QUEEN_PUNCH_1_EVENT;
+    }
+
+    @Override
+    public SoundEvent getPunchLandLastSound() {
+        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+        if (skn == KillerQueenEntity.MINESWEEPER) {
+            return ModSounds.KQ_MINESWEEPER_BTD_PLANT_EVENT;
+        }
+        return ModSounds.KILLER_QUEEN_PUNCH_2_EVENT;
+    }
+
+    protected SoundEvent getHeavyPunchSound() {
+        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+        if (skn == KillerQueenEntity.MINESWEEPER) {
+            return ModSounds.KQ_MINESWEEPER_HEAVY_PUNCH_EVENT;
+        }
+        if (skn == SAMURAI || skn == SPIRIT) {
+            return ModSounds.KQ_SAMURAI_SLASH_EVENT;
+        }
+        return ModSounds.KILLER_QUEEN_HEAVY_PUNCH_EVENT;
+    }
+
+    protected SoundEvent getKickSound() {
+        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+        if (skn == KillerQueenEntity.MINESWEEPER) {
+            return ModSounds.KQ_MINESWEEPER_KICK_EVENT;
+        }
+        return ModSounds.KILLER_QUEEN_PUNCH_EVENT;
+    }
+
+    protected SoundEvent getShibaSound() {
+        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+        if (skn == KillerQueenEntity.MINESWEEPER) {
+            return ModSounds.KQ_MINESWEEPER_SHIBA_EVENT;
+        }
+        return ModSounds.KILLER_QUEEN_SHIBA_EVENT;
+    }
+
+    protected SoundEvent getShibabaSound() {
+        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+        if (skn == KillerQueenEntity.MINESWEEPER) {
+            return ModSounds.KQ_MINESWEEPER_SHIBABA_EVENT;
+        }
+        return ModSounds.KILLER_QUEEN_SHIBABA_EVENT;
+    }
+
+    protected SoundEvent getBarrageSound() {
+        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+        if (skn == KillerQueenEntity.MINESWEEPER) {
+            return ModSounds.KQ_MINESWEEPER_BARRAGE_EVENT;
+        }
+        return ModSounds.KILLER_QUEEN_BARRAGE_EVENT;
+    }
+
+    protected SoundEvent getKocchiWoMiro() {
+        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+        if (skn == KillerQueenEntity.MINESWEEPER) {
+            return ModSounds.KILLER_QUEEN_SHA_ALT_KOCCHI_EVENT;
+        }
+        if (skn == SAMURAI || skn == SPIRIT) {
+            return ModSounds.KQ_SAMURAI_TEAPOT_EVENT;
+        }
+        return ModSounds.KILLER_QUEEN_SHA_KOCCHI_EVENT;
+    }
+
+    protected SoundEvent getBubbleLaunchSound() {
+        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+        if (skn == KillerQueenEntity.MINESWEEPER) {
+            return ModSounds.KQ_MINESWEEPER_AIRBUBBLE_SEND_EVENT;
+        }
+        return ModSounds.KILLER_QUEEN_BUBBLE_LAUNCH_EVENT;
+    }
+
+    public byte getExplosionByteSound() {
+        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+        if (skn == KillerQueenEntity.MINESWEEPER) {
+            return MINESWEEPER_EXPLOSION;
+        }else if (skn == KillerQueenEntity.CREEPER) {
+            return CREEPER_EXPLOSION;
+        }
+
+        float rnd = (float) Math.random();
+
+        return BASE_EXPLOSION;
+    }
+
+
+    @Override
+    public void playBarrageEndNoise(float mod, Entity entity) {
+        if (!this.self.level().isClientSide()) {
+            playSoundIfPossible(self.level(), null, this.self.blockPosition(), ModSounds.KILLER_QUEEN_HEAVY_PUNCH_EVENT, SoundSource.PLAYERS, 0.90F + mod, 1F);
+        }
+    }
+
+    @Override
+    public void playBarrageNoise(int hitNumber, Entity entity) {
+        if (!this.self.level().isClientSide()) {
+            if (hitNumber % 4 == 0)
+                playSoundIfPossible(self.level(), null, this.self.blockPosition(), ModSounds.KILLER_QUEEN_BARRAGE_HIT_EVENT, SoundSource.PLAYERS, 0.5F, 1/*(float) (0.9 + (Math.random() * 0.25))*/);
+        }
+    }
+
+    public SoundEvent getExplosionSoundFromByte(byte value) {
+        switch (value) {
+            case MINESWEEPER_EXPLOSION -> {
+                return ModSounds.KQ_MINESWEEPER_EXPLOSION_EVENT;
+            }
+            case CREEPER_EXPLOSION -> {
+                return SoundEvents.GENERIC_EXPLODE;
+            }
+            case BASE_EXPLOSION -> {
+                return ModSounds.KILLER_QUEEN_EXPLOSION_EVENT;
+            }
+        }
+
+        return ModSounds.KILLER_QUEEN_EXPLOSION_EVENT;
+    }
+
+    public SoundEvent getExplosionSound() {
+        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+        if (skn == KillerQueenEntity.MINESWEEPER) {
+            return ModSounds.KQ_MINESWEEPER_EXPLOSION_EVENT;
+        }else if (skn == KillerQueenEntity.CREEPER) {
+            return SoundEvents.GENERIC_EXPLODE;
+        }
+
+        return ModSounds.KILLER_QUEEN_EXPLOSION_EVENT;
+    }
+
+    public SimpleParticleType getExplosionParticle() {
+        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+        if (skn == KillerQueenEntity.CREEPER) {
+            return ParticleTypes.EXPLOSION;
+            //return ModParticles.SMALL_EXPLOSION;
+        }
+        return ModParticles.KILLER_QUEEN_EXPLOSION;
+    }
+
+    @Override
+    public byte getSoundCancelingGroupByte(byte soundChoice) {
+        if (soundChoice == BTD_NOISE) { return BTD_NOISE; }
+        if (soundChoice == BTD_PLANT) { return BTD_PLANT; }
+        if (soundChoice == SoundIndex.BITES_THE_DUST_COMBAT) { return SoundIndex.BITES_THE_DUST_COMBAT; }
+        if (soundChoice == SoundIndex.BARRAGE_CRY_SOUND) { return SoundIndex.BARRAGE_SOUND_GROUP; }
+        if (soundChoice == AIRBUBBLE) { return AIRBUBBLE; }
+        if (soundChoice == BTD_DAY_WINDUP || soundChoice == BTD_DAY_WINDUP_LINE) {
+            return BTD_DAY_WINDUP;
+        }
+        if (soundChoice == MOB_PLANT_WINDUP || soundChoice == MOB_PLANT_WINDUP_QUIETER) return MOB_PLANT_WINDUP;
+
+        return super.getSoundCancelingGroupByte(soundChoice);
+    }
+
+    @Override
+    public float getSoundVolumeFromByte(byte soundChoice){
+        byte skin = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+        boolean samurai = skin == SAMURAI || skin == SPIRIT;
+
+        if (soundChoice == SHIBA || soundChoice == SHIBABA) {
+            return 0.74f;
+        }
+        if (soundChoice == BUBBLE_TARGET) { return 0.3f; }
+
+        if (soundChoice >= MINESWEEPER_EXPLOSION && soundChoice <= BASE_EXPLOSION) {
+            return 0.2f + 0.3f * bombSize;
+        }
+
+        if (soundChoice == BLOCK_PLANT) {
+
+            return samurai ? 0.7f : 0.55f;
+        }
+        if (samurai && soundChoice == SoundIndex.SUMMON_SOUND) {
+            return 0.8f;
+        }
+
+        if (soundChoice == MOB_PLANT) {
+            return  1.45f;
+        }
+        if (soundChoice == MOB_PLANT_WINDUP) {
+            return 0.8f;
+        }
+        if (soundChoice == MOB_PLANT_WINDUP_QUIETER) {
+            return 0.55f;
+        }
+        if (soundChoice == BTD_DAY_WINDUP_LINE) {
+            //return 0.9f;
+        }
+
+        return super.getSoundVolumeFromByte(soundChoice);
+    }
+
+    @Override
+    public float getSoundPitchFromByte(byte soundChoice){
+        if (soundChoice == SUMMON_ARMS) {
+            return 1.6F;
+        }else if (soundChoice == BUBBLE_TARGET) {
+            return (float)(1.1+Math.random()*0.2);
+        }else if (soundChoice == BLOCK_PLANT) {
+            return (float) (0.95 + Math.random() * 0.1);
+        }
+
+        return super.getSoundPitchFromByte(soundChoice);
+    }
+
+    @Override
+    public SoundEvent getSoundFromByte(byte soundChoice){
+        byte skin = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+
+        boolean samurai = skin == SAMURAI || skin == SPIRIT;
+
+        if (soundChoice == SoundIndex.BARRAGE_CRY_SOUND) {
+           return getBarrageSound();
+        }else if (soundChoice == SoundIndex.SUMMON_SOUND) {
+            if (samurai) {
+               return ModSounds.KQ_SAMURAI_SUMMON_EVENT;
+            }else if (skin == DEADLY || skin == NIGHTMARE) {
+               return ModSounds.KILLER_QUEEN_SUMMON_DARK_EVENT;
+            } else if (skin == CREEPER) {
+               return ModSounds.CREEPER_QUEEN_SUMMON_EVENT;
+            } else if (skin == MINESWEEPER) {
+               return ModSounds.KQ_MINESWEEPER_START_EVENT;
+            }else {
+               return ModSounds.KILLER_QUEEN_SUMMON_EVENT;
+            }
+       }else if (soundChoice == DETONATE_NOISE) {
+    	   return getDetonateSound();
+       }else if (soundChoice == IMPALE_NOISE) {
+           return ModSounds.IMPALE_CHARGE_EVENT;
+       }else if (soundChoice == SHEER_HEART_ATTACK) {
+           return ModSounds.KILLER_QUEEN_SHA_SUMMON_EVENT;
+       }else if (soundChoice == SHIBA) {
+            return getShibaSound();
+       }else if (soundChoice == SHIBABA) {
+            return getShibabaSound();
+       }else if (soundChoice == AIRBUBBLE) {
+           return getBubbleLaunchSound();
+       }else if (soundChoice == BTD_NOISE) {
+            return getBitesTheDustNoiseSound();
+        }else if (soundChoice == BTD_PLANT) {
+            return getBitesTheDustPlantSound();
+        }else if (soundChoice == BUBBLE_TARGET) {
+            return ModSounds.JUSTICE_SELECT_EVENT;
+        }else if (soundChoice == SUMMON_ARMS) {
+            return ModSounds.SUMMON_SOUND_EVENT;
+        }else if (soundChoice >= MINESWEEPER_EXPLOSION && soundChoice <= BASE_EXPLOSION) {
+            return getExplosionSoundFromByte(soundChoice);
+        }else if (soundChoice == MOB_PLANT) {
+            if (samurai) {
+                return ModSounds.KQ_SAMURAI_MOB_PLANT_EVENT;
+            }
+
+            return ModSounds.KQ_MOB_PLANT_EVENT;
+        }else if (soundChoice == BLOCK_PLANT) {
+            if (samurai) {
+                return ModSounds.KQ_SAMURAI_BLOCK_PLANT_EVENT;
+            }
+
+            return ModSounds.KQ_BLOCK_PLANT_EVENT;
+        }else if (soundChoice == MOB_PLANT_WINDUP || soundChoice == MOB_PLANT_WINDUP_QUIETER) {
+            return ModSounds.KQ_PLANT_WINDUP_EVENT;
+        }else if (soundChoice == BTD_DAY_WINDUP) {
+            return ModSounds.KQ_BTD_WINDUP_EVENT;
+        }else if (soundChoice == BTD_DAY_WINDUP_LINE) {
+            return ModSounds.KQ_BTD_WINDUP_LINE_EVENT;
+        }
+
+
+        return super.getSoundFromByte(soundChoice);
+    }
+
+    // hightlights entity things :0
+    public boolean highlightsEntity(Entity ent,Player player){
+        if (MainUtil.getEntityIsTrulyInvisible(ent) || (ent instanceof LivingEntity LE
+                && LE.getEffect(MobEffects.INVISIBILITY) != null)) {
+            return false;
+        }
+
+        if (inBitesTheDustMode() && bitesTheDustPlantedEntity != null) {
+            if (isAffectedByBitesTheDust(ent) && self != ent
+                    && ent.distanceTo(bitesTheDustPlantedEntity) < btdRange && bitesTheDustPlantedEntity != ent) {
+                LivingEntity LE = (LivingEntity) ent;
+
+                return LE.hasLineOfSight(bitesTheDustPlantedEntity) && player.hasLineOfSight(LE) && PowerTypes.isExistentiallyElsewhereTogether(LE, this.self);
+
+            }
+        }
+
+        if (ent == this.SHA) { return this.SHA.getHaveToReturn() || this.SHA.getReturnStatus(); }
+
+        if (this.getSelf().hasLineOfSight(ent)) {
+
+            if (isEntityBomb(currentBombStatus) && this.getBombEntity() != null) {
+                if ((PowerTypes.isErasingTime(this.getBombEntity()))) {
+                    if (((StandUser)this.getBombEntity()).roundabout$getStandPowers() instanceof
+                            PowersKingCrimson pkc){
+                        return this.getBombEntity() == pkc.activeClone;
+                    }
+                } else { return ent == this.getBombEntity() && PowerTypes.isExistentiallyElsewhereTogether(ent, self); }
+            }
+            boolean shouldRenderBubbleTarget = (currentBombStatus == BOMB_BUBBLE && this.isGuarding() && this.bombBubble != null && !bombBubble.isRemoved())
+                    || this.activePower == PowerIndex.POWER_2_BLOCK;
+
+            if (shouldRenderBubbleTarget) {
+                Entity target = MainUtil.getTargetEntity(this.self, 40);
+                if (this.canBubbleTarget(target)) {
+                    return ent == target && !(ent instanceof StandEntity);
+                }
+            }
+
+            Entity targetBuffer = entityTargetBuffer;
+
+            if ((PowerTypes.isExistentiallyElsewhere(targetBuffer))) {
+                if (((StandUser) targetBuffer).roundabout$getStandPowers() instanceof
+                        PowersKingCrimson pkc && pkc.timeEraseActive) {
+                    targetBuffer = pkc.activeClone;
+                }else {
+                    targetBuffer = null;
+                }
+            }
+
+            return (ent == targetBuffer && ent.isAlive() && !(ent instanceof StandEntity) && shouldRenderBubbleTarget
+                    || (this.bombBubble != null && this.bombBubble.getTarget() == ent && this.bombBubble.getTarget().isAlive()));
+        }
+        return false;
+    }
+
+    @Override
+    public int highlightsEntityColor(Entity ent, Player player){
+        if (inBitesTheDustMode()) { return 0x1c1e45; }
+
+        if (ent == this.SHA) { return 0xffffff; }
+        if(isEntityBomb(currentBombStatus)) {
+            if (this.getBombEntity() != null && ent == this.getBombEntity()) {
+                if (this.getSelf().hasLineOfSight(ent)) { return 16150472; }
+            }
+        }
+
+        Entity targetBuffer = entityTargetBuffer;
+
+        if ((PowerTypes.isExistentiallyElsewhere(targetBuffer))) {
+            if (((StandUser) targetBuffer).roundabout$getStandPowers() instanceof
+                    PowersKingCrimson pkc && pkc.timeEraseActive) {
+                targetBuffer = pkc.activeClone;
+            }else {
+                targetBuffer = null;
+            }
+        }
+
+        if (targetBuffer == ent || (this.bombBubble != null
+                && this.bombBubble.getTarget() == ent)) {
+            return 0x6e44b3;
+        }
+
+        if (this.currentBombStatus == BOMB_BUBBLE || this.activePower == PowerIndex.POWER_2_BLOCK) {
+            return 0xffffff;
+        }
+
+        return super.highlightsEntityColor(ent, player);
+    }
+
+    public boolean shouldRenderIconEntity(LivingEntity LE) {
+        if (LE != null && LE.getId() != this.getSelf().getId()) {
+            if (this.getSelf() instanceof Player && this.getSelf().distanceToSqr(LE) <= 1024
+                    && bitesTheDustPlantedEntity != null && isAffectedByBitesTheDust(LE)
+                    && LE.distanceTo(bitesTheDustPlantedEntity) < btdRange) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void renderIconEntity(LivingEntity LE, PoseStack matrixStack, MultiBufferSource bufferSource) {
+        Minecraft mc = Minecraft.getInstance();
+        if (LE.getId() == bitesTheDustPlantedEntity.getId()) {
+            StandIndicatorsRenderer.renderSimpleIconOnTop(LE, matrixStack, bufferSource, mc.getEntityRenderDispatcher(),
+                    0.275F, 0.25f, StandIcons.BITES_THE_DUST_PLANTED);
+        }else {
+            StandIndicatorsRenderer.renderSimpleIconOnTop(LE, matrixStack, bufferSource, mc.getEntityRenderDispatcher(),
+                    0.275F, 0.3f, StandIcons.BITES_THE_DUST_TARGET);
+        }
+    }
+
+    // more GUI things
+
+
+    @Override
+    public List<AbilityIconInstance> drawGUIIcons(GuiGraphics context, float delta, int mouseX, int mouseY, int leftPos, int topPos, byte level, boolean bypas){
+        List<AbilityIconInstance> $$1 = Lists.newArrayList();
+
+        int startPos = -8;
+
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+20 + startPos,topPos+80,0, "ability.roundabout.punch",
+                "instruction.roundabout.press_attack", StandIcons.KILLER_QUEEN_PUNCH,0,level,bypas));
+        if (canUseStrayCat() && canExecuteMoveWithLevel(getStrayCatShieldLevel())) {
+            $$1.add(drawSingleGUIIcon(context, 18, leftPos+20 + startPos, topPos + 99, getStrayCatShieldLevel(), "ability.roundabout.kq_guard_bubble",
+                    "instruction.roundabout.hold_block", StandIcons.KILLER_QUEEN_GUARD_BUBBLES, 0, level, bypas));
+        }else {
+            $$1.add(drawSingleGUIIcon(context, 18, leftPos + 20 + startPos, topPos + 99, 0, "ability.roundabout.guard",
+                    "instruction.roundabout.hold_block", StandIcons.KILLER_QUEEN_GUARD, 0, level, bypas));
+        }
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+20 + startPos,topPos+118,0, "ability.roundabout.kq_fast_kick",
+                "instruction.roundabout.hold_attack_crouch", StandIcons.KILLER_QUEEN_FAST_KICK,0,level,bypas));
+        //$$1.add(drawSingleGUIIcon(context,18,leftPos+20 + startPos,topPos+118,0, "ability.roundabout.barrage",
+        //        "instruction.roundabout.barrage", StandIcons.KILLER_QUEEN_BARRAGE,0,level,bypas));
+
+
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+39 + startPos,topPos+80,0, "ability.roundabout.barrage",
+                "instruction.roundabout.barrage", StandIcons.KILLER_QUEEN_BARRAGE,0,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+ 39 +startPos,topPos+99,getImpaleLevel(), "ability.roundabout.impale",
+                "instruction.roundabout.press_skill_crouch", StandIcons.KILLER_QUEEN_IMPALE,1,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+ 39 +startPos,topPos+118,0, "ability.roundabout.mining",
+                "instruction.roundabout.hold_attack", StandIcons.KILLER_QUEEN_MINING,0,level,bypas));
+
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+58 + startPos,topPos+80,0, "ability.roundabout.dodge",
+                "instruction.roundabout.press_skill", StandIcons.DODGE,3,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+58 + startPos,topPos+99,0, "ability.roundabout.vault",
+                "instruction.roundabout.press_skill_air", StandIcons.KILLER_QUEEN_VAULT,3,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+ 58 +startPos,topPos+118,getImpaleLevel(), "ability.roundabout.kq_arms_mode",
+                "instruction.roundabout.press_skill_crouch", StandIcons.KILLER_QUEEN_HANDS_ACTIVE,4,level,bypas));
+
+
+
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+77 + startPos,topPos+80,0, "ability.roundabout.kq_detonate",
+                "instruction.roundabout.press_skill", StandIcons.KILLER_QUEEN_BOMB_DETONATE,2,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+77 + startPos,topPos+99,0, "ability.roundabout.kq_defuse",
+                "instruction.roundabout.press_skill", StandIcons.KILLER_QUEEN_BOMB_DEFUSE,1,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+77 + startPos,topPos+118, 0, "ability.roundabout.kq_config",
+                "instruction.roundabout.press_skill_block", StandIcons.KILLER_QUEEN_BOMB_SETIINGS,1,level,bypas));
+
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+96 + startPos,topPos+80,0, "ability.roundabout.kq_bomb_mob",
+                "instruction.roundabout.press_skill", StandIcons.KILLER_QUEEN_PLANT_BOMB_MOB,1,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+96 + startPos,topPos+99,0, "ability.roundabout.kq_bomb_block",
+                "instruction.roundabout.press_skill", StandIcons.KILLER_QUEEN_PLANT_BOMB_BLOCK,2,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+96 + startPos,topPos+118, 0, "ability.roundabout.kq_bomb_item",
+                "instruction.roundabout.press_skill_crouch", StandIcons.KILLER_QUEEN_PLANT_BOMB_ITEM,2,level,bypas));
+
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+115 + startPos,topPos+80, getSheerHeartAttackLevel(), "ability.roundabout.kq_sha_summon",
+                "instruction.roundabout.press_skill_crouch", StandIcons.KILLER_QUEEN_SHA_SUMMON,3,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+115 + startPos,topPos+99,getSheerHeartAttackLevel(), "ability.roundabout.kq_sha_throw",
+                "instruction.roundabout.press_skill_block", StandIcons.KILLER_QUEEN_SHA_THROW,3,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+115 + startPos,topPos+118, getSheerHeartAttackLevel(), "ability.roundabout.sha_mining",
+                "instruction.roundabout.press_block", StandIcons.KILLER_QUEEN_SHA_MINE,0,level, bypas));
+
+        if (canBitesTheDust()) {
+            $$1.add(drawSingleGUIIcon(context,18,leftPos+134 + startPos,topPos+80, getBitesTheDustLevel(), "ability.roundabout.kq_btd_mode",
+                    "instruction.roundabout.press_skill", StandIcons.KILLER_QUEEN_BTD_ACTIVATE,4,level,bypas));
+            $$1.add(drawSingleGUIIcon(context,18,leftPos+134 + startPos,topPos+99, getBitesTheDustLevel(), "ability.roundabout.kq_btd_combat",
+                    "instruction.roundabout.press_skill_btd_mode", StandIcons.KILLER_QUEEN_BTD_COMBAT,2,level,bypas));
+            $$1.add(drawSingleGUIIcon(context,18,leftPos+134 + startPos,topPos+118, getBitesTheDustDayLevel(), "ability.roundabout.kq_btd_day",
+                    "instruction.roundabout.press_skill_btd_mode", StandIcons.KILLER_QUEEN_BTD_DAY,1,level,bypas));
+            $$1.add(drawSingleGUIIcon(context,18,leftPos+153 + startPos,topPos+118, getBitesTheDustLevel(), "ability.roundabout.kq_btd_defuse",
+                    "instruction.roundabout.press_skill_btd_mode", StandIcons.KILLER_QUEEN_BTD_DEACTIVATE,4,level,bypas));
+        }else {
+            $$1.add(drawSingleGUIIcon(context,18,leftPos+134 + startPos,topPos+80, getBitesTheDustLevel(), "ability.roundabout.obtain_btd",
+                    "instruction.roundabout.stand_arrow", StandIcons.KILLER_QUEEN_OBTAIN_BTD,0,level, bypas));
+        }
+
+        if (canUseStrayCat()) {
+            $$1.add(drawSingleGUIIcon(context, 18, leftPos + 153 + startPos, topPos + 80, getStrayCatLevel(), "ability.roundabout.kq_bomb_bubble",
+                    "instruction.roundabout.press_skill_block", StandIcons.KILLER_QUEEN_BUBBLE_LAUNCH, 2, level, bypas));
+            $$1.add(drawSingleGUIIcon(context,18,leftPos + 153 + startPos,topPos + 99, getStrayCatLevel(), "ability.roundabout.kq_bomb_bubble_redirect",
+                    "instruction.roundabout.press_skill_block", StandIcons.KILLER_QUEEN_BUBBLE_REDIRECT,2,level,bypas));
+        }else {
+            $$1.add(drawSingleGUIIcon(context,18,leftPos + 153 + startPos,topPos+80, getStrayCatLevel(), "ability.roundabout.add_stray_cat",
+                    "instruction.roundabout.press_skill", StandIcons.KILLER_QUEEN_ADD_STRAY_CAT,1,level, bypas));
+        }
+
+
+        return $$1;
+    }
+
+    @Override
+    public boolean replaceHudActively() {
+        return (this.SHA != null && (this.SHA.getReturnStatus() || this.SHA.getHaveToReturn()) && this.isHoldingSneak()) || inBitesTheDustMode();
+    }
+
+    @Override
+    public void getReplacementHUD(GuiGraphics context, Player cameraPlayer, int screenWidth, int screenHeight, int x,
+                                  boolean removeNum) {
+        if (inBitesTheDustMode()) {
+            StandHudRender.renderBitesTheDustTimer(context, Minecraft.getInstance(), screenWidth, screenHeight, x,
+                    btdTicks + disabledBTDTicks, Math.max(this.btdTicksMax, btdTicks), this);
+        }else if (this.SHA != null && !this.SHA.isRemoved()) {
+            double distance = SHA.distanceTo(getSelf());
+            StandHudRender.renderNumberHUD(context, Minecraft.getInstance(), screenWidth, screenHeight, x, distance, 100, StandIcons.JOJO_ICONS_3, 0, 10, 0x718cc0);
+        }
+    }
+    @Override
+    public void renderAttackHud(GuiGraphics context, Player playerEntity,
+                                int scaledWidth, int scaledHeight, int ticks, int vehicleHeartCount,
+                                float flashAlpha, float otherFlashAlpha) {
+
+        if (inBitesTheDustMode()) { return; }
+
+        boolean standOn = PowerTypes.hasStandActive(playerEntity);
+        int j = scaledHeight / 2 - 7 - 4;
+        int k = scaledWidth / 2 - 8;
+        if (standOn && this.getActivePower() == ITEM_HOLDING) {
+            context.blit(StandIcons.JOJO_ICONS, k, j, 193, 6, 15, 6);
+        }
+
+        if (standOn && this.getActivePower() == ITEM_CHARGE) {
+            int ClashTime = Math.min(15, Math.round(((float) attackTimeDuring / getArrowThrowChargeMax()) * 15));
+            context.blit(StandIcons.JOJO_ICONS, k, j, 193, 6, 15, 6);
+            if (ClashTime == 15) {
+                context.blit(StandIcons.JOJO_ICONS, k, j, 193, 24, ClashTime, 6);
+            }else {
+                context.blit(StandIcons.JOJO_ICONS, k, j, 193, 18, ClashTime, 6);
+            }
+        }else if (standOn && this.getActivePower() == PowerIndex.SNEAK_ATTACK_CHARGE) {
+            int ClashTime = Math.min(15, Math.round(((float) attackTimeDuring / getMaxKickTime()) * 15));
+            context.blit(StandIcons.JOJO_ICONS, k, j, 193, 6, 15, 6);
+            context.blit(StandIcons.JOJO_ICONS, k, j, 193, 30, ClashTime, 6);
+        } else if (this.getActivePower() == PowerIndex.POWER_1_SNEAK){
+            Entity TE = this.getTargetEntity(playerEntity, impaleRange);
+            if (TE != null) {
+                context.blit(StandIcons.JOJO_ICONS, k, j, 193, 0, 15, 6);
+            }
+        } else if (this.getActivePower() == PowerIndex.POWER_2){
+            Entity TE = this.getTargetEntity(playerEntity, getRange(mobPlantRange));
+            context.blit(StandIcons.JOJO_ICONS, k, j, 193, 0, 15, 6);
+
+            int ClashTime = Math.min(15, Math.round(((float) attackTimeDuring / getMobPlantWindup()) * 15));
+
+            if (TE != null) {
+                context.blit(StandIcons.JOJO_ICONS, k, j, 193, 30, ClashTime, 6);
+            } else {
+                context.blit(StandIcons.JOJO_ICONS, k, j, 193, 18, ClashTime, 6);
+            }
+
+        }  else {
+        	super.renderAttackHud(context, playerEntity,
+                    scaledWidth, scaledHeight, ticks, vehicleHeartCount,
+                    flashAlpha, otherFlashAlpha);
+        }
+    }
+
+    @Override public Component getSkinName(byte skinId) {
+
+    	switch (skinId)
+        {
+            case KillerQueenEntity.PART_4 -> {return Component.translatable("skins.roundabout.killer_queen.anime");}
+            case KillerQueenEntity.GOGO -> {return Component.translatable("skins.roundabout.killer_queen.agogo");}
+            case KillerQueenEntity.MANGA -> {return Component.translatable("skins.roundabout.killer_queen.manga");}
+            case KillerQueenEntity.UMBRA -> {return Component.translatable("skins.roundabout.killer_queen.umbra");}
+            case KillerQueenEntity.ARTWORK -> {return Component.translatable("skins.roundabout.killer_queen.artwork");}
+            case KillerQueenEntity.CRACKED -> {return Component.translatable("skins.roundabout.killer_queen.cracked");}
+            case KillerQueenEntity.CREEPER -> {return Component.translatable("skins.roundabout.killer_queen.creeper");}
+            case KillerQueenEntity.STRAY -> {return Component.translatable("skins.roundabout.killer_queen.stray");}
+            case KillerQueenEntity.NIGHTMARE -> {return Component.translatable("skins.roundabout.killer_queen.nightmare");}
+            case KillerQueenEntity.LIMBUSMORTIS -> {return Component.translatable("skins.roundabout.killer_queen.mortis");}
+            case KillerQueenEntity.JOJOLION -> {return Component.translatable("skins.roundabout.killer_queen.jojolion");}
+            case KillerQueenEntity.GUNPOWDER -> {return Component.translatable("skins.roundabout.killer_queen.gunpowder");}
+            case KillerQueenEntity.FINAL -> {return Component.translatable("skins.roundabout.killer_queen.final");}
+            case KillerQueenEntity.DEADLY -> {return Component.translatable("skins.roundabout.killer_queen.deadly");}
+            case KillerQueenEntity.YELLOW -> {return Component.translatable("skins.roundabout.killer_queen.yellow");}
+            case KillerQueenEntity.TAMA -> {return Component.translatable("skins.roundabout.killer_queen.tama");}
+            case KillerQueenEntity.MINESWEEPER -> {return Component.translatable("skins.roundabout.killer_queen.minesweeper");}
+            case KillerQueenEntity.NOTW -> {return Component.translatable("skins.roundabout.killer_queen.notw");}
+            case KillerQueenEntity.MEMENTO -> {return Component.translatable("skins.roundabout.killer_queen.memento");}
+            case KillerQueenEntity.STARDUST -> {return Component.translatable("skins.roundabout.killer_queen.stardust");}
+            case KillerQueenEntity.MINUET -> {return Component.translatable("skins.roundabout.killer_queen.minuet");}
+            case KillerQueenEntity.BROWN -> {return Component.translatable("skins.roundabout.killer_queen.brown");}
+            case KillerQueenEntity.GREY -> {return Component.translatable("skins.roundabout.killer_queen.grey");}
+            case KillerQueenEntity.SAMURAI -> {return Component.translatable("skins.roundabout.killer_queen.samurai");}
+            case KillerQueenEntity.SPIRIT -> {return Component.translatable("skins.roundabout.killer_queen.spirit");}
+            case KillerQueenEntity.BETA -> {return Component.translatable("skins.roundabout.killer_queen.beta");}
+            case KillerQueenEntity.SNOWY -> {return Component.translatable("skins.roundabout.killer_queen.snowy");}
+        }
+        return Component.translatable("skins.roundabout.killer_queen.anime");
+    }
+
+    public byte getBubbleSkin() {
+
+        switch (this.getStandUserSelf().roundabout$getStandSkin())
+        {
+            case KillerQueenEntity.MANGA, KillerQueenEntity.NOTW,
+                 KillerQueenEntity.GOGO, KillerQueenEntity.CREEPER -> {return 1;} // Green
+            case KillerQueenEntity.LIMBUSMORTIS, KillerQueenEntity.GREY,
+                 KillerQueenEntity.TAMA, KillerQueenEntity.STRAY, KillerQueenEntity.SNOWY-> {return 2;} // Cyan
+            case KillerQueenEntity.FINAL, KillerQueenEntity.YELLOW,
+                 KillerQueenEntity.ARTWORK, KillerQueenEntity.GUNPOWDER,
+                 KillerQueenEntity.UMBRA, KillerQueenEntity.MINUET,
+                 KillerQueenEntity.STARDUST, KillerQueenEntity.BROWN-> {return 3;} // Yellow
+            case KillerQueenEntity.MINESWEEPER -> {return 4;} // bomb
+            case KillerQueenEntity.SAMURAI, KillerQueenEntity.SPIRIT -> {return 5;} // onibi
+
+            default -> {return 0;} // pink
+        }
+    }
+
+    // unused, maybe delete the particles, I doubt that it would be needed in the future anyways
+    public SimpleParticleType getBubbleParticle() {
+        byte bubble = this.getBubbleSkin();
+        switch (bubble) {
+            case 1 -> { return ModParticles.AIRBUBBLE_GREEN; }
+            case 2 -> { return ModParticles.AIRBUBBLE_CYAN; }
+            case 3 -> { return ModParticles.AIRBUBBLE_YELLOW; }
+            case 4 -> { return ModParticles.AIRBUBBLE_BOMB; }
+            default -> { return ModParticles.AIRBUBBLE_PINK; }
+        }
+    }
+
+    public void resetBombsCooldowns(byte bStatus) {
+        float cooldownMultiplier = 0.3f + 0.7f * bombSize;
+        if (bombSize >= 2) {
+            cooldownMultiplier += 0.25f;
+        }
+
+        if (!(bStatus == BOMB_BLOCK || bStatus == BLOCK_CONTACT)) {
+            int cooldownAmount = (int)(ClientNetworking.getAppropriateConfig().killerQueenSettings.blockPlantCooldown / 2.0f);
+            cooldownAmount = (int)(cooldownMultiplier *cooldownAmount);
+            this.setCooldown(PowerIndex.SKILL_1, cooldownAmount);
+
+            if (this.getSelf() instanceof Player P) {
+                S2CPacketUtil.sendCooldownSyncPacket(P, PowerIndex.SKILL_1, cooldownAmount);
+            }
+        }
+        if (!(bStatus == BOMB_ENTITY || bStatus == ENTITY_CONTACT)) {
+            int cooldownAmount = (int)(ClientNetworking.getAppropriateConfig().killerQueenSettings.mobPlantCooldown / 2.0f);
+            cooldownAmount = (int)(cooldownMultiplier *cooldownAmount);
+
+            this.setCooldown(PowerIndex.SKILL_2, cooldownAmount);
+            if (this.getSelf() instanceof Player P) {
+                S2CPacketUtil.sendCooldownSyncPacket(P, PowerIndex.SKILL_2, cooldownAmount);
+            }
+        }
+        if (!(bStatus == BUBBLE_CONTACT || bStatus == BOMB_BUBBLE)) {
+            int cooldownAmount = (int)(ClientNetworking.getAppropriateConfig().killerQueenSettings.bubbleShootCooldown / 2.0f);
+            cooldownAmount = (int)(cooldownMultiplier *cooldownAmount);
+
+            this.setCooldown(BUBBLE_SEND_COOLDOWN, cooldownAmount);
+            if (this.getSelf() instanceof Player P) {
+                S2CPacketUtil.sendCooldownSyncPacket(P, BUBBLE_SEND_COOLDOWN, cooldownAmount);
+            }
+        }
+        if (!(bStatus == BOMB_ITEM || bStatus == ITEM_CONTACT || bStatus == ARROW_BOMB || bStatus == ARROW_CONTACT || bStatus == BULLET_CONTACT)) {
+            int cooldownAmount = (int)(ClientNetworking.getAppropriateConfig().killerQueenSettings.itemPlantCooldown / 2.0f);
+            cooldownAmount = (int)(cooldownMultiplier *cooldownAmount);
+
+            this.setCooldown(PowerIndex.SKILL_2_SNEAK, cooldownAmount);
+            if (this.getSelf() instanceof Player P) {
+                S2CPacketUtil.sendCooldownSyncPacket(P, PowerIndex.SKILL_2_SNEAK, cooldownAmount);
+            }
+        }
+    }
+
+    private float getDamageModifier(byte bStatus) {
+        float explosionSizeModifier = (bombSize == 0 ? 0.35f : (0.7f + (0.3f*bombSize)));
+
+        if (bStatus == BOMB_BLOCK || bStatus == BLOCK_CONTACT) explosionSizeModifier *= 0.625f;
+
+        if (bStatus == ARROW_CONTACT || bStatus == BLOCK_CONTACT || bStatus == ENTITY_CONTACT) {
+            explosionSizeModifier *= 0.8f;
+        }else if (bStatus == BULLET_CONTACT || bStatus == ITEM_CONTACT) {
+            explosionSizeModifier *= 0.6f;
+        }
+
+        return explosionSizeModifier;
+    }
+
+    private float getRangeModifier(byte bStatus) {
+        if (bStatus == BULLET_CONTACT || bStatus == ITEM_CONTACT || bStatus == BOMB_ITEM || bStatus == ARROW_BOMB) {
+            return 0.7f;
+        }
+        return 1.0f;
+    }
+
+    public boolean explode() {
+        if (!this.isClient()) {
+
+            int cooldownAmount;
+            byte bStatus = this.currentBombStatus;
+
+            float cooldownMultiplier = 0.3f + 0.7f * bombSize;
+            if (bombSize >= 2) {
+                cooldownMultiplier += 0.25f;
+            }
+
+            if (bStatus == BOMB_BLOCK || bStatus == BLOCK_CONTACT) {
+                cooldownAmount = ClientNetworking.getAppropriateConfig().killerQueenSettings.blockPlantCooldown;
+
+                cooldownAmount = (int)(cooldownMultiplier *cooldownAmount);
+
+                this.setCooldown(PowerIndex.SKILL_1, cooldownAmount);
+                if (this.getSelf() instanceof Player P) {
+                    S2CPacketUtil.sendCooldownSyncPacket(P, PowerIndex.SKILL_1, cooldownAmount);
+                }
+            }else if (bStatus == BOMB_ENTITY || bStatus == ENTITY_CONTACT) {
+                cooldownAmount = ClientNetworking.getAppropriateConfig().killerQueenSettings.mobPlantCooldown;
+
+                cooldownAmount = (int)(cooldownMultiplier *cooldownAmount);
+
+                this.setCooldown(PowerIndex.SKILL_2, cooldownAmount);
+                if (this.getSelf() instanceof Player P) {
+                    S2CPacketUtil.sendCooldownSyncPacket(P, PowerIndex.SKILL_2, cooldownAmount);
+                }
+            }else if (bStatus == BUBBLE_CONTACT || bStatus == BOMB_BUBBLE) {
+                cooldownAmount = ClientNetworking.getAppropriateConfig().killerQueenSettings.bubbleShootCooldown;
+
+                cooldownAmount = (int)(cooldownMultiplier *cooldownAmount);
+
+                this.setCooldown(BUBBLE_SEND_COOLDOWN, cooldownAmount);
+                if (this.getSelf() instanceof Player P) {
+                    S2CPacketUtil.sendCooldownSyncPacket(P, BUBBLE_SEND_COOLDOWN, cooldownAmount);
+                }
+            }else if (bStatus == BOMB_ITEM || bStatus == ITEM_CONTACT || bStatus == ARROW_BOMB || bStatus == ARROW_CONTACT || bStatus == BULLET_CONTACT) {
+                cooldownAmount = ClientNetworking.getAppropriateConfig().killerQueenSettings.itemPlantCooldown;
+                if (bStatus == ARROW_BOMB) { cooldownAmount += 40; }
+                if (bStatus == ARROW_CONTACT) { cooldownAmount += 200; }
+                if (bStatus == BULLET_CONTACT) { cooldownAmount += 380; }
+                if (bombEntity instanceof BombPlantedArrow || bombEntity instanceof BombPlantedSpectralArrow) {
+                    cooldownAmount = Math.max(100, cooldownAmount - 240);
+                }
+
+                cooldownAmount = (int)(cooldownMultiplier *cooldownAmount);
+
+                this.setCooldown(PowerIndex.SKILL_2_SNEAK, cooldownAmount);
+                if (this.getSelf() instanceof Player P) {
+                    S2CPacketUtil.sendCooldownSyncPacket(P, PowerIndex.SKILL_2_SNEAK, cooldownAmount);
+                }
+            }
+
+            /// Stops Bomb spamming in a certain degree
+            resetBombsCooldowns(bStatus);
+
+            BlockPos bPos = BlockPos.ZERO;
+            Vec3 vPos = Vec3.ZERO;
+            Level level = this.getSelf().level();
+
+            boolean stopBecauseOfClaims = ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims
+                    && !ClientNetworking.getAppropriateConfig().killerQueenSettings.experimentalAntiClaimBypassingSystem;
+
+            boolean canDestroyBlocks = isBlockDestructionEnabled() &&
+                    ClientNetworking.getAppropriateConfig().killerQueenSettings.blocksDestruction &&
+                    !stopBecauseOfClaims &&
+                    level.getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING) &&
+                    this.getSelf() instanceof Player && MainUtil.getIsGamemodeApproriateForGrief(self);
+
+            Entity target = null;
+            boolean success = false;
+
+            if (bStatus == BOMB_BLOCK) {
+                if (this.bombBlock != null) {
+                    bPos = this.bombBlock.getBlockPos();
+                    vPos = bPos.getCenter();
+                    level = this.bombBlock.level();
+
+                    this.bombBlock.discard();
+                    this.bombBlock = null;
+                    success = true;
+                    checkForSpiritUnlock(bPos, level);
+                }
+            } else if (isEntityBomb(bStatus)) {
+                target = getBombEntity();
+                if ((PowerTypes.isExistentiallyElsewhere(target))) {
+                    if (((StandUser)target).roundabout$getStandPowers() instanceof
+                            PowersKingCrimson pkc && pkc.timeEraseActive){
+                        target = pkc.activeClone;
+                    }
+                }
+
+                if (target != null) {
+                    if (target instanceof LivingEntity) {
+                        //((StandUser) target).roundabout$setExplosionInflation(-1);
+                        sendDetonationInflation(target, -1);
+                    }
+                    vPos = target.getPosition(1);
+                    bPos = new BlockPos(target.getBlockX(), target.getBlockY(), target.getBlockZ());
+                    level = target.level();
+
+                    if (target instanceof LivingEntity LE && (bStatus == BOMB_ENTITY || bStatus == ENTITY_CONTACT) ) {
+                        addEXP(3, LE);
+                    }
+
+                    this.bombEntity = null;
+                    this.bombEntityID = -1;
+                    success = true;
+                }
+            }else if (bStatus == BOMB_BUBBLE) {
+                if (this.bombBubble != null) {
+                    vPos = this.bombBubble.getPosition(1);
+                    bPos = new BlockPos(this.bombBubble.getBlockX(), this.bombBubble.getBlockY(), this.bombBubble.getBlockZ());
+                    level = this.bombBubble.level();
+                    this.bombBubble.discard();
+                    success = true;
+                }
+            }else if (bStatus == BOMB_ITEM) {
+                if (bombPlantedItem != null) {
+                    vPos = bombPlantedItem.getPosition(1);
+                    bPos = new BlockPos(bombPlantedItem.getBlockX(), bombPlantedItem.getBlockY(), bombPlantedItem.getBlockZ());
+                    level = bombPlantedItem.level();
+                    bombPlantedItem.discard();
+                    success = true;
+                }
+            }
+
+            if (!success) {
+                this.detonateTimer = -1;
+                this.syncBombStatus(BOMB_NONE);
+                if (this.getActivePower() == DETONATE) { this.setPowerNone(); }
+
+                return true;
+            }
+
+            if (bStatus != BOMB_ENTITY && bStatus != ENTITY_CONTACT) {
+                addEXP(1);
+            }
+
+            Config.KillerQueenSettings config = ClientNetworking.getAppropriateConfig().killerQueenSettings;
+
+            float damage = config.explosionDetonateMaxDamage * getDamageModifier(bStatus);
+            float rangeModifier = getRangeModifier(bStatus);
+
+            if (canDestroyBlocks) {
+                float range = 0.2f + bombSize * 0.85f;
+
+                ExplosionUtil.explodeBlocksBase(bPos, level, Math.min(range, 1.8f) * rangeModifier, true, self, true);
+            }
+
+            DamageSource dmg = ModDamageTypes.of(level, ModDamageTypes.EXPLOSIVE_STAND, this.getSelf());
+            DamageSource dmgSneak = ModDamageTypes.of(level, ModDamageTypes.EXPLOSIVE_STAND_SNEAK, this.getSelf());
+
+            for (LivingEntity LE : ExplosionUtil.explosionHurtBaseWithMulti(
+                    config.sneakyKilling,
+                    vPos, dmg, dmgSneak, level, damage,
+                    0.1f + (0.3f * bombSize), (0.6f + (float)bombSize * 0.9f) * rangeModifier,
+                    multiplyPowerByStandConfigMobs(1.65f), multiplyPowerByStandConfigPlayers(1F), isItemDestructionEnabled()
+            )) {
+
+                if (target != null) {
+                    if (LE.getId() == target.getId()) {
+                        continue;
+                    }
+                }
+
+                addEXP(1, LE);
+            }
+
+
+
+            if (target != null && bStatus == BOMB_ENTITY) {
+                float hitPoints = multiplyPowerByStandConfigMobs(config.mobPlantDesintegrationDamage);
+
+                if (this.getReducedDamage(target)) {
+                    hitPoints = multiplyPowerByStandConfigPlayers(config.mobPlantDesintegrationDamage);
+                }
+
+                boolean playersHitkill = config.mobPlantHitkillPlayers;
+                boolean mobsHitkill = config.mobPlantHitkillMobs;
+
+                boolean isBoss = MainUtil.isBossMob(target);
+
+                if (isBoss) { hitPoints *= 0.70f; }
+                DamageSource desintegrationDmg = ModDamageTypes.of(level, ModDamageTypes.KQ_EXPLOSION, this.getSelf());;
+
+                if (target instanceof LivingEntity LE && config.sneakyKilling
+                        && (!LE.hasLineOfSight(this.getSelf()) || LE.distanceTo(self) > 28) && !isBoss) {
+                    desintegrationDmg = ModDamageTypes.of(level, ModDamageTypes.KQ_EXPLOSION_SNEAK, this.getSelf());
+                }
+
+                if (target instanceof Player pl) {
+                    if (!pl.isCreative()) {
+                        if (playersHitkill) { pl.hurt(desintegrationDmg, pl.getMaxHealth()); }
+                        else { pl.hurt(desintegrationDmg, hitPoints); }
+                    }
+
+                    if (!pl.isAlive()) {
+                        ItemStack hand = new ItemStack(ModItems.HAND);
+
+                        CompoundTag tag = hand.getOrCreateTag();
+                        tag.putString("HandOwner",pl.getName().getString());
+                        hand.getItem().verifyTagAfterLoad(tag);
+                        tag.put("HandProfile", NbtUtils.writeGameProfile(new CompoundTag(), pl.getGameProfile()));
+
+                        hand.setTag(tag);
+                        pl.spawnAtLocation(hand);
+                    }
+
+                } else {
+                    if ((mobsHitkill && !isBoss && target instanceof LivingEntity LE)) { LE.hurt(desintegrationDmg, LE.getMaxHealth());}
+                    else if ((target instanceof CloneEntity CE && playersHitkill)) { CE.hurt(desintegrationDmg, CE.getMaxHealth());}
+                    else {target.hurt(desintegrationDmg, hitPoints);}
+
+                    if (!target.isAlive() && target instanceof D4CCloneEntity pl && pl.getDisguiseProfile() != null) {
+                        ItemStack hand = new ItemStack(ModItems.HAND);
+
+                        CompoundTag tag = hand.getOrCreateTag();
+                        tag.putString("HandOwner",pl.getName().getString());
+                        hand.getItem().verifyTagAfterLoad(tag);
+                        tag.put("HandProfile", NbtUtils.writeGameProfile(new CompoundTag(), pl.getDisguiseProfile()));
+
+                        hand.setTag(tag);
+                        pl.spawnAtLocation(hand);
+                    }
+                }
+            }
+
+            if (target instanceof BombPlantedEnderpearl) {
+                if (self instanceof ServerPlayer SP) {
+
+                    if (SP.level() == target.level() && !SP.isSleeping()) {
+
+                        if (self.isPassenger()) {
+                            SP.dismountTo(target.getX(), target.getY(), target.getZ());
+                        } else {
+                            SP.teleportTo(target.getX(), target.getY(), target.getZ());
+                        }
+
+                        self.resetFallDistance();
+                        self.hurt(self.damageSources().fall(), 5.0F);
+                        target.discard();
+                    }
+                }
+            }
+
+            if(target != null && !target.isRemoved() && !target.isAlive()
+                    || (target instanceof Projectile)){
+                if (!MainUtil.isBossMob(target)) {
+                    if (target instanceof Projectile) {
+                        target.discard();
+                    }else {
+                        S2CPacketUtil.shatterIce(target.getId());
+                    }
+                }
+            }
+
+            float hRange = 0.15f + (0.4f*bombSize);
+            float vRange = 0.35f + (0.5f*bombSize);
+
+            ExplosionUtil.explodeEffects(vPos, target != null ? target : self, getExplosionParticle(), new Vec3(hRange * rangeModifier, vRange * rangeModifier, hRange * rangeModifier),
+                    4 + 13*bombSize);
+
+            if (this.self instanceof ServerPlayer pl) {
+                S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), getExplosionByteSound());
+            }
+
+        }
+
+        this.detonateTimer = -1;
+		this.syncBombStatus(BOMB_NONE);
+        if (this.getActivePower() == DETONATE) { this.setPowerNone(); }
+    	return true;
+    }
+
+    public boolean detonate() {
+    	if (!this.isClient() && this.detonateTimer == -1 && getActivePower() != PowerIndex.POWER_1) {
+            if (this.self instanceof ServerPlayer pl) {
+                S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), DETONATE_NOISE);
+            }
+
+            this.detonateTimer = 0;
+            if (this.getActivePower() == PowerIndex.NONE) {
+                this.poseStand(OffsetIndex.GUARD);
+                if (hasHandsOut()) {
+                    refreshArms();
+                    getStandUserSelf().roundabout$setStandAnimation(KillerQueenEntity.DETONATE);
+                }else {
+                    this.animateStand(KillerQueenEntity.DETONATE);
+                }
+                this.setActivePower(DETONATE);
+            }
+        }
+
+    	return true;
+    }
+
+    public void samuraiUnlockTrigger() {
+        if (getSelf() instanceof Player PE) {
+            StandUser user = ((StandUser) PE);
+            IPlayerEntity ipe = ((IPlayerEntity) PE);
+
+            ipe.roundabout$setUnlockedBonusSkin(true);
+            playSoundIfPossible(self.level(),null, self.getX(), self.getY(),
+                    self.getZ(), ModSounds.UNLOCK_SKIN_EVENT, self.getSoundSource(), 2.0F, 1.0F);
+
+            sendParticlesIfPossible(self.level(), ParticleTypes.SOUL_FIRE_FLAME, self.getX(),
+                    self.getY() + self.getEyeHeight(), self.getZ(),
+                    19, 0.3, 0.5, 0.3, 0.01);
+            sendParticlesIfPossible(self.level(), ParticleTypes.CHERRY_LEAVES, self.getX(),
+                    self.getY() + self.getEyeHeight(), self.getZ(),
+                    15, 0.3, 0.5, 0.3, 0.02);
+
+            user.roundabout$setStandSkin(KillerQueenEntity.SAMURAI);
+
+            ((ServerPlayer) ipe).displayClientMessage(
+                    Component.translatable("unlock_skin.roundabout.killer_queen.samurai"), true);
+            user.roundabout$summonStand(self.level(), true, false);
+        }
+    }
+
+    public void checkForSpiritUnlock(BlockPos bPos, Level level) {
+        if (getSelf() instanceof Player PE) {
+            StandUser user = ((StandUser) PE);
+            IPlayerEntity ipe = ((IPlayerEntity) PE);
+
+
+            if (!ipe.roundabout$getUnlockedBonusSkin()) {
+                if (level.getBlockState(bPos).is(Blocks.SOUL_LANTERN)) {
+                    ipe.roundabout$setUnlockedBonusSkin(true);
+                    playSoundIfPossible(self.level(),null, self.getX(), self.getY(),
+                            self.getZ(), ModSounds.UNLOCK_SKIN_EVENT, self.getSoundSource(), 2.0F, 1.0F);
+
+                    sendParticlesIfPossible(self.level(), ParticleTypes.SOUL_FIRE_FLAME, self.getX(),
+                            self.getY() + self.getEyeHeight(), self.getZ(),
+                            19, 0.3, 0.5, 0.3, 0.01);
+                    sendParticlesIfPossible(self.level(), ParticleTypes.SOUL, self.getX(),
+                            self.getY() + self.getEyeHeight(), self.getZ(),
+                            15, 0.3, 0.5, 0.3, 0.02);
+
+                    user.roundabout$setStandSkin(KillerQueenEntity.SPIRIT);
+
+                    ((ServerPlayer) ipe).displayClientMessage(
+                            Component.translatable("unlock_skin.roundabout.killer_queen.samurai"), true);
+                    user.roundabout$summonStand(self.level(), true, false);
+                }
+            }
+        }
+    }
+
+    // charges resolutions:
+    public boolean setPowerKick() {
+        this.attackTimeDuring = 0;
+        this.setActivePower(PowerIndex.SNEAK_ATTACK);
+        this.poseStand(OffsetIndex.ATTACK);
+        chargedFinal = Math.min(this.chargedFinal,getMaxKickTime());
+        if (chargedFinal >= getMaxKickTime()){
+            this.animateStand(KillerQueenEntity.HEAVY_STRIKE);
+        } else {
+            this.animateStand(KillerQueenEntity.KICK);
+        }
+        return true;
+    }
+
+    public boolean setPowerArrowThrow() {
+        this.attackTimeDuring = 0;
+        this.setActivePower(ITEM_THROW);
+        this.poseStand(OffsetIndex.ATTACK);
+        this.animateStand(KillerQueenEntity.ARROW_THROW);
+
+        return true;
+    }
+
+    public boolean setPowerKickWindup() {
+        this.attackTimeDuring = 0;
+        this.setActivePower(PowerIndex.SNEAK_ATTACK_CHARGE);
+        this.animateStand(KillerQueenEntity.KICK_CHARGE);
+        this.poseStand(OffsetIndex.GUARD);
+        return true;
+    }
+
+    public boolean setPowerBTDDayActivate() {
+        this.attackTimeDuring = 0;
+        this.setActivePower(BITES_THE_DUST_DAY);
+        playSoundsIfNearby(BTD_DAY_WINDUP, 32, false);
+
+        refreshArms();
+        getStandUserSelf().roundabout$setStandAnimation(KillerQueenEntity.BTD_DETONATION);
+
+        return true;
+    }
+
+    public boolean setPowerArrowCharge() {
+        if (getStandEntity(self) != null) {
+            ItemStack stack = getStandEntity(self).getHeldItem();
+
+            if (
+                    (stack.getItem() instanceof SniperAmmoItem)
+                            || (stack.getItem() instanceof EnderpearlItem)
+                            || stack.is(ModItems.KNIFE)
+
+            ) {
+                setPowerArrowThrow();
+                return true;
+            }
+        }
+        this.attackTimeDuring = 0;
+        this.setActivePower(ITEM_CHARGE);
+        this.animateStand(KillerQueenEntity.ARROW_CHARGE);
+        poseStand(OffsetIndex.FOLLOW_NOLEAN);
+
+        return true;
+    }
+
+    // Bites the dust stuff down here
+
 
     public void updateMaxBtdTicks(boolean dayMode) {
         int record = 0;
@@ -3529,12 +5535,25 @@ public class PowersKillerQueen extends NewPunchingStand {
             if (difference >= 0) {
                 btdTicks = difference;
             }else {
-                //disabledBTDTicks = difference;
-                //btdTicks = 0;
                 btdDefuseServer();
                 btdTicks = -1;
             }
 
+            if (self instanceof ServerPlayer PL) {
+                S2CPacketUtil.sendIntPowerDataPacket(PL, BTD_TICKS_DESACTIVATED, btdTicks + disabledBTDTicks);
+            }
+        }
+    }
+
+    public void mandomInteraction() {
+        if (inBitesTheDustMode()) {
+            int difference = btdTicks - 120 + disabledBTDTicks;
+            if (difference >= 0) {
+                btdTicks = difference;
+            }else {
+                btdTicks = -1;
+                btdDefuseServer();
+            }
             if (self instanceof ServerPlayer PL) {
                 S2CPacketUtil.sendIntPowerDataPacket(PL, BTD_TICKS_DESACTIVATED, btdTicks + disabledBTDTicks);
             }
@@ -3555,22 +5574,6 @@ public class PowersKillerQueen extends NewPunchingStand {
         }
     }
 
-    public void mandomInteraction() {
-        if (inBitesTheDustMode()) {
-            int difference = btdTicks - 120 + disabledBTDTicks;
-            if (difference >= 0) {
-                btdTicks = difference;
-            }else {
-                //disabledBTDTicks = difference;
-                //btdTicks = 0;
-                btdTicks = -1;
-                btdDefuseServer();
-            }
-            if (self instanceof ServerPlayer PL) {
-                S2CPacketUtil.sendIntPowerDataPacket(PL, BTD_TICKS_DESACTIVATED, btdTicks + disabledBTDTicks);
-            }
-        }
-    }
 
     public void detectWhoBitedTheDust(Entity target, boolean dayMode) {
         Vec3 pos = target.getPosition(1);
@@ -3610,1976 +5613,14 @@ public class PowersKillerQueen extends NewPunchingStand {
 
 
 
-    boolean hasArmsOut = false;
-    boolean isRenderingArms = false;
 
-    public void switchHands(){
-        if (!self.level().isClientSide()){
-            this.poseStand(OffsetIndex.FOLLOW);
-            animateStand(StandEntity.IDLE);
-            xTryPower(PowerIndex.NONE,true);
-            if (!hasArmsOut){
-                StandEntity stand = getStandUserSelf().roundabout$getStand();
-                if (stand != null){
-                    stand.forceDespawn(true);
-                }
-                isRenderingArms = true;
-                handTicks = getMaxHandTicks();
 
-                if (!self.isCrouching()) {
-                    playStandUserOnlySoundsIfNearby(SUMMON_ARMS, 10, true, false);
-                }
-            }
-            hasArmsOut = !hasArmsOut;
-            saveDiscAndSync();
-        }
-    }
-
-    public boolean blockPlantBomb() {
-    	if (!this.isClient() && currentBombStatus == BOMB_NONE) {
-
-            float range = getRange(blockPlantRange);
-
-            Vec3 vec3d = this.getSelf().getEyePosition(0);
-            Vec3 vec3d2 = this.getSelf().getViewVector(0);
-            Vec3 vec3d3 = vec3d.add(vec3d2.x * range, vec3d2.y * range, vec3d2.z * range);
-
-            BlockHitResult blockHit = this.getSelf().level().clip(new ClipContext(vec3d, vec3d3, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, this.getSelf()));
-            if (blockHit.getType() != HitResult.Type.BLOCK) { return true; }
-
-            if ( self instanceof Player player
-                    && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof KiraPartFourVoice voice && !hasHandsOut()) {
-                voice.playPrimaryBomb();
-            }
-
-            BlockPos pos = blockHit.getBlockPos();
-
-            this.bombBlock = ModEntities.BLOCK_BOMB.create(this.getSelf().level());
-            this.bombBlock.setUser(this.self);
-            this.bombBlock.setOnContact(isContactModeEnabled());
-            PowerTypes.copyPlaneOfExisting(self, bombBlock);
-
-            this.bombBlock.setBlockPos(pos);
-            this.self.level().addFreshEntity(this.bombBlock);
-            this.currentBombStatus = BOMB_BLOCK;
-
-            this.syncBombStatus(BOMB_BLOCK);
-
-            if (hasHandsOut()) {
-                refreshArms();
-                getStandUserSelf().roundabout$setStandAnimation(KillerQueenEntity.BLOCK_PLANT);
-            }else {
-                this.animateStand(KillerQueenEntity.BLOCK_PLANT);
-            }
-            this.poseStand(OffsetIndex.ATTACK);
-            this.setAttackTimeDuring(-blockPlantMaxTicks);
-            this.setActivePower(PowerIndex.POWER_1);
-
-            if (this.self instanceof ServerPlayer pl) {
-                S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), BLOCK_PLANT);
-            }
-
-            return true;
-    	}
-    	return true;
-    }
-
-    public void transferItem2BlockBom(BlockPos pos) {
-        this.currentBombStatus = BOMB_BLOCK;
-
-        this.syncBombStatus(BOMB_BLOCK);
-        this.bombBlock = ModEntities.BLOCK_BOMB.create(this.getSelf().level());
-        this.bombBlock.setUser(this.self);
-        this.bombBlock.setOnContact(isContactModeEnabled());
-        PowerTypes.copyPlaneOfExisting(self, bombBlock);
-
-        this.bombBlock.setBlockPos(pos);
-        this.self.level().addFreshEntity(this.bombBlock);
-
-
-        this.bombPlantedItem = null;
-    }
-
-    public boolean mobPlantBomb() {
-        if (currentBombStatus != BOMB_NONE) { return false; }
-
-        StandEntity stand = getStandEntity(this.self);
-        if (Objects.nonNull(stand) || hasHandsOut()){
-            this.setAttackTimeDuring(0);
-            this.setActivePower(PowerIndex.POWER_2);
-            //playSoundsIfNearby(MOB_PLANT_WINDUP, 27, false);
-            if (this.self instanceof ServerPlayer pl) {
-                S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), MOB_PLANT_WINDUP);
-            }
-
-            if (hasHandsOut()) {
-                getStandUserSelf().roundabout$setStandAnimation(KillerQueenEntity.MOB_PLANT);
-            }else {
-                this.animateStand(KillerQueenEntity.MOB_PLANT);
-            }
-            this.poseStand(OffsetIndex.GUARD);
-
-            return true;
-        }
-        return false;
-    }
-
-    public boolean startBiteTheDustPlant(){
-        if (this.canBitesTheDust() && !this.onCooldown(PowerIndex.SKILL_4)) {
-            StandEntity stand = getStandEntity(this.self);
-            if (Objects.nonNull(stand)) {
-                defuseServer();
-                animateStand(KillerQueenEntity.BITES_THE_DUST_FOLLOW);
-                this.attackTimeDuring = 0;
-                playSoundsIfNearby(BTD_NOISE, 27, false);
-                this.setActivePower(BITES_THE_DUST_CHASE);
-                this.poseStand(OffsetIndex.LOOSE);
-                stand.setFadePercent(50);
-
-                Vec2 twoVec = new Vec2((this.getSelf().getYHeadRot() % 360), (this.getSelf().getXRot()));
-                Direction gdir = ((IGravityEntity) this.self).roundabout$getGravityDirection();
-                Vec2 twoVecGrav = RotationUtil.rotPlayerToWorld(twoVec, gdir);
-                Vec3 threeVec = new Vec3(0, 0.25, 0);
-                threeVec = RotationUtil.vecPlayerToWorld(threeVec, gdir);
-
-                stand.setYRot(twoVec.x);
-                stand.setXRot(twoVec.y);
-                moveVec = DamageHandler.getRotationVector(
-                        twoVecGrav.y, (float) (twoVecGrav.x)).scale(1.8).add(threeVec.x, threeVec.y, threeVec.z);
-                stand.setPos(this.getSelf().getPosition(1).add(moveVec));
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public boolean itemPlantBomb() {
-        if (!this.getSelf().level().isClientSide()) {
-            ItemStack stack = ((Player)this.getSelf()).getInventory().getItem(plantInventorySlot);
-
-            if (canItemPlantBomb(stack)) {
-
-                if (!hasHandsOut() && !(stack.getItem() instanceof StandArrowItem) && (
-                        stack.getItem() instanceof ArrowItem
-                                || stack.getItem() instanceof SpectralArrowItem
-                                || stack.getItem() instanceof SniperAmmoItem
-                                || stack.getItem() instanceof EnderpearlItem
-                                || stack.is(ModItems.KNIFE)
-                    )) {
-
-                    StandEntity standEntity = this.getStandEntity(getSelf());
-                    if (standEntity != null && standEntity.isAlive() && !standEntity.isRemoved() &&
-                            this.getSelf() instanceof Player) {
-                        /**Item throw*/
-                        standEntity.canAcquireHeldItem = true;
-                        standEntity.setHeldItem(stack.copyWithCount(1));
-                        playSoundIfPossible(self.level(),null, this.getSelf().blockPosition(), ModSounds.BLOCK_GRAB_EVENT, SoundSource.PLAYERS, 1.7F, 1.3F);
-                        setActivePower(ITEM_HOLDING);
-                        this.setAttackTimeDuring(0);
-                        poseStand(OffsetIndex.FOLLOW_NOLEAN);
-                    }else {
-                        return false;
-                    }
-
-                    animateStand(StandEntity.ITEM_GRAB);
-                }else {
-
-                    //checkForSkinUnlock(stack);
-
-                    bombPlantedItem = new BombPlantedItemEntity(
-                            ModEntities.BOMB_PLANTED_ITEM,
-                            self.level()
-                    );
-
-                    bombPlantedItem.setItem(stack.copyWithCount(1));
-
-                    bombPlantedItem.setPos(self.getEyePosition());
-                    bombPlantedItem.setDeltaMovement(self.getViewVector(1).scale(0.35f).add(0, 0.1, 0));
-
-                    bombPlantedItem.host = (Player) self;
-
-                    self.level().addFreshEntity(bombPlantedItem);
-
-                    syncBombStatus(BOMB_ITEM);
-                    this.setAttackTimeDuring(-15);
-
-                    if (hasHandsOut()) {
-                        refreshArms();
-                        getStandUserSelf().roundabout$setStandAnimation(StandEntity.ITEM_THROW);
-                    }else {
-                        animateStand(StandEntity.ITEM_THROW);
-                    }
-                }
-
-                stack.shrink(1);
-            }
-        }
-        return true;
-    }
-
-    public boolean sendOrReturnSHA(boolean shaThrow) {
-        if (canExecuteMoveWithLevel(getSheerHeartAttackLevel())) {
-            if (this.currentShaStatus == SHA_NONE) {
-
-                if (shaThrow) {
-                    this.animateStand(KillerQueenEntity.SHA_SHOOT);
-                    if (hasHandsOut()) {
-                        refreshArms();
-                        getStandUserSelf().roundabout$setStandAnimation(KillerQueenEntity.SHA_SHOOT);
-                    }
-
-                    playSoundIfPossible(self.level(),null, this.self.blockPosition(), getPunchLandSound(), SoundSource.PLAYERS, 0.9F, 1.0f);
-                    this.poseStand(OffsetIndex.ATTACK);
-                } else {
-                    this.animateStand(KillerQueenEntity.SHA_SEND);
-                    if (hasHandsOut()) {
-                        refreshArms();
-                        getStandUserSelf().roundabout$setStandAnimation(KillerQueenEntity.SHA_SEND);
-                    }
-
-                    playSoundIfPossible(self.level(),null, this.self.blockPosition(), getKocchiWoMiro(), SoundSource.PLAYERS, 0.9F, 1.0f);
-                    poseStand(OffsetIndex.GUARD_FURTHER_RIGHT);
-                }
-
-                this.setActivePower(PowerIndex.POWER_3);
-                this.setAttackTimeDuring(-15);
-            }
-
-            if (!this.getSelf().level().isClientSide()) {
-                if (SHA == null || SHA.isRemoved()) {
-                    SheerHeartAttackEntity sha = ModEntities.SHEER_HEART_ATTACK.create(this.getSelf().level());
-                    if (sha != null) {
-                        if ( self instanceof Player player
-                                && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof KiraPartFourVoice voice) {
-                            voice.playSecondaryBomb();
-                        }
-
-                        sha.setUser(this.self);
-                        sha.setXRot(this.self.getXRot());
-                        sha.setYRot(this.self.getYRot());
-                        if (shaThrow) {
-                            sha.setPos(this.self.getEyePosition());
-                        } else {
-                            sha.setPos(getRayBlock(this.self, 0.3f).add(0, 0.2, 0));
-                        }
-                        this.self.level().addFreshEntity(sha);
-
-                        SHA = sha;
-
-                        if (shaThrow) {
-                            SHA.shoot(getRayBlock(this.self, 6.5f));
-                        }
-                        this.syncShaStatus(SHA_SEND);
-                        if (this.self instanceof ServerPlayer) {
-                            S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(), PowersKillerQueen.ENTITY_SHA, this.SHA.getId());
-                        }
-                    }
-
-                } else {
-                    SHA.setHaveToReturn(!SHA.getHaveToReturn());
-                    if (SHA.getHaveToReturn()) {
-                        this.syncShaStatus(SHA_RETREAT);
-                    } else {
-                        this.syncShaStatus(SHA_SEND);
-                    }
-                }
-            }
-            return true;
-        }
-        return false;
-    }
-
-    public void detectIfShouldDefuse() {
-        if (this.currentBombStatus == BOMB_BLOCK) {
-            if (this.bombBlock == null) { this.defuseServer(); }
-            else if (this.bombBlock.blockGotDestroyed()) { this.defuseServer(); }
-            else if (this.bombBlock.level() != this.getSelf().level()) { this.defuseServer(); }
-            else if (this.bombBlock.isRemoved()) {this.defuseServer();}
-        }
-        else if (isEntityBomb(currentBombStatus)) {
-            if (this.bombEntity == null) { this.defuseServer(); }
-            else if (!this.bombEntity.isAlive()) { this.defuseServer(); }
-            else if (this.bombEntity instanceof LivingEntity LE && LE.isDeadOrDying()) {
-                this.defuseServer();
-            }
-            else if (this.bombEntity.level() != this.getSelf().level()) {
-                this.defuseServer();
-            }
-        }
-        else if (this.currentBombStatus == BOMB_BUBBLE) {
-            if (this.bombBubble == null) { this.defuseServer(); }
-            else if (this.bombBubble.isRemoved()) { this.defuseServer(); }
-        }
-        else if (this.currentBombStatus == BOMB_ITEM) {
-            if (bombPlantedItem == null) { this.defuseServer(); }
-            else if (bombPlantedItem.isRemoved()) { this.defuseServer(); }
-            else if (bombPlantedItem.level() != getSelf().level()) { this.defuseServer(); }
-        }
-
-    }
-
-    // Ticks things
-    
-    /**Punching stands only go for barrages when facing players, because barrages will be interrupted 100% of the time
-     * otherwise.*/
-    @Override
-    public void tickMobAI(LivingEntity attackTarget){
-
-        if (attackTarget != null && attackTarget.isAlive() && !this.isDazed(this.getSelf())) {
-            boolean upAiNow = upAi(attackTarget);
-            double dist = attackTarget.distanceTo(this.getSelf());
-            boolean isCreeper = this.getSelf() instanceof Creeper;
-            if (isCreeper) {
-                if (this.currentShaStatus == SHA_NONE) {
-                    ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.POWER_3, true);
-                }
-            } else {
-                if ((this.getActivePower() != PowerIndex.NONE)
-                        || dist <= 5){
-                    rotateMobHead(attackTarget);
-                }
-
-                if (this.attackTimeDuring == -1 || (this.attackTimeDuring < -1 && this.activePower == PowerIndex.ATTACK)) {
-                    Entity targetEntity = getTargetEntity(this.self, -1);
-                    if (targetEntity != null && targetEntity.is(attackTarget)) {
-                        double RNG = Math.random();
-
-                        if (RNG < 0.4 && dist > 5 && !onCooldown(BUBBLE_SEND_COOLDOWN) && currentBombStatus == BOMB_NONE && !wentForCharge) {
-                            ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.POWER_2_BLOCK, true);
-                            wentForCharge = true;
-                        }
-
-                        if (RNG < 0.3 && targetEntity instanceof Player && this.activePowerPhase <= 0 && !wentForCharge) {
-                            wentForCharge = true;
-                            ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.BARRAGE_CHARGE, true);
-
-                        } else if (!onCooldown(PowerIndex.SKILL_2) && dist <= (getRange(mobPlantRange) + 2.5)
-                                && RNG < 0.45 && !wentForCharge) {
-                            ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.POWER_2, true);
-                            wentForCharge = true;
-
-                        } else if (this.activePowerPhase < this.activePowerPhaseMax || this.attackTime >= this.attackTimeMax) {
-                            if ((RNG < 0.65 && (this.getSelf() instanceof Hoglin || this.getSelf() instanceof Ravager))) {
-                                ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.SNEAK_ATTACK_CHARGE, true);
-                                wentForCharge = false;
-                            } else {
-                                if (!onCooldown(PowerIndex.SKILL_2_SNEAK) && RNG >= 0.85 && dist <= 3 && !wentForCharge) {
-                                    ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.POWER_1_SNEAK, true);
-                                    wentForCharge = false;
-                                } else {
-                                    ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.ATTACK, true);
-                                    wentForCharge = false;
-                                }
-                            }
-                        }
-                    }
-                    else if (upAiNow && (this.getSelf() instanceof Piglin || this.getSelf() instanceof Spider
-                            || this.getSelf() instanceof AbstractIllager || this.getSelf() instanceof Raider) && dist <= 12 && dist >= 6) {
-                        if (!onCooldown(PowerIndex.SKILL_3) && this.currentShaStatus == SHA_NONE) {
-                            ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.POWER_3_BLOCK, true);
-                        }
-                    } else if ((this.getSelf() instanceof JojoNPC
-                             || this.getSelf() instanceof AbstractVillager
-                            || this.getSelf() instanceof Piglin || this.getSelf() instanceof Vindicator) &&
-                            dist <= 16 && dist >= 12 && this.currentBombStatus == BOMB_NONE && !wentForCharge
-                            && this.bombBubble == null && upAiNow) {
-                        ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.POWER_2_BLOCK, true);
-                        entityTargetBuffer = attackTarget;
-
-                    } else if (this.currentBombStatus == BOMB_NONE && !wentForCharge) {
-                        double RNG = Math.random();
-                        if (!onCooldown(PowerIndex.SKILL_2) && dist <= (mobPlantRange + 6.5)
-                                && RNG >= 0.70) {
-                            ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.POWER_2, true);
-                        }
-
-                    } else if (dist > 1.4 && !wentForCharge && currentBombStatus != BOMB_NONE) {
-
-                        if (this.currentBombStatus != BOMB_BUBBLE ) {
-                            ((StandUser) this.getSelf()).roundabout$tryPower(DETONATE, true);
-                        }else  {
-                            if (bombBubble == null) {
-                                defuseServer();
-                            }else if (targetEntity != null && bombBubble.distanceTo(targetEntity) < 1.3f) {
-                                ((StandUser) this.getSelf()).roundabout$tryPower(DETONATE, true);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    @Override
-    public void tickStandRejection(MobEffectInstance effect){
-        if (!this.isClient()) {
-            if (effect.getDuration() == 10) {
-                this.playStandUserOnlySoundsIfNearby(SHIBABA, 15, false,
-                        true);
-            }
-
-            if (effect.getDuration() % 40 == 0) {
-                float pow = 2.5f;
-                float kbs = 0.3f;
-
-                if (StandDamageEntityAttack(this.getSelf(), pow, 0, this.self)) {
-                    takeDeterminedKnockback(this.self, this.getSelf(), kbs);
-                    if ((kbs *= (float) (1.0 - ((LivingEntity)this.getSelf()).getAttributeValue(Attributes.KNOCKBACK_RESISTANCE))) <= 0.0) {
-                        return;
-                    }
-                    if (MainUtil.isKnockbackImmune(this.getSelf())){
-                        return;
-                    }
-                    this.getSelf().hurtMarked = true;
-                    Vec3 vec3d2 = new Vec3(Mth.sin(
-                            this.getSelf().getYRot() * ((float) Math.PI / 180)),
-                            0,
-                            -Mth.cos(this.getSelf().getYRot() * ((float) Math.PI / 180))).normalize().scale(kbs).reverse();
-                    this.getSelf().setDeltaMovement(- vec3d2.x,
-                            this.getSelf().onGround() ? 0.28 : 0,
-                            - vec3d2.z);
-                    this.getSelf().hasImpulse = true;
-                }
-
-
-                float radius = this.self.getBbWidth() * 0.5f + 0.05f;
-                ExplosionUtil.explodeEffects(this.self.getPosition(0), this.self, ModParticles.KILLER_QUEEN_EXPLOSION, radius, 12);
-                playSoundIfPossible(self.level(),null, this.self.getOnPos(), ModSounds.KILLER_QUEEN_EXPLOSION_EVENT, SoundSource.PLAYERS, 0.3F, 1.0f);
-            }
-        }
-    }
-
-    public final void packetNearby(Vector3f blip, int entId) {
-        if (!this.self.level().isClientSide) {
-            ServerLevel serverWorld = ((ServerLevel) this.self.level());
-            Vec3 userLocation = new Vec3(this.self.getX(),  this.self.getY(), this.self.getZ());
-            for (int j = 0; j < serverWorld.players().size(); ++j) {
-                ServerPlayer serverPlayerEntity = ((ServerLevel) this.self.level()).players().get(j);
-
-                if (((ServerLevel) serverPlayerEntity.level()) != serverWorld) {
-                    continue;
-                }
-
-                BlockPos blockPos = serverPlayerEntity.blockPosition();
-                if (blockPos.closerToCenterThan(userLocation, 100)) {
-                    S2CPacketUtil.sendBlipPacket(serverPlayerEntity, (byte) 2, entId,blip);
-                }
-            }
-        }
-    }
-
-    public final void packetNearby2() {
-        if (!this.self.level().isClientSide) {
-            ServerLevel serverWorld = ((ServerLevel) this.self.level());
-            for (int j = 0; j < serverWorld.players().size(); ++j) {
-                ServerPlayer serverPlayerEntity = ((ServerLevel) this.self.level()).players().get(j);
-
-                if (((ServerLevel) serverPlayerEntity.level()) != serverWorld) {
-                    continue;
-                }
-
-                int id = serverPlayerEntity.getId();
-                this.combatSavedBTDinit();
-                if (this.combatSavedBTD.containsKey(id)) {
-                    S2CPacketUtil.sendSimpleByteToClientPacket(serverPlayerEntity,PacketDataIndex.BITES_THE_DUST_COMBAT);
-                }
-            }
-        }
-    }
-
-    public final void packetDayMode(ServerPlayer serverPlayerEntity) {
-        ServerLevel serverWorld = ((ServerLevel) this.self.level());
-        if (( serverPlayerEntity.level()) == serverWorld) {
-            S2CPacketUtil.sendSimpleByteToClientPacket(serverPlayerEntity,PacketDataIndex.BITES_THE_DUST);
-        }
-    }
-
-    public void setBombEntityAndSync(Entity target) {
-        this.bombEntity = target;
-
-        if (this.self instanceof Player) {
-            int id  = -1;
-            if (bombEntity != null) {
-                id = bombEntity.getId();
-            }
-            S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(),
-                    PowersKillerQueen.ENTITY_BOMB, id);
-        }
-    }
-
-    public void detectContactActiveBomb() {
-        if (this.isContactModeEnabled() && activePower != DETONATE) {
-            if (this.currentBombStatus == BOMB_BLOCK && getActivePower() != PowerIndex.POWER_1) {
-                if(Objects.nonNull(this.bombBlock) && activePower != PowerIndex.POWER_1) {
-                    Entity contact = detectContact(this.bombBlock, 0.2);
-                    if (contact != null) {
-                        this.syncBombStatus(BLOCK_CONTACT);
-                        this.bombBlock.discard();
-                        setBombEntityAndSync(contact);
-                        this.detonate();
-                    }
-                }
-            }else if (this.currentBombStatus == BOMB_ENTITY || this.currentBombStatus == ARROW_BOMB) {
-                if(Objects.nonNull(this.getBombEntity()) && activePower != PowerIndex.POWER_2 && !(bombEntity instanceof BombPlantedEnderpearl)) {
-                    if (!(
-                            this.getBombEntity() instanceof AbstractArrow A && !A.onGround() || getBombEntity() instanceof KnifeEntity KE && !KE.onGround()
-                    )) {
-                        Entity contact = detectContact(this.bombEntity, 0.1);
-                        if (contact != null) {
-                            if (this.currentBombStatus == ARROW_BOMB) {
-                                if (bombEntity instanceof RoundaboutBulletEntity) {
-                                    this.syncBombStatus(BULLET_CONTACT);
-                                }else {
-                                    this.syncBombStatus(ARROW_CONTACT);
-                                }
-                            }
-                            if (this.getBombEntity() instanceof AbstractArrow AR && AR.pickup == AbstractArrow.Pickup.DISALLOWED) {
-                                if (self instanceof Player PL && PL.getAbilities().instabuild) {
-                                    AR.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
-                                }else {
-                                    AR.pickup = AbstractArrow.Pickup.ALLOWED;
-                                }
-                            }
-
-                            if (currentBombStatus == BOMB_ENTITY) {
-                                syncBombStatus(ENTITY_CONTACT);
-                            }
-
-                            setBombEntityAndSync(contact);
-                            this.detonate();
-
-                        }
-                    }
-                }
-            }else if (this.currentBombStatus == BOMB_ITEM) {
-                if(Objects.nonNull(bombPlantedItem) && bombPlantedItem.safeContactTicks <= 0) {
-                    Entity contact = detectContact(bombPlantedItem, 0.2);
-                    if (contact != null) {
-                        bombPlantedItem.defuse();
-                        syncBombStatus(ITEM_CONTACT);
-                        setBombEntityAndSync(contact);
-                        this.detonate();
-                    }
-                }
-            }
-        }
-    }
-
-    @Override
-    public void tickPower(){
-
-        if (mobPlantTicks > 0){ mobPlantTicks--; }
-        if (impaleTicks > 0){ impaleTicks--; }
-
-        if(disabledBTDTicks < 0) {disabledBTDTicks++; }
-        else if (btdTicks >= 0){ btdTicks++; }
-
-        if (!isClient()) {
-            StandEntity SE = this.getStandEntity(this.self);
-
-            if(SE instanceof KillerQueenEntity KQE) {
-                float value = (float)getNormalMaxGuardPoints() * (ClientNetworking.getAppropriateConfig().generalStandSettings.standGuardMultiplier*0.01f);
-
-                KQE.setBubbleShieldActive(
-                        this.getActivePower() == PowerIndex.GUARD && getStandUserSelf().roundabout$getGuardPoints() > value
-                );
-            }
-
-            tickBtdGuard();
-            if (inBitesTheDustMode() && bitesTheDustPlantedEntity != null) {
-                if (bitesTheDustPlantedEntity.getMaxHealth() > getMaxBTDHostHealth()) {
-                    btdDefuseServer();
-                } else if ( self instanceof Player player
-                        && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof KiraPartFourVoice voice && !voice.inTheMiddleOfTalking()) {
-                    Vec3 pos = bitesTheDustPlantedEntity.getPosition(1);
-
-                    if (!MainUtil.genHitbox(bitesTheDustPlantedEntity.level(),
-                            pos.x(), pos.y(), pos.z(), btdRange, btdRange, btdRange).isEmpty()) {
-                        voice.playBtdRange();
-                    }
-                }
-            }
-
-            if (PowerTypes.hasHandsActive(self)) {
-                StandUser userSelf = getStandUserSelf();
-                byte animationType = userSelf.roundabout$getStandAnimation();
-                if (animationType > 0) {
-                    if (animationType == KillerQueenEntity.MOB_PLANT && activePower != PowerIndex.POWER_2 && attackTimeDuring >= -1) {
-                        userSelf.roundabout$setStandAnimation(NONE);
-                    } else if (animationType == StandEntity.ITEM_THROW && attackTimeDuring >= -1) {
-                        userSelf.roundabout$setStandAnimation(NONE);
-                    } else if (animationType == KillerQueenEntity.BLOCK_PLANT && attackTimeDuring >= -1) {
-                        userSelf.roundabout$setStandAnimation(NONE);
-                    } else if (animationType == KillerQueenEntity.DETONATE && attackTimeDuring >= -1) {
-                        userSelf.roundabout$setStandAnimation(NONE);
-                    }
-                }
-            }
-
-            this.detectIfShouldDefuse();
-            this.updateDetonate();
-
-            if (this.SHA != null && !this.SHA.isRemoved()) {
-                if ((this.SHA.shaIsNear() && this.SHA.getHaveToReturn()) || this.SHA.isRemoved() || this.inBitesTheDustMode()) {
-                    int shaCooldown = ClientNetworking.getAppropriateConfig().killerQueenSettings.sheerHeartAttackCooldown;
-
-                    shaCooldown = (int)Math.max(shaCooldown / Math.max(this.SHA.getMaxExplosions() - this.SHA.explosions + 1, 1), 60);
-
-                    if (this.SHA.throwStatus >= 1) { shaCooldown += ClientNetworking.getAppropriateConfig().killerQueenSettings.sheerHeartAttackThrowExtraCooldown; }
-
-                    this.setCooldown(SHA_COOLDOWN, shaCooldown);
-                    if (this.getSelf() instanceof Player P) {
-                        S2CPacketUtil.sendCooldownSyncPacket(P, SHA_COOLDOWN, shaCooldown);
-                    }
-
-                    this.SHA.unsummon();
-                    this.SHA = null;
-                    this.syncShaStatus(SHA_NONE);
-                }
-            }else if (this.currentShaStatus != SHA_NONE){
-                int shaCooldown = ClientNetworking.getAppropriateConfig().killerQueenSettings.sheerHeartAttackCooldown;
-                this.setCooldown(SHA_COOLDOWN, shaCooldown);
-                if (this.getSelf() instanceof Player P) {
-                    S2CPacketUtil.sendCooldownSyncPacket(P, SHA_COOLDOWN, shaCooldown);
-                }
-
-                this.syncShaStatus(SHA_NONE);
-            }
-
-            byte activePower = this.getActivePower();
-
-            this.detectContactActiveBomb();
-        }
-
-        super.tickPower();
-    }
-
-    @Override
-    public void tickPowerEnd() {
-        super.tickPowerEnd();
-        if (!isClient() && this.getSelf().isAlive() && !this.getSelf().isRemoved()) {
-            if (this.getActivePower() == BITES_THE_DUST_CHASE) {
-                if (this.attackTimeDuring >= 70) {
-                    ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.NONE, true);
-                    StandEntity stand = getStandEntity(this.self);
-                    if (Objects.nonNull(stand)) { stand.setFadePercent(100); }
-
-                } else if (this.attackTimeDuring >= 0) {
-                    StandEntity stand = getStandEntity(this.self);
-                    if (Objects.nonNull(stand)) {
-                        AABB BB1 = stand.getBoundingBox();
-                        Vec3 vec3d = this.getSelf().getEyePosition(0);
-                        Vec3 vec3d2 = this.getSelf().getViewVector(0);
-                        Vec3 vec3d3 = vec3d.add(vec3d2.x * 20, vec3d2.y * 20, vec3d2.z * 20);
-                        double mag = 0.06F;
-
-                        moveVec = moveVec.add(
-                                vec3d3.subtract(this.getSelf().position().add(moveVec)).normalize().scale(mag)
-                        );
-                        Vec3 yes = this.getSelf().position().add(moveVec);
-                        double post = stand.position().distanceTo(vec3d3);
-
-                        if (post< 1.5){
-                            stand.setYRot(this.getSelf().getYHeadRot() % 360);
-                            stand.setXRot(this.getSelf().getXRot());
-                        } else {
-                            Direction gdir = ((IGravityEntity)this.self).roundabout$getGravityDirection();
-                            Vec2 grot = new Vec2(getLookAtPlaceYaw(stand,vec3d3),
-                                    getLookAtPlacePitch(stand,vec3d3)
-                            );
-                            grot =  RotationUtil.rotWorldToPlayer(grot,gdir);
-                            stand.setYRot(grot.x);
-                            stand.setXRot(grot.y);
-                        }
-
-                        if (post < 0.4){
-                            stand.setPos(vec3d3);
-                        } else {
-                            stand.setPos(yes);
-                        }
-
-                        if ((stand.isTechnicallyInWall()) ||
-                                stand.position().distanceTo(this.getSelf().position()) > 4.5){ // Maybe configurable distance?
-                            if ( this.attackTimeDuring < 35) {
-                                this.stopSoundsIfNearby(BTD_NOISE, 100, true);
-                            }
-                            ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.NONE, true);
-                            stand.setFadePercent(100);
-                        }
-
-                        AABB BB2 = stand.getBoundingBox();
-                        tryBitesTheDustPlant(stand, BB1, BB2);
-                    }
-                }
-            }
-            else if (inBitesTheDustMode()) {
-                StandEntity stand = this.getStandEntity(this.getSelf());
-
-                if ((bitesTheDustPlantedEntity != null && !bitesTheDustPlantedEntity.isRemoved() && bitesTheDustPlantedEntity.isAlive()
-                        && !((StandUser)bitesTheDustPlantedEntity).roundabout$hasAStand()) && canExecuteMoveWithLevel(getBitesTheDustLevel())
-                        && (canExecuteMoveWithLevel(getBitesTheDustDayLevel()) || currentBombStatus != BITES_THE_DUST_BIGGER)
-                        && PowerTypes.isUsingStand(self)
-                ) {
-                    if (Objects.nonNull(stand) && stand instanceof KillerQueenEntity KQE) {
-                        stand.setFadePercent(30);
-
-                        Vec3 pos = KQE.getBitesTheDustOffset(bitesTheDustPlantedEntity);
-
-                        stand.setPosRaw(pos.x, pos.y, pos.z);
-
-                        stand.setYRot(bitesTheDustPlantedEntity.getYHeadRot() % 360);
-                        stand.setXRot(bitesTheDustPlantedEntity.getXRot());
-                        stand.setYBodyRot(bitesTheDustPlantedEntity.getYHeadRot() % 360);
-                        stand.setYHeadRot(bitesTheDustPlantedEntity.getYHeadRot() % 360);
-                    }
-
-                }else {
-                    this.setPowerNone();
-                    this.btdDefuseServer();
-                }
-
-                //if (disabledBTDTicks >= 0) {
-                    if (this.currentBombStatus == BITES_THE_DUST) {
-                        detectBitedTheDustCombat();
-                    } else if (this.currentBombStatus == BITES_THE_DUST_BIGGER) {
-                        detectBitedTheDustDay();
-                    }
-                //}
-            }
-        }
-    }
-
-    public void detectBitedTheDustCombat() {
-        bitedTheDustInit();
-        int minSecs = ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustCombatMinimunForFullBlow * 20;
-        float multiplier = 1.0f;
-        if (minSecs > 0) {
-            multiplier = 0.2f + 0.8f * (Math.min((float)this.btdTicks / (float)minSecs, 1.0f));
-        }
-
-        if (!bitedTheDust.isEmpty()) {
-            HashSet<Integer> toRemoveFromList = new HashSet<>();
-            for (int id : bitedTheDust.keySet()) {
-                Entity target = this.self.level().getEntity(id);
-
-                if (target != null && target.isAlive() && !target.isRemoved()) {
-                    int timeToDust = bitedTheDust.get(id);
-
-                    if (timeToDust == this.btdTicks) {
-                        if (((StandUser)target).roundabout$getStandPowers() instanceof PowersKingCrimson PKC && PKC.timeEraseActive) {
-                            target = PKC.activeClone;
-                        }
-                        DamageSource dmg = ModDamageTypes.of(target.level(), ModDamageTypes.BITES_THE_DUST, self);
-
-                        if (target instanceof LivingEntity LE && ClientNetworking.getAppropriateConfig().killerQueenSettings.sneakyKilling
-                                && (!LE.hasLineOfSight(this.getSelf()) || LE.distanceTo(self) > 28) && !MainUtil.isBossMob(target)){
-                            dmg = ModDamageTypes.of(target.level(), ModDamageTypes.BITES_THE_DUST, null);;
-                        }
-
-
-                        if (MainUtil.getReducedDamage(target)) {
-                            target.hurt(dmg,
-                                    ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustCombatPlayersDamage * multiplier);
-                        }else {
-                            target.hurt(dmg,
-                                    ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustCombatMobsDamage * multiplier);
-                        }
-
-                        if(!target.isAlive() && !MainUtil.isBossMob(target)){ target.discard(); }
-
-                        ExplosionUtil.explodeEffects(target.getPosition(1), target, getExplosionParticle(), 0.35f);
-                        if (this.self instanceof ServerPlayer pl) {
-                            S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), getExplosionByteSound());
-                        }
-                    }
-                }else {
-                    toRemoveFromList.add(id);
-                }
-            }
-
-            for (int id : toRemoveFromList) {
-                bitedTheDust.remove(id);
-            }
-        }
-    }
-
-    public void detectBitedTheDustDay() {
-        dayBitedTheDustinit();
-        float multiplier = 1.0f;
-
-        multiplier = 0.1f + 0.9f * (Math.min((float)this.btdTicks / (float)1000, 1.0f));
-
-        if (!dayBitedTheDust.isEmpty()) {
-            HashSet<Integer> toRemoveFromList = new HashSet<>();
-            for (int id : dayBitedTheDust.keySet()) {
-                Entity target = this.self.level().getEntity(id);
-
-                if (target != null && target.isAlive() && !target.isRemoved()) {
-                    int timeToDust = dayBitedTheDust.get(id);
-
-                    if (timeToDust == btdTicks) {
-                        DamageSource dmg = ModDamageTypes.of(target.level(), ModDamageTypes.BITES_THE_DUST, self);
-
-                        if (target instanceof LivingEntity LE && ClientNetworking.getAppropriateConfig().killerQueenSettings.sneakyKilling
-                                && (!LE.hasLineOfSight(this.getSelf()) || LE.distanceTo(self) > 28) && !MainUtil.isBossMob(target)){
-                            dmg = ModDamageTypes.of(target.level(), ModDamageTypes.BITES_THE_DUST, null);;
-                        }
-
-                        if ((PowerTypes.isExistentiallyElsewhere(target))) {
-                            if (((StandUser)target).roundabout$getStandPowers() instanceof
-                                    PowersKingCrimson pkc && pkc.timeEraseActive){
-                                target = pkc.activeClone;
-                            } else {
-                                //target = null;
-                            }
-                        }
-
-                        if(target != null) {
-                            if (MainUtil.getReducedDamage(target)) {
-                                target.hurt(dmg,
-                                        multiplier * ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustDayPlayersDamage);
-                            } else {
-                                target.hurt(dmg,
-                                        multiplier * ClientNetworking.getAppropriateConfig().killerQueenSettings.bitesTheDustDayMobsDamage);
-                            }
-
-                            ExplosionUtil.explodeEffects(target.getPosition(1), target, getExplosionParticle(), 0.35f);
-                            if(!target.isAlive() && !MainUtil.isBossMob(target)){ target.discard(); }
-
-                            if (this.self instanceof ServerPlayer pl) {
-                                S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), getExplosionByteSound());
-                            }
-                        }
-                    }
-                }else {
-                    toRemoveFromList.add(id);
-                }
-            }
-
-            for (int id : toRemoveFromList) { bitedTheDust.remove(id); }
-        }
-    }
-
-    public Entity detectContact(Entity bomb, double inflate) {
-        double distRecord = -1.0;
-        Entity blowTarget = null;
-
-        AABB wallBox = bomb.getBoundingBox().inflate(inflate);
-
-        for (LivingEntity entity : bomb.level().getEntitiesOfClass(
-                LivingEntity.class, wallBox)) {
-
-            if (entity.equals(this.self) || entity.equals(bomb)
-                    || (entity instanceof StandEntity) || !entity.isAlive() || entity.isDeadOrDying()
-                    || PowerTypes.isInADifferentExistence(entity, bomb)
-                    || entity.isAlliedTo(self) || (((entity instanceof TamableAnimal TA) && (TA.getOwner() == self))
-            )
-            ) {
-                continue;
-            }
-
-            double dist = MainUtil.cheapDistanceTo(
-                    bomb.getX(),
-                    bomb.getY(),
-                    bomb.getZ(),
-                    entity.getX(),
-                    entity.getY(),
-                    entity.getZ()
-            );
-
-            if (distRecord == -1 || dist < distRecord) {
-                blowTarget = entity;
-                distRecord = dist;
-            }
-        }
-
-        return blowTarget;
+    public boolean inBitesTheDustMode() {
+        return this.currentBombStatus == BITES_THE_DUST || this.currentBombStatus == BITES_THE_DUST_BIGGER;
     }
 
 
-    // sound related stuff
-
-    @Override
-    public void playBarrageCrySound(){
-        if (!this.self.level().isClientSide()) {
-            if (this.self instanceof Player pe && ((IPlayerEntity)pe).roundabout$getVoiceData() instanceof KiraPartFourVoice JV) {
-                if (Math.random() > 0.7) {
-                    JV.playSoundIfPossible(ModSounds.KIRA4_KOICHI_1_EVENT, 42, 1, 2);
-                }
-            }
-        }
-        super.playBarrageCrySound();
-    }
-
-    @Override
-    public byte chooseBarrageSound(){ return SoundIndex.BARRAGE_CRY_SOUND;}
-
-    @Override
-    public void playSummonSound() {
-        if (this.self.isCrouching() || hasHandsOut()){
-            return;
-        }
-
-        if (this.self instanceof Player pe && ((IPlayerEntity)pe).roundabout$getVoiceData() instanceof KiraPartFourVoice JV ){
-            JV.playSummon();
-        }
-        playStandUserOnlySoundsIfNearby(this.getSummonSound(), 10, false,false);
-    }
-
-    @Override
-    protected Byte getSummonSound() {
-        return SoundIndex.SUMMON_SOUND;
-    }
-
-    protected SoundEvent getDetonateSound() {
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-        if (skn == KillerQueenEntity.MINESWEEPER) { return ModSounds.KQ_MINESWEEPER_DETONATE_EVENT; }
-
-        return ModSounds.KILLER_QUEEN_DETONATE_EVENT;
-    }
-
-
-    protected byte getBitesTheDustCombatByte() {
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-        if (skn == KillerQueenEntity.MINESWEEPER) { return SoundIndex.BITES_THE_DUST_MINESWEEPER; }
-
-        return SoundIndex.BITES_THE_DUST_COMBAT;
-    }
-
-    protected byte getBitesTheDustDayByte() {
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-        if (skn == KillerQueenEntity.MINESWEEPER) { return SoundIndex.BITES_THE_DUST_MINESWEEPER; }
-
-        return SoundIndex.BITES_THE_DUST_DAY;
-    }
-
-    protected SoundEvent getBitesTheDustNoiseSound() {
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-        if (skn == KillerQueenEntity.MINESWEEPER) {
-            return ModSounds.KQ_MINESWEEPER_BTD_NOISE_EVENT;
-        }
-        if (skn == SAMURAI || skn == SPIRIT) {
-            return ModSounds.KQ_SAMURAI_BTD_NOISE_EVENT;
-        }
-
-        return ModSounds.KILLER_QUEEN_BTD_NOISE_EVENT;
-    }
-
-    protected SoundEvent getBitesTheDustPlantSound() {
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-        if (skn == KillerQueenEntity.MINESWEEPER) {
-            return ModSounds.KQ_MINESWEEPER_BTD_PLANT_EVENT;
-        }
-        return ModSounds.KILLER_QUEEN_BTD_PLANTED_EVENT;
-    }
-
-    @Override
-    public SoundEvent getPunchLandSound() {
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-        if (skn == KillerQueenEntity.MINESWEEPER) {
-            return ModSounds.KQ_MINESWEEPER_PUNCH_1_EVENT;
-        }
-        return ModSounds.KILLER_QUEEN_PUNCH_1_EVENT;
-    }
-
-    @Override
-    public SoundEvent getPunchLandLastSound() {
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-        if (skn == KillerQueenEntity.MINESWEEPER) {
-            return ModSounds.KQ_MINESWEEPER_BTD_PLANT_EVENT;
-        }
-        return ModSounds.KILLER_QUEEN_PUNCH_2_EVENT;
-    }
-
-    protected SoundEvent getHeavyPunchSound() {
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-        if (skn == KillerQueenEntity.MINESWEEPER) {
-            return ModSounds.KQ_MINESWEEPER_HEAVY_PUNCH_EVENT;
-        }
-        if (skn == SAMURAI || skn == SPIRIT) {
-            return ModSounds.KQ_SAMURAI_SLASH_EVENT;
-        }
-        return ModSounds.KILLER_QUEEN_HEAVY_PUNCH_EVENT;
-    }
-
-    protected SoundEvent getKickSound() {
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-        if (skn == KillerQueenEntity.MINESWEEPER) {
-            return ModSounds.KQ_MINESWEEPER_KICK_EVENT;
-        }
-        return ModSounds.KILLER_QUEEN_PUNCH_EVENT;
-    }
-
-    protected SoundEvent getShibaSound() {
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-        if (skn == KillerQueenEntity.MINESWEEPER) {
-            return ModSounds.KQ_MINESWEEPER_SHIBA_EVENT;
-        }
-        return ModSounds.KILLER_QUEEN_SHIBA_EVENT;
-    }
-
-    protected SoundEvent getShibabaSound() {
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-        if (skn == KillerQueenEntity.MINESWEEPER) {
-            return ModSounds.KQ_MINESWEEPER_SHIBABA_EVENT;
-        }
-        return ModSounds.KILLER_QUEEN_SHIBABA_EVENT;
-    }
-
-    protected SoundEvent getBarrageSound() {
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-        if (skn == KillerQueenEntity.MINESWEEPER) {
-            return ModSounds.KQ_MINESWEEPER_BARRAGE_EVENT;
-        }
-        return ModSounds.KILLER_QUEEN_BARRAGE_EVENT;
-    }
-
-    protected SoundEvent getKocchiWoMiro() {
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-        if (skn == KillerQueenEntity.MINESWEEPER) {
-            return ModSounds.KILLER_QUEEN_SHA_ALT_KOCCHI_EVENT;
-        }
-        if (skn == SAMURAI || skn == SPIRIT) {
-            return ModSounds.KQ_SAMURAI_TEAPOT_EVENT;
-        }
-        return ModSounds.KILLER_QUEEN_SHA_KOCCHI_EVENT;
-    }
-
-    protected SoundEvent getBubbleLaunchSound() {
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-        if (skn == KillerQueenEntity.MINESWEEPER) {
-            return ModSounds.KQ_MINESWEEPER_AIRBUBBLE_SEND_EVENT;
-        }
-        return ModSounds.KILLER_QUEEN_BUBBLE_LAUNCH_EVENT;
-    }
-
-    public byte getExplosionByteSound() {
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-        if (skn == KillerQueenEntity.MINESWEEPER) {
-            return MINESWEEPER_EXPLOSION;
-        }else if (skn == KillerQueenEntity.CREEPER) {
-            return CREEPER_EXPLOSION;
-        }
-
-        float rnd = (float) Math.random();
-
-        return BASE_EXPLOSION;
-    }
-
-
-    @Override
-    public void playBarrageEndNoise(float mod, Entity entity) {
-        if (!this.self.level().isClientSide()) {
-            playSoundIfPossible(self.level(), null, this.self.blockPosition(), ModSounds.KILLER_QUEEN_HEAVY_PUNCH_EVENT, SoundSource.PLAYERS, 0.90F + mod, 1F);
-        }
-    }
-
-    @Override
-    public void playBarrageNoise(int hitNumber, Entity entity) {
-        if (!this.self.level().isClientSide()) {
-            if (hitNumber % 4 == 0)
-                playSoundIfPossible(self.level(), null, this.self.blockPosition(), ModSounds.KILLER_QUEEN_BARRAGE_HIT_EVENT, SoundSource.PLAYERS, 0.5F, 1/*(float) (0.9 + (Math.random() * 0.25))*/);
-        }
-    }
-
-    public SoundEvent getExplosionSoundFromByte(byte value) {
-        switch (value) {
-            case MINESWEEPER_EXPLOSION -> {
-                return ModSounds.KQ_MINESWEEPER_EXPLOSION_EVENT;
-            }
-            case CREEPER_EXPLOSION -> {
-                return SoundEvents.GENERIC_EXPLODE;
-            }
-            case BASE_EXPLOSION -> {
-                return ModSounds.KILLER_QUEEN_EXPLOSION_EVENT;
-            }
-        }
-
-        return ModSounds.KILLER_QUEEN_EXPLOSION_EVENT;
-    }
-
-    public SoundEvent getExplosionSound() {
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-        if (skn == KillerQueenEntity.MINESWEEPER) {
-            return ModSounds.KQ_MINESWEEPER_EXPLOSION_EVENT;
-        }else if (skn == KillerQueenEntity.CREEPER) {
-            return SoundEvents.GENERIC_EXPLODE;
-        }
-
-        return ModSounds.KILLER_QUEEN_EXPLOSION_EVENT;
-    }
-
-    public SimpleParticleType getExplosionParticle() {
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-        if (skn == KillerQueenEntity.CREEPER) {
-            return ParticleTypes.EXPLOSION;
-            //return ModParticles.SMALL_EXPLOSION;
-        }
-        return ModParticles.KILLER_QUEEN_EXPLOSION;
-    }
-
-    @Override
-    public byte getSoundCancelingGroupByte(byte soundChoice) {
-        if (soundChoice == BTD_NOISE) { return BTD_NOISE; }
-        if (soundChoice == BTD_PLANT) { return BTD_PLANT; }
-        if (soundChoice == SoundIndex.BITES_THE_DUST_COMBAT) { return SoundIndex.BITES_THE_DUST_COMBAT; }
-        if (soundChoice == SoundIndex.BARRAGE_CRY_SOUND) { return SoundIndex.BARRAGE_SOUND_GROUP; }
-        if (soundChoice == AIRBUBBLE) { return AIRBUBBLE; }
-        if (soundChoice == BTD_DAY_WINDUP || soundChoice == BTD_DAY_WINDUP_LINE) {
-            return BTD_DAY_WINDUP;
-        }
-        if (soundChoice == MOB_PLANT_WINDUP) return MOB_PLANT_WINDUP;
-
-        return super.getSoundCancelingGroupByte(soundChoice);
-    }
-
-    @Override
-    public float getSoundVolumeFromByte(byte soundChoice){
-        byte skin = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-        boolean samurai = skin == SAMURAI || skin == SPIRIT;
-
-        if (soundChoice == SHIBA || soundChoice == SHIBABA) {
-            return 0.74f;
-        }
-        if (soundChoice == BUBBLE_TARGET) { return 0.3f; }
-
-        if (soundChoice >= MINESWEEPER_EXPLOSION && soundChoice <= BASE_EXPLOSION) {
-            return 0.2f + 0.3f * bombSize;
-        }
-
-        if (soundChoice == BLOCK_PLANT) {
-
-            return samurai ? 0.7f : 0.55f;
-        }
-        if (samurai && soundChoice == SoundIndex.SUMMON_SOUND) {
-            return 0.8f;
-        }
-
-        if (soundChoice == MOB_PLANT) {
-            return  1.45f;
-        }
-        if (soundChoice == MOB_PLANT_WINDUP) {
-            return 0.8f;
-        }
-        if (soundChoice == BTD_DAY_WINDUP_LINE) {
-            //return 0.9f;
-        }
-
-        return super.getSoundVolumeFromByte(soundChoice);
-    }
-
-    @Override
-    public float getSoundPitchFromByte(byte soundChoice){
-        if (soundChoice == SUMMON_ARMS) {
-            return 1.6F;
-        }else if (soundChoice == BUBBLE_TARGET) {
-            return (float)(1.1+Math.random()*0.2);
-        }else if (soundChoice == BLOCK_PLANT) {
-            return (float) (0.95 + Math.random() * 0.1);
-        }
-
-        return super.getSoundPitchFromByte(soundChoice);
-    }
-
-    @Override
-    public SoundEvent getSoundFromByte(byte soundChoice){
-        byte skin = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-
-        boolean samurai = skin == SAMURAI || skin == SPIRIT;
-
-        if (soundChoice == SoundIndex.BARRAGE_CRY_SOUND) {
-           return getBarrageSound();
-        }else if (soundChoice == SoundIndex.SUMMON_SOUND) {
-            if (samurai) {
-               return ModSounds.KQ_SAMURAI_SUMMON_EVENT;
-            }else if (skin == DEADLY || skin == NIGHTMARE) {
-               return ModSounds.KILLER_QUEEN_SUMMON_DARK_EVENT;
-            } else if (skin == CREEPER) {
-               return ModSounds.CREEPER_QUEEN_SUMMON_EVENT;
-            } else if (skin == MINESWEEPER) {
-               return ModSounds.KQ_MINESWEEPER_START_EVENT;
-            }else {
-               return ModSounds.KILLER_QUEEN_SUMMON_EVENT;
-            }
-       }else if (soundChoice == DETONATE_NOISE) {
-    	   return getDetonateSound();
-       }else if (soundChoice == IMPALE_NOISE) {
-           return ModSounds.IMPALE_CHARGE_EVENT;
-       }else if (soundChoice == SHEER_HEART_ATTACK) {
-           return ModSounds.KILLER_QUEEN_SHA_SUMMON_EVENT;
-       }else if (soundChoice == SHIBA) {
-            return getShibaSound();
-       }else if (soundChoice == SHIBABA) {
-            return getShibabaSound();
-       }else if (soundChoice == AIRBUBBLE) {
-           return getBubbleLaunchSound();
-       }else if (soundChoice == BTD_NOISE) {
-            return getBitesTheDustNoiseSound();
-        }else if (soundChoice == BTD_PLANT) {
-            return getBitesTheDustPlantSound();
-        }else if (soundChoice == BUBBLE_TARGET) {
-            return ModSounds.JUSTICE_SELECT_EVENT;
-        }else if (soundChoice == SUMMON_ARMS) {
-            return ModSounds.SUMMON_SOUND_EVENT;
-        }else if (soundChoice >= MINESWEEPER_EXPLOSION && soundChoice <= BASE_EXPLOSION) {
-            return getExplosionSoundFromByte(soundChoice);
-        }else if (soundChoice == MOB_PLANT) {
-            if (samurai) {
-                return ModSounds.KQ_SAMURAI_MOB_PLANT_EVENT;
-            }
-
-            return ModSounds.KQ_MOB_PLANT_EVENT;
-        }else if (soundChoice == BLOCK_PLANT) {
-            if (samurai) {
-                return ModSounds.KQ_SAMURAI_BLOCK_PLANT_EVENT;
-            }
-
-            return ModSounds.KQ_BLOCK_PLANT_EVENT;
-        }else if (soundChoice == MOB_PLANT_WINDUP) {
-            return ModSounds.KQ_PLANT_WINDUP_EVENT;
-        }else if (soundChoice == BTD_DAY_WINDUP) {
-            return ModSounds.KQ_BTD_WINDUP_EVENT;
-        }else if (soundChoice == BTD_DAY_WINDUP_LINE) {
-            return ModSounds.KQ_BTD_WINDUP_LINE_EVENT;
-        }
-
-
-        return super.getSoundFromByte(soundChoice);
-    }
-
-    // hightlights entity things :0
-    public boolean highlightsEntity(Entity ent,Player player){
-        if (MainUtil.getEntityIsTrulyInvisible(ent) || (ent instanceof LivingEntity LE
-                && LE.getEffect(MobEffects.INVISIBILITY) != null)) {
-            return false;
-        }
-
-        if (inBitesTheDustMode() && bitesTheDustPlantedEntity != null) {
-            if (isAffectedByBitesTheDust(ent) && self != ent
-                    && ent.distanceTo(bitesTheDustPlantedEntity) < btdRange && bitesTheDustPlantedEntity != ent) {
-                LivingEntity LE = (LivingEntity) ent;
-
-                return LE.hasLineOfSight(bitesTheDustPlantedEntity) && player.hasLineOfSight(LE) && PowerTypes.isExistentiallyElsewhereTogether(LE, this.self);
-
-            }
-        }
-
-        if (ent == this.SHA) { return this.SHA.getHaveToReturn() || this.SHA.getReturnStatus(); }
-
-        if (this.getSelf().hasLineOfSight(ent)) {
-
-            if (isEntityBomb(currentBombStatus) && this.getBombEntity() != null) {
-                if ((PowerTypes.isErasingTime(this.getBombEntity()))) {
-                    if (((StandUser)this.getBombEntity()).roundabout$getStandPowers() instanceof
-                            PowersKingCrimson pkc){
-                        return this.getBombEntity() == pkc.activeClone;
-                    }
-                } else { return ent == this.getBombEntity() && PowerTypes.isExistentiallyElsewhereTogether(ent, self); }
-            }
-            boolean shouldRenderBubbleTarget = (currentBombStatus == BOMB_BUBBLE && this.isGuarding() && this.bombBubble != null && !bombBubble.isRemoved())
-                    || this.activePower == PowerIndex.POWER_2_BLOCK;
-
-            if (shouldRenderBubbleTarget) {
-                Entity target = MainUtil.getTargetEntity(this.self, 40);
-                if (this.canBubbleTarget(target)) {
-                    return ent == target && !(ent instanceof StandEntity);
-                }
-            }
-
-            Entity targetBuffer = entityTargetBuffer;
-
-            if ((PowerTypes.isExistentiallyElsewhere(targetBuffer))) {
-                if (((StandUser) targetBuffer).roundabout$getStandPowers() instanceof
-                        PowersKingCrimson pkc && pkc.timeEraseActive) {
-                    targetBuffer = pkc.activeClone;
-                }else {
-                    targetBuffer = null;
-                }
-            }
-
-            return (ent == targetBuffer && ent.isAlive() && !(ent instanceof StandEntity) && shouldRenderBubbleTarget
-                    || (this.bombBubble != null && this.bombBubble.getTarget() == ent && this.bombBubble.getTarget().isAlive()));
-        }
-        return false;
-    }
-
-    @Override
-    public int highlightsEntityColor(Entity ent, Player player){
-        if (inBitesTheDustMode()) { return 0x1c1e45; }
-
-        if (ent == this.SHA) { return 0xffffff; }
-        if(isEntityBomb(currentBombStatus)) {
-            if (this.getBombEntity() != null && ent == this.getBombEntity()) {
-                if (this.getSelf().hasLineOfSight(ent)) { return 16150472; }
-            }
-        }
-
-        Entity targetBuffer = entityTargetBuffer;
-
-        if ((PowerTypes.isExistentiallyElsewhere(targetBuffer))) {
-            if (((StandUser) targetBuffer).roundabout$getStandPowers() instanceof
-                    PowersKingCrimson pkc && pkc.timeEraseActive) {
-                targetBuffer = pkc.activeClone;
-            }else {
-                targetBuffer = null;
-            }
-        }
-
-        if (targetBuffer == ent || (this.bombBubble != null
-                && this.bombBubble.getTarget() == ent)) {
-            return 0x6e44b3;
-        }
-
-        if (this.currentBombStatus == BOMB_BUBBLE || this.activePower == PowerIndex.POWER_2_BLOCK) {
-            return 0xffffff;
-        }
-
-        return super.highlightsEntityColor(ent, player);
-    }
-
-    public boolean shouldRenderIconEntity(LivingEntity LE) {
-        if (LE != null && LE.getId() != this.getSelf().getId()) {
-            if (this.getSelf() instanceof Player && this.getSelf().distanceToSqr(LE) <= 1024
-                    && bitesTheDustPlantedEntity != null && isAffectedByBitesTheDust(LE)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public void renderIconEntity(LivingEntity LE, PoseStack matrixStack, MultiBufferSource bufferSource) {
-        Minecraft mc = Minecraft.getInstance();
-        if (LE.getId() == bitesTheDustPlantedEntity.getId()) {
-            BitesTheDustIndicatorRenderer.renderHost(LE, matrixStack, bufferSource, mc.getEntityRenderDispatcher());
-        }else {
-            BitesTheDustIndicatorRenderer.renderTarget(LE, matrixStack, bufferSource, mc.getEntityRenderDispatcher());
-        }
-    }
-
-    // more GUI things
-
-
-    @Override
-    public List<AbilityIconInstance> drawGUIIcons(GuiGraphics context, float delta, int mouseX, int mouseY, int leftPos, int topPos, byte level, boolean bypas){
-        List<AbilityIconInstance> $$1 = Lists.newArrayList();
-
-        int startPos = -8;
-
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+20 + startPos,topPos+80,0, "ability.roundabout.punch",
-                "instruction.roundabout.press_attack", StandIcons.KILLER_QUEEN_PUNCH,0,level,bypas));
-        if (canUseStrayCat() && canExecuteMoveWithLevel(getStrayCatShieldLevel())) {
-            $$1.add(drawSingleGUIIcon(context, 18, leftPos+20 + startPos, topPos + 99, getStrayCatShieldLevel(), "ability.roundabout.kq_guard_bubble",
-                    "instruction.roundabout.hold_block", StandIcons.KILLER_QUEEN_GUARD_BUBBLES, 0, level, bypas));
-        }else {
-            $$1.add(drawSingleGUIIcon(context, 18, leftPos + 20 + startPos, topPos + 99, 0, "ability.roundabout.guard",
-                    "instruction.roundabout.hold_block", StandIcons.KILLER_QUEEN_GUARD, 0, level, bypas));
-        }
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+20 + startPos,topPos+118,0, "ability.roundabout.kq_fast_kick",
-                "instruction.roundabout.hold_attack_crouch", StandIcons.KILLER_QUEEN_FAST_KICK,0,level,bypas));
-        //$$1.add(drawSingleGUIIcon(context,18,leftPos+20 + startPos,topPos+118,0, "ability.roundabout.barrage",
-        //        "instruction.roundabout.barrage", StandIcons.KILLER_QUEEN_BARRAGE,0,level,bypas));
-
-
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+39 + startPos,topPos+80,0, "ability.roundabout.barrage",
-                "instruction.roundabout.barrage", StandIcons.KILLER_QUEEN_BARRAGE,0,level,bypas));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+ 39 +startPos,topPos+99,getImpaleLevel(), "ability.roundabout.impale",
-                "instruction.roundabout.press_skill_crouch", StandIcons.KILLER_QUEEN_IMPALE,1,level,bypas));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+ 39 +startPos,topPos+118,0, "ability.roundabout.mining",
-                "instruction.roundabout.hold_attack", StandIcons.KILLER_QUEEN_MINING,0,level,bypas));
-
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+58 + startPos,topPos+80,0, "ability.roundabout.dodge",
-                "instruction.roundabout.press_skill", StandIcons.DODGE,3,level,bypas));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+58 + startPos,topPos+99,0, "ability.roundabout.vault",
-                "instruction.roundabout.press_skill_air", StandIcons.KILLER_QUEEN_VAULT,3,level,bypas));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+ 58 +startPos,topPos+118,getImpaleLevel(), "ability.roundabout.kq_arms_mode",
-                "instruction.roundabout.press_skill_crouch", StandIcons.KILLER_QUEEN_HANDS_ACTIVE,4,level,bypas));
-
-
-
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+77 + startPos,topPos+80,0, "ability.roundabout.kq_detonate",
-                "instruction.roundabout.press_skill", StandIcons.KILLER_QUEEN_BOMB_DETONATE,2,level,bypas));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+77 + startPos,topPos+99,0, "ability.roundabout.kq_defuse",
-                "instruction.roundabout.press_skill", StandIcons.KILLER_QUEEN_BOMB_DEFUSE,1,level,bypas));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+77 + startPos,topPos+118, 0, "ability.roundabout.kq_config",
-                "instruction.roundabout.press_skill_block", StandIcons.KILLER_QUEEN_BOMB_SETIINGS,1,level,bypas));
-
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+96 + startPos,topPos+80,0, "ability.roundabout.kq_bomb_mob",
-                "instruction.roundabout.press_skill", StandIcons.KILLER_QUEEN_PLANT_BOMB_MOB,1,level,bypas));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+96 + startPos,topPos+99,0, "ability.roundabout.kq_bomb_block",
-                "instruction.roundabout.press_skill", StandIcons.KILLER_QUEEN_PLANT_BOMB_BLOCK,2,level,bypas));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+96 + startPos,topPos+118, 0, "ability.roundabout.kq_bomb_item",
-                "instruction.roundabout.press_skill_crouch", StandIcons.KILLER_QUEEN_PLANT_BOMB_ITEM,2,level,bypas));
-
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+115 + startPos,topPos+80, getSheerHeartAttackLevel(), "ability.roundabout.kq_sha_summon",
-                "instruction.roundabout.press_skill_crouch", StandIcons.KILLER_QUEEN_SHA_SUMMON,3,level,bypas));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+115 + startPos,topPos+99,getSheerHeartAttackLevel(), "ability.roundabout.kq_sha_throw",
-                "instruction.roundabout.press_skill_block", StandIcons.KILLER_QUEEN_SHA_THROW,3,level,bypas));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+115 + startPos,topPos+118, getSheerHeartAttackLevel(), "ability.roundabout.sha_mining",
-                "instruction.roundabout.press_block", StandIcons.KILLER_QUEEN_SHA_MINE,0,level, bypas));
-
-        if (canBitesTheDust()) {
-            $$1.add(drawSingleGUIIcon(context,18,leftPos+134 + startPos,topPos+80, getBitesTheDustLevel(), "ability.roundabout.kq_btd_mode",
-                    "instruction.roundabout.press_skill", StandIcons.KILLER_QUEEN_BTD_ACTIVATE,4,level,bypas));
-            $$1.add(drawSingleGUIIcon(context,18,leftPos+134 + startPos,topPos+99, getBitesTheDustLevel(), "ability.roundabout.kq_btd_combat",
-                    "instruction.roundabout.press_skill_btd_mode", StandIcons.KILLER_QUEEN_BTD_COMBAT,2,level,bypas));
-            $$1.add(drawSingleGUIIcon(context,18,leftPos+134 + startPos,topPos+118, getBitesTheDustDayLevel(), "ability.roundabout.kq_btd_day",
-                    "instruction.roundabout.press_skill_btd_mode", StandIcons.KILLER_QUEEN_BTD_DAY,1,level,bypas));
-            $$1.add(drawSingleGUIIcon(context,18,leftPos+153 + startPos,topPos+118, getBitesTheDustLevel(), "ability.roundabout.kq_btd_defuse",
-                    "instruction.roundabout.press_skill_btd_mode", StandIcons.KILLER_QUEEN_BTD_DEACTIVATE,4,level,bypas));
-        }else {
-            $$1.add(drawSingleGUIIcon(context,18,leftPos+134 + startPos,topPos+80, getBitesTheDustLevel(), "ability.roundabout.obtain_btd",
-                    "instruction.roundabout.stand_arrow", StandIcons.KILLER_QUEEN_OBTAIN_BTD,0,level, bypas));
-        }
-
-        if (canUseStrayCat()) {
-            $$1.add(drawSingleGUIIcon(context, 18, leftPos + 153 + startPos, topPos + 80, getStrayCatLevel(), "ability.roundabout.kq_bomb_bubble",
-                    "instruction.roundabout.press_skill_block", StandIcons.KILLER_QUEEN_BUBBLE_LAUNCH, 2, level, bypas));
-            $$1.add(drawSingleGUIIcon(context,18,leftPos + 153 + startPos,topPos + 99, getStrayCatLevel(), "ability.roundabout.kq_bomb_bubble_redirect",
-                    "instruction.roundabout.press_skill_block", StandIcons.KILLER_QUEEN_BUBBLE_REDIRECT,2,level,bypas));
-        }else {
-            $$1.add(drawSingleGUIIcon(context,18,leftPos + 153 + startPos,topPos+80, getStrayCatLevel(), "ability.roundabout.add_stray_cat",
-                    "instruction.roundabout.press_skill", StandIcons.KILLER_QUEEN_ADD_STRAY_CAT,1,level, bypas));
-        }
-
-
-        return $$1;
-    }
-
-    @Override
-    public boolean replaceHudActively() {
-        return (this.SHA != null && (this.SHA.getReturnStatus() || this.SHA.getHaveToReturn()) && this.isHoldingSneak()) || inBitesTheDustMode();
-    }
-
-    @Override
-    public void getReplacementHUD(GuiGraphics context, Player cameraPlayer, int screenWidth, int screenHeight, int x,
-                                  boolean removeNum) {
-        if (inBitesTheDustMode()) {
-            StandHudRender.renderBitesTheDustTimer(context, Minecraft.getInstance(), screenWidth, screenHeight, x,
-                    btdTicks + disabledBTDTicks, Math.max(this.btdTicksMax, btdTicks), this);
-        }else if (this.SHA != null && !this.SHA.isRemoved()) {
-            double distance = SHA.distanceTo(getSelf());
-            StandHudRender.renderNumberHUD(context, Minecraft.getInstance(), screenWidth, screenHeight, x, distance, 100, StandIcons.JOJO_ICONS_3, 0, 10, 0x718cc0);
-        }
-    }
-    @Override
-    public void renderAttackHud(GuiGraphics context, Player playerEntity,
-                                int scaledWidth, int scaledHeight, int ticks, int vehicleHeartCount,
-                                float flashAlpha, float otherFlashAlpha) {
-
-        if (inBitesTheDustMode()) { return; }
-
-        boolean standOn = PowerTypes.hasStandActive(playerEntity);
-        int j = scaledHeight / 2 - 7 - 4;
-        int k = scaledWidth / 2 - 8;
-        if (standOn && this.getActivePower() == ITEM_HOLDING) {
-            context.blit(StandIcons.JOJO_ICONS, k, j, 193, 6, 15, 6);
-        }
-
-        if (standOn && this.getActivePower() == ITEM_CHARGE) {
-            int ClashTime = Math.min(15, Math.round(((float) attackTimeDuring / getArrowThrowChargeMax()) * 15));
-            context.blit(StandIcons.JOJO_ICONS, k, j, 193, 6, 15, 6);
-            if (ClashTime == 15) {
-                context.blit(StandIcons.JOJO_ICONS, k, j, 193, 24, ClashTime, 6);
-            }else {
-                context.blit(StandIcons.JOJO_ICONS, k, j, 193, 18, ClashTime, 6);
-            }
-        }else if (standOn && this.getActivePower() == PowerIndex.SNEAK_ATTACK_CHARGE) {
-            int ClashTime = Math.min(15, Math.round(((float) attackTimeDuring / getMaxKickTime()) * 15));
-            context.blit(StandIcons.JOJO_ICONS, k, j, 193, 6, 15, 6);
-            context.blit(StandIcons.JOJO_ICONS, k, j, 193, 30, ClashTime, 6);
-        } else if (this.getActivePower() == PowerIndex.POWER_1_SNEAK){
-            Entity TE = this.getTargetEntity(playerEntity, impaleRange);
-            if (TE != null) {
-                context.blit(StandIcons.JOJO_ICONS, k, j, 193, 0, 15, 6);
-            }
-        } else if (this.getActivePower() == PowerIndex.POWER_2){
-            Entity TE = this.getTargetEntity(playerEntity, getRange(mobPlantRange));
-            context.blit(StandIcons.JOJO_ICONS, k, j, 193, 0, 15, 6);
-
-            int ClashTime = Math.min(15, Math.round(((float) attackTimeDuring / getMobPlantWindup()) * 15));
-
-            if (TE != null) {
-                context.blit(StandIcons.JOJO_ICONS, k, j, 193, 30, ClashTime, 6);
-            } else {
-                context.blit(StandIcons.JOJO_ICONS, k, j, 193, 18, ClashTime, 6);
-            }
-
-        }  else {
-        	super.renderAttackHud(context, playerEntity,
-                    scaledWidth, scaledHeight, ticks, vehicleHeartCount,
-                    flashAlpha, otherFlashAlpha);
-        }
-    }
-
-    @Override public Component getSkinName(byte skinId) {
-
-    	switch (skinId)
-        {
-            case KillerQueenEntity.PART_4 -> {return Component.translatable("skins.roundabout.killer_queen.anime");}
-            case KillerQueenEntity.GOGO -> {return Component.translatable("skins.roundabout.killer_queen.agogo");}
-            case KillerQueenEntity.MANGA -> {return Component.translatable("skins.roundabout.killer_queen.manga");}
-            case KillerQueenEntity.UMBRA -> {return Component.translatable("skins.roundabout.killer_queen.umbra");}
-            case KillerQueenEntity.ARTWORK -> {return Component.translatable("skins.roundabout.killer_queen.artwork");}
-            case KillerQueenEntity.CRACKED -> {return Component.translatable("skins.roundabout.killer_queen.cracked");}
-            case KillerQueenEntity.CREEPER -> {return Component.translatable("skins.roundabout.killer_queen.creeper");}
-            case KillerQueenEntity.STRAY -> {return Component.translatable("skins.roundabout.killer_queen.stray");}
-            case KillerQueenEntity.NIGHTMARE -> {return Component.translatable("skins.roundabout.killer_queen.nightmare");}
-            case KillerQueenEntity.LIMBUSMORTIS -> {return Component.translatable("skins.roundabout.killer_queen.mortis");}
-            case KillerQueenEntity.JOJOLION -> {return Component.translatable("skins.roundabout.killer_queen.jojolion");}
-            case KillerQueenEntity.GUNPOWDER -> {return Component.translatable("skins.roundabout.killer_queen.gunpowder");}
-            case KillerQueenEntity.FINAL -> {return Component.translatable("skins.roundabout.killer_queen.final");}
-            case KillerQueenEntity.DEADLY -> {return Component.translatable("skins.roundabout.killer_queen.deadly");}
-            case KillerQueenEntity.YELLOW -> {return Component.translatable("skins.roundabout.killer_queen.yellow");}
-            case KillerQueenEntity.TAMA -> {return Component.translatable("skins.roundabout.killer_queen.tama");}
-            case KillerQueenEntity.MINESWEEPER -> {return Component.translatable("skins.roundabout.killer_queen.minesweeper");}
-            case KillerQueenEntity.NOTW -> {return Component.translatable("skins.roundabout.killer_queen.notw");}
-            case KillerQueenEntity.MEMENTO -> {return Component.translatable("skins.roundabout.killer_queen.memento");}
-            case KillerQueenEntity.STARDUST -> {return Component.translatable("skins.roundabout.killer_queen.stardust");}
-            case KillerQueenEntity.MINUET -> {return Component.translatable("skins.roundabout.killer_queen.minuet");}
-            case KillerQueenEntity.BROWN -> {return Component.translatable("skins.roundabout.killer_queen.brown");}
-            case KillerQueenEntity.GREY -> {return Component.translatable("skins.roundabout.killer_queen.grey");}
-            case KillerQueenEntity.SAMURAI -> {return Component.translatable("skins.roundabout.killer_queen.samurai");}
-            case KillerQueenEntity.SPIRIT -> {return Component.translatable("skins.roundabout.killer_queen.spirit");}
-            case KillerQueenEntity.BETA -> {return Component.translatable("skins.roundabout.killer_queen.beta");}
-            case KillerQueenEntity.WEAKNESS -> {return Component.translatable("skins.roundabout.killer_queen.weakness");}
-        }
-        return Component.translatable("skins.roundabout.killer_queen.anime");
-    }
-
-    public byte getBubbleSkin() {
-
-        switch (this.getStandUserSelf().roundabout$getStandSkin())
-        {
-            case KillerQueenEntity.MANGA, KillerQueenEntity.NOTW,
-                 KillerQueenEntity.GOGO, KillerQueenEntity.CREEPER -> {return 1;} // Green
-            case KillerQueenEntity.LIMBUSMORTIS, KillerQueenEntity.GREY,
-                 KillerQueenEntity.TAMA, KillerQueenEntity.STRAY-> {return 2;} // Cyan
-            case KillerQueenEntity.FINAL, KillerQueenEntity.YELLOW,
-                 KillerQueenEntity.ARTWORK, KillerQueenEntity.GUNPOWDER,
-                 KillerQueenEntity.UMBRA, KillerQueenEntity.MINUET,
-                 KillerQueenEntity.STARDUST, KillerQueenEntity.BROWN-> {return 3;} // Yellow
-            case KillerQueenEntity.MINESWEEPER -> {return 4;} // bomb
-            case KillerQueenEntity.SAMURAI, KillerQueenEntity.SPIRIT -> {return 5;} // onibi
-
-            default -> {return 0;} // pink
-        }
-    }
-
-    // unused, maybe delete the particles, I doubt that it would be needed in the future anyways
-    public SimpleParticleType getBubbleParticle() {
-        byte bubble = this.getBubbleSkin();
-        switch (bubble) {
-            case 1 -> { return ModParticles.AIRBUBBLE_GREEN; }
-            case 2 -> { return ModParticles.AIRBUBBLE_CYAN; }
-            case 3 -> { return ModParticles.AIRBUBBLE_YELLOW; }
-            case 4 -> { return ModParticles.AIRBUBBLE_BOMB; }
-            default -> { return ModParticles.AIRBUBBLE_PINK; }
-        }
-    }
-
-    public void resetBombsCooldowns(byte bStatus) {
-        float cooldownMultiplier = 0.3f + 0.7f * bombSize;
-        if (bombSize >= 2) {
-            cooldownMultiplier += 0.4f;
-        }
-
-        if (!(bStatus == BOMB_BLOCK || bStatus == BLOCK_CONTACT)) {
-            int cooldownAmount = (int)(ClientNetworking.getAppropriateConfig().killerQueenSettings.blockPlantCooldown / 2.0f);
-            cooldownAmount = (int)(cooldownMultiplier *cooldownAmount);
-            this.setCooldown(PowerIndex.SKILL_1, cooldownAmount);
-
-            if (this.getSelf() instanceof Player P) {
-                S2CPacketUtil.sendCooldownSyncPacket(P, PowerIndex.SKILL_1, cooldownAmount);
-            }
-        }
-        if (!(bStatus == BOMB_ENTITY || bStatus == ENTITY_CONTACT)) {
-            int cooldownAmount = (int)(ClientNetworking.getAppropriateConfig().killerQueenSettings.mobPlantCooldown / 2.0f);
-            cooldownAmount = (int)(cooldownMultiplier *cooldownAmount);
-
-            this.setCooldown(PowerIndex.SKILL_2, cooldownAmount);
-            if (this.getSelf() instanceof Player P) {
-                S2CPacketUtil.sendCooldownSyncPacket(P, PowerIndex.SKILL_2, cooldownAmount);
-            }
-        }
-        if (!(bStatus == BUBBLE_CONTACT || bStatus == BOMB_BUBBLE)) {
-            int cooldownAmount = (int)(ClientNetworking.getAppropriateConfig().killerQueenSettings.bubbleShootCooldown / 2.0f);
-            cooldownAmount = (int)(cooldownMultiplier *cooldownAmount);
-
-            this.setCooldown(BUBBLE_SEND_COOLDOWN, cooldownAmount);
-            if (this.getSelf() instanceof Player P) {
-                S2CPacketUtil.sendCooldownSyncPacket(P, BUBBLE_SEND_COOLDOWN, cooldownAmount);
-            }
-        }
-        if (!(bStatus == BOMB_ITEM || bStatus == ITEM_CONTACT || bStatus == ARROW_BOMB || bStatus == ARROW_CONTACT || bStatus == BULLET_CONTACT)) {
-            int cooldownAmount = (int)(ClientNetworking.getAppropriateConfig().killerQueenSettings.itemPlantCooldown / 2.0f);
-            cooldownAmount = (int)(cooldownMultiplier *cooldownAmount);
-
-            this.setCooldown(PowerIndex.SKILL_2_SNEAK, cooldownAmount);
-            if (this.getSelf() instanceof Player P) {
-                S2CPacketUtil.sendCooldownSyncPacket(P, PowerIndex.SKILL_2_SNEAK, cooldownAmount);
-            }
-        }
-    }
-
-    public boolean explode() {
-        if (!this.isClient()) {
-
-            int cooldownAmount;
-            byte bStatus = this.currentBombStatus;
-
-            float cooldownMultiplier = 0.3f + 0.7f * bombSize;
-            if (bombSize >= 2) {
-                cooldownMultiplier += 0.4f;
-            }
-
-            if (bStatus == BOMB_BLOCK || bStatus == BLOCK_CONTACT) {
-                cooldownAmount = ClientNetworking.getAppropriateConfig().killerQueenSettings.blockPlantCooldown;
-
-                cooldownAmount = (int)(cooldownMultiplier *cooldownAmount);
-
-                this.setCooldown(PowerIndex.SKILL_1, cooldownAmount);
-                if (this.getSelf() instanceof Player P) {
-                    S2CPacketUtil.sendCooldownSyncPacket(P, PowerIndex.SKILL_1, cooldownAmount);
-                }
-            }else if (bStatus == BOMB_ENTITY || bStatus == ENTITY_CONTACT) {
-                cooldownAmount = ClientNetworking.getAppropriateConfig().killerQueenSettings.mobPlantCooldown;
-
-                cooldownAmount = (int)(cooldownMultiplier *cooldownAmount);
-
-                this.setCooldown(PowerIndex.SKILL_2, cooldownAmount);
-                if (this.getSelf() instanceof Player P) {
-                    S2CPacketUtil.sendCooldownSyncPacket(P, PowerIndex.SKILL_2, cooldownAmount);
-                }
-            }else if (bStatus == BUBBLE_CONTACT || bStatus == BOMB_BUBBLE) {
-                cooldownAmount = ClientNetworking.getAppropriateConfig().killerQueenSettings.bubbleShootCooldown;
-
-                cooldownAmount = (int)(cooldownMultiplier *cooldownAmount);
-
-                this.setCooldown(BUBBLE_SEND_COOLDOWN, cooldownAmount);
-                if (this.getSelf() instanceof Player P) {
-                    S2CPacketUtil.sendCooldownSyncPacket(P, BUBBLE_SEND_COOLDOWN, cooldownAmount);
-                }
-            }else if (bStatus == BOMB_ITEM || bStatus == ITEM_CONTACT || bStatus == ARROW_BOMB || bStatus == ARROW_CONTACT || bStatus == BULLET_CONTACT) {
-                cooldownAmount = ClientNetworking.getAppropriateConfig().killerQueenSettings.itemPlantCooldown;
-                if (bStatus == ARROW_BOMB) { cooldownAmount += 40; }
-                if (bStatus == ARROW_CONTACT) { cooldownAmount += 200; }
-                if (bStatus == BULLET_CONTACT) { cooldownAmount += 380; }
-                if (bombEntity instanceof BombPlantedArrow || bombEntity instanceof BombPlantedSpectralArrow) {
-                    cooldownAmount = Math.max(100, cooldownAmount - 240);
-                }
-
-                cooldownAmount = (int)(cooldownMultiplier *cooldownAmount);
-
-                this.setCooldown(PowerIndex.SKILL_2_SNEAK, cooldownAmount);
-                if (this.getSelf() instanceof Player P) {
-                    S2CPacketUtil.sendCooldownSyncPacket(P, PowerIndex.SKILL_2_SNEAK, cooldownAmount);
-                }
-            }
-
-            /// Stops Bomb spamming in a certain degree
-            resetBombsCooldowns(bStatus);
-
-            BlockPos bPos = BlockPos.ZERO;
-            Vec3 vPos = Vec3.ZERO;
-            Level level = this.getSelf().level();
-
-            boolean canDestroyBlocks = isBlockDestructionEnabled() &&
-                    ClientNetworking.getAppropriateConfig().killerQueenSettings.blocksDestruction &&
-                    !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims &&
-                    level.getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING) &&
-                    this.getSelf() instanceof Player && MainUtil.getIsGamemodeApproriateForGrief(self);
-
-            Entity target = null;
-            boolean success = false;
-
-            if (bStatus == BOMB_BLOCK) {
-                if (this.bombBlock != null) {
-                    bPos = this.bombBlock.getBlockPos();
-                    vPos = bPos.getCenter();
-                    level = this.bombBlock.level();
-
-                    this.bombBlock.discard();
-                    this.bombBlock = null;
-                    success = true;
-                    checkForSpiritUnlock(bPos, level);
-                }
-            } else if (isEntityBomb(bStatus)) {
-                target = getBombEntity();
-                if ((PowerTypes.isExistentiallyElsewhere(target))) {
-                    if (((StandUser)target).roundabout$getStandPowers() instanceof
-                            PowersKingCrimson pkc && pkc.timeEraseActive){
-                        target = pkc.activeClone;
-                    }
-                }
-
-                if (target != null) {
-                    if (target instanceof LivingEntity) {
-                        //((StandUser) target).roundabout$setExplosionInflation(-1);
-                        sendDetonationInflation(target, -1);
-                    }
-                    vPos = target.getPosition(1);
-                    bPos = new BlockPos(target.getBlockX(), target.getBlockY(), target.getBlockZ());
-                    level = target.level();
-
-                    if (target instanceof LivingEntity LE && (bStatus == BOMB_ENTITY || bStatus == ENTITY_CONTACT) ) {
-                        addEXP(3, LE);
-                    }
-
-                    this.bombEntity = null;
-                    this.bombEntityID = -1;
-                    success = true;
-                }
-            }else if (bStatus == BOMB_BUBBLE) {
-                if (this.bombBubble != null) {
-                    vPos = this.bombBubble.getPosition(1);
-                    bPos = new BlockPos(this.bombBubble.getBlockX(), this.bombBubble.getBlockY(), this.bombBubble.getBlockZ());
-                    level = this.bombBubble.level();
-                    this.bombBubble.discard();
-                    success = true;
-                }
-            }else if (bStatus == BOMB_ITEM) {
-                if (bombPlantedItem != null) {
-                    vPos = bombPlantedItem.getPosition(1);
-                    bPos = new BlockPos(bombPlantedItem.getBlockX(), bombPlantedItem.getBlockY(), bombPlantedItem.getBlockZ());
-                    level = bombPlantedItem.level();
-                    bombPlantedItem.discard();
-                    success = true;
-                }
-            }
-
-            if (!success) {
-                this.detonateTimer = -1;
-                this.syncBombStatus(BOMB_NONE);
-                if (this.getActivePower() == DETONATE) { this.setPowerNone(); }
-
-                return true;
-            }
-
-            if (bStatus != BOMB_ENTITY && bStatus != ENTITY_CONTACT) {
-                addEXP(1);
-            }
-
-            Config.KillerQueenSettings config = ClientNetworking.getAppropriateConfig().killerQueenSettings;
-
-            float damage = config.explosionDetonateMaxDamage;
-            float rangeModifier = 1.0f;
-
-            damage = damage * (bombSize == 0 ? 0.35f : (0.7f + (0.3f*bombSize)));
-
-            if (bStatus == ARROW_CONTACT || bStatus == BLOCK_CONTACT || bStatus == ENTITY_CONTACT) {
-                damage = damage * 0.8f;
-            }
-
-            if (bStatus == BULLET_CONTACT || bStatus == ITEM_CONTACT) {
-                damage = damage * 0.6f;
-                rangeModifier = 0.7f;
-            }
-
-            if (bStatus == BOMB_ITEM || bStatus == ARROW_BOMB) {
-                rangeModifier = 0.7f;
-            }
-
-            if (canDestroyBlocks) {
-                float range = 0.2f + bombSize * 0.85f;
-
-                ExplosionUtil.explodeBlocksBase(bPos, level, Math.min(range, 1.8f) * rangeModifier, true, self, true);
-            }
-
-            DamageSource dmg = ModDamageTypes.of(level, ModDamageTypes.EXPLOSIVE_STAND, this.getSelf());
-
-            for (LivingEntity LE : ExplosionUtil.explosionHurtBaseWithMulti(
-                    config.sneakyKilling,
-                    vPos, dmg, level, damage,
-                    0.1f + (0.3f * bombSize), (0.6f + (float)bombSize * 0.9f) * rangeModifier,
-                    multiplyPowerByStandConfigMobs(1.5f), multiplyPowerByStandConfigPlayers(1), isItemDestructionEnabled()
-            )) {
-
-                if (target != null) {
-                    if (LE.getId() == target.getId()) {
-                        continue;
-                    }
-                }
-
-                addEXP(1, LE);
-            }
-
-
-
-            if (target != null && bStatus == BOMB_ENTITY) {
-                float hitPoints = multiplyPowerByStandConfigMobs(config.mobPlantDesintegrationDamage);
-
-                if (this.getReducedDamage(target)) {
-                    hitPoints = multiplyPowerByStandConfigPlayers(config.mobPlantDesintegrationDamage);
-                }
-
-                boolean playersHitkill = config.mobPlantHitkillPlayers;
-                boolean mobsHitkill = config.mobPlantHitkillMobs;
-
-                boolean isBoss = MainUtil.isBossMob(target);
-
-                if (isBoss) { hitPoints *= 0.70f; }
-                DamageSource desintegrationDmg = ModDamageTypes.of(level, ModDamageTypes.KQ_EXPLOSION, this.getSelf());;
-
-                if (target instanceof LivingEntity LE && config.sneakyKilling
-                        && (!LE.hasLineOfSight(this.getSelf()) || LE.distanceTo(self) > 28) && !isBoss) {
-                    desintegrationDmg = ModDamageTypes.of(level, ModDamageTypes.KQ_EXPLOSION, null);
-                }
-
-                if (target instanceof Player pl) {
-                    if (!pl.isCreative()) {
-                        if (playersHitkill) { pl.hurt(desintegrationDmg, pl.getMaxHealth()); }
-                        else { pl.hurt(desintegrationDmg, hitPoints); }
-                    }
-
-                    if (!pl.isAlive()) {
-                        ItemStack hand = new ItemStack(ModItems.HAND);
-
-                        CompoundTag tag = hand.getOrCreateTag();
-                        tag.putString("HandOwner",pl.getName().getString());
-                        hand.getItem().verifyTagAfterLoad(tag);
-                        tag.put("HandProfile", NbtUtils.writeGameProfile(new CompoundTag(), pl.getGameProfile()));
-
-                        hand.setTag(tag);
-                        pl.spawnAtLocation(hand);
-                    }
-
-                } else {
-                    if ((mobsHitkill && !isBoss && target instanceof LivingEntity LE)) { LE.hurt(desintegrationDmg, LE.getMaxHealth());}
-                    else if ((target instanceof CloneEntity CE && playersHitkill)) { CE.hurt(desintegrationDmg, CE.getMaxHealth());}
-                    else {target.hurt(desintegrationDmg, hitPoints);}
-
-                    if (!target.isAlive() && target instanceof D4CCloneEntity pl && pl.getDisguiseProfile() != null) {
-                        ItemStack hand = new ItemStack(ModItems.HAND);
-
-                        CompoundTag tag = hand.getOrCreateTag();
-                        tag.putString("HandOwner",pl.getName().getString());
-                        hand.getItem().verifyTagAfterLoad(tag);
-                        tag.put("HandProfile", NbtUtils.writeGameProfile(new CompoundTag(), pl.getDisguiseProfile()));
-
-                        hand.setTag(tag);
-                        pl.spawnAtLocation(hand);
-                    }
-                }
-            }
-
-            if (target instanceof BombPlantedEnderpearl) {
-                if (self instanceof ServerPlayer SP) {
-
-                    if (SP.level() == target.level() && !SP.isSleeping()) {
-
-                        if (self.isPassenger()) {
-                            SP.dismountTo(target.getX(), target.getY(), target.getZ());
-                        } else {
-                            SP.teleportTo(target.getX(), target.getY(), target.getZ());
-                        }
-
-                        self.resetFallDistance();
-                        self.hurt(self.damageSources().fall(), 5.0F);
-                        target.discard();
-                    }
-                }
-            }
-
-            if(target != null && !target.isRemoved() && !target.isAlive()
-                    || (target instanceof Projectile)){
-                if (!MainUtil.isBossMob(target)) {
-                    target.discard();
-                }
-            }
-
-            float hRange = 0.15f + (0.4f*bombSize);
-            float vRange = 0.35f + (0.5f*bombSize);
-
-            ExplosionUtil.explodeEffects(vPos, target != null ? target : self, getExplosionParticle(), new Vec3(hRange * rangeModifier, vRange * rangeModifier, hRange * rangeModifier),
-                    4 + 13*bombSize);
-            //ExplosionUtil.explodeEffects(vPos, level, getExplosionParticle(), 0.55f);
-            if (this.self instanceof ServerPlayer pl) {
-                S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), getExplosionByteSound());
-            }
-
-        }
-
-        this.detonateTimer = -1;
-		this.syncBombStatus(BOMB_NONE);
-        if (this.getActivePower() == DETONATE) { this.setPowerNone(); }
-    	return true;
-    }
-
-    public boolean detonate() {
-    	if (!this.isClient() && this.detonateTimer == -1 && getActivePower() != PowerIndex.POWER_1) {
-            if (this.self instanceof ServerPlayer pl) {
-                S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), DETONATE_NOISE);
-            }
-
-            this.detonateTimer = 0;
-            if (this.getActivePower() == PowerIndex.NONE) {
-                this.poseStand(OffsetIndex.GUARD);
-                if (hasHandsOut()) {
-                    refreshArms();
-                    getStandUserSelf().roundabout$setStandAnimation(KillerQueenEntity.DETONATE);
-                }else {
-                    this.animateStand(KillerQueenEntity.DETONATE);
-                }
-                this.setActivePower(DETONATE);
-            }
-        }
-
-    	return true;
-    }
-
-    public void samuraiUnlockTrigger() {
-        if (getSelf() instanceof Player PE) {
-            StandUser user = ((StandUser) PE);
-            IPlayerEntity ipe = ((IPlayerEntity) PE);
-
-            ipe.roundabout$setUnlockedBonusSkin(true);
-            playSoundIfPossible(self.level(),null, self.getX(), self.getY(),
-                    self.getZ(), ModSounds.UNLOCK_SKIN_EVENT, self.getSoundSource(), 2.0F, 1.0F);
-
-            sendParticlesIfPossible(self.level(), ParticleTypes.SOUL_FIRE_FLAME, self.getX(),
-                    self.getY() + self.getEyeHeight(), self.getZ(),
-                    19, 0.3, 0.5, 0.3, 0.01);
-            sendParticlesIfPossible(self.level(), ParticleTypes.CHERRY_LEAVES, self.getX(),
-                    self.getY() + self.getEyeHeight(), self.getZ(),
-                    15, 0.3, 0.5, 0.3, 0.02);
-
-            user.roundabout$setStandSkin(KillerQueenEntity.SAMURAI);
-
-            ((ServerPlayer) ipe).displayClientMessage(
-                    Component.translatable("unlock_skin.roundabout.killer_queen.samurai"), true);
-            user.roundabout$summonStand(self.level(), true, false);
-        }
-    }
-
-    public void checkForSpiritUnlock(BlockPos bPos, Level level) {
-        if (getSelf() instanceof Player PE) {
-            StandUser user = ((StandUser) PE);
-            IPlayerEntity ipe = ((IPlayerEntity) PE);
-
-
-            if (!ipe.roundabout$getUnlockedBonusSkin()) {
-                if (level.getBlockState(bPos).is(Blocks.SOUL_LANTERN)) {
-                    ipe.roundabout$setUnlockedBonusSkin(true);
-                    playSoundIfPossible(self.level(),null, self.getX(), self.getY(),
-                            self.getZ(), ModSounds.UNLOCK_SKIN_EVENT, self.getSoundSource(), 2.0F, 1.0F);
-
-                    sendParticlesIfPossible(self.level(), ParticleTypes.SOUL_FIRE_FLAME, self.getX(),
-                            self.getY() + self.getEyeHeight(), self.getZ(),
-                            19, 0.3, 0.5, 0.3, 0.01);
-                    sendParticlesIfPossible(self.level(), ParticleTypes.SOUL, self.getX(),
-                            self.getY() + self.getEyeHeight(), self.getZ(),
-                            15, 0.3, 0.5, 0.3, 0.02);
-
-                    user.roundabout$setStandSkin(KillerQueenEntity.SPIRIT);
-
-                    ((ServerPlayer) ipe).displayClientMessage(
-                            Component.translatable("unlock_skin.roundabout.killer_queen.samurai"), true);
-                    user.roundabout$summonStand(self.level(), true, false);
-                }
-            }
-        }
-    }
-
+    // bites the dust guarding system
     private final float maximunBtdShieldPoints = getNormalMaxGuardPoints() + 2.5f;
     public float btdShieldPoints = maximunBtdShieldPoints;
     public int btdShieldRegenTicks = 0;
@@ -5626,71 +5667,5 @@ public class PowersKillerQueen extends NewPunchingStand {
         }
     }
 
-    public boolean catBtdShield() {
-        return !btdShieldBroken && btdShieldPoints > 0;
-    }
-
-    // charges resolutions:
-    public boolean setPowerKick() {
-        this.attackTimeDuring = 0;
-        this.setActivePower(PowerIndex.SNEAK_ATTACK);
-        this.poseStand(OffsetIndex.ATTACK);
-        chargedFinal = Math.min(this.chargedFinal,getMaxKickTime());
-        if (chargedFinal >= getMaxKickTime()){
-            this.animateStand(KillerQueenEntity.HEAVY_STRIKE);
-        } else {
-            this.animateStand(KillerQueenEntity.KICK);
-        }
-        return true;
-    }
-
-    public boolean setPowerArrowThrow() {
-        this.attackTimeDuring = 0;
-        this.setActivePower(ITEM_THROW);
-        this.poseStand(OffsetIndex.ATTACK);
-        this.animateStand(KillerQueenEntity.ARROW_THROW);
-
-        return true;
-    }
-
-    public boolean setPowerKickWindup() {
-        this.attackTimeDuring = 0;
-        this.setActivePower(PowerIndex.SNEAK_ATTACK_CHARGE);
-        this.animateStand(KillerQueenEntity.KICK_CHARGE);
-        this.poseStand(OffsetIndex.GUARD);
-        return true;
-    }
-
-    public boolean setPowerBTDDayActivate() {
-        this.attackTimeDuring = 0;
-        this.setActivePower(BITES_THE_DUST_DAY);
-        playSoundsIfNearby(BTD_DAY_WINDUP, 32, false);
-
-        refreshArms();
-        getStandUserSelf().roundabout$setStandAnimation(KillerQueenEntity.BTD_DETONATION);
-
-        return true;
-    }
-
-    public boolean setPowerArrowCharge() {
-        if (getStandEntity(self) != null) {
-            ItemStack stack = getStandEntity(self).getHeldItem();
-
-            if (
-                    (stack.getItem() instanceof SniperAmmoItem)
-                            || (stack.getItem() instanceof EnderpearlItem)
-                            || stack.is(ModItems.KNIFE)
-
-            ) {
-                setPowerArrowThrow();
-                return true;
-            }
-        }
-        this.attackTimeDuring = 0;
-        this.setActivePower(ITEM_CHARGE);
-        this.animateStand(KillerQueenEntity.ARROW_CHARGE);
-        poseStand(OffsetIndex.FOLLOW_NOLEAN);
-
-        return true;
-    }
- }
+    public boolean catBtdShield() { return !btdShieldBroken && btdShieldPoints > 0;}
+}

@@ -1,10 +1,14 @@
 package net.hydra.jojomod.item;
 
 import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.access.IFatePlayer;
+import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.block.*;
 import net.hydra.jojomod.client.ClientNetworking;
+import net.hydra.jojomod.entity.corpses.FallenMob;
 import net.hydra.jojomod.entity.projectile.RoadRollerEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
+import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersBlackSabbath;
@@ -102,7 +106,9 @@ public class FancyLighterItem extends BlockItem {
                 setIsNotLit($$2, true);
             } else {
                 setIsNotLit($$2, false);
-                blackSabbathGetsMad($$0, $$1, $$2);
+                if(!($$1.isSpectator() || $$1.isSpectator())) {
+                    blackSabbathGetsMad($$0, $$1, $$2);
+                }
             }
         }
     }
@@ -119,7 +125,8 @@ public class FancyLighterItem extends BlockItem {
                         Entity user = $$8.getEntity(tag.getUUID("StuffOther"));
                         if (user != null && $$0 != null) {
                             if(user != $$0){
-                                if(((StandUser)user).roundabout$getStandPowers() instanceof PowersBlackSabbath pbs){
+                                boolean userPowers = !(user instanceof Player) || user instanceof Player p && ((IPlayerEntity)p).roundabout$getPower() == PowerTypes.STAND.ordinal();
+                                if(userPowers && ((StandUser)user).roundabout$getStandPowers() instanceof PowersBlackSabbath pbs){
                                     if(pbs.tickDown2 <= -9) {
                                         if(!((StandUser) user).roundabout$getActive()){
                                             ((StandUser) user).roundabout$setActive(true);
@@ -144,7 +151,7 @@ public class FancyLighterItem extends BlockItem {
                                             });
                                             if (lvent != null && !lvent.isEmpty()) {
                                                 for (LivingEntity value : lvent) {
-                                                    if (value.hasLineOfSight($$0)) {
+                                                    if (value.hasLineOfSight($$0) && !(value instanceof FallenMob)) {
                                                         if (!(value instanceof StandEntity || value instanceof RoadRollerEntity || value.is(pbs.self))) {
                                                                 pbs.selectTargetSecond(value);
                                                         }
@@ -160,9 +167,9 @@ public class FancyLighterItem extends BlockItem {
 
     public float getCurrentPredicateValue(Level level, ItemStack stack) {
 
-    if(level != null) {
+        if(level != null) {
             return getIsLit(stack) ? 0.2f : 0.0f;
         }
-          return  0.0f;
+        return  0.0f;
     }
 }

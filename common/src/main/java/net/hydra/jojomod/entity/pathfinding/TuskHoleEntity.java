@@ -5,12 +5,15 @@ import net.hydra.jojomod.access.IGravityEntity;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.ModParticles;
+import net.hydra.jojomod.event.index.PowerIndex;
+import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersTusk;
 import net.hydra.jojomod.util.C2SPacketUtil;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -19,7 +22,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
@@ -56,21 +58,26 @@ public class TuskHoleEntity extends GroundPathfindingStandAttackEntity {
     public void resetTime() {timeInHole = 0;}
     private static final EntityDataAccessor<Boolean> VORTEX = SynchedEntityData.defineId(TuskHoleEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Direction> CLINGING = SynchedEntityData.defineId(TuskHoleEntity.class, EntityDataSerializers.DIRECTION);
+    private static final EntityDataAccessor<Boolean> DEATH_PUNCH = SynchedEntityData.defineId(TuskHoleEntity.class, EntityDataSerializers.BOOLEAN);
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         if (!this.entityData.hasItem(VORTEX)) {
             this.entityData.define(VORTEX, false);
+            this.entityData.define(DEATH_PUNCH, false);
             this.entityData.define(CLINGING, Direction.DOWN);
         }
     }
 
-    int lifespan = 100;
     public boolean isVortex() {return entityData.get(VORTEX);}
 
     public boolean isClinging() {return entityData.get(CLINGING) != Direction.DOWN;}
     public Direction getClingDirection() {return entityData.get(CLINGING);}
     public void setClinging(Direction d) {entityData.set(CLINGING,d);}
+
+    public boolean isDeathPunch() {return entityData.get(DEATH_PUNCH);}
+    public void setDeathPunch(Boolean b) {entityData.set(DEATH_PUNCH,b);}
+
 
     private LivingEntity nearest;
     public TuskHoleEntity(Level $$1, LivingEntity user) {
@@ -87,7 +94,8 @@ public class TuskHoleEntity extends GroundPathfindingStandAttackEntity {
 
     @Override
     protected void addBehaviourGoals() {
-        this.goalSelector.addGoal(1,new TuskHoleAttackGoal(this,1.0F,false));
+        this.goalSelector.addGoal(1,new TuskDeathPunchGoal(this,0.85F,false));
+        this.goalSelector.addGoal(2,new TuskHoleAttackGoal(this,1.0F,false));
     }
 
 
@@ -141,6 +149,18 @@ public class TuskHoleEntity extends GroundPathfindingStandAttackEntity {
                     if (target instanceof LivingEntity LE) {
                         LE.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 2, 20));
                         MainUtil.makeBleed(LE,0,20,getUser());
+                    }
+                }
+            }
+        } else if (this.isDeathPunch() && !this.level().isClientSide()) {
+            if (this.getUser() != null && ((StandUser)this.getUser()).roundabout$getStandPowers() instanceof PowersTusk PT) {
+                if (PowerTypes.isUsingStand(this.getUser())) {
+                    if (PT.getStandEntity(this.getUser()) == null) {
+                        PT.setPowerNone();
+                        if (PT.getSelf() instanceof Player P) {
+                            S2CPacketUtil.sendActivePowerPacket(P, PowerIndex.NONE);
+                        }
+                        ((StandUser)this.getUser()).roundabout$summonStand(this.level(),true,false);
                     }
                 }
             }
@@ -220,6 +240,11 @@ public class TuskHoleEntity extends GroundPathfindingStandAttackEntity {
 
         if (this.getUser() != null) { // doubles lifespan during act 3
             if (((StandUser)this.getUser()).roundabout$getStandPowers() instanceof PowersTusk PT) {
+                if (!this.level().isClientSide() && this.isDeathPunch()) {
+                    if (PT.deathHole != this) {
+                        this.discard();
+                    }
+                }
                 if (PT.getAct() == 3 && !this.isVortex()) {
                     if (!this.level().isClientSide() && this.tickCount % 2 == 0) {
                         this.lifeSpan ++;
@@ -471,6 +496,48 @@ class TuskHoleAttackGoal extends MeleeAttackGoal {
     @Override
     public boolean canContinueToUse() {
         if (isAct3()) {return false;}
+        return super.canContinueToUse();
+    }
+}
+
+class TuskDeathPunchGoal extends MeleeAttackGoal {
+    public TuskDeathPunchGoal(PathfinderMob $$0, double $$1, boolean $$2) {super($$0, $$1, $$2);}
+
+    private boolean isAct3() {
+        if (this.mob instanceof GroundPathfindingStandAttackEntity GPSA) {
+            if (GPSA.getUser() != null) {
+                StandUser standUser = (StandUser) GPSA.getUser();
+                if (standUser.roundabout$getStandPowers() instanceof PowersTusk PT) {
+                    if (PT.getAct() == 3) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    @Override
+    protected void checkAndPerformAttack(LivingEntity $$0, double $$1) {
+        double $$2 = 3;
+        if ($$1 <= $$2) {
+            if (this.mob instanceof TuskHoleEntity THE && THE.getUser() != null && ((StandUser)THE.getUser()).roundabout$getStandPowers() instanceof PowersTusk PT) {
+                PT.punchOfDeath(THE,$$0);
+                this.mob.discard();
+            }
+        }
+
+
+    }
+
+    @Override
+    public boolean canUse() {
+        if (isAct3() || !(this.mob instanceof TuskHoleEntity THE && THE.isDeathPunch()) ) {return false;}
+        return super.canUse();
+    }
+    @Override
+    public boolean canContinueToUse() {
+        if (isAct3() || !(this.mob instanceof TuskHoleEntity THE && THE.isDeathPunch()) ) {return false;}
         return super.canContinueToUse();
     }
 }

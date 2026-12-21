@@ -6,6 +6,7 @@ import net.hydra.jojomod.entity.goals.badCompanyGoals.*;
 import net.hydra.jojomod.entity.projectile.BadCompanyBulletEntity;
 import net.hydra.jojomod.event.index.BadCompanyTactics;
 import net.hydra.jojomod.sound.ModSounds;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -24,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Random;
 
-public class BCSoldier extends BCTroop implements RangedAttackMob {
+public class BCSoldier extends BCTroop {
     public BCSoldier(EntityType<? extends BCTroop> entityType, Level world) {
         super(entityType, world);
     }
@@ -37,7 +38,8 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
     public static final byte
             IDLE_GUN = 0,
             WALK_GUN = 1,
-            SHOOT_GUN = 2;
+            SHOOT_GUN = 2,
+            RUN_GUN = 3;
 
     @Override
     protected void defineSynchedData() {
@@ -70,8 +72,6 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
 
     public final static float width = 0.35f;
     public final static float height = 0.32f;
-    public boolean isDisplay = false;
-    public boolean isShooting = false;
 
     public final AnimationState releaseParachute = new AnimationState();
     public final AnimationState closeParachute = new AnimationState();
@@ -82,7 +82,8 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
 
     private boolean hasParachuteOff = false;
     private boolean wasParachuteOff = false;
-    private int parachuteTicks = -1;
+
+    public int formationSummonTicks = 0;
 
     @Override
     public void setupAnimationStates() {
@@ -94,6 +95,12 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
                 walkWithGun.startIfStopped(tickCount);
             }else {
                 walkWithGun.stop();
+            }
+
+            if (animation == RUN_GUN) {
+                runWithGun.startIfStopped(tickCount);
+            }else {
+                runWithGun.stop();
             }
 
             if (animation == IDLE_GUN) {
@@ -119,32 +126,27 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
         }
     }
 
-    private float attackRange = 4.5f;
+    private int bundleShootingTicks = -1;
 
     public void tick() {
         super.tick();
+        hasParachuteOff = !onGround() && !(isInWater() || isInLava() || wasTouchingWater) && !isDisplay;
 
-        if (hasParachuteOff) { parachuteTicks++; }
-        else { parachuteTicks = -1; }
-
-        hasParachuteOff = !onGround() && !(isInWater() || isInLava()) && !isDisplay;
-
-        if (hasParachuteOff && !wasParachuteOff) {
+        if (hasParachuteOff && !wasParachuteOff && formationSummonTicks <= 0) {
             level().playSound(null, blockPosition(), ModSounds.BC_PARACHUTE_OPEN_EVENT, SoundSource.AMBIENT, 0.5f, 1.0f);
-        }/*else if (hasParachuteOff) {
-            if (parachuteTicks % 80 == 10) {
-                level().playSound(null, blockPosition(), ModSounds.BC_PARACHUTE_LOOP_EVENT, SoundSource.AMBIENT, 0.5f, 1.0f);
-            }
-        }*/
+        }
 
+        if (formationSummonTicks > 0) {formationSummonTicks--;}
 
         wasParachuteOff = hasParachuteOff;
 
         if (!level().isClientSide) {
-            if (getNavigation().isInProgress()) {
+            if (directionToWalkTicks > 0 || !haveReachedPosition) {
+                setAnim(RUN_GUN);
+            }else if (getNavigation().isInProgress()|| marchForwards) {
                 setAnim(WALK_GUN);
             } else {
-                if (shootingTicks > 0) {
+                if (shootingTicks > 0 || bundleShootingTicks > -1) {
                     setAnim(SHOOT_GUN);
                 }else {
                     setAnim(IDLE_GUN);
@@ -152,15 +154,26 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
             }
         }
         shootingTicks--;
+        if (getTarget() == null) { bundleShootingTicks = -1; }
 
-        if (chargeTicks > -1) {
-            chargeTicks--;
-            if (chargeTicks <= 0) {
-                bulletsLeft = getBulletsAmount();
-                chargeTicks = -1;
+        if (bundleShootingTicks > -1) {
+            Vec3 target = getTarget().getEyePosition(1);
+
+            if (bundleShootingTicks == 10) {
+                shootSingleBulletAtPosition(getEyePosition(1).add(0.3f, -0.1f, 0.65f * 0.3f), target);
+            }else if (bundleShootingTicks == 8) {
+                shootSingleBulletAtPosition(getEyePosition(1).add(0f, -0.1f, 1.15f * 0.3f), target);
+            }else if (bundleShootingTicks == 6) {
+                shootSingleBulletAtPosition(getEyePosition(1).add(-0.3f, -0.1f, 0.65f * 0.3f), target);
+            }else if (bundleShootingTicks == 4) {
+                shootSingleBulletAtPosition(getEyePosition(1).add(0.3f, -0.1f, -0.65f * 0.3f), target);
+            }else if (bundleShootingTicks == 2) {
+                shootSingleBulletAtPosition(getEyePosition(1).add(0f, -0.1f, -1.15f * 0.3f), target);
+            }else if (bundleShootingTicks == 0) {
+                shootSingleBulletAtPosition(getEyePosition(1).add(-0.3f, -0.1f, -0.65 * 0.3f), target);
             }
+            bundleShootingTicks--;
         }
-
 
     }
 
@@ -180,15 +193,7 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new ReturnToLeaderGoal(this, 1));
-        goalSelector.addGoal(2, new UserHurtTargetGoal(this));
-        goalSelector.addGoal(2, new RangedAttackGoal(this, 0.8, 5, attackRange) {
-            @Override
-            public boolean canUse() {
-                return super.canUse() && getCurrentTactic() != BadCompanyTactics.RETURN.id;
-            }
-        });
+
     }
 
     public double getAttributeValue(Attribute $$0) {
@@ -207,13 +212,6 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
 
     @Override  public boolean isPickable() { return true; }
 
-    public boolean canStandBeHurt() {return true;}
-
-    @Override
-    public void performRangedAttack(LivingEntity target, float v) {
-        //shootAt(target);
-    }
-
     public boolean shootAt(LivingEntity target) {
         getLookControl().setLookAt(target, 30.0F, 30.0F);
         return shootAtPosition(target.getEyePosition(1), false);
@@ -222,67 +220,57 @@ public class BCSoldier extends BCTroop implements RangedAttackMob {
         return shootAtPosition(target, true);
     }
     public boolean shootAtPosition(Vec3 target, boolean look) {
-        if (look) getLookControl().setLookAt(target);
+        if (look) lookAt(EntityAnchorArgument.Anchor.FEET, target);
 
         getNavigation().stop();
         shootingTicks = getFireCooldownMax()+5;
         if (bulletsLeft <= 0 || fireCooldown > 0) { return false; }
 
         if (getBundle()) {
-            shootSingleBulletAtPosition(getEyePosition(1).add(0.3f, 0.0f, 0.65f * 0.3f), target);
-            shootSingleBulletAtPosition(getEyePosition(1).add(0f, 0.0f, 1.15f * 0.3f), target);
-            shootSingleBulletAtPosition(getEyePosition(1).add(-0.3f, 0.0f, 0.65f * 0.3f), target);
-
-            shootSingleBulletAtPosition(getEyePosition(1).add(0.3f, 0.0f, -0.65f * 0.3f), target);
-            shootSingleBulletAtPosition(getEyePosition(1).add(0f, 0.0f, -1.15f * 0.3f), target);
-            shootSingleBulletAtPosition(getEyePosition(1).add(-0.3f, 0.0f, -0.65 * 0.3f), target);
-
+            bundleShootingTicks = 11;
         }else {
-            shootSingleBulletAtPosition(getEyePosition(1), target);
+            shootSingleBulletAtPosition(getEyePosition(1).add(0, -0.2f, 0), target);
         }
 
-        bulletsLeft--;
-        if (bulletsLeft <= 0) { chargeTicks = getRechargeTime(); }
-        fireCooldown = getFireCooldownMax();
         return true;
     }
 
-    public void shootSingleBulletAt(Vec3 positionShoot, LivingEntity target) {
-        shootSingleBulletAtPosition(positionShoot, target.getEyePosition(1));
-    }
-
     public void shootSingleBulletAtPosition(Vec3 positionShoot, Vec3 targetPosition) {
-        BadCompanyBulletEntity bullet = new BadCompanyBulletEntity(level(), getUser());
-        level().addFreshEntity(bullet);
-        bullet.absMoveTo(positionShoot.x, positionShoot.y, positionShoot.z);
-        bullet.shoot(targetPosition.x - positionShoot.x, targetPosition.y - positionShoot.y, targetPosition.z - positionShoot.z, 3.5F, 1.25F);
-        level().playSound(null, this.blockPosition(), getFireSound(), SoundSource.PLAYERS, getFireSoundVolume(), getFireSoundPitch());
+        super.shootSingleBulletAtPosition(positionShoot, targetPosition);
+        rechargeCheck();
     }
 
-    public SoundEvent getFireSound() { return ModSounds.TOMMY_FIRE_EVENT; }
+    public int getBulletsAmount() {
+        if (getBundle()) {
+            return 72;
+        }
+        return 12;
+    }
 
-    public float getFireSoundVolume() { return 7.0F; }
+    public SoundEvent getFireSound() {
+        return ModSounds.BC_SOLDIER_SHOT_EVENT;
+    }
+
+    public float getFireSoundVolume() {
+
+        return 4.5F + (getRandom().nextFloat()*0.5F);
+    }
+
+    public int getFireCooldownMax() {
+        if (getBundle()) {
+            return 15;
+        }else {
+            return 2;
+        }
+    }
 
     public float getFireSoundPitch() {
-        Random random = new Random();
-        return random.nextFloat(1.7F - 1.5F) + 1.5F;
+        return 1f;
     }
 
-    public int getRechargeTime() {
+    protected int getRechargeTime() {
         return 50 + (getBundle() ? 50 : 0);
     }
 
-    public int getBulletsAmount() { return 12; }
-    private int chargeTicks = -1;
-    public int bulletsLeft = getBulletsAmount();
     public int shootingTicks = 0;
-
-    @Override
-    public boolean performAttack() {
-        if (getTarget() != null) {
-
-            return shootAt(getTarget());
-        }
-        return false;
-    }
 }

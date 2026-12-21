@@ -227,7 +227,7 @@ public class StandArrowEntity extends AbstractArrow {
 
     @Override
     public void remove(Entity.RemovalReason $$0) {
-        if (this.pickup == AbstractArrow.Pickup.ALLOWED) {
+        if (this.pickup == AbstractArrow.Pickup.ALLOWED && !isRemoved()) {
             this.spawnAtLocation(this.getPickupItem().copy(), 0.1F);
         }
         this.setRemoved($$0);

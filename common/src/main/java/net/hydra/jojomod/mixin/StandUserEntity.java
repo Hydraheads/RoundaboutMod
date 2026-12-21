@@ -32,10 +32,7 @@ import net.hydra.jojomod.stand.powers.PowersJustice;
 import net.hydra.jojomod.stand.powers.PowersMagiciansRed;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.sound.ModSounds;
-import net.hydra.jojomod.util.C2SPacketUtil;
-import net.hydra.jojomod.util.HeatUtil;
-import net.hydra.jojomod.util.MainUtil;
-import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.*;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.hydra.jojomod.util.gravity.GravityAPI;
 import net.hydra.jojomod.util.gravity.RotationUtil;
@@ -323,10 +320,10 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
     private static final EntityDataAccessor<Integer> ROUNDABOUT$STAND_ID = SynchedEntityData.defineId(
             LivingEntity.class,
             EntityDataSerializers.INT);
-    @Unique
+    /*@Unique
     private static final EntityDataAccessor<Boolean> ROUNDABOUT$STAND_ACTIVE = SynchedEntityData.defineId(
             LivingEntity.class,
-            EntityDataSerializers.BOOLEAN);
+            EntityDataSerializers.BOOLEAN);*/
     @Unique
     private static final EntityDataAccessor<Byte> ROUNDABOUT_TS_DAMAGE = SynchedEntityData.defineId(LivingEntity.class,
             EntityDataSerializers.BYTE);
@@ -349,6 +346,11 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
     private static final EntityDataAccessor<Integer> ROUNDABOUT$IS_BOUND_TO = SynchedEntityData.defineId(
             LivingEntity.class,
             EntityDataSerializers.INT);
+
+    @Unique
+    private static final EntityDataAccessor<Integer> ROUNDABOUT$SYNCHED_FLAGS = SynchedEntityData.defineId(
+            LivingEntity.class,
+            EntityDataSerializers.INT);
     @Unique
     private static final EntityDataAccessor<Integer> ROUNDABOUT$IS_ZAPPED_TO_ATTACK = SynchedEntityData.defineId(
             LivingEntity.class,
@@ -365,10 +367,10 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
     private static final EntityDataAccessor<Integer> ROUNDABOUT$POSSESSOR = SynchedEntityData.defineId(
             LivingEntity.class,
             EntityDataSerializers.INT);
-    @Unique
+    /*@Unique
     private static final EntityDataAccessor<Boolean> ROUNDABOUT$ONLY_BLEEDING = SynchedEntityData.defineId(
             LivingEntity.class,
-            EntityDataSerializers.BOOLEAN);
+            EntityDataSerializers.BOOLEAN);*/
 
     @Unique
     private static final EntityDataAccessor<ItemStack> ROUNDABOUT$STAND_DISC = SynchedEntityData.defineId(
@@ -377,6 +379,9 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
 
     @Unique
     private static final EntityDataAccessor<Integer> ROUNDABOUT$HEAT = SynchedEntityData.defineId(LivingEntity.class,
+            EntityDataSerializers.INT);
+    @Unique
+    private static final EntityDataAccessor<Integer> ROUNDABOUT$PRESSURE = SynchedEntityData.defineId(LivingEntity.class,
             EntityDataSerializers.INT);
 
     @Unique
@@ -887,6 +892,12 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
     public boolean roundabout$clearHazeVirus = false;
     @Unique
     public boolean roundabout$clearDistortionVirus = false;
+
+    // for spin going through bars flatten thing
+    @Unique
+    private boolean roundabout$wasInBars = false;
+    @Unique
+    private int roundabout$barSqueezeSoundCooldown = 0;
 
     @Unique
     @Override
@@ -1478,7 +1489,16 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
     public int roundabout$getHeat() {
         return this.getEntityData().get(ROUNDABOUT$HEAT);
     }
+    @Override
+    public int roundabout$getPressure() {
+        return this.getEntityData().get(ROUNDABOUT$PRESSURE);
+    }
 
+    @Override
+    public void roundabout$setPressure(int pressure) {
+        this.getEntityData().set(ROUNDABOUT$PRESSURE,
+                Mth.clamp(pressure, -100, 100));
+    }
 
 
     @Unique
@@ -1670,6 +1690,7 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
                 roundabout$jumpHeight = roundabout$calculateBonusJumpHeight();
             }
         }
+        rdbt$tickAccel();
         if ((((LivingEntity) (Object) this)) instanceof Mob mb && mb.isLeashed()) {
             Entity holder = mb.getLeashHolder();
             if (holder != null && PowerTypes.isInADifferentExistence(holder, this)) {
@@ -1724,6 +1745,10 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
 
         if(this.roundabout$getGrabberSabbath() != 0){
             Entity ent = this.level().getEntity(roundabout$getGrabberSabbath());
+            if(!MainUtil.isBossMob(rdbt$this()) && rdbt$this() instanceof Mob mob){
+                roundabout$setDazed((byte) 3);
+                setDeltaMovement(0,mob.getDeltaMovement().y-0.2F,0);
+            }
             if(ent == null){
                 this.roundabout$setGrabberSabbath(0);
             } else if(ent instanceof LivingEntity lent) {
@@ -1767,6 +1792,7 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
             }
 
             HeatUtil.tickHeat(rdbt$this());
+            PressureUtil.tickPressure(rdbt$this());
             if (roundabout$getZappedToID() > -1) {
                 roundabout$zappedTicks++;
                 if (roundabout$zappedTicks >= ClientNetworking
@@ -1857,6 +1883,41 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
                     this.roundabout$geRootsAnimation.stop();
                 }
             }
+        }
+        // spin flatten tick for flattened targets
+        if (this.roundabout$getSpinFlattenToggle()) {
+            if (this.roundabout$barSqueezeSoundCooldown > 0) {
+                this.roundabout$barSqueezeSoundCooldown--;
+            }
+            boolean inBars = MainUtil.isSqueezingThroughBars(rdbt$this());
+            if (!this.level().isClientSide() && inBars && !this.roundabout$wasInBars && this.roundabout$barSqueezeSoundCooldown == 0) {
+                this.level().playSound(null, this.blockPosition(),
+                        ModSounds.DIVER_DOWN_TRANSFER_EVENT,
+                        SoundSource.PLAYERS, 0.7F, 1.55F);
+                this.roundabout$barSqueezeSoundCooldown = 12;
+            }
+            this.roundabout$wasInBars = inBars;
+
+            if (MainUtil.isHumanoid(rdbt$this())) {
+                this.setSprinting(false);
+                this.rdbt$SetCrawlTicks(5);
+            }
+            if (!this.level().isClientSide()
+                    && !inBars
+                    && (this.rdbt$getJumping()
+                    || rdbt$this().isSleeping()
+                    || (!this.onGround() && !this.roundabout$isPossessed())
+                    || this.getRootVehicle() != this)) {
+                if (MainUtil.isHumanoid(rdbt$this())) {
+                    this.rdbt$SetCrawlTicks(0);
+                }
+                this.roundabout$setSpinFlattenToggle(false);
+                this.level().playSound(null, this.blockPosition(),
+                        ModSounds.DIVER_DOWN_DIVE_EVENT,
+                        SoundSource.PLAYERS, 0.5F, 1.3F);
+            }
+        } else {
+            this.roundabout$wasInBars = false;
         }
         this.roundabout$getStandPowers().tickPower();
         if (rdbt$this() instanceof Player PL) {
@@ -1980,6 +2041,9 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
                 }
             }
         }
+        if (roundabout$bananaCooldownTicks > -1) {
+            roundabout$bananaCooldownTicks--;
+        }
         // }
     }
 
@@ -2062,10 +2126,10 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
     private static final EntityDataAccessor<Byte> ROUNDABOUT$STAND_ANIMATION = SynchedEntityData.defineId(
             LivingEntity.class,
             EntityDataSerializers.BYTE);
-    @Unique
+    /*@Unique
     private static final EntityDataAccessor<Boolean> ROUNDABOUT$UNIQUE_STAND_MODE_TOGGLE = SynchedEntityData.defineId(
             LivingEntity.class,
-            EntityDataSerializers.BOOLEAN);
+            EntityDataSerializers.BOOLEAN);*/
     @Unique
     private static final EntityDataAccessor<Integer> ROUNDABOUT$TRUE_INVISIBILITY = SynchedEntityData.defineId(
             LivingEntity.class,
@@ -2098,16 +2162,37 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
     @Override
     @Unique
     public boolean roundabout$getUniqueStandModeToggle() {
-        if (this.getEntityData().hasItem(ROUNDABOUT$UNIQUE_STAND_MODE_TOGGLE)) {
+        return this.roundabout$getSynchedFlag(SyncedDataIndex.UNIQUE_STAND_MODE_TOGGLE);
+
+        /*if (this.getEntityData().hasItem(ROUNDABOUT$UNIQUE_STAND_MODE_TOGGLE)) {
             return this.getEntityData().get(ROUNDABOUT$UNIQUE_STAND_MODE_TOGGLE);
-        }
-        return false;
+        }*/
+        //return false;
     }
 
     @Override
     @Unique
     public void roundabout$setUniqueStandModeToggle(boolean mode) {
-        this.getEntityData().set(ROUNDABOUT$UNIQUE_STAND_MODE_TOGGLE, mode);
+        this.roundabout$setSynchedFlag(SyncedDataIndex.UNIQUE_STAND_MODE_TOGGLE, mode);
+        //this.getEntityData().set(ROUNDABOUT$UNIQUE_STAND_MODE_TOGGLE, mode);
+    }
+
+    @Override
+    @Unique
+    public boolean roundabout$getSpinFlattenToggle() {
+        return this.roundabout$getSynchedFlag(SyncedDataIndex.SPIN_FLATTEN_TOGGLE);
+
+        /*if (this.getEntityData().hasItem(ROUNDABOUT$UNIQUE_STAND_MODE_TOGGLE)) {
+            return this.getEntityData().get(ROUNDABOUT$UNIQUE_STAND_MODE_TOGGLE);
+        }*/
+        //return false;
+    }
+
+    @Override
+    @Unique
+    public void roundabout$setSpinFlattenToggle(boolean mode) {
+        this.roundabout$setSynchedFlag(SyncedDataIndex.SPIN_FLATTEN_TOGGLE, mode);
+        //this.getEntityData().set(ROUNDABOUT$UNIQUE_STAND_MODE_TOGGLE, mode);
     }
 
     @Override
@@ -2198,6 +2283,24 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
     @Unique
     public int roundabout$getMaxBucketGasolineTime() {
         return MainUtil.maxBucketGasTicks();
+    }
+
+    @Unique
+    private int roundabout$bananaCooldownTicks = -1;
+
+    @Override
+    public void roundabout$setBananaSlipCooldown(int slipCooldown) {
+        roundabout$bananaCooldownTicks = slipCooldown;
+    }
+
+    @Override
+    public int roundabout$getBananaSlipCooldown() {
+        return roundabout$bananaCooldownTicks;
+    }
+
+    @Override
+    public boolean roundabout$isOnBananaSlipCooldown() {
+        return roundabout$bananaCooldownTicks > 0;
     }
 
     @Override
@@ -2398,7 +2501,8 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
     @Override
     public void roundabout$setOnlyBleeding(boolean only) {
         if (!(this.level().isClientSide)) {
-            this.getEntityData().set(ROUNDABOUT$ONLY_BLEEDING, only);
+            this.roundabout$setSynchedFlag(SyncedDataIndex.ONLY_BLEEDING, only);
+            //this.getEntityData().set(ROUNDABOUT$ONLY_BLEEDING, only);
         }
     }
 
@@ -2454,11 +2558,13 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
     @Unique
     @Override
     public boolean roundabout$getOnlyBleeding() {
-        if (getEntityData().hasItem(ROUNDABOUT$ONLY_BLEEDING)) {
+        return this.roundabout$getSynchedFlag(SyncedDataIndex.ONLY_BLEEDING);
+
+        /*if (getEntityData().hasItem(ROUNDABOUT$ONLY_BLEEDING)) {
             return this.getEntityData().get(ROUNDABOUT$ONLY_BLEEDING);
         } else {
             return false;
-        }
+        }*/
     }
 
     @Unique
@@ -3119,12 +3225,13 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
 
     @Unique
     public boolean roundabout$getActive() {
-        if (((LivingEntity) (Object) this).getEntityData().hasItem(ROUNDABOUT$STAND_ACTIVE) &&
+        /*if (((LivingEntity) (Object) this).getEntityData().hasItem(ROUNDABOUT$STAND_ACTIVE) &&
                 ((LivingEntity) (Object) this).getEntityData().get(ROUNDABOUT$STAND_ACTIVE) instanceof Boolean) {
             return ((LivingEntity) (Object) this).getEntityData().get(ROUNDABOUT$STAND_ACTIVE);
         } else {
             return false;
-        }
+        }*/
+        return this.roundabout$getSynchedFlag(SyncedDataIndex.STAND_ACTIVE);
     }
 
     /** If the player currently is stand attacking vs using items */
@@ -3992,7 +4099,8 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
             roundabout$tryPowerP(PowerIndex.NONE, true);
         }
 
-        ((LivingEntity) (Object) this).getEntityData().set(ROUNDABOUT$STAND_ACTIVE, active);
+        //((LivingEntity) (Object) this).getEntityData().set(ROUNDABOUT$STAND_ACTIVE, active);
+        this.roundabout$setSynchedFlag(SyncedDataIndex.STAND_ACTIVE, active);
     }
 
     @Unique
@@ -4150,6 +4258,9 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
         if (((LivingEntity) (Object) this) instanceof Player PE && PE.isSpectator()) {
             return;
         }
+        if (!forced && roundabout$getActive()
+                && PowerTypes.hasStandActivelyEquipped(rdbt$this())
+                && !roundabout$getStandPowers().canDesummonStand()) return;
         if (!forced && roundabout$getActive()
                 && roundabout$getStandPowers() instanceof PowersWhitesnake powers
                 && powers.tryRetreatBeforeUnsummon()) return;
@@ -4366,21 +4477,23 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$IS_BUBBLE_ENCASED, (byte) 0);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$POSSESSOR, -1);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$HEAT, 0);
+            ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$PRESSURE, 0);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$IS_BOUND_TO, -1);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$IS_ZAPPED_TO_ATTACK, -1);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$TRUE_INVISIBILITY, -1);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$ADJUSTED_GRAVITY, -1);
-            ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$ONLY_BLEEDING, true);
+            ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$SYNCHED_FLAGS, 1);
+            //((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$ONLY_BLEEDING, true);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$STAND_DISC, ItemStack.EMPTY);
-            ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$STAND_ACTIVE, false);
+            //((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$STAND_ACTIVE, false);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$STAND_ANIMATION, (byte) 0);
-            ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$UNIQUE_STAND_MODE_TOGGLE, false);
+            //((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$UNIQUE_STAND_MODE_TOGGLE, false);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$DISGUISE_ID, Optional.empty());
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$DISGUISE_NAME, "");
-            ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$DIVER_LEGS, false);
-            ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$DIVER_ARMS, false);
-            ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$RIBCAGE_TRAP, false);
-            ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$SPRING_LEGS, false);
+            //((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$DIVER_LEGS, false);
+            //((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$DIVER_ARMS, false);
+            //((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$RIBCAGE_TRAP, false);
+            //((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$SPRING_LEGS, false);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$GRABBER_ID, 0);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$GE_TREE_ROOT, false);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$STICKY_DISMEMBERMENT, 0);
@@ -4388,6 +4501,7 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$STICKY_GRAFT_DATA, "");
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$STICKY_AUTO_UNZIP_CONFIG, 0);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$IN_ZIPPER_DIMENSION, false);
+            //((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$GE_TREE_ROOT, false);
         }
     }
 
@@ -4461,8 +4575,9 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
                 return;
             }
         }
-
-        FateTypes.vampireKillDropAnimal($$0.getEntity(), this);
+        if (!($$0.getDirectEntity() instanceof StandArrowEntity || this.hasEffect(ModEffects.STAND_VIRUS))) {
+            FateTypes.vampireKillDropAnimal($$0.getEntity(), this);
+        }
     }
 
     @Inject(method = "isBlocking", at = @At(value = "HEAD"), cancellable = true, require = 0)
@@ -4604,7 +4719,7 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
                     && lifeform.getCreatorUUID() != null
                     && lifeform.getCreatorUUID().equals(attacker.getUUID());
             // normal generic kill stuff should go through
-            if ($$0.is(DamageTypes.FELL_OUT_OF_WORLD) || $$0.is(DamageTypes.GENERIC_KILL) || isCreator) {
+            if ($$0.is(DamageTypes.FELL_OUT_OF_WORLD) || $$0.is(DamageTypes.GENERIC_KILL) || isCreator || $$0.is(ModDamageTypes.DISINTEGRATION)) {
                 return;
             }
 
@@ -4613,7 +4728,8 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
                     lifeform.setReflectingDamage(true);
                     try {
                         // reflect the damage
-                        attacker.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.STAND, (LivingEntity) (Object) this), $$1 / 0.5f);
+                        DamageSource reflectedSource = new DamageSource($$0.typeHolder(), (LivingEntity) (Object) this);
+                        attacker.hurt(reflectedSource, $$1 * 0.5f);
 
                         if (this.level() instanceof ServerLevel serverLevel) {
                             serverLevel.sendParticles(
@@ -4748,6 +4864,21 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
             }
             this.roundabout$setIdleTime(-1);
         }
+
+        // all GER damage gets converted into GER stand damage for the infinite death and kill message
+        if (!this.level().isClientSide() && !$$0.is(ModDamageTypes.GER_STAND)) {
+            boolean isGERHit = MainUtil.isStandDamage($$0)
+                    && $$0.getEntity() instanceof LivingEntity attacker
+                    && ((StandUser) attacker).roundabout$getStandPowers() instanceof PowersGER
+                    || ($$0.getDirectEntity() instanceof ThrownObjectEntity thrown
+                    && thrown.getStyle() == ThrownObjectEntity.GERTHROW);
+
+            if (isGERHit) {
+                ci.setReturnValue(hurt(
+                        ModDamageTypes.of(this.level(), ModDamageTypes.GER_STAND, $$0.getDirectEntity(), $$0.getEntity()),
+                        $$1));
+            }
+        }
     }
 
     /**
@@ -4782,7 +4913,7 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
     /** Prevent you from hearing every hit in a rush */
     @Inject(method = "playHurtSound", at = @At(value = "HEAD"), cancellable = true, require = 0)
     protected void roundabout$PlayHurtSound(DamageSource $$0, CallbackInfo ci) {
-        if (this.roundabout$isDazed() || $$0.is(ModDamageTypes.STAND_RUSH)) {
+        if (this.roundabout$isDazed() || $$0.is(ModDamageTypes.STAND_RUSH) || $$0.is(ModDamageTypes.GER_STAND)) {
             ci.cancel();
         }
     }
@@ -4997,7 +5128,11 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
                 && ((dsource.is(ModDamageTypes.BLOOD_DRAIN)) || (dsource.getDirectEntity() instanceof BaseMinion))
                 && FateTypes.isHuman(pl)) {
             if (ClientNetworking.getAppropriateConfig().vampireSettings.enableZombification) {
-                pl.setHealth(pl.getMaxHealth() / 2);
+                if (dsource.getEntity() instanceof Mob mb){
+                    pl.setHealth(pl.getMaxHealth() / 2);
+                } else {
+                    pl.setHealth(pl.getMaxHealth() / 5);
+                }
                 cir.setReturnValue(true);
                 FateTypes.setZombie(pl);
                 pl.displayClientMessage(Component.translatable("item.roundabout.stand_arrow.acquireZombie1")
@@ -5206,7 +5341,7 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
      */
     @ModifyVariable(method = "travel(Lnet/minecraft/world/phys/Vec3;)V", at = @At(value = "HEAD"))
     private Vec3 roundabout$Travel(Vec3 $$0) {
-        if (this.roundabout$isDazed() || (this.roundabout$hasGERooted() && !(isBossMob(this)))) {
+        if (this.roundabout$isDazed() || (this.roundabout$hasGERooted() && !(rdbt$this() instanceof Player) && !(isBossMob(this)))) {
             return new Vec3(0, 0, 0);
         } else {
             return $$0;
@@ -5431,8 +5566,7 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
                 }
             }
 
-            if ($$0.getEntity() != null
-                    && !$$0.is(DamageTypes.THORNS)) {
+            if ($$0.getEntity() != null && !$$0.is(DamageTypes.THORNS)) {
                 if ($$0.getEntity() instanceof Player pe) {
                     if (((StandUser) pe).roundabout$getStandPowers().interceptSuccessfulDamageDealtEvent($$0, $$1,
                             ((LivingEntity) (Object) this))) {
@@ -5448,6 +5582,42 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
             if (MainUtil.isStandDamage($$0)) {
                 roundabout$standHurtTicks = 10;
             }
+        }
+    }
+    @Inject(method = "hurt", at = @At("RETURN"))
+    private void roundabout$pressureOnHurt(
+            DamageSource source, float amount,
+            CallbackInfoReturnable<Boolean> cir) {
+
+        if (!this.level().isClientSide()
+                && cir.getReturnValue()
+                && amount > 0) {
+
+            PressureUtil.increaseAttackerPressure(rdbt$this(), source);
+        }
+    }
+    public int rdbt$stickyIceAcceleration = 0;
+
+    public void rdbt$tickAccel(){
+        StandPowers powers = roundabout$getStandPowers();
+        if (!(powers instanceof PowersWhiteAlbum PW && (PW.hasSkatesActivated() || rdbt$this() instanceof Animal))
+                && !powers.isGuardInput()) {
+
+            BlockState state = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement());
+            BlockState state2 = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement().above());
+            if (state.is(ModBlocks.WHITE_ALBUM_ICE_BLOCK) || state.is(ModBlocks.WHITE_ALBUM_ICE_SLAB) ||
+                    state2.is(ModBlocks.WHITE_ALBUM_ICE_SLAB)) {
+                if (rdbt$stickyIceAcceleration < (float)PowersWhiteAlbum.getEnemyAccelerationTicks()) {
+                    rdbt$stickyIceAcceleration++;
+                }
+            } else {
+                if (rdbt$stickyIceAcceleration > 0) {
+                    rdbt$stickyIceAcceleration--;
+                }
+            }
+
+        } else {
+            rdbt$stickyIceAcceleration = 0;
         }
     }
 
@@ -5469,15 +5639,21 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
         if (rdbt$this() instanceof Turtle) {
             return basis;
         }
-        BlockState state = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement());
-        BlockState state2 = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement().above());
-        if (state.is(ModBlocks.WHITE_ALBUM_ICE_BLOCK) || state.is(ModBlocks.WHITE_ALBUM_ICE_SLAB) ||
-                state2.is(ModBlocks.WHITE_ALBUM_ICE_SLAB)) {
-            StandPowers powers = roundabout$getStandPowers();
-            if (!(powers instanceof PowersWhiteAlbum PW && (PW.hasSkatesActivated() || rdbt$this() instanceof Animal))
-                    && !powers.isGuardInput()) {
-                basis *= (1.3f + (PowersWhiteAlbum.getMaxAccelerationTicks()
-                        * ClientNetworking.getAppropriateConfig().whiteAlbumSettings.whiteAlbumAccelerationAmountv3));
+        if (rdbt$stickyIceAcceleration > 0){
+
+            BlockState state = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement());
+            BlockState state2 = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement().above());
+            if (state.is(ModBlocks.WHITE_ALBUM_ICE_BLOCK) || state.is(ModBlocks.WHITE_ALBUM_ICE_SLAB) ||
+                    state2.is(ModBlocks.WHITE_ALBUM_ICE_SLAB)) {
+
+                StandPowers powers = roundabout$getStandPowers();
+                if (!(powers instanceof PowersWhiteAlbum PW && (PW.hasSkatesActivated() || rdbt$this() instanceof Animal))
+                        && !powers.isGuardInput()) {
+                    basis *= (1.3f +
+                            ((((float) rdbt$stickyIceAcceleration) / ((float) PowersWhiteAlbum.getEnemyAccelerationTicks())) *
+                                    (PowersWhiteAlbum.getEnemyAccelerationTicks()
+                                            * ClientNetworking.getAppropriateConfig().whiteAlbumSettings.whiteAlbumAccelerationAmountv3)));
+                }
             }
         }
 
@@ -5545,6 +5721,10 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
         if (this.roundabout$hasDiverLegs()) {
             basis *= 1F + (ClientNetworking.getAppropriateConfig().diverDownSettings.legSpeedBoost * 0.01F); //0% speed boost default
         }
+        //inputspeedmodifier doesnt work on mobs idk maybe im stupid
+        if (roundabout$getStandPowers() instanceof PowersCatchTheRainbow PCR && PCR.isInRain() && PCR.hasStandActive(PCR.self)) {
+            basis *= 1.35;
+        }
         if(this.roundabout$getGrabberSabbath() != 0){
             basis *= 0.025F;
         }
@@ -5561,6 +5741,23 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
     public boolean roundabout$mutualActuallyHurt(DamageSource $$0, float $$1) {
         if (!this.isInvulnerableTo($$0) && $$1 > 0) {
 
+
+            if (rdbt$this() instanceof Player &&
+                    (!$$0.is(DamageTypes.STARVE) && !$$0.is(DamageTypes.ON_FIRE)
+                            && !$$0.is(ModDamageTypes.SOUL_ATTACK)
+                    && !$$0.is(DamageTypes.THORNS) && !$$0.is(DamageTypes.WITHER)
+                            && !($$0.is(DamageTypes.MAGIC) && $$1 <= 1.1)
+                    )
+            ){
+                if(this.roundabout$getGrabberSabbath() != 0){
+                    Entity ent = this.level().getEntity(roundabout$getGrabberSabbath());
+                    if (ent instanceof BlackSabbathEntity bse){
+                        bse.killSoul();
+                        bse.cycleOut();
+                    }
+                    this.roundabout$setGrabberSabbath(0);
+                }
+            }
             Entity zent = $$0.getEntity();
             if (zent != null && zent instanceof LivingEntity LE) {
                 ItemStack stack = LE.getMainHandItem();
@@ -5913,10 +6110,14 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
             }
         }
 
+        if (this.roundabout$getSpinFlattenToggle()) {
+            this.roundabout$setSpinFlattenToggle(false);
+        }
+
         if(this.roundabout$getGrabberSabbath() != 0){
             Entity z = this.level().getEntity(roundabout$getGrabberSabbath());
             if(z != null && z instanceof BlackSabbathEntity be){
-                if(be.level().getEntity(be.getGrabbing()) instanceof LivingEntity e){be.killSoul();((StandUser)e).roundabout$setGrabberSabbath(0);}
+                if(be.level().getEntity(be.getGrabbing()) instanceof LivingEntity e){be.killSoul();((StandUser)e).roundabout$setGrabberSabbath(0);if(e instanceof Mob mob){mob.setNoAi(false);}}
             }
         }
 
@@ -5928,6 +6129,7 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
                         BE.setMeleeInteractionTicks(-1);
                         BE.killSoul();
                         ((StandUser) LE).roundabout$setGrabberSabbath(0);
+                        if(LE instanceof Mob mob){mob.setNoAi(false);}
                     }
                 }
             }
@@ -5983,6 +6185,7 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
 
     @Inject(method = "die(Lnet/minecraft/world/damagesource/DamageSource;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;setPose(Lnet/minecraft/world/entity/Pose;)V", shift = At.Shift.BEFORE), cancellable = true, require = 0)
     public void roundabout$die2(DamageSource $$0, CallbackInfo ci) {
+
         /** Corspe dropping, for Justice */
         //if ($$0.getDirectEntity() != null) {
             if ($$0.getDirectEntity() instanceof Player PE && ((PE.getMainHandItem().is(ModItems.EXECUTIONER_AXE)
@@ -6184,6 +6387,13 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
             }
         }
 
+        // GER entity dissapear thing
+        if (damageSource.getEntity() != null && damageSource.is(ModDamageTypes.GER_STAND)) {
+            if (!level().isClientSide()) {
+                S2CPacketUtil.shatterIce(getId());
+            }
+        }
+
         if (roundabout$gasolineIFRAMES > 0 && damageSource.is(ModDamageTypes.GASOLINE_EXPLOSION)) {
             ci.setReturnValue(false);
             return;
@@ -6347,6 +6557,14 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
                     if (living instanceof Player PL && ((StandUser) attacker).roundabout$getStandPowers() instanceof PowersGoldExperience PGE) {
                         PGE.onPlayerHurt(PL, damageSource, $$1);
                     }
+                }
+
+                if ($$1 > 0.0F
+                        && (Object) this instanceof OwnableEntity ownable
+                        && ownable.getOwner() instanceof ServerPlayer owner
+                        && damageSource.getEntity() != owner
+                        && ((StandUser) owner).roundabout$getStandPowers() instanceof PowersGoldExperience ge) {
+                    ge.onPetInjured($$1);
                 }
             }
 
@@ -6665,7 +6883,7 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
             roundabout$setDiverDownVanishTicks(roundabout$getDiverDownVanishTicks() - 1);
         }
 
-        if (roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.hasStandActive(rdbt$this()) && PSC.hasHandsOut()) {
+        if (roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.hasStandActive(rdbt$this()) && (PSC.hasHandsOut() || PSC.getArmSummonActive())) {
 
         }
 
@@ -6741,7 +6959,8 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
                         rdbt$this(),
                         this.getBoundingBox().inflate(2.0));
                 for (LivingEntity target : nearby) {
-                    if (target == rdbt$this() || target.hasEffect(ModEffects.HAZE_VIRUS))
+                    if (target == rdbt$this() || target.hasEffect(ModEffects.HAZE_VIRUS)
+                            || ((StandUser) target).roundabout$getStandPowers() instanceof PowersGER)
                         continue;
                     if (this.random.nextFloat() < 1.0F) {
                         target.addEffect(new MobEffectInstance(ModEffects.HAZE_VIRUS, 75, amplifier, false, true),
@@ -6778,7 +6997,8 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
                         rdbt$this(),
                         this.getBoundingBox().inflate(2.0));
                 for (LivingEntity target : nearby) {
-                    if (target == rdbt$this() || target.hasEffect(ModEffects.DISTORTION_VIRUS))
+                    if (target == rdbt$this() || target.hasEffect(ModEffects.DISTORTION_VIRUS)
+                            || ((StandUser) target).roundabout$getStandPowers() instanceof PowersGER)
                         continue;
                     if (this.random.nextFloat() < 1.0F) {
                         target.addEffect(
@@ -6986,7 +7206,7 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
     @Inject(method = "getSpeed", at = @At(value = "HEAD"), cancellable = true, require = 0)
     public void roundabout$getSpeed(CallbackInfoReturnable<Float> cir) {
         float basis = this.speed;
-        if ((this.roundabout$hasGERooted() && !(isBossMob(this)))) {
+        if ((this.roundabout$hasGERooted() && !(rdbt$this() instanceof Player) && !(isBossMob(this)))) {
             cir.setReturnValue(0.0F);
             return;
         }
@@ -7583,12 +7803,13 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
     @Unique
     private static final EntityDataAccessor<String> ROUNDABOUT$DISGUISE_NAME = SynchedEntityData.defineId(
             LivingEntity.class, EntityDataSerializers.STRING);
+    /*
     @Unique
     private static final EntityDataAccessor<Boolean> ROUNDABOUT$DIVER_LEGS = SynchedEntityData.defineId(
             LivingEntity.class, EntityDataSerializers.BOOLEAN);
     @Unique
     private static final EntityDataAccessor<Boolean> ROUNDABOUT$DIVER_ARMS = SynchedEntityData.defineId(
-            LivingEntity.class, EntityDataSerializers.BOOLEAN);
+            LivingEntity.class, EntityDataSerializers.BOOLEAN); */
 
     @Unique
     public PowersKillerQueen BtdPlantedUser = null;
@@ -7686,7 +7907,7 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
     public PowersDiverDown roundabout$getDiverUser() {
         return this.diverSubmergedUser;
     }
-
+/*
     @Unique
     private static final EntityDataAccessor<Boolean> ROUNDABOUT$RIBCAGE_TRAP = SynchedEntityData.defineId(
             LivingEntity.class, EntityDataSerializers.BOOLEAN);
@@ -7694,36 +7915,70 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
     @Unique
     private static final EntityDataAccessor<Boolean> ROUNDABOUT$SPRING_LEGS = SynchedEntityData.defineId(
             LivingEntity.class, EntityDataSerializers.BOOLEAN);
+*/
+
+
+    @Unique
+    private void roundabout$setSynchedFlag(int flag, boolean value) {
+        if (this.entityData.hasItem(ROUNDABOUT$SYNCHED_FLAGS)) {
+            int $$2 = this.entityData.get(ROUNDABOUT$SYNCHED_FLAGS);
+            if (value) {
+                this.entityData.set(ROUNDABOUT$SYNCHED_FLAGS, ($$2 | 1 << flag));
+            } else {
+                this.entityData.set(ROUNDABOUT$SYNCHED_FLAGS, ($$2 & ~(1 << flag)));
+            }
+        }
+    }
+
+    @Unique
+    private boolean roundabout$getSynchedFlag(int flag) {
+        if (this.entityData.hasItem(ROUNDABOUT$SYNCHED_FLAGS)) {
+            return (this.entityData.get(ROUNDABOUT$SYNCHED_FLAGS) & 1 << flag) != 0;
+        }
+        return false;
+    }
+
 
     @Override
     public boolean roundabout$hasDiverLegs() {
-        return this.entityData.get(ROUNDABOUT$DIVER_LEGS);
+        return this.roundabout$getSynchedFlag(SyncedDataIndex.DIVER_LEGS);
+        //return this.entityData.get(ROUNDABOUT$DIVER_LEGS);
     }
 
     @Override
     public void roundabout$setDiverLegs(boolean legs) {
-        this.entityData.set(ROUNDABOUT$DIVER_LEGS, legs);
+        this.roundabout$setSynchedFlag(SyncedDataIndex.DIVER_LEGS, legs);
+        //this.entityData.set(ROUNDABOUT$DIVER_LEGS, legs);
     }
 
     @Override
-    public boolean roundabout$hasDiverArms() {return this.entityData.get(ROUNDABOUT$DIVER_ARMS);}
+    public boolean roundabout$hasDiverArms() {
+        return this.roundabout$getSynchedFlag(SyncedDataIndex.DIVER_ARMS);
+        //return this.entityData.get(ROUNDABOUT$DIVER_ARMS);
+    }
 
     @Override
-    public void roundabout$setDiverArms(boolean arms) {this.entityData.set(ROUNDABOUT$DIVER_ARMS, arms);}
+    public void roundabout$setDiverArms(boolean arms) {
+        this.roundabout$setSynchedFlag(SyncedDataIndex.DIVER_ARMS, arms);
+        //this.entityData.set(ROUNDABOUT$DIVER_ARMS, arms);
+    }
 
     @Override
     public boolean roundabout$hasRibcageTrap() {
-        return this.entityData.get(ROUNDABOUT$RIBCAGE_TRAP);
+        return this.roundabout$getSynchedFlag(SyncedDataIndex.RIBCAGE_TRAP);
+        //return this.entityData.get(ROUNDABOUT$RIBCAGE_TRAP);
     }
 
     @Override
     public void roundabout$setRibcageTrap(boolean trap) {
-        this.entityData.set(ROUNDABOUT$RIBCAGE_TRAP, trap);
+        this.roundabout$setSynchedFlag(SyncedDataIndex.RIBCAGE_TRAP, trap);
+        //this.entityData.set(ROUNDABOUT$RIBCAGE_TRAP, trap);
     }
 
     @Override
     public boolean roundabout$hasSpringLegs() {
-        return this.entityData.get(ROUNDABOUT$SPRING_LEGS);
+        return this.roundabout$getSynchedFlag(SyncedDataIndex.SPRING_LEGS);
+        //return this.entityData.get(ROUNDABOUT$SPRING_LEGS);
     }
 
     @Override
@@ -7731,17 +7986,19 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
         if (!level().isClientSide()) {
             roundabout$springLegsTicks = spring ? PowersDiverDown.SPRING_LEGS_MAX_DURATION + 100 : 0;
         }
-        this.entityData.set(ROUNDABOUT$SPRING_LEGS, spring);
+        this.roundabout$setSynchedFlag(SyncedDataIndex.SPRING_LEGS, spring);
+        //this.entityData.set(ROUNDABOUT$SPRING_LEGS, spring);
     }
     // for diver down end
 
-    @Unique
+    /*@Unique
     private static final EntityDataAccessor<Boolean> ROUNDABOUT$GE_TREE_ROOT = SynchedEntityData.defineId(
-            LivingEntity.class, EntityDataSerializers.BOOLEAN);
+            LivingEntity.class, EntityDataSerializers.BOOLEAN);*/
 
     @Override
     public boolean roundabout$hasGERooted() {
-        return this.entityData.get(ROUNDABOUT$GE_TREE_ROOT);
+        return this.roundabout$getSynchedFlag(SyncedDataIndex.GE_TREE_ROOT);
+        //return this.entityData.get(ROUNDABOUT$GE_TREE_ROOT);
     }
 
     @Override
@@ -7749,7 +8006,8 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
         if (!level().isClientSide()) {
             roundabout$GERootTicks = spring ? 60 : 0;
         }
-        this.entityData.set(ROUNDABOUT$GE_TREE_ROOT, spring);
+        this.roundabout$setSynchedFlag(SyncedDataIndex.GE_TREE_ROOT, spring);
+        //this.entityData.set(ROUNDABOUT$GE_TREE_ROOT, spring);
     }
 
     @Unique
@@ -7781,17 +8039,53 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
     private void roundabout$tickInfiniteSpin(CallbackInfo ci) {
         MobEffectInstance instance = this.getEffect(ModEffects.INFINITE_SPIN);
         if (instance != null) {
+            Vec3 pos = this.position().add(0,this.getEyeHeight()*0.6F,0);
+            this.level().addParticle(ModParticles.INFINITE_SPIN,
+                    pos.x+(Math.random()-0.5F),
+                    pos.y+(Math.random()-0.5F)*2,
+                    pos.z+(Math.random()-0.5F),
+                    (Math.random()-0.5F), (Math.random()-0.35F), (Math.random()-0.5F));
+
             if (this.tickCount % 10 == 0 && !this.roundabout$isDazed() && this.isAlive() && this.isAttackable() && !MainUtil.isBossMob(rdbt$this()) ) {
-                this.level().playSound(null,this.blockPosition(),ModSounds.VAMPIRE_CRUMBLE_EVENT,SoundSource.PLAYERS,0.3F,1F);
-                this.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.INFINITE_SPIN), (float)Math.min(Math.pow(1.4F, 1+instance.getAmplifier()*0.4F),20) );
-                this.addEffect(new MobEffectInstance(ModEffects.INFINITE_SPIN, instance.getDuration(), instance.getAmplifier() + 1));
+                if (this.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.INFINITE_SPIN), (float)Math.min(Math.pow(1.4F, 1+instance.getAmplifier()*0.4F),20))) {
+                    this.level().playSound(null, this.blockPosition(), ModSounds.VAMPIRE_CRUMBLE_EVENT, SoundSource.PLAYERS, 0.3F, 1F);
+                    this.addEffect(new MobEffectInstance(ModEffects.INFINITE_SPIN, instance.getDuration(), instance.getAmplifier() + 1));
+
+                    if (!rdbt$this().isAlive()) {
+                        if (!this.level().isClientSide()) {
+                            /// this unrenders the body
+                            S2CPacketUtil.shatterIce(this.getId());
+                        }
+                        Vec3 position = this.getPosition(1);
+                        Vec3 position2 = this.getEyePosition();
+                        Vec3 position3 = this.getEyePosition().subtract(this.getPosition(1)).multiply(new Vec3(0.5F,
+                                0.5F, 0.5F));
+
+                        MainUtil.sendParticlesIfPossible(this, level(), ModParticles.FIRE_CRUMBLE,
+                                position3.x, position3.y, position3.z,
+                                0, 0.2, 0.2, 0.2, 0.1);
+
+                        MainUtil.sendParticlesIfPossible(this, level(), ModParticles.DUST_CRUMBLE,
+                                position.x, position.y, position.z,
+                                0, 0.2, 0.5, 0.2, 0.5);
+                        MainUtil.sendParticlesIfPossible(this, level(), ModParticles.DUST_CRUMBLE,
+                                position2.x, position2.y, position2.z,
+                                0, 0.2, 0.5, 0.2, 0.2);
+                        MainUtil.sendParticlesIfPossible(this, level(), ModParticles.DUST_CRUMBLE,
+                                position3.x, position3.y, position3.z,
+                                0, 0.2, 0.5, 0.2, 0.2);
+
+                        MainUtil.sendParticlesIfPossible(this, level(), ModParticles.INFINITE_SPIN,
+                                position3.x, position3.y, position3.z,
+                                10, 0.6F, 0.6F, 0.6F, 0.8F);
+                    }
+                }
 
                 if (roundabout$spinLocation != null) {
                     if (rdbt$this().position().distanceTo(roundabout$spinLocation) > 10 && !PowerTypes.isExistentiallyElsewhere(rdbt$this()) ) {
                         rdbt$this().teleportTo(roundabout$spinLocation.x,roundabout$spinLocation.y,roundabout$spinLocation.z);
                         MainUtil.takeKnockbackWithY(rdbt$this(),0,0,1,0);
                         this.roundabout$setDazed((byte)2);
-                        /// TODO: PLAY INFINITE SPIN PARTICLES
                     }
                 }
             }

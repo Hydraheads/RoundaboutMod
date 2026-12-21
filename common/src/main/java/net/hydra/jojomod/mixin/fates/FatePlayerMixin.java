@@ -16,6 +16,7 @@ import net.hydra.jojomod.access.AccessFateFoodData;
 import net.hydra.jojomod.fates.FatePowers;
 import net.hydra.jojomod.fates.powers.VampiricFate;
 import net.hydra.jojomod.sound.ModSounds;
+import net.hydra.jojomod.stand.powers.PowersGoldExperience;
 import net.hydra.jojomod.stand.powers.PowersWhiteAlbum;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
@@ -136,6 +137,11 @@ public abstract class FatePlayerMixin extends LivingEntity implements IFatePlaye
     @Unique
     @Override
     public boolean rdbt$isTransforming(){
+        if (((StandUser)((Player) (Object) this)).roundabout$getStandPowers() instanceof PowersGoldExperience GE
+                && GE.getActivePower() == PowersGoldExperience.REQUIEM) {
+            return true;
+        }
+
         return rdbt$vampireTransformation > -1 ||
                 (FateTypes.isHuman(this) && MainUtil.isWearingBloodyStoneMask(this));
     }
@@ -202,23 +208,7 @@ public abstract class FatePlayerMixin extends LivingEntity implements IFatePlaye
         }
 
 
-        if (ClientNetworking.getAppropriateConfig().vampireSettings.vampireUsesPotionEffectForNightVision) {
-            if (FateTypes.canSeeInTheDark(this)) {
-                if (!hasEffect(MobEffects.NIGHT_VISION)) {
-                    addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, -1, 20, false, false), null);
-                }
-            } else {
-                MobEffectInstance ME = getEffect(MobEffects.NIGHT_VISION);
-                if (ME != null && ME.isInfiniteDuration() && ME.getAmplifier() == 20) {
-                    removeEffect(MobEffects.NIGHT_VISION);
-                }
-            }
-        } else {
-            MobEffectInstance ME = getEffect(MobEffects.NIGHT_VISION);
-            if (ME != null && ME.isInfiniteDuration() && ME.getAmplifier() == 20) {
-                removeEffect(MobEffects.NIGHT_VISION);
-            }
-        }
+        MainUtil.checkInternalNightVision(this);
 
         //This can move into a dedicated fate class eventually
     }

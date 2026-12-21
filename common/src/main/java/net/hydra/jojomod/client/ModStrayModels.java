@@ -12,6 +12,7 @@ import net.hydra.jojomod.client.models.minions.head_parts.*;
 import net.hydra.jojomod.client.models.projectile.*;
 import net.hydra.jojomod.client.models.stand.AnubisModel;
 import net.hydra.jojomod.client.models.stand.EmperorModel;
+import net.hydra.jojomod.client.models.stand.SilverChariotAnubisSwordModel;
 import net.hydra.jojomod.client.models.stand.SilverChariotSwordModel;
 import net.hydra.jojomod.client.models.visages.parts.*;
 import net.hydra.jojomod.client.models.worn_stand.*;
@@ -30,6 +31,8 @@ public class ModStrayModels {
     public static FirstPersonColtRevolverModel FirstPersonColtRevolverModel;
     public static FirstPersonJackalRifleModel FirstPersonJackalRifleModel;
     public static FirstPersonBerettaPistolModel FirstPersonBerettaPistolModel;
+    public static FirstPersonSteelBallModel FirstPersonSteelBallModel;
+    public static FirstPersonWreckingBallModel FirstPersonWreckingBallModel;
     public static HeyYaModel HEY_YA;
     public static CenturyBoyModel CENTURY_BOY;
     public static CatchTheRainbowModel CATCH_THE_RAINBOW;
@@ -44,13 +47,13 @@ public class ModStrayModels {
     public static MandomModel MANDOM;
     public static AnubisModel ANUBIS;
     public static SilverChariotSwordModel SILVER_CHARIOT_SWORD;
+    public static SilverChariotAnubisSwordModel SILVER_CHARIOT_ANUBIS_SWORD;
     public static WatchModel MANDOM_WATCH;
     public static SmallWatchModel MANDOM_WATCH_SMALL;
     public static KingCrimsonArmsPart kingCrimsonArmsPart;
     public static KillerQueenArmsPart killerQueenArmsPart;
     public static StarPlatinumArmsPart starPlatinumArmsPart;
     public static TheWorldArmsPart theWorldArmsPart;
-    public static SilverChariotArmsPart silverChariotArmsPart;
     public static ChestPart ChestPart;
     public static SmallChestPart SmallChestPart;
     public static BodySpikePart bodySpikePart;
@@ -88,9 +91,14 @@ public class ModStrayModels {
     public static AvdolHairPart AvdolHairPart;
     public static JohngalliaHairPart JohngalliaHairPart;
     public static JosukeDecalsPart JosukeDecalsPart;
+    public static SkirtPart SkirtPart;
+    public static SkirtCrouchingPart SkirtCrouchingPart;
+    public static YasuhoBreastPart YasuhoBreastPart;
     public static TasselHatPart TasselHatPart;
     public static RatHatPart ratHatPart;
     public static TimHatPart timHatPart;
+    public static MagentaHatPart magentaHatPart;
+    public static MagentaClothPart magentaClothPart;
     public static RatRightLegPart ratRightLegPart;
     public static RatLeftLegPart ratLeftLegPart;
     public static DiegoRightLegPart diegoRightLegPart;
@@ -115,6 +123,7 @@ public class ModStrayModels {
     public static ExtraHairPart extraHairPart;
     public static OyecomovaHatPart oyecomovaHatPart;
     public static ExtraHairDecorationPart extraHairDecorationPart;
+    public static GiornoHairPart giornoHair;
 
     public static GERootsModel GERoots;
 
@@ -171,4 +180,7 @@ public class ModStrayModels {
     public static ColtRevolverModel COLT_REVOLVER_MODEL;
     public static JackalRifleModel JACKAL_RIFLE_MODEL;
     public static BerettaPistolModel BERETTA_PISTOL_MODEL;
+    public static SteelBallModel STEEL_BALL_MODEL;
+    public static WreckingBallModel WRECKING_BALL_MODEL;
+    public static WreckingBallSatelliteModel WRECKING_BALL_SATELLITE_MODEL;
 }

@@ -77,6 +77,7 @@ public class FabricEffects extends MobEffect{
     public static final MobEffect VIRUS_IMMUNITY =
             register("virus_immunity", new FabricEffects(MobEffectCategory.BENEFICIAL, 10824365));
     public static final MobEffect RECONSTRUCTION = register("reconstruction", new ReconstructionEffect());
+    public static final MobEffect ATAXIA = register("ataxia", new FabricEffects(MobEffectCategory.HARMFUL, 0));
 
     protected FabricEffects(MobEffectCategory mobEffectCategory, int i) {
         super(mobEffectCategory, i);
@@ -119,5 +120,6 @@ public class FabricEffects extends MobEffect{
         ModEffects.SWAPPED = SWAPPED;
         ModEffects.FORTIFICATION = FORTIFICATION;
         ModEffects.RECONSTRUCTION = RECONSTRUCTION;
+        ModEffects.ATAXIA = ATAXIA;
     }
 }

@@ -90,7 +90,7 @@ public final class CommandDiscItem extends Item {
         Level level = target.level();
         Vec3 position = target.position();
         ExplosionUtil.explosionHurtSneakyWithMulti(position,
-                ModDamageTypes.of(level, ModDamageTypes.EXPLOSIVE_STAND, user), level,
+                ModDamageTypes.of(level, ModDamageTypes.EXPLOSIVE_STAND, user), ModDamageTypes.of(level, ModDamageTypes.EXPLOSIVE_STAND_SNEAK, user), level,
                 ClientNetworking.getAppropriateConfig().whitesnakeSettings.explosiveDiscDamage,
                 0.4F, 1.5F, 1.0F, 1.0F);
         ExplosionUtil.explodeEffects(position, target, ModParticles.KILLER_QUEEN_EXPLOSION, 0.55F);

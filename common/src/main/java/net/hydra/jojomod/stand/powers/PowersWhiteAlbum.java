@@ -148,7 +148,7 @@ public class PowersWhiteAlbum extends NewDashPreset {
         }
 
         if (MainUtil.isStandDamage(sauce)){
-            damage*=2F;
+            damage*=4F;
         }
         if (sauce.is(ModDamageTypes.BULLET) || sauce.getDirectEntity() instanceof Projectile ||
                 sauce.getEntity() instanceof Blaze){
@@ -616,7 +616,10 @@ public class PowersWhiteAlbum extends NewDashPreset {
     }
 
     public static int getMaxAccelerationTicks(){
-        return ClientNetworking.getAppropriateConfig().whiteAlbumSettings.whiteAlbumMaxAcceleration;
+        return Math.max(ClientNetworking.getAppropriateConfig().whiteAlbumSettings.whiteAlbumMaxAccelerationv2,1);
+    }
+    public static int getEnemyAccelerationTicks(){
+        return Math.max(ClientNetworking.getAppropriateConfig().whiteAlbumSettings.whiteAlbumEnemyAcceleration,1);
     }
     /**Add Knockback to attacks when appropriate. This replaces the knockback enchant if it is
      * higher than the knockback enchant*/
@@ -1267,10 +1270,9 @@ public class PowersWhiteAlbum extends NewDashPreset {
 
             case PowerIndex.SNEAK_ATTACK_CHARGE -> { // charge punch
                 this.setActivePower(PowerIndex.SNEAK_ATTACK_CHARGE);
-                this.setAttackTimeMax(15);
+                this.setAttackTimeMax(ATTACK_MAX + (activePowerPhase != 0 ? this.getAttackTimeMax()-this.getAttackTimeDuring() : 0) );
                 this.setAttackTime(0);
                 this.setAttackTimeDuring(0);
-                this.setAttackTimeMax(0);
             }
             case PowerIndex.SNEAK_ATTACK -> setAttack(); // charge punch release
 
@@ -1282,7 +1284,6 @@ public class PowersWhiteAlbum extends NewDashPreset {
     private final float AIR_ATTACK_RANGE = 2F;
     private int airAttackCooldown = 0;
     public void setAirAttack(){
-        this.airAttackCooldown = ClientNetworking.getAppropriateConfig().experimentalSettings.whiteAlbumCritPunchCooldown;
         if (HeatUtil.isArmsFrozen(self)){
             this.attackTimeMax= 12;
         } else {
@@ -1793,29 +1794,32 @@ public class PowersWhiteAlbum extends NewDashPreset {
         if (self instanceof Player pl &&  ((IPlayerEntity)pl).roundabout$getAttackStrengthTicker() < 5) {
             return;
         }
+
+        int attackTimeMa = HeatUtil.isArmsFrozen(self) ? 12 : 7;
         if (keyIsDown) {
-            if (activePowerPhase == 0){
-                if (isBrawling()) {
-                    if (!isChargingCold()) {
-                        if (!ClientNetworking.getAppropriateConfig().experimentalSettings.whiteAlbumPunches) {
-                            this.tryPower(PowerIndex.ATTACK);
-                            return;
-                        }
-                        if (!this.getSelf().onGround() && !prevKey && airAttackCooldown == 0) {
-                            this.tryPower(PowerIndex.POWER_4_BONUS);
-                            this.tryPowerPacket(PowerIndex.POWER_4_BONUS);
-                        } else {
-                            if (isHoldingSneak()) {
-                                this.tryPower(PowerIndex.ATTACK);
-                            } else if (!prevKey) {
-                                this.tryPower(PowerIndex.SNEAK_ATTACK_CHARGE);
-                                this.tryPowerPacket(PowerIndex.SNEAK_ATTACK_CHARGE);
-                            }
-                        }
+            if (isBrawling() && !isChargingCold()){
+                if (!ClientNetworking.getAppropriateConfig().whiteAlbumSettings.whiteAlbumPunches) {
+                    if (activePowerPhase == 0) {
+                        this.tryPower(PowerIndex.ATTACK);
+                    }
+                    return;
+                }
+                if (!this.getSelf().onGround() && !prevKey && airAttackCooldown == 0 && activePowerPhase == 0) {
+                    this.tryPower(PowerIndex.POWER_4_BONUS);
+                    this.tryPowerPacket(PowerIndex.POWER_4_BONUS);
+                } else if (!isHoldingSneak() && activePowerPhase == 0 &&
+                getActivePower() != PowerIndex.SNEAK_ATTACK_CHARGE) {
+                    this.tryPower(PowerIndex.ATTACK);
+                } else if (!prevKey && isHoldingSneak()) {
+                    if (canAttack3()) {
+                        this.tryPower(PowerIndex.SNEAK_ATTACK_CHARGE);
+                        this.tryPowerPacket(PowerIndex.SNEAK_ATTACK_CHARGE);
+                    } else {
+                        return;
                     }
                 }
             }
-        } else if (this.getActivePower() == PowerIndex.SNEAK_ATTACK_CHARGE && prevKey) {
+        } else if (this.getActivePower() == PowerIndex.SNEAK_ATTACK_CHARGE && this.getAttackTimeDuring() > attackTimeMa) {
             this.tryPower(PowerIndex.SNEAK_ATTACK);
             this.tryPowerPacket(PowerIndex.SNEAK_ATTACK);
 
@@ -1824,9 +1828,9 @@ public class PowersWhiteAlbum extends NewDashPreset {
     }
 
 
-    private final int ATTACK_MAX = 13;
+    private final int ATTACK_MAX = 14;
     public float getAttackCharge() {
-        return Mth.clamp(this.getAttackTimeDuring()/(float)ATTACK_MAX,0.3F,1);
+        return Mth.clamp(this.getAttackTimeDuring()/(float)this.getAttackTimeMax(),0.3F,1);
     }
     public float attackChargeMult(float amt) {
         return amt * (0.5F + getAttackCharge() * 2.5F);
@@ -1901,7 +1905,7 @@ public class PowersWhiteAlbum extends NewDashPreset {
                     }
                 }
                 if (this.airAttackCooldown != 0) {
-                    int progress = Math.round(7 * ((float)airAttackCooldown/ClientNetworking.getAppropriateConfig().experimentalSettings.whiteAlbumCritPunchCooldown) );
+                    int progress = Math.round(7 * ((float)airAttackCooldown/1F) );
                     context.blit(StandIcons.JOJO_ICONS, k+4, j + 12, 197, 95, progress, 6);
                 }
             }
@@ -1912,9 +1916,9 @@ public class PowersWhiteAlbum extends NewDashPreset {
     public float getBrawlPunchStrength(Entity entity){
         if (this.getReducedDamage(entity)){
             if (!MainUtil.canFreeze(entity)){
-                return attackChargeMult(levelupDamageMod(multiplyPowerByStandConfigPlayers(1.05F)));
+                return attackChargeMult(levelupDamageMod(multiplyPowerByStandConfigPlayers(0.95F)));
             }
-            return attackChargeMult(levelupDamageMod(multiplyPowerByStandConfigPlayers(0.85F)));
+            return attackChargeMult(levelupDamageMod(multiplyPowerByStandConfigPlayers(0.8F)));
         } else {
             if (!MainUtil.canFreeze(entity)){
                 return attackChargeMult(levelupDamageMod(multiplyPowerByStandConfigMobs(2.5F)));
@@ -2021,12 +2025,12 @@ public class PowersWhiteAlbum extends NewDashPreset {
         }
         amt *= (getAttackCharge() + 1);
         if (this.getActivePower() == PowerIndex.POWER_4_BONUS) { // air punch
-            MainUtil.takeUnresistableKnockbackWithY(targ,0.2F,0,-1,0);
+            MainUtil.takeUnresistableKnockbackWithY(targ,0.3F,0,-1,0);
             this.playSoundIfPossible(this.getSelf().level(),null,this.getSelf().blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT,SoundSource.PLAYERS,1F,1F);
 
         } else {
             Vec3 dir = targ.position().subtract(this.getSelf().position()).normalize().reverse();
-            MainUtil.takeUnresistableKnockbackWithY(targ, (ClientNetworking.getAppropriateConfig().experimentalSettings.whiteAlbumPunchKnockback)*getAttackCharge(),dir.x,-0.7F,dir.z);
+            MainUtil.takeUnresistableKnockbackWithY(targ, 0.64F*getAttackCharge(),dir.x,-0.7F,dir.z);
         }
         HeatUtil.addHeat(targ,Math.round(amt));
 

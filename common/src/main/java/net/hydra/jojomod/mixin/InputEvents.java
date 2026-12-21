@@ -22,6 +22,7 @@ import net.hydra.jojomod.fates.FatePowers;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.mixin.access.MinecraftAccessor;
 import net.hydra.jojomod.powers.GeneralPowers;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.util.BlackSabbathPlayerInventory;
 import net.hydra.jojomod.util.C2SPacketUtil;
@@ -96,6 +97,7 @@ public abstract class InputEvents implements IInputEvents {
         if (player != null) {
             StandUser standComp = ((StandUser) player);
             StandPowers powers = standComp.roundabout$getStandPowers();
+            GeneralPowers generalPowers = ((IPowersPlayer) player).rdbt$getPowers();
             FatePowers fatePowers = ((IFatePlayer)player).rdbt$getFatePowers();
 
             if (powers.getGoBeyondTarget() != null && powers.getGoBeyondTarget().is(entity)) {
@@ -120,6 +122,10 @@ public abstract class InputEvents implements IInputEvents {
 
             powers.synchToCamera();
             if (powers.highlightsEntity(entity, player)) {
+                ci.setReturnValue(true);
+                return;
+            }
+            if (generalPowers.highlightsEntity(entity, player)) {
                 ci.setReturnValue(true);
                 return;
             }
@@ -305,17 +311,22 @@ public abstract class InputEvents implements IInputEvents {
                 C2SPacketUtil.gunShot();
                 return;
             }
+            if (itemStack.getItem() != null && (itemStack.getItem() instanceof SteelBallItem steelBall && steelBall.interceptAttack(itemStack, player)) && !player.getCooldowns().isOnCooldown(itemStack.getItem())) {
+                ci.setReturnValue(false);
+                C2SPacketUtil.gunShot();
+                return;
+            }
 
 
             boolean isMining = (standComp.roundabout$getActivePower() == PowerIndex.MINING);
             if (standComp.roundabout$isDazed() || ((TimeStop) player.level()).CanTimeStopEntity(player) ||
-                    player.hasEffect(ModEffects.IMPRINTING)) {
+                    player.hasEffect(ModEffects.IMPRINTING) || ((StandUser)player).roundabout$getGrabberSabbath() != 0) {
                 ci.setReturnValue(true);
                 return;
             } else if ((PowerTypes.hasStandActive(player) && standComp.roundabout$getStandPowers().interceptAttack())
                     || (PowerTypes.hasPowerActive(player) && (((IPowersPlayer)player).rdbt$getPowers().interceptAttack()))
             || (((IFatePlayer)player).rdbt$getFatePowers().interceptAttack())
-            || (player.getUseItem().getItem() instanceof FirearmItem) ) {
+            || (player.getUseItem().getItem() instanceof FirearmItem || player.getUseItem().getItem() instanceof SteelBallItem)) {
                 if (this.hitResult != null) {
                     boolean $$1 = false;
                     if (isMining) {
@@ -333,6 +344,11 @@ public abstract class InputEvents implements IInputEvents {
                                     break;
                                 }
                         }
+                    }
+
+                    if (((IPowersPlayer) player).rdbt$getPowers().interceptAttack()) {
+                        ci.setReturnValue(false);
+                        return;
                     }
 
                     if (ClientNetworking.getAppropriateConfig().generalStandSettings.disableMeleeWhileStandActive) {
@@ -507,6 +523,15 @@ public abstract class InputEvents implements IInputEvents {
         @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
         public void roundaboutBlockBreak(boolean $$0, CallbackInfo ci) {
             if (player != null) {
+                if (((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spinPowers
+                        && spinPowers.interceptAttack()) {
+                    if (this.gameMode != null) {
+                        this.gameMode.stopDestroyBlock();
+                    }
+                    roundabout$activeMining = false;
+                    ci.cancel();
+                    return;
+                }
                 StandUser standComp = ((StandUser) player);
                 StandPowers powers = standComp.roundabout$getStandPowers();
                 if (powers instanceof net.hydra.jojomod.stand.powers.PowersJumpinJackFlash jjf
@@ -575,7 +600,7 @@ public abstract class InputEvents implements IInputEvents {
                 }
 
                 isMining = (standComp.roundabout$getActivePower() == PowerIndex.MINING);
-                if (standComp.roundabout$isDazed() || ((TimeStop)player.level()).CanTimeStopEntity(player)) {
+                if (standComp.roundabout$isDazed() || ((TimeStop)player.level()).CanTimeStopEntity(player) || ((StandUser)player).roundabout$getGrabberSabbath() != 0) {
                     if (!$$0){
                         this.missTime = 0;
                     }
@@ -641,9 +666,9 @@ public abstract class InputEvents implements IInputEvents {
             boolean fireArmCancel = false;
             StandUser standComp = ((StandUser) player);
             ItemStack fireArm = null;
-            if (player.getMainHandItem().getItem() instanceof FirearmItem) {
+            if (player.getMainHandItem().getItem() instanceof FirearmItem || player.getMainHandItem().getItem() instanceof SteelBallItem) {
                 fireArm = player.getMainHandItem();
-            } else if (player.getOffhandItem().getItem() instanceof FirearmItem) {
+            } else if (player.getOffhandItem().getItem() instanceof FirearmItem || player.getOffhandItem().getItem() instanceof SteelBallItem) {
                 fireArm = player.getOffhandItem();
             }
 
@@ -902,7 +927,7 @@ public abstract class InputEvents implements IInputEvents {
                 return;
             }
 
-            if (standComp.roundabout$isDazed() || ((TimeStop)player.level()).CanTimeStopEntity(player)) {
+            if (standComp.roundabout$isDazed() || ((TimeStop)player.level()).CanTimeStopEntity(player) || standComp.roundabout$getGrabberSabbath() != 0) {
                 ci.cancel();
                 return;
             } else if (PowerTypes.hasStandActive(this.player)) {
@@ -1052,7 +1077,7 @@ public abstract class InputEvents implements IInputEvents {
             return;
         }
 
-        if (standComp.roundabout$isDazed() || ((TimeStop)player.level()).CanTimeStopEntity(player)) {
+        if (standComp.roundabout$isDazed() || ((TimeStop)player.level()).CanTimeStopEntity(player) || standComp.roundabout$getGrabberSabbath() != 0) {
             return;
         } else if (PowerTypes.hasStandActive(this.player)) {
             if (standComp.roundabout$isGuardInput() || standComp.roundabout$isBarraging() || standComp.roundabout$isClashing() || standComp.roundabout$getStandPowers().cancelItemUse()) {
@@ -1298,10 +1323,16 @@ public abstract class InputEvents implements IInputEvents {
         if (player != null) {
 
             if (player.isAlive()) {
+                boolean TSJumping = ((StandUser) player).roundabout$getTSJump();
+                if (player.isSpectator()) {
+                    if (TSJumping){
+                        this.roundabout$SetTSJump(false);
+                    }
+                    return;
+                }
                 ((StandUser) player).roundabout$getStandPowers().updateGuard(
                         roundabout$sameKeyTwo(KeyInputRegistry.guardKey) || options.keyUse.isDown());
                 /**Time Stop Levitation*/
-                boolean TSJumping = ((StandUser)player).roundabout$getTSJump();
                 if (((TimeStop)player.level()).isTimeStoppingEntity(player) || PowerTypes.isErasingTime(player)
                         || ((StandUser)player).roundabout$getStandPowers() instanceof PowersGER) {
                     if (player.getAbilities().flying && TSJumping) {
@@ -1578,7 +1609,7 @@ public abstract class InputEvents implements IInputEvents {
                     }
 
                 if (!player.hasEffect(ModEffects.IMPRINTING)) {
-                    if (!(player.getUseItem().getItem() instanceof FirearmItem)) {
+                    if (!(player.getUseItem().getItem() instanceof FirearmItem) && !(player.getUseItem().getItem() instanceof SteelBallItem)) {
                         if (((!isMining && !roundabout$activeMining) ||
                                 (powers.hasHandsOut() && !isMining && standComp.roundabout$getActivePower() != PowerIndex.MINING))
                                 && standComp.roundabout$getInterruptCD()) {
@@ -1588,7 +1619,7 @@ public abstract class InputEvents implements IInputEvents {
                         }
                     }
 
-                    if (!(player.getUseItem().getItem() instanceof FirearmItem)) {
+                    if (!(player.getUseItem().getItem() instanceof FirearmItem) && !(player.getUseItem().getItem() instanceof SteelBallItem)) {
                         if (!isMining && standComp.roundabout$isGuardInput() && !standComp.roundabout$isBarraging()) {
                             if (rdbt$isInitialized(player)) {
                                 powers.preCheckButtonInputBarrage(this.options.keyAttack.isDown(), this.options);
@@ -1601,7 +1632,7 @@ public abstract class InputEvents implements IInputEvents {
 
             if (!player.hasEffect(ModEffects.IMPRINTING)) {
                 if (!((TimeStop) player.level()).CanTimeStopEntity(player)) {
-                    if (!(player.getUseItem().getItem() instanceof FirearmItem)) {
+                    if (!(player.getUseItem().getItem() instanceof FirearmItem) && !(player.getUseItem().getItem() instanceof SteelBallItem)) {
                         if (!isMining && !roundabout$activeMining && generalPowers.getInterruptCD()) {
                             if (rdbt$isInitialized(player)) {
                                 if (!generalPowers.isBarraging() && !((StandUser) player).roundabout$isDazed()) {
@@ -1610,7 +1641,7 @@ public abstract class InputEvents implements IInputEvents {
                                 }
                             }
                         }
-                        if (!(player.getUseItem().getItem() instanceof FirearmItem)) {
+                        if (!(player.getUseItem().getItem() instanceof FirearmItem) && !(player.getUseItem().getItem() instanceof SteelBallItem)) {
                             if (!isMining && standComp.roundabout$isGuardInput() && !generalPowers.isBarraging()) {
                                 if (rdbt$isInitialized(player)) {
                                     generalPowers.preCheckButtonInputBarrage(this.options.keyAttack.isDown(), this.options);
@@ -1620,6 +1651,13 @@ public abstract class InputEvents implements IInputEvents {
                     }
                 }
             }
+
+            // for spin boomerang throw
+            if (generalPowers instanceof SpinGeneralPowers spinPowers) {
+                boolean holdingAttack = this.options.keyAttack.isDown() || KeyInputRegistry.fire_firearms.isDown();
+                spinPowers.syncBoomerangHoldClient(holdingAttack);
+            }
+
                 //this.handleStandRush(this.currentScreen == null && this.options.attackKey.isPressed());
             CameraType type = Minecraft.getInstance().options.getCameraType();
             if (standComp.roundabout$getStandPowers() instanceof PowersTusk PT && PT.isPiloting()) {

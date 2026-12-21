@@ -3,8 +3,7 @@
   "biomes": {
     "type": "forge:or",
     "values": [
-      "#minecraft:is_river",
-      "#minecraft:is_ocean"
+      "#minecraft:is_river"
     ]
   },
   "spawners": {

@@ -2,7 +2,7 @@ package net.hydra.jojomod.entity.projectile;
 
 import net.hydra.jojomod.access.IAbstractArrowAccess;
 import net.hydra.jojomod.access.IEnderMan;
-import net.hydra.jojomod.client.ClientNetworking;
+import net.hydra.jojomod.access.ITrailedEntity;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.badCompanyTroops.BCTroop;
@@ -13,11 +13,13 @@ import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersBadCompany;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.TrailData;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -36,14 +38,16 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.ArrayList;
-import java.util.List;
+public class BadCompanyBulletEntity extends AbstractArrow implements ITrailedEntity {
 
-public class BadCompanyBulletEntity extends AbstractArrow {
+    private final TrailData trailData = new TrailData(16, new Vec3(0, 0.1, 0), 12);
 
-    private final List<Vec3> trailPoints = new ArrayList<>();
-    // trail length
-    private static final int MAX_TRAIL_POINTS = 16;
+
+    private Vec3 initialPos = null;
+    private float maxDistance = 4.5f;
+
+    public void setInitialPos(Vec3 pos) { initialPos = pos; }
+    public void setMaxDistance(float value) { maxDistance = value; }
 
     public BadCompanyBulletEntity(EntityType<? extends BadCompanyBulletEntity> type, Level level) {
         super(type, level);
@@ -57,9 +61,6 @@ public class BadCompanyBulletEntity extends AbstractArrow {
         super(ModEntities.BAD_COMPANY_BULLET_ENTITY, p_36862_, p_36863_, p_36864_, $$0);
     }
 
-    public List<Vec3> getTrailPoints() {
-        return this.trailPoints;
-    }
 
     @Override
     protected void defineSynchedData() {
@@ -67,19 +68,11 @@ public class BadCompanyBulletEntity extends AbstractArrow {
 
     }
 
-
-    public void applyEffect(LivingEntity target) {
-        if (!MainUtil.isBossMob(target) && !(target instanceof RoadRollerEntity)) {
-            if (MainUtil.getMobBleed(target)) {
-
-                //MainUtil.makeBleed(target,0,60,getOwner());
-
-            }
-        }
+    private float getBulletDamagePlayer() {
+        return 0.05f;
     }
-
-    private float getBulletDamage() {
-        return 0.1f;
+    private float getBulletDamageMob() {
+        return 0.25f;
     }
 
     @Override
@@ -123,22 +116,32 @@ public class BadCompanyBulletEntity extends AbstractArrow {
                 livingEntity.hurtTime = 0;
             }
 
-            float damage = getBulletDamage();
+            float damage = getBulletDamagePlayer();
 
 
-            if (livingEntity instanceof Player) {
-                damage = (float) (damage * (ClientNetworking.getAppropriateConfig().itemSettings.gunDamageOnPlayers * 0.01));
-                damage *= 0.85F;
+            if (MainUtil.getReducedDamage(livingEntity)) {
+                //damage = (float) (damage * (ClientNetworking.getAppropriateConfig().itemSettings.gunDamageOnPlayers * 0.01));
             } else {
-                damage = (float) (damage * (ClientNetworking.getAppropriateConfig().itemSettings.gunDamageOnMobs * 0.01));
-
+                damage = getBulletDamageMob();
+                //damage = (float) (damage * (ClientNetworking.getAppropriateConfig().itemSettings.gunDamageOnMobs * 0.01));
             }
 
-            boolean didDamage = livingEntity.hurt(ModDamageTypes.of(level(), getDamageType(), null, this.getOwner()), damage);
+            DamageSource dmg = ModDamageTypes.of(livingEntity.level(), getDamageType());
+            if (this.getOwner() != null) {
+                dmg = ModDamageTypes.of(livingEntity.level(), getDamageType(),this,this.getOwner());
+            }
+
+            boolean didDamage = livingEntity.hurt(dmg, damage);
 
             if (didDamage) {
                 livingEntity.invulnerableTime = 10;
                 livingEntity.hurtTime = 10;
+                if (getOwner() != null && Math.random() < 0.35) {
+                    if (((StandUser) getOwner()).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
+                        PBC.addEXP(1, livingEntity);
+                    }
+                }
+                livingEntity.setDeltaMovement(livingEntity.getDeltaMovement().scale(0.4f));
             }
 
         }else if (entity instanceof GentlyWeepsEntity gwe){
@@ -157,19 +160,12 @@ public class BadCompanyBulletEntity extends AbstractArrow {
         this.discard();
     }
 
-    ResourceKey<DamageType> getDamageType(){
-
-        return ModDamageTypes.STAND;
-    }
+    ResourceKey<DamageType> getDamageType(){ return ModDamageTypes.BAD_COMPANY_BULLET; }
 
     protected void onHitBlock2(BlockHitResult $$0) {
         ((IAbstractArrowAccess)this).roundabout$setLastState(this.level().getBlockState($$0.getBlockPos()));
         BlockState BSS = this.level().getBlockState($$0.getBlockPos());
         BSS.onProjectileHit(this.level(), BSS, $$0, this);
-        Vec3 $$1 = $$0.getLocation().subtract(this.getX(), this.getY(), this.getZ());
-        this.setDeltaMovement($$1);
-        Vec3 $$2 = $$1.normalize().scale(0.05F);
-        this.setPosRaw(this.getX() - $$2.x, this.getY() - $$2.y, this.getZ() - $$2.z);
         this.playSound(ModSounds.BULLET_PENTRATION_EVENT, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
         this.inGround = true;
         this.shakeTime = 7;
@@ -178,7 +174,7 @@ public class BadCompanyBulletEntity extends AbstractArrow {
         this.setSoundEvent(SoundEvents.ARROW_HIT);
         this.setShotFromCrossbow(false);
         ((IAbstractArrowAccess)this).roundabout$resetPiercedEntities();
-        discard();
+        this.discard();
     }
 
     @Override
@@ -194,23 +190,17 @@ public class BadCompanyBulletEntity extends AbstractArrow {
 
         if (getOwner() == null) {
             discard();
-        }else if (!(((StandUser)getOwner()).roundabout$getStandPowers() instanceof PowersBadCompany) || MainUtil.cheapDistanceTo2(this.getX(), this.getZ(), getOwner().getX(), getOwner().getZ()) > BCTroop.getMaximumRangeBullets()) {
+        }else if (!(((StandUser)getOwner()).roundabout$getStandPowers() instanceof PowersBadCompany)
+                || MainUtil.cheapDistanceTo2(this.getX(), this.getZ(), getOwner().getX(), getOwner().getZ()) > BCTroop.getMaximumRangeBullets()
+                || (!((StandUser)getOwner()).roundabout$getActive())) {
+            discard();
+        }else if (!level().isClientSide() && initialPos != null && distanceToSqr(initialPos) > (maxDistance*maxDistance)) {
             discard();
         }
 
-        ticksSinceCreation++;
+        if (isRemoved()) { return; }
 
-        // for getting the trail
-        if (this.level().isClientSide() && ticksSinceCreation > 1) {
-            if (!this.inGround && !this.isRemoved()) {
-                this.trailPoints.add(this.position().add(0, 0.1, 0));
-                if (this.trailPoints.size() > MAX_TRAIL_POINTS) {
-                    this.trailPoints.remove(0);
-                }
-            } else if (this.inGround) {
-                this.trailPoints.clear();
-            }
-        }
+        ticksSinceCreation++;
 
     }
 
@@ -286,5 +276,16 @@ public class BadCompanyBulletEntity extends AbstractArrow {
             }
         }
         return super.canHitEntity(ent);
+    }
+
+    // trail stuff
+    @Override
+    public TrailData roundabout$getTrailData() {
+        return this.trailData;
+    }
+
+    @Override
+    public boolean roundabout$shouldStopTrail() {
+        return this.inGround;
     }
 }

@@ -74,6 +74,7 @@ public class CloneRenderer<T extends CloneEntity> extends LivingEntityRenderer<T
         this.addLayer(new ShootingArmLayer<>(context, this));
         this.addLayer(new EmperorArmLayer<>(context, this));
         this.addLayer(new HeyYaLayer<>(context, this));
+        this.addLayer(new TuskLayer<>(context, this));
         this.addLayer(new MandomLayer<>(context, this));
         this.addLayer(new CenturyBoyLayer<>(context, this));
         this.addLayer(new CatchTheRainbowLayer<>(context, this));
@@ -147,6 +148,10 @@ public class CloneRenderer<T extends CloneEntity> extends LivingEntityRenderer<T
     @Override
     public ResourceLocation getTextureLocation(T entity) {
 
+        ResourceLocation loc = roundabout$getTextureLocation(entity);
+        if (loc != null){
+            return loc;
+        }
         Player player = entity.getPlayer();
         if (player instanceof AbstractClientPlayer clientPlayer) {
             return clientPlayer.getSkinTextureLocation();
@@ -165,10 +170,6 @@ public class CloneRenderer<T extends CloneEntity> extends LivingEntityRenderer<T
             return skin.texture();
         }
 
-        ResourceLocation loc = roundabout$getTextureLocation(entity);
-        if (loc != null){
-            return loc;
-        }
 
         return DefaultPlayerSkin.getDefaultSkin(uuid.get());
     }
@@ -251,11 +252,10 @@ public class CloneRenderer<T extends CloneEntity> extends LivingEntityRenderer<T
             }
 
             ItemStack visage = null;
-            if (entity.getPlayer() != null) {
+            visage = entity.getVisage();
+            if ((visage == null || visage.isEmpty()) && entity.getPlayer() != null) {
                 IPlayerEntity pl = ((IPlayerEntity) entity.getPlayer());
                 visage = pl.roundabout$getMaskSlot();
-            } else {
-                visage = entity.getVisage();
             }
 
             if (visage != null && !visage.isEmpty()) {
@@ -434,11 +434,10 @@ public class CloneRenderer<T extends CloneEntity> extends LivingEntityRenderer<T
         }
 
         ItemStack visage = null;
-        if (entity.getPlayer() != null) {
+        visage = entity.getVisage();
+        if ((visage == null || visage.isEmpty()) && entity.getPlayer() != null) {
             IPlayerEntity pl = ((IPlayerEntity) entity.getPlayer());
             visage = pl.roundabout$getMaskSlot();
-        } else {
-            visage = entity.getVisage();
         }
         if (visage != null && !visage.isEmpty()) {
             if (visage.getItem() instanceof MaskItem MI) {

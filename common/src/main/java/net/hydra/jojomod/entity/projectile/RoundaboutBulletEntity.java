@@ -1,8 +1,10 @@
 package net.hydra.jojomod.entity.projectile;
 
+import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IAbstractArrowAccess;
 import net.hydra.jojomod.access.IEnderMan;
 import net.hydra.jojomod.access.IProjectileAccess;
+import net.hydra.jojomod.access.ITrailedEntity;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.objects.GentlyWeepsEntity;
@@ -13,9 +15,11 @@ import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersGoldExperience;
 import net.hydra.jojomod.stand.powers.PowersKillerQueen;
+import net.hydra.jojomod.util.DebugParticles;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.TrailData;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -24,6 +28,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -38,16 +43,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
-import java.util.ArrayList;
-import java.util.List;
-
-public class RoundaboutBulletEntity extends AbstractArrow {
+public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEntity {
+    private final TrailData trailData = new TrailData(16, new Vec3(0, 0.1, 0), 12);
     private Vec3 spawnPos = null;
-    private final List<Vec3> trailPoints = new ArrayList<>();
-    // trail length
-    private static final int MAX_TRAIL_POINTS = 16;
 
     public RoundaboutBulletEntity(EntityType<? extends RoundaboutBulletEntity> type, Level level) {
         super(type, level);
@@ -61,9 +60,6 @@ public class RoundaboutBulletEntity extends AbstractArrow {
         super(ModEntities.ROUNDABOUT_BULLET_ENTITY, p_36862_, p_36863_, p_36864_, $$0);
     }
 
-    public List<Vec3> getTrailPoints() {
-        return this.trailPoints;
-    }
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
@@ -173,9 +169,6 @@ public class RoundaboutBulletEntity extends AbstractArrow {
             }
         }
 
-        if (getOwner() instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersKillerQueen KQ && KQ.bombEntity == this && KQ.getCurrentBombStatus() == 10) {
-            KQ.bulletContacted(target);
-        }
     }
 
     boolean timeStopShot = false;
@@ -196,7 +189,10 @@ public class RoundaboutBulletEntity extends AbstractArrow {
 
     public boolean isHattan = false;
     public boolean isKillerQueen = false;
+    public boolean isSexBulletShoot = true;
+    public boolean isSexBulletRedirected = false;
     public float manhattanDamage = 0.0F;
+    public float manhattanStandDamage = 0.0F;
 
     @Override
     public void onHitEntity(EntityHitResult result) {
@@ -244,11 +240,33 @@ public class RoundaboutBulletEntity extends AbstractArrow {
             }
 
             float damage = getBulletDamage();
+
+            if (!isSexBulletRedirected && isSexBulletShoot) {
+                float bodyYrot = livingEntity.getYRot() % 360;
+
+                Vec3 lookingDir = new Vec3(
+                        Mth.sin(bodyYrot * ((float) Math.PI / 180)),
+                        0,
+                        -Mth.cos(bodyYrot * ((float) Math.PI / 180))
+                ).normalize().scale(-1); // took from purple strangle
+
+                Vec3 bulletPositioning = livingEntity.getPosition(1).subtract(getPosition(1)).normalize();
+
+                if (lookingDir.distanceTo(bulletPositioning) < 0.6) {
+                    damage *= 4;
+                    this.playSound(ModSounds.HARPOON_CRIT_EVENT, 1F, 1.0F);
+                }
+            }
+
             float damageManhattan = this.manhattanDamage;
+
+            boolean sniperGood = false;
 
             if (getAmmoType() == SNIPER) {
                 float multiplier = Math.min(travelTicks / 7.0F, 1.0F);
                 damage = damage * multiplier;
+
+                sniperGood = multiplier > 0.5f;
 
                 if (MainUtil.isBossMob(livingEntity)) {
                     damage = Math.min(damage, ClientNetworking.getAppropriateConfig().itemSettings.rifleDamage / 3F);
@@ -283,8 +301,18 @@ public class RoundaboutBulletEntity extends AbstractArrow {
                 boolean didDamage = livingEntity.hurt(ModDamageTypes.of(level(), getDamageType(), this, this.getOwner()), damage);
 
                 if (didDamage) {
+                    if (getOwner() instanceof Player PL) {
+                        if (getAmmoType() == SNIPER ) {
+                            if (sniperGood) {
+                                S2CPacketUtil.bulletLandingSound(PL, getAmmoType());
+                            }
+                        }else {
+                            S2CPacketUtil.bulletLandingSound(PL, getAmmoType());
+                        }
+                    }
                     applyEffect(livingEntity);
                     PowersGoldExperience.applyTreeImbueOnProjectileHit(this, livingEntity);
+                    PowersKillerQueen.handleProjectileContact(this, livingEntity);
                 }
 
                 if (didDamage && getAmmoType() == SNUBNOSE || getAmmoType() == BERETTA && outsideOfTimeStop == 0) {
@@ -293,7 +321,6 @@ public class RoundaboutBulletEntity extends AbstractArrow {
                 }
             } else {
                 boolean didDamage = livingEntity.hurt(ModDamageTypes.of(level(), getDamageType(), this, this.getOwner()), damageManhattan);
-
                 if (didDamage) {
                     applyEffect(livingEntity);
                     PowersGoldExperience.applyTreeImbueOnProjectileHit(this, livingEntity);
@@ -322,6 +349,7 @@ public class RoundaboutBulletEntity extends AbstractArrow {
 
         this.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), ModSounds.BULLET_PENTRATION_EVENT, this.getSoundSource(), 1.0F, 1.0F);
         this.discard();
+        //PowersKillerQueen.handleProjectileFail(this);
     }
 
     ResourceKey<DamageType> getDamageType(){
@@ -351,18 +379,10 @@ public class RoundaboutBulletEntity extends AbstractArrow {
 
     protected void doPostHurtXtraDamage(LivingEntity target) {
         /*Bonus stand damage for Manhattan Transfer*/
-        float mult = this.getAmmoType() == TOMMY_GUN ? 0.1F : 1F;
-        float amount = 0;
-        float finalDamage = 0;
-        if(target instanceof Player || MainUtil.isBossMob(target)){
-            amount = (1 + manhattanDamage / 8)*0.7F;
-            if (this.getAmmoType() == SNIPER){amount+=0.5F;}
-        } else {
-            amount = 1 + manhattanDamage / 5;
-        }
-        finalDamage = amount <= 4 ? amount : 4;
+        float balanceDamage = target instanceof Player || MainUtil.isBossMob(target) || this.getAmmoType() == TOMMY_GUN ? manhattanStandDamage / 1.75f : manhattanStandDamage / 1.5f;
+        float mult = this.getAmmoType() == TOMMY_GUN ? 0.25F : 1F;
 
-        target.hurt(ModDamageTypes.of(level(), ModDamageTypes.STAND, this, this.getOwner()), finalDamage * mult);
+        target.hurt(ModDamageTypes.of(level(), ModDamageTypes.STAND, this, this.getOwner()), Math.min(balanceDamage, 8) * mult);
     }
 
     @Override
@@ -424,17 +444,6 @@ public class RoundaboutBulletEntity extends AbstractArrow {
             this.setDeltaMovement(delta);
         }
 
-        // for getting the trail
-        if (this.level().isClientSide()) {
-            if (!this.inGround && !this.isRemoved()) {
-                this.trailPoints.add(this.position().add(0, 0.1, 0));
-                if (this.trailPoints.size() > MAX_TRAIL_POINTS) {
-                    this.trailPoints.remove(0);
-                }
-            } else if (this.inGround) {
-                this.trailPoints.clear();
-            }
-        }
     }
 
     @Override
@@ -496,5 +505,16 @@ public class RoundaboutBulletEntity extends AbstractArrow {
     @Override
     public boolean shouldRender(double $$0, double $$1, double $$2) {
         return true;
+    }
+
+    // trail stuff
+    @Override
+    public TrailData roundabout$getTrailData() {
+        return this.trailData;
+    }
+
+    @Override
+    public boolean roundabout$shouldStopTrail() {
+        return this.inGround;
     }
 }

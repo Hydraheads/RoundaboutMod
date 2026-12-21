@@ -383,7 +383,8 @@ public class BombConfigScreen extends Screen implements NoCancelInputScreen {
     
     @Override
     public boolean keyReleased(int $$0, int $$1, int $$2) {
-        if (this.minecraft != null && !roundabout$sameKeyOne(KeyInputRegistry.abilityOneKey)) {
+        if (this.minecraft != null && !(roundabout$sameKeyOne(KeyInputRegistry.abilityOneKey) && roundabout$sameKeyOne(
+                KeyInputRegistry.guardKey))) {
             this.exitBombConfig();
 
             if (this.minecraft.player != null){

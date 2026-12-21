@@ -194,7 +194,8 @@ public int speedActivated = 0;
                         setWallWalkDirection(getIntendedDirection());
                         ((IGravityEntity) this.self).roundabout$setGravityDirection(getIntendedDirection());
                         C2SPacketUtil.intToServerPacket(
-                                PacketDataIndex.INT_GRAVITY_FLIP_4, MainUtil.getIntFromDirection(getIntendedDirection())
+                                PacketDataIndex.INT_GRAVITY_FLIP_4,
+                                MainUtil.getIntFromDirection(getIntendedDirection())
                         );
                     }
 

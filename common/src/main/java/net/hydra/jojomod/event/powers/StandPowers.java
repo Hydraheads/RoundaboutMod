@@ -2,7 +2,6 @@ package net.hydra.jojomod.event.powers;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.*;
 import net.hydra.jojomod.client.*;
 import net.hydra.jojomod.entity.projectile.RoundaboutBulletEntity;
@@ -35,7 +34,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
@@ -56,10 +54,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 import net.zetalasis.networking.message.api.ModMessageEvents;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Vector3d;
-import org.spongepowered.asm.mixin.Unique;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -115,6 +110,9 @@ public class StandPowers extends AbilityScapeBasis {
     /**If you are not currently supposed to be able to activate your stand, override for sealing reasons*/
     public boolean canSummonStand(){
         return false;
+    }
+    public boolean canDesummonStand(){
+        return true;
     }
 
 
@@ -507,13 +505,13 @@ public class StandPowers extends AbilityScapeBasis {
     public float getPunchStrengthBase(Entity entity){
         float ps = getPunchStrength(entity);
         if (hasTangibleNerf(self,entity)){
-            ps*=0.5F;
+            ps*=0.45F;
         }
         return ps;
     }public float getHeavyPunchStrengthBase(Entity entity){
         float ps = getHeavyPunchStrength(entity);
         if (hasTangibleNerf(self,entity)){
-            ps*=0.5F;
+            ps*=0.45F;
         }
         return ps;
     }
@@ -678,7 +676,7 @@ public class StandPowers extends AbilityScapeBasis {
     @Override
     /**If eating or using items in general shouldn't cancel certain abilties, put them as exceptions here*/
     public boolean shouldReset(byte activeP){
-        return ((this.self.isUsingItem() &&
+        return (((this.self.isUsingItem() && (self instanceof Player)) &&
                 !(this.getActivePower() == PowerIndex.BARRAGE_CLASH)) || this.isDazed(this.self) || (((TimeStop)this.getSelf().level()).CanTimeStopEntity(this.getSelf())));
     }
 
@@ -1044,7 +1042,10 @@ public class StandPowers extends AbilityScapeBasis {
             return SoundIndex.TIME_CHARGE_SOUND_GROUP;
         } else if (soundChoice >= TIME_STOP_NOISE && soundChoice <= TIME_STOP_ENDING_NOISE_2) {
             return SoundIndex.TIME_SOUND_GROUP;
-        } else if (soundChoice == SoundIndex.BARRAGE_CHARGE_SOUND) {
+
+        } else if (soundChoice == SoundIndex.BARRAGE_CHARGE_SOUND ||
+                (soundChoice >= SoundIndex.BARRAGE_CRY_SOUND && soundChoice <= SoundIndex.BARRAGE_CRY_SOUND_7)
+        ) {
             return SoundIndex.BARRAGE_SOUND_GROUP;
         } else if (soundChoice <= SoundIndex.REVOLVER_RELOAD) {
             return SoundIndex.ITEM_GROUP;
@@ -1756,6 +1757,11 @@ public class StandPowers extends AbilityScapeBasis {
         //playBarrageGuardSound();
     }
 
+
+    public boolean canHitPose(byte from, byte to){
+        return true;
+    }
+
     public void onPoseEmoteSwitch(byte from, byte to){
     }
 
@@ -1887,6 +1893,11 @@ public class StandPowers extends AbilityScapeBasis {
             if (entity != null){
                 ((StandUser) this.self).roundabout$tryPower(PowerIndex.CLASH_CANCEL, true);
             }
+        }
+    }
+    public void endClash2(){
+        if (!this.self.level().isClientSide) {
+            ((StandUser) this.self).roundabout$tryPower(PowerIndex.CLASH_CANCEL, true);
         }
     }
 
@@ -2233,6 +2244,7 @@ public class StandPowers extends AbilityScapeBasis {
             }
         }
 
+
         if (this.self instanceof Player PE && PE.isSpectator()) {
             ((StandUser) this.getSelf()).roundabout$setActive(false);
         }
@@ -2397,7 +2409,13 @@ public class StandPowers extends AbilityScapeBasis {
         }
     }
 
-    /// For further context look at pearl jam and killer queen
+
+    /** called when the command "replenish" is executed on user*/
+    public void onReplenishCommand() { }
+
+
+    /// usefull for rendering extra stuff in entities like indicators
+    /// For further context look at pearl jam and killer queen or bad company
     public boolean shouldRenderIconEntity(LivingEntity entity) {
         return false;
     }
