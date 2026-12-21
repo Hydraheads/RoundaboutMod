@@ -2,6 +2,7 @@ package net.hydra.jojomod.block;
 
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.stand.powers.PowersOzonBaby;
+import net.hydra.jojomod.util.PressureUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -50,7 +51,8 @@ public class OzonBabyBlock extends BaseEntityBlock {
             );
         }
     }
-
+    private static final double PRESSURE_RADIUS = 100.0;
+    private static final int PRESSURE_INCREASE = 2;
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
             Level level, BlockState state, BlockEntityType<T> type) {
@@ -86,7 +88,13 @@ public class OzonBabyBlock extends BaseEntityBlock {
                 return;
             }
 
-            // Pressure ability ill add it here
+            PressureUtil.registerPressureZone(
+                    serverLevel, pos, PRESSURE_RADIUS);
+
+            if (level.getGameTime() % 20 == 0) {
+                PressureUtil.applyPressureArea(
+                        level, pos, PRESSURE_RADIUS, PRESSURE_INCREASE);
+            }
         }
     }
 }
