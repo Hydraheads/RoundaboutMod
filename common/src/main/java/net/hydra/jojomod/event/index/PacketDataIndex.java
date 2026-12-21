@@ -153,6 +153,13 @@ public class PacketDataIndex {
     public static final byte S2C_KN_REMOVE_HIGHLIGHT_ENTITY = 35;
     public static final byte S2C_KN_SYNC_FORM_PREDICT_BLOCK = 36;
     public static final byte S2C_KN_SYNC_FORM_PREDICT_ENTITY = 37;
+    public static final byte S2C_ZIPPER_MARK = 38;
+    public static final byte S2C_ZIPPER_DISMEMBERMENT = 39;
+    public static final byte S2C_ZIPPER_LIMB_CONSUMED = 40;
+    public static final byte S2C_ZIPPER_LIMB_ANIMATION = 41;
+    public static final byte S2C_ZIPPER_GRAFT_ATTACH = 42;
+    public static final byte S2C_ZIPPER_GRAFT_CLEAR = 43;
+    public static final byte S2C_STICKY_COLOR_SHIFT = 44;
     public static final byte S2C_TUSK_DEATH_TARGET_SYNC = 38;
     public static final byte S2C_BAD_COMPANY_RELOAD = 39;
     public static final byte S2C_KN_SYNC_SMELL_ENTITY = 40;

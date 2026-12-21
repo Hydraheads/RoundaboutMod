@@ -9,4 +9,7 @@ public interface MinecraftAccessor {
 
     @Invoker("handleKeybinds")
     void roundabout$invokeHandleKeybinds();
+
+    @Invoker("startUseItem")
+    void roundabout$invokeStartUseItem();
 }

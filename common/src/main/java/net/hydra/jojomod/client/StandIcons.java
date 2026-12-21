@@ -748,6 +748,45 @@ public class StandIcons {
     public static final ResourceLocation KING_CRIMSON_ITEM_GRAB = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/king_crimson/grab_item.png");
 
+    public static final ResourceLocation STICKY_FINGERS_UNZIP = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/sticky_fingers/zipper_unzip.png");
+    public static final ResourceLocation STICKY_FINGERS_ZIPPER_MASS = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/sticky_fingers/zipper_mass.png");
+    public static final ResourceLocation STICKY_FINGERS_ZIPPER_STORAGE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/sticky_fingers/zipper_storage.png");
+    public static final ResourceLocation STICKY_FINGERS_PUNCH = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/sticky_fingers/punch.png");
+    public static final ResourceLocation STICKY_FINGERS_GUARD = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/sticky_fingers/guard.png");
+    public static final ResourceLocation STICKY_FINGERS_BARRAGE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/sticky_fingers/barrage.png");
+    public static final ResourceLocation STICKY_FINGERS_FIST = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/sticky_fingers/fist.png");
+    public static final ResourceLocation STICKY_FINGERS_VAULT = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/sticky_fingers/vault.png");
+    public static final ResourceLocation STICKY_FINGERS_GUILLOTINE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/sticky_fingers/zipper_guillotine.png");
+    public static final ResourceLocation STICKY_FINGERS_LIMB_GRAFT = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/sticky_fingers/limb_graft.png");
+    public static final ResourceLocation STICKY_FINGERS_POLE_COLLAPSE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/sticky_fingers/pole_collapse.png");
+    public static final ResourceLocation STICKY_FINGERS_UNZIP_SKILL = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/sticky_fingers/unzip_skill.png");
+    public static final ResourceLocation STICKY_FINGERS_ZIPPER_BARRAGE_SKILL = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/sticky_fingers/zipper_barrage_skill.png");
+    public static final ResourceLocation STICKY_FINGERS_ZIPPER_STORAGE_SKILL = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/sticky_fingers/zipper_storage_skill.png");
+    public static final ResourceLocation STICKY_FINGERS_FIST_LAUNCH_SKILL = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/sticky_fingers/fist_launch_skill.png");
+    public static final ResourceLocation STICKY_FINGERS_ZIP_SKILL = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/sticky_fingers/zip_skill.png");
+    public static final ResourceLocation STICKY_FINGERS_ZIP_TOGGLE_ON = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/sticky_fingers/zip_toggle_on.png");
+    public static final ResourceLocation STICKY_FINGERS_ZIP_TOGGLE_OFF = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/sticky_fingers/zip_toggle_off.png");
+    public static final ResourceLocation STICKY_FINGERS_BARRAGE_SKILL = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/sticky_fingers/barrage_skill.png");
+
     public static final ResourceLocation MANDOM_VISION_ON = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/mandom/vision_on.png");
     public static final ResourceLocation MANDOM_VISION_OFF = new ResourceLocation(Roundabout.MOD_ID,

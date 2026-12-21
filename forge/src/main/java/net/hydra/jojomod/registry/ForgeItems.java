@@ -942,6 +942,10 @@ public class ForgeItems {
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersKingCrimson(null))));
     public static final RegistryObject<Item> MAX_STAND_DISC_KING_CRIMSON = addToDiscTab(ITEMS.register("max_king_crimson_disc",
             () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersKingCrimson(null))));
+    public static final RegistryObject<Item> STAND_DISC_STICKY_FINGERS = addToWIPTab(ITEMS.register("sticky_fingers_disc",
+            () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersStickyFingers(null))));
+    public static final RegistryObject<Item> MAX_STAND_DISC_STICKY_FINGERS = addToWIPTab(ITEMS.register("max_sticky_fingers_disc",
+            () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersStickyFingers(null), (StandDiscItem) STAND_DISC_STICKY_FINGERS.get())));
     public static final RegistryObject<Item> STAND_DISC_JJF = addToWIPTab(ITEMS.register("jumpin_jack_flash_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersJumpinJackFlash(null))));
     public static final RegistryObject<Item> MAX_STAND_DISC_JJF = addToWIPTab(ITEMS.register("max_jumpin_jack_flash_disc",

@@ -1302,7 +1302,9 @@ public class ClientUtil {
      * A generalized packet for sending ints to the client. Context is what to do with the data int
      */
     public static void handleIntPacketS2C(Player player, int data, byte context) {
-        if (context == 1) {
+        if (context == PacketDataIndex.S2C_STICKY_COLOR_SHIFT) {
+            startStickyColorShiftShader(data);
+        } else if (context == 1) {
             ((StandUser) player).roundabout$setGasolineTime(data);
         } else if (context == PacketDataIndex.S2C_POWER_INVENTORY) {
             checkthisdat = data;
@@ -1436,7 +1438,24 @@ public class ClientUtil {
         }
     }
     public static void handleDoubleIntPacketS2C(Player player, int data, int data2, byte context) {
-        if (context == PacketDataIndex.S2C_INT_FADE){
+        if (context == PacketDataIndex.S2C_ZIPPER_MARK) {
+            PowersStickyFingers.updateClientTagLevel(data, data2);
+        } else if (context == PacketDataIndex.S2C_ZIPPER_DISMEMBERMENT) {
+            int part = data2 & 0xFF;
+            int duration = data2 >>> 8;
+            PowersStickyFingers.updateClientDismemberment(data, part, duration);
+        } else if (context == PacketDataIndex.S2C_ZIPPER_LIMB_CONSUMED) {
+            ZipperDetachedLimbRenderer.consume(data, data2);
+        } else if (context == PacketDataIndex.S2C_ZIPPER_LIMB_ANIMATION) {
+            ZipperDetachedLimbRenderer.playZipperAnimation(data, data2);
+        } else if (context == PacketDataIndex.S2C_ZIPPER_GRAFT_ATTACH) {
+            int donorId = data2 >>> 6;
+            int donorPart = 1 << (data2 & 7);
+            int recipientPart = 1 << ((data2 >>> 3) & 7);
+            ZipperDetachedLimbRenderer.attachGraftedLimb(data, donorId, donorPart, recipientPart);
+        } else if (context == PacketDataIndex.S2C_ZIPPER_GRAFT_CLEAR) {
+            ZipperDetachedLimbRenderer.clearGrafts(data);
+        } else if (context == PacketDataIndex.S2C_INT_FADE){
             Entity target = player.level().getEntity(data);
             if (target instanceof Player pl) {
                 ((IPowersPlayer) pl).rdbt$getPowers().setFaded(data2);
@@ -1511,6 +1530,7 @@ public class ClientUtil {
         return 0;
     }
     public static float GameTimeStart = 0;
+    private static int stickyColorShiftEndTick = -1;
     public static float PlayerTickStart = 0;
     public static float D4CTickStart = 0;
     public static float D4CTickStart2 = 0;
@@ -1557,6 +1577,7 @@ public class ClientUtil {
         return PowerTypes.isExistentiallyElsewhere(getPlayer()) && PowerTypes.isInD4CWorld(getPlayer());
     }
     public static boolean canEpitaphRenderShader() {
+        if (isStickyColorShiftShaderActive()) return true;
         if (ConfigManager.getClientConfig().generalSettings.alternateEpitaph){
             return false;
         }
@@ -1564,6 +1585,26 @@ public class ClientUtil {
             return true;
         }
         return false;
+    }
+
+    public static void startStickyColorShiftShader(int durationTicks) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) return;
+        GameTimeStart = player.tickCount;
+        stickyColorShiftEndTick = player.tickCount + Math.max(0, durationTicks);
+    }
+
+    public static void clearStickyColorShiftShader() {
+        stickyColorShiftEndTick = -1;
+    }
+
+    public static boolean isStickyColorShiftShaderActive() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        return player != null && stickyColorShiftEndTick > player.tickCount;
+    }
+
+    public static float getStickyColorShiftShaderEndTick() {
+        return isStickyColorShiftShaderActive() ? stickyColorShiftEndTick : Float.MAX_VALUE;
     }
     public static boolean checkIfClientCanSeeMobsForWindVision() {
 
@@ -1954,6 +1995,15 @@ public class ClientUtil {
 
     public static void openPlunderScreen(){
         Minecraft.getInstance().setScreen(new PlunderScreen());
+    }
+    public static void openStickyFingersUnzipScreen(){
+        Minecraft.getInstance().setScreen(new StickyFingersUnzipScreen());
+    }
+    public static void openStickyFingersAutoUnzipScreen(){
+        Minecraft.getInstance().setScreen(new StickyFingersAutoUnzipScreen());
+    }
+    public static void openStickyFingersLimbModeScreen(){
+        openStickyFingersAutoUnzipScreen();
     }
     public static void openPowerSwitchScreen(){
         Minecraft.getInstance().setScreen(new PowerSwitcherScreen());

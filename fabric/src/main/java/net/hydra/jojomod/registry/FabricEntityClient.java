@@ -67,6 +67,11 @@ public class FabricEntityClient {
         EntityRendererRegistry.register(FabricEntities.THE_WORLD, TheWorldRenderer::new);
         EntityRendererRegistry.register(FabricEntities.THE_WORLD_ULTIMATE, TheWorldUltimateRenderer::new);
         EntityRendererRegistry.register(FabricEntities.KING_CRIMSON, KingCrimsonRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.STICKY_FINGERS, StickyFingersRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.ZIPPER, ZipperRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.ZIPPER_DEBRIS, ZipperDebrisRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.ZIPPER_STORAGE, ZipperStorageRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.ZIPPER_POUCH, NoopRenderer::new);
         EntityRendererRegistry.register(FabricEntities.WHITESNAKE, WhitesnakeRenderer::new);
         EntityRendererRegistry.register(FabricEntities.HALLUCINATORY_ACID_PROJECTILE, HallucinatoryAcidProjectileRenderer::new);
         EntityRendererRegistry.register(FabricEntities.D4C, D4CRenderer::new);
@@ -181,6 +186,7 @@ public class FabricEntityClient {
         EntityRendererRegistry.register(FabricEntities.TOTEM_OF_DOOM, TotemOfDoomRenderer::new);
         EntityRendererRegistry.register(FabricEntities.CROSSFIRE_HURRICANE, CrossfireHurricaneRenderer::new);
         EntityRendererRegistry.register(FabricEntities.LIFE_TRACKER, LifeTrackerRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.STICKY_FINGERS_FIST, StickyFingersFistRenderer::new);
         EntityRendererRegistry.register(FabricEntities.STAND_FIREBALL, StandFireballRenderer::new);
         EntityRendererRegistry.register(FabricEntities.PW_METEOR, PWMeteorRenderer::new);
         EntityRendererRegistry.register(FabricEntities.PW_BIG_METEOR, PWBigMeteorRenderer::new);
@@ -313,6 +319,7 @@ public class FabricEntityClient {
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.BUTTERFLY_LAYER, ButterflyModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.ANUBIS_GUARDIAN_LAYER, AnubisGuardianModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.KING_CRIMSON_LAYER, KingCrimsonModel::getTexturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.STICKY_FINGERS_LAYER, StickyFingersModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.WHITESNAKE_LAYER, WhitesnakeModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.HALLUCINATORY_ACID_PROJECTILE_LAYER, HallucinatoryAcidProjectileModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.D4C_LAYER, D4CModel::getTexturedModelData);
@@ -446,6 +453,7 @@ public class FabricEntityClient {
         BlockEntityRenderers.register(ModBlocks.SC_RAPIER_PLATFORM_BLOCK_ENTITY, SilverChariotRapierPlatformBlockEntityRenderer::new);
         BlockEntityRenderers.register(ModBlocks.D4C_PORTAL_BLOCK_ENTITY, D4CPortalBlockEntityRenderer::new);
         BlockEntityRenderers.register(ModBlocks.INVISIBLE_BLOCK_ENTITY, InvisiBlockEntityRenderer::new);
+        BlockEntityRenderers.register(ModBlocks.ZIPPER_SPACE_BLOCK_ENTITY, ZipperSpaceBlockEntityRenderer::new);
         BlockEntityRenderers.register(ModBlocks.OASIS_MUD_BLOCK_ENTITY, OasisMudBlockEntityRenderer::new);
         BlockEntityRenderers.register(ModBlocks.HAND_BLOCK_ENTITY, HandRenderer::new);
         BlockEntityRenderers.register(ModBlocks.HALLUCINATORY_ACID_BLOCK_ENTITY,

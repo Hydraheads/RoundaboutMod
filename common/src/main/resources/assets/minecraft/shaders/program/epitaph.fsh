@@ -8,6 +8,7 @@ in vec2 oneTexel;
 uniform vec2 InSize;
 uniform float GameTime;
 uniform float GameTimeStart;
+uniform float GameTimeEnd;
 uniform float RedValue;
 uniform float GreenValue;
 uniform float BlueValue;
@@ -72,6 +73,9 @@ float outside = max(max(left, right), max(top, bottom));
 float time = (GameTime + PartialTick) - GameTimeStart;
 float appear = clamp(time / 8.0, 0.0, 1.0);
 appear = appear * appear * (3.0 - 2.0 * appear);
+float disappear = clamp((GameTimeEnd - (GameTime + PartialTick)) / 8.0, 0.0, 1.0);
+disappear = disappear * disappear * (3.0 - 2.0 * disappear);
+float effectFade = min(appear, disappear);
 
 float threshold = (1.0 - appear) * 0.05;
 if (outside > threshold)
@@ -98,5 +102,5 @@ if (outside > threshold)
     // Pulsing
     float pulse = sin(GameTime * 0.3) * 0.03 + 1.0;
     ScanlineTexel *= pulse;
-    fragColor = vec4(ScanlineTexel, 1.0);
+    fragColor = vec4(mix(InTexel.rgb, ScanlineTexel, effectFade), 1.0);
 }

@@ -27,6 +27,12 @@
       "values": [0.0]
     },
     {
+      "name": "GameTimeEnd",
+      "type": "float",
+      "count": 1,
+      "values": [3.4028235E38]
+    },
+    {
       "name": "RedValue",
       "type": "float",
       "count": 1,

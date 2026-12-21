@@ -12,6 +12,7 @@ import net.hydra.jojomod.item.FirearmItem;
 import net.hydra.jojomod.item.JackalRifleItem;
 import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.stand.powers.PowersWhiteAlbum;
+import net.hydra.jojomod.stand.powers.PowersStickyFingers;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.GameRenderer;
@@ -38,6 +39,9 @@ public class ScopeGameRenderer {
             StandPowers SP = ((StandUser)player).roundabout$getStandPowers();
             FatePowers fp = ((IFatePlayer)player).rdbt$getFatePowers();
             float zoomMod = fp.zoomMod();
+            if (SP instanceof PowersStickyFingers sticky && sticky.shouldZoomForFist()) {
+                zoomMod *= 0.9F;
+            }
 
 
             float zoomMod2 = zoomMod - 1;

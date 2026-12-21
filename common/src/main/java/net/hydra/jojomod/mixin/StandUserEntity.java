@@ -11,6 +11,7 @@ import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.entity.KingCrimsonCloneEntity;
 import net.hydra.jojomod.entity.LifePunchCloneEntity;
 import net.hydra.jojomod.entity.ModEntities;
+import net.hydra.jojomod.entity.objects.ZipperEntity;
 import net.hydra.jojomod.entity.TridentsIgnoreThis;
 import net.hydra.jojomod.entity.corpses.FallenMob;
 import net.hydra.jojomod.entity.gold_experience.GELifeform;
@@ -65,6 +66,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
@@ -107,7 +109,18 @@ import static net.hydra.jojomod.util.MainUtil.isBossMob;
 import static net.hydra.jojomod.util.MainUtil.sendParticlesIfPossible;
 
 @Mixin(value = LivingEntity.class, priority = 103)
-public abstract class StandUserEntity extends Entity implements StandUser {
+public abstract class StandUserEntity extends Entity implements StandUser, IStickyFingersDismemberment {
+
+    @Unique private boolean roundabout$zipperNoPhysicsApplied;
+    @Unique private boolean roundabout$previousNoPhysics;
+    @Unique private float roundabout$previousStepHeight;
+    @Unique private boolean roundabout$previousZipperSwimming;
+    @Unique private Pose roundabout$previousZipperPose = Pose.STANDING;
+    @Unique private int roundabout$zipperHiddenStandId = -1;
+    @Unique private boolean roundabout$zipperStandWasInvisible;
+    @Unique private int roundabout$zipperDimensionTicks;
+    @Unique private boolean roundabout$headlessMobNoAiSaved;
+    @Unique private boolean roundabout$headlessMobPreviousNoAi;
     @Shadow
     public abstract ItemStack getItemInHand(InteractionHand $$0);
 
@@ -370,6 +383,25 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     @Unique
     private static final EntityDataAccessor<Integer> ROUNDABOUT$PRESSURE = SynchedEntityData.defineId(LivingEntity.class,
             EntityDataSerializers.INT);
+
+    @Unique
+    private static final EntityDataAccessor<Integer> ROUNDABOUT$STICKY_DISMEMBERMENT =
+            SynchedEntityData.defineId(LivingEntity.class, EntityDataSerializers.INT);
+    @Unique
+    private static final EntityDataAccessor<Integer> ROUNDABOUT$STICKY_GRAFT_MASK =
+            SynchedEntityData.defineId(LivingEntity.class, EntityDataSerializers.INT);
+    @Unique
+    private static final EntityDataAccessor<String> ROUNDABOUT$STICKY_GRAFT_DATA =
+            SynchedEntityData.defineId(LivingEntity.class, EntityDataSerializers.STRING);
+    @Unique
+    private static final EntityDataAccessor<Integer> ROUNDABOUT$STICKY_AUTO_UNZIP_CONFIG =
+            SynchedEntityData.defineId(LivingEntity.class, EntityDataSerializers.INT);
+    @Unique
+    private static final EntityDataAccessor<Boolean> ROUNDABOUT$IN_ZIPPER_DIMENSION =
+            SynchedEntityData.defineId(LivingEntity.class, EntityDataSerializers.BOOLEAN);
+    @Unique
+    private static final UUID ROUNDABOUT$STICKY_CRAWL_SPEED =
+            UUID.fromString("6a14ab78-e61c-4d06-906e-cf09a54ec672");
 
     @Unique
     private StandPowers roundabout$Powers;
@@ -2784,7 +2816,14 @@ public abstract class StandUserEntity extends Entity implements StandUser {
 
     @ModifyVariable(method = "addAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V", at = @At(value = "HEAD"), ordinal = 0, argsOnly = true)
     public CompoundTag roundabout$addAdditionalSaveData(CompoundTag $$0) {
-        return MainUtil.saveLivingData($$0,this,(LivingEntity)(Object) this);
+        CompoundTag saved = MainUtil.saveLivingData($$0,this,(LivingEntity)(Object) this);
+        saved.putInt("RoundaboutStickyDismemberment", roundabout$getStickyFingersDismemberment());
+        saved.putInt("RoundaboutStickyGraftMask", roundabout$getStickyFingersGraftMask());
+        saved.putString("RoundaboutStickyGraftData", roundabout$getStickyFingersGraftData());
+        saved.putInt("RoundaboutStickyAutoUnzipConfig", roundabout$getStickyFingersAutoUnzipConfig());
+        saved.putBoolean("RoundaboutStickyHeadlessMobNoAiSaved", roundabout$headlessMobNoAiSaved);
+        saved.putBoolean("RoundaboutStickyHeadlessMobPreviousNoAi", roundabout$headlessMobPreviousNoAi);
+        return saved;
     }
 
     @Inject(method = "readAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V", at = @At(value = "HEAD"))
@@ -2792,9 +2831,338 @@ public abstract class StandUserEntity extends Entity implements StandUser {
         roundabout$loadingStandData = true;
         try {
             MainUtil.loadLivingData($$0,this,(LivingEntity)(Object) this);
+            roundabout$setStickyFingersDismemberment($$0.getInt("RoundaboutStickyDismemberment"));
+            roundabout$setStickyFingersGraftMask($$0.getInt("RoundaboutStickyGraftMask"));
+            roundabout$setStickyFingersGraftData($$0.getString("RoundaboutStickyGraftData"));
+            roundabout$setStickyFingersAutoUnzipConfig($$0.getInt("RoundaboutStickyAutoUnzipConfig"));
+            roundabout$headlessMobNoAiSaved = $$0.getBoolean("RoundaboutStickyHeadlessMobNoAiSaved");
+            roundabout$headlessMobPreviousNoAi = $$0.getBoolean("RoundaboutStickyHeadlessMobPreviousNoAi");
         } finally {
             roundabout$loadingStandData = false;
         }
+    }
+
+    @Override
+    public int roundabout$getStickyFingersDismemberment() {
+        return ((LivingEntity) (Object) this).getEntityData().get(ROUNDABOUT$STICKY_DISMEMBERMENT);
+    }
+
+    @Override
+    public void roundabout$setStickyFingersDismemberment(int mask) {
+        ((LivingEntity) (Object) this).getEntityData().set(ROUNDABOUT$STICKY_DISMEMBERMENT, mask & 63);
+    }
+
+    @Override
+    public int roundabout$getStickyFingersGraftMask() {
+        return ((LivingEntity) (Object) this).getEntityData().get(ROUNDABOUT$STICKY_GRAFT_MASK);
+    }
+
+    @Override
+    public void roundabout$setStickyFingersGraftMask(int mask) {
+        ((LivingEntity) (Object) this).getEntityData().set(ROUNDABOUT$STICKY_GRAFT_MASK, mask & 30);
+    }
+
+    @Override
+    public String roundabout$getStickyFingersGraftData() {
+        return ((LivingEntity) (Object) this).getEntityData().get(ROUNDABOUT$STICKY_GRAFT_DATA);
+    }
+
+    @Override
+    public void roundabout$setStickyFingersGraftData(String data) {
+        ((LivingEntity) (Object) this).getEntityData().set(ROUNDABOUT$STICKY_GRAFT_DATA,
+                data == null ? "" : data.substring(0, Math.min(data.length(), 1024)));
+    }
+
+    @Override
+    public int roundabout$getStickyFingersAutoUnzipConfig() {
+        return ((LivingEntity) (Object) this).getEntityData().get(ROUNDABOUT$STICKY_AUTO_UNZIP_CONFIG);
+    }
+
+    @Override
+    public void roundabout$setStickyFingersAutoUnzipConfig(int config) {
+        int valid = PowersStickyFingers.ZIPPER_AUTO_UNZIP_ENABLED
+                | PowersStickyFingers.ZIPPER_PART_HEAD | PowersStickyFingers.ZIPPER_PART_LEFT_ARM
+                | PowersStickyFingers.ZIPPER_PART_RIGHT_ARM | PowersStickyFingers.ZIPPER_PART_LEFT_LEG
+                | PowersStickyFingers.ZIPPER_PART_RIGHT_LEG;
+        ((LivingEntity) (Object) this).getEntityData().set(ROUNDABOUT$STICKY_AUTO_UNZIP_CONFIG, config & valid);
+    }
+
+    @Override
+    public boolean roundabout$isInZipperDimension() {
+        return ((LivingEntity) (Object) this).getEntityData().get(ROUNDABOUT$IN_ZIPPER_DIMENSION);
+    }
+
+    @Override
+    public void roundabout$setInZipperDimension(boolean inside) {
+        LivingEntity owner = (LivingEntity) (Object) this;
+        boolean wasInside = roundabout$isInZipperDimension();
+        if (inside && !wasInside && owner instanceof Player) {
+            StandEntity stand = roundabout$getStand();
+            if (stand != null) {
+                roundabout$zipperHiddenStandId = stand.getId();
+                roundabout$zipperStandWasInvisible = stand.isInvisible();
+                stand.setInvisible(true);
+            }
+        }
+        owner.getEntityData().set(ROUNDABOUT$IN_ZIPPER_DIMENSION, inside);
+        if (!inside && wasInside && roundabout$zipperHiddenStandId >= 0) {
+            Entity hiddenStand = owner.level().getEntity(roundabout$zipperHiddenStandId);
+            if (hiddenStand instanceof StandEntity stand) {
+                stand.setInvisible(roundabout$zipperStandWasInvisible);
+            }
+            roundabout$zipperHiddenStandId = -1;
+            roundabout$zipperStandWasInvisible = false;
+        }
+    }
+
+    @Inject(method = "travel(Lnet/minecraft/world/phys/Vec3;)V", at = @At("HEAD"), cancellable = true)
+    private void roundabout$freezePlayerInsideZipper(Vec3 movement, CallbackInfo ci) {
+        LivingEntity entity = (LivingEntity) (Object) this;
+        if (entity instanceof Player player && roundabout$isInZipperDimension()) {
+            player.setNoGravity(true);
+            player.setDeltaMovement(Vec3.ZERO);
+            ci.cancel();
+        }
+    }
+
+    @ModifyVariable(method = "travel(Lnet/minecraft/world/phys/Vec3;)V", at = @At("HEAD"), argsOnly = true)
+    private Vec3 roundabout$stickyFingersCrawlMovement(Vec3 movement) {
+        LivingEntity entity = (LivingEntity) (Object) this;
+        int mask = roundabout$getStickyFingersDismemberment();
+        int legs = PowersStickyFingers.ZIPPER_PART_LEFT_LEG | PowersStickyFingers.ZIPPER_PART_RIGHT_LEG;
+        int arms = PowersStickyFingers.ZIPPER_PART_LEFT_ARM | PowersStickyFingers.ZIPPER_PART_RIGHT_ARM;
+        if ((mask & legs) != legs) {
+            if (!entity.isInWater() && entity.getPose() == Pose.SWIMMING && !entity.isFallFlying()
+                    && !entity.isPassenger()) {
+                entity.setSwimming(false);
+                entity.setPose(Pose.STANDING);
+            }
+            return movement;
+        }
+
+        entity.setPose(Pose.SWIMMING);
+        entity.setSwimming(true);
+        if ((mask & arms) == arms) {
+            Vec3 velocity = entity.getDeltaMovement();
+            entity.setDeltaMovement(0.0D, velocity.y, 0.0D);
+            return new Vec3(0.0D, movement.y, 0.0D);
+        }
+        return movement;
+    }
+
+    @Inject(method = "tick()V", at = @At("TAIL"))
+    private void roundabout$enforceStickyFingersDismemberment(CallbackInfo ci) {
+        LivingEntity entity = (LivingEntity) (Object) this;
+        if (!entity.level().isClientSide() && entity instanceof Player player) {
+            boolean zipperHidden = roundabout$isInZipperDimension()
+                    || (player.isInvisible() && (roundabout$isHidingInZipper(player)
+                    || ((StandUser) player).roundabout$getStandPowers() instanceof PowersStickyFingers));
+            if (zipperHidden) {
+                if (++roundabout$zipperDimensionTicks >= 20 * 20) {
+                    roundabout$zipperDimensionTicks = 0;
+                    ZipperEntity.exitOwnerAtCurrentPosition(player);
+                }
+            } else {
+                roundabout$zipperDimensionTicks = 0;
+            }
+        }
+        // entityInside is not guaranteed to run on the exact tick the player's
+        // bounding box leaves the final portal cell. Clear stale tunnel state
+        // so its collision and movement rules cannot leak into the world.
+        if (!entity.level().isClientSide() && entity instanceof Player player
+                && roundabout$isInZipperDimension() && !roundabout$isHidingInZipper(player)
+                && !roundabout$touchesZipperSpace()) {
+            roundabout$setInZipperDimension(false);
+        }
+        if (roundabout$isInZipperDimension()) {
+            if (!roundabout$zipperNoPhysicsApplied) {
+                roundabout$previousNoPhysics = this.noPhysics;
+                roundabout$previousStepHeight = ((net.hydra.jojomod.mixin.access.AccessEntity) (Object) this)
+                        .roundabout$getMaxUpStep();
+                if (entity instanceof Player player && !roundabout$isHidingInZipper(player)) {
+                    roundabout$previousZipperSwimming = player.isSwimming();
+                    roundabout$previousZipperPose = player.getPose();
+                }
+                roundabout$zipperNoPhysicsApplied = true;
+            }
+            this.noPhysics = false;
+            if (entity instanceof Player player) {
+                player.setNoGravity(true);
+                player.setDeltaMovement(Vec3.ZERO);
+                if (!roundabout$isHidingInZipper(player)) {
+                    player.setSwimming(true);
+                    player.setPose(Pose.SWIMMING);
+                    roundabout$applyZipperSwim(player);
+                }
+            } else {
+                this.setNoGravity(false);
+            }
+        } else if (roundabout$zipperNoPhysicsApplied) {
+            this.noPhysics = roundabout$previousNoPhysics;
+            // Leaving the zipper always restores world gravity. Some mobs have
+            // noGravity enabled by their original state, which made them float
+            // after being ejected from the zipper passage.
+            this.setNoGravity(false);
+            ((net.hydra.jojomod.mixin.access.AccessEntity) (Object) this)
+                    .roundabout$setMaxUpStep(roundabout$previousStepHeight);
+            if (entity instanceof Player player) {
+                player.setSwimming(roundabout$previousZipperSwimming);
+                player.setPose(roundabout$previousZipperPose);
+            }
+            roundabout$zipperNoPhysicsApplied = false;
+        }
+        int mask = roundabout$getStickyFingersDismemberment();
+        boolean headMissing = (mask & PowersStickyFingers.ZIPPER_PART_HEAD) != 0;
+        if (!entity.level().isClientSide()) {
+            if (entity instanceof Mob mob) {
+                if (headMissing && !roundabout$headlessMobNoAiSaved) {
+                    roundabout$headlessMobPreviousNoAi = mob.isNoAi();
+                    roundabout$headlessMobNoAiSaved = true;
+                }
+                if (headMissing) {
+                    mob.getNavigation().stop();
+                    mob.setNoAi(true);
+                } else if (roundabout$headlessMobNoAiSaved) {
+                    mob.setNoAi(roundabout$headlessMobPreviousNoAi);
+                    roundabout$headlessMobNoAiSaved = false;
+                }
+            }
+            if (entity instanceof Player) {
+                if (headMissing) {
+                    MobEffectInstance confusion = entity.getEffect(MobEffects.CONFUSION);
+                    if (confusion == null || confusion.getDuration() < 30) {
+                        entity.addEffect(new MobEffectInstance(MobEffects.CONFUSION,
+                                60, 0, false, false, true));
+                    }
+                } else if (entity.hasEffect(MobEffects.CONFUSION)) {
+                    entity.removeEffect(MobEffects.CONFUSION);
+                }
+            }
+        }
+        int legs = PowersStickyFingers.ZIPPER_PART_LEFT_LEG | PowersStickyFingers.ZIPPER_PART_RIGHT_LEG;
+        int arms = PowersStickyFingers.ZIPPER_PART_LEFT_ARM | PowersStickyFingers.ZIPPER_PART_RIGHT_ARM;
+        boolean legless = (mask & legs) == legs;
+        boolean armless = (mask & arms) == arms;
+
+        if (legless) {
+            entity.setPose(Pose.SWIMMING);
+            entity.setSwimming(true);
+        } else if (!entity.isInWater() && entity.getPose() == Pose.SWIMMING && !entity.isFallFlying()) {
+            entity.setSwimming(false);
+            entity.setPose(Pose.STANDING);
+        }
+
+        AttributeInstance movementSpeed = entity.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (!entity.level().isClientSide() && movementSpeed != null) {
+            double modifierAmount = legless ? (armless ? -1.0D : -0.65D) : 0.0D;
+            AttributeModifier existing = movementSpeed.getModifier(ROUNDABOUT$STICKY_CRAWL_SPEED);
+            if (modifierAmount == 0.0D) {
+                if (existing != null) movementSpeed.removeModifier(ROUNDABOUT$STICKY_CRAWL_SPEED);
+            } else if (existing == null || existing.getAmount() != modifierAmount) {
+                movementSpeed.removeModifier(ROUNDABOUT$STICKY_CRAWL_SPEED);
+                movementSpeed.addTransientModifier(new AttributeModifier(ROUNDABOUT$STICKY_CRAWL_SPEED,
+                        "Sticky Fingers dismemberment movement", modifierAmount,
+                        AttributeModifier.Operation.MULTIPLY_TOTAL));
+            }
+        }
+
+        if (legless && armless) {
+            if (entity instanceof Mob mob) {
+                mob.getNavigation().stop();
+                mob.setAggressive(false);
+            }
+            Vec3 velocity = entity.getDeltaMovement();
+            entity.setDeltaMovement(0.0D, velocity.y, 0.0D);
+        }
+    }
+
+    @Unique
+    private void roundabout$applyZipperSwim(Player player) {
+        this.xxa = 0.0F;
+        this.zza = 0.0F;
+        player.setDeltaMovement(Vec3.ZERO);
+        if (!player.level().isClientSide()) player.hurtMarked = true;
+    }
+
+    @Unique
+    private boolean roundabout$touchesZipperSpace() {
+        AABB bounds = this.getBoundingBox();
+        BlockPos min = BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ);
+        BlockPos max = BlockPos.containing(bounds.maxX, bounds.maxY, bounds.maxZ);
+        for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
+            if (this.level().getBlockState(pos).getBlock() instanceof ZipperSpaceBlock) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Unique
+    private boolean roundabout$isHidingInZipper(Player player) {
+        return !this.level().getEntitiesOfClass(ZipperEntity.class, player.getBoundingBox().inflate(8.0D),
+                zipper -> zipper.getState() == ZipperEntity.STATE_HIDING && zipper.isOwner(player)).isEmpty();
+    }
+
+    @Inject(method = "hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z", at = @At("HEAD"),
+            cancellable = true, require = 0)
+    private void roundabout$denyAttacksWithoutArms(DamageSource source, float amount,
+                                                   CallbackInfoReturnable<Boolean> cir) {
+        if (((StandUser) this).roundabout$getStandPowers() instanceof PowersStickyFingers sticky
+                && (sticky.isSelfDisassembled() || roundabout$getStickyFingersDismemberment() != 0)
+                && (source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile
+                || source.is(DamageTypeTags.IS_PROJECTILE)
+                || source.is(ModDamageTypes.BULLET)
+                || source.is(ModDamageTypes.SNIPER_BULLET)
+                || source.is(ModDamageTypes.STAND)
+                || source.is(ModDamageTypes.STAND_BRAWL)
+                || source.is(ModDamageTypes.STAND_FIRE)
+                || source.is(ModDamageTypes.ICE_SHATTER)
+                || source.is(ModDamageTypes.STAND_RUSH)
+                || source.is(ModDamageTypes.PENETRATING_STAND)
+                || source.is(ModDamageTypes.EXPLOSIVE_STAND)
+                || source.is(ModDamageTypes.STAR_FINGER)
+                || source.is(ModDamageTypes.CROSSFIRE)
+                || source.is(ModDamageTypes.GO_BEYOND)
+                || source.is(ModDamageTypes.D4C_COLLISION))) {
+            cir.setReturnValue(false);
+            return;
+        }
+        if (PowersStickyFingers.redirectGraftedLimbDamage((LivingEntity) (Object) this, source, amount)) {
+            cir.setReturnValue(true);
+            return;
+        }
+
+        Entity attacker = source.getEntity();
+        if (attacker instanceof LivingEntity livingAttacker
+                && PowersStickyFingers.hasBothArmsRemoved(livingAttacker)) {
+            cir.setReturnValue(false);
+        }
+    }
+
+    @Inject(method = "heal(F)V", at = @At("HEAD"), cancellable = true, require = 0)
+    private void roundabout$blockHealingDuringStickyDisassembly(float amount, CallbackInfo ci) {
+        if (((StandUser) this).roundabout$getStandPowers() instanceof PowersStickyFingers sticky
+                && sticky.isSelfDisassembled()) {
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "travel(Lnet/minecraft/world/phys/Vec3;)V", at = @At("TAIL"))
+    private void roundabout$stopCrawlingMovement(Vec3 movement, CallbackInfo ci) {
+        int mask = roundabout$getStickyFingersDismemberment();
+        int allLimbs = PowersStickyFingers.ZIPPER_PART_LEFT_LEG | PowersStickyFingers.ZIPPER_PART_RIGHT_LEG
+                | PowersStickyFingers.ZIPPER_PART_LEFT_ARM | PowersStickyFingers.ZIPPER_PART_RIGHT_ARM;
+        if ((mask & allLimbs) == allLimbs) {
+            Vec3 velocity = this.getDeltaMovement();
+            this.setDeltaMovement(0.0D, velocity.y, 0.0D);
+        }
+    }
+
+    @Inject(method = "jumpFromGround()V", at = @At("HEAD"), cancellable = true, require = 0)
+    private void roundabout$preventJumpWithoutLegs(CallbackInfo ci) {
+        int mask = roundabout$getStickyFingersDismemberment();
+        int legs = PowersStickyFingers.ZIPPER_PART_LEFT_LEG | PowersStickyFingers.ZIPPER_PART_RIGHT_LEG;
+        if ((mask & legs) == legs) ci.cancel();
     }
 
     @ModifyVariable(method = "checkAutoSpinAttack(Lnet/minecraft/world/phys/AABB;Lnet/minecraft/world/phys/AABB;)V", at = @At("STORE"), ordinal = 0)
@@ -3350,6 +3718,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
 
     @Unique
     public void roundabout$tryPower(int move, boolean forced) {
+
 
         if (!this.roundabout$isClashing() || move == PowerIndex.CLASH_CANCEL) {
             this.roundabout$getStandPowers().tryPower(move, forced);
@@ -4126,6 +4495,12 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             //((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$RIBCAGE_TRAP, false);
             //((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$SPRING_LEGS, false);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$GRABBER_ID, 0);
+            ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$GE_TREE_ROOT, false);
+            ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$STICKY_DISMEMBERMENT, 0);
+            ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$STICKY_GRAFT_MASK, 0);
+            ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$STICKY_GRAFT_DATA, "");
+            ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$STICKY_AUTO_UNZIP_CONFIG, 0);
+            ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$IN_ZIPPER_DIMENSION, false);
             //((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$GE_TREE_ROOT, false);
         }
     }

@@ -46,6 +46,7 @@ public class ModEntities {
     public static EntityType<WhitesnakeEntity> WHITESNAKE;
     public static EntityType<D4CEntity> D4C;
     public static EntityType<KingCrimsonEntity> KING_CRIMSON;
+    public static EntityType<StickyFingersEntity> STICKY_FINGERS;
     public static EntityType<ReaperKingCrimsonEntity> KING_CRIMSON_REAPER;
     public static EntityType<StarPlatinumEntity> STAR_PLATINUM;
     public static EntityType<JusticeEntity> JUSTICE;
@@ -160,6 +161,7 @@ public class ModEntities {
     public static EntityType<ThrownWaterBottleEntity> THROWN_WATER_BOTTLE;
     public static EntityType<CrossfireHurricaneEntity> CROSSFIRE_HURRICANE;
     public static EntityType<LifeTrackerEntity> LIFE_TRACKER;
+    public static EntityType<StickyFingersFistEntity> STICKY_FINGERS_FIST;
     public static EntityType<StandFireballEntity> STAND_FIREBALL;
     public static EntityType<EvilAuraProjectile> EVIL_AURA_PROJECTILE;
     public static EntityType<RipperEyesProjectile> RIPPER_EYES_PROJECTILE;
@@ -272,6 +274,10 @@ public class ModEntities {
     public static EntityType<BlockD4CEntity> D4C_BLOCK;
     public static EntityType<StepRuleEntity> STEP_RULE;
     public static EntityType<FallingBannerEntity> FALLING_BANNER;
+    public static EntityType<ZipperEntity> ZIPPER;
+    public static EntityType<ZipperDebrisEntity> ZIPPER_DEBRIS;
+    public static EntityType<ZipperStorageEntity> ZIPPER_STORAGE;
+    public static EntityType<ZipperPouchEntity> ZIPPER_POUCH;
     public static EntityType<JJFProjectileEntity> JJF_PROJECTILE;
     public static EntityType<JJFGunpowderCloudEntity> JJF_GUNPOWDER_CLOUD;
     public static EntityType<JJFSpitEntity> JJF_SPIT;

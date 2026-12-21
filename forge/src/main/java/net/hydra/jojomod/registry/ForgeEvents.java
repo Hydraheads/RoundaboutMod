@@ -72,6 +72,7 @@ public class ForgeEvents {
         event.put(ForgeEntities.THE_WORLD.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.THE_WORLD_ULTIMATE.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.KING_CRIMSON.get(), StandEntity.createStandAttributes().build());
+        event.put(ForgeEntities.STICKY_FINGERS.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.WHITESNAKE.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.D4C.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.KING_CRIMSON_REAPER.get(), StandEntity.createStandAttributes().build());
@@ -385,6 +386,8 @@ public class ForgeEvents {
         ModBlocks.BUBBLE_SCAFFOLD = ForgeBlocks.BUBBLE_SCAFFOLD.get();
         ModBlocks.DIVER_LIMB = ForgeBlocks.DIVER_LIMB.get();
         ModBlocks.SC_RAPIER_PLATFORM = ForgeBlocks.SC_RAPIER_PLATFORM.get();
+        ModBlocks.ZIPPER_SPACE_BLOCK_ENTITY = ForgeBlocks.ZIPPER_SPACE_BLOCK_ENTITY.get();
+        ModBlocks.ZIPPER_SPACE = ForgeBlocks.ZIPPER_SPACE.get();
         ModBlocks.GE_BUSH = ForgeBlocks.GE_BUSH.get();
         ModBlocks.GE_VINE = ForgeBlocks.GE_VINE.get();
         ModBlocks.OASIS_MUD_BLOCK = ForgeBlocks.OASIS_MUD_BLOCK.get();
@@ -524,6 +527,9 @@ public class ForgeEvents {
         ModItems.STAND_DISC_KING_CRIMSON = ForgeItems.STAND_DISC_KING_CRIMSON.get();
         ((MaxStandDiscItem)ForgeItems.MAX_STAND_DISC_KING_CRIMSON.get()).baseDisc = ((StandDiscItem)ForgeItems.STAND_DISC_KING_CRIMSON.get());
         ModItems.MAX_STAND_DISC_KING_CRIMSON = ForgeItems.MAX_STAND_DISC_KING_CRIMSON.get();
+        ModItems.STAND_DISC_STICKY_FINGERS = ForgeItems.STAND_DISC_STICKY_FINGERS.get();
+        ((MaxStandDiscItem)ForgeItems.MAX_STAND_DISC_STICKY_FINGERS.get()).baseDisc = ((StandDiscItem)ForgeItems.STAND_DISC_STICKY_FINGERS.get());
+        ModItems.MAX_STAND_DISC_STICKY_FINGERS = ForgeItems.MAX_STAND_DISC_STICKY_FINGERS.get();
 
         ModItems.STAND_DISC_JJF = ForgeItems.STAND_DISC_JJF.get();
         ((MaxStandDiscItem)ForgeItems.MAX_STAND_DISC_JJF.get()).baseDisc = ((StandDiscItem)ForgeItems.STAND_DISC_JJF.get());
@@ -871,7 +877,7 @@ public class ForgeEvents {
         BrewingRecipeRegistry.addRecipe(new ForgeBrewingRecipes(ForgeItems.HEX_POTION.get(), Items.REDSTONE, ForgeItems.HEX_POTION_EXTENDED.get()));
         BrewingRecipeRegistry.addRecipe(new ForgeBrewingRecipes(ForgeItems.HEX_POTION.get(), Items.GLOWSTONE_DUST, ForgeItems.HEX_POTION_STRONG.get()));
 
-
+        ModParticles.ZIPPER_SPARK = ForgeParticles.ZIPPER_SPARK.get();
         ModParticles.HIT_IMPACT = ForgeParticles.HIT_IMPACT.get();
         ModParticles.MELTING = ForgeParticles.MELTING.get();
         ModParticles.BLOOD = ForgeParticles.BLOOD.get();
@@ -1052,6 +1058,11 @@ public class ForgeEvents {
         ModEntities.THE_WORLD = ForgeEntities.THE_WORLD.get();
         ModEntities.THE_WORLD_ULTIMATE = ForgeEntities.THE_WORLD_ULTIMATE.get();
         ModEntities.KING_CRIMSON = ForgeEntities.KING_CRIMSON.get();
+        ModEntities.STICKY_FINGERS = ForgeEntities.STICKY_FINGERS.get();
+        ModEntities.ZIPPER = ForgeEntities.ZIPPER.get();
+        ModEntities.ZIPPER_DEBRIS = ForgeEntities.ZIPPER_DEBRIS.get();
+        ModEntities.ZIPPER_STORAGE = ForgeEntities.ZIPPER_STORAGE.get();
+        ModEntities.ZIPPER_POUCH = ForgeEntities.ZIPPER_POUCH.get();
         ModEntities.WHITESNAKE = ForgeEntities.WHITESNAKE.get();
         ModEntities.HALLUCINATORY_ACID_PROJECTILE = ForgeEntities.HALLUCINATORY_ACID_PROJECTILE.get();
         ModEntities.D4C = ForgeEntities.D4C.get();
@@ -1173,6 +1184,7 @@ public class ForgeEvents {
         ModEntities.THROWN_WATER_BOTTLE = ForgeEntities.THROWN_WATER_BOTTLE.get();
         ModEntities.CROSSFIRE_HURRICANE = ForgeEntities.CROSSFIRE_HURRICANE.get();
         ModEntities.LIFE_TRACKER = ForgeEntities.LIFE_TRACKER.get();
+        ModEntities.STICKY_FINGERS_FIST = ForgeEntities.STICKY_FINGERS_FIST.get();
         ModEntities.STAND_FIREBALL = ForgeEntities.STAND_FIREBALL.get();
         ModEntities.PW_BIG_METEOR = ForgeEntities.PW_BIG_METEOR.get();
         ModEntities.PW_METEOR = ForgeEntities.PW_METEOR.get();

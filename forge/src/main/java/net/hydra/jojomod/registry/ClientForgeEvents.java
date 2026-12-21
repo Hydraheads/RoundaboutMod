@@ -91,6 +91,9 @@ public class ClientForgeEvents {
     }
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ForgeEntities.ZIPPER.get(), ZipperRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.ZIPPER_DEBRIS.get(), ZipperDebrisRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.ZIPPER_STORAGE.get(), ZipperRenderer::new);
         event.registerEntityRenderer(ForgeEntities.TERRIER_DOG.get(), TerrierEntityRenderer::new);
         event.registerEntityRenderer(ForgeEntities.FALCON.get(), FalconRenderer::new);
         event.registerEntityRenderer(ForgeEntities.SNAKE.get(), SnakeRenderer::new);
@@ -103,6 +106,9 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.THE_WORLD.get(), TheWorldRenderer::new);
         event.registerEntityRenderer(ForgeEntities.THE_WORLD_ULTIMATE.get(), TheWorldUltimateRenderer::new);
         event.registerEntityRenderer(ForgeEntities.KING_CRIMSON.get(), KingCrimsonRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.STICKY_FINGERS.get(), StickyFingersRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.ZIPPER_STORAGE.get(), ZipperStorageRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.ZIPPER_POUCH.get(), NoopRenderer::new);
         event.registerEntityRenderer(ForgeEntities.WHITESNAKE.get(), WhitesnakeRenderer::new);
         event.registerEntityRenderer(ForgeEntities.HALLUCINATORY_ACID_PROJECTILE.get(), HallucinatoryAcidProjectileRenderer::new);
         event.registerEntityRenderer(ForgeEntities.D4C.get(), D4CRenderer::new);
@@ -220,6 +226,7 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.IRON_BALL.get(), IronBallRenderer::new);
         event.registerEntityRenderer(ForgeEntities.CROSSFIRE_HURRICANE.get(), CrossfireHurricaneRenderer::new);
         event.registerEntityRenderer(ForgeEntities.LIFE_TRACKER.get(), LifeTrackerRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.STICKY_FINGERS_FIST.get(), StickyFingersFistRenderer::new);
         event.registerEntityRenderer(ForgeEntities.STAND_FIREBALL.get(), StandFireballRenderer::new);
         event.registerEntityRenderer(ForgeEntities.PW_BIG_METEOR.get(), PWBigMeteorRenderer::new);
         event.registerEntityRenderer(ForgeEntities.PW_METEOR.get(), PWMeteorRenderer::new);
@@ -326,6 +333,7 @@ public class ClientForgeEvents {
         event.registerBlockEntityRenderer(ForgeBlocks.SC_RAPIER_PLATFORM_BLOCK_ENTITY.get(), SilverChariotRapierPlatformBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(ForgeBlocks.D4C_PORTAL_BLOCK_ENTITY.get(), D4CPortalBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(ForgeBlocks.INVISIBLE_BLOCK_ENTITY.get(), InvisiBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ForgeBlocks.ZIPPER_SPACE_BLOCK_ENTITY.get(), ZipperSpaceBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(ForgeBlocks.OASIS_MUD_BLOCK_ENTITY.get(), OasisMudBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(ForgeBlocks.HALLUCINATORY_ACID_BLOCK_ENTITY.get(),
                 HallucinatoryAcidBlockEntityRenderer::new);
@@ -347,6 +355,7 @@ public class ClientForgeEvents {
         event.registerLayerDefinition(ModEntityRendererClient.ANUBIS_GUARDIAN_LAYER, AnubisGuardianModel::createBodyLayer);
 
         event.registerLayerDefinition(ModEntityRendererClient.KING_CRIMSON_LAYER, KingCrimsonModel::getTexturedModelData);
+        event.registerLayerDefinition(ModEntityRendererClient.STICKY_FINGERS_LAYER, StickyFingersModel::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.WHITESNAKE_LAYER, WhitesnakeModel::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.HALLUCINATORY_ACID_PROJECTILE_LAYER, HallucinatoryAcidProjectileModel::createBodyLayer);
         event.registerLayerDefinition(ModEntityRendererClient.D4C_LAYER, D4CModel::getTexturedModelData);
@@ -650,9 +659,9 @@ public class ClientForgeEvents {
     }
     @SubscribeEvent
     public static void registerParticleStuff(RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(ForgeParticles.ZIPPER_SPARK.get(), ZipperSparkParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.HIT_IMPACT.get(), ExplodeParticle.Provider::new);
-        event.registerSpriteSet(ForgeParticles.HALLUCINATORY_ACID_DRIP.get(),
-                HallucinatoryAcidDripParticle.Provider::new);
+        event.registerSpriteSet(ForgeParticles.HALLUCINATORY_ACID_DRIP.get(), HallucinatoryAcidDripParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.PUNCH_IMPACT_A.get(), PunchImpactParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.PUNCH_IMPACT_B.get(), PunchImpactParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.PUNCH_IMPACT_C.get(), PunchImpactParticle.Provider::new);

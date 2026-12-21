@@ -55,6 +55,7 @@ public class KeyInputRegistry {
             InputConstants.KEY_Y,
             KeyInputRegistry.KEY_CATEGORY_JOJO
     );
+
     public static KeyMapping guardKey = new KeyMapping(
             KeyInputRegistry.KEY_GUARD,
             -1,

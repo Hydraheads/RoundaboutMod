@@ -23,6 +23,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
+import net.hydra.jojomod.entity.stand.StickyFingersEntity;
 
 
 public class ForgeEntities {
@@ -380,6 +381,12 @@ public class ForgeEntities {
                     EntityType.Builder.of(KingCrimsonEntity::new, MobCategory.MISC).sized(0.75F, 2.05f).
                             clientTrackingRange(14).
                             build(new ResourceLocation(Roundabout.MOD_ID, "king_crimson").toString())
+            );
+    public static final RegistryObject<EntityType<StickyFingersEntity>> STICKY_FINGERS =
+            ENTITY_TYPES.register("sticky_fingers", () ->
+                    EntityType.Builder.of(StickyFingersEntity::new, MobCategory.MISC).sized(0.75F, 2.05f).
+                            clientTrackingRange(14).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "sticky_fingers").toString())
             );
     public static final RegistryObject<EntityType<WhitesnakeEntity>> WHITESNAKE = ENTITY_TYPES.register(
             "whitesnake", () -> EntityType.Builder.of(WhitesnakeEntity::new, MobCategory.MISC)
@@ -954,6 +961,38 @@ public class ForgeEntities {
                             .updateInterval(1).
                             build(new ResourceLocation(Roundabout.MOD_ID, "block_d4c_entity").toString())
             );
+    public static final RegistryObject<EntityType<ZipperEntity>> ZIPPER =
+            ENTITY_TYPES.register("zipper", () ->
+                    EntityType.Builder.<ZipperEntity>of(ZipperEntity::new, MobCategory.MISC)
+                            .sized(0.9F, 2.0F).
+                            clientTrackingRange(10)
+                            .updateInterval(1).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "zipper").toString())
+            );
+    public static final RegistryObject<EntityType<ZipperDebrisEntity>> ZIPPER_DEBRIS =
+            ENTITY_TYPES.register("zipper_debris", () ->
+                    EntityType.Builder.<ZipperDebrisEntity>of(ZipperDebrisEntity::new, MobCategory.MISC)
+                            .sized(0.4F, 0.4F).
+                            clientTrackingRange(10)
+                            .updateInterval(1).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "zipper_debris").toString())
+            );
+    public static final RegistryObject<EntityType<ZipperStorageEntity>> ZIPPER_STORAGE =
+            ENTITY_TYPES.register("zipper_storage", () ->
+                    EntityType.Builder.<ZipperStorageEntity>of(ZipperStorageEntity::new, MobCategory.MISC)
+                            .sized(ZipperStorageEntity.SIZE, ZipperStorageEntity.SIZE).
+                            clientTrackingRange(10)
+                            .updateInterval(1).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "zipper_storage").toString())
+            );
+    public static final RegistryObject<EntityType<ZipperPouchEntity>> ZIPPER_POUCH =
+            ENTITY_TYPES.register("zipper_pouch", () ->
+                    EntityType.Builder.<ZipperPouchEntity>of(ZipperPouchEntity::new, MobCategory.MISC)
+                            .sized(0.2F, 0.2F).
+                            clientTrackingRange(8)
+                            .updateInterval(1).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "zipper_pouch").toString())
+            );
     public static final RegistryObject<EntityType<FallingBannerEntity>> FALLING_BANNER =
             ENTITY_TYPES.register("falling_banner", () ->
                     EntityType.Builder.<FallingBannerEntity>of(FallingBannerEntity::new, MobCategory.MISC)
@@ -1116,6 +1155,12 @@ public class ForgeEntities {
                     EntityType.Builder.<StandFireballEntity>of(StandFireballEntity::new, MobCategory.MISC).sized(0.9F, 0.9F).
                             clientTrackingRange(15).
                             build(new ResourceLocation(Roundabout.MOD_ID, "stand_fireball").toString())
+            );
+    public static final RegistryObject<EntityType<StickyFingersFistEntity>> STICKY_FINGERS_FIST =
+            ENTITY_TYPES.register("sticky_fingers_fist", () ->
+                    EntityType.Builder.<StickyFingersFistEntity>of(StickyFingersFistEntity::new, MobCategory.MISC)
+                            .sized(0.45F, 0.45F).clientTrackingRange(10).updateInterval(1)
+                            .build(new ResourceLocation(Roundabout.MOD_ID, "sticky_fingers_fist").toString())
             );
     public static final RegistryObject<EntityType<EvilAuraProjectile>> EVIL_AURA_PROJECTILE =
             ENTITY_TYPES.register("evil_aura_projectile", () ->

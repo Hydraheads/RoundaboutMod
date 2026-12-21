@@ -27,6 +27,7 @@ import net.hydra.jojomod.item.StandArrowItem;
 import net.hydra.jojomod.item.StandDiscItem;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersAnubis;
+import net.hydra.jojomod.stand.powers.PowersStickyFingers;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -347,6 +348,31 @@ public abstract class ZMob extends LivingEntity implements IMob {
 
     @Inject(method = "doHurtTarget", at = @At(value = "HEAD"), cancellable = true)
     private void roundabout$TryAttack(Entity $$0, CallbackInfoReturnable<Boolean> ci) {
+            if (PowersStickyFingers.hasBothArmsRemoved((Mob) (Object) this)) {
+                ci.setReturnValue(false);
+                return;
+            }
+            if (MainUtil.forceAggression(this)){
+                float $$1 = 1F;
+                if (roundabout$isVampire()){
+                    $$1 = 3F;
+                }
+                if (this.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE)){
+                    $$1 = (float)this.getAttributeValue(Attributes.ATTACK_DAMAGE);
+                }
+                float $$2 = 0.1F;
+                if (this.getAttributes().hasAttribute(Attributes.ATTACK_KNOCKBACK)){
+                    $$2 = (float)this.getAttributeValue(Attributes.ATTACK_KNOCKBACK);
+                }
+                if ($$0 instanceof LivingEntity) {
+                    $$1 += EnchantmentHelper.getDamageBonus(this.getMainHandItem(), ((LivingEntity)$$0).getMobType());
+                    $$2 += (float)EnchantmentHelper.getKnockbackBonus(this);
+                }
+
+                int $$3 = EnchantmentHelper.getFireAspect(this);
+                if ($$3 > 0) {
+                    $$0.setSecondsOnFire($$3 * 4);
+                }
         if (MainUtil.forceAggression(this)) {
             float $$1 = 1F;
             if (roundabout$isVampire()) {
@@ -390,6 +416,24 @@ public abstract class ZMob extends LivingEntity implements IMob {
             }
 
             ci.setReturnValue($$4);
+        }
+    }
+
+    @Inject(method = "pickUpItem(Lnet/minecraft/world/entity/item/ItemEntity;)V", at = @At("HEAD"), cancellable = true, require = 0)
+    private void roundabout$preventPickupWithoutArms(net.minecraft.world.entity.item.ItemEntity item,
+                                                     CallbackInfo ci) {
+        if (PowersStickyFingers.hasBothArmsRemoved((Mob) (Object) this)) ci.cancel();
+    }
+
+    @Inject(method = "tick()V", at = @At("TAIL"), require = 0)
+    private void roundabout$disableMobWithoutLimbs(CallbackInfo ci) {
+        Mob mob = (Mob) (Object) this;
+        if (PowersStickyFingers.hasNoLimbs(mob)) {
+            mob.getNavigation().stop();
+            mob.setTarget(null);
+            mob.setAggressive(false);
+            net.minecraft.world.phys.Vec3 velocity = mob.getDeltaMovement();
+            mob.setDeltaMovement(0.0D, velocity.y, 0.0D);
         }
     }
 

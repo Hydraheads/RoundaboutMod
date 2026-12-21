@@ -107,6 +107,8 @@ public abstract class ShaderGameRenderer implements IShaderGameRenderer {
 
             RPostShaderRegistry.EPITAPH.roundabout$setUniform("GameTime",(float) ClientUtil.getPlayer().tickCount);
             RPostShaderRegistry.EPITAPH.roundabout$setUniform("GameTimeStart",(float) ClientUtil.GameTimeStart);
+            RPostShaderRegistry.EPITAPH.roundabout$setUniform("GameTimeEnd",
+                    ClientUtil.getStickyColorShiftShaderEndTick());
             RPostShaderRegistry.EPITAPH.roundabout$setUniform("PartialTick",tickDelta%1);
             Vec3 vec = new Vec3(1.0,0,1.0);
 
