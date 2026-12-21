@@ -47,6 +47,9 @@
         "minecraft": "${minecraft_version}",
         "java": ">=17"
     },
+    "suggests": {
+        "openpartiesandclaims": ">=0.34.1"
+    },
     "accessWidener" : "${mod_id}.accesswidener"
 }
   

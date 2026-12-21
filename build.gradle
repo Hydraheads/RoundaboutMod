@@ -39,6 +39,7 @@ subprojects {
     }
 
     repositories {
+        mavenCentral()
         maven {
             name = 'Sponge / Mixin'
             url = 'https://repo.spongepowered.org/repository/maven-public/'
@@ -47,7 +48,16 @@ subprojects {
             name = 'BlameJared Maven (JEI / CraftTweaker / Bookshelf)'
             url = 'https://maven.blamejared.com'
         }
+        maven {
+            name = "Xaero's Maven"
+            url = "https://chocolateminecraft.com/maven"
+        }
+        maven {
+            name = "Fuzs Mod Resources"
+            url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/"
+        }
     }
+
     tasks.withType(JavaCompile).configureEach {
     
         it.options.encoding = 'UTF-8'
@@ -76,5 +86,9 @@ subprojects {
             expand expandProps
         }
         inputs.properties(expandProps)
+    }
+
+    dependencies {
+        compileOnly "xaero.pac:open-parties-and-claims-common-${minecraft_version}:${opac_version}"
     }
 }

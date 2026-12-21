@@ -70,7 +70,7 @@
   "item.roundabout.stand_beetle_arrow": "Stand Arrow",
   "item.roundabout.worthy_arrow": "Worthiness Arrow",
   "item.roundabout.stand_arrow_shard": "Stand Arrow Shard",
-  "item.roundabout.stand_arrow_shard.desc": "a fragment of it's power, and highly unreliable",
+  "item.roundabout.stand_arrow_shard.desc": "A fragment of its power, and highly unreliable",
   "item.roundabout.luck_sword": "Luck Sword",
   "item.roundabout.luck_upgrade": "Smithing Template",
   "item.roundabout.scissors": "Scissors",
@@ -3184,7 +3184,7 @@
   "ability.roundabout.create_ozon_baby":"Ozon Baby House Creation",
   "ability.roundabout.create_ozon_baby.desc": "Build a lego house to play with the atmoshpere.",
   "ability.roundabout.uncreate_ozon_baby":"Ozon Baby House Uncreation",
-  "ability.roundabout.uncreate_ozon_baby.desc": "Break your lego house cause u have to eat vegetables.",
+  "ability.roundabout.uncreate_ozon_baby.desc": "Break your lego house after making a tantrum cause u have to eat vegetables.",
 
   "ability.roundabout.locked": "???",
   "ability.roundabout.locked.ctrl": "Locked",
@@ -4902,6 +4902,11 @@
 
   "config.roundabout.DivinationTableXPCost.name": "Divination Table XP Cost",
   "config.roundabout.DivinationTableXPCost.desc": "The amount of experience levels needed to add a stand to an arrow using the divination table.",
+
+  "config.roundabout.PressureRadius.name": "Pressure Radius",
+  "config.roundabout.PressureRadius.desc": "The radius affected by ozon baby´s block.",
+  "config.roundabout.PressureIncreaseRate.name": "Divination Table XP Cost",
+  "config.roundabout.PressureIncreaseRate.desc": "The amount of pressure you gain every second you stay inside the radius.",
 
   "config.roundabout.silverChariot.name": "",
   "config.roundabout.silverChariot.desc": "",
