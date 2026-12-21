@@ -155,6 +155,8 @@ public class FabricSounds {
         addSound(ModSounds.COLD_SHOT_ID, ModSounds.COLD_SHOT_EVENT);
         addSound(ModSounds.GENTLY_WEEPS_ID, ModSounds.GENTLY_WEEPS_EVENT);
         addSound(ModSounds.DING_ID, ModSounds.DING_EVENT);
+        addSound(ModSounds.SEX_PISTOLS_DESELECT_ID, ModSounds.SEX_PISTOLS_DESELECT_EVENT);
+        addSound(ModSounds.SEX_PISTOLS_SELECT_ID, ModSounds.SEX_PISTOLS_SELECT_EVENT);
         addSound(ModSounds.BANISH_ID, ModSounds.BANISH_EVENT);
 
         addSound(ModSounds.IRON_BALL_BOUNCE_ID, ModSounds.IRON_BALL_BOUNCE_EVENT);

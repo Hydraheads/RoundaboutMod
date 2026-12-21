@@ -140,7 +140,7 @@ public class PowersSexPistols extends NewDashPreset {
                 tryIntPower(CLIENT_SYNC_ADD_TARGET, true, id);
                 tryIntPowerPacket(CLIENT_SYNC_ADD_TARGET, id);
                 if(this.isClient()) {
-                    this.self.playSound(ModSounds.JUSTICE_SELECT_EVENT, 1F, 0.8F);
+                    this.self.playSound(ModSounds.SEX_PISTOLS_SELECT_EVENT, 1F, 0.8F);
                 }
             }
         }
@@ -151,7 +151,7 @@ public class PowersSexPistols extends NewDashPreset {
             if (LE.isInvisible() || LE instanceof RoadRollerEntity || LE.isDeadOrDying() || LE.isRemoved() || !LE.isAlive() || LE instanceof StandEntity || LE instanceof Player p && (p.isCreative() || p.isSpectator()) || LE instanceof FallenMob) {
                 return null;
             }
-            if (LE.distanceTo(self) > 15 && !(sexPistolsTarget != null && sexPistolsTarget.is(LE))){
+            if (LE.distanceTo(self) > 25 && !(sexPistolsTarget != null && sexPistolsTarget.is(LE))){
                 return null;
             }
         }
@@ -167,7 +167,7 @@ public class PowersSexPistols extends NewDashPreset {
                         if (TE.isInvisible() || TE instanceof RoadRollerEntity || TE.isRemoved() || !TE.isAlive() || TE instanceof StandEntity || TE instanceof Player p && (p.isCreative() || p.isSpectator()) || TE instanceof FallenMob) {
                             return false;
                         }
-                        if (TE.distanceTo(self) > 15 && !(sexPistolsTarget != null && sexPistolsTarget.is(TE))) {
+                        if (TE.distanceTo(self) > 25 && !(sexPistolsTarget != null && sexPistolsTarget.is(TE))) {
                             return false;
                         }
                         return true;
@@ -211,7 +211,7 @@ public class PowersSexPistols extends NewDashPreset {
                     tryIntPower(CLIENT_SYNC_REMOVE_TARGET, true, LE.getId());
                     tryIntPowerPacket(CLIENT_SYNC_REMOVE_TARGET, LE.getId());
                     if(this.isClient()) {
-                        this.self.playSound(ModSounds.JUSTICE_SELECT_ATTACK_EVENT, 1F, 0.8F);
+                        this.self.playSound(ModSounds.SEX_PISTOLS_DESELECT_EVENT, 1F, 0.8F);
                     }
                 }
             }

@@ -14,6 +14,7 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
     implementation group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.1'
     implementation project(":common")
+    include(implementation(annotationProcessor("io.github.llamalad7:mixinextras-fabric:0.5.5")))
     //modImplementation(include("fuzs.forgeconfigapiport:forgeconfigapiport-fabric:<modVersion>"))
     //modCompileOnly "curse.maven:irisshaders-455508:6258195"
     //modCompileOnly "curse.maven:sodium-394468:6260639"

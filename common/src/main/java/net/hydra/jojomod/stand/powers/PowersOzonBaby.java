@@ -1,6 +1,7 @@
 package net.hydra.jojomod.stand.powers;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.entity.ModEntities;
@@ -16,8 +17,12 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.PressureUtil;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -69,7 +74,7 @@ public class PowersOzonBaby extends NewDashPreset {
         switch (context)
         {
             case SKILL_1_NORMAL, SKILL_1_CROUCH-> {
-                //OzonVisionClient();
+                OzonVisionClient();
             }
             case SKILL_2_NORMAL, SKILL_2_CROUCH-> {
                 this.tryPowerPacket(PowerIndex.POWER_2);
@@ -82,12 +87,75 @@ public class PowersOzonBaby extends NewDashPreset {
     @Override
     public boolean setPowerOther(int move, int lastMove) {
         switch (move) {
+
             case PowerIndex.POWER_2 -> {
                 OzonCreation();
                 return true;
             }
         }
         return super.setPowerOther(move, lastMove);
+    }
+    private boolean pressureVision = false;
+
+    public boolean isPressureVisionActive() {
+        return this.pressureVision;
+    }
+    public static void renderPressure(LivingEntity entity,
+                                      PoseStack matrixStack,
+                                      MultiBufferSource bufferSource) {
+
+        Minecraft mc = Minecraft.getInstance();
+        Player player = mc.player;
+
+        if (player == null) return;
+
+        if (((StandUser) player).roundabout$getStandPowers()
+                instanceof PowersOzonBaby OB) {
+
+            if (!OB.isPressureVisionActive()) return;
+
+            if (entity == player
+                    || !entity.isAlive()
+                    || entity instanceof StandEntity
+                    || entity.isInvisibleTo(player)
+                    || player.distanceToSqr(entity) > 1024) {
+                return;
+            }
+
+            String text = String.valueOf(
+                    PressureUtil.getPressure(entity));
+
+            matrixStack.pushPose();
+
+            float height = entity.getNameTagOffsetY() + 0.275F;
+
+            matrixStack.translate(0, height, 0);
+            matrixStack.mulPose(
+                    mc.getEntityRenderDispatcher().cameraOrientation());
+            matrixStack.scale(-0.025F, -0.025F, 0.025F);
+
+            Font font = mc.font;
+
+            font.drawInBatch(
+                    text,
+                    -font.width(text) / 2.0F,
+                    0,
+                    0xFFFFFFFF,
+                    false,
+                    matrixStack.last().pose(),
+                    bufferSource,
+                    Font.DisplayMode.NORMAL,
+                    0,
+                    15728880
+            );
+
+            matrixStack.popPose();
+        }
+    }
+    public void OzonVisionClient() {
+        if (this.getSelf().level().isClientSide()) {
+            this.pressureVision = !this.pressureVision;
+        }
     }
     public void OzonCreation() {
         if (this.getSelf().level().isClientSide()) {
@@ -125,6 +193,8 @@ public class PowersOzonBaby extends NewDashPreset {
     public void onStandSwitch() {
         super.onStandSwitch();
 
+        this.pressureVision = false;
+
         if (!isClient()) {
             removeOzonBaby();
         }
@@ -150,10 +220,16 @@ public class PowersOzonBaby extends NewDashPreset {
     }
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
-        setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_WIP, PowerIndex.SKILL_1);
+
+        if (this.pressureVision) {
+            setSkillIcon(context, x, y, 1,
+                    StandIcons.PRESSURE_VISION_OFF, PowerIndex.SKILL_1);
+        }else setSkillIcon(context, x, y, 1, StandIcons.PRESSURE_VISION_ON, PowerIndex.SKILL_1);
+
         if(this.ozonBabyActive){
             setSkillIcon(context, x, y, 2, StandIcons.UNCREATE_OB_HOUSE, PowerIndex.SKILL_2);
         }else setSkillIcon(context, x, y, 2, StandIcons.CREATE_OB_HOUSE, PowerIndex.SKILL_2);
+
         setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
     }
     @Override
