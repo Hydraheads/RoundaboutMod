@@ -41,6 +41,12 @@ public class ForgeEntities {
                             .sized(0.3f, 0.65f).clientTrackingRange(10).
                             build(new ResourceLocation(Roundabout.MOD_ID, "falcon").toString())
             );
+    public static final RegistryObject<EntityType<PlanktonColonyEntity>> PLANKTON_COLONY =
+            ENTITY_TYPES.register("plankton_colony", () ->
+                    EntityType.Builder.of(PlanktonColonyEntity::new, MobCategory.CREATURE)
+                            .sized(0.6f, 1.9f).clientTrackingRange(14).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "plankton_colony").toString())
+            );
     public static final RegistryObject<EntityType<Snake>> SNAKE =
             ENTITY_TYPES.register("snake", () ->
                     EntityType.Builder.of(Snake::new, MobCategory.CREATURE)

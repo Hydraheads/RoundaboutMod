@@ -32,6 +32,7 @@ public class ModEntityRendererClient {
 
     public static final ModelLayerLocation STRAY_CAT_ENTITY_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "stray_cat_entity"), "main");
     public static final ModelLayerLocation FALCON_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "falcon"), "main");
+    public static final ModelLayerLocation PLANKTON_COLONY_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "plankton_colony"), "main");
     public static final ModelLayerLocation ANUBIS_GUARDIAN_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "anubis_guardian"), "main");
     public static final ModelLayerLocation THE_WORLD_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "the_world"), "main");
     public static final ModelLayerLocation JUMPIN_JACK_FLASH_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "jumpin_jack_flash"), "main");

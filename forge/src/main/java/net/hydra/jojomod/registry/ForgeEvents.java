@@ -63,6 +63,7 @@ public class ForgeEvents {
     public static void entityAttributes(EntityAttributeCreationEvent event) {
         event.put(ForgeEntities.TERRIER_DOG.get(), Wolf.createAttributes().build());
         event.put(ForgeEntities.FALCON.get(), FalconEntity.createAttributes().build());
+        event.put(ForgeEntities.PLANKTON_COLONY.get(), PlanktonColonyEntity.createAttributes().build());
         event.put(ForgeEntities.SNAKE.get(), Snake.createAttributes().build());
         event.put(ForgeEntities.PIRANHA.get(), Piranha.createAttributes().build());
         event.put(ForgeEntities.BUTTERFLY.get(), Butterfly.createAttributes().build());
@@ -1049,6 +1050,7 @@ public class ForgeEvents {
         ModEntities.KING_CRIMSON_REAPER = ForgeEntities.KING_CRIMSON_REAPER.get();
         ModEntities.TERRIER_DOG = ForgeEntities.TERRIER_DOG.get();
         ModEntities.FALCON = ForgeEntities.FALCON.get();
+        ModEntities.PLANKTON_COLONY = ForgeEntities.PLANKTON_COLONY.get();
         ModEntities.SNAKE = ForgeEntities.SNAKE.get();
         ModEntities.PIRANHA = ForgeEntities.PIRANHA.get();
         ModEntities.BUTTERFLY = ForgeEntities.BUTTERFLY.get();

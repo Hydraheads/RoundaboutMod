@@ -14,6 +14,7 @@ import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.fates.FatePowers;
+import net.hydra.jojomod.fates.powers.PlanktonColonyFate;
 import net.hydra.jojomod.fates.powers.VampireFate;
 import net.hydra.jojomod.fates.powers.VampiricFate;
 import net.hydra.jojomod.fates.powers.ZombieFate;
@@ -49,7 +50,7 @@ public enum FateTypes {
     DOG(new FatePowers()),
     RAT(new FatePowers()),
     FALCON(new FatePowers()),
-    PLANKTON_COLONY(new FatePowers());
+    PLANKTON_COLONY(new PlanktonColonyFate());
 
     public final FatePowers fatePowers;
 
@@ -100,6 +101,14 @@ public enum FateTypes {
             return ((IPlayerEntity)PE).roundabout$getFate() == ZOMBIE.ordinal();
         } else if (entity instanceof Mob mb){
             return ((IMob)mb).roundabout$getFate() == ZOMBIE.ordinal();
+        }
+        return false;
+    }
+    public static boolean isPlanktonColony(LivingEntity entity){
+        if (entity instanceof Player PE){
+            return ((IPlayerEntity)PE).roundabout$getFate() == PLANKTON_COLONY.ordinal();
+        } else if (entity instanceof Mob mb){
+            return ((IMob)mb).roundabout$getFate() == PLANKTON_COLONY.ordinal();
         }
         return false;
     }
@@ -272,6 +281,11 @@ public enum FateTypes {
     public static void setZombie(LivingEntity entity){
         if (entity instanceof Player PE){
             ((IPlayerEntity)PE).roundabout$setFate((byte) ZOMBIE.ordinal());
+        }
+    }
+    public static void setPlanktonColony(LivingEntity entity){
+        if (entity instanceof Player PE){
+            ((IPlayerEntity)PE).roundabout$setFate((byte) PLANKTON_COLONY.ordinal());
         }
     }
     public static void setHuman(LivingEntity entity){
