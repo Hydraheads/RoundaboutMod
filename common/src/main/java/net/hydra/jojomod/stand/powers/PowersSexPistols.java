@@ -33,18 +33,14 @@ public class PowersSexPistols extends NewDashPreset {
             CLIENT_SYNC_REMOVE_TARGET = 100,
             CLIENT_SYNC_ADD_TARGET = 101;
     public void addTargetEntity(LivingEntity LE){
-        if (sexPistolsTarget == null){
-            sexPistolsTarget = new ArrayList<>();
-        }
-        sexPistolsTarget.add(LE);
+        sexPistolsTarget = LE;
     }
-    public void removeTargetEntities(LivingEntity LE) {
-        if (sexPistolsTarget == null) {
-            sexPistolsTarget = new ArrayList<>();
-        }
-        sexPistolsTarget.remove(LE);
+    public void removeTargetEntities() {
+        sexPistolsTarget = null;
     }
-    public List<LivingEntity> sexPistolsTarget = new ArrayList<>();
+    public LivingEntity sexPistolsTarget = null;
+
+
     public boolean isTargeting = false;
     @Override
     public boolean isSecondaryStand() {return true;}
@@ -75,10 +71,13 @@ public class PowersSexPistols extends NewDashPreset {
 
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
-        if (isTargeting){setSkillIcon(context, x, y, 2, StandIcons.SEX_PISTOLS_TARGETING, PowerIndex.SKILL_2);
-        }else {setSkillIcon(context, x, y, 2, StandIcons.SEX_PISTOLS_TARGET, PowerIndex.SKILL_2);}
-            setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
-        super.renderIcons(context, x, y);
+        if (isTargeting){
+            setSkillIcon(context, x, y, 2, StandIcons.SEX_PISTOLS_TARGETING, PowerIndex.SKILL_2);
+        }else {
+            setSkillIcon(context, x, y, 2, StandIcons.SEX_PISTOLS_TARGET, PowerIndex.SKILL_2);
+        }
+
+        setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
     }
     @Override
     public void powerActivate(PowerContext context) {
@@ -102,10 +101,7 @@ public class PowersSexPistols extends NewDashPreset {
                 this.addTargetEntity(LE);
             }
         }else if (move == CLIENT_SYNC_REMOVE_TARGET) {
-            Entity target = self.level().getEntity(chargeTime);
-            if (target instanceof LivingEntity LE) {
-                this.removeTargetEntities(LE);
-            }
+            this.removeTargetEntities();
         }
 
         return super.tryIntPower(move,forced,chargeTime);
@@ -118,11 +114,14 @@ public class PowersSexPistols extends NewDashPreset {
         if (keyIsDown) {
             if (!holdAttack) {
                 holdAttack = true;
-                if (isTargeting == true) {
-                    if(!this.sexPistolsTarget.contains(getTarget())){
-                        selectTargetClient();
-                    } else {
-                        unselectClient();
+                if (isTargeting) {
+                    Entity target = getTarget();
+                    if (target != null) {
+                        if (target.is(this.sexPistolsTarget)) {
+                            unselectClient();
+                        } else {
+                            selectTargetClient();
+                        }
                     }
                 }
             }
@@ -136,15 +135,13 @@ public class PowersSexPistols extends NewDashPreset {
         Entity TE = getTarget();
         if (TE != null) {
             if(TE instanceof LivingEntity LE) {
-                    sexPistolsTarget.clear();
-                    this.addTargetEntity(LE);
-                    int id = LE.getId();
-                    tryIntPower(CLIENT_SYNC_ADD_TARGET, true, id);
-                    tryIntPowerPacket(CLIENT_SYNC_ADD_TARGET, id);
-                    if(this.isClient()) {
-                        this.self.playSound(ModSounds.JUSTICE_SELECT_EVENT, 1F, 0.8F);
-                    }
-
+                this.addTargetEntity(LE);
+                int id = LE.getId();
+                tryIntPower(CLIENT_SYNC_ADD_TARGET, true, id);
+                tryIntPowerPacket(CLIENT_SYNC_ADD_TARGET, id);
+                if(this.isClient()) {
+                    this.self.playSound(ModSounds.JUSTICE_SELECT_EVENT, 1F, 0.8F);
+                }
             }
         }
     }
@@ -154,7 +151,7 @@ public class PowersSexPistols extends NewDashPreset {
             if (LE.isInvisible() || LE instanceof RoadRollerEntity || LE.isDeadOrDying() || LE.isRemoved() || !LE.isAlive() || LE instanceof StandEntity || LE instanceof Player p && (p.isCreative() || p.isSpectator()) || LE instanceof FallenMob) {
                 return null;
             }
-            if (LE.distanceTo(self) > 15 && !(sexPistolsTarget != null && sexPistolsTarget.contains(LE))){
+            if (LE.distanceTo(self) > 15 && !(sexPistolsTarget != null && sexPistolsTarget.is(LE))){
                 return null;
             }
         }
@@ -170,7 +167,7 @@ public class PowersSexPistols extends NewDashPreset {
                         if (TE.isInvisible() || TE instanceof RoadRollerEntity || TE.isRemoved() || !TE.isAlive() || TE instanceof StandEntity || TE instanceof Player p && (p.isCreative() || p.isSpectator()) || TE instanceof FallenMob) {
                             return false;
                         }
-                        if (TE.distanceTo(self) > 15 && !(sexPistolsTarget != null && sexPistolsTarget.contains(TE))) {
+                        if (TE.distanceTo(self) > 15 && !(sexPistolsTarget != null && sexPistolsTarget.is(TE))) {
                             return false;
                         }
                         return true;
@@ -179,7 +176,7 @@ public class PowersSexPistols extends NewDashPreset {
             }
             Entity TE = getTarget();
             if (TE instanceof LivingEntity LE) {
-                if (this.sexPistolsTarget.contains(entity)) {
+                if (this.sexPistolsTarget == entity) {
                     if (!(LE instanceof StandEntity) && !LE.isInvisible() && LE instanceof LivingEntity && !(LE instanceof RoadRollerEntity)) {
                         if (LE instanceof Player p && (p.isCreative() || p.isSpectator())) {
                             return false;
@@ -188,17 +185,18 @@ public class PowersSexPistols extends NewDashPreset {
                     }
                 }
             }
-                }if (this.sexPistolsTarget.contains(entity) && self.hasLineOfSight(entity) && !entity.isInvisible() && !(entity instanceof RoadRollerEntity)) {
-                return true;
-            }
+        }
+        if (this.sexPistolsTarget == entity && self.hasLineOfSight(entity) && !entity.isInvisible() && !(entity instanceof RoadRollerEntity)) {
+            return true;
+        }
 
         return false;
     }
     public int highlightsEntityColor(Entity ent, Player player){
         Entity TE = getTarget();
-        if(sexPistolsTarget.contains(ent) && TE != null && TE.is(ent)) {
+        if(sexPistolsTarget == ent && TE != null && TE.is(ent)) {
             return 16764674;
-        } else if (sexPistolsTarget.contains(ent) && self.hasLineOfSight(ent) && !ent.isInvisible() && !(ent instanceof RoadRollerEntity) ){
+        } else if (sexPistolsTarget == ent && self.hasLineOfSight(ent) && !ent.isInvisible() && !(ent instanceof RoadRollerEntity) ){
             return 8219136;
         } else {
             return 16776960;
@@ -208,8 +206,8 @@ public class PowersSexPistols extends NewDashPreset {
         Entity TE = getTarget();
         if (TE != null) {
             if (TE instanceof LivingEntity LE) {
-                if(sexPistolsTarget.contains(LE)) {
-                    this.removeTargetEntities(LE);
+                if(sexPistolsTarget == LE) {
+                    this.removeTargetEntities();
                     tryIntPower(CLIENT_SYNC_REMOVE_TARGET, true, LE.getId());
                     tryIntPowerPacket(CLIENT_SYNC_REMOVE_TARGET, LE.getId());
                     if(this.isClient()) {

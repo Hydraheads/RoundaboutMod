@@ -135,6 +135,7 @@ public class ModParticles {
     public static ParticleType<ColorParticleOptions> PW_BLASTWAVE_EXPLOSION;
     public static ParticleType<ColorParticleOptions> PW_MUSHROOM_EXPLOSION;
     public static ParticleType<ColorParticleOptions> PW_METEOR_WARNING;
+    public static ParticleType<ColorParticleOptions> PW_METEOR_WARNING_FAST;
 
     public static ParticleType<ColorParticleOptions> PURPLE_HAZE_SMOKE;
     public static SimpleParticleType DISTORTION_SMOKE;

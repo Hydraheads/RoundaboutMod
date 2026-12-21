@@ -11,7 +11,8 @@ public class OzonBabyEntity extends FollowingStandEntity {
         super(entityType, world);
     }
     public static final byte
-            PART8 = 1;
+            PART8 = 1,
+            NIGHT = 2;
 
     @Override
     public void setupAnimationStates() {
