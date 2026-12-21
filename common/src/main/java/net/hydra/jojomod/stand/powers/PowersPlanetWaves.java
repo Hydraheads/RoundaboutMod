@@ -219,8 +219,8 @@ public class PowersPlanetWaves extends NewDashPreset {
         }
 
         if (activeP == PowerIndex.SKILL_4) {
-            if (isTravelling || isBlockInvalidForTargeting()) {
-                return !isBuried;
+            if(isBlockInvalidForTargeting()){
+                return true;
             }
         }
 
@@ -555,9 +555,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         Vec3 targetPos;
 
         if (instandtargeting() && standTargetPos != null) {
-
             targetPos = standTargetPos;
-
         } else if (this.isHoldingSneak()) {
 
 
@@ -622,7 +620,6 @@ public class PowersPlanetWaves extends NewDashPreset {
             S2CPacketUtil.sendCooldownSyncPacket(sp, PowerIndex.SKILL_1,
                     ClientNetworking.getAppropriateConfig().PlanetWavesSettings.meteorshowerCooldown);
         }
-        syncStandMode();
     }
 
     public boolean checkIfThePingIsNotInTheAir(BlockPos bpos, BlockState bState){
@@ -852,6 +849,10 @@ public class PowersPlanetWaves extends NewDashPreset {
         );
 
         BlockHitResult hitResult = this.self.level().clip(clipContext);
+
+        if (instandtargeting()){
+            return false;
+        }
 
         if (hitResult.getType() == HitResult.Type.BLOCK) {
             BlockPos pos = hitResult.getBlockPos();
@@ -1316,6 +1317,9 @@ public class PowersPlanetWaves extends NewDashPreset {
                 for (LivingEntity entity : nearby) {
                     if (entity.is(this.self))         continue;
                     if (!entity.isAlive())             continue;
+                    if (entity.isDeadOrDying())         continue;
+                    if(entity.isRemoved())             continue;
+                    if(MainUtil.isBossMob(entity))     continue;
                     if (entity instanceof StandEntity) continue;
 
                     restrainedEntity = entity;
@@ -1354,6 +1358,7 @@ public class PowersPlanetWaves extends NewDashPreset {
             }
 
             if (lost || restrainHoldTicks <= 0) {
+                restrainHoldTicks = 0;
                 releaseRestrainedEntity(stand);
             } else {
                 restrainedEntity.setDeltaMovement(Vec3.ZERO);
@@ -1480,10 +1485,11 @@ public class PowersPlanetWaves extends NewDashPreset {
             meteortracking();
         }
 
+        int config = ClientNetworking.getAppropriateConfig().PlanetWavesSettings.usertargetingCooldown;
+
         if (!level.isClientSide()) {
             this.setCooldown(PowerIndex.SKILL_4,
-                    ClientNetworking.getAppropriateConfig()
-                            .PlanetWavesSettings.usertargetingCooldown);
+                    config);
         }
 
         playSoundIfPossible(self.level(),null, this.self.blockPosition(),

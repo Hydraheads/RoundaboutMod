@@ -559,7 +559,31 @@ public class SteelBallEntity extends AbstractArrow {
             damage += 1;
         }
 
-        if (target.hurt(source, damage)) {
+        if (isTransferStrikeEnabled()) {
+            for (LivingEntity nearby : findTransferTargets(target, owner)) {
+                if (nearby.hurt(source, damage)) {
+                    if (!this.level().isClientSide && owner instanceof Player player
+                            && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spinPowers) {
+                        spinPowers.addSpinExp(5);
+                    }
+                    if (isSpiral && !MainUtil.isKnockbackImmune(nearby)) {
+                        Vec3 pushDir = this.spiralForward.lengthSqr() > 1.0E-5D ? this.spiralForward : this.getDeltaMovement().normalize();
+                        MainUtil.takeKnockbackWithY(nearby, 1.35F, -pushDir.x, -0.45D, -pushDir.z);
+                    }
+                    if (this.billiardPowerStacks > 0 && !MainUtil.isKnockbackImmune(nearby)) {
+                        Vec3 pushDir = this.getDeltaMovement().lengthSqr() > 1.0E-5D
+                                ? this.getDeltaMovement().normalize()
+                                : Vec3.directionFromRotation(this.getXRot(), this.getYRot()).normalize();
+                        MainUtil.takeKnockbackWithY(nearby, 1.4F + (0.3F * this.billiardPowerStacks), -pushDir.x, -0.45D, -pushDir.z);
+                    }
+                    if (this.goldenRatio) {
+                        MainUtil.makeBleed(nearby, 0, 100, owner);
+                    }
+                    this.doPostHurtEffects(nearby);
+                }
+            }
+        }
+        else if (target.hurt(source, damage)) {
             if (target.getType() == EntityType.ENDERMAN) {
                 return;
             }
@@ -597,6 +621,24 @@ public class SteelBallEntity extends AbstractArrow {
         } else {
             this.playSound(ModSounds.HARPOON_HIT_EVENT, 1.0F, 1.0F);
         }
+    }
+
+    @Override
+    protected boolean canHitEntity(Entity entity) {
+        byte throwType = getFlightThrowType();
+        if (throwType == SpinGeneralPowers.THROW_SPIRAL && this.spiralHitEntityIds.contains(entity.getId())) {
+            return false;
+        }
+        if (throwType == SpinGeneralPowers.THROW_BOOMERANG) {
+            if (this.boomerangWallReset) {
+                return false;
+            }
+            Set<Integer> activeSet = (this.boomerangPhase == 2) ? this.boomerangReturnHitIds : this.boomerangOutboundHitIds;
+            if (activeSet.contains(entity.getId())) {
+                return false;
+            }
+        }
+        return super.canHitEntity(entity);
     }
 
     private float addRicochetCritDamage(Entity target, float damage) {
@@ -1808,26 +1850,6 @@ public class SteelBallEntity extends AbstractArrow {
                         && !entity.isSpectator()
                         && (owner == null || !owner.getUUID().equals(entity.getUUID()))
                         && !PowerTypes.isInADifferentExistence(hitTarget, entity));
-    }
-
-    // transfer strike end
-
-    @Override
-    protected boolean canHitEntity(Entity entity) {
-        byte throwType = getFlightThrowType();
-        if (throwType == SpinGeneralPowers.THROW_SPIRAL && this.spiralHitEntityIds.contains(entity.getId())) {
-            return false;
-        }
-        if (throwType == SpinGeneralPowers.THROW_BOOMERANG) {
-            if (this.boomerangWallReset) {
-                return false;
-            }
-            Set<Integer> activeSet = (this.boomerangPhase == 2) ? this.boomerangReturnHitIds : this.boomerangOutboundHitIds;
-            if (activeSet.contains(entity.getId())) {
-                return false;
-            }
-        }
-        return super.canHitEntity(entity);
     }
 
     // transfer strike end

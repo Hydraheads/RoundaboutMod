@@ -1,11 +1,7 @@
 package net.hydra.jojomod.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.entity.ModEntities;
@@ -13,6 +9,10 @@ import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
@@ -29,7 +29,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 import java.util.*;
 
@@ -91,6 +93,12 @@ public class GoldenRatioClient {
     private static BlockPos focusedBlockPos = null;
     private static int lastBlockScanTick = -100;
     private static BlockPos lastBlockScanPos = null;
+
+    // auto charge thing
+    private static int prevAutoChargeTicks = 0;
+    private static int autoChargeTicks = 0;
+    private static int autoChargeMax = 1;
+    private static boolean handGoldenRatioActive = false;
 
     private static boolean isGoldenRatioEntity(Entity entity) {
         return MainUtil.SPIN_GOLDEN_RATIO.contains(entity.getType());
@@ -210,6 +218,10 @@ public class GoldenRatioClient {
         focusedBlockPos = null;
         lastBlockScanTick = -100;
         lastBlockScanPos = null;
+        prevAutoChargeTicks = 0;
+        autoChargeTicks = 0;
+        autoChargeMax = 1;
+        handGoldenRatioActive = false;
     }
 
     // block formation golden ratio
@@ -717,4 +729,118 @@ public class GoldenRatioClient {
     public static boolean hasScannedEntity() {
         return !SCANNED_ENTITIES.isEmpty() || !SCANNED_BLOCKS.isEmpty();
     }
+
+    // auto charge start
+
+    public static void setAutoChargeState(int prevTicks, int ticks, int maxTicks, boolean active) {
+        prevAutoChargeTicks = prevTicks;
+        autoChargeTicks = ticks;
+        autoChargeMax = Math.max(1, maxTicks);
+        handGoldenRatioActive = active;
+    }
+
+    public static boolean shouldRenderHand() {
+        return handGoldenRatioActive || autoChargeTicks > 0;
+    }
+
+    private static float getHandProgress(float partialTick) {
+        if (handGoldenRatioActive) {
+            return 1.0F;
+        }
+        return Mth.clamp(Mth.lerp(Mth.frac(partialTick), prevAutoChargeTicks, autoChargeTicks) / (float) autoChargeMax, 0.0F, 1.0F);
+    }
+
+    public static void renderOnArm(Player player, PoseStack poseStack, MultiBufferSource bufferSource,
+                                   float partialTick, boolean isRight, boolean slim) {
+        if (!shouldRenderHand() || player != Minecraft.getInstance().player) {
+            return;
+        }
+        int dt = player.tickCount - lastActiveTick;
+        if (dt < 0 || dt > 2) {
+            return;
+        }
+
+        float progress = getHandProgress(partialTick);
+        float pad = 0.02F;
+        float x0 = isRight ? (slim ? -0.125F : -0.1875F) : -0.0625F;
+        float x1 = isRight ? 0.0625F : (slim ? 0.125F : 0.1875F);
+        float minX = x0 - pad;
+        float maxX = x1 + pad;
+        float minZ = -0.125F - pad;
+        float maxZ = 0.125F + pad;
+
+        float centerY = 0.44F;
+        float halfH = 0.145F;
+        float minY = centerY - halfH;
+        float maxY = centerY + halfH;
+
+        ResourceLocation texture = GOLDEN_RATIO_FRAMES.get(getFrameIndex(progress));
+        VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityTranslucent(texture));
+        PoseStack.Pose pose = poseStack.last();
+        Matrix4f matrix = pose.pose();
+        Matrix3f normal = pose.normal();
+
+        int side = getCameraFacingSide(matrix, normal, (minX + maxX) * 0.5F, centerY);
+        switch (side) {
+            case 0 -> {
+                emitArmVertex(consumer, matrix, normal, minX, minY, maxZ, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F);
+                emitArmVertex(consumer, matrix, normal, maxX, minY, maxZ, 1.0F, 0.0F, 0.0F, 0.0F, 1.0F);
+                emitArmVertex(consumer, matrix, normal, maxX, maxY, maxZ, 1.0F, 1.0F, 0.0F, 0.0F, 1.0F);
+                emitArmVertex(consumer, matrix, normal, minX, maxY, maxZ, 0.0F, 1.0F, 0.0F, 0.0F, 1.0F);
+            }
+            case 1 -> {
+                emitArmVertex(consumer, matrix, normal, maxX, minY, minZ, 0.0F, 0.0F, 0.0F, 0.0F, -1.0F);
+                emitArmVertex(consumer, matrix, normal, minX, minY, minZ, 1.0F, 0.0F, 0.0F, 0.0F, -1.0F);
+                emitArmVertex(consumer, matrix, normal, minX, maxY, minZ, 1.0F, 1.0F, 0.0F, 0.0F, -1.0F);
+                emitArmVertex(consumer, matrix, normal, maxX, maxY, minZ, 0.0F, 1.0F, 0.0F, 0.0F, -1.0F);
+            }
+            case 2 -> {
+                emitArmVertex(consumer, matrix, normal, maxX, minY, maxZ, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F);
+                emitArmVertex(consumer, matrix, normal, maxX, minY, minZ, 1.0F, 0.0F, 1.0F, 0.0F, 0.0F);
+                emitArmVertex(consumer, matrix, normal, maxX, maxY, minZ, 1.0F, 1.0F, 1.0F, 0.0F, 0.0F);
+                emitArmVertex(consumer, matrix, normal, maxX, maxY, maxZ, 0.0F, 1.0F, 1.0F, 0.0F, 0.0F);
+            }
+            case 3 -> {
+                emitArmVertex(consumer, matrix, normal, minX, minY, minZ, 0.0F, 0.0F, -1.0F, 0.0F, 0.0F);
+                emitArmVertex(consumer, matrix, normal, minX, minY, maxZ, 1.0F, 0.0F, -1.0F, 0.0F, 0.0F);
+                emitArmVertex(consumer, matrix, normal, minX, maxY, maxZ, 1.0F, 1.0F, -1.0F, 0.0F, 0.0F);
+                emitArmVertex(consumer, matrix, normal, minX, maxY, minZ, 0.0F, 1.0F, -1.0F, 0.0F, 0.0F);
+            }
+        }
+    }
+
+    private static int getCameraFacingSide(Matrix4f matrix, Matrix3f normal, float cx, float cy) {
+        Vector3f viewCenter = new Vector3f(cx, cy, 0.0F);
+        matrix.transformPosition(viewCenter);
+        Vector3f viewNormal = new Vector3f();
+
+        int best = 0;
+        float bestDot = -Float.MAX_VALUE;
+        for (int i = 0; i < 4; i++) {
+            float nx = (i == 2) ? 1.0F : (i == 3 ? -1.0F : 0.0F);
+            float nz = (i == 0) ? 1.0F : (i == 1 ? -1.0F : 0.0F);
+            viewNormal.set(nx, 0.0F, nz);
+            normal.transform(viewNormal);
+            float dot = -viewNormal.dot(viewCenter);
+            if (dot > bestDot) {
+                bestDot = dot;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    private static void emitArmVertex(VertexConsumer consumer, Matrix4f matrix, Matrix3f normal,
+                                      float x, float y, float z, float u, float v,
+                                      float nx, float ny, float nz) {
+        consumer.vertex(matrix, x, y, z)
+                .color(255, 255, 255, 255)
+                .uv(u, v)
+                .overlayCoords(OverlayTexture.NO_OVERLAY)
+                .uv2(LightTexture.FULL_BRIGHT)
+                .normal(normal, nx, ny, nz)
+                .endVertex();
+    }
+
+    // auto charge end
 }
