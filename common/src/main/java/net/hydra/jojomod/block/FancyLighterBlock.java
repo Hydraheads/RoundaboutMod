@@ -192,7 +192,6 @@ public class FancyLighterBlock extends BaseEntityBlock {
                     boolean userPowers = ownerEntity instanceof Player p && ((IPlayerEntity)p).roundabout$getPower() == PowerTypes.STAND.ordinal();
                     if (stepper.getUUID() != fbe.getOwner() && !(stepper instanceof FallenMob)) {
                         if(userPowers) {
-                            //System.out.println(bs.lighterPause);
                             if(bs.lighterPause <= 1) {
                                 if (bs.moveMode != 3) {
                                     if (bs.tickDown2 <= -9) {

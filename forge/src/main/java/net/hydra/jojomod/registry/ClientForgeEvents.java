@@ -762,6 +762,7 @@ public class ClientForgeEvents {
         event.registerSpriteSet(ForgeParticles.PW_BLASTWAVE_EXPLOSION.get(), PWBlastwaveExplosionParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.PW_MUSHROOM_EXPLOSION.get(), PWMushroomExplosionParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.PW_METEOR_WARNING.get(), PlanetWavesMeteorWarning.Provider::new);
+        event.registerSpriteSet(ForgeParticles.PW_METEOR_WARNING_FAST.get(), PlanetWavesMeteorWarningFast.Provider::new);
         event.registerSpriteSet(ForgeParticles.PURPLE_HAZE_SMOKE.get(), PurpleHazeSmokeParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.PURPLE_HAZE_BLASTWAVE.get(), PurpleHazeSmokeParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.DISTORTION_SMOKE.get(), DistortionSmokeParticle.Provider::new);

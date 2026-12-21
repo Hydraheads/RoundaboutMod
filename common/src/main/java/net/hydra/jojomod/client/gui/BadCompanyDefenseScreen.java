@@ -427,7 +427,7 @@ public class BadCompanyDefenseScreen extends Screen {
         }else if (context == TANK) {
             return !getPowersBadCompany().TankIsLocked();
         }else if (context == PLANE) {
-            return !getPowersBadCompany().canUsePlane();
+            return !getPowersBadCompany().PlaneIsLocked();
         }
 
         return true;

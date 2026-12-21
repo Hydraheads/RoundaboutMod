@@ -361,6 +361,9 @@ public class ForgeParticles {
     public static final RegistryObject<ParticleType<ColorParticleOptions>> PW_METEOR_WARNING = PARTICLES.register(
             "pw_meteor_warning",
             () -> createColorParticleType(true));
+    public static final RegistryObject<ParticleType<ColorParticleOptions>> PW_METEOR_WARNING_FAST = PARTICLES.register(
+            "pw_meteor_warning_fast",
+            () -> createColorParticleType(true));
 
     public static final RegistryObject<ParticleType<ColorParticleOptions>> PURPLE_HAZE_SMOKE =
             PARTICLES.register("purple_haze_smoke", () -> createColorParticleType(true));

@@ -10,9 +10,11 @@ import net.hydra.jojomod.entity.stand.*;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.item.MaxStandDiscItem;
 import net.hydra.jojomod.particles.ColorParticleOptions;
+import net.hydra.jojomod.particles.PlanetWavesMeteorWarning;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -217,8 +219,8 @@ public class PowersPlanetWaves extends NewDashPreset {
         }
 
         if (activeP == PowerIndex.SKILL_4) {
-            if (isTravelling || isBlockInvalidForTargeting()) {
-                return !isBuried;
+            if(isBlockInvalidForTargeting()){
+                return true;
             }
         }
 
@@ -489,16 +491,40 @@ public class PowersPlanetWaves extends NewDashPreset {
         return new Vec3((double)(f3 * f4), (double)(-f5), (double)(f2 * f4));
     }
 
+    public BlockHitResult getTargetPos() {
+        Vec3 vec3d = this.getSelf().getEyePosition(0);
+        Vec3 vec3d2 = this.getSelf().getViewVector(0);
+        Vec3 vec3d3 = vec3d.add(vec3d2.x * 60, vec3d2.y * 60, vec3d2.z * 60);
+        return this.getSelf().level().clip(new ClipContext(vec3d, vec3d3,
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.getSelf()));
+
+    }
+
+    public Vec3 getRotations(Entity target, Entity attractiveFella) {
+        if (attractiveFella != null) {
+            Vec3 targetPos = getTargetPos().getLocation();
+            if (target != null) {
+                targetPos = target.getEyePosition(1);
+            }
+            double x = (targetPos.x() - attractiveFella.getPosition(0).x());
+            double z = (targetPos.z() - attractiveFella.getPosition(0).z());
+            float rot = (float) (Math.atan2(z, x) - Math.PI / 2);
+
+            double hy = (targetPos.y() - (attractiveFella.getEyePosition().y -0.1));
+            double hd = Math.sqrt(Math.pow(x, 2) + Math.pow(z, 2));
+
+            float hrot = (float) (Math.atan2(hd, hy) + Math.PI/2);
+            return new Vec3(hrot, rot, 0);
+        }
+        return new Vec3(0,0,0);
+
+    }
 
     private void meteorshower() {
         if(isTravelling)return;
         if (this.onCooldown(PowerIndex.SKILL_1)) return;
         if (this.self.level().dimension() == Level.NETHER) return;
-          /*      ((ServerLevel) self.level()).sendParticles(
-                ColorParticleOptions.fromPackedColor(ModParticles.PW_METEOR_WARNING, 0xffea00),
-                self.getX(), self.getY(), self.getZ(),
-                1, 0.005, 0.01, 0.005, 0.02
-                );*/
+        boolean isEmergency = false;
 
         Level level = this.self.level();
         if (level.isClientSide()) return;
@@ -522,15 +548,14 @@ public class PowersPlanetWaves extends NewDashPreset {
                 minSpawnY = this.self.getY() + 2.0;
             }
             if (spawnPos.y < minSpawnY) {
+                isEmergency = true;
                 spawnPos = spawnPos2;
             }
         }
         Vec3 targetPos;
 
         if (instandtargeting() && standTargetPos != null) {
-
             targetPos = standTargetPos;
-
         } else if (this.isHoldingSneak()) {
 
 
@@ -562,9 +587,6 @@ public class PowersPlanetWaves extends NewDashPreset {
         meteor.setTrackingUser(inmeteortracking() && !instandtargeting());
 
         meteor.absMoveTo(spawnPos.x, spawnPos.y, spawnPos.z);
-        if (!level.noCollision(meteor)) {
-          //  return;
-        }
         BlockState state = level.getBlockState(meteor.blockPosition());
         if(state != null && state.is(Blocks.WATER)){
             return;
@@ -578,6 +600,16 @@ public class PowersPlanetWaves extends NewDashPreset {
         PowerTypes.copyPlaneOfExisting(self,meteor);
         level.addFreshEntity(meteor);
 
+        if(!inmeteortracking() || instandtargeting()) {
+            pingPingson(isEmergency, instandtargeting(), lookVecEmergency, lookVec, meteor);
+        } else {
+            pingRepeatson(meteor);
+        }
+
+        if (meteor.getTrackingUser()){
+            meteor.isTracked = true;
+        }
+
         playSoundIfPossible(self.level(),null, this.self.blockPosition(),
                 ModSounds.PLANET_WAVES_METEOR_SHOWER_EVENT,
                 net.minecraft.sounds.SoundSource.PLAYERS, 0.5F, 1.0F);
@@ -588,7 +620,75 @@ public class PowersPlanetWaves extends NewDashPreset {
             S2CPacketUtil.sendCooldownSyncPacket(sp, PowerIndex.SKILL_1,
                     ClientNetworking.getAppropriateConfig().PlanetWavesSettings.meteorshowerCooldown);
         }
-        syncStandMode();
+    }
+
+    public boolean checkIfThePingIsNotInTheAir(BlockPos bpos, BlockState bState){
+        //Do not question this abomination of code :/
+        BlockPos east = BlockPos.containing(bpos.getX() + 1, bpos.getY(), bpos.getZ());
+        BlockPos north = BlockPos.containing(bpos.getX(), bpos.getY(), bpos.getZ() - 1);
+        BlockPos south = BlockPos.containing(bpos.getX(), bpos.getY(), bpos.getZ() + 1);
+        BlockPos west = BlockPos.containing(bpos.getX() - 1, bpos.getY(), bpos.getZ());
+        BlockPos up = BlockPos.containing(bpos.getX(), bpos.getY() + 1, bpos.getZ());
+        BlockPos down = BlockPos.containing(bpos.getX(), bpos.getY() - 1, bpos.getZ());
+
+        BlockState bEast = self.level().getBlockState(east);
+        BlockState bWest = self.level().getBlockState(west);
+        BlockState bNorth = self.level().getBlockState(north);
+        BlockState bSouth = self.level().getBlockState(south);
+        BlockState bUp = self.level().getBlockState(up);
+        BlockState bDown = self.level().getBlockState(down);
+
+        if(bEast.isAir() && bWest.isAir() && bNorth.isAir() && bSouth.isAir() && bUp.isAir() && bDown.isAir()){
+            return false;
+        }
+
+        return true;
+    }
+
+    private void pingPingson(boolean isEmergency, boolean targetsStand, Vec3 one, Vec3 two, Entity meteor){
+        Vec3 vec3d = targetsStand && this.getStandEntity(self) != null ? this.getStandEntity(self).getEyePosition(0) : self.getEyePosition(0);
+        Vec3 vec3d2 = isEmergency ? one : two;
+        if(instandtargeting() && this.getStandEntity(self) != null) {
+            Vec3 vec3d20 = getRotations(meteor, this.getStandEntity(self));
+            vec3d2 = calculateViewVector((float) vec3d20.x() * 180 / (float) Math.PI + 180, (float) vec3d20.y * 180 / (float) Math.PI);
+        }
+        Entity target = self;
+        Vec3 vec3d3 = vec3d.add(vec3d2.x * 27, vec3d2.y * 27, vec3d2.z * 27);
+            BlockHitResult blockHit = target.level().clip(new ClipContext(vec3d, vec3d3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, target));
+            BlockPos bpos = blockHit.getBlockPos().relative(blockHit.getDirection());
+        BlockPos evilBPos = BlockPos.containing(bpos.getCenter());
+        BlockState bState = self.level().getBlockState(evilBPos);
+        if (!self.level().isClientSide()) {
+            if (checkIfThePingIsNotInTheAir(evilBPos, bState)) {
+                ((ServerLevel) target.level()).sendParticles(
+                        ColorParticleOptions.fromPackedColor(ModParticles.PW_METEOR_WARNING, 0xffea00),
+                        bpos.getX() + 0.5, bpos.getY() + 0.5, bpos.getZ() + 0.5,
+                        0, 0, 0, 0, 0.0
+                );
+            }
+        }
+    }
+
+    public void pingRepeatson(Entity meteor){
+        Vec3 vec3d = self.getEyePosition(0);
+        Vec3 vec3d20 = getRotations(meteor, self);
+        Vec3 vec3d2 = calculateViewVector((float) vec3d20.x() * 180 / (float) Math.PI + 180, (float) vec3d20.y * 180 / (float) Math.PI);
+        Vec3 vec3d3 = vec3d.add(vec3d2.x * 27, vec3d2.y * 27, vec3d2.z * 27);
+        BlockHitResult blockHit = self.level().clip(new ClipContext(vec3d, vec3d3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, self));
+        BlockPos bpos = blockHit.getBlockPos().relative(blockHit.getDirection());
+        BlockPos evilBPos = BlockPos.containing(bpos.getCenter());
+        BlockState bState = self.level().getBlockState(evilBPos);
+        if (!self.level().isClientSide()) {
+            if(checkIfThePingIsNotInTheAir(evilBPos, bState)) {
+                if (meteor.distanceTo(self) > MainUtil.cheapDistanceTo(bpos.getX(), bpos.getY(), bpos.getZ(), self.getX(), self.getY(), self.getZ())) {
+                    ((ServerLevel) self.level()).sendParticles(
+                            ColorParticleOptions.fromPackedColor(ModParticles.PW_METEOR_WARNING_FAST, 0xffea00),
+                            bpos.getX() + 0.5, bpos.getY() + 0.5, bpos.getZ() + 0.5,
+                            0, 0, 0, 0, 0.0
+                    );
+                }
+            }
+        }
     }
 
     private static class ScheduledMeteor {
@@ -638,7 +738,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         if (level.isClientSide()) return;
         if (this.self.level().dimension() == Level.NETHER) return;
         if (this.onCooldown(PowerIndex.SKILL_2)) return;
-
+        boolean isEmergency = false;
         float trueXrot = Math.min(self.getViewXRot(1f), 89.9f);
         Vec3 viewVectorTrue = this.calculateViewVector(trueXrot, self.getViewYRot(1f));
 
@@ -659,6 +759,7 @@ public class PowersPlanetWaves extends NewDashPreset {
                 minSpawnY = this.self.getY() + 2.0;
             }
             if (spawnPos.y < minSpawnY) {
+                isEmergency = true;
                 spawnPos = spawnPos2;
             }
         }
@@ -695,10 +796,6 @@ public class PowersPlanetWaves extends NewDashPreset {
         meteor.setSkin(getFireballColor());
         meteor.absMoveTo(spawnPos.x, spawnPos.y, spawnPos.z);
 
-
-        if (!level.noCollision(meteor)) {
-          //  return;
-        }
         BlockState state = level.getBlockState(meteor.blockPosition());
         if(state != null && state.is(Blocks.WATER)){
             return;
@@ -728,6 +825,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         if (this.getSelf() instanceof ServerPlayer sp) {
             S2CPacketUtil.sendCooldownSyncPacket(sp, PowerIndex.SKILL_2, appliedCooldown);
         }
+        pingPingson(isEmergency, instandtargeting(),lookVecEmergency, lookVec, meteor);
 
         playSoundIfPossible(self.level(),
                 null,
@@ -751,6 +849,10 @@ public class PowersPlanetWaves extends NewDashPreset {
         );
 
         BlockHitResult hitResult = this.self.level().clip(clipContext);
+
+        if (instandtargeting()){
+            return false;
+        }
 
         if (hitResult.getType() == HitResult.Type.BLOCK) {
             BlockPos pos = hitResult.getBlockPos();
@@ -1215,6 +1317,9 @@ public class PowersPlanetWaves extends NewDashPreset {
                 for (LivingEntity entity : nearby) {
                     if (entity.is(this.self))         continue;
                     if (!entity.isAlive())             continue;
+                    if (entity.isDeadOrDying())         continue;
+                    if(entity.isRemoved())             continue;
+                    if(MainUtil.isBossMob(entity))     continue;
                     if (entity instanceof StandEntity) continue;
 
                     restrainedEntity = entity;
@@ -1253,6 +1358,7 @@ public class PowersPlanetWaves extends NewDashPreset {
             }
 
             if (lost || restrainHoldTicks <= 0) {
+                restrainHoldTicks = 0;
                 releaseRestrainedEntity(stand);
             } else {
                 restrainedEntity.setDeltaMovement(Vec3.ZERO);
@@ -1379,10 +1485,11 @@ public class PowersPlanetWaves extends NewDashPreset {
             meteortracking();
         }
 
+        int config = ClientNetworking.getAppropriateConfig().PlanetWavesSettings.usertargetingCooldown;
+
         if (!level.isClientSide()) {
             this.setCooldown(PowerIndex.SKILL_4,
-                    ClientNetworking.getAppropriateConfig()
-                            .PlanetWavesSettings.usertargetingCooldown);
+                    config);
         }
 
         playSoundIfPossible(self.level(),null, this.self.blockPosition(),
@@ -1395,8 +1502,8 @@ public class PowersPlanetWaves extends NewDashPreset {
                 PWMeteorEntity.class,
                 this.self.getBoundingBox().inflate(256))) {
 
-            if (meteor.getStandUser() == this.self && !instandtargeting()) {
-                meteor.setTrackingUser(true);
+            if (meteor.getStandUser() == this.self && !instandtargeting() && meteor.isTracked) {
+               // meteor.setTrackingUser(true);
             }
         }
         if(ClientNetworking.getAppropriateConfig().PlanetWavesSettings.PWtrackingmessage) {
@@ -1453,8 +1560,8 @@ public class PowersPlanetWaves extends NewDashPreset {
                 PWMeteorEntity.class,
                 this.self.getBoundingBox().inflate(256))) {
 
-            if (meteor.getStandUser() == this.self) {
-                meteor.setTrackingUser(false);
+            if (meteor.getStandUser() == this.self && !meteor.isTracked) {
+               // meteor.setTrackingUser(false);
             }
         }
         if(ClientNetworking.getAppropriateConfig().PlanetWavesSettings.PWtrackingmessage) {

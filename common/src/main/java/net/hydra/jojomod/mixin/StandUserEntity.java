@@ -31,10 +31,7 @@ import net.hydra.jojomod.stand.powers.PowersJustice;
 import net.hydra.jojomod.stand.powers.PowersMagiciansRed;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.sound.ModSounds;
-import net.hydra.jojomod.util.C2SPacketUtil;
-import net.hydra.jojomod.util.HeatUtil;
-import net.hydra.jojomod.util.MainUtil;
-import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.*;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.hydra.jojomod.util.gravity.GravityAPI;
 import net.hydra.jojomod.util.gravity.RotationUtil;
@@ -369,6 +366,9 @@ public abstract class StandUserEntity extends Entity implements StandUser {
 
     @Unique
     private static final EntityDataAccessor<Integer> ROUNDABOUT$HEAT = SynchedEntityData.defineId(LivingEntity.class,
+            EntityDataSerializers.INT);
+    @Unique
+    private static final EntityDataAccessor<Integer> ROUNDABOUT$PRESSURE = SynchedEntityData.defineId(LivingEntity.class,
             EntityDataSerializers.INT);
 
     @Unique
@@ -1457,7 +1457,16 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     public int roundabout$getHeat() {
         return this.getEntityData().get(ROUNDABOUT$HEAT);
     }
+    @Override
+    public int roundabout$getPressure() {
+        return this.getEntityData().get(ROUNDABOUT$PRESSURE);
+    }
 
+    @Override
+    public void roundabout$setPressure(int pressure) {
+        this.getEntityData().set(ROUNDABOUT$PRESSURE,
+                Mth.clamp(pressure, -100, 100));
+    }
 
 
     @Unique
@@ -1751,6 +1760,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             }
 
             HeatUtil.tickHeat(rdbt$this());
+            PressureUtil.tickPressure(rdbt$this());
             if (roundabout$getZappedToID() > -1) {
                 roundabout$zappedTicks++;
                 if (roundabout$zappedTicks >= ClientNetworking
@@ -4098,6 +4108,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$IS_BUBBLE_ENCASED, (byte) 0);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$POSSESSOR, -1);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$HEAT, 0);
+            ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$PRESSURE, 0);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$IS_BOUND_TO, -1);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$IS_ZAPPED_TO_ATTACK, -1);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$TRUE_INVISIBILITY, -1);
@@ -5198,7 +5209,18 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             }
         }
     }
+    @Inject(method = "hurt", at = @At("RETURN"))
+    private void roundabout$pressureOnHurt(
+            DamageSource source, float amount,
+            CallbackInfoReturnable<Boolean> cir) {
 
+        if (!this.level().isClientSide()
+                && cir.getReturnValue()
+                && amount > 0) {
+
+            PressureUtil.increaseAttackerPressure(rdbt$this(), source);
+        }
+    }
     public int rdbt$stickyIceAcceleration = 0;
 
     public void rdbt$tickAccel(){

@@ -248,18 +248,20 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
         double f = this.getZ() + vec3.z;
         this.level().addParticle(this.getFlameParticle(), d, e + real - (0.85 - (getBigMeteorScale() / 100)), f, 0.0, 0.0, 0.0);
 
-        if(getPrepTime() < 40){
-            if(!level().isClientSide()) {
-                setBigMeteorScale((float) 2.5 * getPrepTime());
-            }
-            prepTime++;
-            if(getPrepTime() == 39){
-                    if(shootDirection != null) {
+        if(!slowing) {
+            if (getPrepTime() < 40) {
+                if (!level().isClientSide()) {
+                    setBigMeteorScale((float) 2.5 * getPrepTime());
+                }
+                prepTime++;
+                if (getPrepTime() == 39) {
+                    if (shootDirection != null) {
                         this.shoot(shootDirection.x, shootDirection.y, shootDirection.z, 1.8F, 0.0F);
                     }
-            } else {
-                if(getPrepTime() <= 1){
-                    setDeltaMovement(this.getDeltaMovement().scale(0.1));
+                } else {
+                    if (getPrepTime() <= 1) {
+                        setDeltaMovement(this.getDeltaMovement().scale(0.025));
+                    }
                 }
             }
         }
@@ -300,7 +302,7 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
                 return;
             }
         }
-        if (this.isEffectivelyInWater()) {
+        if (this.isEffectivelyInWater() && prepTime >= 40) {
             tickWater();
         } else {
             inWaterTicks = 0;

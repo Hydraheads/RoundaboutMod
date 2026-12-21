@@ -398,6 +398,14 @@ public class ModSounds {
     public static final ResourceLocation DING_ID = new ResourceLocation(Roundabout.MOD_ID+":"+DING);
     public static SoundEvent DING_EVENT = SoundEvent.createVariableRangeEvent(DING_ID);
 
+    public static final String SEX_PISTOLS_DESELECT = "sex_pistols_deselect";
+    public static final ResourceLocation SEX_PISTOLS_DESELECT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+SEX_PISTOLS_DESELECT);
+    public static SoundEvent SEX_PISTOLS_DESELECT_EVENT = SoundEvent.createVariableRangeEvent(SEX_PISTOLS_DESELECT_ID);
+
+    public static final String SEX_PISTOLS_SELECT = "sex_pistols_select";
+    public static final ResourceLocation SEX_PISTOLS_SELECT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+SEX_PISTOLS_SELECT);
+    public static SoundEvent SEX_PISTOLS_SELECT_EVENT = SoundEvent.createVariableRangeEvent(SEX_PISTOLS_SELECT_ID);
+
 
 
 

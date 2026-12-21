@@ -2316,6 +2316,18 @@
       "roundabout:timestop_resume_theworld2"
     ]
   },
+  "sex_pistols_deselect": {
+    "subtitle": "sounds.roundabout.sex_pistols_deselect",
+    "sounds": [
+      "roundabout:sex_pistols_deselect"
+    ]
+  },
+  "sex_pistols_select": {
+    "subtitle": "sounds.roundabout.sex_pistols_select",
+    "sounds": [
+      "roundabout:sex_pistols_select"
+    ]
+  },
   "diego_kono_diego": {
     "subtitle": "sounds.roundabout.diego_kono_diego",
     "sounds": [

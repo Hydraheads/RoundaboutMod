@@ -35,7 +35,7 @@ public class BCTank extends BCTroop{
     public Vec3 miningTarget = Vec3.ZERO;
 
     protected float getGoToPositionSpeed() { return 1.55f; }
-    protected float getMarchSpeedModifier() { return 0.85f; }
+    protected float getMarchSpeedModifier() { return 0.95f; }
     protected int getDirectionToWalkTicks() { return 45; }
 
     public static final byte

@@ -773,8 +773,6 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
         if(lighterPause >= 1){
             lighterPause--;
         }
-        System.out.println(lighterPause);
-        System.out.println(blackSabbathTargets.isEmpty() + " level is: " + this.self.level());
         if(blackSabbathTargets.isEmpty() && moveMode == 0){
 
         }
