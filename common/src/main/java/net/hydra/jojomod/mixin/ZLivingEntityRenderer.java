@@ -159,6 +159,7 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
         for (PowersPearlJam instance : PowersPearlJam.getInstances()){
             instance.renderEffectIcons(entity, matrixStack, buffer);
         }
+        PowersOzonBaby.renderPressure(entity, matrixStack, buffer);
         LocalPlayer player = Minecraft.getInstance().player;
 
 
