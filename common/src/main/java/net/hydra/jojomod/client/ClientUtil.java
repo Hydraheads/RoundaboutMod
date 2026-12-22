@@ -155,6 +155,7 @@ public class ClientUtil {
     public static boolean isUsingTimeErase = false;
     public static void tickClientUtilStuff(){
         clientTicker++;
+        OzonBabyPhantom.tick();
         if (skinTicker < 10){
             skinTicker++;
         }
@@ -1194,7 +1195,16 @@ public class ClientUtil {
                         }
                     }
                 }
+                else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.OzonBabyPhantom.value)) {
+                    boolean active = (boolean) vargs[0];
+                    BlockPos pos = (BlockPos) vargs[1];
 
+                    if (active) {
+                        OzonBabyPhantom.setHousePos(pos);
+                    } else {
+                        OzonBabyPhantom.clear();
+                    }
+                }
                 else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.KnAddItemContainer.value)) {
                     BlockPos pos = (BlockPos) vargs[0];
                     BlockPos pos2 = (BlockPos) vargs[1];
@@ -1954,6 +1964,9 @@ public class ClientUtil {
 
     public static void openPlunderScreen(){
         Minecraft.getInstance().setScreen(new PlunderScreen());
+    }
+    public static void openMinion(){
+        Minecraft.getInstance().setScreen(new D4CMinionScreen());
     }
     public static void openPowerSwitchScreen(){
         Minecraft.getInstance().setScreen(new PowerSwitcherScreen());

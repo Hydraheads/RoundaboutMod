@@ -10,6 +10,7 @@ import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.client.gui.GamblingTableScreen;
 import net.hydra.jojomod.client.gui.LyinEyesInventoryScreen;
+import net.hydra.jojomod.client.gui.SpinSteelBallMakerScreen;
 import net.hydra.jojomod.item.FancyLighterItem;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.item.StrayCatItem;
@@ -86,7 +87,7 @@ public class RoundaboutFabricClient implements ClientModInitializer {
                 ModBlocks.GE_VINE);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.translucent(), ModBlocks.WHITE_ALBUM_ICE_BLOCK,
                 ModBlocks.COLD_AIR,ModBlocks.D4C_PORTAL, ModBlocks.FREEZING_AIR, ModBlocks.STICKY_ICE,
-                ModBlocks.WHITE_ALBUM_ICE_SLAB, ModBlocks.HALLUCINATORY_ACID,
+                ModBlocks.WHITE_ALBUM_ICE_SLAB, ModBlocks.HALLUCINATORY_ACID,ModBlocks.OZON_BABY,
                 ModBlocks.HALLUCINATORY_ACID_WALL);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), ModBlocks.WALL_LANTERN);
         FabricParticlesClient.registerClientParticles();
@@ -102,6 +103,7 @@ public class RoundaboutFabricClient implements ClientModInitializer {
         MenuScreens.register(FabricMenus.DIVINATION_TABLE, DivinationTableScreen::new);
         MenuScreens.register(FabricMenus.GAMBLING_TABLE, GamblingTableScreen::new);
         MenuScreens.register(FabricMenus.LYIN_EYES_INVENTORY, LyinEyesInventoryScreen::new);
+        MenuScreens.register(FabricMenus.STEEL_BALL_MAKER, SpinSteelBallMakerScreen::new);
         registerWhitesnakeClient();
         ClientPlayConnectionEvents.JOIN.register((clientPlayNetworkHandler, packetSender, minecraftClient) -> ClientNetworking.sendHandshake());
         ItemProperties.register(FabricItems.HARPOON, new ResourceLocation(Roundabout.MOD_ID,"throwing"), (itemStack, clientLevel, livingEntity, i) -> livingEntity != null && livingEntity.isUsingItem() && livingEntity.getUseItem() == itemStack ? 1.0f : 0.0f);

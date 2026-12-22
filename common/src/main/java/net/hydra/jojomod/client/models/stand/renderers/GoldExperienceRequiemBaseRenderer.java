@@ -26,6 +26,7 @@ public class GoldExperienceRequiemBaseRenderer extends StandRenderer<GoldExperie
     public static final ResourceLocation CATERPILLAR = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience_requiem/caterpillar.png");
     public static final ResourceLocation BETA = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience_requiem/beta.png");
     public static final ResourceLocation COPPER = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience_requiem/copper.png");
+    public static final ResourceLocation DAHLIA = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience_requiem/dahlia.png");
 
     public GoldExperienceRequiemBaseRenderer(EntityRendererProvider.Context context, StandModel<GoldExperienceRequiemEntity> entityModel, float f) {
         super(context, entityModel, f);
@@ -65,6 +66,9 @@ public class GoldExperienceRequiemBaseRenderer extends StandRenderer<GoldExperie
         }
         if (bt == GoldExperienceEntity.COPPER) {
             return COPPER;
+        }
+        if (bt == GoldExperienceEntity.DAHLIA) {
+            return DAHLIA;
         }
         return PART_5;
     }

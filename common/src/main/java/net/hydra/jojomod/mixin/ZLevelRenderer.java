@@ -1045,6 +1045,11 @@ public abstract class ZLevelRenderer implements ILevelRenderer {
             this.roundabout$renderStringOnPlayer(player, $$10, $$11, $$12, partialTick, $$0, (MultiBufferSource) $$20);
         }
         ClientEffectUtil.renderLingeringTrails($$0, this.renderBuffers.bufferSource(), $$4, partialTick);
+        OzonBabyPhantom.render(
+                $$0,
+                this.renderBuffers.bufferSource(),
+                partialTick
+        );
     }
 
     @Inject(method = "renderLevel(Lcom/mojang/blaze3d/vertex/PoseStack;FJZLnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/renderer/LightTexture;Lorg/joml/Matrix4f;)V",

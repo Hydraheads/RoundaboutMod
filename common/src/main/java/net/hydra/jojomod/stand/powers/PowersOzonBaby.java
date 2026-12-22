@@ -76,7 +76,11 @@ public class PowersOzonBaby extends NewDashPreset {
             case SKILL_1_NORMAL, SKILL_1_CROUCH-> {
                 OzonVisionClient();
             }
-            case SKILL_2_NORMAL, SKILL_2_CROUCH-> {
+            case SKILL_2_NORMAL, SKILL_2_CROUCH -> {
+                if (this.getSelf().level().isClientSide()) {
+                    this.ozonBabyActive = !this.ozonBabyActive;
+                }
+
                 this.tryPowerPacket(PowerIndex.POWER_2);
             }
             case SKILL_3_NORMAL, SKILL_3_CROUCH -> {
@@ -100,58 +104,7 @@ public class PowersOzonBaby extends NewDashPreset {
     public boolean isPressureVisionActive() {
         return this.pressureVision;
     }
-    public static void renderPressure(LivingEntity entity,
-                                      PoseStack matrixStack,
-                                      MultiBufferSource bufferSource) {
 
-        Minecraft mc = Minecraft.getInstance();
-        Player player = mc.player;
-
-        if (player == null) return;
-
-        if (((StandUser) player).roundabout$getStandPowers()
-                instanceof PowersOzonBaby OB) {
-
-            if (!OB.isPressureVisionActive()) return;
-
-            if (entity == player
-                    || !entity.isAlive()
-                    || entity instanceof StandEntity
-                    || entity.isInvisibleTo(player)
-                    || player.distanceToSqr(entity) > 1024) {
-                return;
-            }
-
-            String text = String.valueOf(
-                    PressureUtil.getPressure(entity));
-
-            matrixStack.pushPose();
-
-            float height = entity.getNameTagOffsetY() + 0.275F;
-
-            matrixStack.translate(0, height, 0);
-            matrixStack.mulPose(
-                    mc.getEntityRenderDispatcher().cameraOrientation());
-            matrixStack.scale(-0.025F, -0.025F, 0.025F);
-
-            Font font = mc.font;
-
-            font.drawInBatch(
-                    text,
-                    -font.width(text) / 2.0F,
-                    0,
-                    0xFFFFFFFF,
-                    false,
-                    matrixStack.last().pose(),
-                    bufferSource,
-                    Font.DisplayMode.NORMAL,
-                    0,
-                    15728880
-            );
-
-            matrixStack.popPose();
-        }
-    }
     public void OzonVisionClient() {
         if (this.getSelf().level().isClientSide()) {
             this.pressureVision = !this.pressureVision;
@@ -194,6 +147,7 @@ public class PowersOzonBaby extends NewDashPreset {
         super.onStandSwitch();
 
         this.pressureVision = false;
+        this.ozonBabyActive = false;
 
         if (!isClient()) {
             removeOzonBaby();

@@ -11,6 +11,7 @@ import net.hydra.jojomod.entity.stand.PurpleHazeEntity;
 import net.hydra.jojomod.entity.substand.PurpleSmokeEntity;
 import net.hydra.jojomod.event.ModGamerules;
 import net.hydra.jojomod.event.ModParticles;
+import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandUser;
@@ -21,6 +22,7 @@ import net.hydra.jojomod.stand.powers.PowersPlanetWaves;
 import net.hydra.jojomod.util.ExplosionUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.hydra.jojomod.util.gravity.GravityAPI;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.client.particle.SplashParticle;
@@ -260,7 +262,7 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
                     }
                 } else {
                     if (getPrepTime() <= 1) {
-                        setDeltaMovement(this.getDeltaMovement().scale(0.1));
+                        setDeltaMovement(this.getDeltaMovement().scale(0.025));
                     }
                 }
             }
@@ -481,11 +483,12 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
 
         if (this.level().isClientSide()) return;
 
-
         radialExplosion(null);
 
         BlockPos center = this.blockPosition();
-        if (this.level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)) {
+        if (this.level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)
+            && !(PowerTypes.isExistentiallyElsewhere(this) && !PowerTypes.canInteractInExistence(this))
+        ) {
             int explosionRadius = Math.round(4 * craterMultiplier);
 
 
@@ -507,7 +510,7 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
                 if (isProtectedBlock(state, pos)) continue;
 
                 if(this.getUser() instanceof ServerPlayer P) {
-                    if (griefing && MainUtil.canPlaceOnClaim(P, pos)) {
+                    if (griefing && ClaimsCheck.canBreakBlock((ServerLevel)P.level(), P, pos)) {
                         this.level().destroyBlock(pos, false);
                     }
                 }
@@ -540,7 +543,7 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
 
                 if (fire.canSurvive(this.level(), pos)) {
                     if(this.getUser() instanceof ServerPlayer P) {
-                        if (griefing && MainUtil.canPlaceOnClaim(P, pos)) {
+                        if (griefing && ClaimsCheck.canBreakBlock((ServerLevel)P.level(), P, pos)) {
                             this.level().setBlock(pos, fire, 3);
                         }
                     }
@@ -602,13 +605,15 @@ public class PWBigMeteorEntity extends AbstractHurtingProjectile implements Unbu
 
         BlockPos center = this.blockPosition();
 
-        if (!isProtectedBlock(state, pos)) {
+        if (!isProtectedBlock(state, pos) && this.level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)
+                && !(PowerTypes.isExistentiallyElsewhere(this) && !PowerTypes.canInteractInExistence(this))
+        ) {
             for (BlockPos radPos : BlockPos.betweenClosed(
                     center.offset(-1, -1, -1),
                     center.offset(1, 1, 1))) {
                 BlockState radState = this.level().getBlockState(radPos);
                 if(this.getUser() instanceof ServerPlayer P) {
-                    if (griefing && MainUtil.canPlaceOnClaim(P, radPos)) {
+                    if (griefing && ClaimsCheck.canBreakBlock((ServerLevel)P.level(), P, radPos)) {
                         if (!radState.isAir() && !isProtectedBlock(radState, radPos)) {
                             blocksDisintegrated++;
                         }

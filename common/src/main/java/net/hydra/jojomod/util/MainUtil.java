@@ -49,6 +49,7 @@ import net.hydra.jojomod.networking.ModPacketHandler;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.presets.BlockGrabPreset;
 import net.hydra.jojomod.stand.powers.presets.NewPunchingStand;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -1827,6 +1828,7 @@ public class MainUtil {
         CompoundTag compoundtag = tag.getCompound("roundabout");
         mob.roundabout$setBubbleEncased(compoundtag.getByte("bubbleEncased"));
         mob.roundabout$setHeat(compoundtag.getByte("heat"));
+        mob.roundabout$setBalloonLevel(compoundtag.getByte("balloonLevel"));
         mob.roundabout$setPressure(compoundtag.getInt("pressure"));
         if (compoundtag.contains("sealedTicks")) {
             mob.roundabout$setSealedTicksAgnostic(compoundtag.getInt("sealedTicks"));
@@ -1871,6 +1873,7 @@ public class MainUtil {
         CompoundTag compoundtag = tag.getCompound("roundabout");
         compoundtag.putByte("bubbleEncased", mob.roundabout$getBubbleEncased());
         compoundtag.putInt("heat", mob.roundabout$getHeat());
+        compoundtag.putInt("balloonLevel", mob.roundabout$getHeat());
         compoundtag.putInt("pressure", mob.roundabout$getPressure());
         compoundtag.putBoolean("expTaken", mob.rdbt$getExperienceTaken());
 
@@ -2501,12 +2504,30 @@ public class MainUtil {
     }
 
     // Claim check that checks for interactions specifically
-    public static boolean canInteractWithBlock(Player player, BlockPos pos) {
-        if (!ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims
+
+    public static boolean canInteractWithBlock(Entity player, BlockPos pos) {
+        /*if (!ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims
                 || !MainUtil.getIsGamemodeApproriateForGrief(player)) {
             return true;
         }
-        return player.level().mayInteract(player, pos);
+        return player.level().mayInteract(player, pos);*/
+
+        if (player instanceof Player PL && !(MainUtil.getIsGamemodeApproriateForGrief(PL) && player.level().mayInteract(PL, pos))) {
+            return  false;
+        }
+
+        return player.level() instanceof ServerLevel SL && ClaimsCheck.canInteractBlock(SL, player, pos);
+    }
+
+    /**
+     * quick way to check for claims in case someone doesnt want to make the ServerLevel check
+     */
+    public static boolean canBreakOnClaim(Entity ent, BlockPos pos) {
+        if (ent instanceof Player PL && !(MainUtil.getIsGamemodeApproriateForGrief(PL) && ent.level().mayInteract(PL, pos))) {
+            return  false;
+        }
+
+        return (ent.level() instanceof ServerLevel SL && ClaimsCheck.canBreakBlock(SL, ent, pos));
     }
 
     // Couldn't find better wording but this tests if you're on claimed land that
@@ -2546,10 +2567,12 @@ public class MainUtil {
 
     public static boolean canPlaceOnClaim(Player player, BlockPos pos) {
         return getIsGamemodeApproriateForObtainment(player) &&
-                !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
+                player.level() instanceof ServerLevel SL && ClaimsCheck.canPlaceBlock(SL, player, pos);
+                //!ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
     }
 
     // a check that simplifies a whole lot of different checks into 1 check
+    @Deprecated
     public static boolean canGriefBlockAt(Player player, BlockPos pos) {
         if (!MainUtil.getIsGamemodeApproriateForGrief(player)) {
             return false;
@@ -2856,6 +2879,7 @@ public class MainUtil {
                 || sauce.is(ModDamageTypes.POD_BITE)
                 || sauce.is(ModDamageTypes.BITES_THE_DUST)
                 || sauce.is(ModDamageTypes.BRAMBLE)
+                || sauce.is(ModDamageTypes.TWO_HUNDRED_BALLOONS_POP)
                 || sauce.is(ModDamageTypes.GER_STAND)){
             return true;
         }
@@ -2888,7 +2912,8 @@ public class MainUtil {
                 sauce.is(ModDamageTypes.CORPSE_ARROW) || sauce.is(ModDamageTypes.STAND_RUSH)
                 || sauce.is(ModDamageTypes.CROSSFIRE) ||
                 sauce.is(ModDamageTypes.CORPSE_EXPLOSION) || sauce.is(ModDamageTypes.BRAMBLE)
-                || sauce.is(ModDamageTypes.GER_STAND)) {
+                || sauce.is(ModDamageTypes.GER_STAND)
+                || sauce.is(ModDamageTypes.TWO_HUNDRED_BALLOONS_POP)) {
             return true;
         }
         return false;

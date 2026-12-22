@@ -88,6 +88,8 @@ public class Config implements Cloneable {
     @NestedOption(group = "modded")
     public AutumnLeavesSettings AutumnLeavesSettings;
     @NestedOption(group = "modded")
+    public OzonBabySettings OzonBabySettings;
+    @NestedOption(group = "modded")
     public LyinEyesSettings lyinEyesSettings;
     @NestedOption(group = "modded")
     public ManhattanTransferSettings manhattanTransferSettings;
@@ -940,6 +942,16 @@ public class Config implements Cloneable {
         @IntOption(group = "inherit", value = 10, min = 0, max = 72000)
         public Integer CooldownAfterCombo;
 
+    }
+    public static class OzonBabySettings {
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean enableOzonBaby;
+        @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
+        public Integer PressureRadius;
+        @IntOption(group = "inherit", value = 2, min = 0, max = 72000)
+        public Integer PressureIncreaseRate;
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean BarrelsImplode;
     }
     public static class LyinEyesSettings {
         @BooleanOption(group = "inherit", value = true)

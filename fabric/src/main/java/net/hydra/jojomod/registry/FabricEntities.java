@@ -53,6 +53,13 @@ public class FabricEntities {
                     EntityType.Builder.of(FalconEntity::new, MobCategory.CREATURE).
                             sized(0.3f, 0.65f).clientTrackingRange(10).build(Roundabout.MOD_ID+":falcon")
             );
+    public static final EntityType<PlanktonColonyEntity> PLANKTON_COLONY =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "plankton_colony"),
+                    EntityType.Builder.of(PlanktonColonyEntity::new, MobCategory.CREATURE).
+                            sized(0.6f, 1.9f).clientTrackingRange(14).build(Roundabout.MOD_ID+":plankton_colony")
+            );
     public static final EntityType<Snake> SNAKE =
             Registry.register(
                     BuiltInRegistries.ENTITY_TYPE,
@@ -1720,6 +1727,7 @@ public class FabricEntities {
                 ModEntities.THE_WORLD_ULTIMATE = THE_WORLD_ULTIMATE;
                 ModEntities.TERRIER_DOG = TERRIER_DOG;
                 ModEntities.FALCON = FALCON;
+                ModEntities.PLANKTON_COLONY = PLANKTON_COLONY;
                 ModEntities.SNAKE = SNAKE;
                 ModEntities.PIRANHA = PIRANHA;
                 ModEntities.BUTTERFLY = BUTTERFLY;
@@ -1954,6 +1962,7 @@ public class FabricEntities {
                 /*Attributes*/
                 FabricDefaultAttributeRegistry.register(TERRIER_DOG, Wolf.createAttributes());
         FabricDefaultAttributeRegistry.register(FALCON, FalconEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(PLANKTON_COLONY, PlanktonColonyEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(SNAKE, Snake.createAttributes());
         FabricDefaultAttributeRegistry.register(PIRANHA, Piranha.createAttributes());
         FabricDefaultAttributeRegistry.register(BUTTERFLY, Butterfly.createAttributes());
