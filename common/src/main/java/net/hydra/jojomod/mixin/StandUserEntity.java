@@ -5645,6 +5645,9 @@ public abstract class StandUserEntity extends Entity implements StandUser {
         if (changeDamage > 0) {
             damageAmount = (damageAmount - (damageAmount * changeDamage));
             modified = true;
+        } else if (changeDamage < 0) {
+            damageAmount = (damageAmount + (damageAmount * (changeDamage * (-1f))));
+            modified = true;
         }
 
         float addDamage = FateTypes.getDamageAdd(rdbt$this(), source, damageAmount);

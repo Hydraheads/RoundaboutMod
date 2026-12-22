@@ -36,6 +36,7 @@ public class ModEntities {
     public static float justiceWidth = 0.65F;
     public static EntityType<TerrierEntity> TERRIER_DOG;
     public static EntityType<FalconEntity> FALCON;
+    public static EntityType<PlanktonColonyEntity> PLANKTON_COLONY;
     public static EntityType<Snake> SNAKE;
     public static EntityType<Piranha> PIRANHA;
     public static EntityType<Butterfly> BUTTERFLY;

@@ -944,11 +944,14 @@ public class Config implements Cloneable {
 
     }
     public static class OzonBabySettings {
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean enableOzonBaby;
         @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
         public Integer PressureRadius;
         @IntOption(group = "inherit", value = 2, min = 0, max = 72000)
         public Integer PressureIncreaseRate;
-
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean BarrelsImplode;
     }
     public static class LyinEyesSettings {
         @BooleanOption(group = "inherit", value = true)

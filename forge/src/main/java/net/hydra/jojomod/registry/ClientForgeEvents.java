@@ -4,6 +4,7 @@ import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.block.*;
 import net.hydra.jojomod.client.*;
 import net.hydra.jojomod.client.gui.LyinEyesInventoryScreen;
+import net.hydra.jojomod.client.gui.SpinSteelBallMakerScreen;
 import net.hydra.jojomod.client.gui.diverdown.custom_workbench_texture.*;
 import net.hydra.jojomod.client.gui.GamblingTableScreen;
 import net.hydra.jojomod.client.models.*;
@@ -12,6 +13,8 @@ import net.hydra.jojomod.client.models.badCompanyTroops.renderers.Soldier.*;
 import net.hydra.jojomod.client.models.badCompanyTroops.renderers.Tank.*;
 import net.hydra.jojomod.client.models.badCompanyTroops.renderers.Plane.*;
 import net.hydra.jojomod.client.models.corpses.renderers.*;
+import net.hydra.jojomod.client.models.fate.PlanktonColonyModel;
+import net.hydra.jojomod.client.models.fate.renderers.PlanktonColonyRenderer;
 import net.hydra.jojomod.client.models.gold_experience.*;
 import net.hydra.jojomod.client.models.layers.*;
 import net.hydra.jojomod.client.models.minions.*;
@@ -80,6 +83,7 @@ public class ClientForgeEvents {
             MenuScreens.register(ForgeMenus.GAMBLING_TABLE.get(), GamblingTableScreen::new);
             MenuScreens.register(ForgeMenus.LYIN_EYES_INVENTORY.get(), LyinEyesInventoryScreen::new);
             MenuScreens.register(ForgeMenus.DIVINATION_TABLE.get(), DivinationTableScreen::new);
+            MenuScreens.register(ForgeMenus.STEEL_BALL_MAKER.get(), SpinSteelBallMakerScreen::new);
             ItemBlockRenderTypes.setRenderLayer(ForgeBlocks.HALLUCINATORY_ACID.get(), RenderType.translucent());
             ItemBlockRenderTypes.setRenderLayer(ForgeBlocks.HALLUCINATORY_ACID_WALL.get(), RenderType.translucent());
             ItemBlockRenderTypes.setRenderLayer(ForgeBlocks.GE_VINE.get(), RenderType.cutout());
@@ -93,6 +97,7 @@ public class ClientForgeEvents {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ForgeEntities.TERRIER_DOG.get(), TerrierEntityRenderer::new);
         event.registerEntityRenderer(ForgeEntities.FALCON.get(), FalconRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.PLANKTON_COLONY.get(), PlanktonColonyRenderer::new);
         event.registerEntityRenderer(ForgeEntities.SNAKE.get(), SnakeRenderer::new);
         event.registerEntityRenderer(ForgeEntities.PIRANHA.get(), PiranhaRenderer::new);
         event.registerEntityRenderer(ForgeEntities.BUTTERFLY.get(), ButterflyRenderer::new);
@@ -339,6 +344,7 @@ public class ClientForgeEvents {
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(ModEntityRendererClient.STRAY_CAT_ENTITY_LAYER, StrayCatEntityModel::createBodyLayer);
         event.registerLayerDefinition(ModEntityRendererClient.FALCON_LAYER, FalconModel::createBodyLayer);
+        event.registerLayerDefinition(ModEntityRendererClient.PLANKTON_COLONY_LAYER, PlanktonColonyModel::createBodyLayer);
         event.registerLayerDefinition(ModEntityRendererClient.SNAKE_LAYER, SnakeModel::createBodyLayer);
         event.registerLayerDefinition(ModEntityRendererClient.PIRANHA_LAYER, PiranhaModel::createBodyLayer);
         event.registerLayerDefinition(ModEntityRendererClient.BUTTERFLY_LAYER, ButterflyModel::createBodyLayer);

@@ -256,6 +256,34 @@ public class RoundaboutCom {
                                 EntityArgument.getEntities(context, "targets")))
                 )
         );
+        dispatcher.register(Commands.literal("roundaboutSetPower")
+                .requires(source -> source.hasPermission(2))
+                .executes(context -> RoundaboutCommands.roundaboutSetPower(
+                        context.getSource(),
+                        ImmutableList.of(context.getSource().getEntityOrException()),
+                        "none"))
+                .then(Commands.argument("targets", EntityArgument.entities())
+                        .then(Commands.argument("power_name", StringArgumentType.word())
+                            .executes(context -> RoundaboutCommands.roundaboutSetPower(
+                                    context.getSource(),
+                                    EntityArgument.getEntities(context, "targets"),
+                                    StringArgumentType.getString(context, "power_name"))))
+                )
+        );
+        dispatcher.register(Commands.literal("roundaboutRemovePower")
+                .requires(source -> source.hasPermission(2))
+                .executes(context -> RoundaboutCommands.roundaboutRemovePower(
+                        context.getSource(),
+                        ImmutableList.of(context.getSource().getEntityOrException()),
+                        "none"))
+                .then(Commands.argument("targets", EntityArgument.entities())
+                        .then(Commands.argument("power_name", StringArgumentType.word())
+                                .executes(context -> RoundaboutCommands.roundaboutRemovePower(
+                                        context.getSource(),
+                                        EntityArgument.getEntities(context, "targets"),
+                                        StringArgumentType.getString(context, "power_name"))))
+                )
+        );
     }
 
 }

@@ -577,6 +577,16 @@ public class S2CPacketUtil {
             );
         }
     }
+    public static void syncOzonBabyPhantom(Player player, BlockPos pos) {
+        if (player instanceof ServerPlayer SP) {
+            ModMessageEvents.sendToPlayer(
+                    SP,
+                    ServerToClientPackets.S2CPackets.MESSAGES.OzonBabyPhantom.value,
+                    pos != null,
+                    pos != null ? pos : BlockPos.ZERO
+            );
+        }
+    }
     public static void beamSpinData(Player player) {
         if (player instanceof ServerPlayer SP) {
             SpinData data = ((IPlayerEntity) player).rdbt$getSpinData();

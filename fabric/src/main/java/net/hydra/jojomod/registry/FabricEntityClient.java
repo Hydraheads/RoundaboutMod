@@ -10,6 +10,8 @@ import net.hydra.jojomod.client.models.badCompanyTroops.renderers.Soldier.*;
 import net.hydra.jojomod.client.models.badCompanyTroops.renderers.Tank.*;
 import net.hydra.jojomod.client.models.badCompanyTroops.renderers.Plane.*;
 import net.hydra.jojomod.client.models.corpses.renderers.*;
+import net.hydra.jojomod.client.models.fate.PlanktonColonyModel;
+import net.hydra.jojomod.client.models.fate.renderers.PlanktonColonyRenderer;
 import net.hydra.jojomod.client.models.gold_experience.*;
 import net.hydra.jojomod.client.models.layers.*;
 import net.hydra.jojomod.client.models.minions.*;
@@ -57,6 +59,7 @@ public class FabricEntityClient {
         EntityRendererRegistry.register(FabricEntities.STRAY_CAT, StrayCatEntityRenderer::new);
         EntityRendererRegistry.register(FabricEntities.TERRIER_DOG, TerrierEntityRenderer::new);
         EntityRendererRegistry.register(FabricEntities.FALCON, FalconRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.PLANKTON_COLONY, PlanktonColonyRenderer::new);
         EntityRendererRegistry.register(FabricEntities.SNAKE, SnakeRenderer::new);
         EntityRendererRegistry.register(FabricEntities.PIRANHA, PiranhaRenderer::new);
         EntityRendererRegistry.register(FabricEntities.BUTTERFLY, ButterflyRenderer::new);
@@ -308,6 +311,7 @@ public class FabricEntityClient {
 
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.STRAY_CAT_ENTITY_LAYER, StrayCatEntityModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.FALCON_LAYER, FalconModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.PLANKTON_COLONY_LAYER, PlanktonColonyModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.SNAKE_LAYER, SnakeModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.PIRANHA_LAYER, PiranhaModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.BUTTERFLY_LAYER, ButterflyModel::createBodyLayer);

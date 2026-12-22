@@ -267,6 +267,7 @@
     "soft_and_wet.SoftAndWetSonicBoom",
     "soft_and_wet.SoftAndWetTargetGoal",
     "soft_and_wet.SoftAndWetWardenSounds",
+    "spin.SpinDyeMixin",
     "stand_entities.StandNearestAttackableTargetGoal",
     "stand_entities.StandWarden",
     "stand_entities.StandWitherBoss",

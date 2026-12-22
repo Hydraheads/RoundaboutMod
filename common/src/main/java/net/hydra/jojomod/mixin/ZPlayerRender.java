@@ -5,10 +5,13 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.*;
 import net.hydra.jojomod.client.*;
+import net.hydra.jojomod.client.models.fate.PlanktonColonyModel;
+import net.hydra.jojomod.client.models.fate.renderers.PlanktonColonyRenderer;
 import net.hydra.jojomod.client.models.layers.*;
 import net.hydra.jojomod.client.models.layers.anubis.AnubisLayer;
 import net.hydra.jojomod.client.models.visages.parts.WhiteAlbumColdPart;
 import net.hydra.jojomod.entity.ModEntities;
+import net.hydra.jojomod.entity.mobs.PlanktonColonyEntity;
 import net.hydra.jojomod.entity.stand.SilverChariotEntity;
 import net.hydra.jojomod.entity.visages.JojoNPC;
 import net.hydra.jojomod.entity.visages.mobs.*;
@@ -45,10 +48,8 @@ import net.minecraft.world.entity.monster.WitherSkeleton;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.Score;
@@ -367,7 +368,7 @@ public abstract class ZPlayerRender<T extends LivingEntity, M extends EntityMode
             ClientUtil.pushPoseAndCooperate(poseStack,15);
             model.leftArm.translateAndRotate(poseStack);
             ModStrayModels.LeftArm.render(entity, partialTicks, poseStack, bufferSource, packedLight,
-                    r, g, b, alpha, RL, xx, yy, zz, xtrans, ytrans, ztrans);
+                    r, g, b,  alpha, RL, xx, yy, zz, xtrans, ytrans, ztrans);
             ClientUtil.popPoseAndCooperate(poseStack,15);
         }
     }
@@ -952,6 +953,10 @@ public abstract class ZPlayerRender<T extends LivingEntity, M extends EntityMode
                 if (Minecraft.getInstance().level != null && (!(shapeTemp instanceof Stray))) {
                     roundabout$setShapeShift(acl, roundabout$getStray(Minecraft.getInstance().level, ipe));
                 }
+            } else if (shift == ShapeShifts.PLANKTON_COLONY) {
+                if (Minecraft.getInstance().level != null && (!(shapeTemp instanceof PlanktonColonyEntity))) {
+                    roundabout$setShapeShift(acl, ModEntities.PLANKTON_COLONY.create(Minecraft.getInstance().level));
+                }
             }
         }
     }
@@ -993,6 +998,10 @@ public abstract class ZPlayerRender<T extends LivingEntity, M extends EntityMode
                 if (Minecraft.getInstance().level != null && (!(roundabout$getShapeShift(acl) instanceof Stray))) {
                     roundabout$setShapeShift(acl,roundabout$getStray(Minecraft.getInstance().level,ipe));
                 }
+            } else if (shift == ShapeShifts.PLANKTON_COLONY) {
+                if (Minecraft.getInstance().level != null && (!(roundabout$getShapeShift(acl) instanceof PlanktonColonyEntity))) {
+                    roundabout$setShapeShift(acl,ModEntities.PLANKTON_COLONY.create(Minecraft.getInstance().level));
+                }
             }
             if (roundabout$getShapeShift(acl) != null) {
                 EntityRenderDispatcher $$7 = Minecraft.getInstance().getEntityRenderDispatcher();
@@ -1032,6 +1041,20 @@ public abstract class ZPlayerRender<T extends LivingEntity, M extends EntityMode
                                     roundabout$renderOtherHand(stack, buffer, packedLight, acl, sm.rightArm, null, ml, zr.getTextureLocation(skl));
                                 } else {
                                     roundabout$renderOtherHand(stack, buffer, packedLight, acl, sm.leftArm, null, ml, zr.getTextureLocation(skl));
+                                }
+                            }
+                        }
+                    } else if (shift == ShapeShifts.PLANKTON_COLONY) {
+                        if (ml instanceof PlanktonColonyModel<?> plm) {
+                            if (ER instanceof PlanktonColonyRenderer zr && roundabout$getShapeShift(acl) instanceof PlanktonColonyEntity plank) {
+                                this.setModelProperties(acl);
+                                plm.attackTime = 0.0F;
+                                plm.crouching = false;
+                                plm.swimAmount = 0.0F;
+                                if (right) {
+                                    roundabout$renderOtherHand(stack, buffer, packedLight, acl, plm.rightArm, null, ml, zr.getTextureLocation(plank));
+                                } else {
+                                    roundabout$renderOtherHand(stack, buffer, packedLight, acl, plm.leftArm, null, ml, zr.getTextureLocation(plank));
                                 }
                             }
                         }
@@ -1143,6 +1166,10 @@ public abstract class ZPlayerRender<T extends LivingEntity, M extends EntityMode
             visage = ModItems.ENYA_OVA_MASK.getDefaultInstance();
         } else if (shifts == ShapeShifts.EERIE) {
             visage = null;
+        }
+
+        if (shifts == ShapeShifts.PLANKTON_COLONY) {
+            pl.roundabout$setShapeShift(ShapeShifts.PLANKTON_COLONY.id);
         }
 
         if (visage != null && !visage.isEmpty()) {
@@ -1264,6 +1291,21 @@ public abstract class ZPlayerRender<T extends LivingEntity, M extends EntityMode
                     }
                     if (roundabout$getShapeShift($$0) != null) {
                         if (roundabout$getShapeShift($$0) instanceof OVAEnyaNPC ve) {
+                            ve.standPos = pose;
+                            ve.setupAnimationStates();
+                            ve.host = $$0;
+                            assertOnPlayerLike(ve, $$0, $$1, $$2, $$3, $$4, $$5,
+                                    roundabout$getShapeShift($$0));
+                            ci.cancel();
+                            roundabout$corpseShowName($$0, $$3, $$4, $$5);
+                        }
+                    }
+                } else if (shift == ShapeShifts.PLANKTON_COLONY) {
+                    if (Minecraft.getInstance().level != null && (!(roundabout$getShapeShift($$0) instanceof PlanktonColonyEntity))) {
+                        roundabout$setShapeShift($$0, ModEntities.PLANKTON_COLONY.create(Minecraft.getInstance().level));
+                    }
+                    if (roundabout$getShapeShift($$0) != null) {
+                        if (roundabout$getShapeShift($$0) instanceof PlanktonColonyEntity ve) {
                             ve.standPos = pose;
                             ve.setupAnimationStates();
                             ve.host = $$0;
