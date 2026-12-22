@@ -70,7 +70,9 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Cat;
+import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.animal.Turtle;
+import net.minecraft.world.entity.animal.camel.Camel;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.monster.*;
 import net.minecraft.world.entity.monster.piglin.Piglin;
@@ -1714,20 +1716,24 @@ public abstract class StandUserEntity extends Entity implements StandUser {
         if(this.roundabout$getGrabberSabbath() != 0){
             Entity ent = this.level().getEntity(roundabout$getGrabberSabbath());
             if(!MainUtil.isBossMob(rdbt$this()) && rdbt$this() instanceof Mob mob){
-                roundabout$setDazed((byte) 3);
+                if(!(mob instanceof AbstractHorse || mob instanceof Camel || mob instanceof Pig || mob instanceof Strider)){
+                    ((StandUser)mob).roundabout$setDazed((byte) 13);
+                }
                 setDeltaMovement(0,mob.getDeltaMovement().y-0.2F,0);
             }
             if(ent == null){
                 this.roundabout$setGrabberSabbath(0);
+                roundabout$setDazed((byte)0);
             } else if(ent instanceof LivingEntity lent) {
                 if (lent != null && (lent.isRemoved() || !lent.isAlive() || lent.isDeadOrDying())) {
                     this.roundabout$setGrabberSabbath(0);
+                    roundabout$setDazed((byte)0);
                 } else if (lent == null) {
                     this.roundabout$setGrabberSabbath(0);
+                    roundabout$setDazed((byte)0);
                 }
             }
         }
-
         // if (StandID > -1) {
         if (!this.level().isClientSide()) {
             if (roundabout$hasSpringLegs() && --roundabout$springLegsTicks <= 0) {

@@ -1649,6 +1649,7 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
                                                 ((StandUser) ts).roundabout$setSummonCD(8);
                                                 ((StandUser) ts).roundabout$setActive(false);
                                                 ((StandUser) ts).roundabout$tryPower(PowerIndex.NONE, true);
+                                                ((StandUser)ts).roundabout$setDazed((byte) 10);
                                                 createSoul();
                                             }
                                         }
