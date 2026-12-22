@@ -14,6 +14,7 @@ import net.hydra.jojomod.event.index.PacketDataIndex;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.ModGamerules;
+import net.hydra.jojomod.event.powers.SpinUser;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.platform.Services;
 import net.hydra.jojomod.stand.powers.PowersBlackSabbath;
@@ -206,6 +207,7 @@ public abstract class PlayerEntityServer extends Player implements IPlayerEntity
 
     /**Make NBT save on death*/
     /** respawn */
+    // note for future devs: respawn also checks for respawns from elsewhere, like respawning after beating the game. $$1 returns true if they were previously alive and not dead
     @Inject(method = "restoreFrom(Lnet/minecraft/server/level/ServerPlayer;Z)V", at = @At(value = "TAIL"))
     public void roundabout$respawn(ServerPlayer $$0, boolean $$1, CallbackInfo info) {
         if ($$0.level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_KEEP_STANDS_ON_DEATH)){
@@ -259,6 +261,9 @@ public abstract class PlayerEntityServer extends Player implements IPlayerEntity
             }
 
             ipe.rdbt$setVampireData(((IPlayerEntity) $$0).rdbt$getVampireData());
+            ipe.rdbt$setSpinData(((IPlayerEntity) $$0).rdbt$getSpinData());
+            ((SpinUser)this).roundabout$setHasSpin(((SpinUser) $$0).roundabout$hasSpin());
+            S2CPacketUtil.beamSpinData((ServerPlayer) (Object) this);
             ipe.roundabout$setPower(((IPlayerEntity) $$0).roundabout$getPower());
 
             IPlayerEntity oldIpe = (IPlayerEntity) $$0;
