@@ -14,7 +14,9 @@ public enum ShapeShifts {
     SKELETON((byte) 4),
     WITHER_SKELETON((byte) 5),
     STRAY((byte) 6),
-    EERIE((byte) 7);
+    EERIE((byte) 7),
+
+    PLANKTON_COLONY((byte) 8);
 
     public final byte id;
     private ShapeShifts(byte $$0) {
@@ -36,6 +38,8 @@ public enum ShapeShifts {
             return STRAY;
         } if (bt== EERIE.id){
             return EERIE;
+        } if (bt== PLANKTON_COLONY.id){
+            return PLANKTON_COLONY;
         }
         return PLAYER;
     }
@@ -48,6 +52,9 @@ public enum ShapeShifts {
     }
     public static boolean isZombie(ShapeShifts shape){
         return shape == ShapeShifts.ZOMBIE;
+    }
+    public static boolean isPlanktonColony(ShapeShifts shape){
+        return shape == ShapeShifts.PLANKTON_COLONY;
     }
 
     public static byte getByteFromType(VillagerType VT){

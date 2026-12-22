@@ -42,11 +42,14 @@
   "text.roundabout.powers.spin_select": "Spin",
   "text.roundabout.powers.martial_arts": "Martial Arts",
   "text.roundabout.powers.martial_arts_select": "MA",
+  "text.roundabout.powers.plankton_colony": "Foo Fighters",
+  "text.roundabout.powers.plankton_colony_select": "F.F.",
   "text.roundabout.powers.none": "Switch Powers!",
 
   "text.roundabout.fate.vampire": "Vampire",
   "text.roundabout.fate.vampire_hair": "Change Hair Color",
   "text.roundabout.fate.zombie": "Zombie",
+  "text.roundabout.fate.plankton_colony": "Plankton Colony",
 
   "text.roundabout.ckb_rule_0": "\"Don't Step Here!\"",
   "text.roundabout.ckb_rule_1": "\"Don't Hurt Me!\"",
@@ -1469,6 +1472,12 @@
   "commands.roundabout.argument.fate_type.invalid": "Unknown Fate type: %s (Fate Types: human, vampire)",
   "commands.roundabout.argument.fate_type.valid": "Set Fate of %s entities to %s",
   "commands.roundabout.argument.fate_type.valid_2": "Set Fate of %s to %s",
+  "commands.roundabout.argument.power_type.invalid": "Unknown Power type: %s (Power Types: spin)",
+  "commands.roundabout.argument.power_type.invalid_stand": "Invalid Power type. (Try /roundaboutSetStand)",
+  "commands.roundabout.argument.power_type.valid": "Set Power of %s entities to %s",
+  "commands.roundabout.argument.power_type.valid_2": "Set Power of %s to %s",
+  "commands.roundabout.argument.power_type_remove.valid": "Removed Power \"%s\" from %s entities",
+  "commands.roundabout.argument.power_type_remove.valid_2": "Removed Power \"%s\" from %s",
   "commands.roundabaout.d4c_world": "Generated world \"%s\" successfully.",
   "commands.roundabout.d4c_world.tooltip": "Click to teleport.",
 
@@ -4283,6 +4292,8 @@
 
   "text.roundabout.zombie_disguise_off": "Disguise Removed",
   "text.roundabout.zombie_disguise_on": "Disguise Created",
+  "text.roundabout.plankton_form_off": "Human Form",
+  "text.roundabout.plankton_form_on": "Colony Form",
 
   "text.roundabout.hey_ya_messaging.no_1": "There is no such thing as loss, just learning!",
   "text.roundabout.hey_ya_messaging.no_2": "Your luck is one in five billion, you can do anything!",

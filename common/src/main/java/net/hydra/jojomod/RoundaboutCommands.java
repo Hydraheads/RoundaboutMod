@@ -250,6 +250,10 @@ public class RoundaboutCommands {
                     if (LE instanceof Player PL){
                         ((IPlayerEntity)PL).roundabout$setFate((byte) FateTypes.ZOMBIE.ordinal());
                     }
+                } else if (fate.equalsIgnoreCase("plankton_colony")){
+                    if (LE instanceof Player PL){
+                        ((IPlayerEntity)PL).roundabout$setFate((byte) FateTypes.PLANKTON_COLONY.ordinal());
+                    }
                 } else if (fate.equalsIgnoreCase("human") || fate.equalsIgnoreCase("none")){
                     if (LE instanceof Player PL){
                         ((IPlayerEntity)PL).roundabout$setFate((byte) FateTypes.HUMAN.ordinal());
@@ -534,6 +538,58 @@ public class RoundaboutCommands {
             source.sendSuccess(() -> Component.translatable("commands.roundabout.levelup_specific.single", targets.iterator().next().getDisplayName()), true);
         } else {
             source.sendSuccess(() -> Component.translatable("commands.roundabout.levelup_specific.multiple", targets.size()), true);
+        }
+        return targets.size();
+    }
+    public static int roundaboutSetPower(CommandSourceStack source, Collection<? extends Entity> targets, String power) {
+
+        for (Entity entity : targets) {
+            if (entity instanceof LivingEntity LE) {
+                if (power.equalsIgnoreCase("spin")){
+                    if (LE instanceof Player PL){
+                        ((SpinUser)PL).roundabout$setHasSpin(true);
+                        S2CPacketUtil.beamSpinData(PL);
+                    }
+                } else if (power.equalsIgnoreCase("stand")){
+                    source.sendFailure(Component.translatable("commands.roundabout.argument.power_type.invalid_stand", power.toLowerCase()));
+                    return targets.size();
+                } else {
+                    source.sendFailure(Component.translatable("commands.roundabout.argument.power_type.invalid", power.toLowerCase()));
+                    return targets.size();
+                }
+            }
+        }
+
+        if (targets.size() == 1) {
+            source.sendSuccess(() -> Component.translatable("commands.roundabout.argument.power_type.valid_2", ((Entity)targets.iterator().next()).getDisplayName(),power), true);
+        } else {
+            source.sendSuccess(() -> Component.translatable(  "commands.roundabout.argument.power_type.valid", targets.size(), power), true);
+        }
+        return targets.size();
+    }
+    public static int roundaboutRemovePower(CommandSourceStack source, Collection<? extends Entity> targets, String power) {
+
+        for (Entity entity : targets) {
+            if (entity instanceof LivingEntity LE) {
+                if (power.equalsIgnoreCase("spin")){
+                    if (LE instanceof Player PL){
+                        ((SpinUser)PL).roundabout$setHasSpin(false);
+                        S2CPacketUtil.beamSpinData(PL);
+                    }
+                } else if (power.equalsIgnoreCase("stand")){
+                    source.sendFailure(Component.translatable("commands.roundabout.argument.power_type.invalid_stand", power.toLowerCase()));
+                    return targets.size();
+                } else {
+                    source.sendFailure(Component.translatable("commands.roundabout.argument.power_type.invalid", power.toLowerCase()));
+                    return targets.size();
+                }
+            }
+        }
+
+        if (targets.size() == 1) {
+            source.sendSuccess(() -> Component.translatable("commands.roundabout.argument.power_type_remove.valid_2", power, ((Entity)targets.iterator().next()).getDisplayName()), true);
+        } else {
+            source.sendSuccess(() -> Component.translatable(  "commands.roundabout.argument.power_type_remove.valid", power, targets.size()), true);
         }
         return targets.size();
     }

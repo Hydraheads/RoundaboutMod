@@ -87,6 +87,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.DirectionalPlaceContext;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -688,10 +689,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                     BushSpawnData data = it.next();
                     if (data.distSq() <= currentRadiusSq) {
                         BlockPos pos = data.pos();
-                        if (serverLevel.getBlockState(pos).canBeReplaced()
-                                && !serverLevel.getBlockState(pos).is(ModBlocks.GE_BUSH)
-                                && bushState.canSurvive(serverLevel, pos)
-                                && MainUtil.canGriefBlockAt((Player) this.self, pos)) {
+                        if (canPlaceBushAt(serverLevel, pos, bushState)) {
                             serverLevel.setBlock(pos, bushState, 3);
                             if (serverLevel.getBlockEntity(pos) instanceof GEBushBlockEntity bushBE) {
                                 bushBE.setOwner(this.getSelf().getUUID());
@@ -1078,11 +1076,13 @@ public class PowersGoldExperience extends BlockGrabPreset {
                 return;
             }
             if (keyIsDown) {
-                if (!isHoldingSneak()) {
+                if (!isHoldingSneak() || hasBlock() || hasEntity()) {
                     super.buttonInputAttack(keyIsDown, options);
                 } else if (this.canAttack() && this.getActivePower() != PowerIndex.SNEAK_ATTACK) {
                     this.tryPower(PowerIndex.SNEAK_ATTACK, true);
                     tryPowerPacket(PowerIndex.SNEAK_ATTACK);
+                } else {
+                    super.buttonInputAttack(keyIsDown, options);
                 }
             }
         }
@@ -3828,11 +3828,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                 if (current.getY() >= origin.getY() - 1
                         && current.getY() <= origin.getY() + 1
                         && level.random.nextFloat() <= 0.70F) {
-                    BlockState checkState = level.getBlockState(current);
-                    if (checkState.canBeReplaced()
-                            && !checkState.is(ModBlocks.GE_BUSH)
-                            && bushState.canSurvive(level, current)
-                            && MainUtil.canGriefBlockAt((Player) this.self, current)) {
+                    if (canPlaceBushAt(level, current, bushState)) {
                         this.pendingBushes.add(new BushSpawnData(current.immutable(), distSq));
                     }
                 }
@@ -3873,6 +3869,20 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     protected int getBushRadius() {
         return 4;
+    }
+
+    // adventure should still be able to place blocks i guess
+    private boolean canPlaceBushAt(Level level, BlockPos pos, BlockState bushState) {
+        if (this.self instanceof ServerPlayer sp && sp.gameMode.getGameModeForPlayer() == GameType.SPECTATOR) {
+            return false;
+        }
+        if (PowerTypes.isExistentiallyElsewhere(this.self) && !PowerTypes.canInteractInExistence(this.self)) {
+            return false;
+        }
+        if (this.self instanceof Player player && !MainUtil.canPlaceOnClaim(player, pos)) {
+            return false;
+        }
+        return level.getBlockState(pos).isAir() && bushState.canSurvive(level, pos);
     }
 
     // bramble bush end
