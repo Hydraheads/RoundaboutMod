@@ -167,6 +167,10 @@ public class OzonBabyBlock extends BaseEntityBlock {
             if (level.getGameTime() % 20 == 0) {
                 PressureUtil.applyPressureArea(
                         level, pos, PRESSURE_RADIUS, PRESSURE_INCREASE);
+
+                if(ClientNetworking.getAppropriateConfig().OzonBabySettings.BarrelsImplode){
+                    PressureUtil.explodeBarrels(serverLevel, pos, PRESSURE_RADIUS);
+                }
             }
         }
     }

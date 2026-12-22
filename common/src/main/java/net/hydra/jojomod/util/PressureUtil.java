@@ -5,16 +5,20 @@ import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.stand.powers.PowersOzonBaby;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.WeakHashMap;
+import java.util.*;
 
 public class PressureUtil {
 
@@ -175,6 +179,79 @@ public class PressureUtil {
                     pos.getZ() + 0.5) <= radius * radius) {
 
                 addPressure(LE, amount);
+            }
+        }
+    }
+    public static void explodeBarrels(
+            ServerLevel level, BlockPos pos, double radius) {
+
+        int minChunkX = ((int) Math.floor(pos.getX() - radius)) >> 4;
+        int maxChunkX = ((int) Math.floor(pos.getX() + radius)) >> 4;
+        int minChunkZ = ((int) Math.floor(pos.getZ() - radius)) >> 4;
+        int maxChunkZ = ((int) Math.floor(pos.getZ() + radius)) >> 4;
+
+        List<BlockPos> barrels = new ArrayList<>();
+
+        for (int x = minChunkX; x <= maxChunkX; x++) {
+            for (int z = minChunkZ; z <= maxChunkZ; z++) {
+
+                LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);
+
+                if (chunk == null) {
+                    continue;
+                }
+
+                chunk.getBlockEntities().forEach((blockPos, blockEntity) -> {
+                    if (blockEntity instanceof BarrelBlockEntity
+                            && blockPos.distSqr(pos) <= radius * radius
+                            && level.random.nextFloat() < 0.01F) {
+
+                        barrels.add(blockPos.immutable());
+                    }
+                });
+            }
+        }
+
+        for (BlockPos barrelPos : barrels) {
+
+            if (!level.getBlockState(barrelPos).is(Blocks.BARREL)) {
+                continue;
+            }
+
+            level.destroyBlock(barrelPos, true);
+
+            double x = barrelPos.getX() + 0.5;
+            double y = barrelPos.getY() + 0.5;
+            double z = barrelPos.getZ() + 0.5;
+
+            level.sendParticles(
+                    ParticleTypes.EXPLOSION,
+                    x, y, z,
+                    1, 0, 0, 0, 0
+            );
+
+            level.playSound(
+                    null, barrelPos,
+                    SoundEvents.GENERIC_EXPLODE,
+                    SoundSource.BLOCKS,
+                    1.0F, 1.0F
+            );
+
+            AABB area = new AABB(
+                    x - 2, y - 2, z - 2,
+                    x + 2, y + 2, z + 2
+            );
+
+            for (LivingEntity LE : level.getEntitiesOfClass(
+                    LivingEntity.class, area)) {
+
+                if (LE instanceof StandEntity || !LE.isAlive()) {
+                    continue;
+                }
+
+                if (LE.distanceToSqr(x, y, z) <= 4.0) {
+                    LE.hurt(level.damageSources().explosion(null, null), 2.0F);
+                }
             }
         }
     }

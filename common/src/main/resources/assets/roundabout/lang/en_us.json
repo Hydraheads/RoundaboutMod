@@ -4859,7 +4859,7 @@
   "config.roundabout.foodEnergizeCooldown.desc": "The cooldown of the food energize ability, by default it is 40 ticks (2 seconds).",
 
   "config.roundabout.enablePlanetWaves.name": "Enable Planet Waves",
-  "config.roundabout.enablePlanetWaves.desc": "Enable Planet Waves.",
+  "config.roundabout.enablePlanetWaves.desc": "Turn the stand on or off. If off, the stand disc will not work or be in arrow/mob pools no matter what.",
   "config.roundabout.meteorshowerCooldown.name": "Meteor Shower Cooldown",
   "config.roundabout.meteorshowerCooldown.desc": "Planet Waves Meteor Shower move cooldown.",
   "config.roundabout.bigmeteorCooldown.name": "Big Meteor Cooldown",
@@ -4928,10 +4928,16 @@
   "config.roundabout.DivinationTableXPCost.name": "Divination Table XP Cost",
   "config.roundabout.DivinationTableXPCost.desc": "The amount of experience levels needed to add a stand to an arrow using the divination table.",
 
+  "config.roundabout.enableOzonBaby.name": "Enable Ozon Baby",
+  "config.roundabout.enableOzonBaby.desc": "Turn the stand on or off. If off, the stand disc will not work or be in arrow/mob pools no matter what.",
   "config.roundabout.PressureRadius.name": "Pressure Radius",
   "config.roundabout.PressureRadius.desc": "The radius affected by ozon baby´s block.",
-  "config.roundabout.PressureIncreaseRate.name": "Divination Table XP Cost",
+  "config.roundabout.PressureIncreaseRate.name": "Pressure Increase Rate",
   "config.roundabout.PressureIncreaseRate.desc": "The amount of pressure you gain every second you stay inside the radius.",
+  "config.roundabout.BarrelsImplode.name": "Barrels Implode",
+  "config.roundabout.BarrelsImplode.desc": "If true barrels will randomly implode while inside Ozon Baby´s pressure area.",
+
+
 
   "config.roundabout.silverChariot.name": "",
   "config.roundabout.silverChariot.desc": "",
