@@ -2638,7 +2638,7 @@
   "ability.roundabout.ctr_drop_down": "Down To Earth",
   "ability.roundabout.ctr_drop_down.desc": "Quickly drop down towards the ground. Can hit mobs, dealing good damage and making you bounce upwards.",
   "ability.roundabout.ctr_full_dodge": "Come The Dawn",
-  "ability.roundabout.ctr_full_dodge.desc": "Disassemble your body. For a second, you dodge any incoming danger but you can't attack.",
+  "ability.roundabout.ctr_full_dodge.desc": "Disassemble your body. For a second, you dodge any incoming danger but you can't attack. In this state, Rain Dodge covers double the distance.",
 
   "ability.roundabout.anubis_attack": "Slash / Cleave",
   "ability.roundabout.anubis_attack.desc": "Swing Anubis, dealing a sweeping attack. Goes through walls. When empowered, do a sweeping cut.",
@@ -5008,6 +5008,9 @@
 
   "config.roundabout.catchTheRainbowCanAlwaysUse.name": "Can Always Use",
   "config.roundabout.catchTheRainbowCanAlwaysUse.desc": "Toggles if CTR's abilities can always be used, regardless of the rain.",
+
+  "config.roundabout.catchTheRainbowEatingCancelsRainWalk.name": "Eating Disables Rain Walk",
+  "config.roundabout.catchTheRainbowEatingCancelsRainWalk.desc": "By default, eating while Rain Walking makes you fall.",
 
   "config.roundabout.catchTheRainbowLifeClutchCooldown.name": "Life Clutch Cooldown",
   "config.roundabout.catchTheRainbowLifeClutchCooldown.desc": "The Cooldown of the Life Clutch passive ability, by default it is 1200 ticks (1 minute)",
