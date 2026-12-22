@@ -5,7 +5,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import xaero.pac.common.server.api.OpenPACServerAPI;
 import xaero.pac.common.server.claims.protection.api.IChunkProtectionAPI;
 
@@ -38,13 +40,36 @@ public class OPACServerAPI {
             @Nonnull ServerLevel level, Entity ent, InteractionHand hand, ItemStack heldItem,
             BlockPos pos, Direction direction
     ) {
-        /*return !getOpacServer(level).getChunkProtection().onBlockInteraction(
-                ent, hand, heldItem, level, pos, direction, true, false, false
-        );*/
         return !getChunkProtectionAPI(level).onBlockInteraction(
                 ent, hand, heldItem, level, pos, direction, true, false, false
         );
     }
 
+    public static boolean canInteractBlock(
+            @Nonnull ServerLevel level, Entity ent, InteractionHand hand, ItemStack heldItem,
+            BlockPos pos, Direction direction
+    ) {
+        return !getChunkProtectionAPI(level).onBlockInteraction(
+                ent, hand, heldItem, level, pos, direction, false, true, true
+        );
+    }
 
+    public static boolean canPlaceBlock(
+            @Nonnull ServerLevel level, Entity ent, BlockPos pos, BlockState state
+    ) {
+
+        return !getChunkProtectionAPI(level).onEntityPlaceBlock(state, ent, level, pos);
+    }
+
+    public static boolean canInteractWithEntity(
+            @Nonnull ServerLevel level, Entity causer, Entity theInteractor, Entity toBeInteracted, InteractionHand hand, ItemStack heldItem,
+            boolean attacking, boolean message
+    ) {
+
+        return !getChunkProtectionAPI(level).onEntityInteraction(causer, theInteractor, toBeInteracted, heldItem, hand, attacking, message, true);
+    }
+
+    public static boolean canPickUpItem(@Nonnull ServerLevel level, Entity entity, ItemEntity item) {
+        return !getChunkProtectionAPI(level).onItemPickup(entity, item);
+    }
 }
