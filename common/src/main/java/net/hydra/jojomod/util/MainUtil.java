@@ -49,6 +49,7 @@ import net.hydra.jojomod.networking.ModPacketHandler;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.presets.BlockGrabPreset;
 import net.hydra.jojomod.stand.powers.presets.NewPunchingStand;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -2507,6 +2508,13 @@ public class MainUtil {
             return true;
         }
         return player.level().mayInteract(player, pos);
+    }
+
+    /**
+     * quick way to check for claims in case someone doesnt want to make the ServerLevel check
+     */
+    public static boolean canBreakOnClaim(Entity ent, BlockPos pos) {
+        return (ent.level() instanceof ServerLevel SL && ClaimsCheck.canBreakBlock(SL, ent, pos));
     }
 
     // Couldn't find better wording but this tests if you're on claimed land that

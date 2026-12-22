@@ -35,6 +35,7 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewPunchingStand;
 import net.hydra.jojomod.util.C2SPacketUtil;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.hydra.jojomod.util.gravity.GravityAPI;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.hydra.jojomod.util.MainUtil;
@@ -4771,7 +4772,8 @@ public class PowersDiverDown extends NewPunchingStand {
             if (!level.getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)) return false;
             if (PE.blockActionRestricted(PE.serverLevel(), pos, PE.gameMode.getGameModeForPlayer())) return false;
             if (!level.mayInteract(PE, pos)) return false;
-            if (ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims) return false;
+            //if (ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims) return false;
+            if (PE.level() instanceof ServerLevel SL && !ClaimsCheck.canBreakBlock(SL, PE, pos)) { return false; }
         }
 
         // must have an associated Item

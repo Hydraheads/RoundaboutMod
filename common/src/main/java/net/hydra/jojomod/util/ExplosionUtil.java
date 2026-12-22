@@ -187,10 +187,6 @@ public class ExplosionUtil {
 	}
 	public static void explodeBlocksBase(BlockPos location, Level level, Float range, boolean ignoreOres, Entity causer, boolean useTool) {
 
-		if (ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims && !ClientNetworking.getAppropriateConfig().killerQueenSettings.experimentalAntiClaimBypassingSystem) {
-			return;
-		}
-
 		Vec3 center = new Vec3(location.getX(), location.getY(), location.getZ());
 
 		int intSize = Math.round(range) + 1;
@@ -229,14 +225,9 @@ public class ExplosionUtil {
 
 	public static void destroyBlockHandled(Level level, BlockPos $$0, boolean $$1, @Nullable Entity $$2, BlockPos origin) {
 		if ($$2 instanceof Player p) {
-			if (
-					!level.mayInteract(p, $$0)
-			) {
-				return;
-			}
-
+			if (!level.mayInteract(p, $$0)) { return; }
 		}
-		if (level instanceof ServerLevel SL && ClientNetworking.getAppropriateConfig().killerQueenSettings.experimentalAntiClaimBypassingSystem) {
+		if (level instanceof ServerLevel SL) {
 			if (!ClaimsCheck.canBreakBlock(SL, $$2, $$0)) { return; }
 		}
 
