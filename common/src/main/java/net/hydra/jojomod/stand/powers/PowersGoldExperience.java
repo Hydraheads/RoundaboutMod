@@ -1078,11 +1078,13 @@ public class PowersGoldExperience extends BlockGrabPreset {
                 return;
             }
             if (keyIsDown) {
-                if (!isHoldingSneak()) {
+                if (!isHoldingSneak() || hasBlock() || hasEntity()) {
                     super.buttonInputAttack(keyIsDown, options);
                 } else if (this.canAttack() && this.getActivePower() != PowerIndex.SNEAK_ATTACK) {
                     this.tryPower(PowerIndex.SNEAK_ATTACK, true);
                     tryPowerPacket(PowerIndex.SNEAK_ATTACK);
+                } else {
+                    super.buttonInputAttack(keyIsDown, options);
                 }
             }
         }
