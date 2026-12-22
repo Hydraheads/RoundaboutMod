@@ -352,27 +352,8 @@ public abstract class ZMob extends LivingEntity implements IMob {
                 ci.setReturnValue(false);
                 return;
             }
-            if (MainUtil.forceAggression(this)){
-                float $$1 = 1F;
-                if (roundabout$isVampire()){
-                    $$1 = 3F;
-                }
-                if (this.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE)){
-                    $$1 = (float)this.getAttributeValue(Attributes.ATTACK_DAMAGE);
-                }
-                float $$2 = 0.1F;
-                if (this.getAttributes().hasAttribute(Attributes.ATTACK_KNOCKBACK)){
-                    $$2 = (float)this.getAttributeValue(Attributes.ATTACK_KNOCKBACK);
-                }
-                if ($$0 instanceof LivingEntity) {
-                    $$1 += EnchantmentHelper.getDamageBonus(this.getMainHandItem(), ((LivingEntity)$$0).getMobType());
-                    $$2 += (float)EnchantmentHelper.getKnockbackBonus(this);
-                }
 
-                int $$3 = EnchantmentHelper.getFireAspect(this);
-                if ($$3 > 0) {
-                    $$0.setSecondsOnFire($$3 * 4);
-                }
+
         if (MainUtil.forceAggression(this)) {
             float $$1 = 1F;
             if (roundabout$isVampire()) {

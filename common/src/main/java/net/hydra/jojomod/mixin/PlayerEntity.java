@@ -2290,39 +2290,35 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
     }
 
     @Inject(method = "interactOn(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;", at=@At("HEAD"), cancellable = true)
-    private void roundabout$interactOn(Entity $$0, InteractionHand $$1, CallbackInfoReturnable<InteractionResult> cir)
-    {
+    private void roundabout$interactOn(Entity target, InteractionHand hand,
+                                       CallbackInfoReturnable<InteractionResult> cir) {
         if (PowersStickyFingers.hasBothArmsRemoved((Player) (Object) this)) {
             cir.setReturnValue(InteractionResult.FAIL);
             return;
         }
-        if (!$$0.level().isClientSide()) {
-            if (!this.isSpectator()) {
-        if (!this.isSpectator()) {
-            if ($$1 == InteractionHand.MAIN_HAND
-                    && $$0 instanceof Player targetPlayer
-                    && ((IPowersPlayer) this).rdbt$getPowers() instanceof SpinGeneralPowers spin
-                    && spin.inFlattenMode()
-                    && (targetPlayer.isShiftKeyDown() || targetPlayer.isCrouching())) {
-                if (!$$0.level().isClientSide()) {
-                    spin.flattenTarget(targetPlayer);
-                }
-                cir.setReturnValue(InteractionResult.sidedSuccess(this.level().isClientSide()));
-                return;
-            }
-            if (!$$0.level().isClientSide()) {
-                ItemStack $$2 = this.getItemInHand($$1);
-                if ($$0 instanceof LivingEntity LE && ((StandUser) LE).roundabout$isBubbleEncased()) {
-                    if (!$$2.isEmpty() && ($$2.getItem() instanceof ShearsItem || $$2.getItem() instanceof ScissorItem)) {
-                        ((StandUser) LE).roundabout$setBubbleEncased((byte) 0);
-                        this.level().playSound(null, $$0.blockPosition(), ModSounds.BUBBLE_POP_EVENT,
-                                SoundSource.PLAYERS, 2F, (float) (0.98 + (Math.random() * 0.04)));
-                        ((ServerLevel) this.level()).sendParticles(ModParticles.BUBBLE_POP,
-                                this.getX(), this.getY() + this.getBbHeight() * 0.5, this.getZ(),
-                                5, 0.25, 0.25, 0.25, 0.025);
-                        cir.setReturnValue(InteractionResult.PASS);
-                    }
-                }
+        if (this.isSpectator()) return;
+
+        if (hand == InteractionHand.MAIN_HAND && target instanceof Player targetPlayer
+                && ((IPowersPlayer) this).rdbt$getPowers() instanceof SpinGeneralPowers spin
+                && spin.inFlattenMode()
+                && (targetPlayer.isShiftKeyDown() || targetPlayer.isCrouching())) {
+            if (!target.level().isClientSide()) spin.flattenTarget(targetPlayer);
+            cir.setReturnValue(InteractionResult.sidedSuccess(this.level().isClientSide()));
+            return;
+        }
+
+        if (!target.level().isClientSide() && target instanceof LivingEntity livingTarget
+                && ((StandUser) livingTarget).roundabout$isBubbleEncased()) {
+            ItemStack held = this.getItemInHand(hand);
+            if (!held.isEmpty() && (held.getItem() instanceof ShearsItem
+                    || held.getItem() instanceof ScissorItem)) {
+                ((StandUser) livingTarget).roundabout$setBubbleEncased((byte) 0);
+                this.level().playSound(null, target.blockPosition(), ModSounds.BUBBLE_POP_EVENT,
+                        SoundSource.PLAYERS, 2F, (float) (0.98 + Math.random() * 0.04));
+                ((ServerLevel) this.level()).sendParticles(ModParticles.BUBBLE_POP,
+                        this.getX(), this.getY() + this.getBbHeight() * 0.5, this.getZ(),
+                        5, 0.25, 0.25, 0.25, 0.025);
+                cir.setReturnValue(InteractionResult.PASS);
             }
         }
     }

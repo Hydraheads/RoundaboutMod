@@ -4495,13 +4495,11 @@ public abstract class StandUserEntity extends Entity implements StandUser, IStic
             //((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$RIBCAGE_TRAP, false);
             //((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$SPRING_LEGS, false);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$GRABBER_ID, 0);
-            ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$GE_TREE_ROOT, false);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$STICKY_DISMEMBERMENT, 0);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$STICKY_GRAFT_MASK, 0);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$STICKY_GRAFT_DATA, "");
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$STICKY_AUTO_UNZIP_CONFIG, 0);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$IN_ZIPPER_DIMENSION, false);
-            //((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$GE_TREE_ROOT, false);
         }
     }
 
