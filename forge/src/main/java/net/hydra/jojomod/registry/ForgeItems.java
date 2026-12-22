@@ -4,6 +4,7 @@ import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.event.powers.visagedata.*;
 import net.hydra.jojomod.event.powers.visagedata.aesthetician.*;
 import net.hydra.jojomod.item.*;
+import net.hydra.jojomod.item.corpse_parts.RightEyeCorpsePart;
 import net.hydra.jojomod.item.paintings.*;
 import net.hydra.jojomod.stand.powers.*;
 import net.minecraft.sounds.SoundEvents;
@@ -1303,6 +1304,9 @@ public class ForgeItems {
             () -> new SteelBallItem(new Item.Properties().stacksTo(1))));
     public static final RegistryObject<Item> WRECKING_BALL = addToWIPTab(ITEMS.register("wrecking_ball",
             () -> new WreckingBallItem(new Item.Properties().stacksTo(1))));
+
+    public static final RegistryObject<Item> RIGHT_EYE = addToWIPTab(ITEMS.register("right_eye",
+            () -> new RightEyeCorpsePart(new Item.Properties().stacksTo(1))));
 
     public static final RegistryObject<BlockItem> GAMBLING_TABLE_ITEM = addToWIPTab(ITEMS.register("gambling_table",
             () -> new BlockItem(ForgeBlocks.GAMBLING_TABLE.get(), new Item.Properties())));

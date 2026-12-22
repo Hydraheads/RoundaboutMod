@@ -12,6 +12,7 @@ import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.powers.visagedata.*;
 import net.hydra.jojomod.event.powers.visagedata.aesthetician.*;
 import net.hydra.jojomod.item.*;
+import net.hydra.jojomod.item.corpse_parts.RightEyeCorpsePart;
 import net.hydra.jojomod.item.paintings.*;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.*;
@@ -535,6 +536,8 @@ public class FabricItems {
     public static Item ZOMBIE_HORSE_MURAL = registerItem("zombie_horse_mural_item", new ZombieHorseMuralItem(new Item.Properties().stacksTo(1)));
     public static Item ZOMBIE_HORSE_THREAD = registerItem("zombie_horse_thread", new ZombieHorseThreadItem(new Item.Properties().stacksTo(1).durability(16)));
 
+    public static Item RIGHT_EYE = registerItem("right_eye", new RightEyeCorpsePart(new Item.Properties().stacksTo(1)));
+
     public static Item STEEL_BALL = registerItem("steel_ball", new SteelBallItem(new Item.Properties().stacksTo(1)));
     public static Item WRECKING_BALL = registerItem("wrecking_ball", new WreckingBallItem(new Item.Properties().stacksTo(1)));
 
@@ -989,6 +992,7 @@ public class FabricItems {
                         entries.accept(STEEL_BALL);
                         entries.accept(WRECKING_BALL);
                         entries.accept(PAINTING_SPIRAL);
+                        entries.accept(RIGHT_EYE);
                         entries.accept(STAND_DISC_TUSK);
                         entries.accept(MAX_STAND_DISC_TUSK);
                         entries.accept(CHAMOMILE_SEEDS);
@@ -1426,6 +1430,8 @@ public class FabricItems {
 
         ModItems.STEEL_BALL = STEEL_BALL;
         ModItems.WRECKING_BALL = WRECKING_BALL;
+
+        ModItems.RIGHT_EYE = RIGHT_EYE;
 
         ModItems.ZOMBIE_HORSE_MURAL = ZOMBIE_HORSE_MURAL;
         ModItems.ZOMBIE_HORSE_THREAD = ZOMBIE_HORSE_THREAD;
