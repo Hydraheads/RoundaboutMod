@@ -4141,6 +4141,7 @@
   "roundabout.spin_config.scan_shot.desc": "The ball will now pause for a while after throwing, before automatically aiming at the nearest enemy.",
   "roundabout.spin_config.ball_breaker": "Ball Breaker",
   "roundabout.spin_config.ball_breaker.desc": "Ball Breaker will punt the ball for you after you throw it, making it do more damage and debuffs the opponent.",
+  "container.roundabout.steel_ball_maker": "Steel Ball Creation",
 
   "roundabout.pose.giorno": "Requiem",
   "roundabout.pose.joseph": "Bloody Stream",
