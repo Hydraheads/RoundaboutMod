@@ -1354,7 +1354,6 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         miningSwingCooldown = 0;
 
         miningDropTarget = null;
-
         miningScanCooldown = 0;
         miningScanCurrentPoint = 0;
         miningScanTotalBlocks = 0;
@@ -1365,6 +1364,9 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         }
     }
     private void tickMiningTask() {
+        if (nudgeCooldown > 0){
+            nudgeCooldown--;
+        }
         if (altStartBlockPos == null || altEndBlockPos == null) {
             resetMiningTask();
             return;
@@ -1515,7 +1517,10 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
                     Path wanderPath = findRandomWanderPath();
                     double seedX = (Math.random()-0.5F)*0.5F;
                     double seedZ = (Math.random()-0.5F)*0.5F;
-                    setDeltaMovement(seedX,0,seedZ);
+                    if (nudgeCooldown <= 0) {
+                        setDeltaMovement(seedX, 0, seedZ);
+                        nudgeCooldown = 120;
+                    }
 
                     if (wanderPath != null && wanderPath.canReach()) {
                         getNavigation().moveTo(wanderPath, 1.0D);
@@ -1545,6 +1550,7 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
 
         tickMiningProgress();
     }
+    public int nudgeCooldown = 0;
     private Path findRandomWanderPath() {
         for (int i = 0; i < 16; i++) {
             BlockPos target = blockPosition().offset(
@@ -1750,6 +1756,10 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
     }
 
 
+    public boolean shouldFight(){
+        return (storedTask != PowersD4C.FARMING && storedTask != PowersD4C.MINING && storedTask != PowersD4C.BUILDING);
+    }
+
     public boolean canFocusOnFighting(@Nullable Entity entity) {
 
         if (entity == null) {
@@ -1760,7 +1770,7 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
             return false;
         }
 
-        if (storedTask != 0 && storedTask != PowersD4C.HUNTING){
+        if (!shouldFight()){
             return false;
         }
 
@@ -1958,6 +1968,7 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
 
         stopSneaking();
     }
+
     private void stopSneaking() {
         this.setShiftKeyDown(false);
 
