@@ -78,6 +78,7 @@ public class ModDamageTypes {
         public static final ResourceKey<DamageType> BRAMBLE = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Roundabout.MOD_ID, "bramble"));
         public static final ResourceKey<DamageType> GER_STAND = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Roundabout.MOD_ID, "ger_stand"));
         public static final ResourceKey<DamageType> BAD_COMPANY_BULLET = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Roundabout.MOD_ID, "bad_company_bullet"));
+        public static final ResourceKey<DamageType> TWO_HUNDRED_BALLOONS_POP = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Roundabout.MOD_ID, "two_hundred_balloon_pop"));
 
         public static DamageSource of(Level world, ResourceKey<DamageType> key, Entity attacker) {
             return new DamageSource(world.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(key), attacker, attacker);

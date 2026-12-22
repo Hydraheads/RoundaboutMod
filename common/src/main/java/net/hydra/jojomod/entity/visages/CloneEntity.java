@@ -18,6 +18,7 @@ import net.hydra.jojomod.event.powers.visagedata.VisageData;
 import net.hydra.jojomod.item.MaskItem;
 import net.hydra.jojomod.stand.powers.PowersDiverDown;
 import net.hydra.jojomod.util.HeatUtil;
+import net.hydra.jojomod.util.InflationUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -359,6 +360,7 @@ public class CloneEntity extends PathfinderMob {
                 thisUser.roundabout$getRemainingFireTicks());
         activeCloneUser.roundabout$setBubbleEncased(thisUser.roundabout$getBubbleEncased());
         HeatUtil.setHeat(this,HeatUtil.getHeat(self));
+        InflationUtil.setBalloon(this, InflationUtil.getBalloonsLevelScale(self));
         activeCloneUser.roundabout$setLocacacaCurse(thisUser.roundabout$getLocacacaCurse());
         activeCloneUser.roundabout$setGasolineTime(thisUser.roundabout$getGasolineTime());
         activeCloneUser.roundabout$setLeapTicks(thisUser.roundabout$getLeapTicks());
