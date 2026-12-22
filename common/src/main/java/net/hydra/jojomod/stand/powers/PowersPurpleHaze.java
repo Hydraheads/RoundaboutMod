@@ -1321,6 +1321,11 @@ public class PowersPurpleHaze extends NewPunchingStand {
         }
     }
     public void attemptDistortion() {
+
+        if (isStrangling() || isStranglePinning() || activePower == PowerIndex.POWER_2) {
+            return;
+        }
+
         if (canExecuteMoveWithLevel(getDistortionAndPodBiteLevel()) && !(activePower == PowerIndex.BARRAGE || activePower == PowerIndex.BARRAGE_2
                 || activePower == PowerIndex.BARRAGE_CHARGE || activePower == PowerIndex.BARRAGE_CHARGE_2) && getPods()>0 ) {
             Distortion();
@@ -2119,6 +2124,9 @@ public class PowersPurpleHaze extends NewPunchingStand {
                 if (entity instanceof LivingEntity LE) {
                     if (chargedFinal >= getMaxSneakAttackCharge()) {
                         addEXP(5, LE);
+                        if (!LE.level().isClientSide()) {
+                            LE.addEffect(new MobEffectInstance(ModEffects.HAZE_VIRUS, 60));
+                        }
                     } else {
                         addEXP(1, LE);
                     }
