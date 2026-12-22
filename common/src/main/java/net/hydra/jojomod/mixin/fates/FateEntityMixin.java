@@ -23,7 +23,7 @@ public class FateEntityMixin {
             if (FateTypes.isVampire(LE)){
                 if ($$0.is(DamageTypes.DROWN) || $$0.is(DamageTypes.FREEZE) || $$0.is(DamageTypes.STARVE))
                     cir.setReturnValue(true);
-            } else if (FateTypes.isZombie(LE)){
+            } else if (FateTypes.isZombie(LE) || FateTypes.isPlanktonColony(LE)){
                 if ($$0.is(DamageTypes.DROWN))
                     cir.setReturnValue(true);
             }

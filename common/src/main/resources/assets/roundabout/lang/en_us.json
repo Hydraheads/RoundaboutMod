@@ -42,11 +42,14 @@
   "text.roundabout.powers.spin_select": "Spin",
   "text.roundabout.powers.martial_arts": "Martial Arts",
   "text.roundabout.powers.martial_arts_select": "MA",
+  "text.roundabout.powers.plankton_colony": "Foo Fighters",
+  "text.roundabout.powers.plankton_colony_select": "F.F.",
   "text.roundabout.powers.none": "Switch Powers!",
 
   "text.roundabout.fate.vampire": "Vampire",
   "text.roundabout.fate.vampire_hair": "Change Hair Color",
   "text.roundabout.fate.zombie": "Zombie",
+  "text.roundabout.fate.plankton_colony": "Plankton Colony",
 
   "text.roundabout.ckb_rule_0": "\"Don't Step Here!\"",
   "text.roundabout.ckb_rule_1": "\"Don't Hurt Me!\"",
@@ -4283,6 +4286,8 @@
 
   "text.roundabout.zombie_disguise_off": "Disguise Removed",
   "text.roundabout.zombie_disguise_on": "Disguise Created",
+  "text.roundabout.plankton_form_off": "Human Form",
+  "text.roundabout.plankton_form_on": "Colony Form",
 
   "text.roundabout.hey_ya_messaging.no_1": "There is no such thing as loss, just learning!",
   "text.roundabout.hey_ya_messaging.no_2": "Your luck is one in five billion, you can do anything!",
