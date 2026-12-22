@@ -67,9 +67,7 @@ public class WreckingBallItem extends SteelBallItem {
         super.appendHoverText(stack, level, tooltip, flag);
         CompoundTag displayTag = stack.getTagElement(TAG_DISPLAY);
         if (displayTag != null && displayTag.contains(TAG_SATELLITE_MINERAL)) {
-            tooltip.add(Component.translatable("item.roundabout.wrecking_ball.satellites",
-                            Component.translatable(displayTag.getString(TAG_SATELLITE_MINERAL)))
-                    .withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("item.roundabout.wrecking_ball.satellites.dyed").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         }
     }
 

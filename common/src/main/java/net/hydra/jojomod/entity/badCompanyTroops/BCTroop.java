@@ -1,10 +1,8 @@
 package net.hydra.jojomod.entity.badCompanyTroops;
 
 import net.hydra.jojomod.entity.goals.badCompanyGoals.ReturnToLeaderGoal;
-import net.hydra.jojomod.entity.goals.badCompanyGoals.UserHurtTargetGoal;
 import net.hydra.jojomod.entity.projectile.BadCompanyBulletEntity;
 import net.hydra.jojomod.entity.stand.MultipleTypeStand;
-import net.hydra.jojomod.event.index.BadCompanyTactics;
 import net.hydra.jojomod.event.index.PacketDataIndex;
 import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.StandUser;
@@ -14,17 +12,11 @@ import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
-
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.raid.Raider;
@@ -32,6 +24,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Objects;
 import java.util.Random;
 
 public class BCTroop extends MultipleTypeStand {
@@ -44,21 +37,68 @@ public class BCTroop extends MultipleTypeStand {
         super.defineSynchedData();
     }
 
-    private BlockPos pos;
+    private Vec3 pos;
 
-    public void setTargetPos(BlockPos pos) {
+    public void setTargetPos(Vec3 pos) {
         this.pos = pos;
         haveReachedPosition = false;
     }
 
+    public boolean canStandBeHurt() {return true;}
+
+    @Override
+    public boolean canBeHitByProjectile() {
+        return true;
+    }
+    @Override
+    public boolean isAttackable() {
+        return true;
+    }
+    @Override
+    public boolean isPickable() {
+        return true;
+    }
+    @Override
+    public boolean isInvulnerable() {
+        return false;
+    }
+    @Override
+    public boolean fireImmune() {
+        return false;
+    }
+    @Override
+    public boolean skipAttackInteraction(Entity $$0) {
+        return false;
+    }
+
     protected double directionToWalk = 0;
     protected Vec3 directionToWalkVec3 = Vec3.ZERO;
-    protected double directionToWalkTicks = 0;
+    public int directionToWalkTicks = 0;
 
     public void setDirection(double dir) {
-        directionToWalkTicks = getDirectionToWalkTicks();
+        setDirection(dir, getDirectionToWalkTicks());
+    }
+
+    public void setDirection(double dir, int ticks) {
+        directionToWalkTicks = ticks;
         directionToWalk = dir;
         directionToWalkVec3 = DamageHandler.getRotationVector(0, (float)dir).normalize();
+    }
+
+    public boolean marchForwards = false;
+
+    public void setMarchForwards(double dir) {
+        marchForwards = true;
+        directionToWalkTicks = 0;
+        haveReachedPosition = true;
+        getNavigation().stop();
+        directionToWalk = dir;
+        directionToWalkVec3 = DamageHandler.getRotationVector(0, (float)dir).normalize();
+    }
+
+    public void stopMarch() {
+        marchForwards = false;
+        getNavigation().stop();
     }
 
     protected boolean haveReachedPosition = true;
@@ -78,7 +118,11 @@ public class BCTroop extends MultipleTypeStand {
     public void remove(RemovalReason $$0) {
         super.remove($$0);
         if (getUser() != null && ((StandUser)getUser()).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
-            PBC.troopRemoved(this);
+            if (isDeadOrDying()) {
+                PBC.troopKilled(this);
+            }else {
+                PBC.troopRemoved(this);
+            }
         }
     }
 
@@ -105,7 +149,7 @@ public class BCTroop extends MultipleTypeStand {
         super.registerGoals();
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new ReturnToLeaderGoal(this, 1));
-        goalSelector.addGoal(2, new UserHurtTargetGoal(this));
+        //goalSelector.addGoal(2, new UserHurtTargetGoal(this));
     }
     public void tick() {
         super.tick();
@@ -114,6 +158,7 @@ public class BCTroop extends MultipleTypeStand {
             discard();
         }
 
+        tickTargetUpdate();
         tickPositionSeek();
         tickWalk();
 
@@ -144,12 +189,20 @@ public class BCTroop extends MultipleTypeStand {
 
     }
 
-    protected float getGoToPositionSpeed() { return 1.35f; }
+    protected float getGoToPositionSpeed() { return 1.45f; }
+    protected float getMarchSpeedModifier() { return 0.85f; }
     protected int getDirectionToWalkTicks() { return 30; }
+
+    protected void tickTargetUpdate() {
+        if (tickCount % 10 == 0 && !level().isClientSide() && getUser() != null && ((StandUser)getUser()).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
+            setTarget(PBC.getAvailableTarget(this));
+        }
+    }
 
     protected void tickPositionSeek() {
         if (haveReachedPosition) {return;}
-        if (getNavigation().getTargetPos() == pos && getNavigation().isDone()) {
+        if ((Objects.equals(getNavigation().getTargetPos(), BlockPos.containing(pos)) || getNavigation().isStuck()) && getNavigation().isDone()) {
+            absMoveTo(pos.x, getPosition(1).y, pos.z);
             haveReachedPosition = true;
             return;
         }
@@ -157,7 +210,7 @@ public class BCTroop extends MultipleTypeStand {
         positionSeekTicks--;
         if (positionSeekTicks <= 0) {
             positionSeekTicks += 7;
-            Path path  = getNavigation().createPath(pos, 0);
+            Path path  = getNavigation().createPath(pos.x, pos.y, pos.z, 0);
             if (path != null) {
                 if (!this.getNavigation().moveTo(path, getGoToPositionSpeed()))
                     positionSeekTicks += 5;
@@ -168,11 +221,16 @@ public class BCTroop extends MultipleTypeStand {
     protected void tickWalk() {
         if (directionToWalkTicks > 0) {
             Vec3 currentPos = getPosition(1);
-            Vec3 target = currentPos.add(directionToWalkVec3.scale(1));
+            Vec3 target = currentPos.add(directionToWalkVec3.scale(1.4));
 
             getMoveControl().setWantedPosition(target.x, target.y, target.z, getGoToPositionSpeed());
 
             directionToWalkTicks--;
+        }else if (marchForwards) {
+            Vec3 currentPos = getPosition(1);
+            Vec3 target = currentPos.add(directionToWalkVec3.scale(1.4));
+
+            getMoveControl().setWantedPosition(target.x, target.y, target.z, getMarchSpeedModifier());
         }
     }
 
@@ -257,7 +315,6 @@ public class BCTroop extends MultipleTypeStand {
         if (bulletsLeft <= 0 || fireCooldown > 0) { return false; }
 
         shootSingleBulletAtPosition(getEyePosition(1), target);
-
 
         rechargeCheck();
         return true;

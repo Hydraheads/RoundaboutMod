@@ -47,6 +47,8 @@ public class ClientConfig implements Cloneable {
     public Boolean pressingAbilityKeysSummonsStands;
     @BooleanOption(group = "inherit", value = false)
     public Boolean enablePickyIconRendering;
+    @BooleanOption(group = "inherit", value = false)
+    public Boolean useOldKeybindIndicatorv2;
     @IntOption(group = "inherit", value = 50, min = 0, max = 72000)
     public Integer maxMirrorRendersAtOnceSetToZeroToDisable;
     @BooleanOption(group = "inherit", value = false)
@@ -88,8 +90,6 @@ public class ClientConfig implements Cloneable {
     public Integer abilityIconHudX;
     @IntOption(group = "inherit", value = 5, min = 0, max = 72000)
     public Integer abilityIconHudY;
-    @BooleanOption(group = "inherit", value = true)
-    public Boolean useOldKeybindIndicator;
     @IntOption(group = "inherit", value = -3, min = -16, max = 72000)
     public Integer abilityKeybindIconHudX;
     @IntOption(group = "inherit", value = 17, min = -16, max = 72000)
@@ -165,6 +165,17 @@ public class ClientConfig implements Cloneable {
         public Float hazeFieldOpacity;
         @BooleanOption(group = "inherit", value = false)
         public Boolean standShowName;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean sniperBulletLandingSound;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean snubnoseBulletLandingSound;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean tommyGunBulletLandingSound;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean coltBulletLandingSound;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean berettaBulletLandingSound;
+
     }
     public static class ConfigSettings {
 
@@ -320,6 +331,38 @@ public class ClientConfig implements Cloneable {
         public Float silverChariotAfterimageBaseOscillationSpeed;
         @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
         public Integer silverChariotAfterimageOscillationSpeedMultiplier;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean shouldAlwaysRenderItemInOffhandSC;
+
+        // Debugging, please do not remove it yet, I will remove it later
+
+        @FloatOption(group = "inherit", value = 180.0F, min = -360F, max = 360F)
+        public Float swordRotateX;
+        @FloatOption(group = "inherit", value = 180.0F, min = -360F, max = 360F)
+        public Float swordRotateY;
+        @FloatOption(group = "inherit", value = 0.0F, min = -360F, max = 360F)
+        public Float swordRotateZ;
+
+        @FloatOption(group = "inherit", value = 1F, min = -360F, max = 360F)
+        public Float swordTranslateX;
+        @FloatOption(group = "inherit", value = 0.7F, min = -360F, max = 360F)
+        public Float swordTranslateY;
+        @FloatOption(group = "inherit", value = -1.3F, min = -360F, max = 360F)
+        public Float swordTranslateZ;
+
+        @FloatOption(group = "inherit", value = 1F, min = -360F, max = 360F)
+        public Float leftScaleX;
+        @FloatOption(group = "inherit", value = 1F, min = -360F, max = 360F)
+        public Float leftScaleY;
+        @FloatOption(group = "inherit", value = 1F, min = -360F, max = 360F)
+        public Float leftScaleZ;
+
+        @FloatOption(group = "inherit", value = 0F, min = -360F, max = 360F)
+        public Float leftTranslateX;
+        @FloatOption(group = "inherit", value = 0F, min = -360F, max = 360F)
+        public Float leftTranslateY;
+        @FloatOption(group = "inherit", value = 0F, min = -360F, max = 360F)
+        public Float leftTranslateZ;
     }
     public static class LyinEyesSettings {
         @BooleanOption(group = "inherit", value = false)
@@ -411,7 +454,7 @@ public class ClientConfig implements Cloneable {
     }
 
     public static class BadCompanyFormations {
-        @StringOption(group = "inherit", value = "/center-A:0/center-B:1/center-C:2/center-D:2/center-E:1")
+        @StringOption(group = "inherit", value = "")
         public String formation1;
         @StringOption(group = "inherit", value = "")
         public String formation2;

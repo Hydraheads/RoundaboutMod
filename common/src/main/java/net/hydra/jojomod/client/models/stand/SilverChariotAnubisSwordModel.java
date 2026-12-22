@@ -18,6 +18,7 @@ import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.stand.powers.PowersSilverChariot;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.config.ConfigManager;
 import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -51,9 +52,11 @@ public class SilverChariotAnubisSwordModel extends PsuedoHierarchicalModel {
 
         PartDefinition cube_r1 = sword.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(70, 110).addBox(-1.0F, -0.6F, -1.25F, 2.0F, 1.0F, 7.0F, new CubeDeformation(0.0F))
                 .texOffs(88, 110).addBox(-4.0F, -0.6F, -3.25F, 8.0F, 1.0F, 2.0F, new CubeDeformation(0.0F))
-                .texOffs(91, 114).addBox(-0.5F, 0.6F, -2.75F, 1.0F, 0.0F, 1.0F, new CubeDeformation(0.0F))
-                .texOffs(91, 114).addBox(-0.5F, -0.6F, -2.75F, 1.0F, 0.0F, 1.0F, new CubeDeformation(0.0F))
                 .texOffs(60, 118).addBox(-5.0F, -0.0714F, -4.1786F, 10.0F, 0.0F, 10.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -0.5F, -2.6595F, 0.0F, 0.0F, -1.5708F));
+
+        PartDefinition cube_r2 = sword.addOrReplaceChild("cube_r2", CubeListBuilder.create().texOffs(91, 114).addBox(-0.5F, 0.6F, -2.75F, 1.0F, 0.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.15F, -0.5F, -2.6595F, 0.0F, 0.0F, -1.5708F));
+
+        PartDefinition cube_r3 = sword.addOrReplaceChild("cube_r3", CubeListBuilder.create().texOffs(91, 114).addBox(-0.5F, -0.6F, -2.75F, 1.0F, 0.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.05F, -0.5F, -2.6595F, 0.0F, 0.0F, -1.5708F));
 
         PartDefinition blade = sword.addOrReplaceChild("blade", CubeListBuilder.create(), PartPose.offset(0.1F, 0.0F, -5.8167F));
 
@@ -96,6 +99,26 @@ public class SilverChariotAnubisSwordModel extends PsuedoHierarchicalModel {
     private static final ResourceLocation SANDY = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/sandy_silver_chariot.png");
     private static final ResourceLocation TURQUOISE = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/turquoise_silver_chariot.png");
     private static final ResourceLocation YELLOW = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/yellow_silver_chariot.png");
+    private static final ResourceLocation A_GO_GO = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/a_go_go_silver_chariot.png");
+    private static final ResourceLocation ARCADE_A = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/arcade_a_silver_chariot.png");
+    private static final ResourceLocation ARCADE_B = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/arcade_b_silver_chariot.png");
+    private static final ResourceLocation ARCADE_C = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/arcade_c_silver_chariot.png");
+    private static final ResourceLocation ARCADE_D = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/arcade_d_silver_chariot.png");
+    private static final ResourceLocation ARCADE_E = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/arcade_e_silver_chariot.png");
+    private static final ResourceLocation BLACK_A = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/black_a_silver_chariot.png");
+    private static final ResourceLocation BLACK_B = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/black_b_silver_chariot.png");
+    private static final ResourceLocation BLACK_C = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/black_c_silver_chariot.png");
+    private static final ResourceLocation BLACK_D = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/black_d_silver_chariot.png");
+    private static final ResourceLocation BLACK_E = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/black_e_silver_chariot.png");
+    private static final ResourceLocation EOH_A = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/eoh_a_silver_chariot.png");
+    private static final ResourceLocation EOH_B = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/eoh_b_silver_chariot.png");
+    private static final ResourceLocation EOH_C = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/eoh_c_silver_chariot.png");
+    private static final ResourceLocation EOH_D = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/eoh_d_silver_chariot.png");
+    private static final ResourceLocation GIOGIO = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/giogio_silver_chariot.png");
+    private static final ResourceLocation HFTF = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/hftf_silver_chariot.png");
+    private static final ResourceLocation JOJOS_VENTURE = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/jojos_venture_silver_chariot.png");
+    private static final ResourceLocation SFC = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/sfc_silver_chariot.png");
+    private static final ResourceLocation SUSHIRO_TAPESTRY = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/sushiro_tapestry_silver_chariot.png");
     private static final ResourceLocation PHARAOH = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/pharaoh_silver_chariot.png");
     private static final ResourceLocation ANUBIS_CHARIOT = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/anubis_silver_chariot.png");
 
@@ -128,51 +151,51 @@ public class SilverChariotAnubisSwordModel extends PsuedoHierarchicalModel {
     }
 
     public static float getRotateX() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.swordRotateX;
+        return ConfigManager.getClientConfig().silverChariotSettings.swordRotateX;
     }
 
     public static float getRotateY() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.swordRotateY;
+        return ConfigManager.getClientConfig().silverChariotSettings.swordRotateY;
     }
 
     public static float getRotateZ() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.swordRotateZ;
+        return ConfigManager.getClientConfig().silverChariotSettings.swordRotateZ;
     }
 
     public static float getTranslateX() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.swordTranslateX;
+        return ConfigManager.getClientConfig().silverChariotSettings.swordTranslateX;
     }
 
     public static float getTranslateY() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.swordTranslateY;
+        return ConfigManager.getClientConfig().silverChariotSettings.swordTranslateY;
     }
 
     public static float getTranslateZ() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.swordTranslateZ;
+        return ConfigManager.getClientConfig().silverChariotSettings.swordTranslateZ;
     }
 
     public static float getLeftTranslateX() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.leftTranslateX;
+        return ConfigManager.getClientConfig().silverChariotSettings.leftTranslateX;
     }
 
     public static float getLeftTranslateY() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.leftTranslateY;
+        return ConfigManager.getClientConfig().silverChariotSettings.leftTranslateY;
     }
 
     public static float getLeftTranslateZ() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.leftTranslateZ;
+        return ConfigManager.getClientConfig().silverChariotSettings.leftTranslateZ;
     }
 
     public static float getLeftScaleX() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.leftScaleX;
+        return ConfigManager.getClientConfig().silverChariotSettings.leftScaleX;
     }
 
     public static float getLeftScaleY() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.leftScaleY;
+        return ConfigManager.getClientConfig().silverChariotSettings.leftScaleY;
     }
 
     public static float getLeftScaleZ() {
-        return ClientNetworking.getAppropriateConfig().silverChariotSettings.leftScaleZ;
+        return ConfigManager.getClientConfig().silverChariotSettings.leftScaleZ;
     }
 
     public void renderFirstPerson(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, LivingEntity entity, float partialTicks) {

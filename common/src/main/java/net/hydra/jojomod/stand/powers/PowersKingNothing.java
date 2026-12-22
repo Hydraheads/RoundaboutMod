@@ -23,7 +23,6 @@ import net.hydra.jojomod.entity.projectile.GasolineCanEntity;
 import net.hydra.jojomod.entity.projectile.KnifeEntity;
 import net.hydra.jojomod.entity.projectile.MatchEntity;
 import net.hydra.jojomod.entity.stand.FollowingStandEntity;
-import net.hydra.jojomod.entity.stand.KillerQueenEntity;
 import net.hydra.jojomod.entity.stand.KingNothingEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.entity.substand.TrackingCloudEntity;
@@ -40,7 +39,6 @@ import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
-import net.hydra.jojomod.util.config.ClientConfig;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.ChatFormatting;
@@ -116,7 +114,11 @@ public class PowersKingNothing extends NewDashPreset {
             LOADED = 11,
             BANANA = 12,
             CREME = 13,
-            DIAMOND = 14;
+            DIAMOND = 14,
+            THE_WORLD = 15,
+            KING_STEVE = 16,
+            BEACH = 17,
+            SOUL_SAND = 18;
 
     // sounds
     public static final byte
@@ -168,6 +170,11 @@ public class PowersKingNothing extends NewDashPreset {
         VISUAL_INFO.put(CREME, new VisualData(0xe6c8f6, 0xa24ade, 0xc997d4, 0.2f));
         VISUAL_INFO.put(BANANA, new VisualData(0xd7a106, 0x9f5302, 0xead8ae, 0.2f));
         VISUAL_INFO.put(DIAMOND, new VisualData(0x63f5e3, 0x9dffee, 0x63f5e3, 0.2f));
+        VISUAL_INFO.put(THE_WORLD, new VisualData(0xefe22a, 0x56b254, 0xefe22a, 0.2f));
+        VISUAL_INFO.put(KING_STEVE, new VisualData(0xb982df, 0xe959b1, 0xb982df, 0.2f));
+        VISUAL_INFO.put(BEACH, new VisualData(0x79a9cf, 0xd58081, 0xd58081, 0.5f));
+        VISUAL_INFO.put(SOUL_SAND, new VisualData(0x5ae4e8, 0x7cf2f4, 0x5ae4e8, 0.2f));
+
     }
 
     // item tracking sets
@@ -189,7 +196,7 @@ public class PowersKingNothing extends NewDashPreset {
 
     // config stuff
     private boolean hiddenMode = false;
-    private boolean xRayMode = false;
+    private boolean xRayMode = true;
 
     private Item trackedItem = null;
 
@@ -217,15 +224,19 @@ public class PowersKingNothing extends NewDashPreset {
         $$1.add(SPINE);
         $$1.add(SOMETHING);
         $$1.add(CHRISTMAS);
+        $$1.add(THE_WORLD);
         $$1.add(LEGO);
         $$1.add(LOADED);
         $$1.add(CREME);
         $$1.add(BANANA);
         $$1.add(DIAMOND);
+        $$1.add(BEACH);
+        $$1.add(SOUL_SAND);
         $$1.add(NOTE);
         $$1.add(WARDEN);
         $$1.add(SNIFFER);
         $$1.add(RAM);
+        $$1.add(KING_STEVE);
         $$1.add(BETA);
         return $$1;
     }
@@ -245,6 +256,10 @@ public class PowersKingNothing extends NewDashPreset {
             case CREME -> "creme";
             case BANANA -> "banana";
             case DIAMOND -> "diamond";
+            case THE_WORLD -> "the_world";
+            case KING_STEVE -> "king_steve";
+            case BEACH -> "beach";
+            case SOUL_SAND -> "soul_sand";
             default -> "manga";
         };
     }
@@ -487,8 +502,8 @@ public class PowersKingNothing extends NewDashPreset {
             if (normalXIcon) {
                 setSkillIcon(context, x, y, 2, StandIcons.KING_NOTHING_PHASE_ITEM, PowerIndex.SKILL_2_SNEAK);
             }
-            setSkillIcon(context, x, y, 3, StandIcons.KING_NOTHING_FORM_PREDICT, PowerIndex.SKILL_3);
-            setSkillIcon(context, x, y, 4, StandIcons.ANUBIS_RECORD, PowerIndex.NO_CD);
+            setSkillIcon(context, x, y, 3, StandIcons.KING_NOTHING_TRACKING_CONFIG, PowerIndex.NO_CD);
+            setSkillIcon(context, x, y, 4, StandIcons.KING_NOTHING_FORM_PREDICT, PowerIndex.SKILL_3);
         }
         else {
             if (normalZIcon) {
@@ -520,14 +535,20 @@ public class PowersKingNothing extends NewDashPreset {
                 }
             }
             case 3 -> {
-                if ((isHoldingSneak() && (isTrackingItem() || isTrackingMemorizedScent()
-                        || !(hasFormPrediction(getSelf().getMainHandItem()))))) {
+                if ((isHoldingSneak() && (isPhasing() || isTrackingItem() || isTrackingMemorizedScent()))) {
                     return true;
                 }
             }
             case 4 -> {
-                if (isPhasing() || isTrackingItem() || isTrackingMemorizedScent()) {
-                    return true;
+                if (isHoldingSneak()){
+                    if ((isTrackingItem() || isTrackingMemorizedScent()
+                            || !(hasFormPrediction(getSelf().getMainHandItem())))){
+                        return true;
+                    }
+                } else {
+                    if (isPhasing() || isTrackingItem() || isTrackingMemorizedScent()) {
+                        return true;
+                    }
                 }
             }
         }
@@ -584,33 +605,33 @@ public class PowersKingNothing extends NewDashPreset {
                     slot = 3;
                 }
                 case 6 -> {
-                    nameStr = "ability.roundabout.kn_form_predict";
+                    nameStr = "ability.roundabout.kn_tracking_config";
                     instructionStr = "instruction.roundabout.press_skill_crouch";
-                    iconLocation = StandIcons.KING_NOTHING_FORM_PREDICT;
+                    iconLocation = StandIcons.KING_NOTHING_TRACKING_CONFIG;
                     slot = 3;
                 }
                 case 7 -> {
-                    nameStr = "ability.roundabout.kn_sniff";
-                    instructionStr = "instruction.roundabout.press_skill";
-                    iconLocation = StandIcons.STEAL_MEMORIES;
-                    slot = 4;
-                }
-                case 8 -> {
-                    nameStr = "ability.roundabout.kn_tracking_config";
-                    instructionStr = "instruction.roundabout.press_skill_crouch";
-                    iconLocation = StandIcons.ANUBIS_RECORD;
-                    slot = 4;
-                }
-                case 9 -> {
                     nameStr = "ability.roundabout.kn_x_ray_mode";
                     instructionStr = "instruction.roundabout.toggle_in_tracking_config";
-                    iconLocation = StandIcons.BABY_VISION_ON;
+                    iconLocation = StandIcons.KING_NOTHING_XRAY_MODE;
+                    slot = 3;
+                }
+                case 8 -> {
+                    nameStr = "ability.roundabout.kn_hidden_mode";
+                    instructionStr = "instruction.roundabout.toggle_in_tracking_config";
+                    iconLocation = StandIcons.KING_NOTHING_HIDDEN_MODE;
+                    slot = 3;
+                }
+                case 9 -> {
+                    nameStr = "ability.roundabout.kn_sniff";
+                    instructionStr = "instruction.roundabout.press_skill";
+                    iconLocation = StandIcons.KING_NOTHING_SNIFF;
                     slot = 4;
                 }
                 case 10 -> {
-                    nameStr = "ability.roundabout.kn_hidden_mode";
-                    instructionStr = "instruction.roundabout.toggle_in_tracking_config";
-                    iconLocation = StandIcons.STAR_PLATINUM_SCOPE;
+                    nameStr = "ability.roundabout.kn_form_predict";
+                    instructionStr = "instruction.roundabout.press_skill_crouch";
+                    iconLocation = StandIcons.KING_NOTHING_FORM_PREDICT;
                     slot = 4;
                 }
                 default -> canContinue = false;
@@ -646,7 +667,7 @@ public class PowersKingNothing extends NewDashPreset {
         if (key != null) {
             Component specialKey = key.getTranslatedKeyMessage();
             specialKey = fixKey(specialKey);
-            if (ConfigManager.getClientConfig().useOldKeybindIndicator) {
+            if (ConfigManager.getClientConfig().useOldKeybindIndicatorv2) {
                 context.pose().pushPose();
                 context.pose().translate(0f, 0f, 200f);
                 context.drawString(renderer, specialKey, x-1, y+11, 0xffffff, true);
@@ -722,7 +743,7 @@ public class PowersKingNothing extends NewDashPreset {
 
             }
             context.setColor(1f, 1f, 1f, 0.9f);
-            if (!ConfigManager.getClientConfig().useOldKeybindIndicator && buttonType != -1) {
+            if (!ConfigManager.getClientConfig().useOldKeybindIndicatorv2 && buttonType != -1) {
                 int extra = buttonType % 16;
                 int offsetX = ((buttonType - extra) / 16) * 46;
 
@@ -731,7 +752,7 @@ public class PowersKingNothing extends NewDashPreset {
         }
         else {
             context.renderItem(block, x + 1, y + 1);
-            if (!ConfigManager.getClientConfig().useOldKeybindIndicator && buttonType != -1) {
+            if (!ConfigManager.getClientConfig().useOldKeybindIndicatorv2 && buttonType != -1) {
                 int extra = buttonType % 16;
                 int offsetX = ((buttonType - extra) / 16) * 46;
 
@@ -1402,7 +1423,7 @@ public class PowersKingNothing extends NewDashPreset {
         return getSelf() instanceof ServerPlayer SP && SP.level().getGameRules().getBoolean(
                 ModGamerules.ROUNDABOUT_STAND_GRIEFING) && !SP.blockActionRestricted(SP.level(), pos,
                 SP.gameMode.getGameModeForPlayer()) && SP.level().mayInteract(SP, pos) && MainUtil.canInteractWithBlock(
-                SP, pos);
+                SP, pos) && MainUtil.canPlaceOnClaim(SP, pos);
     }
 
     public boolean tryPlaceBlock(BlockItem blockItem, BlockHitResult blockHit, BlockPos bpos, BlockState bstate,
@@ -1530,9 +1551,9 @@ public class PowersKingNothing extends NewDashPreset {
                 case SKILL_1_CROUCH -> tryItemTrack();
                 case SKILL_2_NORMAL -> phaseGrabClient();
                 case SKILL_2_CROUCH -> phaseItemClient();
-                case SKILL_3_CROUCH -> this.tryFormPredict();
+                case SKILL_3_CROUCH -> trySwitchMemorySlot();
                 case SKILL_4_NORMAL -> this.tryMemorize();
-                case SKILL_4_CROUCH -> trySwitchMemorySlot();
+                case SKILL_4_CROUCH -> this.tryFormPredict();
             }
         }
     }
@@ -2346,6 +2367,32 @@ public class PowersKingNothing extends NewDashPreset {
         }
     }
 
+    @Override
+    public void onPowerSwitch() {
+        super.onPowerSwitch();
+        this.dimension = getSelf().level().dimension();
+        switchPowers();
+        if (getSelf() instanceof Player PE) {
+            S2CPacketUtil.sendSimpleByteToClientPacket(PE, PacketDataIndex.KN_SWITCH_POWERS);
+        }
+    }
+
+    public void switchPowers() {
+        if (isPhasing()) {
+            animateStand(StandEntity.IDLE);
+        }
+        this.isOut = false;
+        this.trackedItem = null;
+        this.foundItemYet = false;
+        this.highlightEntities.clear();
+        this.highlightBPosses.clear();
+        this.isTrackingMemorizedScent = false;
+        if (trackingCloud != null) {
+            this.trackingCloud.discard();
+            this.trackingCloud = null;
+        }
+    }
+
     public boolean formPredict() {
         if (!isClient()) {
             ItemStack stack = this.getSelf().getMainHandItem();
@@ -2599,14 +2646,16 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public float getTrackingRange() {
+        boolean isOre = getMemorizedScentType() == TrackingCloudEntity.BLOCK && MainUtil.confirmIsOre(
+                getActiveSlot().getBlock().defaultBlockState());
         float range = switch (getMemorizedScentType()) {
             case TrackingCloudEntity.PLAYER -> ClientNetworking.getAppropriateConfig().kingNothingSettings.playerTrackingRange;
             case TrackingCloudEntity.MOB -> ClientNetworking.getAppropriateConfig().kingNothingSettings.mobTrackingRange;
-            case TrackingCloudEntity.BLOCK -> ClientNetworking.getAppropriateConfig().kingNothingSettings.blockTrackingRange;
+            case TrackingCloudEntity.BLOCK -> ClientNetworking.getAppropriateConfig().kingNothingSettings.blockTrackingRangev2;
             default -> throw new IllegalStateException("Unexpected value: " + getMemorizedScentType());
         };
-        if (isxRayMode()) {
-            range *= ClientNetworking.getAppropriateConfig().kingNothingSettings.xRayRangeReductionPercent / 100;
+        if (isxRayMode() || isOre) {
+            range *= ClientNetworking.getAppropriateConfig().kingNothingSettings.xRayRangeReductionPercentv3 / 100;
         }
         return range;
     }
@@ -2640,20 +2689,22 @@ public class PowersKingNothing extends NewDashPreset {
                         MainUtil.KING_NOTHING_ENTITY_KEYS.get(entityType)).contains(getActiveSlot().getEntityType()));
     }
 
-    @Override
-    public boolean isWip() {
-        return true;
-    }
+    // WE GETTING OUT OF WIP WITH THIS ONE
 
-    @Override
-    public Component ifWipListDev() {
-        return Component.literal("JacobBoxCEO").withStyle(ChatFormatting.DARK_GREEN);
-    }
-
-    @Override
-    public Component ifWipListDevStatus() {
-        return Component.translatable("roundabout.dev_status.active").withStyle(ChatFormatting.DARK_PURPLE);
-    }
+    // @Override
+    // public boolean isWip() {
+    //     return true;
+    // }
+    //
+    // @Override
+    // public Component ifWipListDev() {
+    //     return Component.literal("JacobBoxCEO").withStyle(ChatFormatting.DARK_GREEN);
+    // }
+    //
+    // @Override
+    // public Component ifWipListDevStatus() {
+    //     return Component.translatable("roundabout.dev_status.active").withStyle(ChatFormatting.DARK_PURPLE);
+    // }
 
     // color 1 = ~~primary~~ main particle color
     // color 2 = ~~secondary~~ specialized particle color

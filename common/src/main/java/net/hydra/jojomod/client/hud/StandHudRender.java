@@ -462,7 +462,6 @@ public class StandHudRender {
 
         StandUser standUser = ((StandUser) playerEntity);
 
-
         int l;
         int k;
         l = scaledHeight - 32 + 3;
@@ -479,19 +478,6 @@ public class StandHudRender {
             bleh+=5;
             context.blit(StandIcons.JOJO_ICONS_2, x, l, 0, bleh, blt2, 5);
         }
-
-//        int u = 182;
-//        k = scaledWidth / 2 - 5;
-//        l = scaledHeight - 31 - 8;
-
-        //context.blit(StandIcons.JOJO_ICONS_2, k, l, u, 40, 9, 11);
-
-        /*if (st >= sc) {
-            context.blit(StandIcons.JOJO_ICONS_2, k, l, u, 0, 9, 9);
-        } else {
-            context.blit(StandIcons.JOJO_ICONS_2, k, l, u, 0, 9, 9);
-        }*/
-
 
     }
 
@@ -918,6 +904,38 @@ public class StandHudRender {
                 $$0.blit(GUI_ICONS_LOCATION, $$7, $$5, 0, 69, $$4, 5);
             }
         }
+
+    }
+
+    public static void renderBadCompanyHud(GuiGraphics context, Minecraft client, int scaledWidth, int scaledHeight,
+                                       int x, double value, double max, ResourceLocation file, int bx, int by, int color, PowersBadCompany standPowers) {
+        renderNumberHUD(context, client, scaledWidth, scaledHeight, x, value, max, file, bx, by, color);
+
+        int k = scaledWidth/2 - 32;
+        int l = scaledHeight - 80;
+
+        if (standPowers.killedPlanes > 0) {
+            context.blit(StandIcons.JOJO_ICONS_3, k, l, 198, 2, 14, 9);
+            context.blit(StandIcons.JOJO_ICONS_3, k+15, l-2, 214, 0, 3, 11);
+
+            int perc = Math.round(standPowers.getPercRegenPlane() * 11);
+            context.blit(StandIcons.JOJO_ICONS_3, k+15, l-2 + (11-perc), 217, 11-perc, 3, perc);
+        }
+        if (standPowers.killedTanks > 0) {
+            context.blit(StandIcons.JOJO_ICONS_3, k + 20, l, 198, 11, 14, 9);
+            context.blit(StandIcons.JOJO_ICONS_3, k+15+ 20, l-2, 214, 0, 3, 11);
+
+            int perc = Math.round(standPowers.getPercRegenTank() * 11);
+            context.blit(StandIcons.JOJO_ICONS_3, k+15+ 20, l-2 + (11-perc), 217, 11-perc, 3, perc);
+        }
+        if (standPowers.killedInfantryMen > 0) {
+            context.blit(StandIcons.JOJO_ICONS_3, k + 40, l, 198, 20, 14, 9);
+            context.blit(StandIcons.JOJO_ICONS_3, k+15+ 40, l-2, 214, 0, 3, 11);
+
+            int perc = Math.round(standPowers.getPercRegenInfantry() * 11);
+            context.blit(StandIcons.JOJO_ICONS_3, k+15+ 40, l-2 + (11-perc), 217, 11-perc, 3, perc);
+        }
+
 
     }
 

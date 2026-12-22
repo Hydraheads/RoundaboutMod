@@ -6,6 +6,8 @@ import net.hydra.jojomod.client.ClientClass;
 import net.hydra.jojomod.networking.ForgeNetworkHandler;
 import net.hydra.jojomod.networking.ForgeJJFNetwork;
 import net.hydra.jojomod.registry.*;
+import net.hydra.jojomod.util.compat.MODS;
+import net.hydra.jojomod.util.compat.ModsAccess;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.hydra.jojomod.worldgen.AutumnLeavesDecorator;
 import net.hydra.jojomod.worldgen.ModTreeDecorators;
@@ -87,6 +89,7 @@ public class RoundaboutModForge {
         bus.addListener(this::loadComplete);
         MinecraftForge.EVENT_BUS.addListener(this::entityLifeCycle);
 
+        ModsAccess.setModListAcessor(new ModListForge());
 
         Roundabout.LOGGER.info("Hello Forge world!");
         Roundabout.init(true);

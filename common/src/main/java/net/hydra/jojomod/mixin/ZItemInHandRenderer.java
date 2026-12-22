@@ -286,8 +286,15 @@ public abstract class ZItemInHandRenderer {
             }
         }
 
+        if (standUser.roundabout$getStandPowers() instanceof PowersCatchTheRainbow) {
+            if (!((PowersCatchTheRainbow)standUser.roundabout$getStandPowers()).HasOffHand && interactionHand == InteractionHand.OFF_HAND){
+                ci.cancel();
+                return;
+            }
+        }
+
         if (standUser.roundabout$getStandPowers() instanceof PowersSilverChariot PSC) {
-            if (PowerTypes.hasStandActive(abstractClientPlayer) && PSC.hasHandsOut()) {
+            if (PowerTypes.hasStandActive(abstractClientPlayer) && (PSC.hasHandsOut() || PSC.getArmSummonActive())) {
                 ci.cancel();
                 return;
             }
@@ -450,7 +457,8 @@ public abstract class ZItemInHandRenderer {
                 int q = bl2 ? 1 : -1;
                 if ((itemStack.getUseAnimation() == UseAnim.SPEAR &&
                         (itemStack.is(ModItems.KNIFE) || itemStack.is(ModItems.KNIFE_BUNDLE)
-                                || itemStack.is(ModItems.MATCH) || itemStack.is(ModItems.MATCH_BUNDLE))) || itemStack.getItem() instanceof GlaiveItem) {
+                                || itemStack.is(ModItems.MATCH) || itemStack.is(ModItems.MATCH_BUNDLE)))
+                        || itemStack.getItem() instanceof GlaiveItem || itemStack.is(ModItems.BANANA_PEEL)) {
 
                     float knifeTime = 10f;
                     if (itemStack.is(ModItems.KNIFE) || itemStack.is(ModItems.MATCH)) {

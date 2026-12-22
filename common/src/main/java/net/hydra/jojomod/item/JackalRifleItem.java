@@ -2,7 +2,9 @@ package net.hydra.jojomod.item;
 
 import net.hydra.jojomod.entity.projectile.RoundaboutBulletEntity;
 import net.hydra.jojomod.event.index.SoundIndex;
+import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
+import net.hydra.jojomod.stand.powers.PowersSexPistols;
 import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,9 +25,10 @@ public class JackalRifleItem extends FirearmItem implements Vanishable {
 
     @Override
     public Item getAmmoItem() { return ModItems.SNIPER_AMMO; }
-
     @Override
-    public int getReloadCooldown() { return 20; }
+    public int getReloadCooldown(Player player) {
+            return 20;
+    }
 
     @Override
     public byte getReloadSound() { return SoundIndex.SNIPER_RELOAD; }

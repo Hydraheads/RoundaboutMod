@@ -79,6 +79,7 @@ public class ModEntities {
     public static EntityType<TrackingCloudEntity> TRACKING_CLOUD;
     public static EntityType<CinderellaEntity> CINDERELLA;
     public static EntityType<CaliforniaKingBedEntity> CALIFORNIA_KING_BED;
+    public static EntityType<OzonBabyEntity> OZON_BABY;
     public static EntityType<PlanetWavesEntity> PLANET_WAVES;
     public static EntityType<PlanetWavesSpartaEntity> PLANET_WAVES_SPARTA;
     public static EntityType<PlanetWavesCosmicEntity> PLANET_WAVES_COSMIC;
@@ -147,6 +148,7 @@ public class ModEntities {
     public static EntityType<SpinThrownItemEntity> SPIN_THROWN_ITEM;
     public static EntityType<CarvedBallEntity> CARVED_BALL;
     public static EntityType<AirLensEntity> AIR_LENS;
+    public static EntityType<SpinDashVibrationEntity> SPIN_DASH_VIBRATION;
     public static EntityType<RoundaboutBulletEntity> ROUNDABOUT_BULLET_ENTITY;
     public static EntityType<BadCompanyBulletEntity> BAD_COMPANY_BULLET_ENTITY;
     public static EntityType<BadCompanyTankMisselEntity> BAD_COMPANY_TANK_MISSEL_ENTITY;
@@ -187,6 +189,7 @@ public class ModEntities {
 
     public static EntityType<GasolineSplatterEntity> GASOLINE_SPLATTER;
     public static EntityType<BloodSplatterEntity> BLOOD_SPLATTER;
+    public static EntityType<BananaPeelEntity> BANANA_PEEL;
 
     public static EntityType<StandArrowEntity> STAND_ARROW;
     public static EntityType<IronBallEntity> IRON_BALL;
@@ -261,6 +264,7 @@ public class ModEntities {
     public static EntityType<FallenCreeper> FALLEN_CREEPER;
     public static EntityType<BCSoldier> BAD_COMPANY_SOLDIER;
     public static EntityType<BCTank> BAD_COMPANY_TANK;
+    public static EntityType<BCPlane> BAD_COMPANY_PLANE;
     public static EntityType<DNACreationEntity> DNA_CREATION_SPAWNER;
 
 
@@ -288,6 +292,7 @@ public class ModEntities {
     public static final ResourceLocation KNIFE_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/entity/projectile/thrown_knife.png");
     public static final ResourceLocation RATT_DART_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/entity/projectile/ratt_dart.png");
     public static final ResourceLocation GASOLINE_CAN_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/entity/projectile/thrown_gasoline_can.png");
+    public static final ResourceLocation BANANA_PEEL_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/entity/projectile/banana_peel.png");
 
     public static final ResourceLocation ROAD_ROLLER_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/entity/road_roller.png");
     public static final ResourceLocation ROAD_ROLLER_TEXTURE_CRACKED_MEDIUM = new ResourceLocation(Roundabout.MOD_ID,"textures/entity/road_roller_cracked_medium.png");

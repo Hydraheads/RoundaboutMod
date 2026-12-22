@@ -10,6 +10,7 @@ import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.access.IPlayerModel;
 import net.hydra.jojomod.access.IPlayerRenderer;
 import net.hydra.jojomod.client.ClientUtil;
+import net.hydra.jojomod.client.GoldenRatioClient;
 import net.hydra.jojomod.client.ModStrayModels;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.models.PsuedoHierarchicalModel;
@@ -18,11 +19,7 @@ import net.hydra.jojomod.client.models.layers.anubis.AnubisLayer;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.*;
-import net.hydra.jojomod.stand.powers.Powers20thCenturyBoy;
-import net.hydra.jojomod.stand.powers.PowersMandom;
-import net.hydra.jojomod.stand.powers.PowersTusk;
-import net.hydra.jojomod.stand.powers.PowersWhiteAlbum;
-import net.hydra.jojomod.stand.powers.PowersOasis;
+import net.hydra.jojomod.stand.powers.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.client.model.HumanoidModel;
@@ -193,6 +190,23 @@ public class FirstPersonArmsModel<T extends Entity> extends PsuedoHierarchicalMo
 
                 boolean renderLeft = true;
                 boolean renderRight = true;
+
+                if (standUser.roundabout$getStandPowers() instanceof PowersCatchTheRainbow PCR) {
+                    if (mainHandRight) {
+                        renderLeft = PCR.HasOffHand;
+                    } else {
+                        renderRight = PCR.HasOffHand;
+                    }
+                }
+                if (standUser.roundabout$getStandPowers() instanceof PowersGreenDay PGD) {
+                    if (mainHandRight) {
+                        renderRight = PGD.HasMainArm;
+                        renderLeft = PGD.HasOffHand;
+                    } else {
+                        renderRight = PGD.HasOffHand;
+                        renderLeft = PGD.HasMainArm;
+                    }
+                }
 
                 if (standUser.roundabout$getStandPowers() instanceof PowersTusk PT && PowerTypes.isUsingStand(player) && !player.isUsingItem()) {
                     if (!PT.renderBothArms()) {
@@ -385,6 +399,27 @@ public class FirstPersonArmsModel<T extends Entity> extends PsuedoHierarchicalMo
                             ModStrayModels.TUSK_NAIL.firstPersonTuskNail(player, partialTicks, poseStack, bufferSource, light, 5,rh ? 5 : 10);
                         }
 
+                        poseStack.popPose();
+                    }
+                }
+
+                // spin golden ratio on hand renderer
+                if (player.getUseItem().getItem() instanceof SteelBallItem && GoldenRatioClient.shouldRenderHand()) {
+                    boolean slim = rightSleeve != null && ((IPlayerModel) plm).roundabout$getSlim();
+                    if (renderRight) {
+                        poseStack.pushPose();
+                        this.transform.translateAndRotate(poseStack);
+                        this.rform.translateAndRotate(poseStack);
+                        this.right_arm.translateAndRotate(poseStack);
+                        GoldenRatioClient.renderOnArm(player, poseStack, bufferSource, partialTicks, true, slim);
+                        poseStack.popPose();
+                    }
+                    if (renderLeft) {
+                        poseStack.pushPose();
+                        this.transform.translateAndRotate(poseStack);
+                        this.lform.translateAndRotate(poseStack);
+                        this.left_arm.translateAndRotate(poseStack);
+                        GoldenRatioClient.renderOnArm(player, poseStack, bufferSource, partialTicks, false, slim);
                         poseStack.popPose();
                     }
                 }

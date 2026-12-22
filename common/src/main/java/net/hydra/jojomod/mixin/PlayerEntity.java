@@ -304,6 +304,20 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
     }
 
 
+    @Inject(
+            method = "getDimensions(Lnet/minecraft/world/entity/Pose;)Lnet/minecraft/world/entity/EntityDimensions;",
+            at = @At("HEAD"),
+            cancellable = true, require = 0
+    )
+    public EntityDimensions rdbt$getDimensions(Pose pose, CallbackInfoReturnable<EntityDimensions> cir){
+        if (((StandUser)this).roundabout$getStandPowers() != null && ((StandUser)this).roundabout$getStandPowers().changingEntityDimensions(pose)) {
+            EntityDimensions dimen = ((StandUser)this).roundabout$getStandPowers().getEntityDimensions(pose);
+            if (dimen != null) { cir.setReturnValue(dimen); }
+        }
+
+        return null;
+    }
+
     //0.00392156862
     @Unique
     private static final float rdbt$hairColorX =245f/255f;
@@ -1880,7 +1894,11 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
                 mspeed= powers.getSwordMiningSpeed()/4;
             }
         } else {
-            mspeed= powers.getPickMiningSpeed()*3;
+            if ($$0.is(Blocks.NETHERRACK)){
+                mspeed= powers.getPickMiningSpeed();
+            } else {
+                mspeed= powers.getPickMiningSpeed()*3;
+            }
         }
 
         if (this.isEyeInFluid(FluidTags.WATER) && !EnchantmentHelper.hasAquaAffinity(this)) {
@@ -2333,7 +2351,7 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
     @Unique
     private boolean roundabout$SilverChariotForceLeftArm() {
         StandUser SU = (StandUser) this;
-        if (SU.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.hasStandActive(this) && PSC.hasHandsOut() && SilverChariotEntity.isPart5Skin(SU.roundabout$getStandSkin())) {
+        if (SU.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.hasStandActive(this) && (PSC.hasHandsOut() || PSC.getArmSummonActive()) && SilverChariotEntity.isPart5Skin(SU.roundabout$getStandSkin())) {
             return true;
         }
         return false;

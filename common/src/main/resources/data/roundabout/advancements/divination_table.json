@@ -1,0 +1,26 @@
+{
+  "criteria": {
+    "has_meteorite_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "roundabout:meteorite_ingot"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_meteorite_ingot"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "roundabout:divination_table"
+    ]
+  }
+}

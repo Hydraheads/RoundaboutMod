@@ -125,7 +125,15 @@ public class PowersD4C extends NewPunchingStand {
     public static final byte D4C_CLONE = 114;
 
 
+    public static final byte WANDER = 0;
     public static final byte FARMING = 1;
+    public static final byte BUILDING = 2;
+    public static final byte MINING = 3;
+    public static final byte HUNTING_ANIMALS = 4;
+    public static final byte HUNTING_MONSTERS = 5;
+    public static final byte HUNTING_PLAYERS = 6;
+    public static final byte IDLE = 7;
+    public static final byte FOLLOW = 8;
 
     @Override
     public float getSoundPitchFromByte(byte soundChoice){
@@ -618,7 +626,9 @@ public class PowersD4C extends NewPunchingStand {
     public boolean highlightsEntity(Entity ent,Player player){
         if (isInSelectionMode) {
             if (cloneInStore != null && ent != null && cloneInStore.getUUID().equals(ent.getUUID())) {
-                return true;
+                if (!isInBlockMode) {
+                    return true;
+                }
             }
             if (ent instanceof D4CCloneEntity drc && selectedClones != null && selectedClones.contains(drc)){
                 return true;
@@ -634,7 +644,8 @@ public class PowersD4C extends NewPunchingStand {
     public int highlightsEntityColor(Entity ent, Player player){
         if (isInSelectionMode && ent instanceof D4CCloneEntity dcent) {
             if (selectedClones != null && selectedClones.contains(dcent)){
-                if (cloneInStore != null && cloneInStore.getUUID().equals(ent.getUUID())) {
+                if (cloneInStore != null && cloneInStore.getUUID().equals(ent.getUUID()) &&
+                !isInBlockMode) {
                     return 16449791;
                 } else {
                     return 65400;
@@ -1271,7 +1282,7 @@ public class PowersD4C extends NewPunchingStand {
         }
         IPlayerEntity pl = ((IPlayerEntity) original);
         ItemStack visage = pl.roundabout$getMaskSlot();
-        copy.setVisage(visage);
+        copy.setVisage(visage.copy());
         copy.setPlayer(original);
         if (Math.random() < ClientNetworking.getAppropriateConfig().d4cSettings.chanceForFatClone){
            copy.roundabout$setWidthFactor((byte) (Math.random() * 10 + 1));
@@ -1903,9 +1914,20 @@ public class PowersD4C extends NewPunchingStand {
     public byte storedTask = 0;
 
     public boolean sendTaskToServer(byte tas){
-        if (altStartBlockPos != null && altEndBlockPos != null && selectedClones != null
+        boolean needsZone = (tas == MINING || tas == FARMING || tas == BUILDING || tas == HUNTING_MONSTERS ||
+                tas == HUNTING_ANIMALS || tas == HUNTING_PLAYERS);
+        if (needsZone && (altStartBlockPos == null || altEndBlockPos == null)){
+            //mesage
+            if (self instanceof Player pp){
+                pp.displayClientMessage(Component.translatable("text.roundabout.d4c.reject").withStyle(ChatFormatting.RED), true);
+            }
+            return false;
+        }
+        if ( selectedClones != null
         && !selectedClones.isEmpty()) {
-            C2SPacketUtil.d4cTaskDefine(altStartBlockPos, altEndBlockPos, tas);
+            if (needsZone) {
+                C2SPacketUtil.d4cTaskDefine(altStartBlockPos, altEndBlockPos, tas);
+            }
             for (D4CCloneEntity value : selectedClones) {
                 C2SPacketUtil.intToServerPacket(PacketDataIndex.D4C_ORDER_MINION,
                         value.getId());
@@ -1920,16 +1942,21 @@ public class PowersD4C extends NewPunchingStand {
         return false;
     }
     public void receiveTaskFromServer(BlockPos start, BlockPos end, byte taskType){
+
         altStartBlockPos = start;
         altEndBlockPos = end;
         storedTask = taskType;
-        Roundabout.LOGGER.info(""+taskType);
     }
     public void taskMinion(D4CCloneEntity d4CCloneEntity){
-        Roundabout.LOGGER.info("yeah this works");
-        d4CCloneEntity.altStartBlockPos = altStartBlockPos;
-        d4CCloneEntity.altEndBlockPos = altEndBlockPos;
-        d4CCloneEntity.storedTask = storedTask;
+        if ((MainUtil.getIsGamemodeApproriateForGrief(self) &&
+                !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims)
+        || (storedTask != FARMING && storedTask != MINING && storedTask != BUILDING)) {
+            ((StandUser)d4CCloneEntity).roundabout$deeplyRemoveAttackTarget();
+            d4CCloneEntity.resetBuildTask();
+            d4CCloneEntity.altStartBlockPos = altStartBlockPos;
+            d4CCloneEntity.altEndBlockPos = altEndBlockPos;
+            d4CCloneEntity.storedTask = storedTask;
+        }
     }
 
 
@@ -2022,7 +2049,7 @@ public class PowersD4C extends NewPunchingStand {
     public void worldMergingClient(){
 
         if (isInSelectionMode){
-            sendTaskToServer(FARMING);
+            ClientUtil.openMinion();
             return;
         }
         if (PowerTypes.isInD4CWorld(self)){

@@ -27,8 +27,10 @@ import net.hydra.jojomod.event.powers.StandPowers;
 
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.visagedata.VisageData;
+import net.hydra.jojomod.item.JackalRifleItem;
 import net.hydra.jojomod.item.MaskItem;
 import net.hydra.jojomod.item.MaxStandDiscItem;
+import net.hydra.jojomod.item.TommyGunItem;
 import net.hydra.jojomod.particles.ColorParticleOptions;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
@@ -161,10 +163,10 @@ public class PowersGreenDay extends NewPunchingStand {
     @Override
     public boolean isAttackIneptVisually(byte activeP, int slot) {
         if(slot == 1){
-            return ((this.self.isCrouching() || isHoldingSneak()) && HasMainArm);
+            return ((this.self.isCrouching() || isHoldingSneak()) && HasMainArm && canExecuteMoveWithLevel(4));
         }
         if(slot == 2){
-            return ((this.self.isCrouching() || isHoldingSneak()) && HasOffHand);
+            return ((this.self.isCrouching() || isHoldingSneak()) && HasOffHand && canExecuteMoveWithLevel(3));
         }
         return super.isAttackIneptVisually(activeP, slot);
     }
@@ -220,8 +222,7 @@ public class PowersGreenDay extends NewPunchingStand {
             setSkillIcon(context, x, y, 2, StandIcons.LOCKED, PowerIndex.NO_CD, true);
         }
 
-
-        if (isHoldingSneak())
+         if (isHoldingSneak())
             if (canExecuteMoveWithLevel(2)) {
                 setSkillIcon(context, x, y, 3, StandIcons.GREEN_DAY_MOLD_LEAP, PowerIndex.GLOBAL_DASH);
             } else {
@@ -235,11 +236,14 @@ public class PowersGreenDay extends NewPunchingStand {
             } else {
                 setSkillIcon(context, x, y, 3, StandIcons.LOCKED, PowerIndex.SKILL_EXTRA,true);
             }
-        else
-            setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
-        if (canVault() ) {
-            setSkillIcon(context, x, y, 3, StandIcons.GREEN_DAY_VAULT, PowerIndex.GLOBAL_DASH);
+        else{
+            if (canVault() ) {
+                setSkillIcon(context, x, y, 3, StandIcons.GREEN_DAY_VAULT, PowerIndex.GLOBAL_DASH);
+            } else {
+                setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
+            }
         }
+
         if (isHoldingSneak())
             if (canExecuteMoveWithLevel(4)) {
                 setSkillIcon(context, x, y, 1, StandIcons.GREEN_DAY_ARM_RETURN_RIGHT, PowerIndex.SKILL_1_SNEAK);
@@ -1902,7 +1906,9 @@ public class PowersGreenDay extends NewPunchingStand {
             NIMROD = 10,
             SAVIOURS = 11,
             MOUTH = 12,
-            BETA = 13;
+            BETA = 13,
+            CACTUS = 14,
+            LOCACACA = 15;
 
     public static final HashMap<Byte, Integer> MOLD_COLOR_MAP = new HashMap<>();
     public static final HashMap<Byte, Integer> MOLD_DUST_COLOR_MAP = new HashMap<>();
@@ -1949,6 +1955,10 @@ public class PowersGreenDay extends NewPunchingStand {
         MOLD_DUST_COLOR_MAP.put(MOUTH, 0xebb7373);
         MOLD_COLOR_MAP.put(SILENCE, 0x29dfeb);
         MOLD_DUST_COLOR_MAP.put(SILENCE, 0x29dfeb);
+        MOLD_COLOR_MAP.put(CACTUS, 0xd27088);
+        MOLD_DUST_COLOR_MAP.put(CACTUS, 0xd27088);
+        MOLD_COLOR_MAP.put(LOCACACA, 0x942222);
+        MOLD_DUST_COLOR_MAP.put(LOCACACA, 0x942222);
     }
 
     @Override
@@ -1984,6 +1994,12 @@ public class PowersGreenDay extends NewPunchingStand {
         } else if (skinId == GreenDayEntity.BETA) {
             return Component.translatable("skins.roundabout.green_day.beta");
         }
+        else if (skinId == GreenDayEntity.CACTUS) {
+            return Component.translatable("skins.roundabout.green_day.cactus");
+        }
+        else if (skinId == GreenDayEntity.LOCACACA) {
+            return Component.translatable("skins.roundabout.green_day.locacaca");
+        }
 
         return Component.translatable(  "skins.roundabout.green_day.part_five_green_day");
     }
@@ -1997,28 +2013,26 @@ public class PowersGreenDay extends NewPunchingStand {
             byte Level = ((IPlayerEntity)PE).roundabout$getStandLevel();
             ItemStack goldDisc = ((StandUser)PE).roundabout$getStandDisc();
             boolean bypass = PE.isCreative() || (!goldDisc.isEmpty() && goldDisc.getItem() instanceof MaxStandDiscItem);
-            if (Level > 1 || bypass){
+            if (Level >= 2 || bypass){
                 $$1.add(SAVIOURS);
 
-            } if (Level > 2 || bypass){
+            } if (Level >= 3 || bypass){
                 $$1.add(NIMROD);
 
-            } if (Level > 3 || bypass){
+            } if (Level >= 4 || bypass){
                 $$1.add(TF_CENTURY);
                 $$1.add(GORGONZOLA);
+                $$1.add(CACTUS);
+                $$1.add(LOCACACA);
 
-            } if (Level > 4 || bypass){
+            } if (Level >= 5 || bypass){
                 $$1.add(AMERICAN_IDIOT);
                 $$1.add(MOUTH);
-
-            } if (Level > 5 || bypass){
-
-
-            } if (Level > 6 || bypass){
                 $$1.add(BETA);
-            } if (((IPlayerEntity)PE).roundabout$getUnlockedBonusSkin() || bypass){
-                $$1.add(SILENCE);
-                ;
+
+            }
+            if (((IPlayerEntity)PE).roundabout$getUnlockedBonusSkin() || bypass){
+                $$1.add(SILENCE);;
             }
         }
         return $$1;
@@ -2056,5 +2070,14 @@ public class PowersGreenDay extends NewPunchingStand {
     @Override
     public int getMiningLevel() {
         return ClientNetworking.getAppropriateConfig().greenDaySettings.getMiningTierGreenDay;
+    }
+
+    @Override
+    public boolean interceptAllInteractions(){
+        if (!HasOffHand &&
+                (this.self.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof TommyGunItem || this.self.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof JackalRifleItem)) {
+            return true;
+        }
+        return false;
     }
 }

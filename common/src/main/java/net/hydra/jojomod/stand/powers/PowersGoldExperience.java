@@ -27,6 +27,9 @@ import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
+import net.hydra.jojomod.event.powers.visagedata.voicedata.GiornoVoice;
+import net.hydra.jojomod.event.powers.visagedata.voicedata.JotaroVoice;
+import net.hydra.jojomod.event.powers.visagedata.voicedata.KiraPartFourVoice;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.access.IGEProjectile;
 import net.hydra.jojomod.particles.GESkinCrackParticleOptions;
@@ -59,6 +62,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -81,6 +85,7 @@ import net.minecraft.world.entity.projectile.*;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.DirectionalPlaceContext;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
@@ -110,8 +115,8 @@ public class PowersGoldExperience extends BlockGrabPreset {
             ITEM_THROW = 60,
             TREE = 61,
             LIFE_SENSOR = 63,
-            HEAL_CHARGE = 64,
-            REQUIEM = 90;
+            HEAL_CHARGE = 64;
+    public static final byte REQUIEM = 90;
 
     // move bytes found in other moves
     public static final byte ITEM_IMBUE = 62;
@@ -216,7 +221,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
         if (activePower == REQUIEM) {
             return !source.is(DamageTypes.GENERIC_KILL);
         }
-        if (this.getSelf().getHealth() < 6.0F) {
+        if (this.getSelf().getHealth() < 6.0F && source.getEntity() != this.getSelf()) {
             grantResolve(ResolveSource.LOW_HEALTH, ResolveSource.LOW_HEALTH.amount);
         }
 
@@ -259,6 +264,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
     };
     protected int getLifePunchCooldown() {
         return geConfig().goldExperienceCooldownLifePunch;
+    };
+    protected int getLifePunchCancelCooldown() {
+        return geConfig().goldExperienceCooldownLifePunchCancel;
     };
     protected int getVineCooldown() {
         return geConfig().goldExperienceCooldownVine;
@@ -305,7 +313,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
     }
     @Override
     public float getBarrageDamageMob(){
-        return levelupDamageMod(multiplyPowerByStandConfigMobs(14));
+        return levelupDamageMod(multiplyPowerByStandConfigMobs(16));
     }
     public float getBrambleDamage(Entity entity){
         if (this.getReducedDamage(entity)){
@@ -422,7 +430,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     // for ground barrage thorns
     private int groundBarrageTicks = 0;
+    private Vec3 groundBarrageDir = null;
     private boolean isGroundBarraging = false;
+    private static final double THORN_MAX_TURN_RADIUS = 4.0;
     public boolean isGroundBarraging() {
         return this.isGroundBarraging && this.getActivePower() == PowerIndex.BARRAGE && this.getAttackTimeDuring() >= 0;
     }
@@ -468,8 +478,14 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     @Override
     public void onStandSwitch() {
-        if (!this.self.level().isClientSide() && standArrow != null && !standArrow.isEmpty()) {
-            giveStandArrowBack();
+        if (!this.self.level().isClientSide()) {
+            if (this.activeImbuedItemId != null) {
+                clearPreviousImbuedItem(this.activeImbuedItemId);
+                this.activeImbuedItemId = null;
+            }
+            if (standArrow != null && !standArrow.isEmpty()) {
+                giveStandArrowBack();
+            }
         }
         super.onStandSwitch();
     }
@@ -674,7 +690,8 @@ public class PowersGoldExperience extends BlockGrabPreset {
                         BlockPos pos = data.pos();
                         if (serverLevel.getBlockState(pos).canBeReplaced()
                                 && !serverLevel.getBlockState(pos).is(ModBlocks.GE_BUSH)
-                                && bushState.canSurvive(serverLevel, pos)) {
+                                && bushState.canSurvive(serverLevel, pos)
+                                && MainUtil.canGriefBlockAt((Player) this.self, pos)) {
                             serverLevel.setBlock(pos, bushState, 3);
                             if (serverLevel.getBlockEntity(pos) instanceof GEBushBlockEntity bushBE) {
                                 bushBE.setOwner(this.getSelf().getUUID());
@@ -933,11 +950,6 @@ public class PowersGoldExperience extends BlockGrabPreset {
             }
             return false;
         }
-        if (!isClient()) {
-            if (move != LIFE_PUNCH) {
-                this.stopSoundsIfNearby(IMPALE_NOISE, 100, true);
-            }
-        }
         return super.setPowerOther(move, lastMove);
     }
 
@@ -1084,8 +1096,11 @@ public class PowersGoldExperience extends BlockGrabPreset {
     @Override
     public boolean setPowerNone() {
         this.groundBarrageTicks = 0;
+        this.groundBarrageDir = null;
         this.isGroundBarraging = false;
         this.holdDownHeal = false;
+        this.healOthers = false;
+        this.healTargetId = -1;
         return super.setPowerNone();
     }
 
@@ -1127,7 +1142,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     // item interactions (lifeform creation) start
 
-    private static Vec3 getRevertBoost(Level level, Vec3 pos, LivingEntity entity, LivingEntity owner, double speed) {
+    private static void getRevertBoost(Projectile projectile, Level level, Vec3 pos, LivingEntity entity, LivingEntity owner, float speed) {
+        projectile.setPos(pos.x, pos.y, pos.z);
+
         double range = 10.0;
         AABB box = new AABB(pos, pos).inflate(range);
         LivingEntity closest = null;
@@ -1139,7 +1156,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                     || PowerTypes.isInADifferentExistence(candidate, owner)) {
                 continue;
             }
-            double distSq = candidate.distanceToSqr(pos);
+            double distSq = candidate.getBoundingBox().getCenter().distanceToSqr(pos);
             if (distSq < closestDistSq) {
                 closestDistSq = distSq;
                 closest = candidate;
@@ -1147,18 +1164,24 @@ public class PowersGoldExperience extends BlockGrabPreset {
         }
 
         if (closest != null) {
-            Vec3 targetPos = closest.position().add(0, closest.getBbHeight() * 0.5, 0);
-            Vec3 dir = targetPos.subtract(pos);
-            if (dir.lengthSqr() > 1.0E-4) {
-                return dir.normalize().scale(speed).add(0, 0.08, 0);
+            Vec3 targetCenter = closest.getBoundingBox().getCenter();
+            Vec3 diff = targetCenter.subtract(pos);
+            double horizDist = Math.hypot(diff.x, diff.z);
+
+            if (diff.lengthSqr() > 1.0E-5) {
+                double arcLift = horizDist > 2.0 ? Math.min(0.30, (horizDist - 2.0) * 0.035) : 0.0;
+                Vec3 aim = diff.normalize().add(0, arcLift, 0);
+                projectile.shoot(aim.x, aim.y, aim.z, speed, 0.0F);
+                return;
             }
         }
-        return new Vec3(0, -0.1, 0);
+
+        projectile.setDeltaMovement(0, -0.1, 0);
     }
 
     public static void handleLifeformRevertItem(LivingEntity entity, GELifeform lifeform, ItemStack sourceStack) {
         Level level = entity.level();
-        Vec3 pos = entity.position().add(0, 0.25, 0);
+        Vec3 pos = new Vec3(entity.getX(), entity.getY() + Math.max(0.35, entity.getBbHeight() * 0.5), entity.getZ());
         LivingEntity creator = lifeform.getCreator();
         LivingEntity owner = creator != null ? creator : entity;
         BlockPos blockPos = entity.blockPosition();
@@ -1174,32 +1197,28 @@ public class PowersGoldExperience extends BlockGrabPreset {
             return;
         } else if (sourceStack.getItem() instanceof ThrowablePotionItem) {
             ThrownPotion potion = new ThrownPotion(level, owner);
-            potion.setPos(pos);
             potion.setItem(sourceStack.copy());
-            potion.setDeltaMovement(getRevertBoost(level, pos, entity, owner, 0.55));
+            getRevertBoost(potion, level, pos, entity, owner, 0.65F);
             level.addFreshEntity(potion);
             return;
         } else if (sourceStack.getItem() instanceof SnowballItem) {
             Snowball snowball = new Snowball(level, owner);
-            snowball.setPos(pos);
             snowball.setItem(sourceStack.copy());
-            snowball.setDeltaMovement(getRevertBoost(level, pos, entity, owner, 0.65));
+            getRevertBoost(snowball, level, pos, entity, owner, 0.75F);
             level.addFreshEntity(snowball);
             return;
         } else if (sourceStack.is(ModItems.KNIFE)) {
             KnifeEntity knife = new KnifeEntity(level, owner, sourceStack.copy());
-            knife.setPos(pos);
-            knife.setDeltaMovement(getRevertBoost(level, pos, entity, owner, 0.75));
+            getRevertBoost(knife, level, pos, entity, owner, 0.85F);
             level.addFreshEntity(knife);
             return;
         } else if (sourceStack.is(ModItems.KNIFE_BUNDLE)) {
-            Vec3 baseBoost = getRevertBoost(level, pos, entity, owner, 0.75);
             PowersGoldExperience gePowers = ((StandUser) owner).roundabout$getStandPowers() instanceof PowersGoldExperience ge ? ge : null;
 
             for (int i = 0; i < 4; i++) {
                 KnifeEntity knife = new KnifeEntity(level, owner, sourceStack.copy());
-                knife.setPos(pos);
-                knife.setDeltaMovement(baseBoost.add(
+                getRevertBoost(knife, level, pos, entity, owner, 0.85F);
+                knife.setDeltaMovement(knife.getDeltaMovement().add(
                         (level.random.nextDouble() - 0.5) * 0.14,
                         (level.random.nextDouble() - 0.5) * 0.08,
                         (level.random.nextDouble() - 0.5) * 0.14
@@ -1215,22 +1234,19 @@ public class PowersGoldExperience extends BlockGrabPreset {
             return;
         } else if (sourceStack.is(ModItems.GASOLINE_CAN)) {
             GasolineCanEntity gasCan = new GasolineCanEntity(owner, level);
-            gasCan.setPos(pos);
-            gasCan.setDeltaMovement(getRevertBoost(level, pos, entity, owner, 0.45));
+            getRevertBoost(gasCan, level, pos, entity, owner, 0.55F);
             level.addFreshEntity(gasCan);
             return;
         } else if (sourceStack.is(ModItems.MATCH)) {
             MatchEntity match = new MatchEntity(owner, level);
-            match.setPos(pos);
-            match.setDeltaMovement(getRevertBoost(level, pos, entity, owner, 0.55));
+            getRevertBoost(match, level, pos, entity, owner, 0.65F);
             level.addFreshEntity(match);
             return;
         } else if (sourceStack.is(ModItems.MATCH_BUNDLE)) {
-            Vec3 baseBoost = getRevertBoost(level, pos, entity, owner, 0.55);
             for (int i = 0; i < 4; i++) {
                 MatchEntity match = new MatchEntity(owner, level);
-                match.setPos(pos);
-                match.setDeltaMovement(baseBoost.add(
+                getRevertBoost(match, level, pos, entity, owner, 0.65F);
+                match.setDeltaMovement(match.getDeltaMovement().add(
                         (level.random.nextDouble() - 0.5) * 0.14,
                         (level.random.nextDouble() - 0.5) * 0.08,
                         (level.random.nextDouble() - 0.5) * 0.14
@@ -1241,15 +1257,14 @@ public class PowersGoldExperience extends BlockGrabPreset {
         } else if ((sourceStack.getItem() instanceof StandArrowItem && !(sourceStack.getDamageValue() >= sourceStack.getMaxDamage()))
                 || sourceStack.getItem() instanceof WorthyArrowItem) {
             StandArrowEntity arrow = new StandArrowEntity(level, owner, sourceStack.copy());
-            arrow.setPos(pos);
-            arrow.setDeltaMovement(getRevertBoost(level, pos, entity, owner, 0.75));
+            getRevertBoost(arrow, level, pos, entity, owner, 0.85F);
             level.addFreshEntity(arrow);
             return;
         } else if (sourceStack.getItem() instanceof EggItem) {
             ThrownEgg egg = new ThrownEgg(level, owner);
             egg.setPos(pos);
             egg.setItem(sourceStack.copy());
-            egg.setDeltaMovement(getRevertBoost(level, pos, entity, owner, 0.65));
+            getRevertBoost(egg, level, pos, entity, owner, 0.75F);
             level.addFreshEntity(egg);
             return;
         } else if (sourceStack.getItem() instanceof ExperienceBottleItem) {
@@ -1267,23 +1282,20 @@ public class PowersGoldExperience extends BlockGrabPreset {
             return;
         } else if (sourceStack.getItem() instanceof ArrowItem arrowItem && !(sourceStack.getItem() instanceof RoundaboutArrowItem)) {
             AbstractArrow arrow = arrowItem.createArrow(level, sourceStack.copy(), owner);
-            arrow.setPos(pos);
-            arrow.setDeltaMovement(getRevertBoost(level, pos, entity, owner, 0.75));
+            getRevertBoost(arrow, level, pos, entity, owner, 0.85F);
             level.addFreshEntity(arrow);
             return;
         } else if (sourceStack.is(Items.TRIDENT)) {
             if (!sourceStack.hurt(1, level.getRandom(), null)) {
                 ThrownTrident trident = new ThrownTrident(level, owner, sourceStack.copy());
-                trident.setPos(pos);
-                trident.setDeltaMovement(getRevertBoost(level, pos, entity, owner, 0.75));
+                getRevertBoost(trident, level, pos, entity, owner, 0.85F);
                 level.addFreshEntity(trident);
             }
             return;
         } else if (sourceStack.getItem() instanceof HarpoonItem) {
             if (!sourceStack.hurt(1, level.getRandom(), null)) {
                 HarpoonEntity harpoon = new HarpoonEntity(level, owner, sourceStack.copy());
-                harpoon.setPos(pos);
-                harpoon.setDeltaMovement(getRevertBoost(level, pos, entity, owner, 0.75));
+                getRevertBoost(harpoon, level, pos, entity, owner, 0.85F);
                 level.addFreshEntity(harpoon);
             }
             return;
@@ -1331,8 +1343,17 @@ public class PowersGoldExperience extends BlockGrabPreset {
                 entity.setPos(originalPos.x, originalPos.y + 100.0D, originalPos.z);
 
                 BlockState candidateState = level.getBlockState(placePos);
-                if ((candidateState.isAir() || candidateState.canBeReplaced())
-                        && MainUtil.tryPlaceBlock(owner, placePos)) {
+                boolean canPlaceHere = (candidateState.isAir() || candidateState.canBeReplaced())
+                        && MainUtil.getIsGamemodeApproriateForGrief(owner);
+                if (canPlaceHere && owner instanceof Player player) {
+                    BlockPos claimTestPos = (candidateState.canBeReplaced()
+                            && !level.getBlockState(placePos.below()).canBeReplaced())
+                            ? placePos.below()
+                            : placePos;
+                    canPlaceHere = MainUtil.canInteractWithBlock(player, placePos)
+                            && MainUtil.canPlaceOnClaim(player, claimTestPos);
+                }
+                if (canPlaceHere) {
                     ItemStack placeStack = sourceStack.copy();
                     if (blockItem.place(new DirectionalPlaceContext(level, placePos, placeDir, placeStack, placeDir)) != InteractionResult.FAIL) {
                         entity.setPos(originalPos.x, originalPos.y, originalPos.z);
@@ -1602,6 +1623,14 @@ public class PowersGoldExperience extends BlockGrabPreset {
             }
         }
         clearImbue(sourceStack);
+        if (projectile instanceof ThrowableItemProjectile tip) {
+            ItemStack projStack = tip.getItem();
+            if (getImbueData(projStack) != null) {
+                ItemStack cleaned = projStack.copy();
+                clearImbue(cleaned);
+                tip.setItem(cleaned);
+            }
+        }
     }
 
     public static void applyTreeImbueOnProjectileHit(Projectile projectile, Entity target) {
@@ -1614,16 +1643,19 @@ public class PowersGoldExperience extends BlockGrabPreset {
             if (!su.roundabout$getGERootedItem().isEmpty()) {
                 victim.spawnAtLocation(su.roundabout$getGERootedItem());
             }
-            su.roundabout$setGERootedItem(ItemStack.EMPTY);
+            ItemStack rootedStack = (projectile instanceof ThrownObjectEntity thrown && !thrown.getItem().isEmpty())
+                    ? thrown.getItem().copyWithCount(1)
+                    : ItemStack.EMPTY;
+            su.roundabout$setGERootedItem(rootedStack);
             su.roundabout$setGERooted(true);
             victim.level().playSound(null, victim.blockPosition(),
                     ModSounds.GOLD_EXPERIENCE_LIFE_CREATION_EVENT, SoundSource.PLAYERS, 0.85F, 1.0F);
         }
     }
 
-    public static void applyTreeImbueOnBlockHit(Projectile projectile, BlockHitResult result) {
-        if (projectile.level().isClientSide() || !(projectile.level() instanceof ServerLevel serverLevel)) return;
-        if (!(projectile instanceof IGEProjectile geProj) || !geProj.roundabout$hasGETreeImbue()) return;
+    public static boolean applyTreeImbueOnBlockHit(Projectile projectile, BlockHitResult result) {
+        if (projectile.level().isClientSide() || !(projectile.level() instanceof ServerLevel serverLevel)) return false;
+        if (!(projectile instanceof IGEProjectile geProj) || !geProj.roundabout$hasGETreeImbue()) return false;
 
         geProj.roundabout$setGETreeImbue(false);
 
@@ -1637,22 +1669,25 @@ public class PowersGoldExperience extends BlockGrabPreset {
             gePowers = powers;
         }
 
-        if (gePowers == null) return;
+        if (gePowers == null) return false;
 
         BlockPos hitPos = result.getBlockPos();
         Direction face = result.getDirection();
         BlockPos placePos = hitPos.relative(face);
 
         if (face == Direction.UP) {
-            gePowers.growGETreeAt(placePos, false);
+            return gePowers.growGETreeAt(placePos, false);
         } else if (face.getAxis().isHorizontal()) {
-            gePowers.growGEWallBranchAt(placePos, face);
+            return gePowers.growGEWallBranchAt(placePos, face);
         }
+        return false;
     }
 
     // item imbue tree interactions end
 
     // item imbue disguise interactions start
+
+    // IMPORTANT NOTE: search up "GE item disguise" for the various classes and mixins used to disguise items.
 
     public static void handleDisguiseRevertItem(LivingEntity holder, ItemStack stack, PowersGoldExperience gePowers) {
         Level level = holder.level();
@@ -1989,6 +2024,25 @@ public class PowersGoldExperience extends BlockGrabPreset {
         ItemStack heldItem = this.self.getMainHandItem();
         if (heldItem.isEmpty()) return false;
 
+        if (imbueType == IMBUE_TREE
+                && heldItem.getItem() instanceof FirearmItem firearm
+                && firearm.getAmmo(heldItem) > 0
+                && !firearm.isReloading(heldItem)) {
+            if (!firearm.imbueChamberedBullet(heldItem, this.self.getUUID())) {
+                return false;
+            }
+            if (this.activeImbuedItemId != null) {
+                clearPreviousImbuedItem(this.activeImbuedItemId);
+                this.activeImbuedItemId = null;
+            }
+            clearImbue(heldItem);
+
+            setCooldown(PowerIndex.SKILL_4_SNEAK, getItemImbueCooldown());
+            playSoundIfPossible(this.self.level(), null, this.self.blockPosition(),
+                    ModSounds.GOLD_EXPERIENCE_LIFE_CREATION_EVENT, SoundSource.PLAYERS, 0.85F, 1F);
+            return true;
+        }
+
         // Clear any previously imbued item immediately
         if (this.activeImbuedItemId != null) {
             clearPreviousImbuedItem(this.activeImbuedItemId);
@@ -2144,9 +2198,19 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     // unique root barrage start
 
+    // prevents roots from attacking during a clash
+    @Override
+    public boolean setPowerClash() {
+        this.groundBarrageTicks = 0;
+        this.groundBarrageDir = null;
+        this.isGroundBarraging = false;
+        return super.setPowerClash();
+    }
+
     @Override
     public void setPowerBarrage() {
         this.groundBarrageTicks = 0;
+        this.groundBarrageDir = null;
         this.isGroundBarraging = false;
         super.setPowerBarrage();
     }
@@ -2155,11 +2219,13 @@ public class PowersGoldExperience extends BlockGrabPreset {
     public void updateBarrage() {
         if (this.attackTimeDuring == -2 && this.getSelf() instanceof Player) {
             this.groundBarrageTicks = 0;
+        this.groundBarrageDir = null;
             ((StandUser) this.self).roundabout$tryPower(PowerIndex.GUARD, true);
         } else {
             if (this.attackTimeDuring > this.getBarrageLength()) {
                 this.attackTimeDuring = -20;
                 this.groundBarrageTicks = 0;
+        this.groundBarrageDir = null;
             } else if (this.attackTimeDuring > 0) {
                 this.setAttackTime((getBarrageRecoilTime() - 1) -
                         Math.round(((float) this.attackTimeDuring / this.getBarrageLength())
@@ -2167,6 +2233,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                 standBarrageHit();
             } else {
                 this.groundBarrageTicks = 0;
+        this.groundBarrageDir = null;
             }
         }
     }
@@ -2212,7 +2279,32 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
                 Level level = this.self.level();
                 Vec3 lookVec = this.self.getLookAngle();
-                Vec3 dir = new Vec3(lookVec.x, 0, lookVec.z).normalize();
+                Vec3 targetDir = new Vec3(lookVec.x, 0, lookVec.z);
+                if (targetDir.lengthSqr() < 1.0E-4) {
+                    targetDir = Vec3.directionFromRotation(0.0F, this.self.getYRot());
+                } else {
+                    targetDir = targetDir.normalize();
+                }
+
+                if (this.groundBarrageDir == null) {
+                    this.groundBarrageDir = targetDir;
+                } else {
+                    double maxTurnRad = Math.toRadians(THORN_MAX_TURN_RADIUS);
+                    double dot = this.groundBarrageDir.x * targetDir.x + this.groundBarrageDir.z * targetDir.z;
+                    double cross = this.groundBarrageDir.x * targetDir.z - this.groundBarrageDir.z * targetDir.x;
+                    double angleDiff = Math.atan2(cross, dot);
+                    double clampedTurn = Math.max(-maxTurnRad, Math.min(maxTurnRad, angleDiff));
+
+                    double cos = Math.cos(clampedTurn);
+                    double sin = Math.sin(clampedTurn);
+                    this.groundBarrageDir = new Vec3(
+                            this.groundBarrageDir.x * cos - this.groundBarrageDir.z * sin,
+                            0,
+                            this.groundBarrageDir.x * sin + this.groundBarrageDir.z * cos
+                    ).normalize();
+                }
+
+                Vec3 dir = this.groundBarrageDir;
                 Vec3 right = new Vec3(-dir.z, 0, dir.x);
 
                 //spawns the thorns
@@ -2439,7 +2531,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
     }
 
     public void onPlayerHurt(Player PL, DamageSource src, float damage) {
-        if (damage > 0.0F) {
+        if (damage > 0.0F && PL != this.getSelf()) {
             grantResolve(ResolveSource.DEAL_PLAYER_DAMAGE, damage * ResolveSource.DEAL_PLAYER_DAMAGE.amount);
         }
     }
@@ -2867,10 +2959,15 @@ public class PowersGoldExperience extends BlockGrabPreset {
             this.setAttackTimeDuring(-7);
             return false;
         }
+
+        if (self instanceof Player player && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof GiornoVoice voice) {
+            voice.playLifeCreation();
+        }
+
         return true;
     }
 
-    public boolean growGETreeAt(BlockPos centerPos, boolean fromSkill) {
+    private boolean growGETreeAt(BlockPos centerPos, boolean fromSkill) {
         Level level = this.self.level();
 
         boolean isSafe = false;
@@ -2986,7 +3083,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
         return true;
     }
 
-    public boolean growGEWallBranchAt(BlockPos placePos, Direction outwardDir) {
+    private boolean growGEWallBranchAt(BlockPos placePos, Direction outwardDir) {
         Level level = this.self.level();
         if (level.isClientSide() || !outwardDir.getAxis().isHorizontal()) return false;
 
@@ -3129,7 +3226,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
             this.dualPunchSecondHit = false;
             this.activePowerPhase = this.getActivePowerPhaseMax();
             this.attackTimeDuring = 0;
-            this.attackTimeMax = ClientNetworking.getAppropriateConfig().generalStandSettings.finalStandPunchInStringCooldown;
+            this.attackTimeMax = ClientNetworking.getAppropriateConfig().generalStandSettings.finalStandPunchInStringCooldown + 10;
             this.setActivePower(PowerIndex.SNEAK_ATTACK);
             this.setAttackTime(0);
             this.animateStand(GoldExperienceEntity.DOUBLE_PUNCH);
@@ -3189,8 +3286,8 @@ public class PowersGoldExperience extends BlockGrabPreset {
                 }
                 takeDeterminedKnockback(this.self, entity, knockbackStrength);
             } else {
-                if (entity instanceof LivingEntity LE) {
-                    knockShield2(entity, isSecondHit ? 60 : 20);
+                if (entity instanceof LivingEntity LE && isSecondHit) {
+                    knockShield2(entity, 60);
                 }
             }
             hitParticles(entity);
@@ -3277,6 +3374,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
                     if (!isMob || !handItem.isEmpty()) {
                         handItem.shrink(1);
                     }
+                    if (self instanceof Player player && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof GiornoVoice voice) {
+                        voice.playLifeCreation();
+                    }
                     return true;
                 }
             }
@@ -3339,6 +3439,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
     }
 
     private boolean startBrambleWindup() {
+        if (onCooldown(PowerIndex.SKILL_4)) return false;
         StandEntity stand = getStandEntity(this.self);
         if (Objects.nonNull(stand)) {
             this.setAttackTimeDuring(0);
@@ -3412,7 +3513,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
             BlockState state = level.getBlockState(checkPos);
             BlockPos abovePos = checkPos.above();
 
-            if (state.isSolid() && level.getBlockState(abovePos).canBeReplaced()) {
+            if (state.isSolid() && level.getBlockState(abovePos).getCollisionShape(level, abovePos).isEmpty()) {
                 return checkPos;
             }
         }
@@ -3454,9 +3555,11 @@ public class PowersGoldExperience extends BlockGrabPreset {
         StandEntity stand = getStandEntity(this.self);
         if (Objects.nonNull(stand)) {
             this.hasHealed = false;
-            this.healTargetId = -1;
-            if (!this.self.level().isClientSide()) {
-                this.healOthers = true;
+            if (this.self instanceof Player) {
+                this.healTargetId = -1;
+                if (!this.self.level().isClientSide()) {
+                    this.healOthers = true;
+                }
             }
             this.setAttackTimeDuring(0);
             this.setActivePower(HEAL_CHARGE);
@@ -3485,8 +3588,10 @@ public class PowersGoldExperience extends BlockGrabPreset {
             this.setActivePower(HEAL);
             if (!this.self.level().isClientSide()) {
                 if (this.healOthers) {
-                    Entity target = MainUtil.getTargetEntity(this.getSelf(), 5f);
-                    this.healTargetId = (target instanceof LivingEntity livingHeal) ? livingHeal.getId() : -1;
+                    if (this.healTargetId == -1) {
+                        Entity target = MainUtil.getTargetEntity(this.getSelf(), 5f);
+                        this.healTargetId = (target instanceof LivingEntity livingHeal) ? livingHeal.getId() : -1;
+                    }
                     this.animateStand(GoldExperienceEntity.HEAL_OTHERS);
                 } else {
                     this.healTargetId = -1;
@@ -3533,6 +3638,8 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     private void tryWallVines() {
         if (!this.onCooldown(PowerIndex.SKILL_3)) {
+            this.self.setDeltaMovement(Vec3.ZERO);
+            this.self.fallDistance = 0.0F;
             ((StandUser) this.getSelf()).roundabout$tryPower(WALL_VINES, true);
             tryPowerPacket(WALL_VINES);
         }
@@ -3546,7 +3653,10 @@ public class PowersGoldExperience extends BlockGrabPreset {
         Direction wallFace = facing.getOpposite();
 
         BlockPos startPos = this.self.blockPosition().below();
+        BlockState vineState = ModBlocks.GE_VINE.defaultBlockState()
+                .setValue(VineBlock.getPropertyForFace(facing), true);
         boolean createdAny = false;
+        int lowestVineOffset = Integer.MAX_VALUE;
 
         // loop for 30 blocks, or until you hit a non-valid block. whichever happens first.
         for (int i = 0; i < 30; i++) {
@@ -3556,21 +3666,56 @@ public class PowersGoldExperience extends BlockGrabPreset {
             BlockState airState = level.getBlockState(currentAirPos);
             BlockState wallState = level.getBlockState(wallPos);
 
-            if (airState.canBeReplaced() && VineBlock.isAcceptableNeighbour(level, wallPos, facing)) {
-                BlockState vineState = ModBlocks.GE_VINE.defaultBlockState()
-                        .setValue(VineBlock.getPropertyForFace(facing), true);
-
+            if (airState.canBeReplaced()
+                    && VineBlock.isAcceptableNeighbour(level, wallPos, facing)
+                    && this.canPlaceVineOnFace(wallPos, facing, currentAirPos)) {
                 if (level.setBlock(currentAirPos, vineState, 3)) {
                     // Schedule despawn tick on the custom GE_VINE block
                     level.scheduleTick(currentAirPos, ModBlocks.GE_VINE, 600);
                     createdAny = true;
+                    if (i < lowestVineOffset) {
+                        lowestVineOffset = i;
+                    }
                 }
             } else if (i > 2) {
                 break;
             }
         }
 
+        // extend down up to 20 blocks
+        int downStart = (lowestVineOffset != Integer.MAX_VALUE) ? (lowestVineOffset - 1) : 2;
+        for (int i = downStart; i >= -20; i--) {
+            BlockPos currentAirPos = startPos.above(i);
+            BlockState airState = level.getBlockState(currentAirPos);
+
+            if (airState.is(ModBlocks.GE_VINE)) {
+                continue;
+            }
+            if (!airState.canBeReplaced()) {
+                break;
+            }
+
+            BlockPos wallPos = currentAirPos.relative(facing);
+            BlockState aboveState = level.getBlockState(currentAirPos.above());
+            boolean hasWallSupport = VineBlock.isAcceptableNeighbour(level, wallPos, facing);
+            boolean hasVineAbove = aboveState.is(ModBlocks.GE_VINE)
+                    && aboveState.getValue(VineBlock.getPropertyForFace(facing));
+
+            if ((hasWallSupport || hasVineAbove)
+                    && this.canPlaceVineOnFace(wallPos, facing, currentAirPos)) {
+                if (level.setBlock(currentAirPos, vineState, 3)) {
+                    level.scheduleTick(currentAirPos, ModBlocks.GE_VINE, 600);
+                    createdAny = true;
+                }
+            } else if (i <= 0) {
+                break;
+            }
+        }
+
         if (createdAny) {
+            this.self.setDeltaMovement(Vec3.ZERO);
+            this.self.fallDistance = 0.0F;
+            this.self.hurtMarked = true;
             this.setCooldown(PowerIndex.SKILL_3, getVineCooldown());
             playSoundIfPossible(level, null, this.self.blockPosition(),
                     ModSounds.GOLD_EXPERIENCE_VINE_EVENT, SoundSource.PLAYERS, 0.9F, 1.0F);
@@ -3610,6 +3755,15 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
         return MainUtil.isBlockWalkable(this.self.level().getBlockState(feetWall))
                 || MainUtil.isBlockWalkable(this.self.level().getBlockState(eyeWall));
+    }
+
+    private boolean canPlaceVineOnFace(BlockPos wallPos, Direction facing, BlockPos airPos) {
+        if (this.self instanceof Player player) {
+            if (!MainUtil.canInteractWithBlock(player, airPos)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     // wall vines end
@@ -3677,7 +3831,8 @@ public class PowersGoldExperience extends BlockGrabPreset {
                     BlockState checkState = level.getBlockState(current);
                     if (checkState.canBeReplaced()
                             && !checkState.is(ModBlocks.GE_BUSH)
-                            && bushState.canSurvive(level, current)) {
+                            && bushState.canSurvive(level, current)
+                            && MainUtil.canGriefBlockAt((Player) this.self, current)) {
                         this.pendingBushes.add(new BushSpawnData(current.immutable(), distSq));
                     }
                 }
@@ -3758,6 +3913,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
         if (heldItem.isEmpty()) return false;
         Item dnaItem = heldItem.getItem();
         if (!MainUtil.GOLD_EXPERIENCE_DNA_DROPS.containsKey(dnaItem)) return false;
+        if (onCooldown(PowerIndex.GENERAL_EXTRA)) return false;
 
         // Spawn the mob
         DNACreationEntity spawner = ModEntities.DNA_CREATION_SPAWNER.create(this.self.level());
@@ -3911,7 +4067,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                     ItemStack boneMeal = new ItemStack(Items.BONE_MEAL);
 
                     if (!this.self.level().isClientSide) {
-                        if (centerState.is(BlockTags.LOGS)) {
+                        if (centerState.is(BlockTags.LOGS) && MainUtil.canGriefBlockAt((Player) this.self, centerPos)) {
                             Set<BlockPos> logsFound = new HashSet<>();
                             Set<BlockPos> leavesFound = new HashSet<>();
                             Queue<BlockPos> queue = new LinkedList<>();
@@ -3947,7 +4103,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                                                 } else {
                                                     foundNaturalLeaves = true;
                                                 }
-                                            } else if (checkState.is(BlockTags.LOGS) && !logsFound.contains(checkPos)) {
+                                            } else if (checkState.is(BlockTags.LOGS) && !logsFound.contains(checkPos) && MainUtil.canGriefBlockAt((Player) this.self, checkPos)) {
                                                 logsFound.add(checkPos);
                                                 queue.add(checkPos);
                                             }
@@ -3968,7 +4124,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                                             for (int z = -2; z <= 2; z++) {
                                                 BlockPos checkPos = logPos.offset(x, y, z);
                                                 BlockState checkState = this.self.level().getBlockState(checkPos);
-                                                if (checkState.is(BlockTags.LEAVES) && !clearedLeaves.contains(checkPos)) {
+                                                if (checkState.is(BlockTags.LEAVES) && !clearedLeaves.contains(checkPos) && MainUtil.canGriefBlockAt((Player) this.self, checkPos)) {
                                                     this.self.level().destroyBlock(checkPos, false);
                                                     clearedLeaves.add(checkPos);
                                                 }
@@ -3979,6 +4135,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
                                 // launch the logs with respect to where the player is looking
                                 for (BlockPos pos : logsFound) {
+                                    if (this.self instanceof Player player && !MainUtil.canGriefBlockAt(player, pos)) continue;
                                     BlockState logState = this.self.level().getBlockState(pos);
                                     ItemStack logItem = new ItemStack(logState.getBlock().asItem());
                                     ThrownObjectEntity projectile = new ThrownObjectEntity(this.self, this.self.level(), logItem, false);
@@ -3997,7 +4154,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                             }
                         }
                         // special logic for saplings that way they insta grow
-                        else if (centerState.is(BlockTags.SAPLINGS)) {
+                        else if (centerState.is(BlockTags.SAPLINGS) && MainUtil.canGriefBlockAt((Player) this.self, centerPos)) {
                             // bonemeal spalings up to 10 times, breaking the loop early if the block is no longer a sapling
                             for (int i = 0; i < 10; i++) {
                                 BoneMealItem.growCrop(boneMeal, this.self.level(), centerPos);
@@ -4008,17 +4165,18 @@ public class PowersGoldExperience extends BlockGrabPreset {
                             this.self.level().levelEvent(1505, centerPos, 0);
                         }
                         // if the punch was on grass, it should only apply once because vanilla bonemeal is already super big
-                        else if (centerState.is(Blocks.GRASS_BLOCK)) {
+                        else if (centerState.is(Blocks.GRASS_BLOCK) && MainUtil.canGriefBlockAt((Player) this.self, centerPos)) {
                             if (BoneMealItem.growCrop(boneMeal, this.self.level(), centerPos)) {
                                 this.self.level().levelEvent(1505, centerPos, 0);
                             }
-                        } else {
+                        } else if (MainUtil.getIsGamemodeApproriateForGrief(this.self)){
                             // anything else gets the radius, outside of grass blocks
                             int radius = 3;
                             for (int x = -radius; x <= radius; x++) {
                                 for (int y = -2; y <= 2; y++) {
                                     for (int z = -radius; z <= radius; z++) {
                                         BlockPos targetPos = centerPos.offset(x, y, z);
+                                        if (this.self instanceof Player player && !MainUtil.canGriefBlockAt(player, targetPos)) continue;
                                         BlockState targetState = this.self.level().getBlockState(targetPos);
 
                                         //ignore grass because it spawns a LOT of grass if it goes on them lol
@@ -4246,7 +4404,22 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
         if (this.getActivePower() == HEAL || this.getActivePower() == HEAL_CHARGE){
             // slows you down by 70% while healing
-            basis *= 0.7f;
+            if (this.getSelf().isCrouching()){
+                float f = Mth.clamp(0.3F + EnchantmentHelper.getSneakingSpeedBonus(this.getSelf()), 0.0F, 1.0F);
+                float g = 1/f;
+                basis *= g;
+            }
+        }
+
+        if (this.getActivePower() == LIFE_PUNCH){
+            if (this.getSelf().isCrouching()){
+                float f = Mth.clamp(0.3F + EnchantmentHelper.getSneakingSpeedBonus(this.getSelf()), 0.0F, 1.0F);
+                float g = 1/f;
+                basis *= g;
+            }
+            if (attackTimeDuring > 0){
+                basis *= 0.75f;
+            }
         }
         return super.inputSpeedModifiers(basis);
     }
@@ -4264,6 +4437,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
     @Override
     public boolean cancelSprintJump(){
         if (this.getActivePower() == PowerIndex.BARRAGE_CHARGE_2 || this.getActivePower() == PowerIndex.BARRAGE_2
+                || this.getActivePower() == LIFE_PUNCH
             || this.getActivePower() == HEAL || this.getActivePower() == HEAL_CHARGE || this.getActivePower() == REQUIEM) {
             return true;
         }
@@ -4428,10 +4602,19 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     @Override
     public boolean tryPower(int move, boolean forced) {
-        if (!this.self.level().isClientSide &&
-                (this.getActivePower() == PowerIndex.BARRAGE_CHARGE_2 || this.getActivePower() == PowerIndex.BARRAGE_2)
-                && (move != PowerIndex.BARRAGE_2 && move != PowerIndex.BARRAGE_CHARGE_2)){
-            this.stopSoundsIfNearby(SoundIndex.BARRAGE_SOUND_GROUP, 100,false);
+        if (!isClient()) {
+            if (move != LIFE_PUNCH) {
+                this.stopSoundsIfNearby(IMPALE_NOISE, 100, true);
+            }
+            if ((this.getActivePower() == PowerIndex.BARRAGE_CHARGE_2 || this.getActivePower() == PowerIndex.BARRAGE_2)
+                    && (move != PowerIndex.BARRAGE_2 && move != PowerIndex.BARRAGE_CHARGE_2)){
+                this.stopSoundsIfNearby(SoundIndex.BARRAGE_SOUND_GROUP, 100,false);
+            }
+        }
+        if (move != LIFE_PUNCH) {
+            if (getActivePower() == LIFE_PUNCH && !onCooldown(PowerIndex.GENERAL_3)) {
+                this.setCooldown(PowerIndex.GENERAL_3, getLifePunchCancelCooldown());
+            }
         }
 
         return super.tryPower(move, forced);
@@ -4447,6 +4630,20 @@ public class PowersGoldExperience extends BlockGrabPreset {
             return IMPALE_NOISE;
         }
         return super.getSoundCancelingGroupByte(soundChoice);
+    }
+
+    // visage stuff i guess?
+
+    @Override
+    public void playSummonSound() {
+        if (this.self.isCrouching() || hasHandsOut()){
+            return;
+        }
+
+        if (this.self instanceof Player pe && ((IPlayerEntity)pe).roundabout$getVoiceData() instanceof GiornoVoice GV){
+            GV.playSummon();
+        }
+        playStandUserOnlySoundsIfNearby(this.getSummonSound(), 10, false,false);
     }
 
     // sounds end
@@ -4486,9 +4683,12 @@ public class PowersGoldExperience extends BlockGrabPreset {
             case GoldExperienceEntity.CATERPILLAR -> {
                 return Component.translatable("skins.roundabout.gold_experience.caterpillar");
             }
-            /*case GoldExperienceEntity.YELLOW_EVENT -> {
-                return Component.translatable("skins.roundabout.gold_experience.yellow_event");
-            }*/
+            case GoldExperienceEntity.COPPER -> {
+                return Component.translatable("skins.roundabout.gold_experience.copper");
+            }
+            case GoldExperienceEntity.DAHLIA -> {
+                return Component.translatable("skins.roundabout.gold_experience.dahlia");
+            }
             default -> {
                 return Component.translatable("skins.roundabout.gold_experience.base");
             }
@@ -4506,16 +4706,17 @@ public class PowersGoldExperience extends BlockGrabPreset {
             boolean bypass = PE.isCreative() || (!goldDisc.isEmpty() && goldDisc.getItem() instanceof MaxStandDiscItem);
             if (Level > 1 || bypass) {
                 l.add(GoldExperienceEntity.AGOGO);
+                l.add(GoldExperienceEntity.DAHLIA);
             }
             if (Level > 2 || bypass) {
                 l.add(GoldExperienceEntity.JOJOVELLER);
             }
             if (Level > 3 || bypass) {
+                l.add(GoldExperienceEntity.COPPER);
                 l.add(GoldExperienceEntity.PS2);
             }
             if (Level > 4 || bypass) {
                 l.add(GoldExperienceEntity.DIAMOND);
-                //l.add(GoldExperienceEntity.YELLOW_EVENT);
             }
             if (Level > 5 || bypass) {
                 l.add(GoldExperienceEntity.CATERPILLAR);
@@ -4676,7 +4877,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
             return true;
         }
         // item imbue
-        if (slot == 4 && isHoldingSneak() && !isHoldingItem()) {
+        if (slot == 4 && isHoldingSneak() && !isHoldingItem() && canExecuteMoveWithLevel(getItemImbueLevel())) {
             return true;
         }
         return super.isAttackIneptVisually(activeP, slot);
@@ -4738,7 +4939,12 @@ public class PowersGoldExperience extends BlockGrabPreset {
         boolean standOn = PowerTypes.hasStandActive(playerEntity);
         int j = scaledHeight / 2 - 7 - 4;
         int k = scaledWidth / 2 - 8;
-        if (standOn && this.getActivePower() == PowerIndex.BARRAGE_2 && attackTimeDuring > -1) {
+        if (this.getActivePower() == LIFE_PUNCH){
+            Entity TE = this.getTargetEntity(playerEntity, impaleRange);
+            if (TE != null) {
+                context.blit(StandIcons.JOJO_ICONS, k, j, 193, 0, 15, 6);
+            }
+        } else if (standOn && this.getActivePower() == PowerIndex.BARRAGE_2 && attackTimeDuring > -1) {
             int ClashTime = 15 - Math.round(((float) attackTimeDuring / this.getKickBarrageLength()) * 15);
             context.blit(StandIcons.JOJO_ICONS, k, j, 193, 6, 15, 6);
             context.blit(StandIcons.JOJO_ICONS, k, j, 193, 30, ClashTime, 6);
@@ -4768,7 +4974,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     // WIP tags, comment out when done
 
-    @Override
+    /*@Override
     public boolean isWip() {
         return true;
     }
@@ -4781,5 +4987,5 @@ public class PowersGoldExperience extends BlockGrabPreset {
     @Override
     public Component ifWipListDev() {
         return Component.literal("88superguy").withStyle(ChatFormatting.GOLD);
-    }
+    }*/
 }

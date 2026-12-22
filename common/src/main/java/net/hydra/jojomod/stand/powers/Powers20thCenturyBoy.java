@@ -21,6 +21,7 @@ import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.animation.AnimationDefinition;
@@ -407,10 +408,12 @@ public class Powers20thCenturyBoy extends NewDashPreset {
             }
         }
 
-        if (self.isPassenger()) {
-            Vec3 vec = self.getVehicle().getDismountLocationForPassenger(self);
-            self.stopRiding();
-            self.dismountTo(vec.x, vec.y, vec.z);
+        if (invincible) {
+            if (self.isPassenger() && !self.level().isClientSide()) {
+                Vec3 vec = self.getVehicle().getDismountLocationForPassenger(self);
+                self.stopRiding();
+                self.dismountTo(vec.x, vec.y, vec.z);
+            }
         }
         ((ILivingEntityAccess) self).roundabout$setSharedFlag(7, false);
         ((ILivingEntityAccess) self).roundabout$setSharedFlag(4, false);
@@ -624,8 +627,8 @@ public class Powers20thCenturyBoy extends NewDashPreset {
                     self.hurtMarked = true;
                     Level level = self.level();
 
-                    if (ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims
-                            || !level.getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)
+                    if (/*ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims
+                            || */!level.getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)
                             || !(this.getSelf() instanceof Player && MainUtil.getIsGamemodeApproriateForGrief(self))
 
                     ) {
@@ -647,6 +650,10 @@ public class Powers20thCenturyBoy extends NewDashPreset {
 
                     for (BlockPos pos : blocks) {
                         BlockPos immut = pos.immutable();
+                        if (self.level() instanceof ServerLevel SL && !ClaimsCheck.canBreakBlock(SL, self, immut)) {
+                            continue;
+                        }
+
                         BlockState state = level.getBlockState(immut);
 
                         if (state.getDestroySpeed(level, immut) < 0) continue;
@@ -843,7 +850,9 @@ public class Powers20thCenturyBoy extends NewDashPreset {
                 } else {
                     if (!self.level().isClientSide()) {
                         setCooldownCheck();
-                        setInvincibleState(false);
+                        if (invincibleState) {
+                            setInvincibleState(false);
+                        }
                     }
                 }
             }

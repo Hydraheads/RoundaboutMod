@@ -62,6 +62,7 @@ public class ModEntityRendererClient {
     public static final ModelLayerLocation SOFT_AND_WET_KILLER_QUEEN_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "killer_queen"), "main");
     public static final ModelLayerLocation CINDERELLA_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "cinderella"), "main");
     public static final ModelLayerLocation CALIFORNIA_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "california_king_bed"), "main");
+    public static final ModelLayerLocation OZON_BABY_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "ozon_baby"), "main");
     public static final ModelLayerLocation PLANET_WAVES_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "planet_waves"), "main");
     public static final ModelLayerLocation PLANET_WAVES_SPARTA_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "planet_waves_sparta"), "main");
     public static final ModelLayerLocation PLANET_WAVES_COSMIC_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "planet_waves_cosmic"), "main");
@@ -157,6 +158,8 @@ public class ModEntityRendererClient {
 
     public static final ModelLayerLocation ROAD_ROLLER_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "road_roller"), "main");
 
+    public static final ModelLayerLocation BANANA_PEEL_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "banana_peel"), "main");
+
     public static final ModelLayerLocation PAINTING_VAN_GOUGH_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "van_gough"), "main");
     public static final ModelLayerLocation MONA_LISA_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "mona_lisa"), "main");
     public static final ModelLayerLocation BIRTH_OF_VENUS_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "venus"), "main");
@@ -166,6 +169,7 @@ public class ModEntityRendererClient {
     public static final ModelLayerLocation SHEER_HEART_ATTACK_LAYER =  new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "sheer_heart_attack"), "main");
     public static final ModelLayerLocation BAD_COMPANY_SOLDIER_LAYER =  new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "bad_company_soldier"), "main");
     public static final ModelLayerLocation BAD_COMPANY_TANK_LAYER =  new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "bad_company_tank"), "main");
+    public static final ModelLayerLocation BAD_COMPANY_PLANE_LAYER =  new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "bad_company_plane"), "main");
     public static final ModelLayerLocation BAD_COMPANY_BULLET_LAYER =  new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "bad_company_bullet"), "main");
     public static final ModelLayerLocation BAD_COMPANY_MISSEL_TANK_LAYER =  new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "bad_company_missel_tank"), "main");
 }

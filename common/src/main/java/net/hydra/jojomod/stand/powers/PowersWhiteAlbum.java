@@ -27,6 +27,7 @@ import net.hydra.jojomod.util.C2SPacketUtil;
 import net.hydra.jojomod.util.HeatUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
@@ -177,7 +178,8 @@ public class PowersWhiteAlbum extends NewDashPreset {
     }
 
     public boolean useSledgehammer(){
-        return ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
+        return false;
+        //return ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
     }
     @Override
     public void onChangedBlock(BlockPos blockPos){
@@ -1394,6 +1396,10 @@ public class PowersWhiteAlbum extends NewDashPreset {
 
                             BlockPos pos = center.offset(x, y, z);
 
+                            if (self.level() instanceof ServerLevel SL && !ClaimsCheck.canBreakBlock(SL, self, pos)) {
+                                continue;
+                            }
+
                             BlockState state = self.level().getBlockState(pos);
 
                             if (canFreezeWater && state.is(Blocks.WATER) &&
@@ -1807,9 +1813,10 @@ public class PowersWhiteAlbum extends NewDashPreset {
                 if (!this.getSelf().onGround() && !prevKey && airAttackCooldown == 0 && activePowerPhase == 0) {
                     this.tryPower(PowerIndex.POWER_4_BONUS);
                     this.tryPowerPacket(PowerIndex.POWER_4_BONUS);
-                } else if (isHoldingSneak() && activePowerPhase == 0) {
+                } else if (!isHoldingSneak() && activePowerPhase == 0 &&
+                getActivePower() != PowerIndex.SNEAK_ATTACK_CHARGE) {
                     this.tryPower(PowerIndex.ATTACK);
-                } else if (!prevKey) {
+                } else if (!prevKey && isHoldingSneak()) {
                     if (canAttack3()) {
                         this.tryPower(PowerIndex.SNEAK_ATTACK_CHARGE);
                         this.tryPowerPacket(PowerIndex.SNEAK_ATTACK_CHARGE);

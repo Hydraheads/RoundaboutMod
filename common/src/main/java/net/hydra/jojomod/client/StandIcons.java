@@ -107,6 +107,8 @@ public class StandIcons {
             "textures/gui/move_square_rain_walk.png");
     public static final ResourceLocation SQUARE_GREEN = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/move_square_green.png");
+    public static final ResourceLocation SQUARE_ORANGE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/move_square_orange.png");
     public static final ResourceLocation LOCKED_SQUARE_ICON = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/move_square3.png");
     public static final ResourceLocation UNLOCK_SQUARE_ICON = new ResourceLocation(Roundabout.MOD_ID,
@@ -545,6 +547,14 @@ public class StandIcons {
     public static final ResourceLocation KING_NOTHING_FORM_PREDICT = Roundabout.location("textures/gui/icons/king_nothing/form_predict.png");
     public static final ResourceLocation KING_NOTHING_DROP_ITEM = Roundabout.location(
             "textures/gui/icons/king_nothing/item_drop.png");
+    public static final ResourceLocation KING_NOTHING_XRAY_MODE = Roundabout.location(
+            "textures/gui/icons/king_nothing/xray_mode.png");
+    public static final ResourceLocation KING_NOTHING_TRACKING_CONFIG = Roundabout.location(
+            "textures/gui/icons/king_nothing/tracking_config.png");
+    public static final ResourceLocation KING_NOTHING_SNIFF = Roundabout.location(
+            "textures/gui/icons/king_nothing/sniff.png");
+    public static final ResourceLocation KING_NOTHING_HIDDEN_MODE = Roundabout.location(
+            "textures/gui/icons/king_nothing/hidden_mode.png");
 
     public static final ResourceLocation BITES_THE_DUST_PLANTED = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/killer_queen/bites_the_dust_planted.png");
@@ -577,6 +587,19 @@ public class StandIcons {
             "textures/gui/icons/bad_company/recharge.png");
     public static final ResourceLocation BAD_COMPANY_MINE_PLANT = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/bad_company/mine_plant.png");
+    public static final ResourceLocation BAD_COMPANY_TANK_MINE_SELECT = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/bad_company/tank_mine_select.png");
+    public static final ResourceLocation BAD_COMPANY_TANK_MINE_DESELECT = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/bad_company/tank_mine_deselect.png");
+    public static final ResourceLocation BAD_COMPANY_TANK_MINE_AIM = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/bad_company/tank_mine_aim.png");
+
+    public static final ResourceLocation BAD_COMPANY_TROOP_WALK = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/bad_company/troop_walk.png");
+    public static final ResourceLocation BAD_COMPANY_TANK_WALK = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/bad_company/tank_walk.png");
+    public static final ResourceLocation BAD_COMPANY_PLANE_WALK = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/bad_company/plane_walk.png");
 
     public static final ResourceLocation PLANET_WAVES_METEOR_SHOWER = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/planet_waves/meteor_shower.png");
@@ -598,6 +621,10 @@ public class StandIcons {
             "textures/gui/icons/planet_waves/grab.png");
     public static final ResourceLocation PLANET_WAVES_COSMIC_ICON= new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/planet_waves/cosmic_icon.png");
+    public static final ResourceLocation PLANET_WAVES_METEOR_GRIEFING= new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/planet_waves/meteor_griefing_on.png");
+    public static final ResourceLocation PLANET_WAVES_METEOR_GRIEFING_OFF= new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/planet_waves/meteor_griefing_off.png");
 
 
     public static final ResourceLocation JJF_NORMAL_GRAVITY_ICON = new ResourceLocation(Roundabout.MOD_ID,
@@ -1057,6 +1084,11 @@ public class StandIcons {
     public static final ResourceLocation PH_HEAVY_PUNCH = Roundabout.location("textures/gui/icons/purple_haze/ph_heavy_punch.png");
     public static final ResourceLocation PH_HEAVY_KICK = Roundabout.location("textures/gui/icons/purple_haze/ph_heavy_kick.png");
 
+    public static final ResourceLocation PRESSURE_VISION_OFF = Roundabout.location("textures/gui/icons/ozon_baby/pressure_off.png");
+    public static final ResourceLocation PRESSURE_VISION_ON = Roundabout.location("textures/gui/icons/ozon_baby/pressure_on.png");
+    public static final ResourceLocation CREATE_OB_HOUSE = Roundabout.location("textures/gui/icons/ozon_baby/create_ozon_baby.png");
+    public static final ResourceLocation UNCREATE_OB_HOUSE = Roundabout.location("textures/gui/icons/ozon_baby/uncreate_ozon_baby.png");
+
     public static final ResourceLocation ANUBIS_MEMORY = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/anubis_memory.png");
     public static final ResourceLocation ANUBIS_ALLURING_LIGHT = Roundabout.location("textures/gui/icons/anubis/alluring_light.png");
@@ -1108,6 +1140,8 @@ public class StandIcons {
     public static final ResourceLocation TUSK_OPPOSITE = Roundabout.location("textures/gui/icons/tusk/opposite.png");
     public static final ResourceLocation TUSK_WALL_BREAKER = Roundabout.location("textures/gui/icons/tusk/wall_breaker.png");
 
+    public static final ResourceLocation SEX_PISTOLS_TARGET = new ResourceLocation(Roundabout.MOD_ID, "textures/gui/icons/sex_pistols/pistols_target.png");
+    public static final ResourceLocation SEX_PISTOLS_TARGETING = new ResourceLocation(Roundabout.MOD_ID, "textures/gui/icons/sex_pistols/pistols_targeting.png");
 
     public static final ResourceLocation SOFT_AND_WET_BARRAGE = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/soft_and_wet/barrage.png");
@@ -1327,6 +1361,16 @@ public class StandIcons {
             "textures/gui/icons/powers/spin/boomerang_throw.png");
     public static final ResourceLocation SPIN_SPIRAL_THROW = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/powers/spin/spiral_throw.png");
+    public static final ResourceLocation WB_SURFACE_THROW = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/wb_surface_throw.png");
+    public static final ResourceLocation WB_MOB_THROW = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/wb_mob_throw.png");
+    public static final ResourceLocation WB_AIM_THROW = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/wb_machine_gun_throw.png");
+    public static final ResourceLocation SPIN_THROW_MENU = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/throw_menu.png");
+    public static final ResourceLocation WB_THROW_MENU = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/wb_throw_menu.png");
 
     // spin icons end
 

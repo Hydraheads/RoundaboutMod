@@ -61,9 +61,11 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -88,7 +90,7 @@ public class SeperatedArmEntity extends StandEntity {
     public int SpinTicks = 0;
     public BlockPos MiningPos = new BlockPos(0,-60,0);
     public String userUUID;
-    public int neuteredSpinTicks = 0;
+    public int neuteredSpinTicks = -1;
 
     public void setSpinTicks(int val){SpinTicks = val;};
     public void setNeuteredSpinTicks(int val){neuteredSpinTicks = val;}
@@ -243,9 +245,20 @@ public class SeperatedArmEntity extends StandEntity {
             return true;
         }else {
             BlockPos $$0 = this.blockPosition();
-            Level $$1 = this.level();
-            return $$1.isRainingAt($$0) || $$1.isRainingAt($$0.west()) || $$1.isRainingAt($$0.east()) || $$1.isRainingAt($$0.north()) || $$1.isRainingAt($$0.south())
-                    || this.level().isRainingAt(BlockPos.containing((double) $$0.getX(), this.getBoundingBox().maxY, (double) $$0.getZ()));
+            return this.isRainingOrSnowingAt($$0) || this.isRainingOrSnowingAt($$0.west()) || this.isRainingOrSnowingAt($$0.east()) || this.isRainingOrSnowingAt($$0.north()) || this.isRainingOrSnowingAt($$0.south())
+                    || this.isRainingOrSnowingAt(BlockPos.containing((double) $$0.getX(), this.getBoundingBox().maxY, (double) $$0.getZ()));
+        }
+    }
+    private boolean isRainingOrSnowingAt(BlockPos $$0) {
+        if (!this.level().isRaining()) {
+            return false;
+        } else if (!this.level().canSeeSky($$0)) {
+            return false;
+        } else if (this.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, $$0).getY() > $$0.getY()) {
+            return false;
+        } else {
+            Biome biome = this.level().getBiome($$0).value();
+            return biome.getPrecipitationAt($$0) == Biome.Precipitation.RAIN || biome.getPrecipitationAt($$0) == Biome.Precipitation.SNOW;
         }
     }
 
@@ -565,11 +578,16 @@ public class SeperatedArmEntity extends StandEntity {
     }
 
     public void doSpin(){
+        if(neuteredSpinTicks == 0){
+            this.level().playSound(null,this.blockPosition(), ModSounds.GREEN_DAY_ARM_SPIN_EVENT, SoundSource.PLAYERS, 1.0F, 2.0F);
+            neuteredSpinTicks --;
+        }
 
         if(SpinTicks > 0){
-            this.setYRot(this.getYRot() + 25);
-            this.setYHeadRot(this.getYHeadRot() + 45);
-            if(neuteredSpinTicks == 0) {
+
+            if(!(neuteredSpinTicks >= 0)) {
+                this.setYRot(this.getYRot() + 25);
+                this.setYHeadRot(this.getYHeadRot() + 45);
                 if (IsArmContactingBlock() != null) {
                     if (level().getBlockState(IsArmContactingBlock()).getBlock() instanceof LeverBlock) {
                         ((LeverBlock) level().getBlockState(IsArmContactingBlock()).getBlock()).pull(level().getBlockState(IsArmContactingBlock()), this.level(), IsArmContactingBlock());
@@ -729,22 +747,24 @@ public class SeperatedArmEntity extends StandEntity {
                     }
                 }
                 if ( SpinTicks > 0) {
-                    if(((StandUser)this.getUser()).roundabout$getStandPowers() instanceof  PowersGreenDay PGD)
-                    if (Math.abs(this.getY()-(entity.getOnPos().getY())) < 2 ) {
-                        MainUtil.takeUnresistableKnockbackWithY2(entity,0,1.0,0);
+                    if(!(neuteredSpinTicks > 0)) {
+                        if (((StandUser) this.getUser()).roundabout$getStandPowers() instanceof PowersGreenDay PGD)
+                            if (this.getMainHandItem().isEmpty()) {
+                                MainUtil.takeUnresistableKnockbackWithY2(entity, 0, 1.0, 0);
 
-                        double diameter = 0.6d;
-                        //ColorParticleOptions.fromPackedColor(ModParticles.MOLD_DUST, PGD.getMoldDustParticleColor())
-                        for (int i = 0; i < 11; i = i + 1) {
-                            double xspawn = this.getX() + (diameter * Math.sin(i * 4));
-                            double yspawn = this.getY() + 0.2;
-                            double zspawn = this.getZ() + (diameter * Math.cos(i * 4));
-                                    ((ServerLevel)this.level()).sendParticles(new DustParticleOptions(PGD.getFloatDustParticleColor(),2F),
-                                     xspawn,
-                                     yspawn,
-                                     zspawn,
-                                    0, (this.getX() - xspawn) * 0.4, 0,(this.getZ() - zspawn) * 0.4,0);
-                        }
+                                double diameter = 0.6d;
+                                //ColorParticleOptions.fromPackedColor(ModParticles.MOLD_DUST, PGD.getMoldDustParticleColor())
+                                for (int i = 0; i < 11; i = i + 1) {
+                                    double xspawn = this.getX() + (diameter * Math.sin(i * 4));
+                                    double yspawn = this.getY() + 0.2;
+                                    double zspawn = this.getZ() + (diameter * Math.cos(i * 4));
+                                    ((ServerLevel) this.level()).sendParticles(new DustParticleOptions(PGD.getFloatDustParticleColor(), 2F),
+                                            xspawn,
+                                            yspawn,
+                                            zspawn,
+                                            0, (this.getX() - xspawn) * 0.4, 0, (this.getZ() - zspawn) * 0.4, 0);
+                                }
+                            }
                     }
                 }
 

@@ -96,6 +96,7 @@ public class ForgeEvents {
         event.put(ForgeEntities.BLOCK_BOMB.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.CINDERELLA.get(), CinderellaEntity.createStandAttributes().build());
         event.put(ForgeEntities.CALIFORNIA_KING_BED.get(), CaliforniaKingBedEntity.createStandAttributes().build());
+        event.put(ForgeEntities.OZON_BABY.get(), OzonBabyEntity.createStandAttributes().build());
         event.put(ForgeEntities.PEARL_JAM.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.PLANET_WAVES.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.PLANET_WAVES_SPARTA.get(), StandEntity.createStandAttributes().build());
@@ -206,6 +207,7 @@ public class ForgeEvents {
         event.put(ForgeEntities.SHEER_HEART_ATTACK.get(), SheerHeartAttackEntity.createStandAttributes().build());
         event.put(ForgeEntities.BAD_COMPANY_SOLDIER.get(), BCSoldier.createStandAttributes().build());
         event.put(ForgeEntities.BAD_COMPANY_TANK.get(), BCTank.createStandAttributes().build());
+        event.put(ForgeEntities.BAD_COMPANY_PLANE.get(), BCPlane.createStandAttributes().build());
         event.put(ForgeEntities.CTR_BARRIER.get(), CTRbarrierEntity.createStandAttributes().build());
     }
 
@@ -311,6 +313,7 @@ public class ForgeEvents {
         ModBlocks.DEEPSLATE_AJA_ORE = ForgeBlocks.DEEPSLATE_AJA_ORE.get();
         ModBlocks.AJA_BLOCK = ForgeBlocks.AJA_BLOCK.get();
         ModBlocks.CLIMBING_WIRE = ForgeBlocks.CLIMBING_WIRE.get();
+        ModBlocks.WOOD_BRIDGE = ForgeBlocks.WOOD_BRIDGE.get();
         ModBlocks.FROZEN_DIRT = ForgeBlocks.FROZEN_DIRT.get();
         ModBlocks.FROZEN_STONE = ForgeBlocks.FROZEN_STONE.get();
         ModBlocks.FROZEN_COBBLESTONE = ForgeBlocks.FROZEN_COBBLESTONE.get();
@@ -393,6 +396,7 @@ public class ForgeEvents {
         ModBlocks.MELON_PARFAIT = ForgeBlocks.MELON_PARFAIT.get();
         ModBlocks.CHAMOMILE = ForgeBlocks.CHAMOMILE.get();
         ModBlocks.MINT = ForgeBlocks.MINT.get();
+
         ModBlocks.GINKGO_LOG = ForgeBlocks.GINKGO_LOG.get();
         ModBlocks.GINKGO_PLANKS = ForgeBlocks.GINKGO_PLANKS.get();
         ModBlocks.GINKGO_LEAVES = ForgeBlocks.GINKGO_LEAVES.get();
@@ -442,6 +446,7 @@ public class ForgeEvents {
 
         ModBlocks.STEREO_BLOCK_ENTITY = ForgeBlocks.STEREO_BLOCK_ENTITY.get();
         ModBlocks.HAND_BLOCK_ENTITY = ForgeBlocks.HAND_BLOCK_ENTITY.get();
+        ModBlocks.WOOD_BRIDGE_BLOCK_ENTITY = ForgeBlocks.WOOD_BRIDGE_BLOCK_ENTITY.get();
         ModBlocks.MIRROR_BLOCK_ENTITY = ForgeBlocks.MIRROR_BLOCK_ENTITY.get();
         ModBlocks.STAND_FIRE_BLOCK_ENTITY = ForgeBlocks.STAND_FIRE_BLOCK_ENTITY.get();
         ModBlocks.BUBBLE_SCAFFOLD_BLOCK_ENTITY = ForgeBlocks.BUBBLE_SCAFFOLD_BLOCK_ENTITY.get();
@@ -596,6 +601,8 @@ public class ForgeEvents {
         ModItems.STAND_DISC_SURVIVOR = ForgeItems.STAND_DISC_SURVIVOR.get();
         ModItems.STAND_DISC_ACHTUNG = ForgeItems.STAND_DISC_ACHTUNG.get();
 
+        ModItems.STAND_DISC_OZON_BABY = ForgeItems.STAND_DISC_OZON_BABY.get();
+
         ModItems.STAND_DISC_WALKING_HEART = ForgeItems.STAND_DISC_WALKING_HEART.get();
         ModItems.MAX_STAND_DISC_WALKING_HEART = ForgeItems.MAX_STAND_DISC_WALKING_HEART.get();
         ((MaxStandDiscItem)ForgeItems.MAX_STAND_DISC_WALKING_HEART.get()).baseDisc = ((StandDiscItem)ForgeItems.STAND_DISC_WALKING_HEART.get());
@@ -636,6 +643,7 @@ public class ForgeEvents {
 
         ModItems.STAND_DISC_KING_NOTHING = ForgeItems.STAND_DISC_KING_NOTHING.get();
 
+        ModItems.STAND_DISC_SEX_PISTOLS = ForgeItems.STAND_DISC_SEX_PISTOLS.get();
 
         ModItems.STAND_DISC_EMPEROR = ForgeItems.STAND_DISC_EMPEROR.get();
         ModItems.MAX_STAND_DISC_EMPEROR = ForgeItems.MAX_STAND_DISC_EMPEROR.get();
@@ -723,6 +731,8 @@ public class ForgeEvents {
 
         ModItems.IRON_BALL_CROSSBOW = ForgeItems.IRON_BALL_CROSSBOW.get();
 
+        ModBlocks.OZON_BABY = ForgeBlocks.OZON_BABY.get();
+        ModBlocks.OZON_BABY_BLOCK_ENTITY = ForgeBlocks.OZON_BABY_BLOCK_ENTITY.get();
         ModBlocks.GINKGO_LOG = ForgeBlocks.GINKGO_LOG.get();
         ModBlocks.GINKGO_PLANKS = ForgeBlocks.GINKGO_PLANKS.get();
         ModBlocks.GINKGO_LEAVES = ForgeBlocks.GINKGO_LEAVES.get();
@@ -972,10 +982,9 @@ public class ForgeEvents {
         ModParticles.PW_FIREBALL_EXPLOSION = ForgeParticles.PW_FIREBALL_EXPLOSION.get();
         ModParticles.PW_BLASTWAVE_EXPLOSION = ForgeParticles.PW_BLASTWAVE_EXPLOSION.get();
         ModParticles.PW_MUSHROOM_EXPLOSION = ForgeParticles.PW_MUSHROOM_EXPLOSION.get();
+        ModParticles.PW_METEOR_WARNING = ForgeParticles.PW_METEOR_WARNING.get();
+        ModParticles.PW_METEOR_WARNING_FAST = ForgeParticles.PW_METEOR_WARNING_FAST.get();
         ModParticles.HALLUCINATORY_ACID_DRIP = ForgeParticles.HALLUCINATORY_ACID_DRIP.get();
-        ModParticles.PW_BLUE_FIREBALL_EXPLOSION = ForgeParticles.PW_BLUE_FIREBALL_EXPLOSION.get();
-        ModParticles.PW_BLUE_BLASTWAVE_EXPLOSION = ForgeParticles.PW_BLUE_BLASTWAVE_EXPLOSION.get();
-        ModParticles.PW_BLUE_MUSHROOM_EXPLOSION = ForgeParticles.PW_BLUE_MUSHROOM_EXPLOSION.get();
         ModParticles.PURPLE_HAZE_SMOKE = ForgeParticles.PURPLE_HAZE_SMOKE.get();
         ModParticles.PURPLE_HAZE_BLASTWAVE = ForgeParticles.PURPLE_HAZE_BLASTWAVE.get();
         ModParticles.DISTORTION_SMOKE = ForgeParticles.DISTORTION_SMOKE.get();
@@ -1032,7 +1041,7 @@ public class ForgeEvents {
         ModEffects.VIRUS_IMMUNITY = ForgeEffects.VIRUS_IMMUNITY.get();
 
         ModEffects.RECONSTRUCTION = ForgeEffects.RECONSTRUCTION.get();
-
+        ModEffects.ATAXIA = ForgeEffects.ATAXIA.get();
 
         ModEntities.VAN_GOUGH_PAINTING = ForgeEntities.VAN_GOUGH_PAINTING.get();
         ModEntities.MONA_LISA_PAINTING = ForgeEntities.MONA_LISA_PAINTING.get();
@@ -1083,6 +1092,7 @@ public class ForgeEvents {
         ModEntities.SHEER_HEART_ATTACK = ForgeEntities.SHEER_HEART_ATTACK.get();
         ModEntities.CINDERELLA = ForgeEntities.CINDERELLA.get();
         ModEntities.CALIFORNIA_KING_BED = ForgeEntities.CALIFORNIA_KING_BED.get();
+        ModEntities.OZON_BABY = ForgeEntities.OZON_BABY.get();
         ModEntities.PEARL_JAM = ForgeEntities.PEARL_JAM.get();
         ModEntities.PLANET_WAVES = ForgeEntities.PLANET_WAVES.get();
         ModEntities.PLANET_WAVES_SPARTA = ForgeEntities.PLANET_WAVES_SPARTA.get();
@@ -1146,6 +1156,7 @@ public class ForgeEvents {
         ModEntities.SPIN_THROWN_ITEM = ForgeEntities.SPIN_THROWN_ITEM.get();
         ModEntities.CARVED_BALL = ForgeEntities.CARVED_BALL.get();
         ModEntities.AIR_LENS = ForgeEntities.AIR_LENS.get();
+        ModEntities.SPIN_DASH_VIBRATION = ForgeEntities.SPIN_DASH_VIBRATION.get();
         ModEntities.ROUNDABOUT_BULLET_ENTITY = ForgeEntities.ROUNDABOUT_BULLET_ENTITY.get();
         ModEntities.BAD_COMPANY_BULLET_ENTITY = ForgeEntities.BAD_COMPANY_BULLET_ENTITY.get();
         ModEntities.THROWN_KNIFE = ForgeEntities.THROWN_KNIFE.get();
@@ -1178,6 +1189,7 @@ public class ForgeEvents {
         ModEntities.GASOLINE_CAN = ForgeEntities.GASOLINE_CAN.get();
         ModEntities.GASOLINE_SPLATTER = ForgeEntities.GASOLINE_SPLATTER.get();
         ModEntities.BLOOD_SPLATTER = ForgeEntities.BLOOD_SPLATTER.get();
+        ModEntities.BANANA_PEEL = ForgeEntities.BANANA_PEEL.get();
         ModEntities.STAND_ARROW = ForgeEntities.STAND_ARROW.get();
         ModEntities.TOTEM_OF_DOOM = ForgeEntities.TOTEM_OF_DOOM.get();
         ModEntities.BOMB_PLANTED_ARROW = ForgeEntities.BOMB_PLANTED_ARROW.get();
@@ -1216,6 +1228,7 @@ public class ForgeEvents {
 
         ModEntities.BAD_COMPANY_SOLDIER = ForgeEntities.BAD_COMPANY_SOLDIER.get();
         ModEntities.BAD_COMPANY_TANK = ForgeEntities.BAD_COMPANY_TANK.get();
+        ModEntities.BAD_COMPANY_PLANE = ForgeEntities.BAD_COMPANY_PLANE.get();
 
         ModEntities.FALLEN_ZOMBIE = ForgeEntities.FALLEN_ZOMBIE.get();
         ModEntities.FALLEN_SKELETON = ForgeEntities.FALLEN_SKELETON.get();

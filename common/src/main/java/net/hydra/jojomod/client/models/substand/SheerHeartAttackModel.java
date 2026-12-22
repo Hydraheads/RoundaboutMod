@@ -21,10 +21,8 @@ public class SheerHeartAttackModel<T extends SheerHeartAttackEntity> extends Sta
 		this.head = this.stand2.getChild("head");
 		this.torch = this.head.getChild("torch");
 	}
-	
-	private final ModelPart stand;
+
 	private final ModelPart stand2;
-	private final ModelPart head;
 	private final ModelPart torch;
 
 	@Override
@@ -98,7 +96,8 @@ public class SheerHeartAttackModel<T extends SheerHeartAttackEntity> extends Sta
 
 	@Override
 	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-		stand.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+		super.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+		//stand.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
 	}
 
 }

@@ -46,6 +46,8 @@ public class FabricBlocks {
     );
     public static final Block CLIMBING_WIRE = registerBlockItemless("climbing_wire", CLIMBING_WIRE_PROPERTIES
     );
+    public static final Block WOOD_BRIDGE = registerBlockItemless("wood_bridge", WOOD_BRIDGE_PROPERTIES
+    );
     public static final Block FROZEN_DIRT = registerBlock("frozen_dirt", FROZEN_DIRT_PROPERTIES
     );
     public static final Block FROZEN_COBBLESTONE = registerBlock("frozen_cobblestone", FROZEN_COBBLESTONE_PROPERTIES
@@ -284,6 +286,8 @@ public class FabricBlocks {
            registerBE("stereo",BlockEntityType.Builder.of(StereoBlockEntity::new, STEREO));
     public static final BlockEntityType<HandBlockEntity> HAND_BLOCK_ENTITY =
            registerBE("hand_block",BlockEntityType.Builder.of(HandBlockEntity::new, HAND));
+    public static final BlockEntityType<WoodBridgeBlockEntity> WOOD_BRIDGE_BLOCK_ENTITY =
+            registerBE("wood_bridge",BlockEntityType.Builder.of(WoodBridgeBlockEntity::new, WOOD_BRIDGE));
     public static final BlockEntityType<StandFireBlockEntity> STAND_FIRE_BLOCK_ENTITY =
             registerBE("stand_fire",BlockEntityType.Builder.of(StandFireBlockEntity::new, STAND_FIRE));
     public static final BlockEntityType<MirrorBlockEntity> MIRROR_BLOCK_ENTITY =
@@ -319,6 +323,18 @@ public class FabricBlocks {
             registerBE("fancy_lighter_block",BlockEntityType.Builder.of(FancyLighterBlockEntity::new, FANCY_LIGHTER_BLOCK) );
     /*public static final BlockEntityType<ChessBoardBlockEntity> CHESSBOARD_BLOCK_ENTITY =
             registerBE("chessboard_block",BlockEntityType.Builder.of(ChessBoardBlockEntity::new, CHESSBOARD_BLOCK) );*/
+    public static final Block OZON_BABY = registerOzonBaby(
+            "ozon_baby", ModBlocks.OZON_BABY_PROPERTIES
+    );
+    public static final BlockEntityType<OzonBabyBlockEntity>
+            OZON_BABY_BLOCK_ENTITY = Registry.register(
+            BuiltInRegistries.BLOCK_ENTITY_TYPE,
+            new ResourceLocation("roundabout", "ozon_baby"),
+            BlockEntityType.Builder.of(
+                    OzonBabyBlockEntity::new,
+                    OZON_BABY
+            ).build(null)
+    );
     public static final Block GINKGO_LOG = registerBlock("ginkgo_log",ModBlocks.GINKGO_LOG_PROPERTIES);
     public static final Block GINKGO_PLANKS = registerBlock("ginkgo_planks",ModBlocks.GINKGO_PLANKS_PROPERTIES);
     public static final Block GINKGO_LEAVES = registerBlock("ginkgo_leaves",ModBlocks.GINKGO_LEAVES_PROPERTIES);
@@ -423,7 +439,18 @@ public class FabricBlocks {
     private static Block registerHandBlock(String name, Block block){
         return Registry.register(BuiltInRegistries.BLOCK, new ResourceLocation(Roundabout.MOD_ID, name), block);
     }
-
+    private static Block registerOzonBaby(String name, Block block) {
+        Registry.register(
+                BuiltInRegistries.ITEM,
+                new ResourceLocation(Roundabout.MOD_ID, name),
+                new OzonBabyItem(block, new Item.Properties().stacksTo(1))
+        );
+        return Registry.register(
+                BuiltInRegistries.BLOCK,
+                new ResourceLocation(Roundabout.MOD_ID, name),
+                block
+        );
+    }
     /*private static Block registerChessBoardBlock(String name, Block block){
         return Registry.register(BuiltInRegistries.BLOCK, new ResourceLocation(Roundabout.MOD_ID, name), block);
     }*/
@@ -438,6 +465,7 @@ public class FabricBlocks {
         ModBlocks.AJA_BLOCK = AJA_BLOCK;
         ModBlocks.FROZEN_DIRT = FROZEN_DIRT;
         ModBlocks.CLIMBING_WIRE = CLIMBING_WIRE;
+        ModBlocks.WOOD_BRIDGE = WOOD_BRIDGE;
         ModBlocks.FROZEN_COBBLESTONE = FROZEN_COBBLESTONE;
         ModBlocks.FROZEN_STONE = FROZEN_STONE;
         ModBlocks.FROZEN_DEEPSLATE = FROZEN_DEEPSLATE;
@@ -558,6 +586,7 @@ public class FabricBlocks {
         ModBlocks.CREAM_FIRE = CREAM_FIRE;
         ModBlocks.STEREO_BLOCK_ENTITY = STEREO_BLOCK_ENTITY;
         ModBlocks.HAND_BLOCK_ENTITY = HAND_BLOCK_ENTITY;
+        ModBlocks.WOOD_BRIDGE_BLOCK_ENTITY = WOOD_BRIDGE_BLOCK_ENTITY;
         ModBlocks.STAND_FIRE_BLOCK_ENTITY = STAND_FIRE_BLOCK_ENTITY;
         ModBlocks.MIRROR_BLOCK_ENTITY = MIRROR_BLOCK_ENTITY;
         ModBlocks.BUBBLE_SCAFFOLD_BLOCK_ENTITY = BUBBLE_SCAFFOLD_BLOCK_ENTITY;
@@ -591,6 +620,8 @@ public class FabricBlocks {
         ModBlocks.KING_BED_BLOCK = KING_BED_BLOCK;
         ModBlocks.FANCY_LIGHTER_BLOCK = FANCY_LIGHTER_BLOCK;
         ModBlocks.FANCY_LIGHTER_BLOCK_ENTITY = FANCY_LIGHTER_BLOCK_ENTITY;
+        ModBlocks.OZON_BABY = OZON_BABY;
+        ModBlocks.OZON_BABY_BLOCK_ENTITY = OZON_BABY_BLOCK_ENTITY;
         ModBlocks.GINKGO_LOG = GINKGO_LOG;
         ModBlocks.GINKGO_PLANKS = GINKGO_PLANKS;
         ModBlocks.GINKGO_LEAVES = GINKGO_LEAVES;

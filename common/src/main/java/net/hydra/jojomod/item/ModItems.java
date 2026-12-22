@@ -82,6 +82,7 @@ public class ModItems {
     public static Item STAND_DISC_MANDOM;
     public static Item STAND_DISC_SURVIVOR;
     public static Item STAND_DISC_ACHTUNG;
+    public static Item STAND_DISC_OZON_BABY;
     public static Item STAND_DISC_CENTURY_BOY;
     public static Item STAND_DISC_LYIN_EYES;
     public static Item STAND_DISC_DIVER_DOWN;
@@ -95,6 +96,7 @@ public class ModItems {
     public static Item MAX_STAND_DISC_METALLICA;
     public static Item STAND_DISC_CREAM;
     public static Item MAX_STAND_DISC_CREAM;
+    public static Item STAND_DISC_SEX_PISTOLS;
     public static Item STAND_DISC_EMPEROR;
     public static Item MAX_STAND_DISC_EMPEROR;
     public static Item STAND_DISC_KING_NOTHING;
@@ -149,6 +151,7 @@ public class ModItems {
 
     public static Item IRON_BALL_CROSSBOW;
 
+    public static Item OZON_BABY;
     public static Item GINKGO_LOG;
     public static Item GINKGO_PLANKS;
     public static Item GINKGO_LEAVES;

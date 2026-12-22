@@ -1,17 +1,13 @@
 package net.hydra.jojomod.stand.powers.presets;
 
-import com.google.common.collect.Lists;
-import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.entity.stand.FollowingStandEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModParticles;
-import net.hydra.jojomod.event.index.OffsetIndex;
-import net.hydra.jojomod.event.index.PowerIndex;
-import net.hydra.jojomod.event.index.PowerTypes;
-import net.hydra.jojomod.event.index.SoundIndex;
+import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
@@ -471,6 +467,13 @@ public class NewPunchingStand extends NewDashPreset {
         this.playStandUserOnlySoundsIfNearby(LastHitSound, 15, false,
                 true);
     }
+
+    public float getKnockbackOrNot(float kb,Entity entity){
+        if (hasTangibleNerf(self,entity)){
+            return 0.03F;
+        }
+        return kb;
+    }
     @Override
     public void punchImpact(Entity entity){
         this.setAttackTimeDuring(-10);
@@ -487,8 +490,9 @@ public class NewPunchingStand extends NewDashPreset {
                 pow = getHeavyPunchStrengthBase(entity);
                 if (didSummonPunch()) {
                     if (!MainUtil.getReducedDamage(entity)) {
-                        Roundabout.LOGGER.info("boost");
                         pow += getPunchStrengthBase(entity) * 2;
+                    } else {
+
                     }
                 }
                 knockbackStrength = 1F;
@@ -497,13 +501,20 @@ public class NewPunchingStand extends NewDashPreset {
                 pow = getPunchStrengthBase(entity);
                 knockbackStrength = 0.2F;
             }
+            Vec3 vector = entity.getDeltaMovement();
             if (StandDamageEntityAttack(entity, pow, 0, this.self)) {
                 if (entity instanceof LivingEntity LE){
 
                     if (lasthit){addEXP(2,LE);} else {addEXP(1,LE);}
                 }
 
-                takeDeterminedKnockback(this.self, entity, knockbackStrength);
+                if (hasTangibleNerf(self,entity)){
+                    entity.hurtMarked = true;
+                    entity.hasImpulse = true;
+                    entity.setDeltaMovement(vector);
+                } else {
+                    takeDeterminedKnockback(this.self, entity, knockbackStrength);
+                }
             } else {
                 if (this.activePowerPhase >= this.activePowerPhaseMax) {
                     if (entity instanceof LivingEntity LE) {
@@ -817,7 +828,20 @@ public class NewPunchingStand extends NewDashPreset {
                 meltIFrames--;
             }
         }
-        if (this.summonPunchTicks > 0) {summonPunchTicks--;}
+        if (self.level().isClientSide() && isPacketPlayer()){
+            if (this.summonPunchTicks > 0) {
+                summonPunchTicks--;
+                if (summonPunchTicks <= 0){
+                    C2SPacketUtil.trySingleBytePacket(PacketDataIndex.CANCEL_SUMMON_PUNCH);
+                }
+            }
+            if (swappedNerf > 0){
+                swappedNerf--;
+                if (swappedNerf <= 0){
+                    C2SPacketUtil.intToServerPacket(PacketDataIndex.MELEE_SWAP,0);
+                }
+            }
+        }
         super.tickPower();
     }
 
@@ -847,6 +871,7 @@ public class NewPunchingStand extends NewDashPreset {
             context.blit(StandIcons.JOJO_ICONS, k, j, 193, 30, ClashTime, 6);
 
         } else {
+
             int barTexture = 0;
             Entity TE = standUser.roundabout$getStandPowers().getTargetEntity(playerEntity, -1, getPunchAngle());
             float attackTimeMax = standUser.roundabout$getAttackTimeMax();
@@ -856,6 +881,7 @@ public class NewPunchingStand extends NewDashPreset {
                 if (finalATime <= 1) {
 
 
+                    int barTexture2 = 193;
                     if (standUser.roundabout$getActivePowerPhase() == standUser.roundabout$getActivePowerPhaseMax()) {
                         barTexture = 24;
                     } else {
@@ -863,13 +889,16 @@ public class NewPunchingStand extends NewDashPreset {
                             barTexture = 12;
                         } else {
                             barTexture = 18;
+                            if (summonPunchTicks > 0){
+                                barTexture2 = 221;
+                            }
                         }
                     }
 
 
                     context.blit(StandIcons.JOJO_ICONS, k, j, 193, 6, 15, 6);
                     int finalATimeInt = Math.round(finalATime * 15);
-                    context.blit(StandIcons.JOJO_ICONS, k, j, 193, barTexture, finalATimeInt, 6);
+                    context.blit(StandIcons.JOJO_ICONS, k, j, barTexture2, barTexture, finalATimeInt, 6);
 
 
                 }
@@ -896,9 +925,28 @@ public class NewPunchingStand extends NewDashPreset {
                     }
                 }
             }
+
+            if (ClientNetworking.getAppropriateConfig().miscellaneousSettings.meleeSwapPenalty){
+            StandEntity stand = getStandEntity(this.self);
+            if (stand instanceof FollowingStandEntity fse){
+                if (getSwappedNerf()){
+                    context.blit(StandIcons.JOJO_ICONS, k, j, 221, 0, 15, 6);
+                }
+            }
+            }
         }
     }
 
+    public boolean getSwappedNerf(){
+        return !standOutLongEnough() && hasStandActive(self);
+    }
+
+
+    public int swappedNerf = 0;
+    @Override
+    public boolean standOutLongEnough(){
+        return (swappedNerf <= 0);
+    }
 
     /**This is called first by the server, it chooses the sfx and sends packets to nearby players*/
     public void playKickBarrageCrySound(){
@@ -953,16 +1001,17 @@ public class NewPunchingStand extends NewDashPreset {
     }
 
 
-    private int summonPunchTicks = 0;
+    public int summonPunchTicks = 0;
     public boolean didSummonPunch() {return this.getActivePowerPhase() == this.getActivePowerPhaseMax() && summonPunchTicks > 0;}
     public void trySummonPunchCooldown() {
-        this.setAttackTimeMax(this.getAttackTimeMax()+ConfigManager.getConfig().experimentalSettings.summonPunchBonusCooldown);
+        this.setAttackTimeMax(this.getAttackTimeMax()+ConfigManager.getConfig().miscellaneousSettings.summonPunchBonusCooldown);
     }
     @Override
     public void onStandSummon(boolean desummon) {
         super.onStandSummon(desummon);
+
         if (!desummon
-                && MainUtil.summonPunch) {
+                && MainUtil.summonPunchIsEnabled()) {
             int t = ClientNetworking.getAppropriateConfig().experimentalSettings.summonPunchTime;
             if (this.getActivePowerPhase() != this.getActivePowerPhaseMax() && t > 0) {
                 this.setActivePowerPhase((byte) 2);

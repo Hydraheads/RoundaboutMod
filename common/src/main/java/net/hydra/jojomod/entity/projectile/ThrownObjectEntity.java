@@ -1,6 +1,7 @@
 package net.hydra.jojomod.entity.projectile;
 
 import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.access.IGEProjectile;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.access.ISuperThrownAbstractArrow;
 import net.hydra.jojomod.access.ITrailedEntity;
@@ -192,7 +193,7 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
                 $$4.shootFromRotation(thrower, xRot, yRot, -3.0F, 1.4F * mult, getShotAccuracy);
                 thrower.level().addFreshEntity($$4);
                 if (playSounds) {
-                    thrower.level().playSound(null, $$4, ModSounds.BLOCK_THROW_EVENT, SoundSource.PLAYERS, 1.0F, 1.3F);
+                    thrower.level().playSound(null, $$4, getThrowNoise(styleType), SoundSource.PLAYERS, 1.0F, 1.3F);
                 }
             } else if (item.getItem() instanceof SnowballItem) {
                 Snowball $$4 = new Snowball(thrower.level(), thrower);
@@ -201,7 +202,7 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
                 $$4.shootFromRotation(thrower, xRot, yRot, -3.0F, 2F * mult, getShotAccuracy);
                 thrower.level().addFreshEntity($$4);
                 if (playSounds) {
-                    thrower.level().playSound(null, $$4, ModSounds.BLOCK_THROW_EVENT, SoundSource.PLAYERS, 1.0F, 1.3F);
+                    thrower.level().playSound(null, $$4, getThrowNoise(styleType), SoundSource.PLAYERS, 1.0F, 1.3F);
                 }
             } else if (item.is(ModItems.KNIFE)) {
                 KnifeEntity $$7 = new KnifeEntity(thrower.level(), thrower, item);
@@ -213,7 +214,7 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
                 }
                 thrower.level().addFreshEntity($$7);
                 if (playSounds) {
-                    thrower.level().playSound(null, $$7, ModSounds.BLOCK_THROW_EVENT, SoundSource.PLAYERS, 1.0F, 1.3F);
+                    thrower.level().playSound(null, $$7, getThrowNoise(styleType), SoundSource.PLAYERS, 1.0F, 1.3F);
                 }
             } else if (item.is(ModItems.KNIFE_BUNDLE)) {
                 for (int i = 0; i < 4; i++) {
@@ -223,7 +224,7 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
                     thrower.level().addFreshEntity($$7);
                     if (i == 0) {
                         if (playSounds) {
-                            thrower.level().playSound(null, $$7, ModSounds.BLOCK_THROW_EVENT, SoundSource.PLAYERS, 1.0F, 1.3F);
+                            thrower.level().playSound(null, $$7, getThrowNoise(styleType), SoundSource.PLAYERS, 1.0F, 1.3F);
                         }
                     }
                 }
@@ -239,7 +240,7 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
                     }
                     thrower.level().addFreshEntity($$7);
                     if (playSounds) {
-                        thrower.level().playSound(null, $$7, ModSounds.BLOCK_THROW_EVENT, SoundSource.PLAYERS, 1.0F, 1.3F);
+                        thrower.level().playSound(null, $$7, getThrowNoise(styleType), SoundSource.PLAYERS, 1.0F, 1.3F);
                     }
                 }
             } else if (item.is(ModItems.MATCH)) {
@@ -251,7 +252,7 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
                 }
                 thrower.level().addFreshEntity($$7);
                 if (playSounds) {
-                    thrower.level().playSound(null, $$7, ModSounds.BLOCK_THROW_EVENT, SoundSource.PLAYERS, 1.0F, 1.3F);
+                    thrower.level().playSound(null, $$7, getThrowNoise(styleType), SoundSource.PLAYERS, 1.0F, 1.3F);
                 }
             } else if (item.is(ModItems.MATCH_BUNDLE)) {
                 for (int i = 0; i < 4; i++) {
@@ -261,7 +262,7 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
                     thrower.level().addFreshEntity($$7);
                     if (i == 0) {
                         if (playSounds) {
-                            thrower.level().playSound(null, $$7, ModSounds.BLOCK_THROW_EVENT, SoundSource.PLAYERS, 1.0F, 1.3F);
+                            thrower.level().playSound(null, $$7, getThrowNoise(styleType), SoundSource.PLAYERS, 1.0F, 1.3F);
                         }
                     }
                 }
@@ -272,7 +273,7 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
                 $$4.shootFromRotation(thrower, xRot, yRot, 0F, 3F * mult, getShotAccuracy);
                 thrower.level().addFreshEntity($$4);
                 if (playSounds) {
-                    thrower.level().playSound(null, $$4, ModSounds.BLOCK_THROW_EVENT, SoundSource.PLAYERS, 1.0F, 1.3F);
+                    thrower.level().playSound(null, $$4, getThrowNoise(styleType), SoundSource.PLAYERS, 1.0F, 1.3F);
                 }
             } else if (item.getItem() instanceof EggItem) {
                 ThrownEgg $$4 = new ThrownEgg(thrower.level(), thrower);
@@ -281,7 +282,7 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
                 $$4.shootFromRotation(thrower, xRot, yRot, -3.0F, 2F * mult, getShotAccuracy);
                 thrower.level().addFreshEntity($$4);
                 if (playSounds) {
-                    thrower.level().playSound(null, $$4, ModSounds.BLOCK_THROW_EVENT, SoundSource.PLAYERS, 1.0F, 1.3F);
+                    thrower.level().playSound(null, $$4, getThrowNoise(styleType), SoundSource.PLAYERS, 1.0F, 1.3F);
                 }
             } else if (item.getItem() instanceof ExperienceBottleItem) {
                 ThrownExperienceBottle $$4 = new ThrownExperienceBottle(thrower.level(), thrower);
@@ -290,7 +291,7 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
                 $$4.shootFromRotation(thrower, xRot, yRot, -3.0F, 2F * mult, getShotAccuracy);
                 thrower.level().addFreshEntity($$4);
                 if (playSounds) {
-                    thrower.level().playSound(null, $$4, ModSounds.BLOCK_THROW_EVENT, SoundSource.PLAYERS, 1.0F, 1.3F);
+                    thrower.level().playSound(null, $$4, getThrowNoise(styleType), SoundSource.PLAYERS, 1.0F, 1.3F);
                 }
             } else if (item.getItem() instanceof EnderpearlItem) {
                 ThrownEnderpearl $$4 = new ThrownEnderpearl(thrower.level(), thrower);
@@ -304,7 +305,7 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
                     $$4.shootFromRotation(thrower, xRot, yRot, -0F, 1.8F * mult, getShotAccuracy);
                     thrower.level().addFreshEntity($$4);
                     if (playSounds) {
-                        thrower.level().playSound(null, $$4, ModSounds.BLOCK_THROW_EVENT, SoundSource.PLAYERS, 1.0F, 1.3F);
+                        thrower.level().playSound(null, $$4, getThrowNoise(styleType), SoundSource.PLAYERS, 1.0F, 1.3F);
                     }
                 }
             } else if (item.getItem() instanceof ArrowItem && !(item.getItem() instanceof RoundaboutArrowItem)) {
@@ -329,7 +330,7 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
                 }
                 thrower.level().addFreshEntity($$11);
                 if (playSounds) {
-                    thrower.level().playSound(null, $$11, ModSounds.BLOCK_THROW_EVENT, SoundSource.PLAYERS, 1.0F, 1.3F);
+                    thrower.level().playSound(null, $$11, getThrowNoise(styleType), SoundSource.PLAYERS, 1.0F, 1.3F);
                 }
             } else if (item.is(Items.TRIDENT)) {
                 if (!item.hurt(1, thrower.level().getRandom(), null)) {
@@ -341,7 +342,7 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
                     }
                     thrower.level().addFreshEntity($$7);
                     if (playSounds) {
-                        thrower.level().playSound(null, $$7, ModSounds.BLOCK_THROW_EVENT, SoundSource.PLAYERS, 1.0F, 1.3F);
+                        thrower.level().playSound(null, $$7, getThrowNoise(styleType), SoundSource.PLAYERS, 1.0F, 1.3F);
                     }
                 }
             } else if (item.getItem() instanceof HarpoonItem) {
@@ -357,7 +358,7 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
                     }
                     thrower.level().addFreshEntity($$7);
                     if (playSounds) {
-                        thrower.level().playSound(null, $$7, ModSounds.BLOCK_THROW_EVENT, SoundSource.PLAYERS, 1.0F, 1.3F);
+                        thrower.level().playSound(null, $$7, getThrowNoise(styleType), SoundSource.PLAYERS, 1.0F, 1.3F);
                     }
                 }
             } else {
@@ -371,6 +372,7 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
                     thrownBlockOrItem.starThrowInit();
                 }
                 thrownBlockOrItem.setStyle(styleType);
+                PowersGoldExperience.transferTreeImbueToProjectile(thrower.level(), item, thrownBlockOrItem);
                 thrower.level().addFreshEntity(thrownBlockOrItem);
 
                 if (playSounds) {
@@ -378,7 +380,7 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
                             || item.is(ModItems.SNIPER_AMMO)) {
                         thrower.level().playSound(null, thrownBlockOrItem, ModSounds.BALL_BEARING_SHOT_EVENT, SoundSource.PLAYERS, 1.0F, 1F);
                     } else {
-                        thrower.level().playSound(null, thrownBlockOrItem, ModSounds.BLOCK_THROW_EVENT, SoundSource.PLAYERS, 1.0F, 1.3F);
+                        thrower.level().playSound(null, thrownBlockOrItem, getThrowNoise(styleType), SoundSource.PLAYERS, 1.0F, 1.3F);
                     }
                 }
             }
@@ -395,6 +397,7 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
                 thrownBlockOrItem.starThrowInit();
             }
             thrownBlockOrItem.setStyle(styleType);
+            PowersGoldExperience.transferTreeImbueToProjectile(thrower.level(), item, thrownBlockOrItem);
             thrower.level().addFreshEntity(thrownBlockOrItem);
 
             if (playSounds) {
@@ -402,7 +405,7 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
                         || item.is(ModItems.SNIPER_AMMO)) {
                     thrower.level().playSound(null, thrownBlockOrItem, ModSounds.BALL_BEARING_SHOT_EVENT, SoundSource.PLAYERS, 1.0F, 1F);
                 } else {
-                    thrower.level().playSound(null, thrownBlockOrItem, ModSounds.BLOCK_THROW_EVENT, SoundSource.PLAYERS, 1.0F, 1.3F);
+                    thrower.level().playSound(null, thrownBlockOrItem, getThrowNoise(styleType), SoundSource.PLAYERS, 1.0F, 1.3F);
                 }
             }
         }
@@ -521,10 +524,19 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
     //@SuppressWarnings("deprecation")
     @Override
     protected void onHitBlock(BlockHitResult $$0) {
+        boolean hadTreeImbue = ((IGEProjectile) this).roundabout$hasGETreeImbue();
+        boolean treeGrew = hadTreeImbue && PowersGoldExperience.applyTreeImbueOnBlockHit(this, $$0);
         super.onHitBlock($$0);
 
 
         if (!this.level().isClientSide) {
+            if (hadTreeImbue) {
+                if (!this.getItem().isEmpty()) {
+                    dropItem($$0.getBlockPos().relative($$0.getDirection()));
+                }
+                this.discard();
+                return;
+            }
             if (!this.getItem().isEmpty()) {
                 // gold experience transformation thing
                 if (tryTransformIntoLifeform($$0)) {
@@ -612,7 +624,7 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
 private void bridgePlace(BlockHitResult $$0,Player P) {
         Direction dir = $$0.getDirection();
         BlockPos origin = $$0.getBlockPos().relative(dir);
-        if (dir != Direction.UP && this.level().getBlockState(origin).isAir()) {
+        if (!dir.equals(Direction.UP) && !dir.equals(Direction.DOWN) && this.level().getBlockState(origin).isAir()) {
             int length = 0;
             for(int i=1;i<=ClimbingWireBlock.DISTANCE;i++) {
                 if (!this.level().getBlockState(origin.relative(dir,i)).isAir()) {
@@ -798,6 +810,11 @@ private void bridgePlace(BlockHitResult $$0,Player P) {
     protected void onHitEntity(EntityHitResult $$0) {
         if ($$0.getEntity().level().isClientSide()){
             return;
+        }
+
+        boolean hadTreeImbue = ((IGEProjectile) this).roundabout$hasGETreeImbue();
+        if (hadTreeImbue) {
+            PowersGoldExperience.applyTreeImbueOnProjectileHit(this, $$0.getEntity());
         }
 
         boolean isGEThrow = this.getStyle() == GETHROW || this.getStyle() == GERTHROW;
@@ -1035,7 +1052,7 @@ private void bridgePlace(BlockHitResult $$0,Player P) {
                 }
             }
         }
-        if (isGEThrow) {
+        if (isGEThrow && !hadTreeImbue) {
             if (!tryTransformIntoLifeform($$0.getEntity().position())) {
                 this.dropItem($$1.getOnPos());
             }
@@ -1276,5 +1293,12 @@ private void bridgePlace(BlockHitResult $$0,Player P) {
         this.shootWithVariance((double)$$6, (double)$$7, (double)$$8, $$4, $$5);
         Vec3 $$9 = $$0.getDeltaMovement();
         this.setDeltaMovement(this.getDeltaMovement().add($$9.x, $$0.onGround() ? 0.0 : $$9.y, $$9.z));
+    }
+
+    private static SoundEvent getThrowNoise(byte styleType) {
+        if (styleType == GERTHROW) {
+            return ModSounds.GER_BLOCK_THROW_EVENT;
+        }
+        return ModSounds.BLOCK_THROW_EVENT;
     }
 }

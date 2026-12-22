@@ -11,8 +11,6 @@ import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.KeyInputRegistry;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.entity.D4CCloneEntity;
-import net.hydra.jojomod.entity.corpses.FallenMob;
-import net.hydra.jojomod.entity.projectile.GasolineCanEntity;
 import net.hydra.jojomod.entity.projectile.KnifeEntity;
 import net.hydra.jojomod.entity.projectile.RoundaboutBulletEntity;
 import net.hydra.jojomod.entity.projectile.ThrownObjectEntity;
@@ -27,7 +25,6 @@ import net.hydra.jojomod.event.powers.*;
 import net.hydra.jojomod.item.HarpoonItem;
 import net.hydra.jojomod.item.KnifeItem;
 import net.hydra.jojomod.item.ModItems;
-import net.hydra.jojomod.networking.ModPacketHandler;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.TWAndSPSharedPowers;
@@ -52,7 +49,6 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -61,12 +57,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -74,7 +68,6 @@ import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
@@ -82,7 +75,6 @@ import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.*;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
@@ -234,8 +226,11 @@ public class AbilityScapeBasis {
         );
     }
 
+    /// for collision changing and such
+    public boolean changingEntityDimensions(Pose pose) { return false; }
 
-
+    /// is called when the variable up there returns true, Override it to return a static EntityDimension
+    public EntityDimensions getEntityDimensions(Pose pose) {return null; }
 
     public boolean isInAttackString(){
         int attackTimeMax = getStandUserSelf().roundabout$getAttackTimeMax();
@@ -713,17 +708,17 @@ public class AbilityScapeBasis {
                 BlockPos blockPos = serverPlayerEntity.blockPosition();
                 if (blockPos.closerToCenterThan(userLocation, range)) {
                     if (onSelf) {
-                        S2CPacketUtil.sendPlaySoundPacket(serverPlayerEntity, serverPlayerEntity.getId(), soundNo, isVoice);
+                        S2CPacketUtil.sendPlaySoundPacket(serverPlayerEntity, serverPlayerEntity.getId(), soundNo);
                     } else if (soundEmitter != self) {
                         SoundEvent sound = getSoundFromByte(soundNo);
                         if (sound != null) {
                             serverPlayerEntity.connection.send(new ClientboundSoundPacket(Holder.direct(sound),
-                                    isVoice ? SoundSource.VOICE : SoundSource.NEUTRAL, userLocation.x, userLocation.y,
-                                    userLocation.z, getSoundVolumeFromByte(soundNo), getSoundPitchFromByte(soundNo),
+                                    SoundSource.NEUTRAL, userLocation.x, userLocation.y, userLocation.z,
+                                    getSoundVolumeFromByte(soundNo), getSoundPitchFromByte(soundNo),
                                     serverWorld.random.nextLong()));
                         }
                     } else {
-                        S2CPacketUtil.sendPlaySoundPacket(serverPlayerEntity, soundEmitter.getId(), soundNo, isVoice);
+                        S2CPacketUtil.sendPlaySoundPacket(serverPlayerEntity, soundEmitter.getId(), soundNo);
                     }
                 }
             }
@@ -813,9 +808,9 @@ public class AbilityScapeBasis {
                 BlockPos blockPos = serverPlayerEntity.blockPosition();
                 if (blockPos.closerToCenterThan(userLocation, range) && !((StandUser)serverPlayerEntity).roundabout$getStandDisc().isEmpty()) {
                     if (onSelf) {
-                        S2CPacketUtil.sendPlaySoundPacket(serverPlayerEntity, serverPlayerEntity.getId(), soundNo, isVoice);
+                        S2CPacketUtil.sendPlaySoundPacket(serverPlayerEntity, serverPlayerEntity.getId(), soundNo);
                     } else {
-                        S2CPacketUtil.sendPlaySoundPacket(serverPlayerEntity, this.self.getId(), soundNo, isVoice);
+                        S2CPacketUtil.sendPlaySoundPacket(serverPlayerEntity, this.self.getId(), soundNo);
                     }
                 }
             }
@@ -1055,7 +1050,7 @@ public class AbilityScapeBasis {
             if (key != null) {
                 Component specialKey = key.getTranslatedKeyMessage();
                 specialKey = fixKey(specialKey);
-                if (ConfigManager.getClientConfig().useOldKeybindIndicator) {
+                if (ConfigManager.getClientConfig().useOldKeybindIndicatorv2) {
                     context.drawString(renderer, specialKey, x-1, y+11, 0xffffff, true);
                 } else {
 
@@ -1090,8 +1085,8 @@ public class AbilityScapeBasis {
                         buttonType = specialKey.getString().length() > 1 ? 1 : 0;
                         int textX = x + squareWidth / 2 + ConfigManager.getClientConfig().abilityKeybindIconHudX;
 
-                        context.drawCenteredString(renderer, specialKey, textX, ConfigManager.getClientConfig().abilityKeybindIconHudY + 8, 0x000000);
-                        context.drawCenteredString(renderer, specialKey, textX, ConfigManager.getClientConfig().abilityKeybindIconHudY + 7, 0xffffff);
+                        context.drawCenteredString(renderer, specialKey, textX, y + ConfigManager.getClientConfig().abilityKeybindIconHudY + 4, 0x000000);
+                        context.drawCenteredString(renderer, specialKey, textX, y + ConfigManager.getClientConfig().abilityKeybindIconHudY + 3, 0xffffff);
                     }
                 }
             }
@@ -1130,7 +1125,7 @@ public class AbilityScapeBasis {
 
             }
             context.setColor(1f, 1f, 1f, 0.9f);
-            if (!ConfigManager.getClientConfig().useOldKeybindIndicator && buttonType != -1) {
+            if (!ConfigManager.getClientConfig().useOldKeybindIndicatorv2 && buttonType != -1) {
                 int extra = buttonType % 16;
                 int offsetX = ((buttonType - extra) / 16) * 46;
 
@@ -1139,7 +1134,7 @@ public class AbilityScapeBasis {
         } else {
             RenderSystem.enableBlend();
             context.blit(rl, x, y, 0, 0, 18, 18, 18, 18);
-            if (!ConfigManager.getClientConfig().useOldKeybindIndicator && buttonType != -1) {
+            if (!ConfigManager.getClientConfig().useOldKeybindIndicatorv2 && buttonType != -1) {
                 int extra = buttonType % 16;
                 int offsetX = ((buttonType - extra) / 16) * 46;
 
@@ -1426,18 +1421,17 @@ public class AbilityScapeBasis {
         StandEntity standent = this.getUserData(User).roundabout$getStand();
         return (standent != null && standent.getFadeOut() >= standent.MaxFade);
     }
-    public boolean standOutLongEnough(LivingEntity User){
-        StandEntity standent = this.getUserData(User).roundabout$getStand();
-        return (standent != null && standent.tickCount >= 20);
+    public boolean standOutLongEnough(){
+        return true;
     }
     public boolean hasTangibleNerf(LivingEntity User, Entity target){
         if (!(self instanceof Player)){
             return false;
         }
 
-        boolean test = !standOutLongEnough(User) && ClientNetworking.getAppropriateConfig().miscellaneousSettings.meleeSwapPenalty
+        boolean test = !standOutLongEnough() && ClientNetworking.getAppropriateConfig().miscellaneousSettings.meleeSwapPenalty
                 && getReducedDamage(target)
-                && !MainUtil.summonPunch; // summon punch testing won't conflict with the nerfs
+                && !MainUtil.summonPunchIsEnabled(); // summon punch testing won't conflict with the nerfs
                 ;
         //Roundabout.LOGGER.info("test"+test);
         return test;
@@ -3402,6 +3396,7 @@ public class AbilityScapeBasis {
         }
         Vec3 vec3d2 = defaultKnockbackAngle(user,target,knockbackStrength);
         target.setDeltaMovement(vec3d2);
+        target.hurtMarked = true;
         target.hasImpulse = true;
     }
 

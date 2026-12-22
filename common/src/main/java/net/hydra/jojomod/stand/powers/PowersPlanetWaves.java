@@ -9,8 +9,13 @@ import net.hydra.jojomod.entity.projectile.PWStarEntity;
 import net.hydra.jojomod.entity.stand.*;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.item.MaxStandDiscItem;
+import net.hydra.jojomod.particles.ColorParticleOptions;
+import net.hydra.jojomod.particles.PlanetWavesMeteorWarning;
+import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -22,11 +27,10 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.*;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.projectile.PWBigMeteorEntity;
@@ -50,7 +54,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.Arrays;
 import java.util.List;
@@ -60,10 +63,13 @@ import static net.hydra.jojomod.entity.stand.PlanetWavesEntity.*;
 public class PowersPlanetWaves extends NewDashPreset {
     public PowersPlanetWaves(LivingEntity self) {super(self);}
 
+    static final byte
+    CLIENT_SYNC = 100,
+    CLIENT_SYNC_OFF = 101;
+
     @Override
     public StandEntity getNewStandEntity(){
-        if (this.getSelf() instanceof Player PE) {
-            byte skin = ((StandUser) PE).roundabout$getStandSkin();
+            byte skin = ((StandUser) this.getSelf()).roundabout$getStandSkin();
             if (skin == PlanetWavesEntity.COSMIC) {
                 return ModEntities.PLANET_WAVES_COSMIC.create(this.getSelf().level());
             } else if (skin == PlanetWavesEntity.COCONUT){
@@ -71,7 +77,6 @@ public class PowersPlanetWaves extends NewDashPreset {
             }else if (skin == PlanetWavesEntity.EXILED){
                 return ModEntities.PLANET_WAVES_EXILED.create(this.getSelf().level());
             }
-        }
         return ModEntities.PLANET_WAVES.create(this.getSelf().level());
     }
 
@@ -175,7 +180,9 @@ public class PowersPlanetWaves extends NewDashPreset {
         setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
 
         if (isHoldingSneak()) {
-            setSkillIcon(context, x, y, 2, StandIcons.PLANET_WAVES_FORCED_DISINTEGRATION, PowerIndex.SKILL_2_SNEAK);
+            if(inmeteorgriefing()) {
+                setSkillIcon(context, x, y, 2, StandIcons.PLANET_WAVES_METEOR_GRIEFING, PowerIndex.NO_CD);
+            } else setSkillIcon(context, x, y, 2, StandIcons.PLANET_WAVES_METEOR_GRIEFING_OFF, PowerIndex.NO_CD);
             if (canExecuteMoveWithLevel(MeteorTrackingLevel())) {
                 if(!inmeteortracking() && !ClientNetworking.getAppropriateConfig().PlanetWavesSettings.PWtrackingmessage){
                     setSkillIcon(context, x, y, 4, StandIcons.PLANET_WAVES_METEOR_TRACKING_OFF, PowerIndex.SKILL_4_SNEAK);
@@ -184,9 +191,13 @@ public class PowersPlanetWaves extends NewDashPreset {
                 setSkillIcon(context, x, y, 4, StandIcons.LOCKED, PowerIndex.SKILL_4_SNEAK);
             }
         } else {
-            if (this.self.getY() > 319) {
-                setSkillIcon(context, x, y, 2, StandIcons.PLANET_WAVES_COSMIC_ICON, PowerIndex.SKILL_2);
-            } else setSkillIcon(context, x, y, 2, StandIcons.PLANET_WAVES_BIG_METEOR, PowerIndex.SKILL_2);
+            if(!lalala) {
+                if (this.self.getY() > 319) {
+                    setSkillIcon(context, x, y, 2, StandIcons.PLANET_WAVES_COSMIC_ICON, PowerIndex.SKILL_2);
+                } else setSkillIcon(context, x, y, 2, StandIcons.PLANET_WAVES_BIG_METEOR, PowerIndex.SKILL_2);
+            } else {
+                setSkillIcon(context, x, y, 2, StandIcons.PLANET_WAVES_FORCED_DISINTEGRATION, PowerIndex.NO_CD);
+            }
             if (canExecuteMoveWithLevel(StandTargetingLevel()) && !isCanonMovesOnly()) {
                 if (!instandtargeting()) {
                     setSkillIcon(context, x, y, 4, StandIcons.PLANET_WAVES_STAND_TARGETING, PowerIndex.SKILL_4);
@@ -208,25 +219,9 @@ public class PowersPlanetWaves extends NewDashPreset {
         }
 
         if (activeP == PowerIndex.SKILL_4) {
-            if (isTravelling || isBlockInvalidForTargeting()) {
-                return !isBuried;
+            if(isBlockInvalidForTargeting()){
+                return true;
             }
-        }
-
-        if (activeP == PowerIndex.SKILL_2_SNEAK) {
-
-            List<PWBigMeteorEntity> meteors = this.self.level().getEntitiesOfClass(
-                    PWBigMeteorEntity.class,
-                    this.self.getBoundingBox().inflate(256)
-            );
-
-            for (PWBigMeteorEntity meteor : meteors) {
-                if (meteor.getStandUser() == this.self) {
-                    return false;
-                }
-            }
-
-            return true;
         }
 
         return false;
@@ -239,10 +234,10 @@ public class PowersPlanetWaves extends NewDashPreset {
     }
 
     public int StandTargetingLevel(){
-        return 3;
+        return 4;
     }
     public int MeteorTrackingLevel(){
-        return 4;
+        return 2;
     }
     @Override
     public byte getMaxLevel(){
@@ -286,7 +281,8 @@ public class PowersPlanetWaves extends NewDashPreset {
     }
     private boolean redicon=false;
     private boolean targetingstand = false;
-    private boolean tracking = false;
+    private boolean tracking = true;
+    private boolean griefing = false;
     private boolean trackingBeforeTargeting = false;
     private Vec3 standTargetPos = null;
     private Vec3 standSurfacePos = null;
@@ -297,6 +293,32 @@ public class PowersPlanetWaves extends NewDashPreset {
     }
     public boolean inmeteortracking(){
         return this.tracking;
+    }
+    public boolean inmeteorgriefing(){
+        return this.griefing;
+    }
+    private PWBigMeteorEntity bigMeteor = null;
+    public void nullBigMeteor(){
+        bigMeteor = null;
+        lalala  = false;
+        S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(), PowersPlanetWaves.CLIENT_SYNC_OFF, 0);
+    }
+
+    @Override
+    public void updatePowerInt(byte activePower, int data) {
+        switch (activePower) {
+            case PowersPlanetWaves.CLIENT_SYNC -> {
+                Entity ent = self.level().getEntity(data);
+                if(ent instanceof PWBigMeteorEntity BM) {
+                    bigMeteor = BM;
+                    lalala = true;
+                }
+            }
+            case PowersPlanetWaves.CLIENT_SYNC_OFF -> {
+                bigMeteor = null;
+                lalala = false;
+            }
+        }
     }
 
     private void unlockcosmic() {
@@ -334,10 +356,14 @@ public class PowersPlanetWaves extends NewDashPreset {
                 return true;
             }
             case PowerIndex.POWER_2 -> { // Big Meteor
-                if (this.self.getY() > 319) {
-                    unlockcosmic();
+                if(bigMeteor != null){
+                    meteorDisappearance();
                 } else {
-                    bigmeteor();
+                    if (this.self.getY() > 319) {
+                        unlockcosmic();
+                    } else {
+                        bigmeteor();
+                    }
                 }
                 return true;
             }
@@ -357,12 +383,36 @@ public class PowersPlanetWaves extends NewDashPreset {
                 }
                 return true;
             }
-            case PowerIndex.POWER_2_SNEAK -> { // Meteor Dissapearence
-                meteorDisappearance();
-                return true;
+            case PowerIndex.POWER_2_SNEAK -> { // Griefing Toggle
+                switchGriefing();
             }
         }
         return super.setPowerOther(move, lastMove);
+    }
+    public void switchGriefing(){
+        if (!isClient() && this.self instanceof Player) {
+            if (!griefing) {
+                griefing = true;
+            }
+            else{
+                griefing = false;
+            }
+            saveDiscAndSync();
+        }
+    }
+    @Override
+    public void addAdditionalSaveData(CompoundTag $$0) {
+        super.addAdditionalSaveData($$0);
+        $$0.putBoolean("meteorGriefing", this.griefing);
+        $$0.putBoolean("meteorTracking", this.tracking);
+    }
+    @Override
+    public void readAdditionalSaveData(CompoundTag $$0) {
+        super.readAdditionalSaveData($$0);
+        if ($$0.contains("meteorGriefing")) {
+            griefing = $$0.getBoolean("meteorGriefing");
+            tracking = $$0.getBoolean("meteorTracking");
+        }
     }
     public void attemptStandTargeting(){
         if(canExecuteMoveWithLevel(StandTargetingLevel()) && !isCanonMovesOnly()) {
@@ -418,6 +468,10 @@ public class PowersPlanetWaves extends NewDashPreset {
                     meteor.storeVec = spawnPos;
                     meteor.setOldPosAndRot2();
                     meteor.shoot(direction.x, direction.y, direction.z, 1.2F, 0.0F);
+                    BlockState state = level.getBlockState(meteor.blockPosition());
+                    if(state != null && state.is(Blocks.WATER)){
+                        return;
+                    }
 
                     meteor.setMeteorScale(0.5F);
                     PowerTypes.copyPlaneOfExisting(self,meteor);
@@ -426,43 +480,82 @@ public class PowersPlanetWaves extends NewDashPreset {
             }
         }
     }
+
+    protected final Vec3 calculateViewVector(float p_20172_, float p_20173_) {
+        float f = p_20172_ * ((float)Math.PI / 180F);
+        float f1 = -p_20173_ * ((float)Math.PI / 180F);
+        float f2 = Mth.cos(f1);
+        float f3 = Mth.sin(f1);
+        float f4 = Mth.cos(f);
+        float f5 = Mth.sin(f);
+        return new Vec3((double)(f3 * f4), (double)(-f5), (double)(f2 * f4));
+    }
+
+    public BlockHitResult getTargetPos() {
+        Vec3 vec3d = this.getSelf().getEyePosition(0);
+        Vec3 vec3d2 = this.getSelf().getViewVector(0);
+        Vec3 vec3d3 = vec3d.add(vec3d2.x * 60, vec3d2.y * 60, vec3d2.z * 60);
+        return this.getSelf().level().clip(new ClipContext(vec3d, vec3d3,
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.getSelf()));
+
+    }
+
+    public Vec3 getRotations(Entity target, Entity attractiveFella) {
+        if (attractiveFella != null) {
+            Vec3 targetPos = getTargetPos().getLocation();
+            if (target != null) {
+                targetPos = target.getEyePosition(1);
+            }
+            double x = (targetPos.x() - attractiveFella.getPosition(0).x());
+            double z = (targetPos.z() - attractiveFella.getPosition(0).z());
+            float rot = (float) (Math.atan2(z, x) - Math.PI / 2);
+
+            double hy = (targetPos.y() - (attractiveFella.getEyePosition().y -0.1));
+            double hd = Math.sqrt(Math.pow(x, 2) + Math.pow(z, 2));
+
+            float hrot = (float) (Math.atan2(hd, hy) + Math.PI/2);
+            return new Vec3(hrot, rot, 0);
+        }
+        return new Vec3(0,0,0);
+
+    }
+
     private void meteorshower() {
         if(isTravelling)return;
         if (this.onCooldown(PowerIndex.SKILL_1)) return;
         if (this.self.level().dimension() == Level.NETHER) return;
+        boolean isEmergency = false;
 
         Level level = this.self.level();
         if (level.isClientSide()) return;
+        float trueXrot = Math.min(self.getViewXRot(1f), 89.9f);
+        Vec3 viewVectorTrue = this.calculateViewVector(trueXrot, self.getViewYRot(1f));
 
         Vec3 eyePos = this.self.getEyePosition(1.0F);
-        Vec3 lookVec = this.self.getViewVector(1.0F).normalize();
+        Vec3 lookVec = viewVectorTrue.normalize();
+        Vec3 lookVecEmergency = new Vec3(lookVec.x, 0, lookVec.z).normalize();
 
-        double spawnDistance = ClientNetworking.getAppropriateConfig()
-                .PlanetWavesSettings.meteorshowerDistance;
+        double spawnDistance = 30;
 
         Vec3 spawnPos = eyePos.add(lookVec.scale(spawnDistance));
+        Vec3 spawnPos2 = eyePos.add(lookVecEmergency.scale(spawnDistance));
 
         if (this.self.level().dimension() != Level.END) {
             double minSpawnY;
             if (instandtargeting() && standTargetPos != null) {
-                minSpawnY = standTargetPos.y + 5.0; // no nacer debajo del nivel del objetivo
+                minSpawnY = standTargetPos.y + 2.0; // no nacer debajo del nivel del objetivo
             } else {
-                minSpawnY = this.self.getY() + 5.0;
+                minSpawnY = this.self.getY() + 2.0;
             }
             if (spawnPos.y < minSpawnY) {
-                spawnPos = new Vec3(
-                        spawnPos.x,
-                        minSpawnY,
-                        spawnPos.z
-                );
+                isEmergency = true;
+                spawnPos = spawnPos2;
             }
         }
         Vec3 targetPos;
 
         if (instandtargeting() && standTargetPos != null) {
-
             targetPos = standTargetPos;
-
         } else if (this.isHoldingSneak()) {
 
 
@@ -474,8 +567,10 @@ public class PowersPlanetWaves extends NewDashPreset {
 
         } else {
 
-
-            targetPos = this.self.getEyePosition(1.0F);
+            targetPos = new Vec3(
+                    this.self.getEyePosition(1.0F).x,
+                    this.self.getEyePosition(1.0F).y - 0.15,
+                    this.self.getEyePosition(1.0F).z);
         }
 
         Vec3 direction = targetPos.subtract(spawnPos).normalize();
@@ -485,22 +580,35 @@ public class PowersPlanetWaves extends NewDashPreset {
         if(skn == PlanetWavesEntity.EXILED){
             meteor = new PWStarEntity(this.self, level);
         }
+        meteor.setSkin(getFireballColor());
         meteor.setTargetPos(targetPos);
         meteor.setUser(this.self);
         meteor.setOwner(this.self);
         meteor.setTrackingUser(inmeteortracking() && !instandtargeting());
 
         meteor.absMoveTo(spawnPos.x, spawnPos.y, spawnPos.z);
-        if (!level.noCollision(meteor)) {
+        BlockState state = level.getBlockState(meteor.blockPosition());
+        if(state != null && state.is(Blocks.WATER)){
             return;
         }
         meteor.storeVec = spawnPos;
         meteor.setOldPosAndRot2();
         meteor.shoot(direction.x, direction.y, direction.z, 1.8F, 0.0F);
-
+        meteor.shootDirection = new Vec3(direction.x, direction.y, direction.z);
         meteor.setChain(0, true);
+        meteor.griefing = inmeteorgriefing();
         PowerTypes.copyPlaneOfExisting(self,meteor);
         level.addFreshEntity(meteor);
+
+        if(!inmeteortracking() || instandtargeting()) {
+            pingPingson(isEmergency, instandtargeting(), lookVecEmergency, lookVec, meteor);
+        } else {
+            pingRepeatson(meteor);
+        }
+
+        if (meteor.getTrackingUser()){
+            meteor.isTracked = true;
+        }
 
         playSoundIfPossible(self.level(),null, this.self.blockPosition(),
                 ModSounds.PLANET_WAVES_METEOR_SHOWER_EVENT,
@@ -512,7 +620,75 @@ public class PowersPlanetWaves extends NewDashPreset {
             S2CPacketUtil.sendCooldownSyncPacket(sp, PowerIndex.SKILL_1,
                     ClientNetworking.getAppropriateConfig().PlanetWavesSettings.meteorshowerCooldown);
         }
-        syncStandMode();
+    }
+
+    public boolean checkIfThePingIsNotInTheAir(BlockPos bpos, BlockState bState){
+        //Do not question this abomination of code :/
+        BlockPos east = BlockPos.containing(bpos.getX() + 1, bpos.getY(), bpos.getZ());
+        BlockPos north = BlockPos.containing(bpos.getX(), bpos.getY(), bpos.getZ() - 1);
+        BlockPos south = BlockPos.containing(bpos.getX(), bpos.getY(), bpos.getZ() + 1);
+        BlockPos west = BlockPos.containing(bpos.getX() - 1, bpos.getY(), bpos.getZ());
+        BlockPos up = BlockPos.containing(bpos.getX(), bpos.getY() + 1, bpos.getZ());
+        BlockPos down = BlockPos.containing(bpos.getX(), bpos.getY() - 1, bpos.getZ());
+
+        BlockState bEast = self.level().getBlockState(east);
+        BlockState bWest = self.level().getBlockState(west);
+        BlockState bNorth = self.level().getBlockState(north);
+        BlockState bSouth = self.level().getBlockState(south);
+        BlockState bUp = self.level().getBlockState(up);
+        BlockState bDown = self.level().getBlockState(down);
+
+        if(bEast.isAir() && bWest.isAir() && bNorth.isAir() && bSouth.isAir() && bUp.isAir() && bDown.isAir()){
+            return false;
+        }
+
+        return true;
+    }
+
+    private void pingPingson(boolean isEmergency, boolean targetsStand, Vec3 one, Vec3 two, Entity meteor){
+        Vec3 vec3d = targetsStand && this.getStandEntity(self) != null ? this.getStandEntity(self).getEyePosition(0) : self.getEyePosition(0);
+        Vec3 vec3d2 = isEmergency ? one : two;
+        if(instandtargeting() && this.getStandEntity(self) != null) {
+            Vec3 vec3d20 = getRotations(meteor, this.getStandEntity(self));
+            vec3d2 = calculateViewVector((float) vec3d20.x() * 180 / (float) Math.PI + 180, (float) vec3d20.y * 180 / (float) Math.PI);
+        }
+        Entity target = self;
+        Vec3 vec3d3 = vec3d.add(vec3d2.x * 27, vec3d2.y * 27, vec3d2.z * 27);
+            BlockHitResult blockHit = target.level().clip(new ClipContext(vec3d, vec3d3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, target));
+            BlockPos bpos = blockHit.getBlockPos().relative(blockHit.getDirection());
+        BlockPos evilBPos = BlockPos.containing(bpos.getCenter());
+        BlockState bState = self.level().getBlockState(evilBPos);
+        if (!self.level().isClientSide()) {
+            if (checkIfThePingIsNotInTheAir(evilBPos, bState)) {
+                ((ServerLevel) target.level()).sendParticles(
+                        ColorParticleOptions.fromPackedColor(ModParticles.PW_METEOR_WARNING, 0xffea00),
+                        bpos.getX() + 0.5, bpos.getY() + 0.5, bpos.getZ() + 0.5,
+                        0, 0, 0, 0, 0.0
+                );
+            }
+        }
+    }
+
+    public void pingRepeatson(Entity meteor){
+        Vec3 vec3d = self.getEyePosition(0);
+        Vec3 vec3d20 = getRotations(meteor, self);
+        Vec3 vec3d2 = calculateViewVector((float) vec3d20.x() * 180 / (float) Math.PI + 180, (float) vec3d20.y * 180 / (float) Math.PI);
+        Vec3 vec3d3 = vec3d.add(vec3d2.x * 27, vec3d2.y * 27, vec3d2.z * 27);
+        BlockHitResult blockHit = self.level().clip(new ClipContext(vec3d, vec3d3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, self));
+        BlockPos bpos = blockHit.getBlockPos().relative(blockHit.getDirection());
+        BlockPos evilBPos = BlockPos.containing(bpos.getCenter());
+        BlockState bState = self.level().getBlockState(evilBPos);
+        if (!self.level().isClientSide()) {
+            if(checkIfThePingIsNotInTheAir(evilBPos, bState)) {
+                if (meteor.distanceTo(self) > MainUtil.cheapDistanceTo(bpos.getX(), bpos.getY(), bpos.getZ(), self.getX(), self.getY(), self.getZ())) {
+                    ((ServerLevel) self.level()).sendParticles(
+                            ColorParticleOptions.fromPackedColor(ModParticles.PW_METEOR_WARNING_FAST, 0xffea00),
+                            bpos.getX() + 0.5, bpos.getY() + 0.5, bpos.getZ() + 0.5,
+                            0, 0, 0, 0, 0.0
+                    );
+                }
+            }
+        }
     }
 
     private static class ScheduledMeteor {
@@ -540,17 +716,21 @@ public class PowersPlanetWaves extends NewDashPreset {
         if(skn == PlanetWavesEntity.EXILED){
             meteor = new PWStarEntity(this.self, level);
         }
-        System.out.println(meteor);
-
+        meteor.setSkin(skn);
+      //  meteor.setFlameParticle(this.getFlameParticle());
+        meteor.griefing = inmeteorgriefing();
         meteor.setTargetPos(targetPos);
         meteor.setUser(this.self);
         meteor.setOwner(this.self);
 
         meteor.absMoveTo(spawnPos.x, spawnPos.y, spawnPos.z);
         meteor.shoot(direction.x, direction.y, direction.z, 1.8F, 0.0F);
+        meteor.shootDirection = new Vec3(direction.x, direction.y, direction.z);
         PowerTypes.copyPlaneOfExisting(self,meteor);
         level.addFreshEntity(meteor);
     }
+
+    boolean lalala = false;
 
     private void bigmeteor() {
         if(isTravelling)return;
@@ -558,29 +738,29 @@ public class PowersPlanetWaves extends NewDashPreset {
         if (level.isClientSide()) return;
         if (this.self.level().dimension() == Level.NETHER) return;
         if (this.onCooldown(PowerIndex.SKILL_2)) return;
+        boolean isEmergency = false;
+        float trueXrot = Math.min(self.getViewXRot(1f), 89.9f);
+        Vec3 viewVectorTrue = this.calculateViewVector(trueXrot, self.getViewYRot(1f));
 
         Vec3 eyePos = this.self.getEyePosition(1.0F);
-        Vec3 lookVec = this.self.getViewVector(1.0F).normalize();
+        Vec3 lookVec = viewVectorTrue.normalize();
+        Vec3 lookVecEmergency = new Vec3(lookVec.x, 0, lookVec.z).normalize();
 
-        double spawnDistance = ClientNetworking.getAppropriateConfig()
-                .PlanetWavesSettings.bigmeteorDistance;
+        double spawnDistance = 30;
 
         Vec3 spawnPos = eyePos.add(lookVec.scale(spawnDistance));
-
+        Vec3 spawnPos2 = eyePos.add(lookVecEmergency.scale(spawnDistance));
 
         if (this.self.level().dimension() != Level.END) {
             double minSpawnY;
             if (instandtargeting() && standTargetPos != null) {
-                minSpawnY = standTargetPos.y + 5.0; // no nacer debajo del nivel del objetivo
+                minSpawnY = standTargetPos.y + 2.0; // no nacer debajo del nivel del objetivo
             } else {
-                minSpawnY = this.self.getY() + 5.0;
+                minSpawnY = this.self.getY() + 2.0;
             }
             if (spawnPos.y < minSpawnY) {
-                spawnPos = new Vec3(
-                        spawnPos.x,
-                        minSpawnY,
-                        spawnPos.z
-                );
+                isEmergency = true;
+                spawnPos = spawnPos2;
             }
         }
 
@@ -599,8 +779,10 @@ public class PowersPlanetWaves extends NewDashPreset {
             );
 
         } else {
-
-            targetPos = this.self.getEyePosition(1.0F);
+            targetPos = new Vec3(this.self.getEyePosition(1.0F).x,
+                    this.self.getEyePosition(1.0F).y - 0.15,
+                    this.self.getEyePosition(1.0F).z);
+           // targetPos = this.self.getEyePosition(1.0F);
         }
 
         Vec3 direction = targetPos.subtract(spawnPos).normalize();
@@ -611,24 +793,27 @@ public class PowersPlanetWaves extends NewDashPreset {
             meteor = new PWBigStarEntity(this.self, level);
         }
 
-        System.out.println(meteor);
-
+        meteor.setSkin(getFireballColor());
         meteor.absMoveTo(spawnPos.x, spawnPos.y, spawnPos.z);
 
-
-        if (!level.noCollision(meteor)) {
+        BlockState state = level.getBlockState(meteor.blockPosition());
+        if(state != null && state.is(Blocks.WATER)){
             return;
         }
-
         meteor.setTargetPos(targetPos);
         meteor.setUser(this.self);
         meteor.setOwner(this.self);
-
+        meteor.griefing = inmeteorgriefing();
         boolean targetingActive = instandtargeting();
-        meteor.setCraterMultiplier(targetingActive ? 1.35F : 1.0F);
-
+        meteor.setCraterMultiplier(targetingActive ? 0.9F : 0.7F);
         meteor.shoot(direction.x, direction.y, direction.z, 1.8F, 0.0F);
+        meteor.shootDirection = new Vec3(direction.x, direction.y, direction.z);
         PowerTypes.copyPlaneOfExisting(self,meteor);
+        bigMeteor = meteor;
+        if (this.getSelf() instanceof Player) {
+            lalala = true;
+            S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(),PowersPlanetWaves.CLIENT_SYNC, meteor.getId());
+        }
         level.addFreshEntity(meteor);
 
 
@@ -640,6 +825,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         if (this.getSelf() instanceof ServerPlayer sp) {
             S2CPacketUtil.sendCooldownSyncPacket(sp, PowerIndex.SKILL_2, appliedCooldown);
         }
+        pingPingson(isEmergency, instandtargeting(),lookVecEmergency, lookVec, meteor);
 
         playSoundIfPossible(self.level(),
                 null,
@@ -663,6 +849,10 @@ public class PowersPlanetWaves extends NewDashPreset {
         );
 
         BlockHitResult hitResult = this.self.level().clip(clipContext);
+
+        if (instandtargeting()){
+            return false;
+        }
 
         if (hitResult.getType() == HitResult.Type.BLOCK) {
             BlockPos pos = hitResult.getBlockPos();
@@ -694,6 +884,7 @@ public class PowersPlanetWaves extends NewDashPreset {
 
     private float standTargetYaw = 0f;
     private float standTargetYawAligned = 0f;
+    private int startWindUp = 0;
     private float currentStandYawDeg = 0f;
     private float preSinkStartYawDeg = 0f;
 
@@ -749,7 +940,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         if (isHorizontal) {
             StandEntity standForHeight = this.getStandEntity(this.self);
             float standHeight = (standForHeight != null) ? standForHeight.getBbHeight() : 1.95f;
-            visualFaceCenter = faceCenter.subtract(0, standHeight / 2.0, 0);
+            visualFaceCenter = faceCenter.subtract(0, (standHeight / 2.0) - 0.2f, 0);
         }
 
         this.standSurfacePos = faceCenter;
@@ -778,13 +969,22 @@ public class PowersPlanetWaves extends NewDashPreset {
         isTravelling   = true;
         isSinking      = false;
         buryEffectTick = 0;
-
         StandEntity stand = this.getStandEntity(this.self);
-        if (stand != null) {
-            setStandYaw(stand, this.standTargetYaw);
-        }
+        startWindUp = 1;
+        Vec2 rotation = new Vec2((this.getSelf().getYHeadRot() % 360), this.getSelf().getXRot());
         if (stand instanceof FollowingStandEntity FSE) {
             FSE.setOffsetType(OffsetIndex.LOOSE);
+        }
+        Vec3 buryStartPos = self.getPosition(1).add(new Vec3(
+                Mth.sin(rotation.x * ((float) Math.PI / 180)),
+                0,
+                -Mth.cos(rotation.x * ((float) Math.PI / 180)))
+                .scale(-1.25f));
+
+        stand.absMoveTo(buryStartPos.x, buryStartPos.y, buryStartPos.z, rotation.x, rotation.y);
+        if (stand != null) {
+           // rotation = new Vec2((this.getSelf().getYHeadRot() % 360), this.getSelf().getXRot());
+           // setStandYaw(stand, rotation.x);
         }
 
         syncStandMode();
@@ -806,32 +1006,11 @@ public class PowersPlanetWaves extends NewDashPreset {
     private static final int GRAB_COOLDOWN = 60;
     private boolean isSinking = false;
     private Vec3 sinkTarget = null;
-    private boolean wasSinking = false;
-    private boolean wasTravelling = false;
     private int restrainHoldTicks = 0;
     private int preSinkTicks = 0;
     private static final int PRE_SINK_DURATION = 10; // 0.5 segundos = 10 ticks
     private boolean isPreSinking = false;
 
-    private float currentStandPitchDeg = 0f;
-    private float preSinkStartPitchDeg = 0f;
-    private float preSinkTargetPitchDeg = 0f;
-
-    private void setStandPitch(StandEntity stand, float pitchDeg) {
-        this.currentStandPitchDeg = pitchDeg;
-        if (stand != null) {
-            stand.setStandRotationX(pitchDeg * Mth.DEG_TO_RAD);
-        }
-    }
-
-    private float getBurialPitchDeg() {
-        if (standHitDirection == null) return 0f;
-        return switch (standHitDirection) {
-            case NORTH, SOUTH, EAST, WEST -> -90.0f;
-            case DOWN  -> 180.0f;
-            default    -> 0.0f; // UP
-        };
-    }
     private void setStandYaw(StandEntity stand, float yawDeg) {
         this.currentStandYawDeg = yawDeg;
         if (stand != null) {
@@ -847,21 +1026,6 @@ public class PowersPlanetWaves extends NewDashPreset {
             case WEST  -> Mth.wrapDegrees(westFacingYaw + 180f);
             default    -> rawYaw;
         };
-    }
-    private void clientTickVisualYaw() {
-        if (!isPreSinking) return;
-        StandEntity stand = this.getStandEntity(this.self);
-        if (stand == null) return;
-
-        if (clientPreSinkTicks > 0) {
-            clientPreSinkTicks--;
-            float progress = 1.0f - (clientPreSinkTicks / (float) PRE_SINK_DURATION);
-            float delta = Mth.wrapDegrees(syncedTargetYaw - clientPreSinkStartYaw);
-            setStandYaw(stand, clientPreSinkStartYaw + delta * progress);
-            System.out.println("CLIENT-yawTick ticks=" + clientPreSinkTicks + " yaw=" + currentStandYawDeg);
-        } else {
-            setStandYaw(stand, syncedTargetYaw);
-        }
     }
     private BlockPos getBuriedBlockPos() {
         if (standTargetPos == null || standHitDirection == null) return null;
@@ -915,11 +1079,80 @@ public class PowersPlanetWaves extends NewDashPreset {
         );
     }
 
+    private float whichWayShouldItRotate(){
+        Direction dir = standHitDirection;
+
+        if(dir != Direction.UP && dir != Direction.DOWN) {
+            if (dir == Direction.NORTH){
+                return southFacingYaw;
+            } else if (dir == Direction.SOUTH){
+                return northFacingYaw;
+            } else if (dir == Direction.EAST){
+                return westFacingYaw;
+            }else if (dir == Direction.WEST){
+                return eastFacingYaw;
+            }
+        } else {
+            return verticalFacingRot();
+        }
+        return 0;
+    }
+
+    private float verticalFacingRot(){
+        float mdist = 0;
+        if(this.getStandEntity(self) != null) {
+            float yRod = this.getStandEntity(self).getYRot();
+            if(yRod > -45 && yRod < 45){
+                mdist = 0;
+            } else if (yRod > 45 && yRod < 135){
+                mdist = 90;
+            }else if (yRod > 135 || yRod < -135){
+                mdist = 180;
+            }else if (yRod > -135 && yRod < -45){
+                mdist = -90;
+            }
+            return mdist;
+        }
+        return mdist;
+    }
+
+    void applyRotationFRFR(StandEntity stand){
+        stand.setYRot(whichWayShouldItRotate());
+        stand.setYBodyRot(whichWayShouldItRotate());
+        stand.yRotO = whichWayShouldItRotate();
+        stand.yBodyRotO = whichWayShouldItRotate();
+    }
+
+    int forgetTicks = 0;
+
     @Override
     public void tickPowerEnd() {
         super.tickPowerEnd();
         if (self.level().isClientSide()) {
             return;
+        }
+
+        if(bigMeteor != null && forgetTicks < 200) {
+            forgetTicks++;
+            if (this.bigMeteor.isRemoved() || this.bigMeteor.getUser() == null || this.bigMeteor.getUser().isDeadOrDying()) {
+                bigMeteor = null;
+                lalala = false;
+                if (this.getSelf() instanceof Player) {
+                    S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(),PowersPlanetWaves.CLIENT_SYNC_OFF, 0);
+                }
+            } else {
+                if (this.getSelf() instanceof Player) {
+                    lalala = true;
+                    S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(),PowersPlanetWaves.CLIENT_SYNC, bigMeteor.getId());
+                }
+            }
+        }else {
+            if (this.getSelf() instanceof Player) {
+                bigMeteor = null;
+                lalala = false;
+                S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(),PowersPlanetWaves.CLIENT_SYNC_OFF, 0);
+                forgetTicks = 0;
+            }
         }
 
         for (int i = 0; i < meteorQueue.size(); i++) {
@@ -931,18 +1164,22 @@ public class PowersPlanetWaves extends NewDashPreset {
                 i--;
             }
         }
+        if(!targetingstand){
+            startWindUp = 0;
+        } else{
+            if(startWindUp >= 1 && startWindUp < 10){
+                startWindUp++;
+            }
+        }
+
 
         if (grabCooldownTicks > 0) grabCooldownTicks--;
         StandEntity stand = this.getStandEntity(this.self);
-        if (targetingstand && this.getSelf() instanceof Player p) {
-            /*String side = self.level().isClientSide() ? "CLIENT" : "SERVER";
-            System.out.println(side + " travel=" + isTravelling + " preSink=" + isPreSinking + "(" + preSinkTicks + ") sinking=" + isSinking + " yaw=" + currentStandYawDeg);*/
-        }
-        if (targetingstand && stand != null) {
-            stand.setYRot(0f);
-            stand.setYBodyRot(0f);
-            stand.yRotO = 0f;
-            stand.yBodyRotO = 0f;
+        if (targetingstand && isBuried && stand != null) {
+            stand.setYRot(whichWayShouldItRotate());
+            stand.setYBodyRot(whichWayShouldItRotate());
+            stand.yRotO = whichWayShouldItRotate();
+            stand.yBodyRotO = whichWayShouldItRotate();
         }
         // ── 0. CHECK IF BLOCK WAS DESTROYED ────────────────────────────────────
         if (targetingstand && !isTravelling && !isSinking && standTargetPos != null) {
@@ -981,15 +1218,15 @@ public class PowersPlanetWaves extends NewDashPreset {
             } else {
                 animateStand(PlanetWavesEntity.FLOATING);
 
-                setStandYaw(stand, this.standTargetYaw);
-
                 double speed = Math.min(dist, 0.5);
                 Vec3   step  = dir.normalize().scale(speed);
-                stand.setPos(
-                        current.x + step.x,
-                        current.y + step.y,
-                        current.z + step.z
-                );
+                if(startWindUp >= 10) {
+                    stand.setPos(
+                            current.x + step.x,
+                            current.y + step.y,
+                            current.z + step.z
+                    );
+                }
             }
         }
 
@@ -1008,8 +1245,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         // ── 1b. PHASE 2 — sink into block, fully centered/aligned ───────────
 
         if (isSinking && sinkTarget != null && stand != null) {
-
-            applyBurialRotation(stand);
+            applyRotationFRFR(stand);
 
             Vec3   current = stand.position();
             Vec3   dir     = sinkTarget.subtract(current);
@@ -1027,7 +1263,7 @@ public class PowersPlanetWaves extends NewDashPreset {
                 stand.setPos(sinkTarget.x, sinkTarget.y, sinkTarget.z);
                 isSinking = false;
                 buryEffectTick = 0;
-                applyBurialRotation(stand);
+                applyRotationFRFR(stand);
                 syncStandMode();
             } else {
                 double speed = Math.min(dist, 0.25);
@@ -1043,7 +1279,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         // ── 2. BURIED — keep rotation locked to the wall every tick ──────────
 
         if (!isTravelling && !isSinking && !isPreSinking && targetingstand && stand != null) {
-            applyBurialRotation(stand);
+            applyRotationFRFR(stand);
         }
 
         // ── 2. BURIED — GRAB DETECTION ───────────────────────────────────────
@@ -1081,6 +1317,9 @@ public class PowersPlanetWaves extends NewDashPreset {
                 for (LivingEntity entity : nearby) {
                     if (entity.is(this.self))         continue;
                     if (!entity.isAlive())             continue;
+                    if (entity.isDeadOrDying())         continue;
+                    if(entity.isRemoved())             continue;
+                    if(MainUtil.isBossMob(entity))     continue;
                     if (entity instanceof StandEntity) continue;
 
                     restrainedEntity = entity;
@@ -1119,6 +1358,7 @@ public class PowersPlanetWaves extends NewDashPreset {
             }
 
             if (lost || restrainHoldTicks <= 0) {
+                restrainHoldTicks = 0;
                 releaseRestrainedEntity(stand);
             } else {
                 restrainedEntity.setDeltaMovement(Vec3.ZERO);
@@ -1130,28 +1370,48 @@ public class PowersPlanetWaves extends NewDashPreset {
                 double tpX = standTargetPos.x;
                 double tpY = standTargetPos.y;
                 double tpZ = standTargetPos.z;
+                float direction = this.whichWayShouldItRotate();
 
                 if (standHitDirection == net.minecraft.core.Direction.UP) {
-                    tpY += 0.3;
+                    tpY += 0.2;
                     if (standApproachDir != null) {
-                        double offsetDist = 0.75; // 1.0 = mob más alejado del stand
-                        tpX += standApproachDir.x * offsetDist;
-                        tpZ += standApproachDir.z * offsetDist;
+                        double offsetDist = 0.65;
+                        double shouldOffsetX = direction == 0 || direction == 180 ? 0 : offsetDist;
+                        double shouldOffsetZ = direction == 90 || direction == -90 ? 0 : offsetDist;
+                        tpX += standApproachDir.x * shouldOffsetX;
+                        tpZ += standApproachDir.z * shouldOffsetZ;
                     }
                 } else if (standHitDirection == net.minecraft.core.Direction.DOWN) {
                     tpY -= 2.0;
 
                     if (standApproachDir != null) {
-                        double offsetDist = 0.75;
-                        tpX += standApproachDir.x * offsetDist;
-                        tpZ += standApproachDir.z * offsetDist;
+                        double offsetDist = 0.65;
+                        double shouldOffsetX = direction == 0 || direction == 180 ? 0 : offsetDist;
+                        double shouldOffsetZ = direction == 90 || direction == -90 ? 0 : offsetDist;
+                        tpX += standApproachDir.x * -shouldOffsetX;
+                        tpZ += standApproachDir.z * -shouldOffsetZ;
                     }
                 }else {
-                    tpY += 0.3;
+                    tpY += 0.35;
                     if (standApproachDir != null) {
-                        double offsetDist = 1.5;
-                        tpX += standApproachDir.x * offsetDist;
-                        tpZ += standApproachDir.z * offsetDist;
+                        double offsetDist = 0.1;
+                        double shouldOffsetX = offsetDist;
+                        double shouldOffsetZ = offsetDist;
+                        if(standHitDirection == Direction.NORTH){
+                            shouldOffsetX = 0;
+                            shouldOffsetZ = -0.34;
+                        } else if (standHitDirection == Direction.SOUTH){
+                            shouldOffsetX = 0;
+                            shouldOffsetZ = 0.34;
+                        } else if(standHitDirection == Direction.WEST){
+                            shouldOffsetX = 0.34;
+                            shouldOffsetZ = 0;
+                        } else if (standHitDirection == Direction.EAST){
+                            shouldOffsetX = -0.34;
+                            shouldOffsetZ = 0;
+                        }
+                        tpX += standApproachDir.x * shouldOffsetX;
+                        tpZ += standApproachDir.z * shouldOffsetZ;
                     }
                 }
 
@@ -1188,13 +1448,6 @@ public class PowersPlanetWaves extends NewDashPreset {
         syncStandMode();
     }
 
-    private void applyBurialRotation(StandEntity stand) {
-        if (standHitDirection == null || stand == null) return;
-        System.out.println("APPLY yaw=" + this.standTargetYawAligned + " dir=" + standHitDirection);
-        applyBurialPitch(stand);
-        setStandYaw(stand, this.standTargetYawAligned);
-    }
-
     private void applyBurialPitch(StandEntity stand) {
         if (standHitDirection == null || stand == null) return;
         float extraX;
@@ -1205,14 +1458,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         }
         stand.setStandRotationX(extraX);
     }
-    private void applyTravelRotation(StandEntity stand) {
-        if (stand == null) return;
-        stand.setStandRotationX(0.0F);
-        setStandYaw(stand, this.standTargetYaw);
-    }
-
     private boolean isBuried= false;
-    private Vec3 buriedStandPos= null;
     private void usertargeting() {
         Level level = this.self.level();
         if (this.onCooldown(PowerIndex.SKILL_4)) return;
@@ -1239,10 +1485,11 @@ public class PowersPlanetWaves extends NewDashPreset {
             meteortracking();
         }
 
+        int config = ClientNetworking.getAppropriateConfig().PlanetWavesSettings.usertargetingCooldown;
+
         if (!level.isClientSide()) {
             this.setCooldown(PowerIndex.SKILL_4,
-                    ClientNetworking.getAppropriateConfig()
-                            .PlanetWavesSettings.usertargetingCooldown);
+                    config);
         }
 
         playSoundIfPossible(self.level(),null, this.self.blockPosition(),
@@ -1255,8 +1502,8 @@ public class PowersPlanetWaves extends NewDashPreset {
                 PWMeteorEntity.class,
                 this.self.getBoundingBox().inflate(256))) {
 
-            if (meteor.getStandUser() == this.self && !instandtargeting()) {
-                meteor.setTrackingUser(true);
+            if (meteor.getStandUser() == this.self && !instandtargeting() && meteor.isTracked) {
+               // meteor.setTrackingUser(true);
             }
         }
         if(ClientNetworking.getAppropriateConfig().PlanetWavesSettings.PWtrackingmessage) {
@@ -1266,6 +1513,7 @@ public class PowersPlanetWaves extends NewDashPreset {
         }else redicon=true;
 
         syncStandMode();
+        saveDiscAndSync();
     }
     @Override
     public boolean canInterruptPower(DamageSource sauce, Entity interrupter) {
@@ -1291,7 +1539,7 @@ public class PowersPlanetWaves extends NewDashPreset {
             StandEntity stand = this.getStandEntity(this.self);
             boolean interrupted = super.canInterruptPower(sauce, interrupter);
             if (interrupted && stand != null && standHitDirection != null) {
-                applyBurialRotation(stand);
+                applyRotationFRFR(stand);
                 byte burialAnim = switch (standHitDirection) {
                     case UP   -> PlanetWavesEntity.BURY_UPWARDS;
                     case DOWN -> PlanetWavesEntity.BURY_DOWNWARDS;
@@ -1312,8 +1560,8 @@ public class PowersPlanetWaves extends NewDashPreset {
                 PWMeteorEntity.class,
                 this.self.getBoundingBox().inflate(256))) {
 
-            if (meteor.getStandUser() == this.self) {
-                meteor.setTrackingUser(false);
+            if (meteor.getStandUser() == this.self && !meteor.isTracked) {
+               // meteor.setTrackingUser(false);
             }
         }
         if(ClientNetworking.getAppropriateConfig().PlanetWavesSettings.PWtrackingmessage) {
@@ -1327,6 +1575,7 @@ public class PowersPlanetWaves extends NewDashPreset {
             }
         }else redicon=false;
         syncStandMode();
+        saveDiscAndSync();
     }
     private void meteorDisappearance() {
         if (this.onCooldown(PowerIndex.SKILL_2_SNEAK)) return;
@@ -1344,7 +1593,6 @@ public class PowersPlanetWaves extends NewDashPreset {
         for (PWBigMeteorEntity meteor : meteors) {
 
             if (meteor.getStandUser() == this.self) {
-
                 meteor.forceDisintegrate();
                 foundMeteor = true;
 
@@ -1405,7 +1653,6 @@ public class PowersPlanetWaves extends NewDashPreset {
             }
             case SKILL_2_CROUCH-> {
                 this.tryPowerPacket(PowerIndex.POWER_2_SNEAK);
-
             }
         }
     }
@@ -1504,7 +1751,7 @@ public class PowersPlanetWaves extends NewDashPreset {
             }
 
             if (stand != null && !isTravelling && !isSinking && !isPreSinking && standHitDirection != null) {
-                applyBurialRotation(stand);
+                applyRotationFRFR(stand);
                 byte burialAnim = switch (standHitDirection) {
                     case UP   -> PlanetWavesEntity.BURY_UPWARDS;
                     case DOWN -> PlanetWavesEntity.BURY_DOWNWARDS;
@@ -1565,7 +1812,7 @@ public class PowersPlanetWaves extends NewDashPreset {
             }
             if (stand != null && sinkTarget != null) {
                 stand.setPos(sinkTarget.x, sinkTarget.y, sinkTarget.z);
-                applyBurialRotation(stand);
+                applyRotationFRFR(stand);
 
                 if (restrainedEntity != null) {
                     byte grabAnim = switch (standHitDirection) {
@@ -1589,7 +1836,6 @@ public class PowersPlanetWaves extends NewDashPreset {
             syncStandMode();
         }
     }
-    private Vec3 standApproachOrigin = null;
     @Override
     public void serverQueried() {
         if (self instanceof ServerPlayer pl) {
@@ -1634,17 +1880,8 @@ public class PowersPlanetWaves extends NewDashPreset {
         standHitDirection        = net.minecraft.core.Direction.values()[dirOrdinal];
         isPreSinking             = (integer & 512) != 0;
 
-        int yawEncoded = (integer >> 10) & 0xFFFF;
-        this.syncedTargetYaw = yawEncoded / 100f;
 
         StandEntity stand = this.getStandEntity(this.self);
-        if (targetingstand && stand != null) {
-            if (isTravelling) {
-                setStandYaw(stand, this.syncedTargetYaw);
-            } else {
-                setStandYaw(stand, computeAlignedYaw(standHitDirection, this.syncedTargetYaw));
-            }
-        }
 
         if (wasTravel && !isTravelling) {
             applyBurialPitch(stand);
@@ -1691,95 +1928,27 @@ public class PowersPlanetWaves extends NewDashPreset {
 
 
     }
-    public byte getFireballColor(){
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+
+    public byte getFireballColor() {
+        byte skn = ((StandUser) getSelf()).roundabout$getStandSkin();
 
         return switch (skn) {
-            /*case PlanetWavesEntity.BLUE_SKIN, PlanetWavesEntity.BLUE_ACE_SKIN, PlanetWavesEntity.BLUE_ABLAZE, PlanetWavesEntity.SKELETAL -> StandFireType.BLUE.id;
-            case PlanetWavesEntity.PURPLE_SKIN, PlanetWavesEntity.PURPLE_ABLAZE -> StandFireType.PURPLE.id;
-            case PlanetWavesEntity.GREEN_SKIN, PlanetWavesEntity.GREEN_ABLAZE -> StandFireType.GREEN.id;
-            case PlanetWavesEntity.DREAD_SKIN, PlanetWavesEntity.DREAD_ABLAZE, PlanetWavesEntity.DREAD_BEAST_SKIN -> StandFireType.DREAD.id;
-            case PlanetWavesEntity.JOJONIUM, PlanetWavesEntity.JOJONIUM_ABLAZE -> StandFireType.CREAM.id;*/
-            case PlanetWavesEntity.EXILED -> 10;
-            case PlanetWavesEntity.COCONUT -> 9;
-            case PlanetWavesEntity.GRAPESODA-> 8;
-            case PlanetWavesEntity.COSMIC-> 7;
-            case PlanetWavesEntity.OCEAN_WAVES,PlanetWavesEntity.SYMPHONY_WAVES -> 6;//ParticleTypes.SPLASH;
-            case PlanetWavesEntity.GREEN_SKIN-> 5; //ModParticles.GREEN_FLAME;
-            case PlanetWavesEntity.PURPLE_SKIN -> 4;//StandFireType.PURPLE.id;
-            case PlanetWavesEntity.BLUE_SKIN,PlanetWavesEntity.SPARTA2 -> 3;//StandFireType.BLUE.id;
-            case PlanetWavesEntity.MANGA_SKIN,PlanetWavesEntity.HALLOWEEN,PlanetWavesEntity.SPARTA -> 1;//StandFireType.CREAM.id;
-            default -> 1; //StandFireType.ORANGE.id;
+            case PlanetWavesEntity.EXILED -> 10;//
+            case PlanetWavesEntity.COCONUT -> 9;//
+            case PlanetWavesEntity.GRAPESODA -> 8;//
+            case PlanetWavesEntity.COSMIC -> 7;//
+            case PlanetWavesEntity.OCEAN_WAVES -> 6;//
+            case PlanetWavesEntity.SYMPHONY_WAVES -> 11;//
+            case PlanetWavesEntity.GREEN_SKIN -> 5;//
+            case PlanetWavesEntity.PURPLE_SKIN -> 4;//
+            case PlanetWavesEntity.BLUE_SKIN -> 12;//
+            case PlanetWavesEntity.SPARTA2 -> 3;//
+            case PlanetWavesEntity.MANGA_SKIN -> 13;//
+            case PlanetWavesEntity.HALLOWEEN -> 14;//
+            case PlanetWavesEntity.SPARTA -> 2;//
+            default -> 1;//
         };
     }
-    public void createStandFire(BlockPos pos){
-        if (pos != null && tryPlaceBlock(pos)){
-            createStandFire(pos);
-        }
-    }
-
-    public float getFireballDamage(Entity entity){
-        return 2.5F;
-    }
-
-    public float getBigMeteorDamage(Entity entity){
-        return 8F;
-    }
-
-    public SimpleParticleType getFlameParticle(){
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-
-        return switch (skn) {
-            case PlanetWavesEntity.OCEAN_WAVES,PlanetWavesEntity.SYMPHONY_WAVES, PlanetWavesEntity.COCONUT -> ParticleTypes.SPLASH;
-            case PlanetWavesEntity.GREEN_SKIN,PlanetWavesEntity.HALLOWEEN -> ModParticles.GREEN_FLAME;
-            case PlanetWavesEntity.PURPLE_SKIN, PlanetWavesEntity.GRAPESODA -> ModParticles.PURPLE_FLAME;
-            case PlanetWavesEntity.BLUE_SKIN,PlanetWavesEntity.SPARTA,PlanetWavesEntity.SPARTA2 -> ModParticles.BLUE_FLAME;
-            case PlanetWavesEntity.MANGA_SKIN, PlanetWavesEntity.EXILED -> ModParticles.CREAM_FLAME;
-            default -> ModParticles.ORANGE_FLAME;
-        };
-    }
-    public SimpleParticleType getFireballEXPLOSIONParticle(){
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-
-        return switch (skn) {
-
-          /*  case PlanetWavesEntity.OCEAN_WAVES,PlanetWavesEntity.SYMPHONY_WAVES -> ParticleTypes.SPLASH;
-            case PlanetWavesEntity.GREEN_SKIN,PlanetWavesEntity.HALLOWEEN -> ModParticles.GREEN_FLAME;
-            case PlanetWavesEntity.PURPLE_SKIN, PlanetWavesEntity.GRAPESODA -> ModParticles.PURPLE_FLAME;
-            case PlanetWavesEntity.MANGA_SKIN -> ModParticles.CREAM_FLAME;*/
-
-            case PlanetWavesEntity.BLUE_SKIN,PlanetWavesEntity.SPARTA,PlanetWavesEntity.SPARTA2 -> ModParticles.PW_BLUE_FIREBALL_EXPLOSION;
-            default -> ModParticles.PW_FIREBALL_EXPLOSION;
-        };
-    }
-    public SimpleParticleType getBlastwaveEXPLOSIONParticle(){
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-
-        return switch (skn) {
-
-            /*case PlanetWavesEntity.OCEAN_WAVES,PlanetWavesEntity.SYMPHONY_WAVES -> ParticleTypes.SPLASH;
-            case PlanetWavesEntity.GREEN_SKIN,PlanetWavesEntity.HALLOWEEN -> ModParticles.GREEN_FLAME;
-            case PlanetWavesEntity.PURPLE_SKIN, PlanetWavesEntity.GRAPESODA -> ModParticles.PURPLE_FLAME;
-            case PlanetWavesEntity.MANGA_SKIN -> ModParticles.CREAM_FLAME;*/
-
-            case PlanetWavesEntity.BLUE_SKIN,PlanetWavesEntity.SPARTA,PlanetWavesEntity.SPARTA2 -> ModParticles.PW_BLUE_BLASTWAVE_EXPLOSION;
-            default -> ModParticles.PW_BLASTWAVE_EXPLOSION;
-        };
-    }
-    public SimpleParticleType getMushroomEXPLOSIONParticle(){
-        byte skn = ((StandUser)this.getSelf()).roundabout$getStandSkin();
-
-        return switch (skn) {
-
-           /* case PlanetWavesEntity.OCEAN_WAVES,PlanetWavesEntity.SYMPHONY_WAVES -> ParticleTypes.SPLASH;
-            case PlanetWavesEntity.GREEN_SKIN,PlanetWavesEntity.HALLOWEEN -> ModParticles.GREEN_FLAME;
-            case PlanetWavesEntity.PURPLE_SKIN, PlanetWavesEntity.GRAPESODA -> ModParticles.PURPLE_FLAME;
-            case PlanetWavesEntity.MANGA_SKIN -> ModParticles.CREAM_FLAME;*/
-
-            case PlanetWavesEntity.BLUE_SKIN,PlanetWavesEntity.SPARTA,PlanetWavesEntity.SPARTA2 -> ModParticles.PW_BLUE_MUSHROOM_EXPLOSION;
-            default -> ModParticles.PW_MUSHROOM_EXPLOSION;
-        };
-    }
-    }
+}
 
 

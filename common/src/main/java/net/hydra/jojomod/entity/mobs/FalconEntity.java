@@ -21,6 +21,7 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
@@ -32,9 +33,7 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.animal.*;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -49,16 +48,17 @@ import java.util.function.IntFunction;
 
 public class FalconEntity extends ShoulderRidingEntity implements VariantHolder<FalconEntity.Variant>, FlyingAnimal {
     private static final EntityDataAccessor<Integer> DATA_VARIANT_ID = SynchedEntityData.defineId(FalconEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_SCARF_COLOR = SynchedEntityData.defineId(FalconEntity.class, EntityDataSerializers.INT);
 
     private static final Set<Item> TAME_FOOD = Sets.newHashSet(Items.CHICKEN, Items.BEEF, Items.RABBIT);
 
     private static final EntityDataAccessor<Byte> ANIM = SynchedEntityData.defineId(StrayCatEntity.class,
             EntityDataSerializers.BYTE);
 
-    private final byte
-        IDLE = 0,
-        FLAPPING = 1,
-        FLYING = 2;
+    private final byte IDLE = 0;
+    private final byte FLAPPING = 1;
+    private final byte FLYING = 2;
+    private final byte SIT = 3;
 
     public Byte getAnimation() {
         return this.entityData.get(ANIM);
@@ -67,6 +67,16 @@ public class FalconEntity extends ShoulderRidingEntity implements VariantHolder<
     public void setAnimation(Byte anim) {
         this.entityData.set(ANIM, anim);
     }
+
+
+    public DyeColor getScarfColor() {
+        return DyeColor.byId(this.entityData.get(DATA_SCARF_COLOR));
+    }
+
+    public void setScarfColor(DyeColor p_30398_) {
+        this.entityData.set(DATA_SCARF_COLOR, p_30398_.getId());
+    }
+
 
     public final AnimationState sitAnimation = new AnimationState();
     public final AnimationState flappingAnimation = new AnimationState();
@@ -121,7 +131,7 @@ public class FalconEntity extends ShoulderRidingEntity implements VariantHolder<
             flyingFlapAnimation.stop();
         }
 
-        if (isOrderedToSit()) {
+        if (animation == SIT) {
             sitAnimation.startIfStopped(tickCount);
         }else {
             sitAnimation.stop();
@@ -142,7 +152,11 @@ public class FalconEntity extends ShoulderRidingEntity implements VariantHolder<
                 }
             }else {
                 flyingTicks = 0;
-                setAnimation(IDLE);
+                if (isOrderedToSit()) {
+                    setAnimation(SIT);
+                }else {
+                    setAnimation(IDLE);
+                }
             }
         }
 
@@ -196,19 +210,24 @@ public class FalconEntity extends ShoulderRidingEntity implements VariantHolder<
         this.entityData.set(DATA_VARIANT_ID, p_262613_.id);
     }
 
-    public void addAdditionalSaveData(CompoundTag p_29422_) {
-        super.addAdditionalSaveData(p_29422_);
-        p_29422_.putInt("Variant", this.getVariant().id);
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("Variant", this.getVariant().id);
+        tag.putByte("ScarfColor", (byte)this.getScarfColor().getId());
     }
 
-    public void readAdditionalSaveData(CompoundTag p_29402_) {
-        super.readAdditionalSaveData(p_29402_);
-        this.setVariant(Variant.byId(p_29402_.getInt("Variant")));
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.setVariant(Variant.byId(tag.getInt("Variant")));
+        if (tag.contains("ScarfColor", 99)) {
+            this.setScarfColor(DyeColor.byId(tag.getInt("ScarfColor")));
+        }
     }
 
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(DATA_VARIANT_ID, 0);
+        this.entityData.define(DATA_SCARF_COLOR, DyeColor.MAGENTA.getId());
         this.entityData.define(ANIM, (byte) 0);
     }
 
@@ -216,9 +235,30 @@ public class FalconEntity extends ShoulderRidingEntity implements VariantHolder<
         return !this.onGround();
     }
 
-    public boolean isPlaning() {return flyingTicks >= 25; }
+    public boolean isPlaning() {
+        if (getNavigation().isInProgress()) {
+            if (distanceToSqr(getNavigation().getTargetPos().getCenter()) < 3) {
+                return false;
+            }
+        }
+
+        return flyingTicks >= 25;
+    }
 
     protected void checkFallDamage(double p_29370_, boolean p_29371_, BlockState p_29372_, BlockPos p_29373_) {
+    }
+
+
+    public double getAttributeValue(Attribute $$0) {
+        if ($$0.equals(Attributes.FLYING_SPEED)) {
+            if (isPlaning()) {
+                int timeFlying = Math.min(flyingTicks - 25, 30);
+                double mult = ((double)timeFlying)/30.0;
+
+                return this.getAttributes().getValue($$0) * (1.0 + 0.35*mult);
+            }
+        }
+        return this.getAttributes().getValue($$0);
     }
 
 
@@ -238,10 +278,10 @@ public class FalconEntity extends ShoulderRidingEntity implements VariantHolder<
 
     }
 
-    public InteractionResult mobInteract(Player p_29414_, InteractionHand p_29415_) {
-        ItemStack itemstack = p_29414_.getItemInHand(p_29415_);
+    public InteractionResult mobInteract(Player player, InteractionHand interaction) {
+        ItemStack itemstack = player.getItemInHand(interaction);
         if (!this.isTame() && TAME_FOOD.contains(itemstack.getItem())) {
-            if (!p_29414_.getAbilities().instabuild) {
+            if (!player.getAbilities().instabuild) {
                 itemstack.shrink(1);
             }
 
@@ -251,7 +291,7 @@ public class FalconEntity extends ShoulderRidingEntity implements VariantHolder<
 
             if (!this.level().isClientSide) {
                 if (this.random.nextInt(10) == 0) {
-                    this.tame(p_29414_);
+                    this.tame(player);
                     this.level().broadcastEntityEvent(this, (byte)7);
                 } else {
                     this.level().broadcastEntityEvent(this, (byte)6);
@@ -259,15 +299,27 @@ public class FalconEntity extends ShoulderRidingEntity implements VariantHolder<
             }
 
             return InteractionResult.sidedSuccess(this.level().isClientSide);
-        } else if (!this.isFlying() && this.isTame() && this.isOwnedBy(p_29414_)) {
-            if (!this.level().isClientSide) {
-                this.setOrderedToSit(!this.isOrderedToSit());
-            }
+        } else if (this.isTame() && this.isOwnedBy(player)) {
+            if (itemstack.getItem() instanceof DyeItem $$5) {
+                DyeColor $$6 = $$5.getDyeColor();
+                if ($$6 != this.getScarfColor()) {
+                    this.setScarfColor($$6);
+                    if (!player.getAbilities().instabuild) { itemstack.shrink(1); }
 
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
-        } else {
-            return super.mobInteract(p_29414_, p_29415_);
+                    return InteractionResult.SUCCESS;
+                }
+
+                return super.mobInteract(player, interaction);
+            }else if (!this.isFlying()) {
+                if (!this.level().isClientSide) {
+                    this.setOrderedToSit(!this.isOrderedToSit());
+                }
+
+                return InteractionResult.sidedSuccess(this.level().isClientSide);
+            }
         }
+        return super.mobInteract(player, interaction);
+
     }
 
     static class FalconWanderGoal extends WaterAvoidingRandomFlyingGoal {

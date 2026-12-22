@@ -55,6 +55,7 @@ public class ServerToClientPackets {
             UpdateVampireData3("update_vampire_data_3"),
             ZombieFish("zombie_fish"),
             GunRecoil("gun_recoil"),
+            BulletLandingSound("bullet_landing_sound"),
             SyncPossessor("sync_possessor"),
             ShatterIce("shatter_ice"),
             SyncAllies("sync_allies"),

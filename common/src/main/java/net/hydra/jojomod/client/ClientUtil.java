@@ -13,6 +13,7 @@ import net.hydra.jojomod.client.gui.diverdown.*;
 import net.hydra.jojomod.client.models.layers.anubis.AnubisLayer;
 import net.hydra.jojomod.client.models.visages.parts.FirstPersonArmsModel;
 import net.hydra.jojomod.client.models.visages.parts.FirstPersonArmsSlimModel;
+import net.hydra.jojomod.entity.BlockWallEntity;
 import net.hydra.jojomod.entity.KingCrimsonProjectionEntity;
 import net.hydra.jojomod.entity.TickableSoundInstances.RoadRollerAmbientSound;
 import net.hydra.jojomod.entity.TickableSoundInstances.RoadRollerExplosionSound;
@@ -72,6 +73,7 @@ import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.hydra.jojomod.networking.ServerToClientPackets;
 import net.hydra.jojomod.stand.powers.*;
@@ -158,6 +160,9 @@ public class ClientUtil {
         }
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null){
+            if (((StandUser)player).roundabout$isClashing()){
+                C2SPacketUtil.trySingleBytePacket(PacketDataIndex.ARE_WE_CLASHIIIING_ARE_WE_THERE_YET);
+            }
             if (!canRenderWorldMerge()){
                 D4CTickStart = player.tickCount;
             } else {
@@ -567,6 +572,19 @@ public class ClientUtil {
             }
     }
 
+    public static void preRenderPWMeteor(PWMeteorEntity ent, double $$1, double $$2, double $$3, float $$4, PoseStack pose, MultiBufferSource $$6){
+        if (((TimeStop)ent.level()).inTimeStopRange(ent)){
+            $$4 = 0;
+        }
+        ent.transformPWMeteor(ent);
+    }
+    public static void preRenderPWBigMeteor(PWBigMeteorEntity ent, double $$1, double $$2, double $$3, float $$4, PoseStack pose, MultiBufferSource $$6){
+        if (((TimeStop)ent.level()).inTimeStopRange(ent)){
+            $$4 = 0;
+        }
+        ent.transformPWBigMeteor(ent);
+    }
+
 
     public static void preRenderSurvivor(Entity ent, double $$1, double $$2, double $$3, float $$4, PoseStack pose, MultiBufferSource $$6) {
         float lerpYRot = (float) ((ILivingEntityAccess)ent).roundabout$getLerpYRot();
@@ -790,16 +808,19 @@ public class ClientUtil {
                 } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.SendConfig.value)) {
                     /**Read in Sent config*/
                     String config = (String)vargs[0];
-                    ClientNetworking.initialize(config);
+                    StringBuilder advancedConfig = new StringBuilder();
+                    for (int i = 1; i < vargs.length; i++) {
+                        advancedConfig.append((String)vargs[i]);
+                    }
+                    ClientNetworking.initialize(config, advancedConfig.toString());
                 } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.PlaySound.value)) {
                     /**Read in Sent config*/
                     int entId = (int) vargs[0];
                     byte soundID = (byte) vargs[1];
-                    boolean isVoice = (boolean) vargs[2];
                     Entity User = player.level().getEntity(entId);
                     if (User instanceof LivingEntity){
                         if (!PowerTypes.isInADifferentExistenceNoTE(User,player)){
-                            ((StandUserClient) User).roundabout$clientQueSound(soundID, isVoice);
+                            ((StandUserClient) User).roundabout$clientQueSound(soundID);
                         }
                     }
                 } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.StopSound.value)) {
@@ -984,10 +1005,15 @@ public class ClientUtil {
                 } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.GunRecoil.value)) {
                     String sigmaString = (String) vargs[0];
                     ClientUtil.applyClientRecoil(player, sigmaString);
+                } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.BulletLandingSound.value)) {
+                    byte sigmaByte = (byte) vargs[0];
+                    playBulletLandingSound(player, sigmaByte);
                 } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.SyncPossessor.value)) {
-                    Player possessed = (Player) player.level().getEntity((int)vargs[0]);
-                    LivingEntity target = (LivingEntity) player.level().getEntity((int)vargs[1]);
-                    ((StandUser)possessed).roundabout$getPossessor().setTarget(target);
+                    Entity posp =  player.level().getEntity((int)vargs[0]);
+                    if (posp instanceof Player possessed && ((StandUser)possessed).roundabout$getPossessor() != null){
+                        LivingEntity target = (LivingEntity) player.level().getEntity((int)vargs[1]);
+                        ((StandUser)possessed).roundabout$getPossessor().setTarget(target);
+                    }
                 } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.ShatterIce.value)) {
                     int i = (int) vargs[0];
                     Entity target = player.level().getEntity(i);
@@ -1929,6 +1955,9 @@ public class ClientUtil {
     public static void openPlunderScreen(){
         Minecraft.getInstance().setScreen(new PlunderScreen());
     }
+    public static void openMinion(){
+        Minecraft.getInstance().setScreen(new D4CMinionScreen());
+    }
     public static void openPowerSwitchScreen(){
         Minecraft.getInstance().setScreen(new PowerSwitcherScreen());
     }
@@ -1970,7 +1999,7 @@ public class ClientUtil {
     public static void openItemImbue(){Minecraft.getInstance().setScreen(new ItemImbueScreen());}
 
     //Spin UI
-    public static void openThrowSelect(){Minecraft.getInstance().setScreen(new SpinThrowSelectScreen());}
+    public static void openThrowSelect(boolean isWreckingBall){Minecraft.getInstance().setScreen(new SpinThrowSelectScreen(isWreckingBall));}
 
     public static void strikePose(Player player, Minecraft C, boolean keyIsDown, Options option) {
         if (keyIsDown){
@@ -2100,7 +2129,7 @@ public class ClientUtil {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null) {
             Entity User = player.level().getEntity(startPlayerID);
-            ((StandUserClient) User).roundabout$clientQueSound(soundQue, false);
+            ((StandUserClient) User).roundabout$clientQueSound(soundQue);
         }
     }
 
@@ -2455,6 +2484,10 @@ public class ClientUtil {
                 PW.setActivePowerPhase(PW.getActivePowerPhaseMax());
                 PW.setAttackTimeMax(PowersWhiteAlbum.gap2);
             }
+        } else if (context == PacketDataIndex.KN_SWITCH_POWERS) {
+            if (player != null && ((StandUser) player).roundabout$getStandPowers() instanceof PowersKingNothing PKN) {
+                PKN.switchPowers();
+            }
         }
     } public static void handleSimpleBytePacketS2C(byte context){
         LocalPlayer player = Minecraft.getInstance().player;
@@ -2516,6 +2549,36 @@ public class ClientUtil {
             recoilPitch = -13F;
         }
         localPlayer.turn(0.0F, recoilPitch);
+    }
+
+    public static void playBulletLandingSound(Player player, byte bulletType) {
+        ClientConfig.GeneralSettings configs = ConfigManager.getClientConfig().generalSettings;
+
+        if (bulletType == RoundaboutBulletEntity.SNIPER) {
+            if (configs.sniperBulletLandingSound) {
+                player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0F, 1.2F / (player.getRandom().nextFloat() * 0.2F + 0.9F));
+            }
+        }else if (bulletType == RoundaboutBulletEntity.SNUBNOSE) {
+            if (configs.snubnoseBulletLandingSound) {
+                player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0F, 0.8F / (player.getRandom().nextFloat() * 0.2F + 0.6F));
+                //player.playSound(SoundEvents.NOTE_BLOCK_BELL.value(), 1.0F, 0.8F / (player.getRandom().nextFloat() * 0.2F + 0.9F));
+            }
+        }else if (bulletType == RoundaboutBulletEntity.COLT) {
+            if (configs.coltBulletLandingSound) {
+                player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0F, 0.8F / (player.getRandom().nextFloat() * 0.2F + 0.6F));
+                //player.playSound(SoundEvents.NOTE_BLOCK_BELL.value(), 1.0F, 0.8F / (player.getRandom().nextFloat() * 0.2F + 0.9F));
+            }
+        }else if (bulletType == RoundaboutBulletEntity.TOMMY_GUN) {
+            if (configs.tommyGunBulletLandingSound) {
+                player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0F, 1.2F / (player.getRandom().nextFloat() * 0.2F + 0.9F));
+                //player.playSound(SoundEvents.NOTE_BLOCK_BASS.value(), 1.0F, 0.8F / (player.getRandom().nextFloat() * 0.2F + 0.9F));
+            }
+        }else if (bulletType == RoundaboutBulletEntity.BERETTA) {
+            if (configs.berettaBulletLandingSound) {
+                player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0F, 0.8F / (player.getRandom().nextFloat() * 0.2F + 0.6F));
+                //player.playSound(SoundEvents.NOTE_BLOCK_BELL.value(), 1.0F, 0.8F / (player.getRandom().nextFloat() * 0.2F + 0.9F));
+            }
+        }
     }
 
 /*    ClientUtil.renderFirstPersonModelParts(localPlayer,partialTick,poseStack, bufferSource, light);
@@ -3074,6 +3137,9 @@ public class ClientUtil {
                 } else if (su.roundabout$getBoundTo() != null) {
                     return true;
                 }
+            }
+            if (entity instanceof BlockWallEntity){
+                return true;
             }
             if (isUsingEpitaph()) {
                 Player pl = getPlayer();

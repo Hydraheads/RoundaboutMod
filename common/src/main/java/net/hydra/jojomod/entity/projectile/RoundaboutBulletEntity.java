@@ -1,5 +1,6 @@
 package net.hydra.jojomod.entity.projectile;
 
+import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IAbstractArrowAccess;
 import net.hydra.jojomod.access.IEnderMan;
 import net.hydra.jojomod.access.IProjectileAccess;
@@ -14,10 +15,11 @@ import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersGoldExperience;
 import net.hydra.jojomod.stand.powers.PowersKillerQueen;
+import net.hydra.jojomod.util.DebugParticles;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.S2CPacketUtil;
 import net.hydra.jojomod.util.TrailData;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -26,6 +28,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -40,16 +43,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEntity {
     private final TrailData trailData = new TrailData(16, new Vec3(0, 0.1, 0), 12);
     private Vec3 spawnPos = null;
-    // trail length
-    private static final int MAX_TRAIL_POINTS = 16;
 
     public RoundaboutBulletEntity(EntityType<? extends RoundaboutBulletEntity> type, Level level) {
         super(type, level);
@@ -172,9 +169,6 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
             }
         }
 
-        if (getOwner() instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersKillerQueen KQ && KQ.bombEntity == this && KQ.getCurrentBombStatus() == 10) {
-            KQ.bulletContacted(target);
-        }
     }
 
     boolean timeStopShot = false;
@@ -195,6 +189,8 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
 
     public boolean isHattan = false;
     public boolean isKillerQueen = false;
+    public boolean isSexBulletShoot = true;
+    public boolean isSexBulletRedirected = false;
     public float manhattanDamage = 0.0F;
     public float manhattanStandDamage = 0.0F;
 
@@ -244,11 +240,33 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
             }
 
             float damage = getBulletDamage();
+
+            if (!isSexBulletRedirected && isSexBulletShoot) {
+                float bodyYrot = livingEntity.getYRot() % 360;
+
+                Vec3 lookingDir = new Vec3(
+                        Mth.sin(bodyYrot * ((float) Math.PI / 180)),
+                        0,
+                        -Mth.cos(bodyYrot * ((float) Math.PI / 180))
+                ).normalize().scale(-1); // took from purple strangle
+
+                Vec3 bulletPositioning = livingEntity.getPosition(1).subtract(getPosition(1)).normalize();
+
+                if (lookingDir.distanceTo(bulletPositioning) < 0.6) {
+                    damage *= 4;
+                    this.playSound(ModSounds.HARPOON_CRIT_EVENT, 1F, 1.0F);
+                }
+            }
+
             float damageManhattan = this.manhattanDamage;
+
+            boolean sniperGood = false;
 
             if (getAmmoType() == SNIPER) {
                 float multiplier = Math.min(travelTicks / 7.0F, 1.0F);
                 damage = damage * multiplier;
+
+                sniperGood = multiplier > 0.5f;
 
                 if (MainUtil.isBossMob(livingEntity)) {
                     damage = Math.min(damage, ClientNetworking.getAppropriateConfig().itemSettings.rifleDamage / 3F);
@@ -283,9 +301,18 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
                 boolean didDamage = livingEntity.hurt(ModDamageTypes.of(level(), getDamageType(), this, this.getOwner()), damage);
 
                 if (didDamage) {
-                    //this.playSound(SoundEvents.PLAYER_ATTACK_STRONG, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
+                    if (getOwner() instanceof Player PL) {
+                        if (getAmmoType() == SNIPER ) {
+                            if (sniperGood) {
+                                S2CPacketUtil.bulletLandingSound(PL, getAmmoType());
+                            }
+                        }else {
+                            S2CPacketUtil.bulletLandingSound(PL, getAmmoType());
+                        }
+                    }
                     applyEffect(livingEntity);
                     PowersGoldExperience.applyTreeImbueOnProjectileHit(this, livingEntity);
+                    PowersKillerQueen.handleProjectileContact(this, livingEntity);
                 }
 
                 if (didDamage && getAmmoType() == SNUBNOSE || getAmmoType() == BERETTA && outsideOfTimeStop == 0) {
@@ -322,6 +349,7 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
 
         this.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), ModSounds.BULLET_PENTRATION_EVENT, this.getSoundSource(), 1.0F, 1.0F);
         this.discard();
+        //PowersKillerQueen.handleProjectileFail(this);
     }
 
     ResourceKey<DamageType> getDamageType(){

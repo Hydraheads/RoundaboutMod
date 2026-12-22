@@ -64,6 +64,9 @@ public class ForgeBlocks {
     public static final RegistryObject<Block> CLIMBING_WIRE = BLOCKS.register("climbing_wire",
             () -> CLIMBING_WIRE_PROPERTIES
     );
+    public static final RegistryObject<Block> WOOD_BRIDGE = BLOCKS.register("wood_bridge",
+            () -> WOOD_BRIDGE_PROPERTIES
+    );
     public static final RegistryObject<Block> FROZEN_DIRT = BLOCKS.register("frozen_dirt",
             () -> FROZEN_DIRT_PROPERTIES
     );
@@ -424,6 +427,16 @@ public class ForgeBlocks {
             () -> ModBlocks.GAMBLING_TABLE_PROPERTIES);
     public static final RegistryObject<BlockEntityType<GamblingTableBlockEntity>> GAMBLING_TABLE_BLOCK_ENTITY =
             BLOCK_ENTITIES.register("gambling_table", () -> BlockEntityType.Builder.of(GamblingTableBlockEntity::new, GAMBLING_TABLE.get()).build(null));
+    public static final RegistryObject<Block> OZON_BABY = BLOCKS.register("ozon_baby",
+            () -> ModBlocks.OZON_BABY_PROPERTIES);
+    public static final RegistryObject<BlockEntityType<OzonBabyBlockEntity>>
+            OZON_BABY_BLOCK_ENTITY = BLOCK_ENTITIES.register(
+            "ozon_baby",
+            () -> BlockEntityType.Builder.of(
+                    OzonBabyBlockEntity::new,
+                    OZON_BABY.get()
+            ).build(null)
+    );
     public static final RegistryObject<Block> GINKGO_LOG = BLOCKS.register("ginkgo_log",
             () -> GINKGO_LOG_PROPERTIES);
     public static final RegistryObject<Block> GINKGO_PLANKS = BLOCKS.register("ginkgo_planks",
@@ -486,6 +499,8 @@ public class ForgeBlocks {
             () -> BlockEntityType.Builder.of(StereoBlockEntity::new, STEREO.get()).build(Util.fetchChoiceType(References.BLOCK_ENTITY, "stereo")));
     public static final RegistryObject<BlockEntityType<HandBlockEntity>> HAND_BLOCK_ENTITY = BLOCK_ENTITIES.register("hand_block",
             () -> BlockEntityType.Builder.of(HandBlockEntity::new, HAND_BLOCK.get()).build(Util.fetchChoiceType(References.BLOCK_ENTITY, "hand_block")));
+    public static final RegistryObject<BlockEntityType<WoodBridgeBlockEntity>> WOOD_BRIDGE_BLOCK_ENTITY = BLOCK_ENTITIES.register("wood_bridge",
+            () -> BlockEntityType.Builder.of(WoodBridgeBlockEntity::new, WOOD_BRIDGE.get()).build(Util.fetchChoiceType(References.BLOCK_ENTITY, "wood_bridge")));
     public static final RegistryObject<BlockEntityType<StandFireBlockEntity>> STAND_FIRE_BLOCK_ENTITY = BLOCK_ENTITIES.register("stand_fire",
             () -> BlockEntityType.Builder.of(StandFireBlockEntity::new, STAND_FIRE.get()).build(Util.fetchChoiceType(References.BLOCK_ENTITY, "stand_fire")));
     public static final RegistryObject<BlockEntityType<BubbleScaffoldBlockEntity>> BUBBLE_SCAFFOLD_BLOCK_ENTITY = BLOCK_ENTITIES.register("block_scaffold",

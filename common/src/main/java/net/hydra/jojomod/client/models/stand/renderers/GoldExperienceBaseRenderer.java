@@ -3,6 +3,7 @@ package net.hydra.jojomod.client.models.stand.renderers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.client.models.stand.StandModel;
+import net.hydra.jojomod.entity.stand.CaliforniaKingBedEntity;
 import net.hydra.jojomod.entity.stand.GoldExperienceEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -22,7 +23,8 @@ public class GoldExperienceBaseRenderer extends StandRenderer<GoldExperienceEnti
     public static final ResourceLocation JOJOVELLER = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/jojoveller.png");
     public static final ResourceLocation TITLE_PAGE = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/title_page.png");
     public static final ResourceLocation CATERPILLAR = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/caterpillar.png");
-    //public static final ResourceLocation YELLOW_EVENT = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/yellow_event.png");
+    public static final ResourceLocation COPPER = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/copper.png");
+    public static final ResourceLocation DAHLIA = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/dahlia.png");
 
     public GoldExperienceBaseRenderer(EntityRendererProvider.Context context, StandModel<GoldExperienceEntity> entityModel, float f) {
         super(context, entityModel, f);
@@ -63,9 +65,12 @@ public class GoldExperienceBaseRenderer extends StandRenderer<GoldExperienceEnti
         if (bt == GoldExperienceEntity.CATERPILLAR) {
             return CATERPILLAR;
         }
-        /*if (bt == GoldExperienceEntity.YELLOW_EVENT) {
-            return YELLOW_EVENT;
-        }*/
+        if (bt == GoldExperienceEntity.COPPER) {
+            return COPPER;
+        }
+        if (bt == GoldExperienceEntity.DAHLIA) {
+            return DAHLIA;
+        }
         return PART_5;
     }
 
@@ -83,7 +88,8 @@ public class GoldExperienceBaseRenderer extends StandRenderer<GoldExperienceEnti
     @Nullable
     @Override
     protected RenderType getRenderType(GoldExperienceEntity entity, boolean showBody, boolean translucent, boolean showOutline) {
-        return super.getRenderType(entity, showBody, true, showOutline);
+        ResourceLocation $$4 = this.getTextureLocation(entity);
+        return RenderType.entityTranslucent($$4);
     }
 
     @Override

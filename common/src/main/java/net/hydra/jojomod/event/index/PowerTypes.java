@@ -11,6 +11,7 @@ import net.hydra.jojomod.entity.KingCrimsonCloneEntity;
 import net.hydra.jojomod.entity.projectile.BloodSplatterEntity;
 import net.hydra.jojomod.entity.stand.FollowingStandEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
+import net.hydra.jojomod.entity.visages.CloneEntity;
 import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
@@ -208,6 +209,9 @@ public enum PowerTypes {
         return false;
     }
 
+    public static boolean shouldTreatAsPlayer(LivingEntity LE) {
+        return LE instanceof Player || LE instanceof CloneEntity CE && CE.shouldBeTreatedAsPlayer();
+    }
 
     public static boolean isUsingPower(Entity ent){
         if (ent instanceof Player pl){
@@ -297,6 +301,11 @@ public enum PowerTypes {
     //11 = man in the mirror
     //12 = gold experience life punch
     //13 = GER infinite death loop
+
+    public static boolean isInDropSafeWorld(Entity entity){
+        byte bt = getPlaneOfExisting(entity);
+        return bt == 12 || bt == 13;
+    }
     public static byte getPlaneOfExisting(Entity entity){
         if (entity != null){
             if (PowerTypes.isErasingTime(entity)){

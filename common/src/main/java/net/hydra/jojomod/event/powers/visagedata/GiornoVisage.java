@@ -2,6 +2,7 @@ package net.hydra.jojomod.event.powers.visagedata;
 
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.visages.JojoNPC;
+import net.hydra.jojomod.event.powers.visagedata.voicedata.GiornoVoice;
 import net.hydra.jojomod.event.powers.visagedata.voicedata.JotaroVoice;
 import net.hydra.jojomod.event.powers.visagedata.voicedata.VoiceData;
 import net.hydra.jojomod.item.ModItems;
@@ -36,11 +37,11 @@ public class GiornoVisage extends VisageData {
 
     @Override
     public Vector3f scale(){
-        return new Vector3f(0.8F, 0.8F, 0.8F);
+        return new Vector3f(0.85F, 0.85F, 0.85F);
     }
     @Override
     public Vec3 sizeModifier(){
-        return new Vec3(0.85,0.85,0.85);
+        return new Vec3(0.9,0.9,0.9);
     }
 
     @Override
@@ -48,12 +49,12 @@ public class GiornoVisage extends VisageData {
         return true;
     }
 
-    /*@Override
+    @Override
     public boolean hasVoices(){
         return true;
     }
     @Override
     public VoiceData voiceData(LivingEntity self){
         return new GiornoVoice(self);
-    }*/
+    }
 }

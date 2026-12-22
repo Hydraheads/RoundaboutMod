@@ -639,6 +639,13 @@ public class FabricEntities {
                     EntityType.Builder.of(CaliforniaKingBedEntity::new, MobCategory.MISC).
                             sized(0.75f, 2.05f).clientTrackingRange(14).build(Roundabout.MOD_ID+":california_king_bed")
             );
+    public static final EntityType<OzonBabyEntity> OZON_BABY =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    Roundabout.location("ozon_baby"),
+                    EntityType.Builder.of(OzonBabyEntity::new, MobCategory.MISC).
+                            sized(0.75f, 2.05f).clientTrackingRange(14).build(Roundabout.MOD_ID+":ozon_baby")
+            );
         public static final EntityType<PlanetWavesEntity> PLANET_WAVES =
                 Registry.register(
                         BuiltInRegistries.ENTITY_TYPE,
@@ -1087,6 +1094,13 @@ public class FabricEntities {
                     EntityType.Builder.<AirLensEntity>of(AirLensEntity::new, MobCategory.MISC).
                             sized(5f, 5f).clientTrackingRange(16).build(Roundabout.MOD_ID+":air_lens_entity")
             );
+    public static final EntityType<SpinDashVibrationEntity> SPIN_DASH_VIBRATION =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "spin_dash_vibration"),
+                    EntityType.Builder.<SpinDashVibrationEntity>of(SpinDashVibrationEntity::new, MobCategory.MISC).
+                            sized(0.75f, 0.25f).clientTrackingRange(16).build(Roundabout.MOD_ID+":spin_dash_vibration")
+            );
         public static final EntityType<RoundaboutBulletEntity> ROUNDABOUT_BULLET_ENTITY =
                 Registry.register(
                         BuiltInRegistries.ENTITY_TYPE,
@@ -1344,13 +1358,20 @@ public class FabricEntities {
                     EntityType.Builder.<BloodSplatterEntity>of(BloodSplatterEntity::new, MobCategory.MISC).
                             sized(0.8f, 0.8f).clientTrackingRange(10).build(Roundabout.MOD_ID+":blood_splatter")
             );
-        public static final EntityType<StandArrowEntity> STAND_ARROW =
-                Registry.register(
-                        BuiltInRegistries.ENTITY_TYPE,
-                        new ResourceLocation(Roundabout.MOD_ID, "stand_arrow"),
-                        EntityType.Builder.<StandArrowEntity>of(StandArrowEntity::new, MobCategory.MISC).
-                                sized(0.7f, 0.7f).clientTrackingRange(6).build(Roundabout.MOD_ID+":stand_arrow")
-                );
+    public static final EntityType<BananaPeelEntity> BANANA_PEEL =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "banana_peel"),
+                    EntityType.Builder.<BananaPeelEntity>of(BananaPeelEntity::new, MobCategory.MISC).
+                            sized(0.5f, 0.5f).clientTrackingRange(10).build(Roundabout.MOD_ID+":banana_peel")
+            );
+    public static final EntityType<StandArrowEntity> STAND_ARROW =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "stand_arrow"),
+                    EntityType.Builder.<StandArrowEntity>of(StandArrowEntity::new, MobCategory.MISC).
+                            sized(0.7f, 0.7f).clientTrackingRange(6).build(Roundabout.MOD_ID+":stand_arrow")
+            );
     public static final EntityType<BombPlantedArrow> BOMB_PLANTED_ARROW =
                 Registry.register(
                         BuiltInRegistries.ENTITY_TYPE,
@@ -1649,6 +1670,13 @@ public class FabricEntities {
                     EntityType.Builder.of(BCTank::new, MobCategory.CREATURE).
                             sized(BCTank.width, BCTank.height).clientTrackingRange(30).build(Roundabout.MOD_ID+":bad_company_tank")
             );
+    public static final EntityType<BCPlane> BAD_COMPANY_PLANE =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "bad_company_plane"),
+                    EntityType.Builder.of(BCPlane::new, MobCategory.CREATURE).
+                            sized(BCPlane.width, BCPlane.height).clientTrackingRange(30).build(Roundabout.MOD_ID+":bad_company_plane")
+            );
     public static final EntityType<SheerHeartAttackEntity> SHEER_HEART_ATTACK =
             Registry.register(
                     BuiltInRegistries.ENTITY_TYPE,
@@ -1733,6 +1761,7 @@ public class FabricEntities {
                 ModEntities.BLOCK_BOMB = BLOCK_BOMB;
                 ModEntities.CINDERELLA = CINDERELLA;
                 ModEntities.CALIFORNIA_KING_BED = CALIFORNIA_KING_BED;
+                ModEntities.OZON_BABY = OZON_BABY;
                 ModEntities.PLANET_WAVES = PLANET_WAVES;
                 ModEntities.PLANET_WAVES_SPARTA = PLANET_WAVES_SPARTA;
                 ModEntities.PLANET_WAVES_COSMIC = PLANET_WAVES_COSMIC;
@@ -1790,6 +1819,7 @@ public class FabricEntities {
         ModEntities.SPIN_THROWN_ITEM = SPIN_THROWN_ITEM;
         ModEntities.CARVED_BALL = CARVED_BALL;
         ModEntities.AIR_LENS = AIR_LENS;
+        ModEntities.SPIN_DASH_VIBRATION = SPIN_DASH_VIBRATION;
                 ModEntities.ROUNDABOUT_BULLET_ENTITY = ROUNDABOUT_BULLET_ENTITY;
                 ModEntities.BAD_COMPANY_BULLET_ENTITY = BAD_COMPANY_BULLET_ENTITY;
                 ModEntities.BAD_COMPANY_TANK_MISSEL_ENTITY = BAD_COMPANY_TANK_MISSEL_ENTITY;
@@ -1824,6 +1854,7 @@ public class FabricEntities {
                 ModEntities.TOTEM_OF_DOOM = TOTEM_OF_DOOM;
                 ModEntities.GASOLINE_SPLATTER = GASOLINE_SPLATTER;
                 ModEntities.BLOOD_SPLATTER = BLOOD_SPLATTER;
+                ModEntities.BANANA_PEEL = BANANA_PEEL;
                 ModEntities.STAND_ARROW = STAND_ARROW;
                 ModEntities.BOMB_PLANTED_ARROW = BOMB_PLANTED_ARROW;
                 ModEntities.BOMB_PLANTED_SPECTRAL_ARROW = BOMB_PLANTED_SPECTRAL_ARROW;
@@ -1863,6 +1894,7 @@ public class FabricEntities {
 
                 ModEntities.BAD_COMPANY_SOLDIER = BAD_COMPANY_SOLDIER;
                 ModEntities.BAD_COMPANY_TANK = BAD_COMPANY_TANK;
+                ModEntities.BAD_COMPANY_PLANE = BAD_COMPANY_PLANE;
 
 
                 ModEntities.FALLEN_ZOMBIE = FALLEN_ZOMBIE;
@@ -2033,6 +2065,7 @@ public class FabricEntities {
                 FabricDefaultAttributeRegistry.register(ANUBIS, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(CINDERELLA, CinderellaEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(CALIFORNIA_KING_BED, CaliforniaKingBedEntity.createStandAttributes());
+                FabricDefaultAttributeRegistry.register(OZON_BABY, OzonBabyEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(PEARL_JAM, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(PLANET_WAVES, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(PLANET_WAVES_SPARTA, StandEntity.createStandAttributes());
@@ -2081,6 +2114,7 @@ public class FabricEntities {
                 FabricDefaultAttributeRegistry.register(PURPLE_SMOKE, PurpleSmokeEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(BAD_COMPANY_SOLDIER, BCSoldier.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(BAD_COMPANY_TANK, BCTank.createStandAttributes());
+                FabricDefaultAttributeRegistry.register(BAD_COMPANY_PLANE, BCPlane.createStandAttributes());
 
         FabricDefaultAttributeRegistry.register(CTR_BARRIER, CTRbarrierEntity.createStandAttributes());
 
@@ -2126,7 +2160,7 @@ public class FabricEntities {
                 ModEntities.SNAKE, 2, 1, 2
         );
         BiomeModifications.addSpawn(
-                BiomeSelectors.tag(BiomeTags.IS_RIVER).or(BiomeSelectors.tag(BiomeTags.IS_OCEAN)),
+                BiomeSelectors.tag(BiomeTags.IS_RIVER),
                 MobCategory.WATER_CREATURE,
                 ModEntities.PIRANHA, 15, 3, 6
         );

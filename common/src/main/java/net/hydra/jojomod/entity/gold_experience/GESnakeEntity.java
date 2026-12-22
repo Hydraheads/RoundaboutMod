@@ -31,7 +31,7 @@ public class GESnakeEntity extends Snake implements GELifeform {
     private int lifespan = 600;
 
     private static final EntityDataAccessor<ItemStack> DATA_SOURCE_ITEM =
-            SynchedEntityData.defineId(GEFoxEntity.class, EntityDataSerializers.ITEM_STACK);
+            SynchedEntityData.defineId(GESnakeEntity.class, EntityDataSerializers.ITEM_STACK);
 
     @Override
     protected void defineSynchedData() {
@@ -125,12 +125,17 @@ public class GESnakeEntity extends Snake implements GELifeform {
 
     @Override
     public boolean doHurtTarget(Entity target) {
-        if (super.doHurtTarget(target)) {
-            this.playSound(ModSounds.SNAKE_ATTACK_EVENT, 1.0F, 1.0F);
+        boolean blocked = target instanceof LivingEntity living
+                && living.isDamageSourceBlocked(this.damageSources().mobAttack(this));
 
-            if (target instanceof LivingEntity livingTarget) {
-                // 3 seconds of poison 1
-                livingTarget.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0), this);
+        if (super.doHurtTarget(target)) {
+            if (!blocked) {
+                this.playSound(ModSounds.SNAKE_ATTACK_EVENT, 1.0F, 1.0F);
+
+                if (target instanceof LivingEntity livingTarget) {
+                    // 3 seconds of poison 1
+                    livingTarget.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0), this);
+                }
             }
             return true;
         }

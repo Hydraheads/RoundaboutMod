@@ -35,18 +35,30 @@ import java.util.StringTokenizer;
 public class SpinThrowSelectScreen extends Screen implements NoCancelInputScreen {
     static final ResourceLocation SPIN_MENU_LOCATION = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/spin_gui/throw_selection.png");
+    static final ResourceLocation WB_MENU_LOCATION = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/spin_gui/wb_throw_selection.png");
+
+    private ResourceLocation finalMenuTexture() {
+        if (isWreckingBall) {
+            return WB_MENU_LOCATION;
+        } else {
+            return SPIN_MENU_LOCATION;
+        }
+    }
 
     private SpinOption currentlyHovered;
     private int firstMouseX;
     private int firstMouseY;
     private boolean setFirstMousePos;
     private boolean caughtSomething = false;
+    private boolean isWreckingBall;
 
     private final List<SpinToggleSlot> slots = Lists.newArrayList();
 
-    public SpinThrowSelectScreen() {
+    public SpinThrowSelectScreen(boolean isWreckingBall) {
         super(GameNarrator.NO_TITLE);
         this.currentlyHovered = SpinOption.NONE;
+        this.isWreckingBall = isWreckingBall;
     }
 
     @Override
@@ -178,7 +190,7 @@ public class SpinThrowSelectScreen extends Screen implements NoCancelInputScreen
         RenderSystem.enableBlend();
         int bannerX = this.width / 2 - 74;
         int bannerY = this.height / 2 - 90;
-        guiGraphics.blit(SPIN_MENU_LOCATION, bannerX, bannerY, 0.0f, 0.0f, 149, 24, 256, 256);
+        guiGraphics.blit(finalMenuTexture(), bannerX, bannerY, 0.0f, 0.0f, 149, 24, 256, 256);
         guiGraphics.pose().popPose();
 
         super.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -244,7 +256,7 @@ public class SpinThrowSelectScreen extends Screen implements NoCancelInputScreen
                 new ResourceLocation(Roundabout.MOD_ID, "textures/gui/spin_gui/gui_icons/billiard.png"),
                 SpinThrowOptions.BILLIARD_SHOT.bitIndex, -28, 1, Component.translatable("roundabout.spin_config.billiard_shot.desc")),
         MEDICAL_BALL(Component.translatable("roundabout.spin_config.medical_ball"),
-                new ResourceLocation(Roundabout.MOD_ID, "textures/gui/ge_animal_icons/fish.png"),
+                new ResourceLocation(Roundabout.MOD_ID, "textures/gui/spin_gui/gui_icons/medical.png"),
                 SpinThrowOptions.MEDICAL_BALL.bitIndex, 0, -16, Component.translatable("roundabout.spin_config.medical_ball.desc")),
         NERVE_STRIKE(Component.translatable("roundabout.spin_config.nerve_strike"),
                 new ResourceLocation(Roundabout.MOD_ID, "textures/gui/spin_gui/gui_icons/nerve.png"),
@@ -253,13 +265,13 @@ public class SpinThrowSelectScreen extends Screen implements NoCancelInputScreen
                 new ResourceLocation(Roundabout.MOD_ID, "textures/gui/spin_gui/gui_icons/earth.png"),
                 SpinThrowOptions.EARTH_IMPACT.bitIndex, 42, 31, Component.translatable("roundabout.spin_config.earth_impact.desc")),
         RECONSTRUCTING_THROW(Component.translatable("roundabout.spin_config.reconstructing_throw"),
-                new ResourceLocation(Roundabout.MOD_ID, "textures/gui/ge_animal_icons/snake.png"),
+                new ResourceLocation(Roundabout.MOD_ID, "textures/gui/spin_gui/gui_icons/reconstruct.png"),
                 SpinThrowOptions.RECONSTRUCTING_THROW.bitIndex, 28, 61, Component.translatable("roundabout.spin_config.reconstructing_throw.desc")),
         SCAN_SHOT(Component.translatable("roundabout.spin_config.scan_shot"),
                 new ResourceLocation(Roundabout.MOD_ID, "textures/gui/spin_gui/gui_icons/eye.png"),
                 SpinThrowOptions.SCAN_SHOT.bitIndex, -28, 61, Component.translatable("roundabout.spin_config.scan_shot.desc")),
         BALL_BREAKER(Component.translatable("roundabout.spin_config.ball_breaker"),
-                new ResourceLocation(Roundabout.MOD_ID, "textures/gui/ge_animal_icons/fox.png"),
+                new ResourceLocation(Roundabout.MOD_ID, "textures/gui/spin_gui/gui_icons/ball_breaker.png"),
                 SpinThrowOptions.BALL_BREAKER.bitIndex, 0, 78, Component.translatable("roundabout.spin_config.ball_breaker.desc")),
 
         NONE(Component.translatable("roundabout.spin_config.none"),
@@ -339,19 +351,19 @@ public class SpinThrowSelectScreen extends Screen implements NoCancelInputScreen
         }
 
         private void drawSlotOff(GuiGraphics guiGraphics) {
-            guiGraphics.blit(SPIN_MENU_LOCATION, this.getX(), this.getY(), 3.0f, 27.0f, 26, 26, 256, 256);
+            guiGraphics.blit(finalMenuTexture(), this.getX(), this.getY(), 3.0f, 27.0f, 26, 26, 256, 256);
         }
 
         private void drawSlotOffHovered(GuiGraphics guiGraphics) {
-            guiGraphics.blit(SPIN_MENU_LOCATION, this.getX() - 3, this.getY() - 3, 0.0f, 56.0f, 32, 32, 256, 256);
+            guiGraphics.blit(finalMenuTexture(), this.getX() - 3, this.getY() - 3, 0.0f, 56.0f, 32, 32, 256, 256);
         }
 
         private void drawSlotOn(GuiGraphics guiGraphics) {
-            guiGraphics.blit(SPIN_MENU_LOCATION, this.getX(), this.getY(), 35.0f, 27.0f, 26, 26, 256, 256);
+            guiGraphics.blit(finalMenuTexture(), this.getX(), this.getY(), 35.0f, 27.0f, 26, 26, 256, 256);
         }
 
         private void drawSlotOnHovered(GuiGraphics guiGraphics) {
-            guiGraphics.blit(SPIN_MENU_LOCATION, this.getX() - 3, this.getY() - 3, 32.0f, 56.0f, 32, 32, 256, 256);
+            guiGraphics.blit(finalMenuTexture(), this.getX() - 3, this.getY() - 3, 32.0f, 56.0f, 32, 32, 256, 256);
         }
     }
 
