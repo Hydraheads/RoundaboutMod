@@ -18,7 +18,7 @@ dependencies {
     //modImplementation(include("fuzs.forgeconfigapiport:forgeconfigapiport-fabric:<modVersion>"))
     //modCompileOnly "curse.maven:irisshaders-455508:6258195"
     //modCompileOnly "curse.maven:sodium-394468:6260639"
-    //modImplementation "xaero.pac:open-parties-and-claims-fabric-${minecraft_version}:${opac_version}"
+    //modCompileOnly "xaero.pac:open-parties-and-claims-fabric-${minecraft_version}:${opac_version}" // need to update loom to 1.8.13
 }
 
 fabricApi {
