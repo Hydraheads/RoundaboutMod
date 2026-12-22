@@ -254,6 +254,10 @@ public class RoundaboutCommands {
                     if (LE instanceof Player PL){
                         ((IPlayerEntity)PL).roundabout$setFate((byte) FateTypes.PLANKTON_COLONY.ordinal());
                     }
+                } else if (fate.equalsIgnoreCase("hallowed")){
+                    if (LE instanceof Player PL){
+                        ((IPlayerEntity)PL).roundabout$setFate((byte) FateTypes.HALLOWED.ordinal());
+                    }
                 } else if (fate.equalsIgnoreCase("human") || fate.equalsIgnoreCase("none")){
                     if (LE instanceof Player PL){
                         ((IPlayerEntity)PL).roundabout$setFate((byte) FateTypes.HUMAN.ordinal());

@@ -14,10 +14,7 @@ import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.fates.FatePowers;
-import net.hydra.jojomod.fates.powers.PlanktonColonyFate;
-import net.hydra.jojomod.fates.powers.VampireFate;
-import net.hydra.jojomod.fates.powers.VampiricFate;
-import net.hydra.jojomod.fates.powers.ZombieFate;
+import net.hydra.jojomod.fates.powers.*;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.powers.power_types.VampireGeneralPowers;
 import net.hydra.jojomod.stand.powers.PowersWhiteAlbum;
@@ -51,7 +48,7 @@ public enum FateTypes {
     RAT(new FatePowers()),
     FALCON(new FatePowers()),
     PLANKTON_COLONY(new PlanktonColonyFate()),
-    HALLOWED(new FatePowers());
+    HALLOWED(new HallowedFate());
 
     public final FatePowers fatePowers;
 
