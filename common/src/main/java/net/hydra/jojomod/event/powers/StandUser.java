@@ -61,6 +61,9 @@ public interface StandUser {
     void roundabout$setExplosionInflation(int e);
     int roundabout$getExplosionInflation();
 
+    int roundabout$getBalloonLevel();
+    void roundabout$setBalloonLevel(int level);
+
     
     int roundabout$increaseAirSupply(int $$0);
     int roundabout$getZappedTicks();
