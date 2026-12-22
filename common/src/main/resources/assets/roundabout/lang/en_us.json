@@ -1449,6 +1449,11 @@
   "death.attack.ger_stand.player": "%1$s will never reach the truth",
   "death.attack.ger_stand.player.item": "%1$s will never reach the truth",
 
+  "death.attack.two_hundred_balloon_pop": "%1$s popped like a balloon",
+  "death.attack.two_hundred_balloon_pop.item": "%1$s popped like a balloon",
+  "death.attack.two_hundred_balloon_pop.player": "%1$s popped like a balloon",
+  "death.attack.two_hundred_balloon_pop.player.item": "%1$s popped like a balloon",
+
 
   "item.glaive.charge_power": "Charge Attack",
 

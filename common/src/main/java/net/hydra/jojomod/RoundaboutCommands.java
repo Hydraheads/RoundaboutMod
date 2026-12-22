@@ -23,6 +23,7 @@ import net.hydra.jojomod.item.MaxStandDiscItem;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.item.StandDiscItem;
 import net.hydra.jojomod.util.HeatUtil;
+import net.hydra.jojomod.util.InflationUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.commands.CommandSourceStack;
@@ -38,6 +39,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Collection;
+import java.util.zip.Inflater;
 
 public class RoundaboutCommands {
 
@@ -76,6 +78,12 @@ public class RoundaboutCommands {
     public static int roundaboutSetHeat(CommandSourceStack source, Collection<? extends Entity> targets, int level) {
         for (Entity entity : targets) {
             HeatUtil.setHeat(entity,level);
+        }
+        return targets.size();
+    }
+    public static int roundaboutSetBalloon(CommandSourceStack source, Collection<? extends Entity> targets, int level) {
+        for (Entity entity : targets) {
+            InflationUtil.setBalloon(entity,level);
         }
         return targets.size();
     }
