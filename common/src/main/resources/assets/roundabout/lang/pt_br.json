@@ -1449,7 +1449,7 @@
   "ability.roundabout.zipper_hidden_fist.desc": "Bloqueio + Habilidade 3 alterna o modo oculto do Sticky Fingers. O lançamento do punho continua disponível enquanto o stand está oculto.",
 
   "ability.roundabout.zipper_toggle": "Marcas de Zíper Passivas",
-  "ability.roundabout.zipper_toggle.desc": "Os ataques do Sticky Fingers acumulam até quatro marcas de zíper. A Barragem Agachada acumula marcas rapidamente sem causar dano.",
+  "ability.roundabout.zipper_toggle.desc": "Os ataques do Sticky Fingers acumulam até quatro marcas de zíper. Agachado, segure Bloquear e clique em Ataque para uma barragem rápida, sem dano e com a duração normal. Ela acumula duas marcas no alvo e o repele.",
   "ability.roundabout.zipper_fist": "Punho de Zíper",
   "ability.roundabout.zipper_fist.desc": "Pressione Habilidade 2 para preparar o punho. Clique esquerdo lança um soco em projétil com repulsão; clique direito cancela. Pressione Habilidade 2 novamente enquanto prepara para lançar a versão que puxa o alvo. Acertar um alvo acumula marcas de zíper. Se o punho prender em um bloco, pressione Habilidade 3 para ser puxado até ele; sofrer dano interrompe o puxão.",
   "ability.roundabout.zipper_release": "Unzip Body",

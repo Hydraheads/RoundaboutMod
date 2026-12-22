@@ -20,6 +20,7 @@ import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.ModGamerules;
 import net.hydra.jojomod.event.index.SoundIndex;
 import net.hydra.jojomod.event.powers.StandPowers;
+import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
@@ -490,6 +491,7 @@ public class PowersStickyFingers extends NewPunchingStand {
     private static final byte SNEAK_ZIPPER_BARRAGE = 105;
     private static final int SNEAK_BARRAGE_WINDUP_TICKS = 4;
     private static final int SNEAK_BARRAGE_DAZE_TICKS = 30;
+    private static final int SNEAK_BARRAGE_DURATION_TICKS = 60;
     private boolean zipperUseButtonWasDown;
     private static final Map<UUID, Long> STOLEN_LIMB_LOCKS = new ConcurrentHashMap<>();
 
@@ -1048,7 +1050,12 @@ public class PowersStickyFingers extends NewPunchingStand {
             return;
         }
         if (isHoldingSneak()) {
-            if (canAttack()) {
+            if (sneakBarrageTicks > 0) return;
+            // The input dispatcher only calls this while the guard/M2 input is
+            // active. Match Soft & Wet's barrage readiness check instead of
+            // canAttack(), which rejects the guarded state used to enter it.
+            if (this.getAttackTime() >= this.getAttackTimeMax()
+                    || this.getActivePowerPhase() != this.getActivePowerPhaseMax()) {
                 this.tryPower(SNEAK_ZIPPER_BARRAGE, true);
                 tryPowerPacket(SNEAK_ZIPPER_BARRAGE);
             }
@@ -1562,6 +1569,7 @@ public class PowersStickyFingers extends NewPunchingStand {
 
     private int barrageTimer = 0;
     private int sneakBarrageTicks = 0;
+    private int sneakBarrageTargetId = -1;
     private Vec3 barrageSpot = null;
     private BlockPos barrageAnchor = null;
     /** Where the stand is anchored while the barrage runs (it does NOT follow the user meanwhile). */
@@ -1573,12 +1581,14 @@ public class PowersStickyFingers extends NewPunchingStand {
     private void startSneakZipperBarrage() {
         if (sneakBarrageTicks > 0 || barrageTimer > 0 || forcedUnzipTargetId != -1) return;
         sneakBarrageTicks = 1;
+        sneakBarrageTargetId = -1;
         this.setAttackTime(0);
         this.setAttackTimeDuring(0);
-        this.setAttackTimeMax(Math.max(20, getBarrageRecoilTime()));
+        this.setAttackTimeMax(SNEAK_BARRAGE_DURATION_TICKS);
         this.setActivePower(SNEAK_ZIPPER_BARRAGE);
         this.poseStand(OffsetIndex.ATTACK);
         this.animateStand(StandEntity.KICK_BARRAGE_WINDUP);
+        this.playBarrageCrySound();
     }
 
     private void tickSneakZipperBarrage() {
@@ -1586,14 +1596,19 @@ public class PowersStickyFingers extends NewPunchingStand {
             tickDazedMobs();
             return;
         }
+        if (!this.self.isCrouching()
+                || (this.self instanceof StandUser user && !user.roundabout$isGuardInput())) {
+            stopSneakZipperBarrage();
+            tickDazedMobs();
+            return;
+        }
         if (this.self.level().isClientSide()) {
             sneakBarrageTicks++;
-            if (sneakBarrageTicks >= SNEAK_BARRAGE_WINDUP_TICKS) {
+            if (sneakBarrageTicks == SNEAK_BARRAGE_WINDUP_TICKS) {
                 this.animateStand(StandEntity.BARRAGE);
             }
-            if (sneakBarrageTicks >= SNEAK_BARRAGE_WINDUP_TICKS + 4) {
-                sneakBarrageTicks = 0;
-                this.setPowerNone();
+            if (sneakBarrageTicks >= SNEAK_BARRAGE_DURATION_TICKS) {
+                stopSneakZipperBarrage();
             }
             return;
         }
@@ -1601,32 +1616,53 @@ public class PowersStickyFingers extends NewPunchingStand {
         sneakBarrageTicks++;
         if (sneakBarrageTicks == SNEAK_BARRAGE_WINDUP_TICKS) {
             this.animateStand(StandEntity.BARRAGE);
+        }
+        if (sneakBarrageTicks >= SNEAK_BARRAGE_WINDUP_TICKS) {
             LivingEntity target = findSneakBarrageTarget();
             if (target != null) {
-                // Sneak barrage quickly builds three of the four available marks without dealing damage.
-                addTag(target);
-                addTag(target);
-                addTag(target);
-                if (target instanceof Mob mob && !(target instanceof Player)) {
-                    long now = this.self.level().getGameTime();
-                    sneakBarrageDazedMobs.putIfAbsent(mob.getUUID(), new DazedMob(mob.getId(), mob.isNoAi(),
-                            now + SNEAK_BARRAGE_DAZE_TICKS));
-                    mob.setNoAi(true);
-                    mob.getNavigation().stop();
+                // Keep the standard Sticky Fingers barrage hit rhythm and SFX/VFX,
+                // but deliberately skip its damage and hurt/knockback pipeline.
+                this.hitParticles(target);
+                this.playBarrageNoise(sneakBarrageTicks, target);
+
+                if (sneakBarrageTicks == SNEAK_BARRAGE_WINDUP_TICKS) {
+                    sneakBarrageTargetId = target.getId();
+                    addTag(target);
+                    Vec3 push = target.position().subtract(this.self.position()).multiply(1.0D, 0.0D, 1.0D);
+                    if (push.lengthSqr() > 1.0E-6D) {
+                        push = push.normalize().scale(0.65D);
+                        Vec3 current = target.getDeltaMovement();
+                        target.setDeltaMovement(current.x + push.x, Math.max(current.y, 0.16D), current.z + push.z);
+                        target.hurtMarked = true;
+                    }
+                    if (target instanceof Mob mob && !(target instanceof Player)) {
+                        long now = this.self.level().getGameTime();
+                        sneakBarrageDazedMobs.putIfAbsent(mob.getUUID(), new DazedMob(mob.getId(), mob.isNoAi(),
+                                now + SNEAK_BARRAGE_DAZE_TICKS));
+                        mob.setNoAi(true);
+                        mob.getNavigation().stop();
+                    }
+                } else if (sneakBarrageTicks == SNEAK_BARRAGE_DURATION_TICKS / 2
+                        && target.getId() == sneakBarrageTargetId) {
+                    addTag(target);
                 }
-                this.self.level().playSound(null, target.blockPosition(), ModSounds.SF_ZIPPER_BREAK_EVENT,
-                        SoundSource.PLAYERS, 0.75F, 1.35F);
+            } else {
+                this.playBarrageMissNoise(sneakBarrageTicks);
             }
         }
-        if (sneakBarrageTicks >= SNEAK_BARRAGE_WINDUP_TICKS + 4) {
-            sneakBarrageTicks = 0;
-            this.setPowerNone();
-            this.animateStand(StandEntity.IDLE);
-            this.poseStand(OffsetIndex.FOLLOW);
+        if (sneakBarrageTicks >= SNEAK_BARRAGE_DURATION_TICKS) {
+            stopSneakZipperBarrage();
         }
         tickDazedMobs();
     }
 
+    private void stopSneakZipperBarrage() {
+        sneakBarrageTicks = 0;
+        sneakBarrageTargetId = -1;
+        this.setPowerNone();
+        this.animateStand(StandEntity.IDLE);
+        this.poseStand(OffsetIndex.FOLLOW);
+    }
     private LivingEntity findSneakBarrageTarget() {
         EntityHitResult hit = MainUtil.rayCastEntityHitResult(this.self, 4.5F);
         if (hit != null && hit.getEntity() instanceof LivingEntity living && living != this.self

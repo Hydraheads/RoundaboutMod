@@ -3365,7 +3365,7 @@
   "ability.roundabout.zipper_hidden_fist": "Hidden Mode",
   "ability.roundabout.zipper_hidden_fist.desc": "Block + Skill 3 toggles Sticky Fingers' hidden mode. Fist Launch remains available while the stand is hidden.",
   "ability.roundabout.zipper_toggle": "Passive Zipper Marks",
-  "ability.roundabout.zipper_toggle.desc": "Sticky Fingers builds up to four zipper marks through its attacks. Sneak Barrage builds marks quickly without dealing damage.",
+  "ability.roundabout.zipper_toggle.desc": "Sticky Fingers builds up to four zipper marks through its attacks. While crouching, hold Block and click Attack to perform a fast, non-damaging barrage for the normal duration. It builds two zipper marks on the target and knocks them back.",
   "roundabout.zipper_marks_on": "Zip marking enabled",
   "roundabout.zipper_marks_off": "Zip marking disabled",
   "ability.roundabout.zipper_guillotine": "Zipper Guillotine",
