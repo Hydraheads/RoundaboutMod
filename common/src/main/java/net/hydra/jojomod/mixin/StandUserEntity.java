@@ -374,6 +374,10 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             EntityDataSerializers.INT);
 
     @Unique
+    private static final EntityDataAccessor<Integer> ROUNDABOUT$BALLOON = SynchedEntityData.defineId(LivingEntity.class,
+            EntityDataSerializers.INT);
+
+    @Unique
     private StandPowers roundabout$Powers;
     @Unique
     private boolean roundabout$changingStandPowers;
@@ -1470,6 +1474,19 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 Mth.clamp(pressure, -100, 100));
     }
 
+    /// From 0 to 110
+
+    @Unique
+    @Override
+    public void roundabout$setBalloonLevel(int e) {
+        this.getEntityData().set(ROUNDABOUT$BALLOON, Mth.clamp(e, 0, 110));
+    }
+
+    @Unique
+    @Override
+    public int roundabout$getBalloonLevel() {
+        return this.getEntityData().get(ROUNDABOUT$BALLOON);
+    }
 
     @Unique
     @Override
@@ -1767,6 +1784,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
 
             HeatUtil.tickHeat(rdbt$this());
             PressureUtil.tickPressure(rdbt$this());
+            InflationUtil.tickBalloon(rdbt$this());
             if (roundabout$getZappedToID() > -1) {
                 roundabout$zappedTicks++;
                 if (roundabout$zappedTicks >= ClientNetworking
@@ -4115,24 +4133,17 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$POSSESSOR, -1);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$HEAT, 0);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$PRESSURE, 0);
+            ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$BALLOON, 0);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$IS_BOUND_TO, -1);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$IS_ZAPPED_TO_ATTACK, -1);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$TRUE_INVISIBILITY, -1);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$ADJUSTED_GRAVITY, -1);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$SYNCHED_FLAGS, 1);
-            //((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$ONLY_BLEEDING, true);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$STAND_DISC, ItemStack.EMPTY);
-            //((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$STAND_ACTIVE, false);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$STAND_ANIMATION, (byte) 0);
-            //((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$UNIQUE_STAND_MODE_TOGGLE, false);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$DISGUISE_ID, Optional.empty());
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$DISGUISE_NAME, "");
-            //((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$DIVER_LEGS, false);
-            //((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$DIVER_ARMS, false);
-            //((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$RIBCAGE_TRAP, false);
-            //((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$SPRING_LEGS, false);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$GRABBER_ID, 0);
-            //((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$GE_TREE_ROOT, false);
         }
     }
 
@@ -5367,6 +5378,23 @@ public abstract class StandUserEntity extends Entity implements StandUser {
         return basis;
     }
 
+    private void dealPopDamageBalloon(LivingEntity entity, DamageSource source, float amount, int level, Entity self){
+        if (level >= 9){
+            entity.hurt(source, amount / 1.15f);
+            MainUtil.makeBleed(entity, 1, 500, self);
+            MainUtil.makeMobBleed(entity);
+        } else if (level >= 7){
+            entity.hurt(source, amount / 1.15f);
+            MainUtil.makeBleed(entity, 1, 200, self);
+            MainUtil.makeMobBleed(entity);
+        } else if (level >= 2){
+            entity.hurt(source, amount / 1.1f);
+            MainUtil.makeBleed(entity, 0, 200, self);
+        } else {
+            entity.hurt(source, amount / 1.1f);
+        }
+    }
+
     @Override
     @Unique
     public boolean roundabout$mutualActuallyHurt(DamageSource $$0, float $$1) {
@@ -5447,6 +5475,31 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                                 this.getX(), this.getY() + this.getBbHeight() * 0.5, this.getZ(),
                                 5, 0.25, 0.25, 0.25, 0.025);
                     }
+                }
+            }
+            //System.out.print(roundabout$getBalloonLevel());
+
+            if(roundabout$getBalloonLevel() > 0){
+                if (($$0.getEntity() != null && !$$0.is(ModDamageTypes.TWO_HUNDRED_BALLOONS_POP) || $$0.is(DamageTypes.THORNS) || $$0.is(DamageTypes.ARROW)
+                        || $$0.is(DamageTypes.STALAGMITE) || $$0.is(DamageTypes.FALLING_STALACTITE)
+                        || $$0.is(DamageTypes.SWEET_BERRY_BUSH)
+                        || $$0.is(DamageTypes.THROWN) || $$0.is(ModDamageTypes.KNIFE)
+                        || $$0.is(DamageTypes.CACTUS) || $$0.is(ModDamageTypes.THROWN_OBJECT)
+                        || $$0.is(ModDamageTypes.BARBED_WIRE) || $$0.is(ModDamageTypes.STATUE))) {
+                    float i = Mth.clamp((float) (((StandUser) rdbt$this()).roundabout$getBalloonLevel() / 10f), 0, 10);
+                    int level = Math.max(0, (int) ((StandUser) rdbt$this()).roundabout$getBalloonLevel() / 10);
+
+                    if($$0.getEntity() != null && $$0.getEntity() instanceof LivingEntity LIV) {
+                        DamageSource source = ModDamageTypes.of(rdbt$this().level(), ModDamageTypes.TWO_HUNDRED_BALLOONS_POP, $$0.getEntity());
+                        this.dealPopDamageBalloon(rdbt$this(), source, i, level, $$0.getEntity());
+                        InflationUtil.resetBalloon(rdbt$this());
+                    } else {
+                        DamageSource sauce = ModDamageTypes.of(rdbt$this().level(), ModDamageTypes.TWO_HUNDRED_BALLOONS_POP, null);
+                        this.dealPopDamageBalloon(rdbt$this(), sauce, i, level, $$0.getEntity());
+                        InflationUtil.resetBalloon(rdbt$this());
+                    }
+                    this.level().playSound(null, this.blockPosition(), ModSounds.EXPLOSIVE_BUBBLE_POP_EVENT,
+                            SoundSource.PLAYERS, 2F, (float) (1.38 + (Math.random() * 0.04)));
                 }
             }
 
@@ -7782,10 +7835,27 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     @Unique
     private boolean roundabout$isRainWalking = false;
 
+    @Unique
+    @Override
+    public boolean roundabout$eatingRainWalkCancel() {
+        if (ClientNetworking.getAppropriateConfig().catchTheRainbowSettings.catchTheRainbowEatingCancelsRainWalk) {
+            if (this.roundabout$getStandPowers() instanceof PowersCatchTheRainbow pctr) {
+                if (pctr.self.isUsingItem()) {
+                    if (pctr.self.getUseItem().getItem().isEdible()) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     @Inject(method = "travel",at = @At("HEAD"),cancellable = true)
     private void roundabout$rainWalk(CallbackInfo ci) {
-        if (((StandUser) this).roundabout$getStandPowers() instanceof PowersCatchTheRainbow pctr && pctr.isInRain() && pctr.hasStandActive(pctr.self)) {
-            if (!pctr.self.isCrouching() && !pctr.self.onGround() && !this.isFallFlying() && pctr.stunTicks == 0 && roundabout$getIsRainWalking()) {
+        if (this.roundabout$getStandPowers() instanceof PowersCatchTheRainbow pctr && pctr.isInRain() && pctr.hasStandActive(pctr.self)) {
+            if (!pctr.self.isCrouching() && !pctr.self.onGround() && !this.isFallFlying()
+                    && pctr.stunTicks == 0 && roundabout$getIsRainWalking()
+                    && !roundabout$eatingRainWalkCancel()) {
                 if (this.getDeltaMovement().y < 0) {
                     this.setOnGround(true);
                     pctr.dropTimer = 0;

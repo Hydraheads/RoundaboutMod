@@ -61,6 +61,9 @@ public interface StandUser {
     void roundabout$setExplosionInflation(int e);
     int roundabout$getExplosionInflation();
 
+    int roundabout$getBalloonLevel();
+    void roundabout$setBalloonLevel(int level);
+
     
     int roundabout$increaseAirSupply(int $$0);
     int roundabout$getZappedTicks();
@@ -460,6 +463,7 @@ public interface StandUser {
     /** catch the rainbow **/
     boolean roundabout$getIsRainWalking();
     void roundabout$setIsRainWalking(boolean bool);
+    boolean roundabout$eatingRainWalkCancel();
 
     void roundabout$setInfiniteSpinPoint(Vec3 v);
 

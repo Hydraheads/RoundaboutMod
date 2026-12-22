@@ -221,6 +221,17 @@ public class RoundaboutCom {
                                         EntityArgument.getEntities(context, "targets"),IntegerArgumentType.getInteger(context,"heat")))
                         )
                 ));
+        dispatcher.register(Commands.literal("roundaboutSetSwelling")
+                .requires(source
+                        -> source.hasPermission(2))
+                .executes(context -> net.hydra.jojomod.RoundaboutCommands.roundaboutSetBalloon((CommandSourceStack)context.getSource(),
+                        ImmutableList.of(((CommandSourceStack)context.getSource()).getEntityOrException()),DEFAULT_LVL))
+                .then(Commands.argument("targets", EntityArgument.entities())
+                        .then(Commands.argument("balloonLevel", IntegerArgumentType.integer())
+                                .executes(context -> RoundaboutCommands.roundaboutSetBalloon((CommandSourceStack)context.getSource(),
+                                        EntityArgument.getEntities(context, "targets"),IntegerArgumentType.getInteger(context,"balloonLevel")))
+                        )
+                ));
         dispatcher.register(Commands.literal("roundaboutReplenish")
                 .requires(source
                         -> source.hasPermission(2))

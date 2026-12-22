@@ -1806,6 +1806,8 @@ public class Config implements Cloneable {
         public Boolean enableCatchTheRainbow;
         @BooleanOption(group = "inherit", value = false)
         public Boolean catchTheRainbowCanAlwaysUse;
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean catchTheRainbowEatingCancelsRainWalk;
         @IntOption(group = "inherit", value = 1000, min = 0, max = 72000)
         public Integer catchTheRainbowLifeClutchCooldown;
         @IntOption(group = "inherit", value = 300, min = 0, max = 72000)
