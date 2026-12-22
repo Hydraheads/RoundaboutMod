@@ -2504,18 +2504,29 @@ public class MainUtil {
     }
 
     // Claim check that checks for interactions specifically
-    public static boolean canInteractWithBlock(Player player, BlockPos pos) {
-        if (!ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims
+
+    public static boolean canInteractWithBlock(Entity player, BlockPos pos) {
+        /*if (!ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims
                 || !MainUtil.getIsGamemodeApproriateForGrief(player)) {
             return true;
         }
-        return player.level().mayInteract(player, pos);
+        return player.level().mayInteract(player, pos);*/
+
+        if (player instanceof Player PL && !(MainUtil.getIsGamemodeApproriateForGrief(PL) && player.level().mayInteract(PL, pos))) {
+            return  false;
+        }
+
+        return player.level() instanceof ServerLevel SL && ClaimsCheck.canInteractBlock(SL, player, pos);
     }
 
     /**
      * quick way to check for claims in case someone doesnt want to make the ServerLevel check
      */
     public static boolean canBreakOnClaim(Entity ent, BlockPos pos) {
+        if (ent instanceof Player PL && !(MainUtil.getIsGamemodeApproriateForGrief(PL) && ent.level().mayInteract(PL, pos))) {
+            return  false;
+        }
+
         return (ent.level() instanceof ServerLevel SL && ClaimsCheck.canBreakBlock(SL, ent, pos));
     }
 
@@ -2556,10 +2567,12 @@ public class MainUtil {
 
     public static boolean canPlaceOnClaim(Player player, BlockPos pos) {
         return getIsGamemodeApproriateForObtainment(player) &&
-                !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
+                player.level() instanceof ServerLevel SL && ClaimsCheck.canPlaceBlock(SL, player, pos);
+                //!ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
     }
 
     // a check that simplifies a whole lot of different checks into 1 check
+    @Deprecated
     public static boolean canGriefBlockAt(Player player, BlockPos pos) {
         if (!MainUtil.getIsGamemodeApproriateForGrief(player)) {
             return false;

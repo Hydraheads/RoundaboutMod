@@ -39,6 +39,7 @@ import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.ChatFormatting;
@@ -1152,6 +1153,7 @@ public class PowersKingNothing extends NewDashPreset {
         return foundTem;
     }
 
+    @SuppressWarnings("deprecation")
     @Override
     public void tickPowerEnd() {
         super.tickPowerEnd();
@@ -1231,7 +1233,9 @@ public class PowersKingNothing extends NewDashPreset {
                                 if (((blk instanceof LeverBlock) || (blk instanceof ButtonBlock)
                                         || (blk instanceof DoorBlock && !blk.equals(Blocks.IRON_DOOR))
                                         || (blk instanceof TrapDoorBlock && !blk.equals(Blocks.IRON_TRAPDOOR))
-                                        || (blk instanceof FenceGateBlock)) && this.getSelf() instanceof Player PE) {
+                                        || (blk instanceof FenceGateBlock)) && this.getSelf() instanceof Player PE
+                                        && ClaimsCheck.canInteractBlock((ServerLevel) self.level(), PE, bpos)
+                                ) {
                                     blk.use(state, PE.level(), bpos, PE, PE.getUsedItemHand(), blockHit);
                                     ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.NONE, true);
                                     playSoundsIfNearby(SoundIndex.SUMMON_SOUND, 27, false);
@@ -1290,7 +1294,7 @@ public class PowersKingNothing extends NewDashPreset {
                 }
             }
             else {
-               justSummoned = false;
+                justSummoned = false;
             }
         }
     }
@@ -1395,7 +1399,7 @@ public class PowersKingNothing extends NewDashPreset {
         }
         boolean pickupfrfrfr = pickup != null && !(pickup instanceof SimpleWaterloggedBlock && !bstate.getValue(
                 BlockStateProperties.WATERLOGGED)) && !(pickup instanceof LiquidBlock
-                && !bstate.getFluidState().isSource()) && canModifyPos(pos);
+                && !bstate.getFluidState().isSource()) && ClaimsCheck.canInteractBlock((ServerLevel) self.level(), self, pos) && canModifyPos(pos);
         if (pickupfrfrfr) {
             if (pickup.getPickupSound().isPresent()) {
                 getSelf().playSound(pickup.getPickupSound().get(), 1.0f, 1.0f);
@@ -1423,7 +1427,7 @@ public class PowersKingNothing extends NewDashPreset {
         return getSelf() instanceof ServerPlayer SP && SP.level().getGameRules().getBoolean(
                 ModGamerules.ROUNDABOUT_STAND_GRIEFING) && !SP.blockActionRestricted(SP.level(), pos,
                 SP.gameMode.getGameModeForPlayer()) && SP.level().mayInteract(SP, pos) && MainUtil.canInteractWithBlock(
-                SP, pos) && MainUtil.canPlaceOnClaim(SP, pos);
+                SP, pos);
     }
 
     public boolean tryPlaceBlock(BlockItem blockItem, BlockHitResult blockHit, BlockPos bpos, BlockState bstate,
@@ -1440,7 +1444,9 @@ public class PowersKingNothing extends NewDashPreset {
         if (bstate.is(blockItem.getBlock()) && (bstate.getBlock() instanceof SlabBlock)
                 && bstate.getValue(BlockStateProperties.SLAB_TYPE) != SlabType.DOUBLE && (
                 bstate.getValue(BlockStateProperties.SLAB_TYPE) == SlabType.TOP ? (dir == Direction.DOWN) :
-                        (dir == Direction.UP)) && canModifyPos(bpos)) {
+                        (dir == Direction.UP)) && canModifyPos(bpos)
+                && ClaimsCheck.canPlaceBlock((ServerLevel) self.level(), self, bpos)
+        ) {
             stand.level().setBlockAndUpdate(bpos, bstate.setValue(BlockStateProperties.SLAB_TYPE, SlabType.DOUBLE));
             stand.setHeldItem(ItemStack.EMPTY);
             doubleSlabbinItFr = true;
@@ -1453,7 +1459,7 @@ public class PowersKingNothing extends NewDashPreset {
         // STOLEN FROM GOLD EXPERIENCE BECAUSE IM EVIL
         Vec3 oldPos = stand.getPosition(1);
         stand.setPos(0, 0, 0);
-        boolean placesfrfr = doubleSlabbinItFr || ((bstate.isAir() || bstate.canBeReplaced()) && canModifyPos(bpos)
+        boolean placesfrfr = doubleSlabbinItFr || ((bstate.isAir() || bstate.canBeReplaced()) && ClaimsCheck.canPlaceBlock((ServerLevel) self.level(), self, bpos)
                 && stand.level().isFluidAtPosition(bpos, FluidState::isEmpty)
                 && blockItem.place(new DirectionalPlaceContext(stand.level(), bpos, stand.getDirection(), held, placeDir))
                 != InteractionResult.FAIL) || ((placeState.isAir() || placeState.canBeReplaced()) && canModifyPos(
@@ -1485,7 +1491,7 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public boolean tryMineBlock(ItemStack held, BlockState state, BlockPos bpos, StandEntity stand) {
-        boolean minesfr = held.isCorrectToolForDrops(state) && canModifyPos(bpos);
+        boolean minesfr = held.isCorrectToolForDrops(state) && canModifyPos(bpos) && ClaimsCheck.canBreakBlock((ServerLevel) self.level(), self, bpos);
         if (minesfr) {
             this.getSelf().level().destroyBlock(bpos, false);
             if (!getCreative()) {
@@ -1916,7 +1922,8 @@ public class PowersKingNothing extends NewDashPreset {
                     if ($$4 instanceof ItemEntity IE) {
                         if (!(IE.getItem().getItem() instanceof BlockItem BI && (
                                 BI.getBlock() instanceof ShulkerBoxBlock
-                                        || BI.getBlock() instanceof FancyLighterBlock))) {
+                                        || BI.getBlock() instanceof FancyLighterBlock))
+                                && ClaimsCheck.canPickUpItem((ServerLevel) self.level(), self, IE)) {
                             stand.canAcquireHeldItem = true;
                             stand.setHeldItem(IE.getItem().copyWithCount(1));
 
@@ -1944,7 +1951,9 @@ public class PowersKingNothing extends NewDashPreset {
                     else if ($$4 instanceof ItemFrame IF && !IF.getItem().isEmpty()) {
                         if (!(IF.getItem().getItem() instanceof BlockItem BI && (
                                 BI.getBlock() instanceof ShulkerBoxBlock
-                                        || BI.getBlock() instanceof FancyLighterBlock))) {
+                                        || BI.getBlock() instanceof FancyLighterBlock))
+                                && ClaimsCheck.canInteractEntity((ServerLevel) self.level(), self, stand, IF)
+                        ) {
                             stand.canAcquireHeldItem = true;
                             stand.setHeldItem(IF.getItem().copyWithCount(1));
                             IF.getItem().shrink(1);
@@ -1984,7 +1993,9 @@ public class PowersKingNothing extends NewDashPreset {
             for (Entity $$4 : $$3) {
                 LivingEntity self = getSelf();
                 if (!$$4.equals(stand) && !$$4.equals(self) && stand.getSensing().hasLineOfSight($$4) && !(
-                        $$4 instanceof LivingEntity LE && LE.isDeadOrDying())) {
+                        $$4 instanceof LivingEntity LE && LE.isDeadOrDying())
+                    && ClaimsCheck.canInteractEntity((ServerLevel) self.level(), self, stand, $$4)
+                ) {
                     ItemStack held = stand.getHeldItem();
                     int cooldown = ClientNetworking.getAppropriateConfig().generalStandSettings.objectPocketCooldown;
                     boolean didThing = true;
@@ -2011,7 +2022,8 @@ public class PowersKingNothing extends NewDashPreset {
                     }
                     else if ($$4.isAttackable() && $$4.isPickable() && !($$4 instanceof Player PE && (PE.isCreative() || PE.isSpectator()))
                             && !($$4 instanceof OwnableEntity OE && Objects.equals(OE.getOwner(), getSelf())) && !(
-                            $$4 instanceof Boat || $$4 instanceof Minecart)) {
+                            $$4 instanceof Boat || $$4 instanceof Minecart)
+                    ) {
                         cooldown = ClientNetworking.getAppropriateConfig().kingNothingSettings.kingNothingPhaseAttackCd;
                         if (ClientNetworking.getAppropriateConfig().kingNothingSettings.kingNothingDynamicPhaseAttackCd) {
                             cooldown += (int) (1F / stand.getAttributeValue(Attributes.ATTACK_SPEED) * 20);
