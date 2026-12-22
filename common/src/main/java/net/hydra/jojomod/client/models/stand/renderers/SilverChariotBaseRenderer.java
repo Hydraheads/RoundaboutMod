@@ -55,8 +55,73 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
     private static final ResourceLocation SANDY = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/sandy_silver_chariot.png");
     private static final ResourceLocation TURQUOISE = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/turquoise_silver_chariot.png");
     private static final ResourceLocation YELLOW = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/yellow_silver_chariot.png");
+    private static final ResourceLocation A_GO_GO = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/a_go_go_silver_chariot.png");
+    private static final ResourceLocation ARCADE_A = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/arcade_a_silver_chariot.png");
+    private static final ResourceLocation ARCADE_B = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/arcade_b_silver_chariot.png");
+    private static final ResourceLocation ARCADE_C = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/arcade_c_silver_chariot.png");
+    private static final ResourceLocation ARCADE_D = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/arcade_d_silver_chariot.png");
+    private static final ResourceLocation ARCADE_E = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/arcade_e_silver_chariot.png");
+    private static final ResourceLocation BLACK_A = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/black_a_silver_chariot.png");
+    private static final ResourceLocation BLACK_B = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/black_b_silver_chariot.png");
+    private static final ResourceLocation BLACK_C = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/black_c_silver_chariot.png");
+    private static final ResourceLocation BLACK_D = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/black_d_silver_chariot.png");
+    private static final ResourceLocation BLACK_E = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/black_e_silver_chariot.png");
+    private static final ResourceLocation EOH_A = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/eoh_a_silver_chariot.png");
+    private static final ResourceLocation EOH_B = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/eoh_b_silver_chariot.png");
+    private static final ResourceLocation EOH_C = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/eoh_c_silver_chariot.png");
+    private static final ResourceLocation EOH_D = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/eoh_d_silver_chariot.png");
+    private static final ResourceLocation GIOGIO = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/giogio_silver_chariot.png");
+    private static final ResourceLocation HFTF = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/hftf_silver_chariot.png");
+    private static final ResourceLocation JOJOS_VENTURE = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/jojos_venture_silver_chariot.png");
+    private static final ResourceLocation SFC = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/sfc_silver_chariot.png");
+    private static final ResourceLocation SUSHIRO_TAPESTRY = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/sushiro_tapestry_silver_chariot.png");
     private static final ResourceLocation PHARAOH = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/pharaoh_silver_chariot.png");
     private static final ResourceLocation ANUBIS_CHARIOT = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/anubis_silver_chariot.png");
+
+    private static final ResourceLocation[] SKINS = {
+            texture("silver_chariot"),
+            texture("anime_silver_chariot"),
+            texture("manga_silver_chariot"),
+            texture("part_5_silver_chariot"),
+            texture("aqua_silver_chariot"),
+            texture("azure_silver_chariot"),
+            texture("blue_silver_chariot"),
+            texture("crystal_silver_chariot"),
+            texture("end_of_the_world_silver_chariot"),
+            texture("genesis_of_the_universe_silver_chariot"),
+            texture("jojonium_a_silver_chariot"),
+            texture("jojonium_b_silver_chariot"),
+            texture("jojonium_c_silver_chariot"),
+            texture("nightmare_silver_chariot"),
+            texture("orange_silver_chariot"),
+            texture("passione_silver_chariot"),
+            texture("purple_silver_chariot"),
+            texture("sandy_silver_chariot"),
+            texture("turquoise_silver_chariot"),
+            texture("yellow_silver_chariot"),
+            texture("a_go_go_silver_chariot"),
+            texture("arcade_a_silver_chariot"),
+            texture("arcade_b_silver_chariot"),
+            texture("arcade_c_silver_chariot"),
+            texture("arcade_d_silver_chariot"),
+            texture("arcade_e_silver_chariot"),
+            texture("black_a_silver_chariot"),
+            texture("black_b_silver_chariot"),
+            texture("black_c_silver_chariot"),
+            texture("black_d_silver_chariot"),
+            texture("black_e_silver_chariot"),
+            texture("eoh_a_silver_chariot"),
+            texture("eoh_b_silver_chariot"),
+            texture("eoh_c_silver_chariot"),
+            texture("eoh_d_silver_chariot"),
+            texture("giogio_silver_chariot"),
+            texture("hftf_silver_chariot"),
+            texture("jojos_venture_silver_chariot"),
+            texture("sfc_silver_chariot"),
+            texture("sushiro_tapestry_silver_chariot"),
+            texture("pharaoh_silver_chariot"),
+            texture("anubis_silver_chariot")
+    };
 
     public SilverChariotBaseRenderer(EntityRendererProvider.Context context, StandModel<SilverChariotEntity> root) {
         // super(context, new SilverChariotModel<>(context.bakeLayer(ModEntityRendererClient.SILVER_CHARIOT_LAYER)), 0.0F);
@@ -68,6 +133,10 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
         );
     }
 
+    private static ResourceLocation texture(String name) {
+        return new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/" + name + ".png");
+    }
+
     public static float unarmouredOscillationSpeed() {
         return ConfigManager.getClientConfig().silverChariotSettings.silverChariotUnarmouredBaseOscillationSpeed * ConfigManager.getClientConfig().silverChariotSettings.silverChariotUnarmouredOscillationSpeedMultiplier * 0.01F;
     }
@@ -77,6 +146,9 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
     }
 
     public static ResourceLocation getSkin(byte bt) {
+        /*
+        return bt >= 0 && bt < SKINS.length ? SKINS[bt] : SKINS[0];
+        */
         switch (bt) {
             case SilverChariotEntity.PART_3 -> {
                 return PART_3;
@@ -137,6 +209,66 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
             }
             case SilverChariotEntity.YELLOW -> {
                 return YELLOW;
+            }
+            case SilverChariotEntity.A_GO_GO -> {
+                return A_GO_GO;
+            }
+            case SilverChariotEntity.ARCADE_A -> {
+                return ARCADE_A;
+            }
+            case SilverChariotEntity.ARCADE_B -> {
+                return ARCADE_B;
+            }
+            case SilverChariotEntity.ARCADE_C -> {
+                return ARCADE_C;
+            }
+            case SilverChariotEntity.ARCADE_D -> {
+                return ARCADE_D;
+            }
+            case SilverChariotEntity.ARCADE_E -> {
+                return ARCADE_E;
+            }
+            case SilverChariotEntity.BLACK_A -> {
+                return BLACK_A;
+            }
+            case SilverChariotEntity.BLACK_B -> {
+                return BLACK_B;
+            }
+            case SilverChariotEntity.BLACK_C -> {
+                return BLACK_C;
+            }
+            case SilverChariotEntity.BLACK_D -> {
+                return BLACK_D;
+            }
+            case SilverChariotEntity.BLACK_E -> {
+                return BLACK_E;
+            }
+            case SilverChariotEntity.EOH_A -> {
+                return EOH_A;
+            }
+            case SilverChariotEntity.EOH_B -> {
+                return EOH_B;
+            }
+            case SilverChariotEntity.EOH_C -> {
+                return EOH_C;
+            }
+            case SilverChariotEntity.EOH_D -> {
+                return EOH_D;
+            }
+            case SilverChariotEntity.GIOGIO -> {
+                return GIOGIO;
+            }
+            case SilverChariotEntity.HFTF -> {
+                return HFTF;
+            }
+            case SilverChariotEntity.JOJOS_VENTURE -> {
+                return JOJOS_VENTURE;
+            }
+            case SilverChariotEntity.SFC -> {
+                return SFC;
+            }
+            case SilverChariotEntity.SUSHIRO_TAPESTRY -> {
+                return SUSHIRO_TAPESTRY;
             }
             case SilverChariotEntity.PHARAOH -> {
                 return PHARAOH;
