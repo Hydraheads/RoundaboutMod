@@ -3,6 +3,7 @@ package net.hydra.jojomod.mixin;
 import net.hydra.jojomod.entity.zombie_minion.DogMinion;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.stand.powers.Powers20thCenturyBoy;
+import net.hydra.jojomod.stand.powers.PowersStickyFingers;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
@@ -26,6 +27,10 @@ public abstract class ZAbstractSkeleton extends Monster
 
     @Inject(method = "performRangedAttack", at = @At(value = "HEAD"), cancellable = true)
     public void roundabout$performRangedAttack(LivingEntity $$0, float $$1, CallbackInfo ci) {
+        if (PowersStickyFingers.hasWeaponArmRemoved((LivingEntity) (Object) this)) {
+            ci.cancel();
+            return;
+        }
         if (((StandUser) (Object)this).roundabout$getStandPowers() instanceof Powers20thCenturyBoy PCB && PCB.invincibleState) {
             ci.cancel();
             return;

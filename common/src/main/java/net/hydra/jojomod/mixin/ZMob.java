@@ -327,7 +327,7 @@ public abstract class ZMob extends LivingEntity implements IMob {
 
     @Inject(method = "doHurtTarget", at = @At(value = "HEAD"), cancellable = true)
     private void roundabout$TryAttack(Entity $$0, CallbackInfoReturnable<Boolean> ci) {
-            if (PowersStickyFingers.hasBothArmsRemoved((Mob) (Object) this)) {
+            if (PowersStickyFingers.hasWeaponArmRemoved((Mob) (Object) this)) {
                 ci.setReturnValue(false);
                 return;
             }

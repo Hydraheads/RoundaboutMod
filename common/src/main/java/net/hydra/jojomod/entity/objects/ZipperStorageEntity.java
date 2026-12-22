@@ -38,6 +38,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -57,7 +58,9 @@ public class ZipperStorageEntity extends ZipperEntity {
 
     public static final float SIZE = 1.0F;
 
-    private final SimpleContainer container = new SimpleContainer(1);
+    // This small entity container belongs to the temporary mob-storage mode only.
+    // Block storage is personal and persistent, like an Ender Chest.
+    private final SimpleContainer container = new SimpleContainer(9);
     private final Set<UUID> viewers = new HashSet<>();
 
     private boolean mobMode = false;
@@ -182,18 +185,11 @@ public class ZipperStorageEntity extends ZipperEntity {
         }
         if (player instanceof ServerPlayer serverPlayer && this.level() instanceof ServerLevel serverLevel) {
             ZipperStorageData storageData = ZipperStorageData.get(serverLevel);
-            int rows = Mth.clamp(getConnectedZippers().size(), 1, 6);
-            SimpleContainer storage = storageData.getContainer(serverPlayer.getUUID(), rows * 9);
-            MenuType<?> menuType = switch (rows) {
-                case 2 -> MenuType.GENERIC_9x2;
-                case 3 -> MenuType.GENERIC_9x3;
-                case 4 -> MenuType.GENERIC_9x4;
-                case 5 -> MenuType.GENERIC_9x5;
-                case 6 -> MenuType.GENERIC_9x6;
-                default -> MenuType.GENERIC_9x1;
-            };
+            SimpleContainer storage = storageData.getContainer(serverPlayer.getUUID(), ZipperStorageData.SLOTS);
+            migrateLegacyBlockItems(storage);
+            returnOverflowToPlayer(storage, serverPlayer);
             serverPlayer.openMenu(new SimpleMenuProvider(
-                    (id, inventory, p) -> new ChestMenu(menuType, id, inventory, storage, rows),
+                    (id, inventory, p) -> createStorageMenu(id, inventory, storage),
                     Component.translatable("roundabout.zipper_storage.title")));
             viewers.add(serverPlayer.getUUID());
             if (getState() == STATE_STORAGE) {
@@ -204,6 +200,66 @@ public class ZipperStorageEntity extends ZipperEntity {
             return InteractionResult.CONSUME;
         }
         return InteractionResult.PASS;
+    }
+
+    /** Moves contents from older entity-backed block storage into the persistent personal storage. */
+    private void migrateLegacyBlockItems(SimpleContainer storage) {
+        if (mobMode || container.isEmpty()) return;
+        for (int sourceSlot = 0; sourceSlot < container.getContainerSize(); sourceSlot++) {
+            ItemStack remaining = container.getItem(sourceSlot).copy();
+            if (remaining.isEmpty()) continue;
+            for (int destination = 0; destination < ZipperStorageData.USABLE_SLOTS && !remaining.isEmpty(); destination++) {
+                ItemStack existing = storage.getItem(destination);
+                if (existing.isEmpty()) {
+                    int moved = Math.min(remaining.getCount(), remaining.getMaxStackSize());
+                    storage.setItem(destination, remaining.copyWithCount(moved));
+                    remaining.shrink(moved);
+                } else if (ItemStack.isSameItemSameTags(existing, remaining)) {
+                    int moved = Math.min(remaining.getCount(), existing.getMaxStackSize() - existing.getCount());
+                    if (moved > 0) {
+                        existing.grow(moved);
+                        remaining.shrink(moved);
+                    }
+                }
+            }
+            container.setItem(sourceSlot, remaining);
+        }
+    }
+
+    /** Keeps old 45/54-slot zippers compatible while enforcing the new 40-slot cap. */
+    private static void returnOverflowToPlayer(SimpleContainer storage, ServerPlayer player) {
+        for (int slot = ZipperStorageData.USABLE_SLOTS; slot < storage.getContainerSize(); slot++) {
+            ItemStack stored = storage.getItem(slot);
+            ItemStack overflow = stored.isEmpty() ? ItemStack.EMPTY
+                    : storage.removeItem(slot, stored.getCount());
+            if (!overflow.isEmpty() && !player.getInventory().add(overflow)) {
+                player.drop(overflow, false);
+            }
+        }
+    }
+
+    private static ChestMenu createStorageMenu(int id, net.minecraft.world.entity.player.Inventory inventory,
+                                                SimpleContainer storage) {
+        ChestMenu menu = new ChestMenu(MenuType.GENERIC_9x5, id, inventory, storage, 5);
+        // A five-row chest provides 45 visual slots. Reserve the last five so the
+        // personal Ender Chest-like storage has exactly 40 usable item slots.
+        for (int slotIndex = 40; slotIndex < 45; slotIndex++) {
+            Slot oldSlot = menu.slots.get(slotIndex);
+            int x = oldSlot.x;
+            int y = oldSlot.y;
+            menu.slots.set(slotIndex, new Slot(storage, slotIndex, x, y) {
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return false;
+                }
+
+                @Override
+                public boolean mayPickup(Player player) {
+                    return false;
+                }
+            });
+        }
+        return menu;
     }
 
     @Override
@@ -247,7 +303,7 @@ public class ZipperStorageEntity extends ZipperEntity {
                 Player viewer = serverLevel.getPlayerByUUID(id);
                 return viewer == null || viewer.distanceToSqr(this) > 100.0D
                         || !(viewer.containerMenu instanceof ChestMenu menu)
-                        || menu.getContainer() != data.getContainer(id);
+                        || menu.getContainer() != data.getContainer(id, ZipperStorageData.SLOTS);
             });
         }
         if (viewers.isEmpty() && getState() == STATE_STORAGE_OPEN) {

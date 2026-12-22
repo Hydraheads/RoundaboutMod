@@ -147,6 +147,8 @@ public class ZipperEntity extends Entity {
     private boolean clientLatchPreviousNoPhysics;
     private Pose latchRiderPreviousPose = Pose.STANDING;
     private boolean latchRiderPreviousSwimming;
+    private BlockPos latchTrailLastAnchor;
+    private Direction latchTrailLastFace;
     private Pose clientLatchPreviousPose = Pose.STANDING;
     private boolean clientLatchPreviousSwimming;
     private Direction latchSurfaceFace = Direction.UP;
@@ -546,9 +548,8 @@ public class ZipperEntity extends Entity {
     public record ZipperPathCell(int u, int v) {}
 
     private boolean canJoinZipperGroup(ZipperEntity zipper) {
-        if (zipper instanceof ZipperStorageEntity storage) {
-            return !storage.isMobMode() && (zipper.getState() == STATE_STORAGE
-                    || zipper.getState() == STATE_STORAGE_OPEN || zipper.getState() == STATE_CLOSING);
+        if (zipper instanceof ZipperStorageEntity) {
+            return false;
         }
         return !zipper.isMini() && (zipper.getState() == STATE_NEUTRAL || zipper.getState() == STATE_OPENING
                 || zipper.getState() == STATE_TUNNEL || zipper.getState() == STATE_CLOSING);
@@ -1754,6 +1755,7 @@ public class ZipperEntity extends Entity {
             }
             latchVelocity = movement;
             this.setPos(getLatchSurfaceZipperPosition(surface, movement));
+            leaveLatchTrail(player, surface);
         } else {
             movement = getLatchRideMovement(rider, latchVelocity);
             this.setPos(rider.position().add(0.0D, rider.getBbHeight() * 0.58D, 0.0D)
@@ -1764,6 +1766,23 @@ public class ZipperEntity extends Entity {
         if (rider instanceof LivingEntity living) living.fallDistance = 0.0F;
         this.setDeltaMovement(Vec3.ZERO);
         rider.hurtMarked = true;
+    }
+
+    private void leaveLatchTrail(Player rider, LatchSurface surface) {
+        if (!(this.level() instanceof ServerLevel serverLevel)) return;
+        BlockPos anchor = BlockPos.containing(surface.point().subtract(
+                new Vec3(surface.face().getStepX(), surface.face().getStepY(), surface.face().getStepZ())
+                        .scale(0.02D)));
+        if (anchor.equals(latchTrailLastAnchor) && surface.face() == latchTrailLastFace) return;
+        if (!canZipOnFace(serverLevel, anchor, surface.face())) return;
+        boolean alreadyThere = !serverLevel.getEntitiesOfClass(ZipperEntity.class,
+                new AABB(anchor).inflate(0.15D), zipper -> zipper != this && zipper.isMini()
+                        && zipper.getAnchor().equals(anchor) && zipper.getFace() == surface.face()).isEmpty();
+        if (!alreadyThere) {
+            serverLevel.addFreshEntity(createMini(serverLevel, rider, anchor, surface.face(), anchor.getY()));
+        }
+        latchTrailLastAnchor = anchor;
+        latchTrailLastFace = surface.face();
     }
 
     /** Finds a nearby solid block face and projects the view direction onto that surface. */
@@ -1914,6 +1933,8 @@ public class ZipperEntity extends Entity {
             rider.hurtMarked = true;
         }
         latchRiderGravitySaved = false;
+        latchTrailLastAnchor = null;
+        latchTrailLastFace = null;
         latchRiderId = -1;
         this.entityData.set(LATCH_RIDER, -1);
         setState(STATE_LATCH_RETRACTING);

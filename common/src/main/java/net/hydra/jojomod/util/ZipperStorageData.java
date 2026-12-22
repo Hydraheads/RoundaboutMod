@@ -14,7 +14,9 @@ import java.util.UUID;
 public class ZipperStorageData extends SavedData {
 
     public static final String ID = "roundabout_zipper_storage";
-    public static final int SLOTS = 9;
+    /** Five visual rows; the final five slots are reserved, leaving 40 usable slots. */
+    public static final int SLOTS = 45;
+    public static final int USABLE_SLOTS = 40;
 
     private final Map<UUID, SimpleContainer> storages = new HashMap<>();
 
@@ -44,7 +46,9 @@ public class ZipperStorageData extends SavedData {
     }
 
     private static int toRowSize(int requestedSlots) {
-        int rows = Math.max(1, Math.min(6, (Math.max(SLOTS, requestedSlots) + 8) / 9));
+        // Keep one legacy sixth row loadable so it can be safely returned to the
+        // player's inventory when the new 40-slot limit is applied on open.
+        int rows = Math.max(5, Math.min(6, (Math.max(SLOTS, requestedSlots) + 8) / 9));
         return rows * 9;
     }
 

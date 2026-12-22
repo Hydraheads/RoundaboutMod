@@ -27,9 +27,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 public class ZipperDebrisEntity extends Entity {
+
+    private static final Map<UUID, Long> GUILLOTINE_TARGET_LOCKS = new HashMap<>();
 
     protected static final EntityDataAccessor<BlockState> BLOCK = SynchedEntityData.defineId(ZipperDebrisEntity.class,
             EntityDataSerializers.BLOCK_STATE);
@@ -244,22 +248,20 @@ public class ZipperDebrisEntity extends Entity {
     }
 
     private void hitGuillotineTarget(LivingEntity target) {
+        long now = this.level().getGameTime();
+        GUILLOTINE_TARGET_LOCKS.entrySet().removeIf(entry -> entry.getValue() <= now);
+        if (GUILLOTINE_TARGET_LOCKS.putIfAbsent(target.getUUID(), now + 20) != null) return;
         Entity owner = ownerUUID == null ? null : this.level().getPlayerByUUID(ownerUUID);
         DamageSource source = owner != null
                 ? ModDamageTypes.of(this.level(), ModDamageTypes.STAND, this, owner)
                 : ModDamageTypes.of(this.level(), ModDamageTypes.STAND, this);
-        if (target instanceof net.minecraft.world.entity.player.Player) {
-            // Leave players at 5/20 of their maximum health without healing them.
-            target.setHealth(Math.min(target.getHealth(), Math.max(1.0F, target.getMaxHealth() * 0.25F)));
-            target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                    net.hydra.jojomod.event.ModEffects.BLEED,
-                    PowersStickyFingers.GUILLOTINE_BLEED_TICKS,
-                    PowersStickyFingers.GUILLOTINE_BLEED_LEVEL - 1));
-            return;
-        }
-        float lethalDamage = Math.max(target.getHealth() + 1.0F, target.getMaxHealth() * 2.0F);
-        target.hurt(source, lethalDamage);
-        if (target.isAlive()) target.die(source);
+        // The block-assisted version uses the same avoidable, bounded chop damage
+        // as the direct version. Several fragments may hit, so debris is nonlethal.
+        target.hurt(source, target instanceof net.minecraft.world.entity.player.Player ? 9.0F : 15.0F);
+        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.hydra.jojomod.event.ModEffects.BLEED,
+                PowersStickyFingers.GUILLOTINE_BLEED_TICKS,
+                PowersStickyFingers.GUILLOTINE_BLEED_LEVEL - 1));
     }
 
     private boolean canHit(LivingEntity entity) {

@@ -73,8 +73,10 @@ public class ZipperStorageRenderer extends EntityRenderer<ZipperStorageEntity> {
             sprite = ZipperSpriteAtlas.STORAGE_CLOSE;
             frame = ZipperSpriteAtlas.frameAtProgress(1.0F - open, sprite);
         } else if (open > 0.98F) {
-            sprite = ZipperSpriteAtlas.STORAGE_IDLE;
-            frame = 0;
+            // Storage uses the updated single-block zipper tile art from Unzip.
+            // It stays an isolated tile and never merges with adjacent storage.
+            sprite = ZipperSpriteAtlas.ZIPPER_TILES_CLOSED;
+            frame = ZipperSpriteAtlas.zipperTileFrame(0);
         } else {
             sprite = ZipperSpriteAtlas.STORAGE_OPEN;
             frame = ZipperSpriteAtlas.frameAtProgress(open, sprite);
