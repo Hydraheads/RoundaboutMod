@@ -337,9 +337,6 @@ public interface StandUser {
     byte roundabout$getLocacacaCurse();
 
     /**Slack Babbath*/
-    void roundabout$setGrabbedSoul(boolean grabbedSoul);
-    boolean roundabout$getGrabbedSoul();
-
     void roundabout$setGrabberSabbath(int grabbedSoul);
     int roundabout$getGrabberSabbath();
 
