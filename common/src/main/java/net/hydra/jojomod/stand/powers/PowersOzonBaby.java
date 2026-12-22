@@ -104,58 +104,7 @@ public class PowersOzonBaby extends NewDashPreset {
     public boolean isPressureVisionActive() {
         return this.pressureVision;
     }
-    public static void renderPressure(LivingEntity entity,
-                                      PoseStack matrixStack,
-                                      MultiBufferSource bufferSource) {
 
-        Minecraft mc = Minecraft.getInstance();
-        Player player = mc.player;
-
-        if (player == null) return;
-
-        if (((StandUser) player).roundabout$getStandPowers()
-                instanceof PowersOzonBaby OB) {
-
-            if (!OB.isPressureVisionActive()) return;
-
-            if (entity == player
-                    || !entity.isAlive()
-                    || entity instanceof StandEntity
-                    || entity.isInvisibleTo(player)
-                    || player.distanceToSqr(entity) > 1024) {
-                return;
-            }
-
-            String text = String.valueOf(
-                    PressureUtil.getPressure(entity));
-
-            matrixStack.pushPose();
-
-            float height = entity.getNameTagOffsetY() + 0.275F;
-
-            matrixStack.translate(0, height, 0);
-            matrixStack.mulPose(
-                    mc.getEntityRenderDispatcher().cameraOrientation());
-            matrixStack.scale(-0.025F, -0.025F, 0.025F);
-
-            Font font = mc.font;
-
-            font.drawInBatch(
-                    text,
-                    -font.width(text) / 2.0F,
-                    0,
-                    0xFFFFFFFF,
-                    false,
-                    matrixStack.last().pose(),
-                    bufferSource,
-                    Font.DisplayMode.NORMAL,
-                    0,
-                    15728880
-            );
-
-            matrixStack.popPose();
-        }
-    }
     public void OzonVisionClient() {
         if (this.getSelf().level().isClientSide()) {
             this.pressureVision = !this.pressureVision;

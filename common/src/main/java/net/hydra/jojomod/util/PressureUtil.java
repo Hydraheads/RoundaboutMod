@@ -7,6 +7,7 @@ import net.hydra.jojomod.stand.powers.PowersOzonBaby;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -17,6 +18,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
 
@@ -82,6 +84,26 @@ public class PressureUtil {
                 || !entity.isAlive()) {
             return;
         }
+        if (entity instanceof ServerPlayer player
+                && entity.tickCount % 10 == 0) {
+
+            BlockPos housePos = getNearestPressureZone(player);
+
+            S2CPacketUtil.syncOzonBabyPhantom(player, housePos);
+        }
+        //if (entity instanceof ServerPlayer player
+        //                && entity.tickCount % 10 == 0) {
+        //
+        //            BlockPos housePos = null;
+        //
+        //            if (!(((StandUser) player).roundabout$getStandPowers()
+        //                    instanceof PowersOzonBaby)) {
+        //
+        //                housePos = getNearestPressureZone(player);
+        //            }
+        //
+        //            S2CPacketUtil.syncOzonBabyPhantom(player, housePos);
+        //        }
 
         int pressure = getPressure(entity);
 
@@ -153,6 +175,47 @@ public class PressureUtil {
         }
 
         return false;
+    }
+    public static BlockPos getNearestPressureZone(Entity entity) {
+
+        if (!(entity.level() instanceof ServerLevel level)) {
+            return null;
+        }
+
+        Map<BlockPos, Double> zones = pressureZones.get(level);
+
+        if (zones == null) {
+            return null;
+        }
+
+        BlockPos nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+
+        for (Map.Entry<BlockPos, Double> zone : zones.entrySet()) {
+
+            BlockPos pos = zone.getKey();
+            double radius = zone.getValue();
+
+            if (!level.hasChunkAt(pos)
+                    || !level.getBlockState(pos).is(ModBlocks.OZON_BABY)) {
+                continue;
+            }
+
+            double distance = entity.distanceToSqr(
+                    pos.getX() + 0.5,
+                    pos.getY() + 0.5,
+                    pos.getZ() + 0.5
+            );
+
+            if (distance <= radius * radius
+                    && distance < nearestDistance) {
+
+                nearest = pos;
+                nearestDistance = distance;
+            }
+        }
+
+        return nearest;
     }
     public static void applyPressureArea(
             Level level, BlockPos pos, double radius, int amount) {
@@ -254,5 +317,19 @@ public class PressureUtil {
                 }
             }
         }
+    }
+    public static Vec3 getPhantomPosition(
+            LivingEntity entity, BlockPos housePos) {
+
+        Vec3 entityPos = entity.position();
+        Vec3 houseCenter = Vec3.atCenterOf(housePos);
+
+        Vec3 direction = houseCenter
+                .subtract(entityPos)
+                .normalize();
+
+        return entityPos
+                .add(direction.scale(3.0))
+                .add(0, 1.5, 0);
     }
 }
