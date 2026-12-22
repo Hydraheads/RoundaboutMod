@@ -1,24 +1,27 @@
 package net.hydra.jojomod.entity.stand;
 
-import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.*;
 import net.hydra.jojomod.client.ClientNetworking;
+import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.entity.projectile.*;
 import net.hydra.jojomod.entity.substand.LifeTrackerEntity;
+import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.index.OffsetIndex;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
-import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.sound.ModSounds;
+import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.util.C2SPacketUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.gravity.GravityAPI;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Position;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -26,21 +29,18 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.animal.*;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.*;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.*;
 import net.minecraft.world.phys.*;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.*;
 import net.hydra.jojomod.stand.powers.PowersManhattanTransfer;
 
 import java.util.ArrayList;
@@ -81,6 +81,11 @@ public class ManhattanTransferEntity extends StandEntity {
     }
 
     @Override
+    public boolean canBeAffected(MobEffectInstance $$0){
+        return $$0.getEffect() == ModEffects.INFINITE_SPIN;
+    }
+
+    @Override
     public boolean canBeHitByProjectile() {
         if (this.getUserData(this.getUser()) != null) {
             if (this.getUserData(this.getUser()).roundabout$getStandPowers() instanceof PowersManhattanTransfer PM) {
@@ -107,8 +112,8 @@ public class ManhattanTransferEntity extends StandEntity {
         if (this.getUserData(this.getUser()) != null && this.getUser() != null) {
             if (this.getUserData(this.getUser()).roundabout$getStandPowers() instanceof PowersManhattanTransfer PM) {
                 if (this.level().isClientSide) {
-                    Options key = Minecraft.getInstance().options;
-                    if (key.keyDown.isDown() || key.keyRight.isDown() || key.keyUp.isDown() || key.keyLeft.isDown()) {
+                    if (ClientUtil.getKeyUpIsDown() || ClientUtil.getKeyDownIsDown() ||
+                            ClientUtil.getKeyLeftIsDown() || ClientUtil.getKeyRightIsDown()) {
                         if (PM.XtraSpdTick > 7) {
                             return 0.30F;
                         } else if (PM.XtraSpdTick > 4) {
@@ -176,6 +181,24 @@ public class ManhattanTransferEntity extends StandEntity {
         this.entityData.set(HELD_ITEM_MANHATTAN, stack);
     }
 
+    public byte getKeyPress() {
+        return this.entityData.get(KEY_PRESS);
+    }
+    public void setKeyPress(Byte d) {
+        this.entityData.set(KEY_PRESS, d);
+    }
+    protected static final EntityDataAccessor<Byte> KEY_PRESS = SynchedEntityData.defineId(ManhattanTransferEntity.class,
+            EntityDataSerializers.BYTE);
+
+    public byte getFloatingDirection() {
+        return this.entityData.get(FLOATING_DIRECTION);
+    }
+    public void setFloatingDirection(Byte d) {
+        this.entityData.set(FLOATING_DIRECTION, d);
+    }
+    protected static final EntityDataAccessor<Byte> FLOATING_DIRECTION = SynchedEntityData.defineId(ManhattanTransferEntity.class,
+            EntityDataSerializers.BYTE);
+
     @Override
     protected void defineSynchedData() {
         if (!this.entityData.hasItem(HELD_ITEM_MANHATTAN)) {
@@ -183,6 +206,8 @@ public class ManhattanTransferEntity extends StandEntity {
             this.entityData.define(HELD_ITEM_MANHATTAN, ItemStack.EMPTY);
             this.entityData.define(HELD_ITEM_MANHATTAN_FULL, ItemStack.EMPTY);
             this.entityData.define(MANHATTAN_TARGET, 0);
+            this.entityData.define(KEY_PRESS,(byte) -1);
+            this.entityData.define(FLOATING_DIRECTION,(byte) 1);
         }
     }
 
@@ -237,6 +262,7 @@ public class ManhattanTransferEntity extends StandEntity {
     public float shootRotationXHattan = 0;
     public float shootRotationYHattan = 0;
     public float manhattanDetectionRange = ClientNetworking.getAppropriateConfig().manhattanTransferSettings.manhattanAutoShootingRange;
+    public float standDamageDistance = 0;
 
     /*actual methods*/
     @Override
@@ -245,10 +271,11 @@ public class ManhattanTransferEntity extends StandEntity {
         Entity directEntityWho = source.getEntity();
         if (User != null) {
             if (directEntityWho != null && direct != null) {
-                if (direct instanceof Projectile PR && !source.is(ModDamageTypes.STAND)) {
+                if (direct instanceof Projectile PR && !MainUtil.isStandDamage(source)) {
                     if (directEntityWho != this) {
                         if (PR instanceof AbstractArrow || PR instanceof ThrowableItemProjectile) {
                             if (((directEntityWho.is(User) && !canOthersLoadMT) || canOthersLoadMT) && !hasItem) {
+                                standDamageDistance = (float) MainUtil.cheapDistanceTo(User.getX(), User.getY(), User.getZ(), this.getX(), this.getY(), this.getZ());
                                 hasItemTwo = false;
                                 if(this.getUser() instanceof Player PL && ((StandUser) PL).roundabout$getStandPowers() instanceof  PowersManhattanTransfer PM){
                                     if(this.getHattanTarget() == 0 || PM.switchShootingMode()) {
@@ -271,12 +298,7 @@ public class ManhattanTransferEntity extends StandEntity {
                                         this.setHeldItemManhattan(ii.copyAndClear());
                                         setKnockbackArrow(AA.getKnockback());
                                         piercingArrow = AA.getPierceLevel();
-                                       // System.out.println(AA.getDeltaMovement().length());
-                                        if(AA.getDeltaMovement().length() > 1.5){
-                                            isArrowTooSlow = false;
-                                        } else {
-                                            isArrowTooSlow = true;
-                                        }
+                                        isArrowTooSlow = false;
                                         AA.discard();
                                     } else if (AA instanceof RoundaboutBulletEntity BE) {
                                         hasItem = true;
@@ -290,6 +312,7 @@ public class ManhattanTransferEntity extends StandEntity {
                                             isSnubnose = false;
                                         }
                                         this.fireTicksPrj = BE.getRemainingFireTicks();
+                                        manhattanDamageIncipit = amount;
                                         AA.discard();
                                     }
                                 } else if (direct instanceof ThrowableItemProjectile TO) {
@@ -358,6 +381,10 @@ public class ManhattanTransferEntity extends StandEntity {
                             }
                         }
                     }
+                } else if (MainUtil.isStandDamage(source) || source.is(ModDamageTypes.INFINITE_SPIN) || source.is(ModDamageTypes.GO_BEYOND)){
+                    this.markHurt();
+                    float amountPolished = stopsManhattanAnimationsWhenHeldItem || stopsManhattanAnimationsWhenAFKingCursor || source.is(ModDamageTypes.INFINITE_SPIN) || source.is(ModDamageTypes.GO_BEYOND) ? amount / 1.5f : amount / 2f;
+                    return super.hurt(source, amountPolished);
                 }
                 this.itemEject();
                 if (success) {
@@ -368,7 +395,7 @@ public class ManhattanTransferEntity extends StandEntity {
             }
         }
         this.markHurt();
-        return super.hurt(source, amount);
+        return false;
     }
 
     @Override
@@ -399,6 +426,10 @@ public class ManhattanTransferEntity extends StandEntity {
 
     public boolean shootHattan() {
         if (!getHeldItemManhattan().isEmpty()) {
+            if(this.getUser() != null && ((StandUser)this.getUser()).roundabout$getStandPowers() instanceof PowersManhattanTransfer MT && MT.cursorMode && MT.isPiloting()){
+                MT.powerActivate(PowerContext.SKILL_2_NORMAL);
+            }
+
             Vec3 pos = new Vec3(this.getX(), this.getEyeY() - 0.1F, this.getZ());
             Direction gravD = ((IGravityEntity) this).roundabout$getGravityDirection();
             this.getUser();
@@ -446,9 +477,7 @@ public class ManhattanTransferEntity extends StandEntity {
                     $$11.pickup =AbstractArrow.Pickup.CREATIVE_ONLY;
                 }
                 thrower.level().addFreshEntity($$11);
-                if(thrower.isArrowTooSlow) {
-                    ((IAbstractArrowAccess) $$11).roundabout$isArrowTooSlow(true);
-                }
+                ((IAbstractArrowAccess) $$11).roundabout$isArrowTooSlow(false);
                 ((IAbstractArrowAccess) $$11).roundabout$SetIsManhattan(true);
                 ((IAbstractArrowAccess) $$11).roundabout$setHattanDamage(thrower.manhattanDamageIncipit);
                 $$11.setRemainingFireTicks(thrower.fireTicksPrj);
@@ -471,6 +500,7 @@ public class ManhattanTransferEntity extends StandEntity {
                 $$7.setRemainingFireTicks(thrower.fireTicksPrj);
                 $$7.isHattan = true;
                 $$7.manhattanDamage = thrower.manhattanDamageIncipit;
+                $$7.manhattanStandDamage = thrower.standDamageDistance / 7.5f;
                 thrower.level().addFreshEntity($$7);
                 thrower.hattanDeflected = $$7;
             } else if (item.getItem() instanceof EnderpearlItem) {
@@ -504,12 +534,12 @@ public class ManhattanTransferEntity extends StandEntity {
                     $$7.setRemainingFireTicks(thrower.fireTicksPrj);
                     $$7.shootFromRotation(thrower, xRot, yRot, -3.0F, 1.75F * mult, getShotAccuracy);
                     thrower.level().addFreshEntity($$7);
-                    thrower.hattanDeflected = $$7;
                     if(!thrower.canAcquireHeldItem){
                         $$7.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
                     } else {
                         $$7.pickup = AbstractArrow.Pickup.ALLOWED;
                     }
+                    thrower.hattanDeflected = $$7;
                 } else {
                     HarpoonEntity $$7 = new HarpoonEntity(thrower.getUser().level(), thrower.getUser(), item);
                     $$7.setPos(pos.x, pos.y - 0.15, pos.z);
@@ -517,12 +547,12 @@ public class ManhattanTransferEntity extends StandEntity {
                     $$7.setRemainingFireTicks(thrower.fireTicksPrj);
                     thrower.level().addFreshEntity($$7);
                     $$7.isMahattan = true;
-                    thrower.hattanDeflected = $$7;
                     if(!thrower.canAcquireHeldItem){
                         $$7.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
                     } else {
                         $$7.pickup = AbstractArrow.Pickup.ALLOWED;
                     }
+                    thrower.hattanDeflected = $$7;
                 }
             } else if (item.is(Items.IRON_INGOT)) {
                 IronBallEntity $$7 = new IronBallEntity(thrower.getUser().level(), thrower.getUser(), item);
@@ -592,13 +622,19 @@ public class ManhattanTransferEntity extends StandEntity {
     }
 
     public void powerUpProjectile() {
-        if (this.hattanDeflected != null && !(this.hattanDeflected instanceof ThrownTrident) && !(this.hattanDeflected instanceof FireworkRocketEntity)) {
-            ((IProjectileAccess) hattanDeflected).roundabout$setManhattanProjectile(true);
-        } else if (this.hattanDeflected instanceof ThrownTrident TR) {
-            ((ISuperThrownAbstractArrow) TR).roundabout$setIsTridentManhattan(true);
-        } else if (this.hattanDeflected instanceof FireworkRocketEntity FER) {
-            ((IFireworkRocketAccess) FER).setIsHattanProj(true);
-            ((IFireworkRocketAccess) FER).roundabout$SetFireworkRemainingLifeTicks(this.fireworkLifeTicks);
+        if (standDamageDistance > 5 || !(this.getUser() instanceof Player)) {
+            if (this.hattanDeflected != null && !(this.hattanDeflected instanceof FireworkRocketEntity)) {
+                ((IProjectileAccess) hattanDeflected).roundabout$setManhattanProjectile(true);
+                if(hattanDeflected instanceof AbstractArrow) {
+                    ((IProjectileAccess) hattanDeflected).roundabout$setManhattanDamageModifier(standDamageDistance / 7.5f);
+                } else {
+                    ((IProjectileAccess) hattanDeflected).roundabout$setManhattanDamageModifier(standDamageDistance / 10);
+                }
+            }else if (this.hattanDeflected instanceof FireworkRocketEntity FER) {
+                ((IFireworkRocketAccess) FER).setIsHattanProj(true);
+                ((IFireworkRocketAccess) FER).roundabout$SetFireworkRemainingLifeTicks(this.fireworkLifeTicks);
+                ((IFireworkRocketAccess) FER).setBonusDamage(standDamageDistance / 12f);
+            }
         }
     }
 
@@ -611,16 +647,15 @@ public class ManhattanTransferEntity extends StandEntity {
     public Vec2 getStrangeVector() {
         if (this.getUser() != null && this.getUserData(this.getUser()) != null && this.getUserData(this.getUser()).roundabout$getStandPowers() instanceof PowersManhattanTransfer PM) {
             if (this.level().isClientSide) {
-                if (isKeyEverPressed) {
-                    if (verticalLastPressed) {
-                        if (pressS) {
+                    if (getFloatingDirection() == 3 || getFloatingDirection() == 1) {
+                        if (getFloatingDirection() == 3) {
                             if (this.getXRot() < 15 || this.getXRot() > -15) {
                                 return new Vec2(this.getXRot() * -1 + heighHattanPilotNoMov, this.getYRot() - 180);
                             } else {
                                 return new Vec2(this.getXRot() * -1, this.getYRot() - 180);
                             }
                         }
-                        if (!pressS) {
+                        if (getFloatingDirection() == 1) {
                             if (this.getXRot() < 15 || this.getXRot() > -15) {
                                 return new Vec2(this.getXRot() + heighHattanPilotNoMov, this.getYRot());
                             } else {
@@ -628,23 +663,13 @@ public class ManhattanTransferEntity extends StandEntity {
                             }
                         }
                     } else {
-                        if (pressA) {
-                            ;
+                        if (getFloatingDirection() == 4) {
                             return new Vec2(this.getXRot() + heighHattanPilotNoMov, this.getYRot() - 90);
                         }
-                        if (!pressA) {
+                        if (getFloatingDirection() == 2) {
                             return new Vec2(this.getXRot() + heighHattanPilotNoMov, this.getYRot() + 90);
                         }
                     }
-                } else {
-                    if (stupidTicks < 1) {
-                        if (this.getXRot() < 15 || this.getXRot() > -15) {
-                            return new Vec2(this.getXRot() + heighHattanPilotNoMov, this.getYRot());
-                        } else {
-                            return new Vec2(this.getXRot(), this.getYRot());
-                        }
-                    }
-                }
             }
         }
         return new Vec2(this.getXRot() + heighHattanPilotNoMov, this.getYRot());
@@ -665,6 +690,81 @@ public class ManhattanTransferEntity extends StandEntity {
     private void setShootRotationX(float shootX){shootRotationXHattan = shootX;}
     private void setShootRotationY(float shootY){shootRotationYHattan = shootY;}
 
+    private int cursorSTOPticks = 0;
+
+    public int getCursorSTOPticks(){
+        return cursorSTOPticks;
+    }
+
+    public void setCursorSTOPticks(int i){
+        cursorSTOPticks = i;
+    }
+
+    public void cursorTick(LivingEntity lent){
+        if(lent != null){
+            Vec3 rots = this.getRotationsCursor(lent);
+            Vec3 lvec = lent.getLookAngle();
+            Vec3 movement = lent.getEyePosition().add(lvec.scale(standDistance2));
+            float standDistance = (float) MainUtil.cheapDistanceTo(movement.x(), movement.y(), movement.z(), this.getX(), this.getY(), this.getZ());
+
+            float standDistancePlayer = (float) MainUtil.cheapDistanceTo(lent.getX(), lent.getY(), lent.getZ(), this.getX(), this.getY(), this.getZ());
+
+                    if(this.getUser() != null && ((StandUser)this.getUser()).roundabout$getStandPowers() instanceof PowersManhattanTransfer MT) {
+                        if(MT.isClient()) {
+                            if (standDistance < Math.max(0.8f, standDistancePlayer / 40)) {
+                                    MT.syncHattanStatusCursor(PowersManhattanTransfer.TRUE_HATTAN);
+                                    if (getCursorSTOPticks() < 1) {
+                                        setDeltaMovement(Vec3.ZERO);
+                                        setCursorSTOPticks((int) ((int) 2 * (standDistancePlayer / 6)));
+                                    }
+                            } else {
+                                if(cursorSTOPticks > 0){
+                                    cursorSTOPticks--;
+                                } else {
+                                    MT.syncHattanStatusCursor(PowersManhattanTransfer.FALSE_HATTAN);
+                                }
+                            }
+                        }
+                    }
+                if(!stopsManhattanAnimationsWhenAFKingCursor && !stopsManhattanAnimationsWhenHeldItem){
+                    this.setYRot(((float) rots.y * 180 / (float) Math.PI) % 360);
+                    this.setYHeadRot(((float) rots.y * 180 / (float) Math.PI) % 360);
+                    this.setYBodyRot(((float) rots.y * 180 / (float) Math.PI) % 360);
+                    this.setXRot(((float) rots.x * 180 / (float) Math.PI - 180) % 360);
+                    xRotO = this.getXRot() % 360;
+                    yRotO = this.getYRot() % 360;
+                }
+
+        }
+    }
+
+    float standDistance2 = 0;
+    boolean standDistanceDecided = false;
+
+    public Vec3 getRotationsCursor(Entity lent) {
+        float standDistance = (float) MainUtil.cheapDistanceTo(lent.getX(), lent.getY(), lent.getZ(), this.getX(), this.getY(), this.getZ());
+        if(standDistance2 == 0){
+            standDistance2 = standDistance;
+            standDistanceDecided = true;
+        }
+        Vec3 lvec = lent.getLookAngle();
+        Vec3 movement = lent.getEyePosition().add(lvec.scale(standDistance2));
+        double x = (movement.x() - this.getPosition(0).x());
+        double z = (movement.z() - this.getPosition(0).z());
+        float rot = (float) (Math.atan2(z, x) - Math.PI / 2);
+
+        double hy = (movement.y() - (this.getEyeP(0).y()));
+        double hd = Math.sqrt(Math.pow(x, 2) + Math.pow(z, 2));
+
+        float hrot = (float) (Math.atan2(hd, hy) + Math.PI / 2);
+
+        if (lent != null) {
+            return new Vec3(hrot, rot, 0);
+        }
+
+        return new Vec3(0, 0, 0);
+    }
+
     @Override
     public void tick() {
         validateUUID();
@@ -678,6 +778,21 @@ public class ManhattanTransferEntity extends StandEntity {
             stopsManhattanAnimationsWhenHeldItem = true;
         } else {
             stopsManhattanAnimationsWhenHeldItem = false;
+        }
+
+
+        if (this.getUser() != null && this.getUserData(this.getUser()).roundabout$getStandPowers() instanceof PowersManhattanTransfer PM) {
+            if(PM.isClient()) {
+                if (PM.cursorMode) {
+                    if (!PM.isPiloting()) {
+                        setFloatingDirection((byte) 1);
+                        cursorTick(this.getUser());
+                    }
+                } else {
+                    PM.syncHattanStatusCursor(PowersManhattanTransfer.FALSE_HATTAN);
+                    setCursorSTOPticks(0);
+                }
+            }
         }
 
         if (this.getUser() != null) {
@@ -757,6 +872,10 @@ public class ManhattanTransferEntity extends StandEntity {
                     ticksFixRot--;
                 }
             }
+            if(standDistanceDecided){
+                standDistanceDecided = false;
+                standDistance2 = 0;
+            }
         }
 
         if (!this.level().isClientSide()) {
@@ -775,19 +894,18 @@ public class ManhattanTransferEntity extends StandEntity {
         }
 
         if (this.level().isClientSide) {
-            Options options = Minecraft.getInstance().options;
             if (this.getUserData(this.getUser()) != null) {
                 if (this.getUserData(this.getUser()).roundabout$getStandPowers() instanceof PowersManhattanTransfer PM) {
                     if (PM.isPiloting()) {
-                        if (options.keyJump.isDown() || options.keyShift.isDown()) {
-                            if (options.keyJump.isDown()) {
+                        if (ClientUtil.getKeyJumpIsDown() || ClientUtil.getKeyShiftIsDown()) {
+                            if (ClientUtil.getKeyJumpIsDown()) {
                                 heighHattanPilotNoMov = -45 * autoMoveBoost;
                             }
-                            if (options.keyShift.isDown()) {
+                            if (ClientUtil.getKeyShiftIsDown()) {
                                 heighHattanPilotNoMov = 45 * autoMoveBoost;
                             }
                         }
-                        if (!options.keyJump.isDown() && !options.keyShift.isDown()) {
+                        if (!ClientUtil.getKeyJumpIsDown() && !ClientUtil.getKeyShiftIsDown()) {
                             heighHattanPilotNoMov = 0;
                         }
                     }
@@ -795,84 +913,64 @@ public class ManhattanTransferEntity extends StandEntity {
             }
         }
 
-        if (this.getUser() != null && ((StandUser) this.getUser()).roundabout$getStandPowers() instanceof PowersManhattanTransfer PM) {
+        if (this.getUser() != null && this.getUser() instanceof Player && ((StandUser) this.getUser()).roundabout$getStandPowers() instanceof PowersManhattanTransfer PM) {
             if (PM.isClient()) {
-                Options options = Minecraft.getInstance().options;
-                if (PM.isPiloting()) {
-                    if (options.keyDown.isDown() || options.keyUp.isDown() || options.keyLeft.isDown() || options.keyRight.isDown()) {
-                        isKeyEverPressed = true;
+                Player player = ClientUtil.getPlayer();
+                if (PM.isPiloting() && player.is(this.getUser())) {
+                    boolean a = ClientUtil.getKeyUpIsDown();
+                    boolean b = ClientUtil.getKeyDownIsDown();
+                    boolean c = ClientUtil.getKeyLeftIsDown();
+                    boolean d = ClientUtil.getKeyRightIsDown();
+
+                    if(!(a || b || c || d)){
+                        PM.syncHattanInput((byte)-1);
                     }
-                    if (options.keyUp.isDown()) {
-                        W = true;
-                        pressS = false;
-                        pressA = false;
-                        verticalLastPressed = true;
-                        this.setHatAnimDir = 1;
+                    if(a && b && c && d){
+                        PM.syncHattanInput((byte)0);
+                        PM.syncHattanDirection((byte)1);
                     }
-                    if (!options.keyUp.isDown()) {
-                        W = false;
+                    if(a && b && !(c||d)){
+                        PM.syncHattanInput((byte)0);
+                        PM.syncHattanDirection((byte)1);
                     }
-                    if (options.keyDown.isDown()) {
-                        S = true;
-                        pressS = true;
-                        pressA = false;
-                        verticalLastPressed = true;
-                        this.setHatAnimDir = 2;
-                    }
-                    if (!options.keyDown.isDown()) {
-                        S = false;
+                    if(c && d && !(a||b)){
+                        PM.syncHattanInput((byte)0);
+                        PM.syncHattanDirection((byte)1);
                     }
 
-                    if ((options.keyUp.isDown() && options.keyDown.isDown())) {
-                        W = false;
-                        S = false;
-                        pressS = false;
-                        pressA = false;
-                        verticalLastPressed = true;
-                        this.setHatAnimDir = 1;
+                    if(a && d && !(b && d)){
+                        PM.syncHattanInput((byte)1);
+                        PM.syncHattanDirection((byte)1);
+                    }
+                    if(b && c && !(a && d)){
+                        PM.syncHattanInput((byte)5);
+                        PM.syncHattanDirection((byte)1);
+                    }
+                    if(b && d && !(a && c)){
+                        PM.syncHattanInput((byte)3);
+                        PM.syncHattanDirection((byte)2);
+                    }
+                    if(a && c && !(b && c)){
+                        PM.syncHattanInput((byte)7);
+                        PM.syncHattanDirection((byte)1);
                     }
 
-                    if(options.keyLeft.isDown() && options.keyRight.isDown()){
-                        A = false;
-                        D = false;
-                        pressS = false;
-                        pressA = false;
-                        verticalLastPressed = true;
-                        this.setHatAnimDir = 1;
+                    if(a && !(b || c ||d)){
+                        PM.syncHattanInput((byte)0);
+                        PM.syncHattanDirection((byte)1);
                     }
-
-                    if((options.keyUp.isDown() && options.keyDown.isDown() && (options.keyLeft.isDown() && options.keyRight.isDown()))){
-                        W = false;
-                        A = false;
-                        S = false;
-                        D = false;
-                        pressS = false;
-                        pressA = false;
-                        verticalLastPressed = true;
-                        this.setHatAnimDir = 1;
+                    else if (b && !(a || c ||d)){
+                        PM.syncHattanInput((byte)4);
+                        PM.syncHattanDirection((byte)3);
                     }
-
-                    if (options.keyLeft.isDown() && !options.keyRight.isDown()) {
-                        A = true;
-                        pressA = true;
-                        pressS = false;
-                        verticalLastPressed = false;
-                        this.setHatAnimDir = 3;
+                    else if (c && !(b || a ||d)){
+                        PM.syncHattanInput((byte)6);
+                        PM.syncHattanDirection((byte)4);
                     }
-                    if (!options.keyLeft.isDown()) {
-                        A = false;
+                    else if (d && !(b || c ||a)){
+                        PM.syncHattanInput((byte)2);
+                        PM.syncHattanDirection((byte)2);
                     }
-                    if (options.keyRight.isDown() && !options.keyLeft.isDown()) {
-                        D = true;
-                        pressA = false;
-                        pressS = false;
-                        verticalLastPressed = false;
-                        this.setHatAnimDir = 4;
-                    }
-                    if (!options.keyRight.isDown()) {
-                        D = false;
-                    }
-
                 }
             }
         }
@@ -1016,6 +1114,8 @@ public class ManhattanTransferEntity extends StandEntity {
     }
 
     public boolean stopsManhattanAnimationsWhenHeldItem = false;
+    public boolean stopsManhattanAnimationsWhenAFKingCursor = false;
+
     public final AnimationState rain_dodging_manhattan = new AnimationState();
     public final AnimationState slow_manhattan = new AnimationState();
     public final AnimationState forward_manhattan_incipit = new AnimationState();
@@ -1040,11 +1140,6 @@ public class ManhattanTransferEntity extends StandEntity {
     public  boolean A = false;
     public  boolean S = false;
     public  boolean D = false;
-
-    public  boolean pressS = false;
-    public  boolean pressA = false;
-
-    public  boolean verticalLastPressed = true;
 
     public  boolean isPressing = false;
 
@@ -1082,63 +1177,57 @@ public class ManhattanTransferEntity extends StandEntity {
 
         if (this.level().isClientSide) {
             if (!this.isInRain()) {
-                if ((W || A || S || D) && isHattanPilotMode) {
+                if(isHattanPilotMode && (getKeyPress() != -1)){
                     isPressing = true;
-                } else if ((W && S) || (A && D)){
-                    isPressing = false;
-                }else {
+                } else {
                     isPressing = false;
                 }
                 rd.stop();
-                if (!this.stopsManhattanAnimationsWhenHeldItem) {
+                if (!this.stopsManhattanAnimationsWhenHeldItem && !stopsManhattanAnimationsWhenAFKingCursor) {
                     loaded.stop();
-                    if (isPressing) {
+                    if (getKeyPress() != -1) {
                         forSlow.stop();
                         backSlow.stop();
                         leftSlow.stop();
                         rightSlow.stop();
-                        if (W) {
+                        if (getKeyPress() == 1 || getKeyPress() == 0 || getKeyPress() == 7) {
                             backLoop.stop();
                             forStop.stop();
                             forBeg.startIfStopped(this.tickCount);
                             forLoop.startIfStopped(this.tickCount);
-                        }
-                        if (!W) {
+                        } else {
                             forBeg.stop();
                             forLoop.stop();
                             forStop.startIfStopped(this.tickCount);
                         }
-                        if (S) {
+                        if (getKeyPress() == 4 || getKeyPress() == 3 || getKeyPress() == 5) {
                             forLoop.stop();
                             backStop.stop();
                             backBeg.startIfStopped(this.tickCount);
                             backLoop.startIfStopped(this.tickCount);
-                        }
-                        if (!S) {
+                        } else {
                             backLoop.stop();
                             backBeg.stop();
                             backStop.startIfStopped(this.tickCount);
                         }
 
-                        if (A) {
+                        if (getKeyPress() == 6 || getKeyPress() == 5 || getKeyPress() == 7) {
                             rightLoop.stop();
                             leftStop.stop();
                             leftBeg.startIfStopped(this.tickCount);
                             leftLoop.startIfStopped(this.tickCount);
-                        }
-                        if (!A) {
+                        } else {
                             leftBeg.stop();
                             leftLoop.stop();
                             leftStop.startIfStopped(this.tickCount);
                         }
 
-                        if (D) {
+                        if (getKeyPress() == 1 || getKeyPress() == 2 || getKeyPress() == 3) {
                             leftLoop.stop();
                             rightStop.stop();
                             rightBeg.startIfStopped(this.tickCount);
                             rightLoop.startIfStopped(this.tickCount);
-                        }
-                        if (!D) {
+                        } else {
                             rightBeg.stop();
                             rightLoop.stop();
                             rightStop.startIfStopped(this.tickCount);
@@ -1173,25 +1262,25 @@ public class ManhattanTransferEntity extends StandEntity {
                             rightStop.startIfStopped(this.tickCount);
                         }
 
-                        if (setHatAnimDir == 1) {
+                        if (getFloatingDirection() == 1) {
                             forSlow.startIfStopped(this.tickCount);
                             backSlow.stop();
                             leftSlow.stop();
                             rightSlow.stop();
                         }
-                        if (setHatAnimDir == 2) {
+                        if (getFloatingDirection() == 3) {
                             backSlow.startIfStopped(this.tickCount);
                             leftSlow.stop();
                             rightSlow.stop();
                             forSlow.stop();
                         }
-                        if (setHatAnimDir == 3) {
+                        if (getFloatingDirection() == 4) {
                             leftSlow.startIfStopped(this.tickCount);
                             rightSlow.stop();
                             forSlow.stop();
                             backSlow.stop();
                         }
-                        if (setHatAnimDir == 4) {
+                        if (getFloatingDirection() == 2) {
                             rightSlow.startIfStopped(this.tickCount);
                             leftSlow.stop();
                             backSlow.stop();

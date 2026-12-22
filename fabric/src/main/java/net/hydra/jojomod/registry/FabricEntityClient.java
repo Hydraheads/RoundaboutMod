@@ -3,13 +3,12 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.block.*;
-import net.hydra.jojomod.client.BombPlantedItemEntityRenderer;
-import net.hydra.jojomod.client.DNACreationRenderer;
-import net.hydra.jojomod.client.FakeItemEntityRenderer;
-import net.hydra.jojomod.client.ModStrayModels;
+import net.hydra.jojomod.client.*;
 import net.hydra.jojomod.client.models.*;
 import net.hydra.jojomod.client.models.badCompanyTroops.*;
-import net.hydra.jojomod.client.models.badCompanyTroops.renderers.*;
+import net.hydra.jojomod.client.models.badCompanyTroops.renderers.Soldier.*;
+import net.hydra.jojomod.client.models.badCompanyTroops.renderers.Tank.*;
+import net.hydra.jojomod.client.models.badCompanyTroops.renderers.Plane.*;
 import net.hydra.jojomod.client.models.corpses.renderers.*;
 import net.hydra.jojomod.client.models.gold_experience.*;
 import net.hydra.jojomod.client.models.layers.*;
@@ -18,6 +17,7 @@ import net.hydra.jojomod.client.models.minions.head_parts.*;
 import net.hydra.jojomod.client.models.minions.renderers.*;
 import net.hydra.jojomod.client.models.mobs.*;
 import net.hydra.jojomod.client.models.mobs.renderers.*;
+import net.hydra.jojomod.client.models.npcs.renderers.SpinMasterRenderer;
 import net.hydra.jojomod.client.models.paintings.*;
 import net.hydra.jojomod.client.models.projectile.*;
 import net.hydra.jojomod.client.models.projectile.renderers.*;
@@ -42,9 +42,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.client.renderer.entity.BoatRenderer;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.hydra.jojomod.registry.FabricEntities;
 
 public class FabricEntityClient {
 
@@ -80,6 +77,7 @@ public class FabricEntityClient {
         EntityRendererRegistry.register(FabricEntities.MAGICIANS_RED_OVA, MagiciansRedOVARenderer::new);
         EntityRendererRegistry.register(FabricEntities.CREAM, CreamRenderer::new);
         EntityRendererRegistry.register(FabricEntities.GREEN_DAY, GreenDayRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.GREEN_DAY_BETA, GreenDayBetaRenderer::new);
         EntityRendererRegistry.register(FabricEntities.RATT, RattRenderer::new);
         EntityRendererRegistry.register(FabricEntities.REDD, ReddRenderer::new);
         EntityRendererRegistry.register(FabricEntities.CHAIR_RATT, ChairRattRenderer::new);
@@ -98,9 +96,12 @@ public class FabricEntityClient {
         EntityRendererRegistry.register(FabricEntities.JJF_SPIT, JJFSpitRenderer::new);
         EntityRendererRegistry.register(FabricEntities.CINDERELLA, CinderellaRenderer::new);
         EntityRendererRegistry.register(FabricEntities.CALIFORNIA_KING_BED, CaliforniaRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.OZON_BABY, OzonBabyRenderer::new);
         EntityRendererRegistry.register(FabricEntities.PLANET_WAVES, PlanetWavesRenderer::new);
         EntityRendererRegistry.register(FabricEntities.PLANET_WAVES_SPARTA, PlanetWavesSpartaRenderer::new);
         EntityRendererRegistry.register(FabricEntities.PLANET_WAVES_COSMIC, PlanetWavesCosmicRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.PLANET_WAVES_COCONUT, PlanetWavesCoconutRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.PLANET_WAVES_EXILED, PlanetWavesExiledRenderer::new);
         EntityRendererRegistry.register(FabricEntities.MANHATTAN_TRANSFER, ManhattanTransferRenderer::new);
         EntityRendererRegistry.register(FabricEntities.POLLINATION_TRANSFER, PollinationTransferRenderer::new);
         EntityRendererRegistry.register(FabricEntities.BLAZE_TRANSFER, BlazeTransferRenderer::new);
@@ -129,6 +130,7 @@ public class FabricEntityClient {
         EntityRendererRegistry.register(FabricEntities.GOLD_EXPERIENCE, GoldExperienceRenderer::new);
         EntityRendererRegistry.register(FabricEntities.GOLD_EXPERIENCE_REQUIEM, GoldExperienceRequiemRenderer::new);
         EntityRendererRegistry.register(FabricEntities.GOLD_EXPERIENCE_BETA, GoldExperienceBetaRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.GOLD_EXPERIENCE_REQUIEM_DEIMOS, GoldExperienceRequiemDeimosRenderer::new);
         EntityRendererRegistry.register(FabricEntities.GE_BRAMBLE, GEBrambleRenderer::new);
         EntityRendererRegistry.register(FabricEntities.GE_THORN, GEThornRenderer::new);
         EntityRendererRegistry.register(FabricEntities.GE_BAT, GEBatRenderer::new);
@@ -143,6 +145,7 @@ public class FabricEntityClient {
         EntityRendererRegistry.register(FabricEntities.DIVER_KICK, DiverKickEntityRenderer::new);
         EntityRendererRegistry.register(FabricEntities.SILVER_CHARIOT, SilverChariotRenderer::new);
         EntityRendererRegistry.register(FabricEntities.SILVER_CHARIOT_PHARAOH, SilverChariotPharaohRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.SILVER_CHARIOT_ANUBIS, SilverChariotAnubisRenderer::new);
         EntityRendererRegistry.register(FabricEntities.SILVER_CHARIOT_SWORD_PROJECTILE, SilverChariotSwordProjectileRenderer::new);
         EntityRendererRegistry.register(FabricEntities.SILVER_CHARIOT_RAPIER_PLATFORM, SilverChariotRapierPlatformRenderer::new);
         EntityRendererRegistry.register(FabricEntities.SC_MOUNT, NoRenderer::new);
@@ -156,13 +159,22 @@ public class FabricEntityClient {
         EntityRendererRegistry.register(FabricEntities.STEP_RULE, StepRuleRenderer::new);
 
         EntityRendererRegistry.register(FabricEntities.BLADED_BOWLER_HAT, BladedBowlerHatRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.STEEL_BALL_PROJECTILE, SteelBallRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.WRECKING_BALL_PROJECTILE, WreckingBallRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.WRECKING_BALL_SATELLITE, WreckingBallSatelliteRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.SPIN_THROWN_ITEM, ThrownItemRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.CARVED_BALL, CarvedBallRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.AIR_LENS, AirLensRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.SPIN_DASH_VIBRATION, SpinDashVibrationRenderer::new);
         EntityRendererRegistry.register(FabricEntities.ROUNDABOUT_BULLET_ENTITY, RoundaboutBulletEntityRenderer::new);
         EntityRendererRegistry.register(FabricEntities.BAD_COMPANY_BULLET_ENTITY, BadCompanyBulletEntityRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.BAD_COMPANY_TANK_MISSEL_ENTITY, BadCompanyTankMisselRenderer::new);
         EntityRendererRegistry.register(FabricEntities.RATT_DART, RattDartRenderer::new);
         EntityRendererRegistry.register(FabricEntities.POISON_LLAMA_SPIT, PoisonLlamaSpitRenderer::new);
         EntityRendererRegistry.register(FabricEntities.THROWN_MATCH, ThrownItemRenderer::new);
         EntityRendererRegistry.register(FabricEntities.GASOLINE_SPLATTER, ThrownItemRenderer::new);
         EntityRendererRegistry.register(FabricEntities.BLOOD_SPLATTER, BloodSplatterRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.BANANA_PEEL, BananaPeelRenderer::new);
         EntityRendererRegistry.register(FabricEntities.FLESH_PILE, ThrownItemRenderer::new);
         EntityRendererRegistry.register(FabricEntities.THROWN_WATER_BOTTLE, ThrownItemRenderer::new);
         EntityRendererRegistry.register(FabricEntities.GASOLINE_CAN, GasolineCanRenderer::new);
@@ -172,6 +184,8 @@ public class FabricEntityClient {
         EntityRendererRegistry.register(FabricEntities.STAND_FIREBALL, StandFireballRenderer::new);
         EntityRendererRegistry.register(FabricEntities.PW_METEOR, PWMeteorRenderer::new);
         EntityRendererRegistry.register(FabricEntities.PW_BIG_METEOR, PWBigMeteorRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.PW_STAR, PWStarRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.PW_BIG_STAR, PWBigStarRenderer::new);
         EntityRendererRegistry.register(FabricEntities.VIRUS_SPIT, VirusSpitRenderer::new);
         EntityRendererRegistry.register(FabricEntities.EVIL_AURA_PROJECTILE, NoRenderer::new);
         EntityRendererRegistry.register(FabricEntities.RIPPER_EYES_PROJECTILE, RipperEyesRenderer::new);
@@ -197,6 +211,7 @@ public class FabricEntityClient {
         EntityRendererRegistry.register(FabricEntities.PURPLE_SMOKE, NoRenderer::new);
         EntityRendererRegistry.register(FabricEntities.BAD_COMPANY_SOLDIER, BCSoldierRenderer::new);
         EntityRendererRegistry.register(FabricEntities.BAD_COMPANY_TANK, BCTankRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.BAD_COMPANY_PLANE, BCPlaneRenderer::new);
         EntityRendererRegistry.register(FabricEntities.ANUBIS_SLIPSTREAM, NoRenderer::new);
         EntityRendererRegistry.register(FabricEntities.TUSK_NAIL, TuskNailRenderer::new);
         EntityRendererRegistry.register(FabricEntities.TUSK_HOLE, TuskHoleRenderer::new);
@@ -225,6 +240,7 @@ public class FabricEntityClient {
         EntityRendererRegistry.register(FabricEntities.GUCCIO, VisageBasisRenderer::new);
         EntityRendererRegistry.register(FabricEntities.RINGO, VisageBasisRenderer::new);
         EntityRendererRegistry.register(FabricEntities.HATO, VisageBasisRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.NORISUKE, VisageBasisRenderer::new);
         EntityRendererRegistry.register(FabricEntities.SHIZUKA, VisageBasisRenderer::new);
         EntityRendererRegistry.register(FabricEntities.CHAKA, VisageBasisRenderer::new);
         EntityRendererRegistry.register(FabricEntities.STEVE_NPC, PlayerNPCRenderer::new);
@@ -252,7 +268,9 @@ public class FabricEntityClient {
         EntityRendererRegistry.register(FabricEntities.VENUS_PAINTING, VenusPaintingRenderer::new);
         EntityRendererRegistry.register(FabricEntities.MONA_LISA_PAINTING, MonaLisaPaintingRenderer::new);
         EntityRendererRegistry.register(FabricEntities.ZOMBIE_HORSE_PAINTING, ZombieHorsePaintingRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.SPIRAL_PAINTING, SpiralPaintingRenderer::new);
         EntityRendererRegistry.register(FabricEntities.ZOMBIE_HORSE_MURAL, ZombieHorseMuralRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.SPIN_MASTER, SpinMasterRenderer::new);
         EntityRendererRegistry.register(FabricEntities.ROAD_ROLLER_ENTITY, RoadRollerEntityRenderer::new);
         EntityRendererRegistry.register(FabricEntities.SEPERATED_LEGS, SeperatedLegsRenderer::new);
         EntityRendererRegistry.register(FabricEntities.SEPERATED_ARM, SeperatedArmRenderer::new);
@@ -264,9 +282,10 @@ public class FabricEntityClient {
         EntityRendererRegistry.register(FabricEntities.GINKGO_BOAT, context -> new GinkgoBoatRenderer(context, false));
         EntityRendererRegistry.register(FabricEntities.GINKGO_CHEST_BOAT, context -> new GinkgoBoatRenderer(context, true));
 
-        EntityRendererRegistry.register(FabricEntities.METALLICA_KNIFE, KnifeRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.METALLICA_KNIFE, MetallicaKnifeRenderer::new);
 
         EntityRendererRegistry.register(FabricEntities.BONE_PROJECTILE, BoneProjectileRenderer::new);
+        TrailRenderer.init();
 
         /*Models*/
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.WOLF_LAYER, TerrierEntityModel::createBodyLayerTerrier);
@@ -310,7 +329,9 @@ public class FabricEntityClient {
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.WALKING_HEART_LAYER, WalkingHeartModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.CREAM_LAYER, CreamModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.GREEN_DAY_LAYER, GreenDayModel::getTexturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.GREEN_DAY_BETA_LAYER, GreenDayBetaModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.ROAD_ROLLER_LAYER, RoadRollerModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.BANANA_PEEL_LAYER, BananaPeelModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.RATT_LAYER, RattModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.REDD_LAYER, ReddModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.CHAIR_RATT_LAYER, ChairRattModel::getTexturedModelData);
@@ -326,12 +347,16 @@ public class FabricEntityClient {
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.SHEER_HEART_ATTACK_LAYER, SheerHeartAttackModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.BAD_COMPANY_SOLDIER_LAYER, BCSoldierModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.BAD_COMPANY_TANK_LAYER, BCTankModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.BAD_COMPANY_PLANE_LAYER, BCPlaneModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.SOFT_AND_WET_KILLER_QUEEN_LAYER, SoftAndWetKillerQueenModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.CINDERELLA_LAYER, CinderellaModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.CALIFORNIA_LAYER, CaliforniaKingBedModel::getTexturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.OZON_BABY_LAYER, OzonBabyModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.PLANET_WAVES_LAYER, PlanetWavesModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.PLANET_WAVES_SPARTA_LAYER, PlanetWavesSpartaModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.PLANET_WAVES_COSMIC_LAYER, PlanetWavesCosmicModel::getTexturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.PLANET_WAVES_COCONUT_LAYER, PlanetWavesCoconutModel::getTexturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.PLANET_WAVES_EXILED_LAYER, PlanetWavesExiledModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.MANHATTAN_TRANSFER_LAYER, ManhattanTransferModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.POLLINATION_TRANSFER_LAYER, PollinationTransferModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.BLAZE_TRANSFER_LAYER, BlazeTransferModel::getTexturedModelData);
@@ -358,20 +383,26 @@ public class FabricEntityClient {
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.GOLD_EXPERIENCE_LAYER, GoldExperienceModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.GOLD_EXPERIENCE_BETA_LAYER, GoldExperienceBetaModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.GOLD_EXPERIENCE_REQUIEM_LAYER, GoldExperienceRequiemModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.GOLD_EXPERIENCE_REQUIEM_DEIMOS_LAYER, GoldExperienceRequiemDeimosModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.GE_BRAMBLE_LAYER, GEBrambleModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.GE_THORN_LAYER, GEThornModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.SILVER_CHARIOT_LAYER, SilverChariotModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.SILVER_CHARIOT_PHARAOH_LAYER, SilverChariotPharaohModel::getTexturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.SILVER_CHARIOT_ANUBIS_LAYER, SilverChariotAnubisModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.SILVER_CHARIOT_SWORD_PROJECTILE_LAYER, SilverChariotSwordProjectileModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.SILVER_CHARIOT_PHARAOH_SWORD_PROJECTILE_LAYER, SilverChariotPharaohSwordProjectileModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.SILVER_CHARIOT_ANUBIS_SWORD_PROJECTILE_LAYER, SilverChariotAnubisSwordProjectileModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.SILVER_CHARIOT_RAPIER_PLATFORM_LAYER, SilverChariotRapierPlatformModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.HARPOON_LAYER, HarpoonModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.BLADED_BOWLER_HAT_LAYER, BladedBowlerHatModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.PARALLEL_CHEST, ParallelChestRenderer::createSingleBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.TUSK_HOLE_LAYER, TuskHoleModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.ROUNDABOUT_BULLET_LAYER, RoundaboutBulletModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.BAD_COMPANY_BULLET_LAYER, RoundaboutBulletModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.KNIFE_LAYER, KnifeModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.JUMPIN_JACK_FLASH_LAYER, JumpinJackFlashModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.RATT_DART_LAYER, RattDartModel::getTexturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.BAD_COMPANY_MISSEL_TANK_LAYER, RattDartModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.TUSK1_NAIL_MODEL, Tusk1NailModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.CROSSFIRE_LAYER, CrossfireHurricaneModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.CROSSFIRE_FIRESTORM_LAYER, CrossfireFirestormModel::createBodyLayer);
@@ -384,6 +415,8 @@ public class FabricEntityClient {
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.STAND_FIREBALL_LAYER, StandFireballModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.PW_METEOR_LAYER, PWMeteorModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.PW_BIG_METEOR_LAYER, PWBigMeteorModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.PW_STAR_LAYER, PWStarModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.PW_BIG_STAR_LAYER, PWBigStarModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.VIRUS_SPIT_LAYER, VirusSpitModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.IRON_BALL_LAYER, StandFireballModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.RIPPER_EYES_LAYER, RipperEyesModel::createBodyLayer);
@@ -436,6 +469,7 @@ public class FabricEntityClient {
         ModStrayModels.MANDOM = new MandomModel();
         ModStrayModels.ANUBIS = new AnubisModel();
         ModStrayModels.SILVER_CHARIOT_SWORD = new SilverChariotSwordModel();
+        ModStrayModels.SILVER_CHARIOT_ANUBIS_SWORD = new SilverChariotAnubisSwordModel();
         ModStrayModels.RATT_SHOULDER = new RattShoulderModel();
         ModStrayModels.REDD_SHOULDER = new ReddShoulderModel();
         ModStrayModels.CHAIR_RATT_SHOULDER = new ChairRattShoulderModel();
@@ -449,7 +483,6 @@ public class FabricEntityClient {
         ModStrayModels.killerQueenArmsPart = new KillerQueenArmsPart();
         ModStrayModels.theWorldArmsPart = new TheWorldArmsPart();
         ModStrayModels.starPlatinumArmsPart = new StarPlatinumArmsPart();
-        ModStrayModels.silverChariotArmsPart = new SilverChariotArmsPart();
         ModStrayModels.ChestPart = new ChestPart();
         ModStrayModels.SmallChestPart = new SmallChestPart();
         ModStrayModels.bodySpikePart = new BodySpikePart();
@@ -487,6 +520,9 @@ public class FabricEntityClient {
         ModStrayModels.BackpackPart = new BackpackPart();
         ModStrayModels.AvdolHairPart = new AvdolHairPart();
         ModStrayModels.JosukeDecalsPart = new JosukeDecalsPart();
+        ModStrayModels.SkirtPart = new SkirtPart();
+        ModStrayModels.SkirtCrouchingPart = new SkirtCrouchingPart();
+        ModStrayModels.YasuhoBreastPart = new YasuhoBreastPart();
         ModStrayModels.TasselHatPart = new TasselHatPart();
         ModStrayModels.ratTailPart = new RatTailPart();
         ModStrayModels.ratLeftLegPart = new RatLeftLegPart();
@@ -495,6 +531,8 @@ public class FabricEntityClient {
         ModStrayModels.diegoRightLegPart = new DiegoRightLegPart();
         ModStrayModels.ratHatPart = new RatHatPart();
         ModStrayModels.timHatPart = new TimHatPart();
+        ModStrayModels.magentaHatPart = new MagentaHatPart();
+        ModStrayModels.magentaClothPart = new MagentaClothPart();
         ModStrayModels.LegCloakPart = new LegCloakPart();
         ModStrayModels.PlayerChestPart = new PlayerChestPart();
         ModStrayModels.barrageArmsPart = new BarrageArmsPart();
@@ -512,6 +550,7 @@ public class FabricEntityClient {
         ModStrayModels.extraHairPart = new ExtraHairPart();
         ModStrayModels.oyecomovaHatPart = new OyecomovaHatPart();
         ModStrayModels.extraHairDecorationPart = new ExtraHairDecorationPart();
+        ModStrayModels.giornoHair = new GiornoHairPart();
 
         ModStrayModels.GERoots = new GERootsModel();
 
@@ -563,9 +602,14 @@ public class FabricEntityClient {
         ModStrayModels.COLT_REVOLVER_MODEL = new ColtRevolverModel();
         ModStrayModels.JACKAL_RIFLE_MODEL = new JackalRifleModel();
         ModStrayModels.BERETTA_PISTOL_MODEL = new BerettaPistolModel();
+        ModStrayModels.STEEL_BALL_MODEL = new SteelBallModel();
+        ModStrayModels.WRECKING_BALL_MODEL = new WreckingBallModel();
+        ModStrayModels.WRECKING_BALL_SATELLITE_MODEL = new WreckingBallSatelliteModel();
         ModStrayModels.FirstPersonSnubnoseModel = new FirstPersonSnubnoseModel();
         ModStrayModels.FirstPersonTommyGunModel = new FirstPersonTommyGunModel();
         ModStrayModels.FirstPersonColtRevolverModel = new FirstPersonColtRevolverModel();
         ModStrayModels.FirstPersonBerettaPistolModel = new FirstPersonBerettaPistolModel();
+        ModStrayModels.FirstPersonSteelBallModel = new FirstPersonSteelBallModel();
+        ModStrayModels.FirstPersonWreckingBallModel = new FirstPersonWreckingBallModel();
     }
 }

@@ -92,8 +92,9 @@ public class Piranha extends AbstractSchoolingFish implements NeutralMob {
             List<Piranha> nearbyPiranhas = this.level().getEntitiesOfClass(Piranha.class, this.getBoundingBox().inflate(16.0D));
 
             for (Piranha piranha : nearbyPiranhas) {
-                if (piranha.isAlive() && piranha.getTarget() == null) {
-                    piranha.setTarget(livingAttacker);
+                if (piranha.isAlive() && piranha.getTarget() == null
+                && piranha.getId() != this.getId()) {
+                    piranha.setTarget2(livingAttacker);
                 }
             }
         }
@@ -146,10 +147,13 @@ public class Piranha extends AbstractSchoolingFish implements NeutralMob {
             List<Piranha> nearby = this.level().getEntitiesOfClass(Piranha.class, this.getBoundingBox().inflate(12.0D));
             for (Piranha piranha : nearby) {
                 if (piranha.isAlive() && piranha.getTarget() == null) {
-                    piranha.setTarget(target);
+                    piranha.setTarget2(target);
                 }
             }
         }
+    }
+    public void setTarget2(@Nullable LivingEntity target) {
+        super.setTarget(target);
     }
 
     @Override

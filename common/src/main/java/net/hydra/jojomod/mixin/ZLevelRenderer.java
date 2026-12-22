@@ -7,14 +7,14 @@ import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import net.hydra.jojomod.access.IEntityAndData;
 import net.hydra.jojomod.access.ILevelRenderer;
-import net.hydra.jojomod.client.ClientEffectUtil;
-import net.hydra.jojomod.client.ClientUtil;
-import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.client.*;
 import net.hydra.jojomod.entity.KingCrimsonCloneEntity;
 import net.hydra.jojomod.entity.TimeSkipSnapshot;
 import net.hydra.jojomod.entity.objects.GrabbedMobSoul;
 import net.hydra.jojomod.entity.projectile.CinderellaVisageDisplayEntity;
 import net.hydra.jojomod.entity.projectile.CrossfireHurricaneEntity;
+import net.hydra.jojomod.entity.projectile.PWBigMeteorEntity;
+import net.hydra.jojomod.entity.projectile.PWMeteorEntity;
 import net.hydra.jojomod.entity.stand.BlackSabbathEntity;
 import net.hydra.jojomod.entity.stand.KingCrimsonEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
@@ -108,6 +108,9 @@ public abstract class ZLevelRenderer implements ILevelRenderer {
 
     @Shadow
     protected abstract boolean doesMobEffectBlockSky(Camera $$0);
+
+    @Shadow
+    protected abstract void renderEndSky(PoseStack $$0);
 
     @Override
     @Unique
@@ -322,7 +325,11 @@ public abstract class ZLevelRenderer implements ILevelRenderer {
                         ClientUtil.preRenderSurvivor(pre, cameraX, cameraY, cameraZ, partialTick, stack, buffer);
                     } else if (entity instanceof CrossfireHurricaneEntity pre) {
                         ClientUtil.preRenderCrossfire(pre, cameraX, cameraY, cameraZ, partialTick, stack, buffer);
-                    } else if (entity instanceof LifeTrackerEntity pre) {
+                    } else if (entity instanceof PWMeteorEntity pre) {
+                        ClientUtil.preRenderPWMeteor(pre, cameraX, cameraY, cameraZ, partialTick, stack, buffer);
+                    } else if (entity instanceof PWBigMeteorEntity pre) {
+                        ClientUtil.preRenderPWBigMeteor(pre, cameraX, cameraY, cameraZ, partialTick, stack, buffer);
+                    }  else if (entity instanceof LifeTrackerEntity pre) {
                         ClientUtil.preRenderLifeTracker(pre, cameraX, cameraY, cameraZ, partialTick, stack, buffer);
                     } else if(entity instanceof BlackSabbathEntity bs){
                         if(!bs.getHunting()) {
@@ -478,7 +485,8 @@ public abstract class ZLevelRenderer implements ILevelRenderer {
     @Inject(method = "renderClouds",
             at = @At(value = "HEAD"),cancellable = true)
     private void roundabout$renderClouds(PoseStack $$0, Matrix4f $$1, float $$2, double $$3, double $$4, double $$5, CallbackInfo ci) {
-        if (ClientUtil.isUsingTimeErase || ClientUtil.isUnderRTZ()) {
+        if (ClientUtil.isUsingTimeErase || ClientUtil.isUnderRTZ()
+                || GERNetherIllusionHelper.active || GERNetherIllusionHelper.endActive) {
             ci.cancel();
         }
     }
@@ -1036,6 +1044,7 @@ public abstract class ZLevelRenderer implements ILevelRenderer {
             //ClientUtil.renderFirstPersonModelParts($$4.getEntity(), $$10, $$11, $$12, partialTick, $$0, (MultiBufferSource) $$20, rdbt$getPackedLightCoords(player,partialTick));
             this.roundabout$renderStringOnPlayer(player, $$10, $$11, $$12, partialTick, $$0, (MultiBufferSource) $$20);
         }
+        ClientEffectUtil.renderLingeringTrails($$0, this.renderBuffers.bufferSource(), $$4, partialTick);
     }
 
     @Inject(method = "renderLevel(Lcom/mojang/blaze3d/vertex/PoseStack;FJZLnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/renderer/LightTexture;Lorg/joml/Matrix4f;)V",
@@ -1086,8 +1095,34 @@ public abstract class ZLevelRenderer implements ILevelRenderer {
             RPostShaderRegistry.InverseProjectionMatrix.mul(matrices.last().pose());
             RPostShaderRegistry.InverseProjectionMatrix.invert();
         }
-        if (ClientUtil.isUnderRTZ() && ClientUtil.rtzTicks >= 4 && ClientUtil.rtzTicks < ClientUtil.RTZ_DURATION - 4) {
+        if (ClientUtil.isUnderRTZ() && !ClientUtil.rtzSkyboxOnlyUser && ClientUtil.rtzTicks >= 4 && ClientUtil.rtzTicks < ClientUtil.RTZ_DURATION - 4) {
+            //look at TimeStopBlockEntityRenderDispatcher for block entities
             ci.cancel();
         }
+    }
+
+    @Inject(method = "renderSky", at = @At(value = "HEAD"), cancellable = true)
+    private void roundabout$cancelNetherIllusionSky(PoseStack $$0, Matrix4f $$1, float $$2, Camera $$3, boolean $$4, Runnable $$5, CallbackInfo ci) {
+        if (GERNetherIllusionHelper.endActive) {
+            this.renderEndSky($$0);
+            ci.cancel();
+        } else if (GERNetherIllusionHelper.active) {
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "renderLevel", at = @At("TAIL"))
+    private void roundabout$renderGoldenRatio(
+            PoseStack poseStack,
+            float partialTick,
+            long finishNanoTime,
+            boolean renderBlockOutline,
+            Camera camera,
+            GameRenderer gameRenderer,
+            LightTexture lightTexture,
+            Matrix4f projectionMatrix,
+            CallbackInfo ci
+    ) {
+        GoldenRatioClient.render(poseStack, camera, partialTick);
     }
 }

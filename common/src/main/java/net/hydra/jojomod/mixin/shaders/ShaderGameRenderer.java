@@ -1,9 +1,13 @@
 package net.hydra.jojomod.mixin.shaders;
 
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IShaderGameRenderer;
+import net.hydra.jojomod.client.AirLensClientRender;
 import net.hydra.jojomod.client.ClientUtil;
+import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
@@ -16,15 +20,19 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.PostChain;
+import net.minecraft.client.renderer.PostPass;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceProvider;
+import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.zetalasis.client.shader.RCoreShader;
 import net.zetalasis.client.shader.RPostShaderRegistry;
 import net.zetalasis.client.shader.TimestopShaderManager;
 import net.zetalasis.client.shader.callback.RenderCallbackRegistry;
+import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -44,6 +52,8 @@ public abstract class ShaderGameRenderer implements IShaderGameRenderer {
     @Shadow private int tick;
 
     @Shadow protected abstract double getFov(Camera camera, float f, boolean bl);
+
+    @Unique private int roundabout$ataxiaTicks = 0;
 
     /**Enables handling of shader logic and access to shader related function,
      * such as time stop desaturation*/
@@ -131,6 +141,28 @@ public abstract class ShaderGameRenderer implements IShaderGameRenderer {
 
             RPostShaderRegistry.D4C_DIM_MERGE_LEAVE.roundabout$process(tickDelta);
         }
+        if (RPostShaderRegistry.ATAXIA != null && minecraft.player != null && minecraft.level != null) {
+            MobEffectInstance ataxiaEffect = minecraft.player.getEffect(ModEffects.ATAXIA);
+            if (ataxiaEffect != null) {
+                float rampIn = Mth.clamp((roundabout$ataxiaTicks + tickDelta) / 14.0F, 0.0F, 1.0F);
+                float rampOut = (ataxiaEffect.getDuration() >= 0 && ataxiaEffect.getDuration() <= 14)
+                        ? Mth.clamp((ataxiaEffect.getDuration() - tickDelta) / 14.0F, 0.0F, 1.0F)
+                        : 1.0F;
+                float progress = rampIn * rampOut;
+
+                PostPass pass = RPostShaderRegistry.ATAXIA.roundabout$getPasses().get(0);
+                if (RPostShaderRegistry.ATAXIA_SKY_BUFFER != null) {
+                    pass.getEffect().setSampler("SkySampler", () -> RPostShaderRegistry.ATAXIA_SKY_BUFFER.getColorTextureId());
+                }
+
+                float[] fog = com.mojang.blaze3d.systems.RenderSystem.getShaderFogColor();
+                RPostShaderRegistry.ATAXIA.roundabout$setUniform("GameTime", (float) minecraft.player.tickCount + tickDelta);
+                RPostShaderRegistry.ATAXIA.roundabout$setUniform("Progress", progress);
+                RPostShaderRegistry.ATAXIA.roundabout$setUniform("SkyColor", new Vector3f(fog[0], fog[1], fog[2]));
+
+                RPostShaderRegistry.ATAXIA.roundabout$process(tickDelta);
+            }
+        }
     }
 
     @Inject(method = "reloadShaders", at=@At("HEAD"))
@@ -141,6 +173,7 @@ public abstract class ShaderGameRenderer implements IShaderGameRenderer {
         try {
             RCoreShader.roundabout$meltDodgeProgram = Objects.requireNonNull(roundabout$registerShader(provider, "meltdodge")).getProgram();
             RCoreShader.roundabout$loveTrainProgram = Objects.requireNonNull(roundabout$registerShader(provider, "lovetrainlines")).getProgram();
+            RCoreShader.roundabout$airLensProgram = Objects.requireNonNull(roundabout$registerShader(provider, "air_lens")).getProgram();
         } catch(Exception e) {
             //put shader debug stuff here
             Roundabout.LOGGER.info("Oops, something went wrong loading shaders");
@@ -175,6 +208,7 @@ public abstract class ShaderGameRenderer implements IShaderGameRenderer {
     private void roundabout$renderLevel(float $$0, long $$1, PoseStack $$2, CallbackInfo ci) {
         // TODO: copy the old depth buffer to a texture
         roundabout$frameCount++;
+        AirLensClientRender.onRenderTickStart();
     }
 
     @Inject(method = "checkEntityPostEffect(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "TAIL"), cancellable = true)
@@ -232,6 +266,11 @@ public abstract class ShaderGameRenderer implements IShaderGameRenderer {
 
             }
         }
+        if (minecraft.player != null && minecraft.player.hasEffect(ModEffects.ATAXIA)) {
+            roundabout$ataxiaTicks++;
+        } else {
+            roundabout$ataxiaTicks = 0;
+        }
     }
 
     @Override
@@ -244,6 +283,12 @@ public abstract class ShaderGameRenderer implements IShaderGameRenderer {
     {
         if (TimestopShaderManager.TIMESTOP_DEPTH_BUFFER != null)
             TimestopShaderManager.TIMESTOP_DEPTH_BUFFER.resize(width, height, true);
+        if (RPostShaderRegistry.ATAXIA_SKY_BUFFER != null) {
+            RPostShaderRegistry.ATAXIA_SKY_BUFFER.resize(width, height, Minecraft.ON_OSX);
+        }
+        if (RPostShaderRegistry.ATAXIA_BLOCK_BUFFER != null) {
+            RPostShaderRegistry.ATAXIA_BLOCK_BUFFER.resize(width, height, Minecraft.ON_OSX);
+        }
     }
 
     /**Shadows, ignore
@@ -265,5 +310,7 @@ public abstract class ShaderGameRenderer implements IShaderGameRenderer {
     @Shadow @Final private Map<String, ShaderInstance> shaders;
 
     @Shadow public abstract Minecraft getMinecraft();
+
+    @Shadow private float renderDistance;
 
 }

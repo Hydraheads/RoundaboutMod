@@ -31,10 +31,7 @@ import net.hydra.jojomod.stand.powers.PowersJustice;
 import net.hydra.jojomod.stand.powers.PowersMagiciansRed;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.sound.ModSounds;
-import net.hydra.jojomod.util.C2SPacketUtil;
-import net.hydra.jojomod.util.HeatUtil;
-import net.hydra.jojomod.util.MainUtil;
-import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.*;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.hydra.jojomod.util.gravity.GravityAPI;
 import net.hydra.jojomod.util.gravity.RotationUtil;
@@ -369,6 +366,9 @@ public abstract class StandUserEntity extends Entity implements StandUser {
 
     @Unique
     private static final EntityDataAccessor<Integer> ROUNDABOUT$HEAT = SynchedEntityData.defineId(LivingEntity.class,
+            EntityDataSerializers.INT);
+    @Unique
+    private static final EntityDataAccessor<Integer> ROUNDABOUT$PRESSURE = SynchedEntityData.defineId(LivingEntity.class,
             EntityDataSerializers.INT);
 
     @Unique
@@ -860,6 +860,12 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     public boolean roundabout$clearHazeVirus = false;
     @Unique
     public boolean roundabout$clearDistortionVirus = false;
+
+    // for spin going through bars flatten thing
+    @Unique
+    private boolean roundabout$wasInBars = false;
+    @Unique
+    private int roundabout$barSqueezeSoundCooldown = 0;
 
     @Unique
     @Override
@@ -1451,7 +1457,16 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     public int roundabout$getHeat() {
         return this.getEntityData().get(ROUNDABOUT$HEAT);
     }
+    @Override
+    public int roundabout$getPressure() {
+        return this.getEntityData().get(ROUNDABOUT$PRESSURE);
+    }
 
+    @Override
+    public void roundabout$setPressure(int pressure) {
+        this.getEntityData().set(ROUNDABOUT$PRESSURE,
+                Mth.clamp(pressure, -100, 100));
+    }
 
 
     @Unique
@@ -1643,6 +1658,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 roundabout$jumpHeight = roundabout$calculateBonusJumpHeight();
             }
         }
+        rdbt$tickAccel();
         if ((((LivingEntity) (Object) this)) instanceof Mob mb && mb.isLeashed()) {
             Entity holder = mb.getLeashHolder();
             if (holder != null && PowerTypes.isInADifferentExistence(holder, this)) {
@@ -1697,6 +1713,10 @@ public abstract class StandUserEntity extends Entity implements StandUser {
 
         if(this.roundabout$getGrabberSabbath() != 0){
             Entity ent = this.level().getEntity(roundabout$getGrabberSabbath());
+            if(!MainUtil.isBossMob(rdbt$this()) && rdbt$this() instanceof Mob mob){
+                roundabout$setDazed((byte) 3);
+                setDeltaMovement(0,mob.getDeltaMovement().y-0.2F,0);
+            }
             if(ent == null){
                 this.roundabout$setGrabberSabbath(0);
             } else if(ent instanceof LivingEntity lent) {
@@ -1740,6 +1760,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             }
 
             HeatUtil.tickHeat(rdbt$this());
+            PressureUtil.tickPressure(rdbt$this());
             if (roundabout$getZappedToID() > -1) {
                 roundabout$zappedTicks++;
                 if (roundabout$zappedTicks >= ClientNetworking
@@ -1830,6 +1851,41 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                     this.roundabout$geRootsAnimation.stop();
                 }
             }
+        }
+        // spin flatten tick for flattened targets
+        if (this.roundabout$getSpinFlattenToggle()) {
+            if (this.roundabout$barSqueezeSoundCooldown > 0) {
+                this.roundabout$barSqueezeSoundCooldown--;
+            }
+            boolean inBars = MainUtil.isSqueezingThroughBars(rdbt$this());
+            if (!this.level().isClientSide() && inBars && !this.roundabout$wasInBars && this.roundabout$barSqueezeSoundCooldown == 0) {
+                this.level().playSound(null, this.blockPosition(),
+                        ModSounds.DIVER_DOWN_TRANSFER_EVENT,
+                        SoundSource.PLAYERS, 0.7F, 1.55F);
+                this.roundabout$barSqueezeSoundCooldown = 12;
+            }
+            this.roundabout$wasInBars = inBars;
+
+            if (MainUtil.isHumanoid(rdbt$this())) {
+                this.setSprinting(false);
+                this.rdbt$SetCrawlTicks(5);
+            }
+            if (!this.level().isClientSide()
+                    && !inBars
+                    && (this.rdbt$getJumping()
+                    || rdbt$this().isSleeping()
+                    || (!this.onGround() && !this.roundabout$isPossessed())
+                    || this.getRootVehicle() != this)) {
+                if (MainUtil.isHumanoid(rdbt$this())) {
+                    this.rdbt$SetCrawlTicks(0);
+                }
+                this.roundabout$setSpinFlattenToggle(false);
+                this.level().playSound(null, this.blockPosition(),
+                        ModSounds.DIVER_DOWN_DIVE_EVENT,
+                        SoundSource.PLAYERS, 0.5F, 1.3F);
+            }
+        } else {
+            this.roundabout$wasInBars = false;
         }
         this.roundabout$getStandPowers().tickPower();
         if (rdbt$this() instanceof Player PL) {
@@ -1952,6 +2008,9 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                     }
                 }
             }
+        }
+        if (roundabout$bananaCooldownTicks > -1) {
+            roundabout$bananaCooldownTicks--;
         }
         // }
     }
@@ -2088,6 +2147,24 @@ public abstract class StandUserEntity extends Entity implements StandUser {
 
     @Override
     @Unique
+    public boolean roundabout$getSpinFlattenToggle() {
+        return this.roundabout$getSynchedFlag(SyncedDataIndex.SPIN_FLATTEN_TOGGLE);
+
+        /*if (this.getEntityData().hasItem(ROUNDABOUT$UNIQUE_STAND_MODE_TOGGLE)) {
+            return this.getEntityData().get(ROUNDABOUT$UNIQUE_STAND_MODE_TOGGLE);
+        }*/
+        //return false;
+    }
+
+    @Override
+    @Unique
+    public void roundabout$setSpinFlattenToggle(boolean mode) {
+        this.roundabout$setSynchedFlag(SyncedDataIndex.SPIN_FLATTEN_TOGGLE, mode);
+        //this.getEntityData().set(ROUNDABOUT$UNIQUE_STAND_MODE_TOGGLE, mode);
+    }
+
+    @Override
+    @Unique
     public byte roundabout$getLastStandSkin() {
         return roundabout$lastSkin;
     }
@@ -2174,6 +2251,24 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     @Unique
     public int roundabout$getMaxBucketGasolineTime() {
         return MainUtil.maxBucketGasTicks();
+    }
+
+    @Unique
+    private int roundabout$bananaCooldownTicks = -1;
+
+    @Override
+    public void roundabout$setBananaSlipCooldown(int slipCooldown) {
+        roundabout$bananaCooldownTicks = slipCooldown;
+    }
+
+    @Override
+    public int roundabout$getBananaSlipCooldown() {
+        return roundabout$bananaCooldownTicks;
+    }
+
+    @Override
+    public boolean roundabout$isOnBananaSlipCooldown() {
+        return roundabout$bananaCooldownTicks > 0;
     }
 
     @Override
@@ -3795,6 +3890,9 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             return;
         }
         if (!forced && roundabout$getActive()
+                && PowerTypes.hasStandActivelyEquipped(rdbt$this())
+                && !roundabout$getStandPowers().canDesummonStand()) return;
+        if (!forced && roundabout$getActive()
                 && roundabout$getStandPowers() instanceof PowersWhitesnake powers
                 && powers.tryRetreatBeforeUnsummon()) return;
         boolean active;
@@ -4010,6 +4108,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$IS_BUBBLE_ENCASED, (byte) 0);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$POSSESSOR, -1);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$HEAT, 0);
+            ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$PRESSURE, 0);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$IS_BOUND_TO, -1);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$IS_ZAPPED_TO_ATTACK, -1);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$TRUE_INVISIBILITY, -1);
@@ -4101,8 +4200,9 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 return;
             }
         }
-
-        FateTypes.vampireKillDropAnimal($$0.getEntity(), this);
+        if (!($$0.getDirectEntity() instanceof StandArrowEntity || this.hasEffect(ModEffects.STAND_VIRUS))) {
+            FateTypes.vampireKillDropAnimal($$0.getEntity(), this);
+        }
     }
 
     @Inject(method = "isBlocking", at = @At(value = "HEAD"), cancellable = true, require = 0)
@@ -4244,7 +4344,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                     && lifeform.getCreatorUUID() != null
                     && lifeform.getCreatorUUID().equals(attacker.getUUID());
             // normal generic kill stuff should go through
-            if ($$0.is(DamageTypes.FELL_OUT_OF_WORLD) || $$0.is(DamageTypes.GENERIC_KILL) || isCreator) {
+            if ($$0.is(DamageTypes.FELL_OUT_OF_WORLD) || $$0.is(DamageTypes.GENERIC_KILL) || isCreator || $$0.is(ModDamageTypes.DISINTEGRATION)) {
                 return;
             }
 
@@ -4253,7 +4353,8 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                     lifeform.setReflectingDamage(true);
                     try {
                         // reflect the damage
-                        attacker.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.STAND, (LivingEntity) (Object) this), $$1 / 0.5f);
+                        DamageSource reflectedSource = new DamageSource($$0.typeHolder(), (LivingEntity) (Object) this);
+                        attacker.hurt(reflectedSource, $$1 * 0.5f);
 
                         if (this.level() instanceof ServerLevel serverLevel) {
                             serverLevel.sendParticles(
@@ -4437,7 +4538,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     /** Prevent you from hearing every hit in a rush */
     @Inject(method = "playHurtSound", at = @At(value = "HEAD"), cancellable = true, require = 0)
     protected void roundabout$PlayHurtSound(DamageSource $$0, CallbackInfo ci) {
-        if (this.roundabout$isDazed() || $$0.is(ModDamageTypes.STAND_RUSH)) {
+        if (this.roundabout$isDazed() || $$0.is(ModDamageTypes.STAND_RUSH) || $$0.is(ModDamageTypes.GER_STAND)) {
             ci.cancel();
         }
     }
@@ -4652,7 +4753,11 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 && ((dsource.is(ModDamageTypes.BLOOD_DRAIN)) || (dsource.getDirectEntity() instanceof BaseMinion))
                 && FateTypes.isHuman(pl)) {
             if (ClientNetworking.getAppropriateConfig().vampireSettings.enableZombification) {
-                pl.setHealth(pl.getMaxHealth() / 2);
+                if (dsource.getEntity() instanceof Mob mb){
+                    pl.setHealth(pl.getMaxHealth() / 2);
+                } else {
+                    pl.setHealth(pl.getMaxHealth() / 5);
+                }
                 cir.setReturnValue(true);
                 FateTypes.setZombie(pl);
                 pl.displayClientMessage(Component.translatable("item.roundabout.stand_arrow.acquireZombie1")
@@ -4861,7 +4966,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
      */
     @ModifyVariable(method = "travel(Lnet/minecraft/world/phys/Vec3;)V", at = @At(value = "HEAD"))
     private Vec3 roundabout$Travel(Vec3 $$0) {
-        if (this.roundabout$isDazed() || (this.roundabout$hasGERooted() && !(isBossMob(this)))) {
+        if (this.roundabout$isDazed() || (this.roundabout$hasGERooted() && !(rdbt$this() instanceof Player) && !(isBossMob(this)))) {
             return new Vec3(0, 0, 0);
         } else {
             return $$0;
@@ -5104,6 +5209,42 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             }
         }
     }
+    @Inject(method = "hurt", at = @At("RETURN"))
+    private void roundabout$pressureOnHurt(
+            DamageSource source, float amount,
+            CallbackInfoReturnable<Boolean> cir) {
+
+        if (!this.level().isClientSide()
+                && cir.getReturnValue()
+                && amount > 0) {
+
+            PressureUtil.increaseAttackerPressure(rdbt$this(), source);
+        }
+    }
+    public int rdbt$stickyIceAcceleration = 0;
+
+    public void rdbt$tickAccel(){
+        StandPowers powers = roundabout$getStandPowers();
+        if (!(powers instanceof PowersWhiteAlbum PW && (PW.hasSkatesActivated() || rdbt$this() instanceof Animal))
+                && !powers.isGuardInput()) {
+
+            BlockState state = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement());
+            BlockState state2 = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement().above());
+            if (state.is(ModBlocks.WHITE_ALBUM_ICE_BLOCK) || state.is(ModBlocks.WHITE_ALBUM_ICE_SLAB) ||
+                    state2.is(ModBlocks.WHITE_ALBUM_ICE_SLAB)) {
+                if (rdbt$stickyIceAcceleration < (float)PowersWhiteAlbum.getEnemyAccelerationTicks()) {
+                    rdbt$stickyIceAcceleration++;
+                }
+            } else {
+                if (rdbt$stickyIceAcceleration > 0) {
+                    rdbt$stickyIceAcceleration--;
+                }
+            }
+
+        } else {
+            rdbt$stickyIceAcceleration = 0;
+        }
+    }
 
     @Override
     @Unique
@@ -5123,15 +5264,21 @@ public abstract class StandUserEntity extends Entity implements StandUser {
         if (rdbt$this() instanceof Turtle) {
             return basis;
         }
-        BlockState state = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement());
-        BlockState state2 = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement().above());
-        if (state.is(ModBlocks.WHITE_ALBUM_ICE_BLOCK) || state.is(ModBlocks.WHITE_ALBUM_ICE_SLAB) ||
-                state2.is(ModBlocks.WHITE_ALBUM_ICE_SLAB)) {
-            StandPowers powers = roundabout$getStandPowers();
-            if (!(powers instanceof PowersWhiteAlbum PW && (PW.hasSkatesActivated() || rdbt$this() instanceof Animal))
-                    && !powers.isGuardInput()) {
-                basis *= (1.3f + (PowersWhiteAlbum.getMaxAccelerationTicks()
-                        * ClientNetworking.getAppropriateConfig().whiteAlbumSettings.whiteAlbumAccelerationAmountv3));
+        if (rdbt$stickyIceAcceleration > 0){
+
+            BlockState state = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement());
+            BlockState state2 = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement().above());
+            if (state.is(ModBlocks.WHITE_ALBUM_ICE_BLOCK) || state.is(ModBlocks.WHITE_ALBUM_ICE_SLAB) ||
+                    state2.is(ModBlocks.WHITE_ALBUM_ICE_SLAB)) {
+
+                StandPowers powers = roundabout$getStandPowers();
+                if (!(powers instanceof PowersWhiteAlbum PW && (PW.hasSkatesActivated() || rdbt$this() instanceof Animal))
+                        && !powers.isGuardInput()) {
+                    basis *= (1.3f +
+                            ((((float) rdbt$stickyIceAcceleration) / ((float) PowersWhiteAlbum.getEnemyAccelerationTicks())) *
+                                    (PowersWhiteAlbum.getEnemyAccelerationTicks()
+                                            * ClientNetworking.getAppropriateConfig().whiteAlbumSettings.whiteAlbumAccelerationAmountv3)));
+                }
             }
         }
 
@@ -5199,6 +5346,10 @@ public abstract class StandUserEntity extends Entity implements StandUser {
         if (this.roundabout$hasDiverLegs()) {
             basis *= 1F + (ClientNetworking.getAppropriateConfig().diverDownSettings.legSpeedBoost * 0.01F); //0% speed boost default
         }
+        //inputspeedmodifier doesnt work on mobs idk maybe im stupid
+        if (roundabout$getStandPowers() instanceof PowersCatchTheRainbow PCR && PCR.isInRain() && PCR.hasStandActive(PCR.self)) {
+            basis *= 1.35;
+        }
         if(this.roundabout$getGrabberSabbath() != 0){
             basis *= 0.025F;
         }
@@ -5215,6 +5366,23 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     public boolean roundabout$mutualActuallyHurt(DamageSource $$0, float $$1) {
         if (!this.isInvulnerableTo($$0) && $$1 > 0) {
 
+
+            if (rdbt$this() instanceof Player &&
+                    (!$$0.is(DamageTypes.STARVE) && !$$0.is(DamageTypes.ON_FIRE)
+                            && !$$0.is(ModDamageTypes.SOUL_ATTACK)
+                    && !$$0.is(DamageTypes.THORNS) && !$$0.is(DamageTypes.WITHER)
+                            && !($$0.is(DamageTypes.MAGIC) && $$1 <= 1.1)
+                    )
+            ){
+                if(this.roundabout$getGrabberSabbath() != 0){
+                    Entity ent = this.level().getEntity(roundabout$getGrabberSabbath());
+                    if (ent instanceof BlackSabbathEntity bse){
+                        bse.killSoul();
+                        bse.cycleOut();
+                    }
+                    this.roundabout$setGrabberSabbath(0);
+                }
+            }
             Entity zent = $$0.getEntity();
             if (zent != null && zent instanceof LivingEntity LE) {
                 ItemStack stack = LE.getMainHandItem();
@@ -5567,10 +5735,14 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             }
         }
 
+        if (this.roundabout$getSpinFlattenToggle()) {
+            this.roundabout$setSpinFlattenToggle(false);
+        }
+
         if(this.roundabout$getGrabberSabbath() != 0){
             Entity z = this.level().getEntity(roundabout$getGrabberSabbath());
             if(z != null && z instanceof BlackSabbathEntity be){
-                if(be.level().getEntity(be.getGrabbing()) instanceof LivingEntity e){be.killSoul();((StandUser)e).roundabout$setGrabberSabbath(0);}
+                if(be.level().getEntity(be.getGrabbing()) instanceof LivingEntity e){be.killSoul();((StandUser)e).roundabout$setGrabberSabbath(0);if(e instanceof Mob mob){mob.setNoAi(false);}}
             }
         }
 
@@ -5582,6 +5754,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                         BE.setMeleeInteractionTicks(-1);
                         BE.killSoul();
                         ((StandUser) LE).roundabout$setGrabberSabbath(0);
+                        if(LE instanceof Mob mob){mob.setNoAi(false);}
                     }
                 }
             }
@@ -6010,6 +6183,14 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                         PGE.onPlayerHurt(PL, damageSource, $$1);
                     }
                 }
+
+                if ($$1 > 0.0F
+                        && (Object) this instanceof OwnableEntity ownable
+                        && ownable.getOwner() instanceof ServerPlayer owner
+                        && damageSource.getEntity() != owner
+                        && ((StandUser) owner).roundabout$getStandPowers() instanceof PowersGoldExperience ge) {
+                    ge.onPetInjured($$1);
+                }
             }
 
             /*
@@ -6327,7 +6508,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             roundabout$setDiverDownVanishTicks(roundabout$getDiverDownVanishTicks() - 1);
         }
 
-        if (roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.hasStandActive(rdbt$this()) && PSC.hasHandsOut()) {
+        if (roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.hasStandActive(rdbt$this()) && (PSC.hasHandsOut() || PSC.getArmSummonActive())) {
 
         }
 
@@ -6403,7 +6584,8 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                         rdbt$this(),
                         this.getBoundingBox().inflate(2.0));
                 for (LivingEntity target : nearby) {
-                    if (target == rdbt$this() || target.hasEffect(ModEffects.HAZE_VIRUS))
+                    if (target == rdbt$this() || target.hasEffect(ModEffects.HAZE_VIRUS)
+                            || ((StandUser) target).roundabout$getStandPowers() instanceof PowersGER)
                         continue;
                     if (this.random.nextFloat() < 1.0F) {
                         target.addEffect(new MobEffectInstance(ModEffects.HAZE_VIRUS, 75, amplifier, false, true),
@@ -6440,7 +6622,8 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                         rdbt$this(),
                         this.getBoundingBox().inflate(2.0));
                 for (LivingEntity target : nearby) {
-                    if (target == rdbt$this() || target.hasEffect(ModEffects.DISTORTION_VIRUS))
+                    if (target == rdbt$this() || target.hasEffect(ModEffects.DISTORTION_VIRUS)
+                            || ((StandUser) target).roundabout$getStandPowers() instanceof PowersGER)
                         continue;
                     if (this.random.nextFloat() < 1.0F) {
                         target.addEffect(
@@ -6648,7 +6831,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     @Inject(method = "getSpeed", at = @At(value = "HEAD"), cancellable = true, require = 0)
     public void roundabout$getSpeed(CallbackInfoReturnable<Float> cir) {
         float basis = this.speed;
-        if ((this.roundabout$hasGERooted() && !(isBossMob(this)))) {
+        if ((this.roundabout$hasGERooted() && !(rdbt$this() instanceof Player) && !(isBossMob(this)))) {
             cir.setReturnValue(0.0F);
             return;
         }
@@ -7481,17 +7664,53 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     private void roundabout$tickInfiniteSpin(CallbackInfo ci) {
         MobEffectInstance instance = this.getEffect(ModEffects.INFINITE_SPIN);
         if (instance != null) {
+            Vec3 pos = this.position().add(0,this.getEyeHeight()*0.6F,0);
+            this.level().addParticle(ModParticles.INFINITE_SPIN,
+                    pos.x+(Math.random()-0.5F),
+                    pos.y+(Math.random()-0.5F)*2,
+                    pos.z+(Math.random()-0.5F),
+                    (Math.random()-0.5F), (Math.random()-0.35F), (Math.random()-0.5F));
+
             if (this.tickCount % 10 == 0 && !this.roundabout$isDazed() && this.isAlive() && this.isAttackable() && !MainUtil.isBossMob(rdbt$this()) ) {
-                this.level().playSound(null,this.blockPosition(),ModSounds.VAMPIRE_CRUMBLE_EVENT,SoundSource.PLAYERS,0.3F,1F);
-                this.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.INFINITE_SPIN), (float)Math.min(Math.pow(1.4F, 1+instance.getAmplifier()*0.4F),20) );
-                this.addEffect(new MobEffectInstance(ModEffects.INFINITE_SPIN, instance.getDuration(), instance.getAmplifier() + 1));
+                if (this.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.INFINITE_SPIN), (float)Math.min(Math.pow(1.4F, 1+instance.getAmplifier()*0.4F),20))) {
+                    this.level().playSound(null, this.blockPosition(), ModSounds.VAMPIRE_CRUMBLE_EVENT, SoundSource.PLAYERS, 0.3F, 1F);
+                    this.addEffect(new MobEffectInstance(ModEffects.INFINITE_SPIN, instance.getDuration(), instance.getAmplifier() + 1));
+
+                    if (!rdbt$this().isAlive()) {
+                        if (!this.level().isClientSide()) {
+                            /// this unrenders the body
+                            S2CPacketUtil.shatterIce(this.getId());
+                        }
+                        Vec3 position = this.getPosition(1);
+                        Vec3 position2 = this.getEyePosition();
+                        Vec3 position3 = this.getEyePosition().subtract(this.getPosition(1)).multiply(new Vec3(0.5F,
+                                0.5F, 0.5F));
+
+                        MainUtil.sendParticlesIfPossible(this, level(), ModParticles.FIRE_CRUMBLE,
+                                position3.x, position3.y, position3.z,
+                                0, 0.2, 0.2, 0.2, 0.1);
+
+                        MainUtil.sendParticlesIfPossible(this, level(), ModParticles.DUST_CRUMBLE,
+                                position.x, position.y, position.z,
+                                0, 0.2, 0.5, 0.2, 0.5);
+                        MainUtil.sendParticlesIfPossible(this, level(), ModParticles.DUST_CRUMBLE,
+                                position2.x, position2.y, position2.z,
+                                0, 0.2, 0.5, 0.2, 0.2);
+                        MainUtil.sendParticlesIfPossible(this, level(), ModParticles.DUST_CRUMBLE,
+                                position3.x, position3.y, position3.z,
+                                0, 0.2, 0.5, 0.2, 0.2);
+
+                        MainUtil.sendParticlesIfPossible(this, level(), ModParticles.INFINITE_SPIN,
+                                position3.x, position3.y, position3.z,
+                                10, 0.6F, 0.6F, 0.6F, 0.8F);
+                    }
+                }
 
                 if (roundabout$spinLocation != null) {
                     if (rdbt$this().position().distanceTo(roundabout$spinLocation) > 10 && !PowerTypes.isExistentiallyElsewhere(rdbt$this()) ) {
                         rdbt$this().teleportTo(roundabout$spinLocation.x,roundabout$spinLocation.y,roundabout$spinLocation.z);
                         MainUtil.takeKnockbackWithY(rdbt$this(),0,0,1,0);
                         this.roundabout$setDazed((byte)2);
-                        /// TODO: PLAY INFINITE SPIN PARTICLES
                     }
                 }
             }

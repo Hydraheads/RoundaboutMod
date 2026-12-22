@@ -1,13 +1,13 @@
 package net.hydra.jojomod.entity.stand;
 
-import net.hydra.jojomod.Roundabout;
-import net.hydra.jojomod.access.IEntityAndData;
 import net.hydra.jojomod.access.IGravityEntity;
+import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.event.index.OffsetIndex;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.fates.powers.AbilityScapeBasis;
 import net.hydra.jojomod.mixin.WorldTickClient;
 import net.hydra.jojomod.mixin.WorldTickServer;
 import net.hydra.jojomod.util.MainUtil;
@@ -74,6 +74,9 @@ public class FollowingStandEntity extends StandEntity{
         if (getOffsetType() == OffsetIndex.BEHIND){
             return 0.2F;
         }
+        if (getOffsetType() == OffsetIndex.IN_FRONT){
+            return 1.07F;
+        }
         return this.entityData.get(DISTANCE_OUT);
     }
     public final void setSizePercent(float blocks) {
@@ -86,7 +89,7 @@ public class FollowingStandEntity extends StandEntity{
         this.entityData.set(IDLE_ROTATION, blocks);
     }
     public final float getIdleRotation() {
-        if (getOffsetType() == OffsetIndex.BEHIND){
+        if (getOffsetType() == OffsetIndex.BEHIND || getOffsetType() == OffsetIndex.IN_FRONT){
             return 0;
         }
         return this.entityData.get(IDLE_ROTATION);
@@ -105,6 +108,9 @@ public class FollowingStandEntity extends StandEntity{
         if (getOffsetType() == OffsetIndex.BENEATH_CARRY_IDLE) {
             return 1.85F;
         }
+        if (getOffsetType() == OffsetIndex.IN_FRONT) {
+            return 0.1F;
+        }
         return this.entityData.get(IDLE_Y_OFFSET);
     }
 
@@ -115,6 +121,9 @@ public class FollowingStandEntity extends StandEntity{
     public final int getAnchorPlaceAttack() {
         return this.entityData.get(ANCHOR_PLACE_ATTACK);
     }
+
+
+
 
     public final byte getOffsetType() {
         if (PowerTypes.hasHandsActive(getUser())){
@@ -282,6 +291,9 @@ public class FollowingStandEntity extends StandEntity{
         if (getOffsetType() == OffsetIndex.BEHIND){
             return 180;
         }
+        if (getOffsetType() == OffsetIndex.IN_FRONT){
+            return 55;
+        }
 
         return getAnchorPlace();}
 
@@ -395,6 +407,11 @@ public class FollowingStandEntity extends StandEntity{
     }
 
 
+
+    /**The data of stand leaning from player inputs, might go to the user itself at some point.*/
+    protected static final EntityDataAccessor<Byte> MOVE_FORWARD = SynchedEntityData.defineId(FollowingStandEntity.class,
+            EntityDataSerializers.BYTE);
+
     /**
      * Presently, this is how the stand knows to lean in any direction based on player movement.
      * Creates the illusion of floaty movement within the stand.
@@ -404,13 +421,6 @@ public class FollowingStandEntity extends StandEntity{
     public final void setMoveForward(Byte MF) {
         this.entityData.set(MOVE_FORWARD, MF);
     } //sets leaning direction
-
-
-
-    /**The data of stand leaning from player inputs, might go to the user itself at some point.*/
-    protected static final EntityDataAccessor<Byte> MOVE_FORWARD = SynchedEntityData.defineId(FollowingStandEntity.class,
-            EntityDataSerializers.BYTE);
-
 
 
 

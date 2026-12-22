@@ -288,4 +288,8 @@ public class GeneralPowers extends AbilityScapeBasis {
         return true;
     }
 
+    // for powers that send simple messages
+    public void serverQueried3() {
+    }
+
 }

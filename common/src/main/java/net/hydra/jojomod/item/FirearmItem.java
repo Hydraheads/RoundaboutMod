@@ -11,8 +11,7 @@ import net.hydra.jojomod.event.index.SoundIndex;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.sound.ModSounds;
-import net.hydra.jojomod.stand.powers.PowersGoldExperience;
-import net.hydra.jojomod.stand.powers.PowersWhitesnake;
+import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.event.powers.whitesnake.WhitesnakeControlInventory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -42,6 +41,7 @@ import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.UUID;
 
 public abstract class FirearmItem extends Item {
 
@@ -155,6 +155,21 @@ public abstract class FirearmItem extends Item {
         return player.isCreative() ? getMaxAmmo() : consumed;
     }
 
+    //use for situations where you cant even start reloading
+    private boolean canStartReload(Entity entity) {
+        if (entity instanceof StandUser) {
+            if (((StandUser) entity).roundabout$getStandPowers() instanceof PowersCatchTheRainbow PCR
+                    && !PCR.HasOffHand) {
+                return false;
+            }
+            if (((StandUser) entity).roundabout$getStandPowers() instanceof PowersGreenDay PGD
+                    && !PGD.HasOffHand) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     // reload start logic
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
@@ -162,18 +177,18 @@ public abstract class FirearmItem extends Item {
         if (!(itemStack.getItem() instanceof FirearmItem)) return InteractionResultHolder.fail(itemStack);
 
 
-        if ((isCrouchingOrSomething(player, itemStack) && hasAmmoInInventory(player) && getAmmo(itemStack) != getMaxAmmo()) || (isCrouchingOrSomething(player, itemStack) && player.isCreative())) {
+        if (canStartReload(player) && ((isCrouchingOrSomething(player, itemStack) && hasAmmoInInventory(player) && getAmmo(itemStack) != getMaxAmmo()) || (isCrouchingOrSomething(player, itemStack) && player.isCreative()))) {
             if (!isReloading(itemStack)) {
                 setReloading(itemStack, true);
-                player.getCooldowns().addCooldown(this, getReloadCooldown());
+                player.getCooldowns().addCooldown(this, getReloadCooldown(player));
                 player.stopUsingItem();
                 ((StandUser) player).roundabout$getStandPowers().playSoundsIfNearby(getReloadSound(), 10, false);
             }
             return InteractionResultHolder.consume(itemStack);
         } else {
-            if (isCrouchingOrSomething(player, itemStack) && getAmmo(itemStack) == getMaxAmmo()) {
+            if (canStartReload(player) && isCrouchingOrSomething(player, itemStack) && getAmmo(itemStack) == getMaxAmmo()) {
                 if (player instanceof ServerPlayer SP) SP.displayClientMessage(Component.translatable("text.roundabout.already_reloaded").withStyle(ChatFormatting.GRAY), true);
-            } else if (isCrouchingOrSomething(player, itemStack) && getAmmo(itemStack) != getMaxAmmo() && !hasAmmoInInventory(player)) {
+            } else if (canStartReload(player) && isCrouchingOrSomething(player, itemStack) && getAmmo(itemStack) != getMaxAmmo() && !hasAmmoInInventory(player)) {
                 if (player instanceof ServerPlayer SP) SP.displayClientMessage(Component.translatable("text.roundabout.no_more_usable_ammo").withStyle(ChatFormatting.GRAY), true);
             } else {
                 player.startUsingItem(hand);
@@ -231,6 +246,11 @@ public abstract class FirearmItem extends Item {
 
             LivingEntity shotSource = player;
             RoundaboutBulletEntity bullet = new RoundaboutBulletEntity(level, shotSource);
+
+            // for sexBullets
+            if (((StandUser) player).roundabout$getStandPowers() instanceof PowersSexPistols) {
+                bullet.isSexBulletShoot = true;
+            }
 
             // for whitesnake
             if (canWhitesnakeUse() && WhitesnakeControlInventory.isActive(player)
@@ -319,6 +339,23 @@ public abstract class FirearmItem extends Item {
     // muzzle flash for all guns
     protected void spawnMuzzleFlash(ServerLevel level, Vec3 position) { level.sendParticles(ModParticles.FLASH, position.x, position.y, position.z, 0, 255, 210, 17, 1.0); }
 
+    // for GE tree imbue
+    public int getTreeImbuedShots(ItemStack stack) {
+        return stack.hasTag() ? stack.getTag().getInt(TREE_IMBUED_SHOTS_TAG) : 0;
+    }
+
+    public boolean imbueChamberedBullet(ItemStack stack, UUID ownerId) {
+        int ammo = getAmmo(stack);
+        int currentImbued = getTreeImbuedShots(stack);
+        if (ammo <= 0 || isReloading(stack) || currentImbued >= ammo) {
+            return false;
+        }
+        CompoundTag tag = stack.getOrCreateTag();
+        tag.putInt(TREE_IMBUED_SHOTS_TAG, currentImbued + 1);
+        tag.putUUID(TREE_IMBUED_OWNER_TAG, ownerId);
+        return true;
+    }
+
     // getters and setters overrides
     @Override
     public int getUseDuration(ItemStack stack) { return 72000; }
@@ -337,7 +374,7 @@ public abstract class FirearmItem extends Item {
     // you NEED to override these, even if you don't need to use them
     public abstract int getMaxAmmo();
     public abstract Item getAmmoItem();
-    public abstract int getReloadCooldown();
+    public abstract int getReloadCooldown(Player player);
     public abstract byte getReloadSound();
 
     public abstract int getFireCooldown();

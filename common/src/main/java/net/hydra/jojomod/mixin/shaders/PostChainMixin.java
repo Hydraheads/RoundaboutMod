@@ -1,6 +1,7 @@
 package net.hydra.jojomod.mixin.shaders;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.hydra.jojomod.Roundabout;
@@ -10,6 +11,7 @@ import net.zetalasis.client.shader.IPostChainAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.renderer.PostPass;
+import net.zetalasis.client.shader.RPostShaderRegistry;
 import net.zetalasis.client.shader.TimestopShaderManager;
 import org.joml.*;
 import org.spongepowered.asm.mixin.Final;
@@ -116,6 +118,16 @@ public abstract class PostChainMixin implements IPostChainAccessor {
         if (name.equals("timestop"))
         {
             cir.setReturnValue(TimestopShaderManager.TIMESTOP_DEPTH_BUFFER);
+            cir.cancel();
+        }
+        if (name.equals("ataxia_sky"))
+        {
+            if (RPostShaderRegistry.ATAXIA_SKY_BUFFER == null) {
+                RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+                RPostShaderRegistry.ATAXIA_SKY_BUFFER = new TextureTarget(
+                        Math.max(1, main.width), Math.max(1, main.height), false, Minecraft.ON_OSX);
+            }
+            cir.setReturnValue(RPostShaderRegistry.ATAXIA_SKY_BUFFER);
             cir.cancel();
         }
     }

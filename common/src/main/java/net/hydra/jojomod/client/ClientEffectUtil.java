@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import net.hydra.jojomod.access.ITrailedEntity;
 import net.hydra.jojomod.event.TerrainFragments;
 import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.util.config.ConfigManager;
@@ -18,10 +19,12 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.RenderShape;
@@ -32,9 +35,43 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.*;
 
+import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 public class ClientEffectUtil {
+    public static final List<TrailRenderer.LingeringTrail> lingeringTrails = new ArrayList<>();
+
+    public static void renderLine(PoseStack poseStack,
+                                  MultiBufferSource buffer,
+                                  Camera camera,
+                                  Vector3f color, float alpha, Vec3 start, Vec3 end) {
+
+        Vec3 cameraPos = camera.getPosition();
+
+        poseStack.pushPose();
+
+        poseStack.translate(
+                -cameraPos.x,
+                -cameraPos.y,
+                -cameraPos.z
+        );
+
+        VertexConsumer vertexConsumer =
+                buffer.getBuffer(RenderType.lines());
+
+
+        Matrix4f $$15 = poseStack.last().pose();
+        Matrix3f $$16 = poseStack.last().normal();
+
+
+        vertexConsumer.vertex($$15, (float)start.x(), (float)start.y(), (float)start.z()).color(color.x, color.y, color.z, alpha).normal($$16, 1.0F, 0.0F, 0.0F).endVertex();
+        vertexConsumer.vertex($$15, (float)end.x(), (float)end.y(), (float)end.z()).color(color.x, color.y, color.z, alpha).normal($$16, 1.0F, 0.0F, 0.0F).endVertex();
+
+        poseStack.popPose();
+
+    }
+
     public static void spawnTerrainFragment(LocalPlayer player) {
         if (ConfigManager.getClientConfig() != null && ConfigManager.getClientConfig().generalSettings != null &&
                 !ConfigManager.getClientConfig().generalSettings.timeEraseBlocks){
@@ -152,7 +189,7 @@ public class ClientEffectUtil {
         );
 
         // Make the lines thicker
-        //RenderSystem.lineWidth(4.0F);
+        RenderSystem.lineWidth(5F);
 
         VertexConsumer vertexConsumer =
                 buffer.getBuffer(RenderType.lines());
@@ -227,10 +264,11 @@ public class ClientEffectUtil {
             PoseStack poseStack,
             MultiBufferSource buffer,
             Camera camera,
-            List<BlockPos> blockPositions,
+            BlockPos pos1,
+            BlockPos pos2,
             float r, float g, float b, float a
     ) {
-        if (blockPositions == null || blockPositions.isEmpty()) return;
+        if (pos1 == null || pos2 == null) return;
 
         Vec3 cameraPos = camera.getPosition();
         poseStack.pushPose();
@@ -246,53 +284,55 @@ public class ClientEffectUtil {
         BufferBuilder bufferBuilder = tesselator.getBuilder();
         bufferBuilder.begin(VertexFormat.Mode.DEBUG_LINES, DefaultVertexFormat.POSITION_COLOR);
 
-        for (BlockPos pos : blockPositions) {
-            float x0 = pos.getX();
-            float y0 = pos.getY();
-            float z0 = pos.getZ();
-            float x1 = x0 + 1.0F;
-            float y1 = y0 + 1.0F;
-            float z1 = z0 + 1.0F;
+        boolean pos1IsMinX = pos1.getX() < pos2.getX();
+        boolean pos1IsMinY = pos1.getY() < pos2.getY();
+        boolean pos1IsMinZ = pos1.getZ() < pos2.getZ();
 
-            // Bottom 4 edges
-            bufferBuilder.vertex(matrix, x0, y0, z0).color(r, g, b, a).endVertex();
-            bufferBuilder.vertex(matrix, x1, y0, z0).color(r, g, b, a).endVertex();
+        float x0 = (pos1IsMinX ? pos1 : pos2).getX();
+        float y0 = (pos1IsMinY ? pos1 : pos2).getY();
+        float z0 = (pos1IsMinZ ? pos1 : pos2).getZ();
+        float x1 = (!pos1IsMinX ? pos1 : pos2).getX() + 1.0F;
+        float y1 = (!pos1IsMinY ? pos1 : pos2).getY() + 1.0F;
+        float z1 = (!pos1IsMinZ ? pos1 : pos2).getZ() + 1.0F;
 
-            bufferBuilder.vertex(matrix, x1, y0, z0).color(r, g, b, a).endVertex();
-            bufferBuilder.vertex(matrix, x1, y0, z1).color(r, g, b, a).endVertex();
+        // Bottom 4 edges
+        bufferBuilder.vertex(matrix, x0, y0, z0).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x1, y0, z0).color(r, g, b, a).endVertex();
 
-            bufferBuilder.vertex(matrix, x1, y0, z1).color(r, g, b, a).endVertex();
-            bufferBuilder.vertex(matrix, x0, y0, z1).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x1, y0, z0).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x1, y0, z1).color(r, g, b, a).endVertex();
 
-            bufferBuilder.vertex(matrix, x0, y0, z1).color(r, g, b, a).endVertex();
-            bufferBuilder.vertex(matrix, x0, y0, z0).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x1, y0, z1).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x0, y0, z1).color(r, g, b, a).endVertex();
 
-            // Top 4 edges
-            bufferBuilder.vertex(matrix, x0, y1, z0).color(r, g, b, a).endVertex();
-            bufferBuilder.vertex(matrix, x1, y1, z0).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x0, y0, z1).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x0, y0, z0).color(r, g, b, a).endVertex();
 
-            bufferBuilder.vertex(matrix, x1, y1, z0).color(r, g, b, a).endVertex();
-            bufferBuilder.vertex(matrix, x1, y1, z1).color(r, g, b, a).endVertex();
+        // Top 4 edges
+        bufferBuilder.vertex(matrix, x0, y1, z0).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x1, y1, z0).color(r, g, b, a).endVertex();
 
-            bufferBuilder.vertex(matrix, x1, y1, z1).color(r, g, b, a).endVertex();
-            bufferBuilder.vertex(matrix, x0, y1, z1).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x1, y1, z0).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x1, y1, z1).color(r, g, b, a).endVertex();
 
-            bufferBuilder.vertex(matrix, x0, y1, z1).color(r, g, b, a).endVertex();
-            bufferBuilder.vertex(matrix, x0, y1, z0).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x1, y1, z1).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x0, y1, z1).color(r, g, b, a).endVertex();
 
-            // Vertical 4 edges
-            bufferBuilder.vertex(matrix, x0, y0, z0).color(r, g, b, a).endVertex();
-            bufferBuilder.vertex(matrix, x0, y1, z0).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x0, y1, z1).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x0, y1, z0).color(r, g, b, a).endVertex();
 
-            bufferBuilder.vertex(matrix, x1, y0, z0).color(r, g, b, a).endVertex();
-            bufferBuilder.vertex(matrix, x1, y1, z0).color(r, g, b, a).endVertex();
+        // Vertical 4 edges
+        bufferBuilder.vertex(matrix, x0, y0, z0).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x0, y1, z0).color(r, g, b, a).endVertex();
 
-            bufferBuilder.vertex(matrix, x1, y0, z1).color(r, g, b, a).endVertex();
-            bufferBuilder.vertex(matrix, x1, y1, z1).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x1, y0, z0).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x1, y1, z0).color(r, g, b, a).endVertex();
 
-            bufferBuilder.vertex(matrix, x0, y0, z1).color(r, g, b, a).endVertex();
-            bufferBuilder.vertex(matrix, x0, y1, z1).color(r, g, b, a).endVertex();
-        }
+        bufferBuilder.vertex(matrix, x1, y0, z1).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x1, y1, z1).color(r, g, b, a).endVertex();
+
+        bufferBuilder.vertex(matrix, x0, y0, z1).color(r, g, b, a).endVertex();
+        bufferBuilder.vertex(matrix, x0, y1, z1).color(r, g, b, a).endVertex();
 
         tesselator.end();
 
@@ -300,5 +340,56 @@ public class ClientEffectUtil {
         RenderSystem.lineWidth(1.0F);
         RenderSystem.enableDepthTest();
         poseStack.popPose();
+    }
+
+    public static void detachTrail(Entity entity, List<Vec3> points, int maxAge) {
+        if (entity instanceof ITrailedEntity trailed && !trailed.roundabout$shouldRecordTrail()) return;
+        if (points == null || points.size() < 2 || maxAge <= 0) return;
+        int light = LevelRenderer.getLightColor(entity.level(), entity.blockPosition());
+        TrailRenderer.Settings settings = TrailRenderer.getSettingsFor(entity);
+        lingeringTrails.add(new TrailRenderer.LingeringTrail(new ArrayList<>(points), settings, light, maxAge));
+    }
+
+    public static void updateLingeringTrails() {
+        if (lingeringTrails.isEmpty()) return;
+
+        Iterator<TrailRenderer.LingeringTrail> it = lingeringTrails.iterator();
+        while (it.hasNext()) {
+            TrailRenderer.LingeringTrail trail = it.next();
+            if (!trail.points.isEmpty()) {
+                trail.points.remove(0);
+            }
+            if (trail.points.size() < 2) {
+                it.remove();
+            }
+        }
+    }
+
+    public static void renderLingeringTrails(
+            PoseStack poseStack,
+            MultiBufferSource buffer,
+            Camera camera,
+            float partialTick
+    ) {
+        if (lingeringTrails.isEmpty()) return;
+
+        Vec3 cameraPos = camera.getPosition();
+        for (TrailRenderer.LingeringTrail trail : lingeringTrails) {
+            poseStack.pushPose();
+            TrailRenderer.drawTrailRaw(
+                    cameraPos,
+                    trail.points,
+                    poseStack.last(),
+                    trail.packedLight,
+                    0.0f,
+                    trail.settings,
+                    buffer
+            );
+            poseStack.popPose();
+        }
+
+        if (buffer instanceof MultiBufferSource.BufferSource bufferSource) {
+            bufferSource.endBatch(ModRenderTypes.TRAIL_RENDER_TYPE);
+        }
     }
 }

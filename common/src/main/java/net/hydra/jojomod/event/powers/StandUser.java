@@ -40,6 +40,8 @@ public interface StandUser {
     boolean roundabout$getUniqueStandModeToggle();
     void roundabout$setStuckSpeedMulti(Vec3 vec);
     void roundabout$setUniqueStandModeToggle(boolean mode);
+    boolean roundabout$getSpinFlattenToggle();
+    void roundabout$setSpinFlattenToggle(boolean mode);
     boolean roundabout$skipFriction();
     void rdbt$onSyncedDataUpdated2(EntityDataAccessor<?> $$0);
     void rdbt$refreshStand();
@@ -54,6 +56,8 @@ public interface StandUser {
     void roundabout$updateStandOutPosition(FollowingStandEntity passenger);
     void roundabout$setHeat(int e);
     int roundabout$getHeat();
+    int roundabout$getPressure();
+    void roundabout$setPressure(int pressure);
     void roundabout$setExplosionInflation(int e);
     int roundabout$getExplosionInflation();
 
@@ -324,6 +328,10 @@ public interface StandUser {
     int roundabout$getMaxGasolineTime();
     int roundabout$getMaxBucketGasolineTime();
 
+    int roundabout$getBananaSlipCooldown();
+    void roundabout$setBananaSlipCooldown(int slipCooldown);
+    boolean roundabout$isOnBananaSlipCooldown();
+
     void roundabout$setIdleTime(int roundaboutIdleTime);
     void roundabout$setLocacacaCurse(byte locacacaCurse);
     byte roundabout$getLocacacaCurse();
@@ -457,4 +465,7 @@ public interface StandUser {
     void roundabout$setIsRainWalking(boolean bool);
 
     void roundabout$setInfiniteSpinPoint(Vec3 v);
+
+    void roundabout$setPilotAsPlayer(StandEntity standEntity);
+    void roundabout$getDummyPlayer();
 }

@@ -18,6 +18,8 @@ import net.hydra.jojomod.menu.GamblingGame;
 import net.hydra.jojomod.menu.GamblingTableMenu;
 import net.hydra.jojomod.powers.power_types.PunchingGeneralPowers;
 import net.hydra.jojomod.sound.ModSounds;
+import net.hydra.jojomod.stand.powers.PowersBadCompany;
+import net.hydra.jojomod.stand.powers.PowersD4C;
 import net.hydra.jojomod.stand.powers.PowersKingCrimson;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
@@ -91,6 +93,7 @@ public class ClientToServerPackets {
             HairColor("hair_color"),
             NailColor("nail_color"),
             WarHammer("war_hammer"),
+            D4CTaskDefine("d4c_task_define"),
             FinishSucking("finish_sucking"),
             CancelSucking("cancel_sucking"),
             HandshakeCooldowns("handshake_cooldowns"),
@@ -102,6 +105,7 @@ public class ClientToServerPackets {
             GunRecoil("gun_recoil"),
             ZombieMinionTactic("zombie_minion_tactics"),
             DimensionHopD4C("thread_hop_d4c_request_dimension_hop"),
+            BadCompanyFormation("bad_company_formation"),
             GamblingAction( "gambling_action ");
 
             public final String value;
@@ -290,6 +294,18 @@ public class ClientToServerPackets {
                         int d = (int) vargs[2];
                         int e = (int) vargs[3];
                         powers.roundabout$tryIntPowerP(b, true, c, d, e);
+                    });
+                }
+                /**D4C Task Recieve Packet**/
+                if (message.equals(MESSAGES.D4CTaskDefine.value)) {
+                    server.execute(() -> {
+                        BlockPos a = (BlockPos) vargs[0];
+                        BlockPos b = (BlockPos) vargs[1];
+                        byte c = (byte) vargs[2];
+                        if (((StandUser) sender).roundabout$getStandPowers() instanceof
+                                PowersD4C pd4) {
+                            pd4.receiveTaskFromServer(a,b,c);
+                        }
                     });
                 }
 
@@ -677,10 +693,17 @@ public class ClientToServerPackets {
                     InteractionHand hand = sender.getUsedItemHand();
                     if (itemStack.getItem() instanceof FirearmItem) {
                         ((FirearmItem) itemStack.getItem()).fireBullet(level, sender, hand);
+                    } else if (itemStack.getItem() instanceof SteelBallItem steelBall) {
+                        steelBall.throwSteelBall(level, sender, hand);
                     }
                 }
                 if (message.equals(MESSAGES.WhitesnakeDisguise.value)) {
                     WhitesnakeDisguiseService.request(sender, (String) vargs[0]);
+                }
+                if (message.equals(MESSAGES.BadCompanyFormation.value)) {
+                    if (((StandUser)sender).roundabout$getStandPowers() instanceof PowersBadCompany PBC) {
+                        PBC.formationActivateServer((String) vargs[0]);
+                    }
                 }
                 if (message.equals(MESSAGES.WhitesnakeGunReload.value)) {
                     WhitesnakeControlInventory.reload(sender);

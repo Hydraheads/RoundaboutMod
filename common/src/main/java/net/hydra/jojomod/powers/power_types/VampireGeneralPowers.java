@@ -252,7 +252,7 @@ public class VampireGeneralPowers extends PunchingGeneralPowers {
                         || sauce.is(ModDamageTypes.STAND_BRAWL)) && sauce.getDirectEntity() instanceof LivingEntity LE2
                         && !hasMR)){
                     if (!HeatUtil.isLegsFrozen(LE)) {
-                        HeatUtil.addHeat(LE, -5 + (-1*getFreezeLevel()));
+                        HeatUtil.addHeat(LE, -2 + (-1*getFreezeLevel()));
                     }
                 } else if (sauce.is(ModDamageTypes.STAND_RUSH) && sauce.getDirectEntity() instanceof LivingEntity LE2
                 && !hasMR){
@@ -552,6 +552,11 @@ public class VampireGeneralPowers extends PunchingGeneralPowers {
                         setAttackTimeDuring(-10);
                         xTryPower(POWER_SPIKE_HIT, false);
                         tryPowerPacket(POWER_SPIKE_HIT);
+                    }
+                    if (attackTimeDuring >=0){
+                        if (getComboAmt() > 0) {
+                            setComboExpireTicks(110);
+                        }
                     }
                 } else if (getActivePower() == POWER_HAIR_GRAB) {
                     if (attackTimeDuring > 10) {
@@ -925,7 +930,7 @@ public class VampireGeneralPowers extends PunchingGeneralPowers {
     public float getBrawlPunchStrength(Entity entity){
         if (self instanceof Player pl && ((IFatePlayer)pl).rdbt$getFatePowers() instanceof VampireFate vp) {
             if (this.getReducedDamage(entity)){
-                return playerDmgMult(0.77F * (1+ (vp.getVampireData().strengthLevel * 0.05F)));
+                return playerDmgMult(0.7F * (1+ (vp.getVampireData().strengthLevel * 0.04F)));
             } else {
                 return mobDmgMult(2.6F * (1+ (vp.getVampireData().strengthLevel * 0.1F)));
             }
@@ -1104,7 +1109,7 @@ public class VampireGeneralPowers extends PunchingGeneralPowers {
             return !this.getSelf().onGround()
                     && !self.isInWater()
                     && (this.fallTime > 7)
-                    && (this.airTime > (ClientNetworking.getAppropriateConfig().experimentalSettings.vampireStompNerfs ? ClientNetworking.getAppropriateConfig().experimentalSettings.vampireStompAirtime : 6) );
+                    && (this.airTime > 6);
         }
         return false;
     }
@@ -1113,13 +1118,21 @@ public class VampireGeneralPowers extends PunchingGeneralPowers {
     public void renderAttackHud(GuiGraphics context, Player playerEntity,
                                 int scaledWidth, int scaledHeight, int ticks, int vehicleHeartCount,
                                 float flashAlpha, float otherFlashAlpha) {
-        super.renderAttackHud(context,playerEntity,scaledWidth,scaledHeight,ticks,vehicleHeartCount,flashAlpha,otherFlashAlpha);
-        boolean powerOn = PowerTypes.hasPowerActive(playerEntity);
         int j = scaledHeight / 2 - 7 - 4;
         int k = scaledWidth / 2 - 8;
+        if (getActivePower() == POWER_SPIKE && attackTimeDuring > 0){
+            if (canHitSomeone()){
+                context.blit(StandIcons.JOJO_ICONS, k, j, 193, 6, 15, 6);
+            }
+            hasRendered = true;
+            return;
+        }
+        super.renderAttackHud(context,playerEntity,scaledWidth,scaledHeight,ticks,vehicleHeartCount,flashAlpha,otherFlashAlpha);
+        boolean powerOn = PowerTypes.hasPowerActive(playerEntity);
 
         float attackTimeDuring = getAttackTimeDuring();
         if (powerOn && !hasRendered) {
+
         Entity TE2 = getTargetEntity(playerEntity, 5, getBrawlPunchAngle());
             if ((getActivePower() == NONE || attackTimeDuring <= -1) &&
                     TE2 != null && TE2.isAlive()) {
@@ -1342,7 +1355,11 @@ public class VampireGeneralPowers extends PunchingGeneralPowers {
                             setDazed(LE,(byte) 4);
                         }
                         if (HeatUtil.getHeat(entity) > -97 || !(entity instanceof Player)){
-                            HeatUtil.addHeat(entity,-24 + (-4*getFreezeLevel()));
+                            if (getReducedDamage(entity)){
+                                HeatUtil.addHeat(entity,-24 + (-4*getFreezeLevel()));
+                            } else {
+                                HeatUtil.addHeat(entity,-24 + (-2*getFreezeLevel()));
+                            }
                         }
                         playSoundIfPossible(self.level(),null, this.self.blockPosition(), getBrawlPunchSound(), SoundSource.PLAYERS, 1F, (float) (1.1f + Math.random() * 0.1f));
                         //self.level().playSound(null, self.getX(), self.getY(), self.getZ(), ModSounds.HIT_1_SOUND_EVENT, SoundSource.PLAYERS, 1F, 1.4F+(float)(Math.random()*0.1));
@@ -1479,9 +1496,9 @@ public class VampireGeneralPowers extends PunchingGeneralPowers {
     public float getSpikeStrength(Entity entity){
         if (self instanceof Player pl && ((IFatePlayer)pl).rdbt$getFatePowers() instanceof VampireFate vp) {
             if (this.getReducedDamage(entity)){
-                return playerDmgMult(2.7F * (1+ (vp.getVampireData().strengthLevel * 0.1F)));
+                return playerDmgMult(3.0F * (1+ (vp.getVampireData().strengthLevel * 0.1F)));
             } else {
-                return mobDmgMult(3.4F * (1+ (vp.getVampireData().strengthLevel * 0.1F)));
+                return mobDmgMult(3.5F * (1+ (vp.getVampireData().strengthLevel * 0.1F)));
             }
         } else {
             return super.getBrawlPunchStrength(entity);
@@ -1499,6 +1516,21 @@ public class VampireGeneralPowers extends PunchingGeneralPowers {
         }
     }
 
+    public boolean canHitSomeone(){
+        List<Entity> hitbox = StandGrabHitbox(self,DamageHandler.genHitbox(self, self.getX(), self.getY(),
+                self.getZ(), 5, 5, 5), 5, 360,true);
+        if (hitbox != null) {
+            boolean combo = false;
+            for (Entity value : hitbox) {
+                if (!value.isInvulnerable() && value.isAlive() && value.getUUID() != self.getUUID() && (MainUtil.isStandPickable(value) || value instanceof StandEntity)) {
+                    if (!(value instanceof StandEntity SE1 && SE1.getUser() != null && SE1.getUser().is(self))) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
     public void spikeHit(){
         setAttackTimeDuring(-10);
         if (!self.level().isClientSide()){
@@ -1508,7 +1540,7 @@ public class VampireGeneralPowers extends PunchingGeneralPowers {
             MainUtil.playPop(self);
             playSoundIfPossible(self.level(),null, this.self.blockPosition(), ModSounds.EXTEND_SPIKES_EVENT, SoundSource.PLAYERS, 1F, (float) (1.05f + Math.random() * 0.05f));
             List<Entity> hitbox = StandGrabHitbox(self,DamageHandler.genHitbox(self, self.getX(), self.getY(),
-                    self.getZ(), 4, 4, 4), 4, 360,true);
+                    self.getZ(), 5, 5, 5), 5, 360,true);
             if (hitbox != null) {
                 boolean combo = false;
                 for (Entity value : hitbox) {
@@ -1612,9 +1644,7 @@ public class VampireGeneralPowers extends PunchingGeneralPowers {
             Vec3 lower = self.getDeltaMovement();
             self.setDeltaMovement(lower.x(),-1.8,lower.z());
         }
-        if (ClientNetworking.getAppropriateConfig() .experimentalSettings.vampireStompNerfs) {
-            this.setCooldown(PowerIndex.GENERAL_1,ClientNetworking.getAppropriateConfig().vampireSettings.diveAttackCooldown);
-        }
+        this.setCooldown(PowerIndex.GENERAL_1,ClientNetworking.getAppropriateConfig().vampireSettings.diveAttackCooldown);
     }
 
     public void doSuckHit(){

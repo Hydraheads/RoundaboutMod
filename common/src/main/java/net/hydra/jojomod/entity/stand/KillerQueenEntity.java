@@ -4,6 +4,7 @@ import net.hydra.jojomod.access.IGravityEntity;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.event.index.OffsetIndex;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.stand.powers.PowersKillerQueen;
 import net.hydra.jojomod.util.config.ClientConfig;
 import net.hydra.jojomod.util.gravity.RotationUtil;
@@ -85,7 +86,7 @@ public class KillerQueenEntity extends FollowingStandEntity {
             SAMURAI = 23,
             SPIRIT = 24,
             BETA = 25,
-            WEAKNESS = 26;
+            SNOWY = 26;
 
     public final AnimationState lid_open = new AnimationState();
     public final AnimationState hideFists = new AnimationState();
@@ -158,10 +159,8 @@ public class KillerQueenEntity extends FollowingStandEntity {
                 hideExtra.startIfStopped(tickCount);
             }
 
-
-
             if (getBubbleShieldActive()) {
-                bubbleSpin.startIfStopped(tickCount);
+                bubbleSpin.animateWhen(!((TimeStop) this.level()).inTimeStopRange(this), tickCount);
                 lid_open.startIfStopped(tickCount);
                 hideBubble.stop();
             } else {

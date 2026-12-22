@@ -10,21 +10,15 @@ import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.access.IPlayerModel;
 import net.hydra.jojomod.access.IPlayerRenderer;
 import net.hydra.jojomod.client.ClientUtil;
+import net.hydra.jojomod.client.GoldenRatioClient;
 import net.hydra.jojomod.client.ModStrayModels;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.models.PsuedoHierarchicalModel;
 import net.hydra.jojomod.client.models.layers.animations.TuskAnimations;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.StandUser;
-import net.hydra.jojomod.item.BerettaPistolItem;
-import net.hydra.jojomod.item.ColtRevolverItem;
-import net.hydra.jojomod.item.SnubnoseRevolverItem;
-import net.hydra.jojomod.item.TommyGunItem;
-import net.hydra.jojomod.stand.powers.Powers20thCenturyBoy;
-import net.hydra.jojomod.stand.powers.PowersMandom;
-import net.hydra.jojomod.stand.powers.PowersTusk;
-import net.hydra.jojomod.stand.powers.PowersWhiteAlbum;
-import net.hydra.jojomod.stand.powers.PowersOasis;
+import net.hydra.jojomod.item.*;
+import net.hydra.jojomod.stand.powers.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.client.model.HumanoidModel;
@@ -162,6 +156,12 @@ public class FirstPersonArmsSlimModel<T extends Entity> extends PsuedoHierarchic
                     this.animate(ipe.roundabout$getItemAnimation(), Poses.SNUBNOSE_AIM_LEFT.ad, partialTicks, 1f);
                     this.animate(ipe.roundabout$getItemAnimationActive(), Poses.SNUBNOSE_RECOIL_LEFT.ad, partialTicks, 1f);
                 }
+            } else if (player.getUseItem().getItem() instanceof SteelBallItem) {
+                if (mainHandRight) {
+                    this.animate(ipe.roundabout$getItemAnimation(), Poses.STEEL_BALL_AIM.ad, partialTicks, 1f);
+                } else {
+                    this.animate(ipe.roundabout$getItemAnimation(), Poses.STEEL_BALL_AIM_LEFT.ad, partialTicks, 1f);
+                }
             }
             EntityRenderDispatcher $$7 = Minecraft.getInstance().getEntityRenderDispatcher();
             EntityRenderer<? super T> P = $$7.getRenderer(player);
@@ -184,6 +184,24 @@ public class FirstPersonArmsSlimModel<T extends Entity> extends PsuedoHierarchic
 
                 boolean renderLeft = true;
                 boolean renderRight = true;
+
+
+                if (standUser.roundabout$getStandPowers() instanceof PowersCatchTheRainbow PCR) {
+                    if (mainHandRight) {
+                        renderLeft = PCR.HasOffHand;
+                    } else {
+                        renderRight = PCR.HasOffHand;
+                    }
+                }
+                if (standUser.roundabout$getStandPowers() instanceof PowersGreenDay PGD) {
+                    if (mainHandRight) {
+                        renderRight = PGD.HasMainArm;
+                        renderLeft = PGD.HasOffHand;
+                    } else {
+                        renderRight = PGD.HasOffHand;
+                        renderLeft = PGD.HasMainArm;
+                    }
+                }
 
                 if (standUser.roundabout$getStandPowers() instanceof PowersTusk PT && PowerTypes.isUsingStand(player) && !player.isUsingItem()) {
                     if (!PT.renderBothArms()) {
@@ -223,6 +241,10 @@ public class FirstPersonArmsSlimModel<T extends Entity> extends PsuedoHierarchic
                     }
                     consumer = bufferSource.getBuffer(tl);
 
+                }
+                if (player.getUseItem().getItem() instanceof SteelBallItem) {
+                    renderRight = mainHandRight;
+                    renderLeft = !mainHandRight;
                 }
 
 
@@ -370,6 +392,27 @@ public class FirstPersonArmsSlimModel<T extends Entity> extends PsuedoHierarchic
                             ModStrayModels.TUSK_NAIL.firstPersonTuskNail(player, partialTicks, poseStack, bufferSource, light, 5,rh ? 5 : 10);
                         }
 
+                        poseStack.popPose();
+                    }
+                }
+
+                // spin golden ratio on hand renderer
+                if (player.getUseItem().getItem() instanceof SteelBallItem && GoldenRatioClient.shouldRenderHand()) {
+                    boolean slim = rightSleeve != null && ((IPlayerModel) plm).roundabout$getSlim();
+                    if (renderRight) {
+                        poseStack.pushPose();
+                        this.transform.translateAndRotate(poseStack);
+                        this.rform.translateAndRotate(poseStack);
+                        this.right_arm.translateAndRotate(poseStack);
+                        GoldenRatioClient.renderOnArm(player, poseStack, bufferSource, partialTicks, true, slim);
+                        poseStack.popPose();
+                    }
+                    if (renderLeft) {
+                        poseStack.pushPose();
+                        this.transform.translateAndRotate(poseStack);
+                        this.lform.translateAndRotate(poseStack);
+                        this.left_arm.translateAndRotate(poseStack);
+                        GoldenRatioClient.renderOnArm(player, poseStack, bufferSource, partialTicks, false, slim);
                         poseStack.popPose();
                     }
                 }

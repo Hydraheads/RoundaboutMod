@@ -326,6 +326,16 @@ public class TWAndSPSharedPowers extends BlockGrabPreset{
         $$0.putBoolean("isRenderingArms",isRenderingArms);
     }
     @Override
+    public void readAdditionalSaveData(CompoundTag $$0) {
+        super.readAdditionalSaveData($$0);
+        if ($$0.contains("hasArmsOut")) {
+            hasArmsOut = $$0.getBoolean("hasArmsOut");
+        }
+        if ($$0.contains("isRenderingArms")) {
+            isRenderingArms = $$0.getBoolean("isRenderingArms");
+        }
+    }
+    @Override
     public boolean canUseMiningStand() {
         return super.canUseMiningStand();
     }
@@ -343,16 +353,6 @@ public class TWAndSPSharedPowers extends BlockGrabPreset{
         handTicks = 0;
         isRenderingArms = false;
         saveDiscAndSync();
-    }
-    @Override
-    public void readAdditionalSaveData(CompoundTag $$0) {
-        super.readAdditionalSaveData($$0);
-        if ($$0.contains("hasArmsOut")) {
-            hasArmsOut = $$0.getBoolean("hasArmsOut");
-        }
-        if ($$0.contains("isRenderingArms")) {
-            isRenderingArms = $$0.getBoolean("isRenderingArms");
-        }
     }
     public void tryPhaseItemGrab(StandEntity stand, AABB bb1, AABB bb2){
         bb1 = bb1.inflate(1.6F);

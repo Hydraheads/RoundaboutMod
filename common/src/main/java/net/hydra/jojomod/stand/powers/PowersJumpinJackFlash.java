@@ -63,9 +63,6 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
     public static final byte POWER_FIRE_ITEM = PowerIndex.POWER_4_EXTRA;
 
     public static final byte POWER_FIRE_BURST_3 = 74;
-    public static final byte POWER_FIRE_BURST_4 = 75;
-    public static final byte POWER_FIRE_BURST_5 = 76;
-    public static final byte POWER_FIRE_BURST_6 = 77;
     public static final byte POWER_FIRE_CONE = 78;
     public static final byte POWER_SHOOT_WINDUP_ANIMATION = 81;
     public static final byte POWER_SHOOT_LOOP_ANIMATION = 82;
@@ -75,7 +72,7 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
     private static final byte POWER_LOAD_SPIT = 85;
     private static final byte POWER_STOP_LOAD_SPIT = 86;
     private static final int SPIT_CAPACITY = 16;
-    private static final int SPIT_LOAD_INTERVAL = 20;
+    private static final int SPIT_LOAD_INTERVAL = 8;
     private boolean skillTwoDown;
     private boolean spitLoadInput;
     private int nextLoadSignal;
@@ -85,19 +82,14 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
     private static final int MAX_LOADED_AMMO = 64;
 
 
-    private static final int BURST_READY_TICKS = 8;
-    private static final int BURST_4_TICKS = 20;
-    private static final int BURST_5_TICKS = 32;
-    private static final int BURST_6_TICKS = 44;
-    private static final int CONE_READY_TICKS = 50;
+    private static final int FULL_CHARGE_TICKS = 50;
+    private static final int VOLLEY_READY_TICKS = FULL_CHARGE_TICKS / 2;
+    private static final int VOLLEY_SIZE = 3;
 
     private static final int SINGLE_SHOT_COOLDOWN_TICKS = 5;
-    private static final int MULTI_SHOT_COOLDOWN_TICKS = 2;
     private static final int SHOTGUN_COOLDOWN_TICKS = 50;
 
     private static final float PROJECTILE_SPEED = 3.0F;
-    private static final float BURST_SPREAD = 0.35F;
-    private static final float CONE_SPREAD = 5.0F;
 
     private static final double LAUNCHER_RECOIL_MAX_HORIZONTAL = 1.2D;
     private static final double LAUNCHER_RECOIL_MAX_VERTICAL = 0.8D;
@@ -131,6 +123,8 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
     private boolean jjf$spinAttackHeld = false;
     private int jjf$spinStartTick;
 
+    private int showAmmoUntil;
+    private boolean unloadOwnsUse;
     private boolean jjf$skill4WasDown = false;
     private boolean jjf$armsMode = false;
 
@@ -142,7 +136,10 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
     private boolean jjf$shotgunThisClick = false;
     private boolean jjf$navigationSwingThisClick = false;
 
-    private boolean jjf$fireRightSide = true;
+    private int launcherChargeStartTick;
+    private int volleyShotsRemaining;
+    private long nextVolleyShot;
+    private ItemStack volleyAmmo = ItemStack.EMPTY;
 
     @Override
     public boolean hasHandsOut() {
@@ -459,6 +456,9 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
     public void tickPower() {
         super.tickPower();
         jjf$tickMobAI();
+        if (volleyShotsRemaining > 0 && !getSelf().level().isClientSide() && getSelf() instanceof Player player) {
+            tickLauncherVolley(player);
+        }
         JumpinJackFlashEntity loadingStand = activeStand();
         if (loadingStand != null && loadingStand.isLoadingSpit()) {
             Vec3 motion = getSelf().getDeltaMovement();
@@ -472,6 +472,7 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
                 && getSelf() instanceof Player player) {
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft.player != null && minecraft.player.getId() == player.getId()) {
+                if (!minecraft.options.keyUse.isDown()) unloadOwnsUse = false;
                 if (!minecraft.options.keyAttack.isDown()) {
                     jjf$attackWasDown = false;
                     jjf$attackHoldTicks = 0;
@@ -659,6 +660,7 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
                 }
                 if (!down) spitLoadInput = false;
             } else if (getSelf().tickCount >= nextLoadSignal) {
+                showAmmoUntil = getSelf().tickCount + 30;
                 tryPowerPacket(POWER_LOAD_SPIT);
                 nextLoadSignal = getSelf().tickCount + 4;
             }
@@ -720,6 +722,17 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
         if (stand != null && loaded.getCount() >= SPIT_CAPACITY) stand.stopSpitLoad();
     }
 
+    private boolean unloadModifierDown(Options options) {
+        var guard = net.hydra.jojomod.client.KeyInputRegistry.guardKey;
+        return options.keyUse.isDown() || guard.isDown()
+                || (guard.same(options.keyPickItem) && options.keyPickItem.isDown());
+    }
+
+    private boolean emptyHandUnload() {
+        return !isHoldingSneak() && getSelf().getMainHandItem().isEmpty()
+                && getSelf() instanceof JJFLauncherAccess access && access.jjf$getLoadedAmmoCount() > 0;
+    }
+
     @Override
     public void buttonInput4(boolean keyIsDown, Options options) {
         if (!keyIsDown) {
@@ -731,19 +744,33 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
         }
         jjf$skill4WasDown = true;
         cancelPlayerPose();
-        if (isHoldingSneak()) {
+        if (unloadModifierDown(options) || emptyHandUnload()) {
+            unloadOwnsUse = options.keyUse.isDown();
+            jjf$useWasDown = false;
+            jjf$autoShooting = false;
+            jjf$useHoldTicks = 0;
+            if (spitLoadInput) {
+                nextLoadSignal = Integer.MAX_VALUE;
+                tryPowerPacket(POWER_STOP_LOAD_SPIT);
+            }
+            showAmmoUntil = getSelf().tickCount + 30;
+            powerActivate(PowerContext.SKILL_4_GUARD);
+        } else if (isHoldingSneak()) {
             jjf$armsMode = !jjf$armsMode;
             jjf$updateArmsStand();
             tryPowerPacket(POWER_ARMS_TOGGLE);
-        } else if (net.hydra.jojomod.client.KeyInputRegistry.guardKey.isDown()) {
-            powerActivate(PowerContext.SKILL_4_GUARD);
         } else {
+            showAmmoUntil = getSelf().tickCount + 30;
             powerActivate(PowerContext.SKILL_4_NORMAL);
         }
     }
 
     @Override
     public void buttonInputUse(boolean keyIsDown, Options options) {
+        if (unloadOwnsUse) {
+            if (keyIsDown) return;
+            unloadOwnsUse = false;
+        }
         if (jjf$spinAttackHeld || jjf$isSpinComboPressed() || jjf$spinOwnsUse) {
             jjf$useWasDown = false;
             jjf$useHoldTicks = 0;
@@ -780,14 +807,13 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
         }
         if (!jjf$useWasDown) {
             jjf$useWasDown = true;
+            launcherChargeStartTick = player.tickCount;
             jjf$useHoldTicks = 0;
             jjf$autoShooting = false;
             return;
         }
-        if (jjf$useHoldTicks < CONE_READY_TICKS) {
-            jjf$useHoldTicks++;
-        }
-        if (jjf$useHoldTicks >= CONE_READY_TICKS) {
+        jjf$useHoldTicks = Mth.clamp(player.tickCount - launcherChargeStartTick, 0, FULL_CHARGE_TICKS);
+        if (jjf$useHoldTicks >= FULL_CHARGE_TICKS) {
             jjf$autoShooting = true;
             if (player.tickCount >= jjf$nextShotClientTick
                     && player instanceof JJFLauncherAccess access
@@ -815,19 +841,8 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
         if (!jjf$useWasDown) {
             return false;
         }
-        int charge = jjf$useHoldTicks;
-        if (!jjf$autoShooting) {
-            if (charge >= BURST_6_TICKS) {
-                tryPowerPacket(POWER_FIRE_BURST_6);
-            } else if (charge >= BURST_5_TICKS) {
-                tryPowerPacket(POWER_FIRE_BURST_5);
-            } else if (charge >= BURST_4_TICKS) {
-                tryPowerPacket(POWER_FIRE_BURST_4);
-            } else if (charge >= BURST_READY_TICKS) {
-                tryPowerPacket(POWER_FIRE_BURST_3);
-            } else {
-                tryPowerPacket(POWER_FIRE_ITEM);
-            }
+        if (!jjf$autoShooting && jjf$useHoldTicks >= VOLLEY_READY_TICKS) {
+            tryPowerPacket(POWER_FIRE_BURST_3);
         }
         jjf$useWasDown = false;
         jjf$useHoldTicks = 0;
@@ -888,6 +903,9 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
 
         if (move == POWER_RELEASE_SPREAD) {
             if (!this.getSelf().level().isClientSide()) {
+                if (getSelf().level() instanceof net.minecraft.server.level.ServerLevel level) {
+                    JJFFloatingBlocks.releaseOwnedBlocks(level, getSelf().getUUID());
+                }
                 releaseOwnSpread();
                 releaseSelfZeroGravity();
             }
@@ -947,6 +965,8 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
                     .isClientSide()
                     && this.getSelf()
                     instanceof Player player) {
+                volleyShotsRemaining = 0;
+                volleyAmmo = ItemStack.EMPTY;
                 unloadLoadedItem(player);
             }
 
@@ -966,51 +986,14 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
         }
 
         if (move == POWER_FIRE_BURST_3) {
-            if (!this.getSelf()
-                    .level()
-                    .isClientSide()
-                    && this.getSelf()
-                    instanceof Player player) {
-                fireBurst(player, 3);
+            if (!getSelf().level().isClientSide() && getSelf() instanceof Player player
+                    && player instanceof JJFLauncherAccess access && volleyShotsRemaining == 0) {
+                ItemStack loaded = access.jjf$getLauncherState().getLoadedItem();
+                volleyShotsRemaining = Math.min(VOLLEY_SIZE, loaded.getCount());
+                volleyAmmo = loaded;
+                nextVolleyShot = player.level().getGameTime();
+                tickLauncherVolley(player);
             }
-
-            return true;
-        }
-
-        if (move == POWER_FIRE_BURST_4) {
-            if (!this.getSelf()
-                    .level()
-                    .isClientSide()
-                    && this.getSelf()
-                    instanceof Player player) {
-                fireBurst(player, 4);
-            }
-
-            return true;
-        }
-
-        if (move == POWER_FIRE_BURST_5) {
-            if (!this.getSelf()
-                    .level()
-                    .isClientSide()
-                    && this.getSelf()
-                    instanceof Player player) {
-                fireBurst(player, 5);
-            }
-
-            return true;
-        }
-
-
-        if (move == POWER_FIRE_BURST_6) {
-            if (!this.getSelf()
-                    .level()
-                    .isClientSide()
-                    && this.getSelf()
-                    instanceof Player player) {
-                fireBurst(player, 6);
-            }
-
             return true;
         }
 
@@ -1041,41 +1024,18 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
                         player
                 );
 
-        Vec3 look =
-                player.getLookAngle();
-
-        Vec3 spawn =
-                new Vec3(
-                        player.getX(),
-                        player.getEyeY()
-                                - 0.12D,
-                        player.getZ()
-                ).add(
-                        look.scale(
-                                0.35D
-                        )
-                );
-
-        spit.setPos(
-                spawn.x,
-                spawn.y,
-                spawn.z
-        );
-
-        spit.shootFromRotation(
-                player,
-                player.getXRot(),
-                player.getYRot(),
-                0.0F,
-                SPIT_SPEED,
-                0.6F
-        );
-
+        aimProjectile(player, spit, SPIT_SPEED);
         spawnSpit(player, spit);
     }
 
     private void spawnSpit(LivingEntity shooter, JJFSpitEntity spit) {
-        if (shooter.level().addFreshEntity(spit) && shooter instanceof StandUser user
+        if (!shooter.level().addFreshEntity(spit)) return;
+        if (shooter instanceof Player player && !player.onGround() && player instanceof ZeroGravityAccess access
+                && access.jjf$getZeroGravityState().isZeroGravity() && !access.jjf$getZeroGravityState().isSuctioned()) {
+            ZeroGravitySystem.applyRecoilImpulse(player, player.getLookAngle().scale(-1.0D), 0.25D);
+            player.hurtMarked = true;
+        }
+        if (shooter instanceof StandUser user
                 && user.roundabout$getStand() instanceof JumpinJackFlashEntity stand) {
             stand.playSpitAnimation();
         }
@@ -1221,71 +1181,6 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
 
 
 
-    private float getSpreadMultiplier(
-            ItemStack stack
-    ) {
-        if (stack.is(Items.ARROW)
-                || stack.is(Items.SPECTRAL_ARROW)
-                || stack.is(Items.TIPPED_ARROW)) {
-            return 0.70F;
-        }
-
-        if (stack.is(Items.TRIDENT)) {
-            return 0.75F;
-        }
-
-        if (stack.is(Items.FIREWORK_ROCKET)) {
-            return 0.80F;
-        }
-
-        if (stack.is(Items.IRON_NUGGET)) {
-            return 0.80F;
-        }
-
-        if (stack.is(Items.AMETHYST_SHARD)) {
-            return 0.85F;
-        }
-
-        if (stack.is(Items.GLASS)
-                || stack.is(Items.GLASS_PANE)) {
-            return 0.90F;
-        }
-
-        if (stack.is(Items.SNOWBALL)
-                || stack.is(Items.EGG)
-                || stack.is(Items.ENDER_PEARL)) {
-            return 0.95F;
-        }
-
-        if (stack.is(Items.SPLASH_POTION)
-                || stack.is(Items.LINGERING_POTION)) {
-            return 1.10F;
-        }
-
-        if (stack.is(Items.SLIME_BALL)) {
-            return 1.20F;
-        }
-
-        if (stack.is(Items.TNT)) {
-            return 1.25F;
-        }
-
-        if (stack.is(Items.GUNPOWDER)) {
-            return 1.30F;
-        }
-
-        if (stack.is(Items.SAND)
-                || stack.is(Items.RED_SAND)) {
-            return 1.35F;
-        }
-
-        if (isConcretePowder(stack)) {
-            return 1.20F;
-        }
-
-        return 1.0F;
-    }
-
     private int jjf$getRequiredAmmoLevel(ItemStack item) {
         if (item.is(Items.TNT) || item.is(Items.ANVIL)
                 || item.is(Items.OBSIDIAN) || item.is(Items.TRIDENT)
@@ -1390,12 +1285,8 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
             return;
         }
 
-        boolean fullyAdded =
-                player.getInventory()
-                        .add(loaded);
-
-        if (!fullyAdded
-                && !loaded.isEmpty()) {
+        player.getInventory().add(loaded);
+        if (!loaded.isEmpty()) {
             player.drop(
                     loaded,
                     false
@@ -1406,19 +1297,19 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
                 .setChanged();
     }
 
-    private void fireSingleShot(
+    private boolean fireSingleShot(
             Player player
     ) {
         if (!(player
                 instanceof JJFLauncherAccess access)) {
-            return;
+            return false;
         }
 
         JJFLauncherState launcher =
                 access.jjf$getLauncherState();
 
         if (!launcher.hasLoadedItem()) {
-            return;
+            return false;
         }
 
         long gameTime =
@@ -1429,18 +1320,14 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
                 gameTime,
                 SINGLE_SHOT_COOLDOWN_TICKS
         )) {
-            return;
+            return false;
         }
 
         ItemStack loaded =
                 launcher.getLoadedItem();
 
-        if (!spawnLauncherProjectile(
-                player,
-                loaded,
-                0.0F
-        )) {
-            return;
+        if (!spawnLauncherProjectile(player, loaded)) {
+            return false;
         }
 
         float soundPitch =
@@ -1479,6 +1366,7 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
                 soundVolume,
                 soundPitch
         );
+        return true;
     }
 
     private int getAmmoCapacity(ItemStack stack) {
@@ -1573,98 +1461,20 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
         return PROJECTILE_SPEED;
     }
 
-    private void fireBurst(
-            Player player,
-            int requestedShots
-    ) {
-        if (!(player
-                instanceof JJFLauncherAccess access)) {
-            return;
+    private void tickLauncherVolley(Player player) {
+        long now = player.level().getGameTime();
+        if (now < nextVolleyShot) return;
+        if (volleyShotsRemaining > 0 && player.isAlive()
+                && net.hydra.jojomod.event.index.PowerTypes.hasStandActive(player)
+                && player instanceof JJFLauncherAccess access
+                && ItemStack.isSameItemSameTags(volleyAmmo, access.jjf$getLauncherState().getLoadedItem())
+                && fireSingleShot(player)) {
+            volleyShotsRemaining--;
+            nextVolleyShot = now + SINGLE_SHOT_COOLDOWN_TICKS;
+        } else {
+            volleyShotsRemaining = 0;
         }
-
-        JJFLauncherState launcher =
-                access.jjf$getLauncherState();
-
-        if (!launcher.hasLoadedItem()) {
-            return;
-        }
-
-        long gameTime =
-                player.level()
-                        .getGameTime();
-
-        if (!launcher.canFire(
-                gameTime,
-                MULTI_SHOT_COOLDOWN_TICKS
-        )) {
-            return;
-        }
-
-        ItemStack loaded =
-                launcher.getLoadedItem();
-
-        int shots =
-                Math.min(
-                        requestedShots,
-                        loaded.getCount()
-                );
-
-        if (shots <= 0) {
-            return;
-        }
-
-        int actuallyFired = 0;
-
-        for (int i = 0; i < shots; i++) {
-            if (spawnLauncherProjectile(
-                    player,
-                    loaded,
-                    BURST_SPREAD
-            )) {
-                actuallyFired++;
-            }
-        }
-
-        if (actuallyFired <= 0) {
-            return;
-        }
-
-        float soundPitch =
-                getLauncherSoundPitch(
-                        loaded
-                );
-
-        float soundVolume =
-                getLauncherSoundVolume(
-                        loaded
-                );
-
-        applyLauncherRecoil(
-                player,
-                loaded,
-                actuallyFired,
-                false
-        );
-
-        consumeLoadedAmmo(
-                player,
-                launcher,
-                loaded,
-                actuallyFired
-        );
-
-        launcher.markFired(
-                gameTime
-        );
-
-        player.level().playSound(
-                null,
-                player.blockPosition(),
-                ModSounds.LAUNCHER_BURST_EVENT,
-                SoundSource.PLAYERS,
-                soundVolume,
-                soundPitch
-        );
+        if (volleyShotsRemaining == 0) volleyAmmo = ItemStack.EMPTY;
     }
 
     private void fireCone(
@@ -1706,11 +1516,7 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
         int actuallyFired = 0;
 
         for (int i = 0; i < shots; i++) {
-            if (spawnLauncherProjectile(
-                    player,
-                    loaded,
-                    CONE_SPREAD
-            )) {
+            if (spawnLauncherProjectile(player, loaded)) {
                 actuallyFired++;
             }
         }
@@ -2033,27 +1839,20 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
         );
     }
 
-    private boolean spawnLauncherProjectile(
-            Player player,
-            ItemStack loaded,
-            float baseSpread
-    ) {
+    private static void aimProjectile(Player player, Projectile projectile, float speed) {
+        Vec3 eye = player.getEyePosition();
+        Vec3 direction = player.getLookAngle();
+        projectile.setPos(eye.x, eye.y, eye.z);
+        projectile.shoot(direction.x, direction.y, direction.z, speed, 0.0F);
+    }
+
+    private boolean spawnLauncherProjectile(Player player, ItemStack loaded) {
         ItemStack firedItem =
                 loaded.copy();
 
         firedItem.setCount(1);
 
-        Vec3 spawnPos =
-                getLauncherSpawnPosition(
-                        player,
-                        jjf$fireRightSide
-                );
-
-        float spread =
-                baseSpread
-                        * getSpreadMultiplier(
-                        loaded
-                );
+        Vec3 spawnPos = player.getEyePosition();
 
         Projectile projectile =
                 createNativeLauncherProjectile(
@@ -2077,35 +1876,8 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
                     jjfProjectile;
         }
 
-        projectile.setPos(
-                spawnPos.x,
-                spawnPos.y,
-                spawnPos.z
-        );
-
-        projectile.shootFromRotation(
-                player,
-                player.getXRot(),
-                player.getYRot(),
-                0.0F,
-                getProjectileSpeed(
-                        loaded
-                ),
-                spread
-        );
-
-        boolean spawned =
-                player.level()
-                        .addFreshEntity(
-                                projectile
-                        );
-
-        if (spawned) {
-            jjf$fireRightSide =
-                    !jjf$fireRightSide;
-        }
-
-        return spawned;
+        aimProjectile(player, projectile, getProjectileSpeed(loaded));
+        return player.level().addFreshEntity(projectile);
     }
 
     private Projectile createNativeLauncherProjectile(
@@ -2220,79 +1992,6 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
         }
 
         return null;
-    }
-
-    private Vec3 getLauncherSpawnPosition(
-            Player player,
-            boolean rightSide
-    ) {
-        Vec3 forward =
-                player.getLookAngle();
-
-        Vec3 horizontalForward =
-                new Vec3(
-                        forward.x,
-                        0.0D,
-                        forward.z
-                );
-
-        if (horizontalForward.lengthSqr()
-                > 0.0001D) {
-            horizontalForward =
-                    horizontalForward.normalize();
-        }
-
-        Vec3 right =
-                new Vec3(
-                        -horizontalForward.z,
-                        0.0D,
-                        horizontalForward.x
-                );
-
-        Vec3 base =
-                new Vec3(
-                        player.getX(),
-                        player.getEyeY() - 0.15D,
-                        player.getZ()
-                );
-
-        StandEntity stand =
-                ((StandUser) player)
-                        .roundabout$getStand();
-
-        if (stand != null
-                && !stand.isRemoved()) {
-            base =
-                    new Vec3(
-                            stand.getX(),
-                            stand.getY()
-                                    + stand.getBbHeight()
-                                    * 0.62D,
-                            stand.getZ()
-                    );
-        }
-
-        double sideOffset =
-                rightSide
-                        ? 0.30D
-                        : -0.30D;
-
-        return base
-                .add(
-                        right.scale(
-                                sideOffset
-                        )
-                )
-                .add(
-                        horizontalForward.scale(
-                                0.20D
-                        )
-                )
-                .add(
-                        0.0D,
-                        0.06D,
-                        0.0D
-                );
     }
 
     private void consumeLoadedAmmo(
@@ -2953,14 +2652,13 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
         ResourceLocation launcherIcon =
                 StandIcons.JJF_LOADING_ICON;
 
-        if (isHoldingSneak()) {
+        if (unloadModifierDown(Minecraft.getInstance().options) || emptyHandUnload()) {
+            launcherIcon = StandIcons.JJF_UNLOADING_ICON;
+        } else if (isHoldingSneak()) {
             launcherIcon = StandIcons.JJF_ARMS_MODE_ICON;
         } else if (jjf$useWasDown) {
             launcherIcon =
                     StandIcons.JJF_SHOOTING_ICON;
-        } else if (isGuarding()) {
-            launcherIcon =
-                    StandIcons.JJF_UNLOADING_ICON;
         }
 
         setSkillIcon(
@@ -3130,198 +2828,27 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
             float flashAlpha,
             float otherFlashAlpha
     ) {
-        jjf$renderAmmoCounter(context, playerEntity, scaledWidth, scaledHeight);
-        if (jjf$spinAttackHeld) {
-            int cx = scaledWidth / 2 - 8;
-            int cy = scaledHeight / 2 - 11;
-            int length = Mth.clamp(Math.round(15.0F * getSpinChargeTicks()
-                    / SPIN_ATTACK_FULL_TICKS), 0, 15);
-            context.blit(StandIcons.JOJO_ICONS, cx, cy, 193, 6, 15, 6);
-            if (length > 0) {
-                context.blit(StandIcons.JOJO_ICONS, cx, cy, 193, 30, length, 6);
+        if ((jjf$useWasDown && !jjf$autoShooting) || playerEntity.tickCount < showAmmoUntil) {
+            jjf$renderAmmoCounter(context, playerEntity, scaledWidth, scaledHeight);
+        }
+        if (jjf$spinAttackHeld || jjf$useWasDown) {
+            boolean launcher = !jjf$spinAttackHeld;
+            int charge = launcher ? jjf$useHoldTicks : getSpinChargeTicks();
+            int full = launcher ? FULL_CHARGE_TICKS : SPIN_ATTACK_FULL_TICKS;
+            int x = scaledWidth / 2 - 8;
+            int y = scaledHeight / 2 - 11;
+            int width = Mth.clamp(Math.round(15.0F * charge / full), 0, 15);
+            context.blit(StandIcons.JOJO_ICONS, x, y, 193, 6, 15, 6);
+            if (width > 0) {
+                context.blit(StandIcons.JOJO_ICONS, x, y, 193, 30, width, 6);
+            }
+            if (launcher) {
+                context.fill(x + 7, y, x + 8, y + 2, 0xFFFFFFFF);
             }
             return;
         }
-        if (!jjf$useWasDown) {
-            super.renderAttackHud(
-                    context,
-                    playerEntity,
-                    scaledWidth,
-                    scaledHeight,
-                    ticks,
-                    vehicleHeartCount,
-                    flashAlpha,
-                    otherFlashAlpha
-            );
-
-            return;
-        }
-
-        int barWidth = 96;
-        int barHeight = 7;
-
-        int x =
-                scaledWidth / 2
-                        - barWidth / 2;
-
-        int y =
-                scaledHeight - 65;
-
-        int ammoCount =
-                playerEntity
-                        instanceof JJFLauncherAccess access
-                        ? access.jjf$getLoadedAmmoCount()
-                        : 0;
-
-        boolean noAmmo =
-                ammoCount <= 0;
-
-        int charge =
-                Mth.clamp(
-                        jjf$useHoldTicks,
-                        0,
-                        CONE_READY_TICKS
-                );
-
-        float progress = (float) charge / (float) CONE_READY_TICKS;
-
-        int fillWidth =
-                Mth.clamp(
-                        (int) (
-                                barWidth
-                                        * progress
-                        ),
-                        0,
-                        barWidth
-                );
-
-        context.fill(
-                x - 1,
-                y - 1,
-                x + barWidth + 1,
-                y + barHeight + 1,
-                0xFF000000
-        );
-
-        context.fill(
-                x,
-                y,
-                x + barWidth,
-                y + barHeight,
-                0xFF404040
-        );
-
-        if (fillWidth > 0) {
-            int chargeColor = charge >= CONE_READY_TICKS ? 0xFFFFD46B
-                    : charge >= BURST_6_TICKS ? 0xFF63E6BA
-                    : charge >= BURST_4_TICKS ? 0xFF56C8F4
-                    : charge >= BURST_READY_TICKS ? 0xFF509FFF
-                    : 0xFF4569DE;
-            context.fill(x, y, x + fillWidth, y + barHeight, chargeColor);
-            context.fill(x, y, x + fillWidth, y + 1, 0xFFBDEFFF);
-            context.fill(x + fillWidth - 1, y, x + fillWidth, y + barHeight, 0xFFFFFFFF);
-        }
-
-        drawChargeMarker(
-                context,
-                x,
-                y,
-                barWidth,
-                barHeight,
-                BURST_READY_TICKS
-        );
-
-        drawChargeMarker(
-                context,
-                x,
-                y,
-                barWidth,
-                barHeight,
-                BURST_4_TICKS
-        );
-
-        drawChargeMarker(
-                context,
-                x,
-                y,
-                barWidth,
-                barHeight,
-                BURST_5_TICKS
-        );
-
-        drawChargeMarker(
-                context,
-                x,
-                y,
-                barWidth,
-                barHeight,
-                BURST_6_TICKS
-        );
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        super.renderAttackHud(context, playerEntity, scaledWidth, scaledHeight, ticks,
+                vehicleHeartCount, flashAlpha, otherFlashAlpha);
     }
 
     private void jjf$renderAmmoCounter(GuiGraphics context, Player player, int width, int height) {
@@ -3343,37 +2870,6 @@ public class PowersJumpinJackFlash extends NewPunchingStand {
         context.drawString(Minecraft.getInstance().font, "AMMO " + ammoCount,
                 x, y, ammoCount > 0 ? 0xFFEFC4 : 0xB9B9B9, true);
     }
-
-    private void drawChargeMarker(
-            GuiGraphics context,
-            int x,
-            int y,
-            int barWidth,
-            int barHeight,
-            int chargeTick
-    ) {
-        int markerX =
-                x + Mth.clamp(
-                        Math.round(
-                                barWidth
-                                        * (
-                                        chargeTick
-                                                / (float) CONE_READY_TICKS
-                                )
-                        ),
-                        0,
-                        barWidth
-                );
-
-        context.fill(
-                markerX,
-                y - 1,
-                markerX + 1,
-                y + barHeight + 1,
-                0xFF808080
-        );
-    }
-
 
     @Override
     public boolean isWip() {

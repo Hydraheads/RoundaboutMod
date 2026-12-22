@@ -17,12 +17,14 @@ import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.sound.ModSounds;
+import net.hydra.jojomod.stand.powers.PowersGER;
 import net.hydra.jojomod.stand.powers.PowersKillerQueen;
 import net.hydra.jojomod.stand.powers.PowersKingCrimson;
 import net.hydra.jojomod.stand.powers.PowersWhiteAlbum;
 import net.hydra.jojomod.util.ExplosionUtil;
 import net.hydra.jojomod.util.HeatUtil;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -31,6 +33,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -451,7 +454,7 @@ public class SheerHeartAttackEntity extends StandEntity {
 							}
 
 							if (ent instanceof LivingEntity LE) {
-								DamageSource dmg = ModDamageTypes.of(LE.level(), ModDamageTypes.STAND);
+								DamageSource dmg = ModDamageTypes.of(LE.level(), ModDamageTypes.STAND, user);
 
 
 								if (getEntityWarm(LE) > 0 && throwDamageCooldown <= 0) {
@@ -785,6 +788,12 @@ public class SheerHeartAttackEntity extends StandEntity {
 						this.setTargetType(NONE);
 					}
 				}
+
+				if (getEntityTarget() instanceof LivingEntity LE) {
+					if (((StandUser)LE).roundabout$getStandPowers() instanceof PowersGER) {
+						setReturnStatus(true);
+					}
+				}
 			}
 		}else if(this.getTargetType() == BLOCK){
 			float range = getRangeByWarm(getBlockWarm(blockTarget, level()));
@@ -806,6 +815,7 @@ public class SheerHeartAttackEntity extends StandEntity {
 						|| info.isAir() || info.is(Blocks.BARRIER) || info.is(Blocks.BEDROCK)
 						|| !MainUtil.isDestructible2(level(), this.blockTarget, info)
 						|| MainUtil.isBlockDestructionBlacklisted(info))
+						&& ClaimsCheck.canBreakBlock((ServerLevel) this.level(), getUser(), blockTarget)
 				) {
 
 					boolean shouldDrop = !info.requiresCorrectToolForDrops();
@@ -877,7 +887,6 @@ public class SheerHeartAttackEntity extends StandEntity {
 
 	public boolean canDestroyBlocks() {
 		return ClientNetworking.getAppropriateConfig().killerQueenSettings.blocksDestruction &&
-				!ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims &&
 				level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING) &&
 				this.getUser() instanceof Player PL && MainUtil.getIsGamemodeApproriateForGrief(PL);
 	}
@@ -1180,7 +1189,6 @@ public class SheerHeartAttackEntity extends StandEntity {
 		if (this.level().isClientSide) {
 			boolean $$4 = $$2.is(Items.TORCH) && this.getUser() == $$0
 					&& ClientNetworking.getAppropriateConfig().killerQueenSettings.blocksDestruction
-					&& !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims
 					&& this.level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)
 					|| getTorchStatus();
 
@@ -1190,7 +1198,6 @@ public class SheerHeartAttackEntity extends StandEntity {
 
 			if ($$2.is(Items.TORCH) && !getTorchStatus()
 					&& ClientNetworking.getAppropriateConfig().killerQueenSettings.blocksDestruction
-					&& !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims
 					&& this.level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)) {
 				if (!$$0.getAbilities().instabuild) { $$2.shrink(1); }
 				setTorchStatus(true);

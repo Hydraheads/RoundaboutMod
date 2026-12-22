@@ -12,5 +12,4 @@ public interface ISuperThrownAbstractArrow {
     void roundabout$setSuperThrowTicks(int sTHrow);
     void roundabout$setDelta(Vec3 delta);
 
-    void roundabout$setIsTridentManhattan(boolean hattan);
 }

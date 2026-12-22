@@ -1,5 +1,7 @@
 package net.hydra.jojomod.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
@@ -7,6 +9,7 @@ import com.mojang.math.Axis;
 import net.hydra.jojomod.access.IEntityAndData;
 import net.hydra.jojomod.access.ILivingEntityRenderer;
 import net.hydra.jojomod.access.IPlayerEntity;
+import net.hydra.jojomod.access.IPowersPlayer;
 import net.hydra.jojomod.client.*;
 import net.hydra.jojomod.client.models.layers.BigBubbleLayer;
 import net.hydra.jojomod.client.models.layers.FrozenLayer;
@@ -28,6 +31,7 @@ import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.item.ModItems;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.client.Minecraft;
@@ -157,6 +161,7 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
         for (PowersPearlJam instance : PowersPearlJam.getInstances()){
             instance.renderEffectIcons(entity, matrixStack, buffer);
         }
+        PowersOzonBaby.renderPressure(entity, matrixStack, buffer);
         LocalPlayer player = Minecraft.getInstance().player;
 
 
@@ -367,6 +372,25 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
             }else if (playerP == PlayerPosIndex.SKATE_TWIRL){
                 poseStack.mulPose(Axis.YP.rotationDegrees(((float)$$0.tickCount + $$4) * -45.0F));
             }
+
+            if (((StandUser) P).roundabout$getSpinFlattenToggle() && (P.isVisuallyCrawling() || P.getPose() == Pose.SWIMMING)) {
+                float scaleX = 1.25F;
+                float scaleY = 0.2F;
+                float scaleZ = 1.0F;
+
+                if (MainUtil.isSqueezingThroughBars(P) && !((TimeStop) P.level()).CanTimeStopEntity(P)) {
+                    float animTime = P.tickCount + $$4;
+                    float xWobble = Mth.sin(animTime * 0.45F) * 0.14F;
+                    float yWobble = Mth.sin(animTime * 0.62F + 1.2F) * 0.04F;
+                    float zWobble = Mth.sin(animTime * 0.53F + 2.4F) * 0.14F;
+
+                    scaleX += xWobble;
+                    scaleY = Math.max(0.08F, scaleY + yWobble);
+                    scaleZ += zWobble;
+                }
+
+                poseStack.scale(scaleX, scaleY, scaleZ);
+            }
         }
     }
 
@@ -436,9 +460,10 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
     }
 
     // risky because it's brittle, but it honestly might just work
-   @Redirect(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isPassenger()Z"))
-    private boolean roundabout$allowWalkingAnimation(LivingEntity instance) {
-       return instance.isPassenger()
+    // unsure if the brittle part is due to it using redirect, but the swap of all redirects to WrapOperation means that it shouldn't be as brittle
+   @WrapOperation(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isPassenger()Z"))
+    private boolean roundabout$allowWalkingAnimation(LivingEntity instance, Operation<Boolean> original) {
+       return original.call(instance)
                && !(instance.getVehicle() instanceof AnubisPossessorEntity)
                && !(instance.getVehicle() instanceof CommandDiscPossession);
    }

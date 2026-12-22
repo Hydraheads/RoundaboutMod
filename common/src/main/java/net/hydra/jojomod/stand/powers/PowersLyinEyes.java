@@ -190,7 +190,7 @@ public class PowersLyinEyes extends NewDashPreset {
     public boolean isAttackIneptVisually(byte activeP, int slot) {
         // inventory reading
         if (slot == 4) {
-            if (!isPlayerDetected()) {
+            if (!isPlayerDetected() || mapModeClient) {
                 return true;
             }
         }
@@ -279,8 +279,9 @@ public class PowersLyinEyes extends NewDashPreset {
 
     // client side power only, since inventories are client side, probably.
     private void tryReadInventory() {
+
         this.inventoryTarget = getTargetEntity(self, 20);
-        if (this.inventoryTarget instanceof Player p) {
+        if (this.inventoryTarget instanceof Player p && !mapModeClient) {
             this.setAttackTimeDuring(0);
             this.setActivePower(READ_INVENTORY);
             isSummon = false;

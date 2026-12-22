@@ -1,0 +1,18 @@
+{
+  "render_type": "minecraft:cutout",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "wire": "roundabout:block/climbing_wire",
+    "particle": "roundabout:block/climbing_wire"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 15.9],
+      "to": [16, 16, 15.9],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#wire", "tintindex": 0 },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#wire", "tintindex": 0 }
+      }
+    }
+  ]
+}

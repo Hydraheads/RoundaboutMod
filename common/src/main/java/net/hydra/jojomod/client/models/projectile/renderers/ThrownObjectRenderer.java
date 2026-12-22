@@ -108,22 +108,7 @@ public class ThrownObjectRenderer<T extends Entity>
         }
         poseStack.popPose();
         if (thrownObjectEntity.getStyle() == ThrownObjectEntity.GERTHROW) {
-            Vec3 anchor = entity.getPosition(g);
-            List<Vec3> points = thrownObjectEntity.getTrailPoints();
-
-            if (points != null && points.size() >= 2) {
-                poseStack.pushPose();
-                TrailRenderer.drawTrailRaw(
-                        anchor,
-                        points,
-                        poseStack.last(),
-                        i,
-                        g,
-                        TrailRenderer.Settings.BULLETS,
-                        multiBufferSource
-                );
-                poseStack.popPose();
-            }
+            TrailRenderer.renderEntityTrail(entity, poseStack, multiBufferSource, i, g);
         }
         super.render(entity, f, g, poseStack, multiBufferSource, i);
     }

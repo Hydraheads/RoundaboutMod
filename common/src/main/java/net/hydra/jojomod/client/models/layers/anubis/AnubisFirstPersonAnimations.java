@@ -214,42 +214,28 @@ public class AnubisFirstPersonAnimations {
             ))
             .build();
 
-    public static final AnimationDefinition UppercutCharge = AnimationDefinition.Builder.withLength(1.2917F)
+    public static final AnimationDefinition UppercutRelease = AnimationDefinition.Builder.withLength(0.8F)
             .addAnimation("stand", new AnimationChannel(AnimationChannel.Targets.ROTATION,
                     new Keyframe(0.0F, KeyframeAnimations.degreeVec(0, 0, 0), AnimationChannel.Interpolations.CATMULLROM),
-                    new Keyframe(0.4167F, KeyframeAnimations.degreeVec(3.8726F, -14.8205F, -78.2501F), AnimationChannel.Interpolations.CATMULLROM),
-                    new Keyframe(0.5F, KeyframeAnimations.degreeVec(3.8726F, -14.8205F, -78.2501F), AnimationChannel.Interpolations.CATMULLROM)
+                    new Keyframe(0.21F, KeyframeAnimations.degreeVec(3.8726F, -14.8205F, -78.2501F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(0.35F, KeyframeAnimations.degreeVec(3.8726F, -14.8205F, -78.2501F), AnimationChannel.Interpolations.CATMULLROM),
+
+                    new Keyframe(0.4F, KeyframeAnimations.degreeVec(3.8726F, -14.8205F, -78.2501F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(0.6F, KeyframeAnimations.degreeVec(11.3137F, -11.9738F, -6.2109F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(0.75F, KeyframeAnimations.degreeVec(11.3137F, -11.9738F, -6.2109F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(0.8F, KeyframeAnimations.degreeVec(0, 0, 0), AnimationChannel.Interpolations.CATMULLROM)
             ))
             .addAnimation("stand", new AnimationChannel(AnimationChannel.Targets.POSITION,
                     new Keyframe(0.0F, KeyframeAnimations.posVec(0.0F, 0.0F, 0.0F), AnimationChannel.Interpolations.LINEAR),
-                    new Keyframe(0.4167F, KeyframeAnimations.posVec(-6.00F, 2.0F, 0.0F), AnimationChannel.Interpolations.CATMULLROM),
-                    new Keyframe(0.5F, KeyframeAnimations.posVec(-6.00F, 2.0F, 0.0F), AnimationChannel.Interpolations.CATMULLROM),
-                    new Keyframe(0.5833F, KeyframeAnimations.posVec(-6.00F, 2.0F, -0.5F), AnimationChannel.Interpolations.CATMULLROM),
-                    new Keyframe(0.6667F, KeyframeAnimations.posVec(-6.00F, 2.0F, 0.0F), AnimationChannel.Interpolations.CATMULLROM),
-                    new Keyframe(0.75F, KeyframeAnimations.posVec(-6.00F, 2.0F, -0.5F), AnimationChannel.Interpolations.CATMULLROM),
-                    new Keyframe(0.8333F, KeyframeAnimations.posVec(-6.00F, 2.0F, 0.0F), AnimationChannel.Interpolations.CATMULLROM),
-                    new Keyframe(0.9167F, KeyframeAnimations.posVec(-6.00F, 2.0F, -0.5F), AnimationChannel.Interpolations.CATMULLROM),
-                    new Keyframe(1.0F, KeyframeAnimations.posVec(-6.00F, 2.0F, 0.0F), AnimationChannel.Interpolations.CATMULLROM),
-                    new Keyframe(1.0833F, KeyframeAnimations.posVec(-6.00F, 2.0F, 0.0F), AnimationChannel.Interpolations.CATMULLROM),
-                    new Keyframe(1.1667F, KeyframeAnimations.posVec(-6.00F, 2.0F, -0.5F), AnimationChannel.Interpolations.CATMULLROM),
-                    new Keyframe(1.25F, KeyframeAnimations.posVec(-6.00F, 2.0F, 0.0F), AnimationChannel.Interpolations.CATMULLROM)
-            ))
-            .build();
+                    new Keyframe(0.21F, KeyframeAnimations.posVec(-6.00F, 2.0F, 0.0F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(0.35F, KeyframeAnimations.posVec(-6.00F, 2.0F, 0.0F), AnimationChannel.Interpolations.CATMULLROM),
 
-    public static final AnimationDefinition UppercutRelease = AnimationDefinition.Builder.withLength(0.25F)
-            .addAnimation("stand", new AnimationChannel(AnimationChannel.Targets.ROTATION,
-                    new Keyframe(0.0F, KeyframeAnimations.degreeVec(3.8726F, -14.8205F, -78.2501F), AnimationChannel.Interpolations.CATMULLROM),
-                    new Keyframe(0.25F, KeyframeAnimations.degreeVec(11.3137F, -11.9738F, -6.2109F), AnimationChannel.Interpolations.CATMULLROM),
-                    new Keyframe(0.4F, KeyframeAnimations.degreeVec(11.3137F, -11.9738F, -6.2109F), AnimationChannel.Interpolations.CATMULLROM),
-                    new Keyframe(0.45F, KeyframeAnimations.degreeVec(0, 0, 0), AnimationChannel.Interpolations.CATMULLROM)
-            ))
-            .addAnimation("stand", new AnimationChannel(AnimationChannel.Targets.POSITION,
-                    new Keyframe(0.0F, KeyframeAnimations.posVec(0.0F, 0.0F, 0), AnimationChannel.Interpolations.CATMULLROM),
-                    new Keyframe(0.125F, KeyframeAnimations.posVec(-2.69F, 0.0F, 0), AnimationChannel.Interpolations.CATMULLROM),
-                    new Keyframe(0.25F, KeyframeAnimations.posVec(7.0F, -7.0F, 0), AnimationChannel.Interpolations.CATMULLROM),
-                    new Keyframe(0.4F, KeyframeAnimations.posVec(7.0F, -7.0F, 0), AnimationChannel.Interpolations.CATMULLROM),
-                    new Keyframe(0.425F, KeyframeAnimations.degreeVec(0, -3.5F, 0), AnimationChannel.Interpolations.CATMULLROM),
-                    new Keyframe(0.45F, KeyframeAnimations.degreeVec(0, 0, 0), AnimationChannel.Interpolations.CATMULLROM)
+                    new Keyframe(0.4F, KeyframeAnimations.posVec(0.0F, 0.0F, 0), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(0.475F, KeyframeAnimations.posVec(-2.69F, 0.0F, 0), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(0.6F, KeyframeAnimations.posVec(7.0F, -7.0F, 0), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(0.75F, KeyframeAnimations.posVec(7.0F, -7.0F, 0), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(0.775F, KeyframeAnimations.degreeVec(0, -3.5F, 0), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(0.8F, KeyframeAnimations.degreeVec(0, 0, 0), AnimationChannel.Interpolations.CATMULLROM)
 
 
             ))

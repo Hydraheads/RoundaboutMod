@@ -398,6 +398,14 @@ public class ModSounds {
     public static final ResourceLocation DING_ID = new ResourceLocation(Roundabout.MOD_ID+":"+DING);
     public static SoundEvent DING_EVENT = SoundEvent.createVariableRangeEvent(DING_ID);
 
+    public static final String SEX_PISTOLS_DESELECT = "sex_pistols_deselect";
+    public static final ResourceLocation SEX_PISTOLS_DESELECT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+SEX_PISTOLS_DESELECT);
+    public static SoundEvent SEX_PISTOLS_DESELECT_EVENT = SoundEvent.createVariableRangeEvent(SEX_PISTOLS_DESELECT_ID);
+
+    public static final String SEX_PISTOLS_SELECT = "sex_pistols_select";
+    public static final ResourceLocation SEX_PISTOLS_SELECT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+SEX_PISTOLS_SELECT);
+    public static SoundEvent SEX_PISTOLS_SELECT_EVENT = SoundEvent.createVariableRangeEvent(SEX_PISTOLS_SELECT_ID);
+
 
 
 
@@ -1450,6 +1458,30 @@ public class ModSounds {
     public static final String KING_NOTHING_DESUMMON = "king_nothing_desummon";
     public static final ResourceLocation KING_NOTHING_DESUMMON_ID = Roundabout.location(KING_NOTHING_DESUMMON);
     public static SoundEvent KING_NOTHING_DESUMMON_EVENT = SoundEvent.createVariableRangeEvent(KING_NOTHING_DESUMMON_ID);
+    public static final String KING_NOTHING_SNIFF = "king_nothing_sniff";
+    public static final ResourceLocation KING_NOTHING_SNIFF_ID = Roundabout.location(KING_NOTHING_SNIFF);
+    public static SoundEvent KING_NOTHING_SNIFF_EVENT = SoundEvent.createVariableRangeEvent(KING_NOTHING_SNIFF_ID);
+    public static final String KING_NOTHING_DETECT = "king_nothing_detect";
+    public static final ResourceLocation KING_NOTHING_DETECT_ID = Roundabout.location(KING_NOTHING_DETECT);
+    public static SoundEvent KING_NOTHING_DETECT_EVENT = SoundEvent.createVariableRangeEvent(KING_NOTHING_DETECT_ID);
+    public static final String KING_NOTHING_FAIL = "king_nothing_fail";
+    public static final ResourceLocation KING_NOTHING_FAIL_ID = Roundabout.location(KING_NOTHING_FAIL);
+    public static SoundEvent KING_NOTHING_FAIL_EVENT = SoundEvent.createVariableRangeEvent(KING_NOTHING_FAIL_ID);
+    public static final String KING_NOTHING_HIDDEN_MODE = "king_nothing_hidden_mode";
+    public static final ResourceLocation KING_NOTHING_HIDDEN_MODE_ID = Roundabout.location(KING_NOTHING_HIDDEN_MODE);
+    public static SoundEvent KING_NOTHING_HIDDEN_MODE_EVENT = SoundEvent.createVariableRangeEvent(KING_NOTHING_HIDDEN_MODE_ID);
+    public static final String KING_NOTHING_HIDDEN_TRACK_START = "king_nothing_hidden_track_start";
+    public static final ResourceLocation KING_NOTHING_HIDDEN_TRACK_START_ID = Roundabout.location(KING_NOTHING_HIDDEN_TRACK_START);
+    public static SoundEvent KING_NOTHING_HIDDEN_TRACK_START_EVENT = SoundEvent.createVariableRangeEvent(KING_NOTHING_HIDDEN_TRACK_START_ID);
+    public static final String KING_NOTHING_HIDDEN_TRACK_END = "king_nothing_hidden_track_end";
+    public static final ResourceLocation KING_NOTHING_HIDDEN_TRACK_END_ID = Roundabout.location(KING_NOTHING_HIDDEN_TRACK_END);
+    public static SoundEvent KING_NOTHING_HIDDEN_TRACK_END_EVENT = SoundEvent.createVariableRangeEvent(KING_NOTHING_HIDDEN_TRACK_END_ID);
+    public static final String KING_NOTHING_GUI_HOVER = "king_nothing_gui_hover";
+    public static final ResourceLocation KING_NOTHING_GUI_HOVER_ID = Roundabout.location(KING_NOTHING_GUI_HOVER);
+    public static SoundEvent KING_NOTHING_GUI_HOVER_EVENT = SoundEvent.createVariableRangeEvent(KING_NOTHING_GUI_HOVER_ID);
+    public static final String KING_NOTHING_GUI_CONFIRM = "king_nothing_gui_confirm";
+    public static final ResourceLocation KING_NOTHING_GUI_CONFIRM_ID = Roundabout.location(KING_NOTHING_GUI_CONFIRM);
+    public static SoundEvent KING_NOTHING_GUI_CONFIRM_EVENT = SoundEvent.createVariableRangeEvent(KING_NOTHING_GUI_CONFIRM_ID);
 
 
     public static final String PLANET_WAVES_SUMMON = "planet_waves_summon";
@@ -1594,6 +1626,10 @@ public class ModSounds {
     public static final ResourceLocation SILVER_CHARIOT_RAPIER_SLASH_ID = new ResourceLocation(Roundabout.MOD_ID+":"+SILVER_CHARIOT_RAPIER_SLASH);
     public static SoundEvent SILVER_CHARIOT_RAPIER_SLASH_EVENT = SoundEvent.createVariableRangeEvent(SILVER_CHARIOT_RAPIER_SLASH_ID);
 
+    public static final String SILVER_CHARIOT_RAPIER_SLASH_ENTITY_HIT = "silver_chariot_rapier_slash_entity_hit";
+    public static final ResourceLocation SILVER_CHARIOT_RAPIER_SLASH_ENTITY_HIT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+SILVER_CHARIOT_RAPIER_SLASH_ENTITY_HIT);
+    public static SoundEvent SILVER_CHARIOT_RAPIER_SLASH_ENTITY_HIT_EVENT = SoundEvent.createVariableRangeEvent(SILVER_CHARIOT_RAPIER_SLASH_ENTITY_HIT_ID);
+
     public static final String SILVER_CHARIOT_OFFHAND_WEAPON_HIT = "silver_chariot_offhand_weapon_hit";
     public static final ResourceLocation SILVER_CHARIOT_OFFHAND_WEAPON_HIT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+SILVER_CHARIOT_OFFHAND_WEAPON_HIT);
     public static SoundEvent SILVER_CHARIOT_OFFHAND_WEAPON_HIT_EVENT = SoundEvent.createVariableRangeEvent(SILVER_CHARIOT_OFFHAND_WEAPON_HIT_ID);
@@ -1665,6 +1701,14 @@ public class ModSounds {
     public static final String SILVER_CHARIOT_REBOUND = "silver_chariot_rebound";
     public static final ResourceLocation SILVER_CHARIOT_REBOUND_ID = new ResourceLocation(Roundabout.MOD_ID+":"+SILVER_CHARIOT_REBOUND);
     public static SoundEvent SILVER_CHARIOT_REBOUND_EVENT = SoundEvent.createVariableRangeEvent(SILVER_CHARIOT_REBOUND_ID);
+
+    public static final String SILVER_CHARIOT_WHIFF_1 = "silver_chariot_whiff_1";
+    public static final ResourceLocation SILVER_CHARIOT_WHIFF_1_ID = new ResourceLocation(Roundabout.MOD_ID+":"+SILVER_CHARIOT_WHIFF_1);
+    public static SoundEvent SILVER_CHARIOT_WHIFF_1_EVENT = SoundEvent.createVariableRangeEvent(SILVER_CHARIOT_WHIFF_1_ID);
+
+    public static final String SILVER_CHARIOT_WHIFF_2 = "silver_chariot_whiff_2";
+    public static final ResourceLocation SILVER_CHARIOT_WHIFF_2_ID = new ResourceLocation(Roundabout.MOD_ID+":"+SILVER_CHARIOT_WHIFF_2);
+    public static SoundEvent SILVER_CHARIOT_WHIFF_2_EVENT = SoundEvent.createVariableRangeEvent(SILVER_CHARIOT_WHIFF_2_ID);
 
     public static final String RATT_SUMMON = "ratt_summon";
     public static final ResourceLocation RATT_SUMMON_ID = new ResourceLocation(Roundabout.MOD_ID+":"+RATT_SUMMON);
@@ -1988,6 +2032,12 @@ public class ModSounds {
     public static final String BC_UI_SELECT = "bc_ui_select";
     public static final ResourceLocation BC_UI_SELECT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+BC_UI_SELECT);
     public static SoundEvent BC_UI_SELECT_EVENT = SoundEvent.createVariableRangeEvent(BC_UI_SELECT_ID);
+    public static final String BC_SOLDIER_SHOT = "bc_soldier_shot";
+    public static final ResourceLocation BC_SOLDIER_SHOT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+BC_SOLDIER_SHOT);
+    public static SoundEvent BC_SOLDIER_SHOT_EVENT = SoundEvent.createVariableRangeEvent(BC_SOLDIER_SHOT_ID);
+    public static final String BC_BUNDLE_SHOT = "bc_bundle_shot";
+    public static final ResourceLocation BC_BUNDLE_SHOT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+BC_BUNDLE_SHOT);
+    public static SoundEvent BC_BUNDLE_SHOT_EVENT = SoundEvent.createVariableRangeEvent(BC_BUNDLE_SHOT_ID);
 
     public static final String BC_SUMMON = "bc_summon";
     public static final ResourceLocation BC_SUMMON_ID = new ResourceLocation(Roundabout.MOD_ID+":"+BC_SUMMON);
@@ -2259,10 +2309,50 @@ public class ModSounds {
     public static final String GER_MUDA_RUSH = "requiem_muda";
     public static final ResourceLocation GER_MUDA_RUSH_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GER_MUDA_RUSH);
     public static SoundEvent GER_MUDA_RUSH_EVENT = SoundEvent.createVariableRangeEvent(GER_MUDA_RUSH_ID);
-
+    public static final String GOLD_EXPERIENCE_PS2_RUSH = "ge_ps2_muda_rush";
+    public static final ResourceLocation GOLD_EXPERIENCE_PS2_RUSH_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GOLD_EXPERIENCE_PS2_RUSH);
+    public static SoundEvent GOLD_EXPERIENCE_PS2_RUSH_EVENT = SoundEvent.createVariableRangeEvent(GOLD_EXPERIENCE_PS2_RUSH_ID);
+    public static final String GOLD_EXPERIENCE_PS2 = "ge_ps2_muda";
+    public static final ResourceLocation GOLD_EXPERIENCE_PS2_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GOLD_EXPERIENCE_PS2);
+    public static SoundEvent GOLD_EXPERIENCE_PS2_EVENT = SoundEvent.createVariableRangeEvent(GOLD_EXPERIENCE_PS2_ID);
+    public static final String RTZ_SHORT = "rtz_short";
+    public static final ResourceLocation RTZ_SHORT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+RTZ_SHORT);
+    public static SoundEvent RTZ_SHORT_EVENT = SoundEvent.createVariableRangeEvent(RTZ_SHORT_ID);
     public static final String GE_REQUIEM_ARROW = "ge_requiem_obtain";
     public static final ResourceLocation GE_REQUIEM_ARROW_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GE_REQUIEM_ARROW);
     public static SoundEvent GE_REQUIEM_ARROW_EVENT = SoundEvent.createVariableRangeEvent(GE_REQUIEM_ARROW_ID);
+    public static final String GER_BLOCK_GRAB = "ger_block_grab";
+    public static final ResourceLocation GER_BLOCK_GRAB_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GER_BLOCK_GRAB);
+    public static SoundEvent GER_BLOCK_GRAB_EVENT = SoundEvent.createVariableRangeEvent(GER_BLOCK_GRAB_ID);
+    public static final String GER_BLOCK_THROW = "ger_block_throw";
+    public static final ResourceLocation GER_BLOCK_THROW_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GER_BLOCK_THROW);
+    public static SoundEvent GER_BLOCK_THROW_EVENT = SoundEvent.createVariableRangeEvent(GER_BLOCK_THROW_ID);
+
+    public static final String GIORNO_IDLE = "giorno_idle";
+    public static final ResourceLocation GIORNO_IDLE_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GIORNO_IDLE);
+    public static SoundEvent GIORNO_IDLE_EVENT = SoundEvent.createVariableRangeEvent(GIORNO_IDLE_ID);
+    public static final String GIORNO_KILL = "giorno_kill";
+    public static final ResourceLocation GIORNO_KILL_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GIORNO_KILL);
+    public static SoundEvent GIORNO_KILL_EVENT = SoundEvent.createVariableRangeEvent(GIORNO_KILL_ID);
+    public static final String GIORNO_DEATH = "giorno_death";
+    public static final ResourceLocation GIORNO_DEATH_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GIORNO_DEATH);
+    public static SoundEvent GIORNO_DEATH_EVENT = SoundEvent.createVariableRangeEvent(GIORNO_DEATH_ID);
+    public static final String GIORNO_HURT = "giorno_hurt";
+    public static final ResourceLocation GIORNO_HURT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GIORNO_HURT);
+    public static SoundEvent GIORNO_HURT_EVENT = SoundEvent.createVariableRangeEvent(GIORNO_HURT_ID);
+    public static final String GIORNO_SUMMON = "giorno_summon";
+    public static final ResourceLocation GIORNO_SUMMON_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GIORNO_SUMMON);
+    public static SoundEvent GIORNO_SUMMON_EVENT = SoundEvent.createVariableRangeEvent(GIORNO_SUMMON_ID);
+    public static final String GIORNO_LIFE = "giorno_life";
+    public static final ResourceLocation GIORNO_LIFE_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GIORNO_LIFE);
+    public static SoundEvent GIORNO_LIFE_EVENT = SoundEvent.createVariableRangeEvent(GIORNO_LIFE_ID);
+    public static final String GIORNO_DIAVOLO = "giorno_diavolo";
+    public static final ResourceLocation GIORNO_DIAVOLO_ID = new ResourceLocation(Roundabout.MOD_ID+":"+GIORNO_DIAVOLO);
+    public static SoundEvent GIORNO_DIAVOLO_EVENT = SoundEvent.createVariableRangeEvent(GIORNO_DIAVOLO_ID);
+
+    public static final String SPIN_ITEM_THROW = "spin_item_throw";
+    public static final ResourceLocation SPIN_ITEM_THROW_ID = new ResourceLocation(Roundabout.MOD_ID+":"+SPIN_ITEM_THROW);
+    public static SoundEvent SPIN_ITEM_THROW_EVENT = SoundEvent.createVariableRangeEvent(SPIN_ITEM_THROW_ID);
 
     public static final String SUMMON_GREEN_DAY = "summon_green_day";
     public static final ResourceLocation SUMMON_GREEN_DAY_ID = new ResourceLocation(Roundabout.MOD_ID+":"+SUMMON_GREEN_DAY);
@@ -2343,6 +2433,30 @@ public class ModSounds {
     public static final ResourceLocation KING_CRIMSON_BARRAGE_HIT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+ KING_CRIMSON_BARRAGE_HIT);
     public static SoundEvent KING_CRIMSON_BARRAGE_HIT_EVENT = SoundEvent.createVariableRangeEvent(KING_CRIMSON_BARRAGE_HIT_ID);
 
+    public static final String DIAVOLO_IDLE = "diavolo_idle";
+    public static final ResourceLocation DIAVOLO_IDLE_ID = new ResourceLocation(Roundabout.MOD_ID+":"+ DIAVOLO_IDLE);
+    public static SoundEvent DIAVOLO_IDLE_EVENT = SoundEvent.createVariableRangeEvent(DIAVOLO_IDLE_ID);
+    public static final String DIAVOLO_KILL = "diavolo_kill";
+    public static final ResourceLocation DIAVOLO_KILL_ID = new ResourceLocation(Roundabout.MOD_ID+":"+ DIAVOLO_KILL);
+    public static SoundEvent DIAVOLO_KILL_EVENT = SoundEvent.createVariableRangeEvent(DIAVOLO_KILL_ID);
+    public static final String DIAVOLO_HURT = "diavolo_hurt";
+    public static final ResourceLocation DIAVOLO_HURT_ID = new ResourceLocation(Roundabout.MOD_ID+":"+ DIAVOLO_HURT);
+    public static SoundEvent DIAVOLO_HURT_EVENT = SoundEvent.createVariableRangeEvent(DIAVOLO_HURT_ID);
+    public static final String DIAVOLO_DEATH = "diavolo_death";
+    public static final ResourceLocation DIAVOLO_DEATH_ID = new ResourceLocation(Roundabout.MOD_ID+":"+ DIAVOLO_DEATH);
+    public static SoundEvent DIAVOLO_DEATH_EVENT = SoundEvent.createVariableRangeEvent(DIAVOLO_DEATH_ID);
+    public static final String DIAVOLO_SUMMON = "diavolo_summon";
+    public static final ResourceLocation DIAVOLO_SUMMON_ID = new ResourceLocation(Roundabout.MOD_ID+":"+ DIAVOLO_SUMMON);
+    public static SoundEvent DIAVOLO_SUMMON_EVENT = SoundEvent.createVariableRangeEvent(DIAVOLO_SUMMON_ID);
+    public static final String DIAVOLO_GIORNO = "diavolo_giorno";
+    public static final ResourceLocation DIAVOLO_GIORNO_ID = new ResourceLocation(Roundabout.MOD_ID+":"+ DIAVOLO_GIORNO);
+    public static SoundEvent DIAVOLO_GIORNO_EVENT = SoundEvent.createVariableRangeEvent(DIAVOLO_GIORNO_ID);
+    public static final String DIAVOLO_EPITAPH = "diavolo_epitaph";
+    public static final ResourceLocation DIAVOLO_EPITAPH_ID = new ResourceLocation(Roundabout.MOD_ID+":"+ DIAVOLO_EPITAPH);
+    public static SoundEvent DIAVOLO_EPITAPH_EVENT = SoundEvent.createVariableRangeEvent(DIAVOLO_EPITAPH_ID);
+    public static final String DIAVOLO_TIME_ERASE = "diavolo_time_erase";
+    public static final ResourceLocation DIAVOLO_TIME_ERASE_ID = new ResourceLocation(Roundabout.MOD_ID+":"+ DIAVOLO_TIME_ERASE);
+    public static SoundEvent DIAVOLO_TIME_ERASE_EVENT = SoundEvent.createVariableRangeEvent(DIAVOLO_TIME_ERASE_ID);
 
     public static final String EXTEND_SPIKES = "extend_spikes";
     public static final ResourceLocation EXTEND_SPIKES_ID = new ResourceLocation(Roundabout.MOD_ID+":"+EXTEND_SPIKES);
@@ -2718,6 +2832,9 @@ public class ModSounds {
     public static final String CHAKA_HFTF = "chaka_hftf";
     public static final ResourceLocation CHAKA_HFTF_ID = new ResourceLocation(Roundabout.MOD_ID+":"+CHAKA_HFTF);
     public static SoundEvent CHAKA_HFTF_EVENT = SoundEvent.createVariableRangeEvent(CHAKA_HFTF_ID);
+    public static final String BUCCIARATI_PS2 = "bucciarati_ps2";
+    public static final ResourceLocation BUCCIARATI_PS2_ID = new ResourceLocation(Roundabout.MOD_ID+":"+BUCCIARATI_PS2);
+    public static SoundEvent BUCCIARATI_PS2_EVENT = SoundEvent.createVariableRangeEvent(BUCCIARATI_PS2_ID);
 
     public static final String FLESH_BUD = "flesh_bud_goes";
     public static final ResourceLocation FLESH_BUD_ID = new ResourceLocation(Roundabout.MOD_ID+":"+FLESH_BUD);

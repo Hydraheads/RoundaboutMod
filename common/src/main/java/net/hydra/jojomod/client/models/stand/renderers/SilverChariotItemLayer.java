@@ -6,6 +6,7 @@ import net.hydra.jojomod.entity.stand.SilverChariotEntity;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.stand.powers.PowersSilverChariot;
+import net.hydra.jojomod.util.config.ConfigManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ItemRenderer;
@@ -21,6 +22,10 @@ public final class SilverChariotItemLayer<T extends SilverChariotEntity, M exten
 
     public SilverChariotItemLayer(RenderLayerParent<T, M> $$0) {
         super($$0);
+    }
+
+    public static boolean renderItemAlways() {
+        return ConfigManager.getClientConfig().silverChariotSettings.shouldAlwaysRenderItemInOffhandSC;
     }
 
     @Override
@@ -41,7 +46,7 @@ public final class SilverChariotItemLayer<T extends SilverChariotEntity, M exten
                 || silverChariot.getSilverChariotOffhandItem().isEmpty()
                 || silverChariot.getSilverChariotOffhandItem() == null
                 || !(((StandUser) user).roundabout$getStandPowers() instanceof PowersSilverChariot PSC
-                && (PSC.getActivePower() == PowerIndex.SNEAK_ATTACK_CHARGE || PSC.getActivePower() == PowerIndex.SNEAK_ATTACK))
+                && (PSC.getActivePower() == PowerIndex.SNEAK_ATTACK_CHARGE || PSC.getActivePower() == PowerIndex.SNEAK_ATTACK || renderItemAlways()))
         ) {
             return;
         }

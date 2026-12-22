@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.registry.FuelRegistry;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.block.handBlock.AbstractHandBlock;
 import net.hydra.jojomod.client.ClientNetworking;
-import net.hydra.jojomod.block.FancyLighterBlock;
 import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.block.StreetSignBlock;
 import net.hydra.jojomod.event.ModEffects;
@@ -38,6 +37,7 @@ public class FabricItems {
     public static Item STAND_ARROW = registerItem("stand_arrow", new StandArrowItem(new Item.Properties().stacksTo(1).durability(5)));
     public static Item STAND_BEETLE_ARROW = registerItem("stand_beetle_arrow", new StandArrowItem(new Item.Properties().stacksTo(1).durability(5)));
     public static Item WORTHY_ARROW = registerItem("worthy_arrow", new WorthyArrowItem(new Item.Properties().stacksTo(1)));
+    public static Item STAND_ARROW_SHARD = registerItem("stand_arrow_shard", new StandArrowShardItem(new Item.Properties().stacksTo(1).durability(1)));
     public static Item STAND_DISC_STAR_PLATINUM = registerItem("star_platinum_disc",
             new StandDiscItem(new Item.Properties().stacksTo(1), new PowersStarPlatinum(null)));
     public static Item MAX_STAND_DISC_STAR_PLATINUM = registerItem("max_star_platinum_disc",
@@ -54,7 +54,8 @@ public class FabricItems {
             new StandDiscItem(new Item.Properties().stacksTo(1), new PowersD4C(null)));
     public static Item MAX_STAND_DISC_D4C = registerItem("max_d4c_disc",
             new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersD4C(null)));
-
+    public static Item STAND_DISC_SEX_PISTOLS = registerItem("sex_pistols_disc",
+            new StandDiscItem(new Item.Properties().stacksTo(1), new PowersSexPistols(null)));
     public static Item STAND_DISC_JUSTICE = registerItem("justice_disc",
             new StandDiscItem(new Item.Properties().stacksTo(1), new PowersJustice(null)));
     public static Item MAX_STAND_DISC_JUSTICE= registerItem("max_justice_disc",
@@ -217,7 +218,8 @@ public class FabricItems {
             new StandDiscItem(new Item.Properties().stacksTo(1), new PowersCalifornia(null)));
     public static Item STAND_DISC_ACHTUNG = registerItem("achtung_baby_disc",
             new StandDiscItem(new Item.Properties().stacksTo(1), new PowersAchtungBaby(null)));
-
+    public static Item STAND_DISC_OZON_BABY = registerItem("ozon_baby_disc",
+            new StandDiscItem(new Item.Properties().stacksTo(1), new PowersOzonBaby(null)));
    public static Item STAND_DISC_DIVER_DOWN = registerItem("diver_down_disc",
             new StandDiscItem(new Item.Properties().stacksTo(1), new PowersDiverDown(null)));
     public static Item MAX_STAND_DISC_DIVER_DOWN = registerItem("max_diver_down_disc",
@@ -313,6 +315,7 @@ public class FabricItems {
     public static Item STAND_DISC = registerItem("stand_disc", new EmptyStandDiscItem(new Item.Properties().stacksTo(1)));
     public static Item COFFEE_GUM = registerItem("coffee_gum", new Item(new Item.Properties().food(ModFoodComponents.COFFEE_GUM)));
 
+    public static Item OZON_BABY = ModBlocks.OZON_BABY.asItem();
     public static Item GINKGO_LOG = ModBlocks.GINKGO_LOG.asItem();
     public static Item GINKGO_PLANKS = ModBlocks.GINKGO_PLANKS.asItem();
     public static Item GINKGO_LEAVES = ModBlocks.GINKGO_LEAVES.asItem();
@@ -354,6 +357,8 @@ public class FabricItems {
     public static Item GINKGO_CHEST_BOAT = registerItem("ginkgo_chest_boat",
             new GinkgoBoatItem(true, new Item.Properties().stacksTo(1)));
     public static Item GINKGO_FALLEN_LEAVES = ModBlocks.GINKGO_FALLEN_LEAVES.asItem();
+    public static Item DIVINATION_TABLE = ModBlocks.DIVINATION_TABLE.asItem();
+    public static Item SUPERFLY_BLOCK = ModBlocks.SUPERFLY_BLOCK.asItem();
 
     public static Item CHAMOMILE_SEEDS = registerItem("chamomile_seeds", new ItemNameBlockItem(ModBlocks.CHAMOMILE, new Item.Properties()));
     public static Item CHAMOMILE = registerItem("chamomile", new Item(new Item.Properties()
@@ -423,6 +428,9 @@ public class FabricItems {
     public static Item SPEEDWAGON_FOUNDATION_MASK = registerItem("speedwagon_foundation_mask", new MaskItem(new Item.Properties().stacksTo(1), new SpeedwagonFoundationVisage(null)));
     public static Item STRAIZO_VAMPIRE_MASK = registerItem("straizo_vampire_mask", new MaskItem(new Item.Properties().stacksTo(1), new StraizoVampireVisage(null)));
     public static Item JOTARO_MASK = registerItem("jotaro_mask", new MaskItem(new Item.Properties().stacksTo(1), new JotaroVisage(null)));
+    public static Item GIORNO_MASK = registerItem("giorno_mask", new MaskItem(new Item.Properties().stacksTo(1), new GiornoVisage(null)));
+    public static Item NARANCIA_GHIRGA_MASK = registerItem("narancia_ghirga_mask", new MaskItem(new Item.Properties().stacksTo(1), new NaranciaVisage(null)));
+    public static Item GIORNO_BOSS_MASK = registerItem("giorno_boss_mask", new MaskItem(new Item.Properties().stacksTo(1), new GiornoBossVisage(null)));
     public static Item DIAVOLO_MASK = registerItem("diavolo_mask", new MaskItem(new Item.Properties().stacksTo(1), new DiavoloVisage(null)));
     public static Item DOPPIO_MASK = registerItem("doppio_mask", new MaskItem(new Item.Properties().stacksTo(1), new DoppioVisage(null)));
     public static Item BOSS_MASK = registerItem("boss_mask", new MaskItem(new Item.Properties().stacksTo(1), new BossVisage(null)));
@@ -437,6 +445,7 @@ public class FabricItems {
     public static Item GYRO_MASK = registerItem("gyro_mask", new MaskItem(new Item.Properties().stacksTo(1), new GyroVisage(null)));
     public static Item SANDMAN_MASK = registerItem("sandman_mask", new MaskItem(new Item.Properties().stacksTo(1), new SandmanVisage(null)));
     public static Item TIM_MASK = registerItem("tim_mask", new MaskItem(new Item.Properties().stacksTo(1), new TimVisage(null)));
+    public static Item MAGENTA_MAGENTA_MASK = registerItem("magenta_magenta_mask", new MaskItem(new Item.Properties().stacksTo(1), new MagentaMagentaVisage(null)));
     public static Item SHADOW_DIO_MASK = registerItem("shadow_dio_mask", new MaskItem(new Item.Properties().stacksTo(1), new ShadowDIOVisage(null)));
     public static Item DIO_VAMPIRE_MASK = registerItem("dio_vampire_mask", new MaskItem(new Item.Properties().stacksTo(1), new DioVampireVisage(null)));
     public static Item AVDOL_MASK = registerItem("avdol_mask", new MaskItem(new Item.Properties().stacksTo(1), new AvdolVisage(null)));
@@ -453,6 +462,7 @@ public class FabricItems {
     public static Item MISTA_MASK = registerItem("mista_mask", new MaskItem(new Item.Properties().stacksTo(1), new MistaVisage(null)));
     public static Item GHIACCIO_MASK = registerItem("ghiaccio_mask", new MaskItem(new Item.Properties().stacksTo(1), new GhiaccioVisage(null)));
     public static Item JOSUKE_PART_EIGHT_MASK = registerItem("josuke_part_eight_mask", new MaskItem(new Item.Properties().stacksTo(1), new JosukePartEightVisage(null)));
+    public static Item YASUHO_HIROSE_MASK = registerItem("yasuho_hirose_mask", new MaskItem(new Item.Properties().stacksTo(1), new YasuhoHiroseVisage(null)));
     public static Item KIRA_PART_EIGHT_MASK = registerItem("kira_part_eight_mask", new MaskItem(new Item.Properties().stacksTo(1), new KiraPartEightVisage(null)));
     public static Item GUCCIO_MASK = registerItem("guccio_mask", new MaskItem(new Item.Properties().stacksTo(1), new GuccioVisage(null)));
     public static Item ANASUI_MASK = registerItem("anasui_mask", new MaskItem(new Item.Properties().stacksTo(1), new AnasuiVisage(null)));
@@ -513,13 +523,20 @@ public class FabricItems {
             .build();
     public static Item CHERRIES = registerItem("cherries", new Item(new Item.Properties().food(CHERRY)));
 
+    public static Item BANANA = registerItem("banana", new BananaItem(new Item.Properties().food(ModFoodComponents.BANANA)));
+    public static Item BANANA_PEEL = registerItem("banana_peel", new BananaPeelItem(new Item.Properties().stacksTo(16)));
+
     public static Item PAINTING_BIRTH_OF_VENUS = registerItem("painting_venus", new BirthOfVenusPaintingItem(new Item.Properties().stacksTo(1)));
     public static Item PAINTING_VAN_GOUGH = registerItem("painting_van_gough", new VanGoughPaintingItem(new Item.Properties().stacksTo(1)));
     public static Item PAINTING_MONA_LISA = registerItem("painting_mona_lisa", new MonaLisaPaintingItem(new Item.Properties().stacksTo(1)));
     public static Item PAINTING_ZOMBIE_HORSE = registerItem("zombie_horse_painting_item", new ZombieHorsePaintingItem(new Item.Properties().stacksTo(1)));
+    public static Item PAINTING_SPIRAL = registerItem("spiral_painting", new SpiralPaintingItem(new Item.Properties().stacksTo(1)));
 
     public static Item ZOMBIE_HORSE_MURAL = registerItem("zombie_horse_mural_item", new ZombieHorseMuralItem(new Item.Properties().stacksTo(1)));
     public static Item ZOMBIE_HORSE_THREAD = registerItem("zombie_horse_thread", new ZombieHorseThreadItem(new Item.Properties().stacksTo(1).durability(16)));
+
+    public static Item STEEL_BALL = registerItem("steel_ball", new SteelBallItem(new Item.Properties().stacksTo(1)));
+    public static Item WRECKING_BALL = registerItem("wrecking_ball", new WreckingBallItem(new Item.Properties().stacksTo(1)));
 
     public static Item MUSIC_DISC_TORTURE_DANCE = registerItem("music_disc_torture_dance",
             new RecordItem(1, ModSounds.TORTURE_DANCE_EVENT,
@@ -530,6 +547,9 @@ public class FabricItems {
     public static Item MUSIC_DISC_CHAKA_HFTF = registerItem("music_disc_chaka_hftf",
             new RecordItem(1, ModSounds.CHAKA_HFTF_EVENT,
                     (new Item.Properties()).stacksTo(1).rarity(Rarity.RARE), 3720));
+    public static Item MUSIC_DISC_BUCCIARATI_PS2 = registerItem("music_disc_bucciarati_ps2",
+            new RecordItem(1, ModSounds.BUCCIARATI_PS2_EVENT,
+                    (new Item.Properties()).stacksTo(1).rarity(Rarity.RARE), 1680));
 
     public static final Item TERRIER_SPAWN_EGG = registerItem("terrier_spawn_egg", new SpawnEggItem(FabricEntities.TERRIER_DOG,
             0xc9c071, 0xfffded, new Item.Properties()));
@@ -580,6 +600,7 @@ public class FabricItems {
 
                         entries.accept(STAND_ARROW);
                         entries.accept(STAND_BEETLE_ARROW);
+                        entries.accept(STAND_ARROW_SHARD);
                         entries.accept(STAND_DISC);
 
                         entries.accept(ModBlocks.EQUIPPABLE_STONE_MASK_BLOCK);
@@ -649,76 +670,16 @@ public class FabricItems {
                         entries.accept(AJA);
                         entries.accept(ULTRAVIOLET_BLASTER);
                         entries.accept(ANUBIS_ITEM);
+                        entries.accept(ModBlocks.DIVINATION_TABLE);
 
                         entries.accept(MUSIC_DISC_TORTURE_DANCE);
                         entries.accept(MUSIC_DISC_HALLELUJAH);
                         entries.accept(MUSIC_DISC_CHAKA_HFTF);
+                        entries.accept(MUSIC_DISC_BUCCIARATI_PS2);
 
                         entries.accept(ModBlocks.STEREO);
                         entries.accept(WORTHY_ARROW);
                         entries.accept(LUCKY_LIPSTICK);
-                        entries.accept(BLANK_MASK);
-                        entries.accept(MODIFICATION_MASK);
-                        entries.accept(SPEEDWAGON_MASK);
-                        entries.accept(DIO_VAMPIRE_MASK);
-                        entries.accept(STRAIZO_VAMPIRE_MASK);
-                        entries.accept(JOTARO_MASK);
-                        entries.accept(AVDOL_MASK);
-                        entries.accept(KAKYOIN_MASK);
-                        entries.accept(POLNAREFF_MASK);
-                        entries.accept(KHAN_MASK);
-                        entries.accept(BLACK_POLNAREFF_MASK);
-                        entries.accept(SPEEDWAGON_FOUNDATION_MASK);
-                        entries.accept(SHADOW_DIO_MASK);
-                        entries.accept(DIO_MASK);
-                        entries.accept(ENYA_MASK);
-                        entries.accept(CHAKA_MASK);
-                        entries.accept(JOTARO_4_MASK);
-                        entries.accept(AYA_MASK);
-                        entries.accept(POLPO_MASK);
-                        entries.accept(MISTA_MASK);
-                        entries.accept(ABBACCHIO_MASK);
-                        entries.accept(FUGO_MASK);
-                        entries.accept(FUGO_FEEDBACK_MASK);
-                        entries.accept(BOSS_MASK);
-                        entries.accept(DIAVOLO_MASK);
-                        entries.accept(DOPPIO_MASK);
-                        entries.accept(GHIACCIO_MASK);
-                        entries.accept(CIOCCOLATA_MASK);
-                        entries.accept(JOTARO_6_MASK);
-                        entries.accept(KIRA_PART_FOUR_MASK);
-                        entries.accept(KOSAKU_MASK);
-                        entries.accept(KIRASAKU_MASK);
-                        entries.accept(HAYATO_KAWAJIRI_MASK);
-                        entries.accept(KIRA_PART_EIGHT_MASK);
-                        entries.accept(JOHNGALLIA_MASK);
-                        entries.accept(ANASUI_MASK);
-                        entries.accept(FEM_ANASUI_MASK);
-                        entries.accept(ANAKISS_MASK);
-                        entries.accept(GUCCIO_MASK);
-                        entries.accept(JOHNNY_MASK);
-                        entries.accept(GYRO_MASK);
-                        entries.accept(LUCY_MASK);
-                        entries.accept(STEVEN_MASK);
-                        entries.accept(DIEGO_MASK);
-                        entries.accept(DIEGO_2_MASK);
-                        entries.accept(SANDMAN_MASK);
-                        entries.accept(POCOLOCO_MASK);
-                        entries.accept(OYECOMOVA_MASK);
-                        entries.accept(TIM_MASK);
-                        entries.accept(SHERIFF_MASK);
-                        entries.accept(RINGO_MASK);
-                        entries.accept(VALENTINE_MASK);
-                        entries.accept(DOT_HAN_MASK);
-                        entries.accept(AVDUL_MASK);
-                        entries.accept(BLACKMORE_MASK);
-                        entries.accept(JOSUKE_PART_EIGHT_MASK);
-                        entries.accept(DAIYA_MASK);
-                        entries.accept(DAIYA_2_MASK);
-                        entries.accept(HATO_MASK);
-                        entries.accept(LAEM_MASK);
-                        entries.accept(SHIZUKA_MASK);
-                        entries.accept(RAT_MASK);
 
                         entries.accept(CAT_REMAINS);
                         entries.accept(POLAR_BEAR_REMAINS);
@@ -856,6 +817,7 @@ public class FabricItems {
                         entries.accept(ModBlocks.GLASS_DOOR);
                         entries.accept(ModBlocks.CEILING_LIGHT);
                         entries.accept(ModBlocks.WALL_LANTERN);
+                        entries.accept(FANCY_LIGHTER);
                         entries.accept(ModBlocks.MIRROR);
                         entries.accept(ModBlocks.BARBED_WIRE);
                         entries.accept(PAINTING_VAN_GOUGH);
@@ -905,6 +867,9 @@ public class FabricItems {
                         entries.accept(MAX_STAND_DISC_RATT);
                         entries.accept(STAND_DISC_KILLER_QUEEN);
                         entries.accept(MAX_STAND_DISC_KILLER_QUEEN);
+                        entries.accept(STAND_DISC_GOLD_EXPERIENCE);
+                        entries.accept(MAX_STAND_DISC_GOLD_EXPERIENCE);
+                        entries.accept(CREATIVE_STAND_DISC_GER);
                         entries.accept(STAND_DISC_PURPLE_HAZE);
                         entries.accept(MAX_STAND_DISC_PURPLE_HAZE);
                         entries.accept(STAND_DISC_WHITE_ALBUM);
@@ -921,12 +886,90 @@ public class FabricItems {
                         entries.accept(MAX_STAND_DISC_WALKING_HEART);
                         entries.accept(STAND_DISC_CINDERELLA);
                         entries.accept(STAND_DISC_ACHTUNG);
+                        entries.accept(STAND_DISC_BLACK_SABBATH);
                         entries.accept(STAND_DISC_MANHATTAN_TRANSFER);
                         entries.accept(STAND_DISC_SURVIVOR);
                         entries.accept(STAND_DISC_HEY_YA);
                         entries.accept(STAND_DISC_MANDOM);
+                        entries.accept(STAND_DISC_20_CENTURY_BOY);
                         entries.accept(STAND_DISC_CALIFORNIA_KING_BED);
+                        entries.accept(STAND_DISC_KING_NOTHING);
                         entries.accept(STAND_DISC_LYIN_EYES);
+
+                    }).build());
+
+    public static final CreativeModeTab JOJO_VISAGE_GROUP = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB,
+            new ResourceLocation(Roundabout.MOD_ID, "jojo_visage"),
+            FabricItemGroup.builder().title(Component.translatable("itemgroup.jojo_visage"))
+                    .icon(() -> new ItemStack(BLANK_MASK)).displayItems((displayContext, entries) -> {
+                        //Add all visages here
+
+                        entries.accept(BLANK_MASK);
+                        entries.accept(MODIFICATION_MASK);
+                        entries.accept(SPEEDWAGON_MASK);
+                        entries.accept(DIO_VAMPIRE_MASK);
+                        entries.accept(STRAIZO_VAMPIRE_MASK);
+                        entries.accept(JOTARO_MASK);
+                        entries.accept(AVDOL_MASK);
+                        entries.accept(KAKYOIN_MASK);
+                        entries.accept(POLNAREFF_MASK);
+                        entries.accept(KHAN_MASK);
+                        entries.accept(BLACK_POLNAREFF_MASK);
+                        entries.accept(SPEEDWAGON_FOUNDATION_MASK);
+                        entries.accept(SHADOW_DIO_MASK);
+                        entries.accept(DIO_MASK);
+                        entries.accept(ENYA_MASK);
+                        entries.accept(CHAKA_MASK);
+                        entries.accept(JOTARO_4_MASK);
+                        entries.accept(AYA_MASK);
+                        entries.accept(KIRA_PART_FOUR_MASK);
+                        entries.accept(KOSAKU_MASK);
+                        entries.accept(KIRASAKU_MASK);
+                        entries.accept(HAYATO_KAWAJIRI_MASK);
+                        entries.accept(POLPO_MASK);
+                        entries.accept(MISTA_MASK);
+                        entries.accept(ABBACCHIO_MASK);
+                        entries.accept(FUGO_MASK);
+                        entries.accept(FUGO_FEEDBACK_MASK);
+                        entries.accept(BOSS_MASK);
+                        entries.accept(DIAVOLO_MASK);
+                        entries.accept(DOPPIO_MASK);
+                        entries.accept(NARANCIA_GHIRGA_MASK);
+                        entries.accept(GHIACCIO_MASK);
+                        entries.accept(CIOCCOLATA_MASK);
+                        entries.accept(JOTARO_6_MASK);
+                        entries.accept(JOHNGALLIA_MASK);
+                        entries.accept(ANASUI_MASK);
+                        entries.accept(FEM_ANASUI_MASK);
+                        entries.accept(ANAKISS_MASK);
+                        entries.accept(GUCCIO_MASK);
+                        entries.accept(JOHNNY_MASK);
+                        entries.accept(GYRO_MASK);
+                        entries.accept(LUCY_MASK);
+                        entries.accept(STEVEN_MASK);
+                        entries.accept(DIEGO_MASK);
+                        entries.accept(DIEGO_2_MASK);
+                        entries.accept(SANDMAN_MASK);
+                        entries.accept(POCOLOCO_MASK);
+                        entries.accept(OYECOMOVA_MASK);
+                        entries.accept(TIM_MASK);
+                        entries.accept(MAGENTA_MAGENTA_MASK);
+                        entries.accept(SHERIFF_MASK);
+                        entries.accept(RINGO_MASK);
+                        entries.accept(VALENTINE_MASK);
+                        entries.accept(DOT_HAN_MASK);
+                        entries.accept(AVDUL_MASK);
+                        entries.accept(BLACKMORE_MASK);
+                        entries.accept(JOSUKE_PART_EIGHT_MASK);
+                        entries.accept(YASUHO_HIROSE_MASK);
+                        entries.accept(KIRA_PART_EIGHT_MASK);
+                        entries.accept(DAIYA_MASK);
+                        entries.accept(DAIYA_2_MASK);
+                        entries.accept(HATO_MASK);
+                        entries.accept(NORISUKE_MASK);
+                        entries.accept(LAEM_MASK);
+                        entries.accept(SHIZUKA_MASK);
+                        entries.accept(RAT_MASK);
 
                     }).build());
 
@@ -936,13 +979,16 @@ public class FabricItems {
                     .icon(() -> new ItemStack(AJA)).displayItems((displayContext, entries) -> {
                         //Add all items from the Jojo mod tab here
                     	//entries.accept(ModBlocks.CHESSBOARD_BLOCK);
+                        entries.accept(ModBlocks.SUPERFLY_BLOCK);
                         entries.accept(FALCON_SPAWN_EGG);
                         entries.accept(STAND_DISC_D4C);
                         entries.accept(MAX_STAND_DISC_D4C);
-                        entries.accept(STAND_DISC_GOLD_EXPERIENCE);
-                        entries.accept(MAX_STAND_DISC_GOLD_EXPERIENCE);
-                        entries.accept(CREATIVE_STAND_DISC_GER);
-                        entries.accept(STAND_DISC_20_CENTURY_BOY);
+                        entries.accept(STAND_DISC_OZON_BABY);
+                        entries.accept(GIORNO_MASK);
+                        entries.accept(GIORNO_BOSS_MASK);
+                        entries.accept(STEEL_BALL);
+                        entries.accept(WRECKING_BALL);
+                        entries.accept(PAINTING_SPIRAL);
                         entries.accept(STAND_DISC_TUSK);
                         entries.accept(MAX_STAND_DISC_TUSK);
                         entries.accept(CHAMOMILE_SEEDS);
@@ -958,8 +1004,6 @@ public class FabricItems {
                         entries.accept(MAX_STAND_DISC_EMPEROR);
                         entries.accept(STAND_DISC_PLANET_WAVES);
                         entries.accept(MAX_STAND_DISC_PLANET_WAVES);
-                        entries.accept(STAND_DISC_BLACK_SABBATH);
-                        entries.accept(FANCY_LIGHTER);
                         entries.accept(STAND_DISC_OASIS);
                         entries.accept(MAX_STAND_DISC_OASIS);
                         entries.accept(STAND_DISC_PEARL_JAM);
@@ -971,7 +1015,7 @@ public class FabricItems {
                         entries.accept(MAX_STAND_DISC_SILVER_CHARIOT);
                         entries.accept(STAND_DISC_WHITESNAKE);
                         entries.accept(MAX_STAND_DISC_WHITESNAKE);
-                        entries.accept(STAND_DISC_KING_NOTHING);
+                        entries.accept(STAND_DISC_SEX_PISTOLS);
                         if (ClientNetworking.getAppropriateConfig().whitesnakeSettings.sightDiscStealEnabled) {
                             entries.accept(SIGHT_DISC);
                         }
@@ -992,11 +1036,13 @@ public class FabricItems {
                         entries.accept(HALLUCINATORY_ACID_WALL);
                         entries.accept(ModBlocks.GAMBLING_TABLE);
                         entries.accept(ModBlocks.MAGICIANS_STATUE_BLOCK);
-                        entries.accept(NORISUKE_MASK);
 
                         entries.accept(ZOMBIE_HORSE_THREAD);
                         entries.accept(ZOMBIE_HORSE_MURAL);
                         entries.accept(PAINTING_ZOMBIE_HORSE);
+
+                        entries.accept(BANANA);
+                        entries.accept(BANANA_PEEL);
                     }).build());
     public static final CreativeModeTab FOG_BLOCK_ITEMS = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB,
             new ResourceLocation(Roundabout.MOD_ID, "justice_fog_items"),
@@ -1020,6 +1066,7 @@ public class FabricItems {
         ModItems.STAND_ARROW = STAND_ARROW;
         ModItems.STAND_BEETLE_ARROW = STAND_BEETLE_ARROW;
         ModItems.WORTHY_ARROW = WORTHY_ARROW;
+        ModItems.STAND_ARROW_SHARD = STAND_ARROW_SHARD;
         ModItems.STAND_DISC_STAR_PLATINUM = STAND_DISC_STAR_PLATINUM;
         ((MaxStandDiscItem)MAX_STAND_DISC_STAR_PLATINUM).baseDisc = ((StandDiscItem)STAND_DISC_STAR_PLATINUM);
         ModItems.MAX_STAND_DISC_STAR_PLATINUM = MAX_STAND_DISC_STAR_PLATINUM;
@@ -1068,6 +1115,7 @@ public class FabricItems {
         ModItems.HALLUCINATORY_ACID_WALL = HALLUCINATORY_ACID_WALL;
         ModItems.PUCCI_MASK = PUCCI_MASK;
         ModItems.PUCCI_MANGA_MASK = PUCCI_MANGA_MASK;
+        ModItems.NARANCIA_GHIRGA_MASK = NARANCIA_GHIRGA_MASK;
 
         ModItems.STAND_DISC_RATT = STAND_DISC_RATT;
         ((MaxStandDiscItem)MAX_STAND_DISC_RATT).baseDisc = ((StandDiscItem)STAND_DISC_RATT);
@@ -1107,6 +1155,7 @@ public class FabricItems {
         ModItems.STAND_DISC_SURVIVOR = STAND_DISC_SURVIVOR;
         ModItems.STAND_DISC_CALIFORNIA_KING_BED = STAND_DISC_CALIFORNIA_KING_BED;
         ModItems.STAND_DISC_ACHTUNG = STAND_DISC_ACHTUNG;
+        ModItems.STAND_DISC_OZON_BABY = STAND_DISC_OZON_BABY;
         ModItems.STAND_DISC_CENTURY_BOY = STAND_DISC_20_CENTURY_BOY;
         ModItems.STAND_DISC_LYIN_EYES = STAND_DISC_LYIN_EYES;
         ModItems.STAND_DISC_METALLICA = STAND_DISC_METALLICA;
@@ -1177,6 +1226,7 @@ public class FabricItems {
         ModItems.MINT_SEEDS = MINT_SEEDS;
         ModItems.CHAMOMILE = CHAMOMILE;
         ModItems.MINT = MINT;
+        ModItems.OZON_BABY = OZON_BABY;
         ModItems.GINKGO_LOG = GINKGO_LOG;
         ModItems.GINKGO_PLANKS = GINKGO_PLANKS;
         ModItems.GINKGO_LEAVES = GINKGO_LEAVES;
@@ -1199,6 +1249,9 @@ public class FabricItems {
         ModItems.GINKGO_BOAT = GINKGO_BOAT;
         ModItems.GINKGO_CHEST_BOAT = GINKGO_CHEST_BOAT;
         ModItems.GINKGO_FALLEN_LEAVES = GINKGO_FALLEN_LEAVES ;
+        FuelRegistry.INSTANCE.add(ModItems.GINKGO_FALLEN_LEAVES,100);
+        ModItems.DIVINATION_TABLE = DIVINATION_TABLE ;
+        ModItems.SUPERFLY_BLOCK = SUPERFLY_BLOCK;
 
 
 
@@ -1264,6 +1317,8 @@ public class FabricItems {
         ModItems.SPEEDWAGON_FOUNDATION_MASK = SPEEDWAGON_FOUNDATION_MASK;
         ModItems.STRAIZO_VAMPIRE_MASK = STRAIZO_VAMPIRE_MASK;
         ModItems.JOTARO_MASK = JOTARO_MASK;
+        ModItems.GIORNO_MASK = GIORNO_MASK;
+        ModItems.GIORNO_BOSS_MASK = GIORNO_BOSS_MASK;
         ModItems.DIAVOLO_MASK = DIAVOLO_MASK;
         ModItems.DOPPIO_MASK = DOPPIO_MASK;
         ModItems.BOSS_MASK = BOSS_MASK;
@@ -1274,6 +1329,7 @@ public class FabricItems {
         ModItems.GYRO_MASK = GYRO_MASK;
         ModItems.SANDMAN_MASK = SANDMAN_MASK;
         ModItems.TIM_MASK = TIM_MASK;
+        ModItems.MAGENTA_MAGENTA_MASK = MAGENTA_MAGENTA_MASK;
         ModItems.OYECOMOVA_MASK = OYECOMOVA_MASK;
         ModItems.ABBACCHIO_MASK = ABBACCHIO_MASK;
         ModItems.SHADOW_DIO_MASK = SHADOW_DIO_MASK;
@@ -1298,6 +1354,7 @@ public class FabricItems {
         ModItems.DOT_HAN_MASK = DOT_HAN_MASK;
         ModItems.AVDUL_MASK = AVDUL_MASK;
         ModItems.JOSUKE_PART_EIGHT_MASK = JOSUKE_PART_EIGHT_MASK;
+        ModItems.YASUHO_HIROSE_MASK = YASUHO_HIROSE_MASK;
         ModItems.ANASUI_MASK = ANASUI_MASK;
         ModItems.FEM_ANASUI_MASK = FEM_ANASUI_MASK;
         ModItems.ANAKISS_MASK = ANAKISS_MASK;
@@ -1339,10 +1396,13 @@ public class FabricItems {
         ModItems.MUSIC_DISC_TORTURE_DANCE = MUSIC_DISC_TORTURE_DANCE;
         ModItems.MUSIC_DISC_HALLELUJAH = MUSIC_DISC_HALLELUJAH;
         ModItems.MUSIC_DISC_CHAKA_HFTF = MUSIC_DISC_CHAKA_HFTF;
+        ModItems.MUSIC_DISC_BUCCIARATI_PS2 = MUSIC_DISC_BUCCIARATI_PS2;
         ModItems.FOG_BLOCK_ITEMS = FOG_BLOCK_ITEMS;
      //   ModItems.INTERDIMENSIONAL_KEY = INTERDIMENSIONAL_KEY;
         ModItems.FLESH_BUCKET = FLESH_BUCKET;
         ModItems.CHERRIES = CHERRIES;
+        ModItems.BANANA = BANANA;
+        ModItems.BANANA_PEEL = BANANA_PEEL;
 
         ModItems.ULTRAVIOLET_BLASTER = ULTRAVIOLET_BLASTER;
 
@@ -1362,6 +1422,10 @@ public class FabricItems {
         ModItems.PAINTING_MONA_LISA = PAINTING_MONA_LISA;
         ModItems.PAINTING_BIRTH_OF_VENUS = PAINTING_BIRTH_OF_VENUS;
         ModItems.PAINTING_ZOMBIE_HORSE = PAINTING_ZOMBIE_HORSE;
+        ModItems.PAINTING_SPIRAL = PAINTING_SPIRAL;
+
+        ModItems.STEEL_BALL = STEEL_BALL;
+        ModItems.WRECKING_BALL = WRECKING_BALL;
 
         ModItems.ZOMBIE_HORSE_MURAL = ZOMBIE_HORSE_MURAL;
         ModItems.ZOMBIE_HORSE_THREAD = ZOMBIE_HORSE_THREAD;

@@ -1,0 +1,6 @@
+{
+  "parent": "roundabout:block/cultivation_pot_cross",
+  "textures": {
+    "plant": "minecraft:block/jungle_sapling"
+  }
+}

@@ -66,10 +66,38 @@ public class WatchModel extends PsuedoHierarchicalModel {
             "textures/stand/mandom/watches/base.png");
     public static ResourceLocation rolex = new ResourceLocation(Roundabout.MOD_ID,
             "textures/stand/mandom/watches/rolex.png");
+    public static ResourceLocation crimson = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/stand/mandom/watches/crimson.png");
+    public static ResourceLocation trish = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/stand/mandom/watches/trish.png");
+    public static ResourceLocation abbacchio = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/stand/mandom/watches/abbacchio.png");
+    public static ResourceLocation mista = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/stand/mandom/watches/mista.png");
+    public static ResourceLocation ruby = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/stand/mandom/watches/ruby.png");
+    public static ResourceLocation giorno = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/stand/mandom/watches/giorno.png");
+    public static ResourceLocation bucciarati = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/stand/mandom/watches/bucciarati.png");
+    public static ResourceLocation fugo = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/stand/mandom/watches/fugo.png");
+    public static ResourceLocation narancia = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/stand/mandom/watches/narancia.png");
+
     public ResourceLocation getTextureLocation(byte skin){
         switch (skin)
         {
             case PowersMandom.ROLEX -> {return rolex;}
+            case PowersMandom.CRIMSON -> {return crimson;}
+            case PowersMandom.TRISH -> {return trish;}
+            case PowersMandom.ABBACCHIO -> {return abbacchio;}
+            case PowersMandom.MISTA -> {return mista;}
+            case PowersMandom.DARK_RUBY -> {return ruby;}
+            case PowersMandom.GIORNO -> {return giorno;}
+            case PowersMandom.BRUNO -> {return bucciarati;}
+            case PowersMandom.FUGO -> {return fugo;}
+            case PowersMandom.NARANCIA -> {return narancia;}
             default -> {return base;}
         }
     }

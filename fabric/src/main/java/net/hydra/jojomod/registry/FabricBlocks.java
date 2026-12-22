@@ -2,23 +2,19 @@ package net.hydra.jojomod.registry;
 
 import com.mojang.datafixers.types.Type;
 import net.fabricmc.fabric.api.registry.StrippableBlockRegistry;
-import net.fabricmc.fabric.api.tag.convention.v1.ConventionalBlockTags;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IFireBlock;
 import net.hydra.jojomod.block.*;
 import net.hydra.jojomod.block.handBlock.HandBlockEntity;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.mixin.access.AccessBlockEntityType;
-import net.hydra.jojomod.sound.ModSounds;
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -56,6 +52,8 @@ public class FabricBlocks {
     public static final Block AJA_BLOCK = registerBlock("aja_block", AJA_BLOCK_PROPERTIES
     );
     public static final Block CLIMBING_WIRE = registerBlockItemless("climbing_wire", CLIMBING_WIRE_PROPERTIES
+    );
+    public static final Block WOOD_BRIDGE = registerBlockItemless("wood_bridge", WOOD_BRIDGE_PROPERTIES
     );
     public static final Block FROZEN_DIRT = registerBlock("frozen_dirt", FROZEN_DIRT_PROPERTIES
     );
@@ -247,6 +245,7 @@ public class FabricBlocks {
     public static final Block CULTIVATED_CHERRY_SAPLING = registerBlockItemless("cultivated_cherry_sapling",ModBlocks.cultivationPot(Blocks.CHERRY_SAPLING));
     public static final Block CULTIVATED_OAK_SAPLING = registerBlockItemless("cultivated_oak_sapling",ModBlocks.cultivationPot(Blocks.OAK_SAPLING));
     public static final Block CULTIVATED_LOCACACA = registerBlockItemless("cultivated_locacaca",ModBlocks.cultivationPot(NEW_LOCACACA_BLOCK));
+    public static final Block CULTIVATED_JUNGLE_SAPLING = registerBlockItemless("cultivated_jungle_sapling", ModBlocks.cultivationPot(Blocks.JUNGLE_SAPLING));
     public static final Block MELON_PARFAIT = registerBlockUnstackable("melon_parfait", MELON_PARFAIT_PROPERTIES,1);
     public static final Block CHAMOMILE_PLANT = registerBlockItemless("chamomile", CHAMOMILE_PROPERTIES);
     public static final Block MINT_PLANT = registerBlockItemless("mint", MINT_PROPERTIES);
@@ -294,6 +293,8 @@ public class FabricBlocks {
            registerBE("stereo",BlockEntityType.Builder.of(StereoBlockEntity::new, STEREO));
     public static final BlockEntityType<HandBlockEntity> HAND_BLOCK_ENTITY =
            registerBE("hand_block",BlockEntityType.Builder.of(HandBlockEntity::new, HAND));
+    public static final BlockEntityType<WoodBridgeBlockEntity> WOOD_BRIDGE_BLOCK_ENTITY =
+            registerBE("wood_bridge",BlockEntityType.Builder.of(WoodBridgeBlockEntity::new, WOOD_BRIDGE));
     public static final BlockEntityType<StandFireBlockEntity> STAND_FIRE_BLOCK_ENTITY =
             registerBE("stand_fire",BlockEntityType.Builder.of(StandFireBlockEntity::new, STAND_FIRE));
     public static final BlockEntityType<MirrorBlockEntity> MIRROR_BLOCK_ENTITY =
@@ -329,6 +330,18 @@ public class FabricBlocks {
             registerBE("fancy_lighter_block",BlockEntityType.Builder.of(FancyLighterBlockEntity::new, FANCY_LIGHTER_BLOCK) );
     /*public static final BlockEntityType<ChessBoardBlockEntity> CHESSBOARD_BLOCK_ENTITY =
             registerBE("chessboard_block",BlockEntityType.Builder.of(ChessBoardBlockEntity::new, CHESSBOARD_BLOCK) );*/
+    public static final Block OZON_BABY = registerOzonBaby(
+            "ozon_baby", ModBlocks.OZON_BABY_PROPERTIES
+    );
+    public static final BlockEntityType<OzonBabyBlockEntity>
+            OZON_BABY_BLOCK_ENTITY = Registry.register(
+            BuiltInRegistries.BLOCK_ENTITY_TYPE,
+            new ResourceLocation("roundabout", "ozon_baby"),
+            BlockEntityType.Builder.of(
+                    OzonBabyBlockEntity::new,
+                    OZON_BABY
+            ).build(null)
+    );
     public static final Block GINKGO_LOG = registerBlock("ginkgo_log",ModBlocks.GINKGO_LOG_PROPERTIES);
     public static final Block GINKGO_PLANKS = registerBlock("ginkgo_planks",ModBlocks.GINKGO_PLANKS_PROPERTIES);
     public static final Block GINKGO_LEAVES = registerBlock("ginkgo_leaves",ModBlocks.GINKGO_LEAVES_PROPERTIES);
@@ -358,6 +371,16 @@ public class FabricBlocks {
     public static final Block GINKGO_PRESSURE_PLATE = registerBlock("ginkgo_pressure_plate",ModBlocks.GINKGO_PRESSURE_PLATE_PROPERTIES);
     public static final Block GINKGO_BUTTON = registerBlock("ginkgo_button",ModBlocks.GINKGO_BUTTON_PROPERTIES);
     public static final Block GINKGO_FALLEN_LEAVES = registerBlock("ginkgo_fallen_leaves",ModBlocks.GINKGO_FALLEN_LEAVES_PROPERTIES);
+    public static final Block DIVINATION_TABLE =
+            registerBlock("divination_table", ModBlocks.DIVINATION_TABLE_PROPERTIES);
+    public static final BlockEntityType<DivinationTableBlockEntity> DIVINATION_TABLE_BLOCK_ENTITY =
+            registerBE("divination_table", BlockEntityType.Builder.of(DivinationTableBlockEntity::new, DIVINATION_TABLE));
+
+    public static final Block SUPERFLY_BLOCK =
+            registerBlock("superfly_block", SUPERFLY_BLOCK_PROPERTIES);
+    public static final BlockEntityType<SuperflyBlockEntity> SUPERFLY_BLOCK_ENTITY  =
+            registerBE("superfly_block", BlockEntityType.Builder.of(SuperflyBlockEntity::new, SUPERFLY_BLOCK));
+
 
     private static <T extends BlockEntity> BlockEntityType<T> registerBE(String $$0, BlockEntityType.Builder<T> $$1) {
         Type<?> $$2 = Util.fetchChoiceType(References.BLOCK_ENTITY, $$0);
@@ -423,7 +446,18 @@ public class FabricBlocks {
     private static Block registerHandBlock(String name, Block block){
         return Registry.register(BuiltInRegistries.BLOCK, new ResourceLocation(Roundabout.MOD_ID, name), block);
     }
-
+    private static Block registerOzonBaby(String name, Block block) {
+        Registry.register(
+                BuiltInRegistries.ITEM,
+                new ResourceLocation(Roundabout.MOD_ID, name),
+                new OzonBabyItem(block, new Item.Properties().stacksTo(1))
+        );
+        return Registry.register(
+                BuiltInRegistries.BLOCK,
+                new ResourceLocation(Roundabout.MOD_ID, name),
+                block
+        );
+    }
     /*private static Block registerChessBoardBlock(String name, Block block){
         return Registry.register(BuiltInRegistries.BLOCK, new ResourceLocation(Roundabout.MOD_ID, name), block);
     }*/
@@ -438,6 +472,7 @@ public class FabricBlocks {
         ModBlocks.AJA_BLOCK = AJA_BLOCK;
         ModBlocks.FROZEN_DIRT = FROZEN_DIRT;
         ModBlocks.CLIMBING_WIRE = CLIMBING_WIRE;
+        ModBlocks.WOOD_BRIDGE = WOOD_BRIDGE;
         ModBlocks.FROZEN_COBBLESTONE = FROZEN_COBBLESTONE;
         ModBlocks.FROZEN_STONE = FROZEN_STONE;
         ModBlocks.FROZEN_DEEPSLATE = FROZEN_DEEPSLATE;
@@ -542,6 +577,7 @@ public class FabricBlocks {
         ModBlocks.CULTIVATED_CHERRY_SAPLING = CULTIVATED_CHERRY_SAPLING;
         ModBlocks.CULTIVATED_OAK_SAPLING = CULTIVATED_OAK_SAPLING;
         ModBlocks.CULTIVATED_LOCACACA = CULTIVATED_LOCACACA;
+        ModBlocks.CULTIVATED_JUNGLE_SAPLING = CULTIVATED_JUNGLE_SAPLING;
         ModBlocks.MELON_PARFAIT = MELON_PARFAIT;
         ModBlocks.CHAMOMILE = CHAMOMILE_PLANT;
         ModBlocks.MINT = MINT_PLANT;
@@ -557,6 +593,7 @@ public class FabricBlocks {
         ModBlocks.CREAM_FIRE = CREAM_FIRE;
         ModBlocks.STEREO_BLOCK_ENTITY = STEREO_BLOCK_ENTITY;
         ModBlocks.HAND_BLOCK_ENTITY = HAND_BLOCK_ENTITY;
+        ModBlocks.WOOD_BRIDGE_BLOCK_ENTITY = WOOD_BRIDGE_BLOCK_ENTITY;
         ModBlocks.STAND_FIRE_BLOCK_ENTITY = STAND_FIRE_BLOCK_ENTITY;
         ModBlocks.MIRROR_BLOCK_ENTITY = MIRROR_BLOCK_ENTITY;
         ModBlocks.BUBBLE_SCAFFOLD_BLOCK_ENTITY = BUBBLE_SCAFFOLD_BLOCK_ENTITY;
@@ -590,6 +627,8 @@ public class FabricBlocks {
         ModBlocks.KING_BED_BLOCK = KING_BED_BLOCK;
         ModBlocks.FANCY_LIGHTER_BLOCK = FANCY_LIGHTER_BLOCK;
         ModBlocks.FANCY_LIGHTER_BLOCK_ENTITY = FANCY_LIGHTER_BLOCK_ENTITY;
+        ModBlocks.OZON_BABY = OZON_BABY;
+        ModBlocks.OZON_BABY_BLOCK_ENTITY = OZON_BABY_BLOCK_ENTITY;
         ModBlocks.GINKGO_LOG = GINKGO_LOG;
         ModBlocks.GINKGO_PLANKS = GINKGO_PLANKS;
         ModBlocks.GINKGO_LEAVES = GINKGO_LEAVES;
@@ -632,6 +671,10 @@ public class FabricBlocks {
         ModBlocks.GINKGO_PRESSURE_PLATE = GINKGO_PRESSURE_PLATE;
         ModBlocks.GINKGO_BUTTON = GINKGO_BUTTON;
         ModBlocks.GINKGO_FALLEN_LEAVES = GINKGO_FALLEN_LEAVES;
+        ModBlocks.DIVINATION_TABLE = DIVINATION_TABLE;
+        ModBlocks.DIVINATION_TABLE_BLOCK_ENTITY = DIVINATION_TABLE_BLOCK_ENTITY;
+        ModBlocks.SUPERFLY_BLOCK = SUPERFLY_BLOCK;
+        ModBlocks.SUPERFLY_BLOCK_ENTITY = SUPERFLY_BLOCK_ENTITY;
 
         //ModBlocks.CHESSBOARD_BLOCK = CHESSBOARD_BLOCK;
 

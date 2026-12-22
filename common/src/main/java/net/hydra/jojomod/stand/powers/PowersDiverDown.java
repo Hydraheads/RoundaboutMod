@@ -5,12 +5,14 @@ import com.mojang.authlib.GameProfile;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
+import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IGravityEntity;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.block.DiverLimbBlockEntity;
 import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.client.*;
 import net.hydra.jojomod.entity.ModEntities;
+import net.hydra.jojomod.entity.gold_experience.GELifeform;
 import net.hydra.jojomod.entity.projectile.BoneProjectileEntity;
 import net.hydra.jojomod.entity.stand.*;
 import net.hydra.jojomod.entity.substand.DiverKickEntity;
@@ -33,6 +35,7 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewPunchingStand;
 import net.hydra.jojomod.util.C2SPacketUtil;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.hydra.jojomod.util.gravity.GravityAPI;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.hydra.jojomod.util.MainUtil;
@@ -167,6 +170,7 @@ public class PowersDiverDown extends NewPunchingStand {
     public boolean chestScreenEverOpened = false;
     public boolean oreDetectionEnabled = false;
     private Vec3 groundBarragePos = null;
+    public BlockPos remoteChestPos = null;
 
     // used for ground barrage
     private int MAX_GROUND_BARRAGE_TICKS = 28; // will count down from 10 ticks AKA half a second + 1 for the final hit
@@ -210,7 +214,7 @@ public class PowersDiverDown extends NewPunchingStand {
     public Entity submergedTarget = null;
     public int submergedTargetId = -1; //for client/server desynchronization fix
     public static final int DIVE_WINDUP_MAX = 30; // 1.5 seconds uncancellable windup
-    public static final float DIVE_REACH = 3.0f; // how far it goes
+    public static final float DIVE_REACH = 5.0f; // how far it goes
     public boolean isTransferringDamage = false; // recursion guard, prevents things like 2 DDs repeatedly protecting each other
     public boolean damageRedirectionEnabled = true;
     public boolean hasDiverLegs = false;
@@ -878,7 +882,7 @@ public class PowersDiverDown extends NewPunchingStand {
         }
         // block disassembly
         if (slot == 1 && isHoldingSneak() && !isGuarding()) {
-            if (!canTargetDisassembleBlock() || ClientNetworking.getAppropriateConfig().diverDownSettings.disableBlockDisassembly) {
+            if (canExecuteMoveWithLevel(getBlockDisassemblyLevel()) && (!canTargetDisassembleBlock() || ClientNetworking.getAppropriateConfig().diverDownSettings.disableBlockDisassembly)) {
                 return true;
             }
         }
@@ -1068,17 +1072,18 @@ public class PowersDiverDown extends NewPunchingStand {
             boolean pilotingNow = isPiloting();
             if (pilotingNow) {
                 wasPilotingClient = true;
-                DiverDownControlsClient.handleChestAudio(this.isBarrel);
                 if (this.diveTicksLeft > 0) {
                     this.diveTicksLeft--;
                 }
                 if (this.isOpeningRemoteChest) {
+                    DiverDownControlsClient.handleChestAudio(this.isBarrel, this.remoteChestPos);
                     //keep diver down out while in a chest
                     if (DiverDownControlsClient.isScreenOpen()) {
                         this.chestScreenEverOpened = true;
                     } else if (this.chestScreenEverOpened) {
                         this.isOpeningRemoteChest = false;
                         this.chestScreenEverOpened = false;
+                        this.remoteChestPos = null;
                         setCooldown(PowerIndex.SKILL_4, 100);
                         exitGroundDive();
                     }
@@ -1702,6 +1707,7 @@ public class PowersDiverDown extends NewPunchingStand {
             } else {
                 this.submergedTarget = this.self.level().getEntity(data);
             }
+            this.setAttackTimeDuring(-15);
         } else if (activePower == DIVER_EMERGE) {
             this.submergedTargetId = -1;
             this.submergedTarget = null;
@@ -1729,7 +1735,7 @@ public class PowersDiverDown extends NewPunchingStand {
     // check if allowed to use a move.
     @Override
     public boolean tryPower(int move, boolean forced) {
-        if (!this.getSelf().level().isClientSide && this.getActivePower() == PowerIndex.SNEAK_ATTACK_CHARGE) {
+        if (!this.getSelf().level().isClientSide && this.getActivePower() == PowerIndex.SNEAK_ATTACK_CHARGE || this.getActivePower() == DIVER_SUBMERGE_START) {
             this.stopSoundsIfNearby(IMPALE_NOISE, 100, true);
         }
         switch (move) {
@@ -1860,7 +1866,9 @@ public class PowersDiverDown extends NewPunchingStand {
      */
     @Override
     public float inputSpeedModifiers(float basis) {
-        if (this.activePower == PowerIndex.SNEAK_ATTACK_CHARGE) {
+        if (this.activePower == DIVER_SUBMERGE_START) {
+            basis *= 0.8f;
+        } if (this.activePower == PowerIndex.SNEAK_ATTACK_CHARGE) {
             if (this.getSelf().isCrouching()) {
                 // gets the sneak speed i think
                 float f = Mth.clamp(0.3F + EnchantmentHelper.getSneakingSpeedBonus(this.getSelf()), 0.0F, 1.0F);
@@ -1901,7 +1909,8 @@ public class PowersDiverDown extends NewPunchingStand {
 
     @Override
     public boolean cancelSprintJump() {
-        if (this.getActivePower() == PowerIndex.SNEAK_ATTACK_CHARGE) {
+        if (this.getActivePower() == PowerIndex.SNEAK_ATTACK_CHARGE ||
+                this.getActivePower() == DIVER_SUBMERGE_START) {
             return true;
         }
         return super.cancelSprintJump();
@@ -1922,7 +1931,8 @@ public class PowersDiverDown extends NewPunchingStand {
         }
         if (this.getActivePower() == DIVER_SUBMERGE_START) {
             completeDiveServer();
-        }/*
+        }
+        /*
         if (this.getActivePower() == TRANSFER) {
             triggerTransfer();
         }*/
@@ -2561,8 +2571,8 @@ public class PowersDiverDown extends NewPunchingStand {
             if (this.self.level().isClientSide() && isPacketPlayer() && GravityAPI.getGravityDirection(this.self) == Direction.DOWN) {
                 StandEntity stand = getStandEntity(this.self);
                 if (stand != null && stand.isAlive()) {
-                    DiverDownControlsClient.enter(stand);
                     setPiloting(stand.getId());
+                    DiverDownControlsClient.enter(stand);
                     this.setActivePower(GROUND_DIVE_START);
                     tryPowerPacket(GROUND_DIVE_START);
                     // the 0.05 is there to fix the pilot enter bug, so it can enter pilot inside
@@ -2795,6 +2805,7 @@ public class PowersDiverDown extends NewPunchingStand {
             if (this.self.level().isClientSide()) {
                 BlockState state = this.self.level().getBlockState(chestPos);
                 this.isBarrel = state.getBlock() instanceof BarrelBlock;
+                this.remoteChestPos = chestPos;
                 this.isOpeningRemoteChest = true;
                 this.chestScreenEverOpened = false;
             }
@@ -3093,7 +3104,7 @@ public class PowersDiverDown extends NewPunchingStand {
             boolean getTog = getStandUserSelf().roundabout$getUniqueStandModeToggle();
             if (toggle != getTog) {
                 if (toggle) {
-                    this.poseStand(OffsetIndex.FOLLOW_NOLEAN);
+                    this.poseStand(OffsetIndex.IN_FRONT);
                     animateStand(DiverDownEntity.DIVER_ZIP_IDLE);
                     // put sound here
                     playSoundIfPossible(self.level(), null, this.self.blockPosition(),
@@ -3476,7 +3487,8 @@ public class PowersDiverDown extends NewPunchingStand {
             if (target.equals(this.self)
                     || target instanceof StandEntity
                     || !target.isAlive()
-                    || target.isDeadOrDying()) {
+                    || target.isDeadOrDying()
+                    || target instanceof GELifeform) {
                 continue;
             }
             victims.add(target);
@@ -3654,73 +3666,87 @@ public class PowersDiverDown extends NewPunchingStand {
         animateStand(DiverDownEntity.MOB_DIVE);
         // Server-only logic
         if (!this.self.level().isClientSide()) {
-            playSoundIfPossible(self.level(), null, this.self.blockPosition(),
-                    ModSounds.DIVER_DOWN_CHARGE_EVENT,
-                    SoundSource.PLAYERS, 0.8F, 0.9F);
+            playSoundsIfNearby(IMPALE_NOISE, 27, false);
         }
         return true;
     }
 
     //actually does the dive
     public void completeDiveServer() {
-        if (this.getAttackTimeDuring() > DIVE_WINDUP_MAX) {
+        if (this.getAttackTimeDuring() == DIVE_WINDUP_MAX+1) {
             // run the get target method to find a target
             Entity target = getTargetEntity(self, DIVE_REACH);
-            if (target instanceof Player PE && PE.isCreative()) {
+            if (target instanceof Player PE && PE.isCreative() || target instanceof StandEntity) {
                 target = null;
             }
-            // transfers stand hits into the user of the stand
-            if (target instanceof StandEntity stand && stand.getUser() != null) {
-                if(!(stand instanceof BlackSabbathEntity)) {
-                    target = stand.getUser();
+
+            if (self instanceof Player){
+                if (isClient() && isPacketPlayer()){
+                    int id = 0;
+                    if (target != null){
+                        id = target.getId();
+                    }
+                    C2SPacketUtil.intToServerPacket(
+                            PacketDataIndex.DIVE_DOWN,
+                            id
+                    );
                 }
+            } else {
+                completeDive2(target);
             }
-            // cooldown if whiffed
-            if (!(target instanceof LivingEntity) || target instanceof StandEntity || target == null) {
-                this.setAttackTimeDuring(-15);
-                this.poseStand(OffsetIndex.ATTACK);
-                setCooldown(PowerIndex.SKILL_1, ClientNetworking.getAppropriateConfig().diverDownSettings.diveCooldown);
-                setCooldown(PowerIndex.SKILL_EXTRA, ClientNetworking.getAppropriateConfig().diverDownSettings.diveCooldown);
-                return;
-            }
-            this.submergedTarget = target;
-            if (this.submergedTarget == null || !this.submergedTarget.isAlive()) {
-                cancelDiveServer();
-                return;
-            }
+        }
+    }
+    public void completeDive2(Entity target){
+        // cooldown if whiffed
+        if (!(target instanceof LivingEntity) || target instanceof StandEntity || target == null) {
+            this.setAttackTimeDuring(-15);
             this.poseStand(OffsetIndex.ATTACK);
-            this.setAttackTimeDuring(-6);
-            // Attach to target entity
-            ((StandUser) this.submergedTarget).roundabout$SetDiverUser(this);
-            // sync with the client for isDiveActive
-            if (this.self instanceof Player player) {
-                S2CPacketUtil.sendIntPowerDataPacket(player, DIVER_SUBMERGE_START, this.submergedTarget.getId());
+            setCooldown(PowerIndex.SKILL_1, ClientNetworking.getAppropriateConfig().diverDownSettings.diveCooldown);
+            setCooldown(PowerIndex.SKILL_EXTRA, ClientNetworking.getAppropriateConfig().diverDownSettings.diveCooldown);
+            return;
+        }
+        this.submergedTarget = target;
+        if (this.submergedTarget == null || !this.submergedTarget.isAlive()) {
+            cancelDiveServer();
+            return;
+        }
+        if (submergedTarget.distanceTo(self) >= DIVE_REACH+1){
+            submergedTarget = null;
+            cancelDiveServer();
+            return;
+        }
+        this.poseStand(OffsetIndex.ATTACK);
+        this.setAttackTimeDuring(-6);
+        // Attach to target entity
+        ((StandUser) this.submergedTarget).roundabout$SetDiverUser(this);
+        // sync with the client for isDiveActive
+        if (this.self instanceof Player player) {
+            S2CPacketUtil.sendIntPowerDataPacket(player, DIVER_SUBMERGE_START, this.submergedTarget.getId());
+        }
+        StandEntity stand = this.getStandEntity(this.self);
+        if (stand != null) {
+            if (stand instanceof DiverDownEntity ddEntity) {
+                ddEntity.setSubmerged(true);
             }
-            StandEntity stand = this.getStandEntity(this.self);
-            if (stand != null) {
-                if (stand instanceof DiverDownEntity ddEntity) {
-                    ddEntity.setSubmerged(true);
-                }
-                stand.discard(); // Despawns the Stand for everyone, just like Self Dive
-            }
-            // desummon stand in renderer
-            addEXP(3);
-            // sounds and particles here
-            Vec3 centerOffset = new Vec3(0, (submergedTarget.getBbHeight() * 0.65), 0);
-            Direction gd = ((IGravityEntity) submergedTarget).roundabout$getGravityDirection();
-            if (gd != Direction.DOWN) {
-                centerOffset = RotationUtil.vecPlayerToWorld(centerOffset, gd);
-            }
-            sendParticlesIfPossible(
-                    this.self.level(), ModParticles.ENERGY_RIPPLE,
-                    submergedTarget.getX() + centerOffset.x, submergedTarget.getY() + centerOffset.y, submergedTarget.getZ() + centerOffset.z,
-                    0, 1.0, 1.0, 0.0, 1.0);
-            playSoundIfPossible(self.level(), null, this.self.blockPosition(),
-                    ModSounds.DIVER_DOWN_DIVE_EVENT,
-                    SoundSource.PLAYERS, 0.8F, 1F);
-            if (self instanceof Player player && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof AnasuiVoice voice) {
-                voice.playSubmerge();
-            }
+            stand.discard(); // Despawns the Stand for everyone, just like Self Dive
+        }
+        // desummon stand in renderer
+        addEXP(3);
+        // sounds and particles here
+        Vec3 centerOffset = new Vec3(0, (submergedTarget.getBbHeight() * 0.65), 0);
+        Direction gd = ((IGravityEntity) submergedTarget).roundabout$getGravityDirection();
+        if (gd != Direction.DOWN) {
+            centerOffset = RotationUtil.vecPlayerToWorld(centerOffset, gd);
+        }
+        sendParticlesIfPossible(
+                this.self.level(), ModParticles.ENERGY_RIPPLE,
+                submergedTarget.getX() + centerOffset.x, submergedTarget.getY() + centerOffset.y, submergedTarget.getZ() + centerOffset.z,
+                0, 1.0, 1.0, 0.0, 1.0);
+        playSoundIfPossible(self.level(), null, this.self.blockPosition(),
+                ModSounds.DIVER_DOWN_DIVE_EVENT,
+                SoundSource.PLAYERS, 0.8F, 1F);
+        if (self instanceof Player player && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof AnasuiVoice voice) {
+            voice.playSubmerge();
         }
     }
 
@@ -4175,7 +4201,7 @@ public class PowersDiverDown extends NewPunchingStand {
         // sounds and animation here
 
         DamageHandler.StandDamageEntity(victim, getRibcageSnapStrength(victim), this.self);
-        MainUtil.makeBleed(victim, 1, 1200, this.self);
+        MainUtil.makeBleed(victim, 1, 300, this.self);
         MainUtil.makeMobBleed(victim);
         MainUtil.makeMobBleed(host);
         SimpleParticleType bloodType = ModParticles.BLOOD;
@@ -4746,7 +4772,8 @@ public class PowersDiverDown extends NewPunchingStand {
             if (!level.getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)) return false;
             if (PE.blockActionRestricted(PE.serverLevel(), pos, PE.gameMode.getGameModeForPlayer())) return false;
             if (!level.mayInteract(PE, pos)) return false;
-            if (ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims) return false;
+            //if (ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims) return false;
+            if (PE.level() instanceof ServerLevel SL && !ClaimsCheck.canBreakBlock(SL, PE, pos)) { return false; }
         }
 
         // must have an associated Item
@@ -4930,7 +4957,7 @@ public class PowersDiverDown extends NewPunchingStand {
         if (inZipMode()) {
             return true;
         }
-        if (areStandMovesDisabled()) {
+        if (areStandMovesDisabled() && this.getActivePower() != DIVER_SUBMERGE_START) {
             return false;
         }
         return super.interceptGuard();
@@ -5008,7 +5035,7 @@ public class PowersDiverDown extends NewPunchingStand {
 
     @Override
     public boolean canGuard() {
-        if (areStandMovesDisabled()) {
+        if (areStandMovesDisabled() && this.getActivePower() != DIVER_SUBMERGE_START) {
             return false;
         }
         return super.canGuard();
@@ -5091,7 +5118,12 @@ public class PowersDiverDown extends NewPunchingStand {
         int k = scaledWidth / 2 - 8;
 
         if (!isDiveActive() && !hasLimbsDeployed() && !isPiloting()) {
-            if (standOn && this.getActivePower() == PowerIndex.SNEAK_ATTACK_CHARGE) {
+            if (this.getActivePower() == DIVER_SUBMERGE_START){
+                Entity TE = this.getTargetEntity(playerEntity, DIVE_REACH);
+                if (TE != null) {
+                    context.blit(StandIcons.JOJO_ICONS, k, j, 193, 0, 15, 6);
+                }
+            } else if (standOn && this.getActivePower() == PowerIndex.SNEAK_ATTACK_CHARGE) {
                 float charge = (float) this.attackTimeDuring / this.getMaxPhasePunchTime();
                 int barWidth = Math.min(15, Math.round(charge * 15));
                 // Background frame

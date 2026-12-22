@@ -1,5 +1,6 @@
 package net.hydra.jojomod.client.models.mobs;
 
+import net.hydra.jojomod.client.models.mobs.animations.FalconAnimations;
 import net.hydra.jojomod.client.models.stand.StandModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -24,7 +25,7 @@ public class FalconModel<T extends FalconEntity> extends HierarchicalModel<T> im
 	private final ModelPart falcon;
 	private final ModelPart head;
 	private final ModelPart body;
-	//private final ModelPart Scarf;
+	private final ModelPart Scarf;
 	private final ModelPart left_leg;
 	private final ModelPart right_leg;
 	private final ModelPart tail;
@@ -37,7 +38,7 @@ public class FalconModel<T extends FalconEntity> extends HierarchicalModel<T> im
 		this.falcon = root.getChild("falcon");
 		this.head = this.falcon.getChild("head");
 		this.body = this.falcon.getChild("body");
-		//this.Scarf = this.body.getChild("Scarf");
+		this.Scarf = this.body.getChild("Scarf");
 		this.left_leg = this.body.getChild("left_leg");
 		this.right_leg = this.body.getChild("right_leg");
 		this.tail = this.body.getChild("tail");
@@ -62,7 +63,7 @@ public class FalconModel<T extends FalconEntity> extends HierarchicalModel<T> im
 
 		PartDefinition body = falcon.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 0).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.5F, -0.45F, 0.2182F, 0.0F, 0.0F));
 
-		//PartDefinition Scarf = body.addOrReplaceChild("Scarf", CubeListBuilder.create().texOffs(18, 27).addBox(-1.5F, -0.3F, -1.9F, 3.0F, 1.0F, 4.0F, new CubeDeformation(0.25F)), PartPose.offset(0.0F, 0.425F, 0.25F));
+		PartDefinition Scarf = body.addOrReplaceChild("Scarf", CubeListBuilder.create().texOffs(18, 27).addBox(-1.5F, -0.3F, -1.9F, 3.0F, 1.0F, 4.0F, new CubeDeformation(0.25F)), PartPose.offset(0.0F, 0.425F, 0.25F));
 
 		PartDefinition left_leg = body.addOrReplaceChild("left_leg", CubeListBuilder.create().texOffs(20, 0).addBox(-0.5F, -1.0F, -1.0F, 1.0F, 3.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(28, 0).addBox(-0.5F, 2.0F, -1.0F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(1.0F, 6.6598F, 0.0088F, -0.2182F, 0.0F, 0.0F));
@@ -85,7 +86,15 @@ public class FalconModel<T extends FalconEntity> extends HierarchicalModel<T> im
 
 	@Override
 	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-		falcon.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+		if (young) {
+			poseStack.pushPose();
+			poseStack.scale(0.55f, 0.55f, 0.55f);
+			poseStack.translate(0.0F, 19.0f / 16.0F, 0.0F);
+			this.root().render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+			poseStack.popPose();
+		}else {
+			this.root().render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+		}
 	}
 
 	@Override
@@ -101,13 +110,31 @@ public class FalconModel<T extends FalconEntity> extends HierarchicalModel<T> im
 	@Override
 	public void setupAnim(T falcon, float pLimbSwing, float pLimbSwingAmount, float pAgeInTicks, float pNetHeadYaw, float pHeadPitch) {
 		this.root().getAllParts().forEach(ModelPart::resetPose);
-		this.getHead().yRot = pNetHeadYaw * ((float) Math.PI / 180F);
-		this.getHead().xRot = pHeadPitch * ((float) Math.PI / 180F);
+		if (falcon.isPlaning()) {
+			this.root().xRot = pHeadPitch * ((float) Math.PI / 180F);
+			this.root().yRot = pNetHeadYaw * ((float) Math.PI / 180F);
+		}else{
+			this.getHead().yRot = pNetHeadYaw * ((float) Math.PI / 180F);
+			this.getHead().xRot = pHeadPitch * ((float) Math.PI / 180F);
+		}
+		animate(falcon.sitAnimation, FalconAnimations.sit, pAgeInTicks);
+		animate(falcon.flyingAnimation, FalconAnimations.flying, pAgeInTicks);
+		animate(falcon.flappingAnimation, FalconAnimations.flap, pAgeInTicks, 1.5f);
+		animate(falcon.flyingFlapAnimation, FalconAnimations.wing_flap, pAgeInTicks);
 	}
 
-	public void renderOnShoulder(PoseStack $$0, VertexConsumer $$1, int $$2, int $$3, float $$4, float $$5, float pNetHeadYaw, float pHeadPitch, int ticks) {
+	public void renderOnShoulder(PoseStack $$0, VertexConsumer $$1, int $$2, int $$3, float $$4, float $$5, float pNetHeadYaw, float pHeadPitch, int ticks, boolean baby) {
 		this.getHead().yRot = pNetHeadYaw * ((float) Math.PI / 180F);
 		this.getHead().xRot = pHeadPitch * ((float) Math.PI / 180F);
-		this.root().render($$0, $$1, $$2, $$3);
+		if (baby) {
+			$$0.pushPose();
+			$$0.scale(0.55f, 0.55f, 0.55f);
+			$$0.translate(0.0F, 19.0f / 16.0F, 0.0F);
+			this.root().render($$0, $$1, $$2, $$3);
+			$$0.popPose();
+		}else {
+			this.root().render($$0, $$1, $$2, $$3);
+		}
+
 	}	
 }

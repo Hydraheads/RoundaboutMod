@@ -3,6 +3,7 @@ package net.hydra.jojomod.fates.powers;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.access.IAccessKeyMapping;
 import net.hydra.jojomod.access.IGravityEntity;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientNetworking;
@@ -10,8 +11,6 @@ import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.KeyInputRegistry;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.entity.D4CCloneEntity;
-import net.hydra.jojomod.entity.corpses.FallenMob;
-import net.hydra.jojomod.entity.projectile.GasolineCanEntity;
 import net.hydra.jojomod.entity.projectile.KnifeEntity;
 import net.hydra.jojomod.entity.projectile.RoundaboutBulletEntity;
 import net.hydra.jojomod.entity.projectile.ThrownObjectEntity;
@@ -26,7 +25,6 @@ import net.hydra.jojomod.event.powers.*;
 import net.hydra.jojomod.item.HarpoonItem;
 import net.hydra.jojomod.item.KnifeItem;
 import net.hydra.jojomod.item.ModItems;
-import net.hydra.jojomod.networking.ModPacketHandler;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.TWAndSPSharedPowers;
@@ -34,10 +32,12 @@ import net.hydra.jojomod.util.C2SPacketUtil;
 import net.hydra.jojomod.util.HeatUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.config.ConfigManager;
 import net.hydra.jojomod.util.gravity.GravityAPI;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.hydra.jojomod.event.powers.whitesnake.disc.DiscItemData;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.Font;
@@ -49,7 +49,6 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -62,7 +61,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -70,7 +68,6 @@ import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
@@ -78,7 +75,6 @@ import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.*;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
@@ -230,8 +226,11 @@ public class AbilityScapeBasis {
         );
     }
 
+    /// for collision changing and such
+    public boolean changingEntityDimensions(Pose pose) { return false; }
 
-
+    /// is called when the variable up there returns true, Override it to return a static EntityDimension
+    public EntityDimensions getEntityDimensions(Pose pose) {return null; }
 
     public boolean isInAttackString(){
         int attackTimeMax = getStandUserSelf().roundabout$getAttackTimeMax();
@@ -1016,6 +1015,8 @@ public class AbilityScapeBasis {
 
     public static final int squareHeight = 24;
     public static final int squareWidth = 24;
+    protected static final int keyBindsSheetCanvas = 256;
+
     public void setSkillIcon(GuiGraphics context, int x, int y, int slot, ResourceLocation rl, byte CDI, boolean locked){
         RenderSystem.enableBlend();
         context.setColor(1f, 1f, 1f, 1f);
@@ -1026,34 +1027,70 @@ public class AbilityScapeBasis {
         x += slot * 25;
         y-=1;
 
+        int buttonType = -1;
+
         if (locked){
             RenderSystem.enableBlend();
             context.blit(StandIcons.LOCKED_SQUARE_ICON,x-3,y-3,0, 0, squareWidth, squareHeight, squareWidth, squareHeight);
         } else {
             RenderSystem.enableBlend();
             context.blit(getIconYes(slot),x-3,y-3,0, 0, squareWidth, squareHeight, squareWidth, squareHeight);
+
             Font renderer = Minecraft.getInstance().font;
-            if (slot==4){
-                Component special4Key = KeyInputRegistry.abilityFourKey.getTranslatedKeyMessage();
-                special4Key = fixKey(special4Key);
-                context.drawString(renderer, special4Key,x-1,y+11,0xffffff,true);
+            KeyMapping key = null;
+
+            switch (slot) {
+                case 4 -> { key = KeyInputRegistry.abilityFourKey; }
+                case 3 -> { key = KeyInputRegistry.abilityThreeKey; }
+                case 2 -> { key = KeyInputRegistry.abilityTwoKey; }
+                case 1 -> { key = KeyInputRegistry.abilityOneKey; }
             }
-            else if (slot==3){
-                Component special3Key = KeyInputRegistry.abilityThreeKey.getTranslatedKeyMessage();
-                special3Key = fixKey(special3Key);
-                context.drawString(renderer, special3Key,x-1,y+11,0xffffff,true);
+
+
+            if (key != null) {
+                Component specialKey = key.getTranslatedKeyMessage();
+                specialKey = fixKey(specialKey);
+                if (ConfigManager.getClientConfig().useOldKeybindIndicatorv2) {
+                    context.drawString(renderer, specialKey, x-1, y+11, 0xffffff, true);
+                } else {
+
+                    int keyValue = ((IAccessKeyMapping)key).roundabout$getKeyMapKey();
+                    if (keyValue == 0) { buttonType = 2; } // left click
+                    else if (keyValue == 2) { buttonType = 3; } // middle click
+                    else if (keyValue == 1) { buttonType = 4; } // right click
+                    else if (keyValue >= 3 && keyValue <= 12) {
+                        buttonType = 7 + (keyValue - 3); // mouse buttons icons
+                    }
+                    else if (keyValue >= 290 && keyValue <= 314) {
+                        buttonType = 20 + (keyValue - 290); // f1 - f25 keys
+                    }
+                    else if (keyValue == 264) { buttonType = 34;} // down
+                    else if (keyValue == 263) { buttonType = 35;} // left
+                    else if (keyValue == 262) { buttonType = 33;} // right
+                    else if (keyValue == 265) { buttonType = 32;} // up
+                    else if (keyValue == 340) { buttonType = 45;} // left shift
+                    else if (keyValue == 344) { buttonType = 46;} // right shift
+                    else if (keyValue == 342 || keyValue == 346) { buttonType = 47;} // left and right alt
+                    else if (keyValue == 341 || keyValue == 345) { buttonType = 48;} // left and right control
+                    else if (keyValue == 280) { buttonType = 49;} // CAPSLOCK
+                    else if (keyValue == 32) { buttonType = 50; } // space
+                    else if (keyValue == 268) { buttonType = 51; } // last train home
+                    else if (keyValue == 269) { buttonType = 52; } // the END
+                    else if (keyValue == 266) { buttonType = 53; } // page up
+                    else if (keyValue == 267) { buttonType = 54; } // page down
+                    else if (keyValue == 260) { buttonType = 55; } // insert good joke here
+                    else if (keyValue == 259) { buttonType = 56; } // backspace
+                    else {
+
+                        buttonType = specialKey.getString().length() > 1 ? 1 : 0;
+                        int textX = x + squareWidth / 2 + ConfigManager.getClientConfig().abilityKeybindIconHudX;
+
+                        context.drawCenteredString(renderer, specialKey, textX, y + ConfigManager.getClientConfig().abilityKeybindIconHudY + 4, 0x000000);
+                        context.drawCenteredString(renderer, specialKey, textX, y + ConfigManager.getClientConfig().abilityKeybindIconHudY + 3, 0xffffff);
+                    }
+                }
             }
-            else if (slot==2){
-                Component special2Key = KeyInputRegistry.abilityTwoKey.getTranslatedKeyMessage();
-                special2Key = fixKey(special2Key);
-                context.drawString(renderer, special2Key,x-1,y+11,0xffffff,true);
-            }
-            else if (slot==1){
-                Component special1Key = KeyInputRegistry.abilityOneKey.getTranslatedKeyMessage();
-                special1Key = fixKey(special1Key);
-                context.drawString(renderer, special1Key,x-1,y+11,0xffffff,true);
-            }
-            Component special1Key = KeyInputRegistry.abilityOneKey.getTranslatedKeyMessage();
+
         }
 
 
@@ -1088,9 +1125,21 @@ public class AbilityScapeBasis {
 
             }
             context.setColor(1f, 1f, 1f, 0.9f);
+            if (!ConfigManager.getClientConfig().useOldKeybindIndicatorv2 && buttonType != -1) {
+                int extra = buttonType % 16;
+                int offsetX = ((buttonType - extra) / 16) * 46;
+
+                context.blit(StandIcons.KEY_BUTTON, x+ConfigManager.getClientConfig().abilityKeybindIconHudX, y + ConfigManager.getClientConfig().abilityKeybindIconHudY, 23 + offsetX, 16*extra, 23, 16, keyBindsSheetCanvas, keyBindsSheetCanvas);
+            }
         } else {
             RenderSystem.enableBlend();
             context.blit(rl, x, y, 0, 0, 18, 18, 18, 18);
+            if (!ConfigManager.getClientConfig().useOldKeybindIndicatorv2 && buttonType != -1) {
+                int extra = buttonType % 16;
+                int offsetX = ((buttonType - extra) / 16) * 46;
+
+                context.blit(StandIcons.KEY_BUTTON, x+ConfigManager.getClientConfig().abilityKeybindIconHudX, y + 17, offsetX, 16*extra, 23, 16, keyBindsSheetCanvas, keyBindsSheetCanvas);
+            }
         }
     }
 
@@ -1193,7 +1242,7 @@ public class AbilityScapeBasis {
     }
 
     public static Component fixKey(Component textIn){
-
+        if (textIn == null) {return textIn; }
         String X = textIn.getString();
         if (X.length() > 1){
             String[] split = X.split("\\s");
@@ -1372,14 +1421,17 @@ public class AbilityScapeBasis {
         StandEntity standent = this.getUserData(User).roundabout$getStand();
         return (standent != null && standent.getFadeOut() >= standent.MaxFade);
     }
-    public boolean standOutLongEnough(LivingEntity User){
-        StandEntity standent = this.getUserData(User).roundabout$getStand();
-        return (standent != null && standent.tickCount >= 11);
+    public boolean standOutLongEnough(){
+        return true;
     }
     public boolean hasTangibleNerf(LivingEntity User, Entity target){
-        boolean test = !standOutLongEnough(User) && ClientNetworking.getAppropriateConfig().miscellaneousSettings.meleeSwapPenalty
+        if (!(self instanceof Player)){
+            return false;
+        }
+
+        boolean test = !standOutLongEnough() && ClientNetworking.getAppropriateConfig().miscellaneousSettings.meleeSwapPenalty
                 && getReducedDamage(target)
-                && !ClientNetworking.getAppropriateConfig().experimentalSettings.summonPunch; // summon punch testing won't conflict with the nerfs
+                && !MainUtil.summonPunchIsEnabled(); // summon punch testing won't conflict with the nerfs
                 ;
         //Roundabout.LOGGER.info("test"+test);
         return test;
@@ -1785,6 +1837,9 @@ public class AbilityScapeBasis {
         return false;
     }
 
+    public boolean canAttack3(){
+        return this.attackTime >= this.attackTimeMax || attackTime <= 0;
+    }
     public boolean canAttack2(){
         if (this.attackTimeDuring <= -1) {
             return this.activePowerPhase < this.activePowerPhaseMax || this.attackTime >= this.attackTimeMax;
@@ -3341,6 +3396,7 @@ public class AbilityScapeBasis {
         }
         Vec3 vec3d2 = defaultKnockbackAngle(user,target,knockbackStrength);
         target.setDeltaMovement(vec3d2);
+        target.hurtMarked = true;
         target.hasImpulse = true;
     }
 
@@ -3781,13 +3837,13 @@ public class AbilityScapeBasis {
             if (isInfiniteSpinning()) {
                 if (this.getSelf().tickCount%10 == 0) {
                     if (!isClient()) {
-                        Vec3 pos = this.getSelf().getEyePosition(0);
-                        pos.add(Math.random()-0.5F,Math.random()-0.5F,Math.random()-0.5F);
-                        sendParticlesIfPossible(self.level(), ModParticles.GOLDEN_SPIRAL, pos.x(),
-                                pos.y(), pos.z(),
-                                0   ,
-                                1,0.5,1,
-                                1);
+                        Vec3 pos = this.getSelf().position().add(0,this.getSelf().getEyeHeight()*0.6F,0);
+                        this.getSelf().level().addParticle(ModParticles.GOLDEN_SPIRAL,
+                                pos.x+(Math.random()-0.5F),
+                                pos.y+(Math.random()-0.5F)*2,
+                                pos.z+(Math.random()-0.5F),
+                                (Math.random()-0.5F), (Math.random()-0.35F), (Math.random()-0.5F));
+
                     }
                 }
             }

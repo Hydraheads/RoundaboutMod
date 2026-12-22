@@ -8,7 +8,9 @@ import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.SilverChariotAfterimageState;
 import net.hydra.jojomod.client.gui.PowerInventoryMenu;
 import net.hydra.jojomod.client.models.layers.ModEntityRendererClient;
+import net.hydra.jojomod.client.models.stand.SilverChariotAnubisModel;
 import net.hydra.jojomod.client.models.stand.SilverChariotModel;
+import net.hydra.jojomod.client.models.stand.SilverChariotPharaohModel;
 import net.hydra.jojomod.client.models.stand.StandModel;
 import net.hydra.jojomod.entity.stand.SilverChariotEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
@@ -53,7 +55,73 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
     private static final ResourceLocation SANDY = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/sandy_silver_chariot.png");
     private static final ResourceLocation TURQUOISE = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/turquoise_silver_chariot.png");
     private static final ResourceLocation YELLOW = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/yellow_silver_chariot.png");
+    private static final ResourceLocation A_GO_GO = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/a_go_go_silver_chariot.png");
+    private static final ResourceLocation ARCADE_A = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/arcade_a_silver_chariot.png");
+    private static final ResourceLocation ARCADE_B = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/arcade_b_silver_chariot.png");
+    private static final ResourceLocation ARCADE_C = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/arcade_c_silver_chariot.png");
+    private static final ResourceLocation ARCADE_D = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/arcade_d_silver_chariot.png");
+    private static final ResourceLocation ARCADE_E = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/arcade_e_silver_chariot.png");
+    private static final ResourceLocation BLACK_A = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/black_a_silver_chariot.png");
+    private static final ResourceLocation BLACK_B = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/black_b_silver_chariot.png");
+    private static final ResourceLocation BLACK_C = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/black_c_silver_chariot.png");
+    private static final ResourceLocation BLACK_D = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/black_d_silver_chariot.png");
+    private static final ResourceLocation BLACK_E = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/black_e_silver_chariot.png");
+    private static final ResourceLocation EOH_A = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/eoh_a_silver_chariot.png");
+    private static final ResourceLocation EOH_B = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/eoh_b_silver_chariot.png");
+    private static final ResourceLocation EOH_C = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/eoh_c_silver_chariot.png");
+    private static final ResourceLocation EOH_D = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/eoh_d_silver_chariot.png");
+    private static final ResourceLocation GIOGIO = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/giogio_silver_chariot.png");
+    private static final ResourceLocation HFTF = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/hftf_silver_chariot.png");
+    private static final ResourceLocation JOJOS_VENTURE = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/jojos_venture_silver_chariot.png");
+    private static final ResourceLocation SFC = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/sfc_silver_chariot.png");
+    private static final ResourceLocation SUSHIRO_TAPESTRY = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/sushiro_tapestry_silver_chariot.png");
     private static final ResourceLocation PHARAOH = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/pharaoh_silver_chariot.png");
+    private static final ResourceLocation ANUBIS_CHARIOT = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/anubis_silver_chariot.png");
+
+    private static final ResourceLocation[] SKINS = {
+            texture("silver_chariot"),
+            texture("anime_silver_chariot"),
+            texture("manga_silver_chariot"),
+            texture("part_5_silver_chariot"),
+            texture("aqua_silver_chariot"),
+            texture("azure_silver_chariot"),
+            texture("blue_silver_chariot"),
+            texture("crystal_silver_chariot"),
+            texture("end_of_the_world_silver_chariot"),
+            texture("genesis_of_the_universe_silver_chariot"),
+            texture("jojonium_a_silver_chariot"),
+            texture("jojonium_b_silver_chariot"),
+            texture("jojonium_c_silver_chariot"),
+            texture("nightmare_silver_chariot"),
+            texture("orange_silver_chariot"),
+            texture("passione_silver_chariot"),
+            texture("purple_silver_chariot"),
+            texture("sandy_silver_chariot"),
+            texture("turquoise_silver_chariot"),
+            texture("yellow_silver_chariot"),
+            texture("a_go_go_silver_chariot"),
+            texture("arcade_a_silver_chariot"),
+            texture("arcade_b_silver_chariot"),
+            texture("arcade_c_silver_chariot"),
+            texture("arcade_d_silver_chariot"),
+            texture("arcade_e_silver_chariot"),
+            texture("black_a_silver_chariot"),
+            texture("black_b_silver_chariot"),
+            texture("black_c_silver_chariot"),
+            texture("black_d_silver_chariot"),
+            texture("black_e_silver_chariot"),
+            texture("eoh_a_silver_chariot"),
+            texture("eoh_b_silver_chariot"),
+            texture("eoh_c_silver_chariot"),
+            texture("eoh_d_silver_chariot"),
+            texture("giogio_silver_chariot"),
+            texture("hftf_silver_chariot"),
+            texture("jojos_venture_silver_chariot"),
+            texture("sfc_silver_chariot"),
+            texture("sushiro_tapestry_silver_chariot"),
+            texture("pharaoh_silver_chariot"),
+            texture("anubis_silver_chariot")
+    };
 
     public SilverChariotBaseRenderer(EntityRendererProvider.Context context, StandModel<SilverChariotEntity> root) {
         // super(context, new SilverChariotModel<>(context.bakeLayer(ModEntityRendererClient.SILVER_CHARIOT_LAYER)), 0.0F);
@@ -65,7 +133,22 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
         );
     }
 
+    private static ResourceLocation texture(String name) {
+        return new ResourceLocation(Roundabout.MOD_ID, "textures/stand/silver_chariot/" + name + ".png");
+    }
+
+    public static float unarmouredOscillationSpeed() {
+        return ConfigManager.getClientConfig().silverChariotSettings.silverChariotUnarmouredBaseOscillationSpeed * ConfigManager.getClientConfig().silverChariotSettings.silverChariotUnarmouredOscillationSpeedMultiplier * 0.01F;
+    }
+
+    public static float afterimageOscillationSpeed() {
+        return ConfigManager.getClientConfig().silverChariotSettings.silverChariotAfterimageBaseOscillationSpeed * ConfigManager.getClientConfig().silverChariotSettings.silverChariotAfterimageOscillationSpeedMultiplier * 0.01F;
+    }
+
     public static ResourceLocation getSkin(byte bt) {
+        /*
+        return bt >= 0 && bt < SKINS.length ? SKINS[bt] : SKINS[0];
+        */
         switch (bt) {
             case SilverChariotEntity.PART_3 -> {
                 return PART_3;
@@ -127,8 +210,71 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
             case SilverChariotEntity.YELLOW -> {
                 return YELLOW;
             }
+            case SilverChariotEntity.A_GO_GO -> {
+                return A_GO_GO;
+            }
+            case SilverChariotEntity.ARCADE_A -> {
+                return ARCADE_A;
+            }
+            case SilverChariotEntity.ARCADE_B -> {
+                return ARCADE_B;
+            }
+            case SilverChariotEntity.ARCADE_C -> {
+                return ARCADE_C;
+            }
+            case SilverChariotEntity.ARCADE_D -> {
+                return ARCADE_D;
+            }
+            case SilverChariotEntity.ARCADE_E -> {
+                return ARCADE_E;
+            }
+            case SilverChariotEntity.BLACK_A -> {
+                return BLACK_A;
+            }
+            case SilverChariotEntity.BLACK_B -> {
+                return BLACK_B;
+            }
+            case SilverChariotEntity.BLACK_C -> {
+                return BLACK_C;
+            }
+            case SilverChariotEntity.BLACK_D -> {
+                return BLACK_D;
+            }
+            case SilverChariotEntity.BLACK_E -> {
+                return BLACK_E;
+            }
+            case SilverChariotEntity.EOH_A -> {
+                return EOH_A;
+            }
+            case SilverChariotEntity.EOH_B -> {
+                return EOH_B;
+            }
+            case SilverChariotEntity.EOH_C -> {
+                return EOH_C;
+            }
+            case SilverChariotEntity.EOH_D -> {
+                return EOH_D;
+            }
+            case SilverChariotEntity.GIOGIO -> {
+                return GIOGIO;
+            }
+            case SilverChariotEntity.HFTF -> {
+                return HFTF;
+            }
+            case SilverChariotEntity.JOJOS_VENTURE -> {
+                return JOJOS_VENTURE;
+            }
+            case SilverChariotEntity.SFC -> {
+                return SFC;
+            }
+            case SilverChariotEntity.SUSHIRO_TAPESTRY -> {
+                return SUSHIRO_TAPESTRY;
+            }
             case SilverChariotEntity.PHARAOH -> {
                 return PHARAOH;
+            }
+            case SilverChariotEntity.ANUBIS_CHARIOT -> {
+                return ANUBIS_CHARIOT;
             }
         }
         return PART_3;
@@ -166,11 +312,138 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
         float afterimageAlpha = minAlpha +
                 (Mth.sin(time) + 1.0F) / 2.0F * alphaRange;
 
+        /*
+		if (pEntity.isRightHanded()) {
+			this.right_sword.visible = true;
+			this.left_sword.visible = false;
+		} else {
+			this.right_sword.visible = false;
+			// this.left_sword.visible = true;
+			if (pEntity.isPart5Skin() && pEntity.getAnimation() == SilverChariotEntity.SC_OFFHAND_WEAPON_SWIPE) {
+				this.left_sword.visible = false;
+			} else {
+				this.left_sword.visible = true;
+			}
+		}
+
+		if (pEntity.getHasRapier()) {
+			this.right_blade.visible = true;
+			this.left_blade.visible = true;
+		} else {
+			this.right_blade.visible = false;
+			this.left_blade.visible = false;
+		}
+		*/
+
+        if (model instanceof SilverChariotModel<SilverChariotEntity> scm) {
+            if ((mobEntity.isRemoteControlled()
+                    && mobEntity.getUser() == minecraft.player
+                    && minecraft.options.getCameraType().isFirstPerson())) {
+                scm.renderArmsOnlyForUserInFirstPersonControlMode();
+            } else {
+                scm.resetSkipDraw();
+            }
+
+            if (mobEntity.getAnimation() == StandEntity.MINING_BARRAGE) {
+                scm.bamOff();
+            } else {
+                scm.bamOn();
+            }
+
+            if (mobEntity.isRightHanded()) {
+                scm.rightSwordOn();
+                scm.leftSwordOff();
+            } else {
+                scm.rightSwordOff();
+                if (mobEntity.isPart5Skin() && mobEntity.getAnimation() == SilverChariotEntity.SC_OFFHAND_WEAPON_SWIPE) {
+                    scm.leftSwordOff();
+                } else {
+                    scm.leftSwordOn();
+                }
+            }
+
+            if (mobEntity.getHasRapier()) {
+                scm.rightBladeOn();
+                scm.leftBladeOn();
+            } else {
+                scm.rightBladeOff();
+                scm.leftBladeOff();
+            }
+        } else if (model instanceof SilverChariotPharaohModel<SilverChariotEntity> scpm) {
+            if ((mobEntity.isRemoteControlled()
+                    && mobEntity.getUser() == minecraft.player
+                    && minecraft.options.getCameraType().isFirstPerson())) {
+                scpm.renderArmsOnlyForUserInFirstPersonControlMode();
+            } else {
+                scpm.resetSkipDraw();
+            }
+
+            if (mobEntity.getAnimation() == StandEntity.MINING_BARRAGE) {
+                scpm.bamOff();
+            } else {
+                scpm.bamOn();
+            }
+
+            if (mobEntity.isRightHanded()) {
+                scpm.rightSwordOn();
+                scpm.leftSwordOff();
+            } else {
+                scpm.rightSwordOff();
+                if (mobEntity.isPart5Skin() && mobEntity.getAnimation() == SilverChariotEntity.SC_OFFHAND_WEAPON_SWIPE) {
+                    scpm.leftSwordOff();
+                } else {
+                    scpm.leftSwordOn();
+                }
+            }
+
+            if (mobEntity.getHasRapier()) {
+                scpm.rightBladeOn();
+                scpm.leftBladeOn();
+            } else {
+                scpm.rightBladeOff();
+                scpm.leftBladeOff();
+            }
+        } else if (model instanceof SilverChariotAnubisModel<SilverChariotEntity> scam) {
+            if ((mobEntity.isRemoteControlled()
+                    && mobEntity.getUser() == minecraft.player
+                    && minecraft.options.getCameraType().isFirstPerson())) {
+                scam.renderArmsOnlyForUserInFirstPersonControlMode();
+            } else {
+                scam.resetSkipDraw();
+            }
+
+            if (mobEntity.getAnimation() == StandEntity.MINING_BARRAGE) {
+                scam.bamOff();
+            } else {
+                scam.bamOn();
+            }
+
+            if (mobEntity.isRightHanded()) {
+                scam.rightSwordOn();
+                scam.leftSwordOff();
+            } else {
+                scam.rightSwordOff();
+                if (mobEntity.isPart5Skin() && mobEntity.getAnimation() == SilverChariotEntity.SC_OFFHAND_WEAPON_SWIPE) {
+                    scam.leftSwordOff();
+                } else {
+                    scam.leftSwordOn();
+                }
+            }
+
+            if (mobEntity.getHasRapier()) {
+                scam.rightBladeOn();
+                scam.leftBladeOn();
+            } else {
+                scam.rightBladeOff();
+                scam.leftBladeOff();
+            }
+        }
+
         super.render(mobEntity, entityYaw, partialTicks, matrixStack, vertexConsumerProvider, packedLight);
         ItemStack offhandItem = mobEntity.getSilverChariotOffhandItem();
         // float alpha = ConfigManager.getClientConfig().silverChariotSettings.silverChariotAfterimageOpacity;
         boolean renderAfterimages = ConfigManager.getClientConfig().silverChariotSettings.silverChariotRenderAfterimages;
-        boolean renderAfterimagesInFirstPerson = ConfigManager.getClientConfig().silverChariotSettings.silverChariotShouldRenderAfterimagesWhileUserInFirstPerson;
+        boolean renderAfterimagesInFirstPerson = ConfigManager.getClientConfig().silverChariotSettings.shouldRenderAfterimagesWhileUserInFirstPersonSC;
         boolean isInPowerInventory = mobEntity.getUser() instanceof Player player && player.containerMenu instanceof PowerInventoryMenu;
         boolean isStandVisible = this.model.stand.visible;
         LocalPlayer lp = Minecraft.getInstance().player;
@@ -178,11 +451,21 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
             this.model.stand.visible = !(!renderAfterimagesInFirstPerson
                     && mobEntity.getUser() == minecraft.player
                     && minecraft.options.getCameraType().isFirstPerson());
+            if (model instanceof SilverChariotModel<SilverChariotEntity> scm) {
+                scm.resetSkipDraw();
+            } else if (model instanceof SilverChariotPharaohModel<SilverChariotEntity> scpm) {
+                scpm.resetSkipDraw();
+            } else if (model instanceof SilverChariotAnubisModel<SilverChariotEntity> scam) {
+                scam.resetSkipDraw();
+            }
             this.renderAfterimages(mobEntity, entityYaw, partialTicks, matrixStack, vertexConsumerProvider, packedLight, alpha);
             this.model.stand.visible = isStandVisible;
+            /*
             this.model.head.visible = !(mobEntity.isRemoteControlled()
                     && mobEntity.getUser() == minecraft.player
                     && minecraft.options.getCameraType().isFirstPerson());
+
+             */
         }
         // this.model.setAlpha(1f);
         // this.model.getHead().visible = true;
@@ -243,18 +526,16 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
 
             // float trailAlpha = alpha * (1.0F - (float) index / total);
 
-            // float time = (mobEntity.tickCount + g) * 0.1F + index * 0.5F;
+            float time = (mobEntity.tickCount + g) * unarmouredOscillationSpeed() + index * afterimageOscillationSpeed();
 
-            /*
             float t = time + index * 0.5F;
             float minAlpha = 0.35F;
             float maxAlpha = 0.85F;
             float alphaRange = maxAlpha - minAlpha;
             float afterimageAlpha = minAlpha +
                     (Mth.sin(t) + 1.0F) / 2.0F * alphaRange;
-            */
 
-            this.model.renderToBuffer(matrixStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, alpha);
+            this.model.renderToBuffer(matrixStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, -afterimageAlpha);
             matrixStack.popPose();
             index++;
             /*
@@ -265,6 +546,10 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
             }
             */
         }
+    }
+
+    public void renderAfterimagesIdle() {
+
     }
 
     private Vec3 getInterpolatedFakePos(SilverChariotEntity mobEntity, int posIndex, float pt) {
@@ -285,9 +570,9 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
 
         Vec3 nextPos = states.get(posIndex + 1).getPos();
 
-        float speedFactor = ConfigManager.getClientConfig().silverChariotSettings.silverChariotAfterimageSpeed;
+        float speed = ConfigManager.getClientConfig().silverChariotSettings.silverChariotAfterimageBaseSpeed * ConfigManager.getClientConfig().silverChariotSettings.silverChariotAfterimageSpeedMultiplier * 0.01F;
 
-        float progress = speedFactor * (
+        float progress = speed * (
                 mobEntity.getAfterImageTicks() + pt
         ) / (float) SilverChariotEntity.AFTERIMAGE_TICK_INTERVAL;
 

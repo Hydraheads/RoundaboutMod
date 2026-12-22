@@ -6,8 +6,7 @@ import net.hydra.jojomod.entity.badCompanyTroops.*;
 import net.hydra.jojomod.entity.gold_experience.*;
 import net.hydra.jojomod.entity.mobs.*;
 import net.hydra.jojomod.entity.corpses.*;
-import net.hydra.jojomod.entity.npcs.Aesthetician;
-import net.hydra.jojomod.entity.npcs.ZombieAesthetician;
+import net.hydra.jojomod.entity.npcs.*;
 import net.hydra.jojomod.entity.objects.*;
 import net.hydra.jojomod.entity.paintings.*;
 import net.hydra.jojomod.entity.pathfinding.AnubisPossessorEntity;
@@ -61,6 +60,7 @@ public class ModEntities {
     public static EntityType<PearlJamEntity> PEARL_JAM;
     public static EntityType<SurvivorEntity> SURVIVOR;
     public static EntityType<GreenDayEntity> GREEN_DAY;
+    public static EntityType<GreenDayBetaEntity> GREEN_DAY_BETA;
     public static EntityType<SeperatedLegsEntity> SEPERATED_LEGS;
     public static EntityType<SeperatedArmEntity> SEPERATED_ARM;
     public static EntityType<SeperatedArmSlimEntity> SEPERATED_ARM_SLIM;
@@ -78,9 +78,12 @@ public class ModEntities {
     public static EntityType<TrackingCloudEntity> TRACKING_CLOUD;
     public static EntityType<CinderellaEntity> CINDERELLA;
     public static EntityType<CaliforniaKingBedEntity> CALIFORNIA_KING_BED;
+    public static EntityType<OzonBabyEntity> OZON_BABY;
     public static EntityType<PlanetWavesEntity> PLANET_WAVES;
     public static EntityType<PlanetWavesSpartaEntity> PLANET_WAVES_SPARTA;
     public static EntityType<PlanetWavesCosmicEntity> PLANET_WAVES_COSMIC;
+    public static EntityType<PlanetWavesCoconutEntity> PLANET_WAVES_COCONUT;
+    public static EntityType<PlanetWavesExiledEntity> PLANET_WAVES_EXILED;
     public static EntityType<ManhattanTransferEntity> MANHATTAN_TRANSFER;
     public static EntityType<PollinationTransferEntity> POLLINATION_TRANSFER;
     public static EntityType<BlazeTransferEntity> BLAZE_TRANSFER;
@@ -119,6 +122,7 @@ public class ModEntities {
     public static EntityType<GoldExperienceEntity> GOLD_EXPERIENCE;
     public static EntityType<GoldExperienceRequiemEntity> GOLD_EXPERIENCE_REQUIEM;
     public static EntityType<GoldExperienceBetaEntity> GOLD_EXPERIENCE_BETA;
+    public static EntityType<GoldExperienceRequiemDeimosEntity> GOLD_EXPERIENCE_REQUIEM_DEIMOS;
     public static EntityType<GEBrambleEntity> GE_BRAMBLE;
     public static EntityType<GEThornEntity> GE_THORN;
     public static EntityType<GEBatEntity> GE_BAT;
@@ -131,13 +135,22 @@ public class ModEntities {
     public static EntityType<GEButterflyEntity> GE_BUTTERFLY;
     public static EntityType<SilverChariotEntity> SILVER_CHARIOT;
     public static EntityType<SilverChariotEntity> SILVER_CHARIOT_PHARAOH;
+    public static EntityType<SilverChariotEntity> SILVER_CHARIOT_ANUBIS;
     public static EntityType<SilverChariotSwordProjectile> SILVER_CHARIOT_SWORD_PROJECTILE;
     public static EntityType<SilverChariotRapierPlatformEntity> SILVER_CHARIOT_RAPIER_PLATFORM;
     public static EntityType<SilverChariotMountEntity> SC_MOUNT;
     public static EntityType<HarpoonEntity> THROWN_HARPOON;
     public static EntityType<BladedBowlerHatEntity> BLADED_BOWLER_HAT;
+    public static EntityType<SteelBallEntity> STEEL_BALL_PROJECTILE;
+    public static EntityType<WreckingBallEntity> WRECKING_BALL_PROJECTILE;
+    public static EntityType<WreckingBallSatelliteEntity> WRECKING_BALL_SATELLITE;
+    public static EntityType<SpinThrownItemEntity> SPIN_THROWN_ITEM;
+    public static EntityType<CarvedBallEntity> CARVED_BALL;
+    public static EntityType<AirLensEntity> AIR_LENS;
+    public static EntityType<SpinDashVibrationEntity> SPIN_DASH_VIBRATION;
     public static EntityType<RoundaboutBulletEntity> ROUNDABOUT_BULLET_ENTITY;
     public static EntityType<BadCompanyBulletEntity> BAD_COMPANY_BULLET_ENTITY;
+    public static EntityType<BadCompanyTankMisselEntity> BAD_COMPANY_TANK_MISSEL_ENTITY;
     public static EntityType<EmperorBulletEntity> EMPEROR_BULLET;
     public static EntityType<PoisonLlamaSpit> POISON_LLAMA_SPIT;
     public static EntityType<RattDartEntity> RATT_DART;
@@ -154,6 +167,8 @@ public class ModEntities {
     public static EntityType<ColdBlastProjectile> COLD_BLAST_PROJECTILE;
     public static EntityType<PWMeteorEntity> PW_METEOR;
     public static EntityType<PWBigMeteorEntity> PW_BIG_METEOR;
+    public static EntityType<PWBigStarEntity> PW_BIG_STAR;
+    public static EntityType<PWStarEntity> PW_STAR;
     public static EntityType<FakeItemEntity> FAKE_ITEM;
     public static EntityType<FakeExperienceOrb> FAKE_EXP;
     public static EntityType<HallucinatoryAcidProjectile> HALLUCINATORY_ACID_PROJECTILE;
@@ -173,6 +188,7 @@ public class ModEntities {
 
     public static EntityType<GasolineSplatterEntity> GASOLINE_SPLATTER;
     public static EntityType<BloodSplatterEntity> BLOOD_SPLATTER;
+    public static EntityType<BananaPeelEntity> BANANA_PEEL;
 
     public static EntityType<StandArrowEntity> STAND_ARROW;
     public static EntityType<IronBallEntity> IRON_BALL;
@@ -210,8 +226,11 @@ public class ModEntities {
     public static EntityType<MonaLisaPainting> MONA_LISA_PAINTING;
     public static EntityType<BirthOfVenusPainting> BIRTH_OF_VENUS_PAINTING;
     public static EntityType<ZombieHorsePainting> ZOMBIE_HORSE_PAINTING;
+    public static EntityType<SpiralPainting> SPIRAL_PAINTING;
 
     public static EntityType<ZombieHorseMural> ZOMBIE_HORSE_MURAL;
+
+    public static EntityType<SpinMaster> SPIN_MASTER;
 
     public static EntityType<DIONPC> DIO;
     public static EntityType<AvdolNPC> AVDOL;
@@ -225,6 +244,7 @@ public class ModEntities {
     public static EntityType<GuccioNPC> GUCCIO;
     public static EntityType<RingoNPC> RINGO;
     public static EntityType<HatoNPC> HATO;
+    public static EntityType<NorisukeNPC> NORISUKE;
     public static EntityType<ShizukaNPC> SHIZUKA;
     public static EntityType<ChakaNPC> CHAKA;
     public static EntityType<PlayerSteveNPC> STEVE_NPC;
@@ -243,6 +263,7 @@ public class ModEntities {
     public static EntityType<FallenCreeper> FALLEN_CREEPER;
     public static EntityType<BCSoldier> BAD_COMPANY_SOLDIER;
     public static EntityType<BCTank> BAD_COMPANY_TANK;
+    public static EntityType<BCPlane> BAD_COMPANY_PLANE;
     public static EntityType<DNACreationEntity> DNA_CREATION_SPAWNER;
 
 
@@ -263,11 +284,14 @@ public class ModEntities {
     public static final ResourceLocation COLT_REVOLVER_IN_HAND_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/item/colt_revolver.png");
     public static final ResourceLocation JACKAL_RIFLE_IN_HAND_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/item/jackal_rifle.png");
     public static final ResourceLocation BERETTA_PISTOL_IN_HAND_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/item/beretta_pistol.png");
+    public static final ResourceLocation STEEL_BALL_IN_HAND_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/item/steel_ball.png");
+    public static final ResourceLocation WRECKING_BALL_IN_HAND_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/item/wrecking_ball.png");
     public static final ResourceLocation BLADED_BOWLER_HAT_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/entity/projectile/bladed_bowler_hat.png");
     public static final ResourceLocation ROUNDABOUT_BULLET_ENTITY_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/entity/projectile/roundabout_bullet.png");
     public static final ResourceLocation KNIFE_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/entity/projectile/thrown_knife.png");
     public static final ResourceLocation RATT_DART_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/entity/projectile/ratt_dart.png");
     public static final ResourceLocation GASOLINE_CAN_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/entity/projectile/thrown_gasoline_can.png");
+    public static final ResourceLocation BANANA_PEEL_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/entity/projectile/banana_peel.png");
 
     public static final ResourceLocation ROAD_ROLLER_TEXTURE = new ResourceLocation(Roundabout.MOD_ID,"textures/entity/road_roller.png");
     public static final ResourceLocation ROAD_ROLLER_TEXTURE_CRACKED_MEDIUM = new ResourceLocation(Roundabout.MOD_ID,"textures/entity/road_roller_cracked_medium.png");

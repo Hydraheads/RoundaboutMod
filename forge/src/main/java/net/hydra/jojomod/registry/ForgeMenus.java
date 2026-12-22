@@ -1,9 +1,7 @@
 package net.hydra.jojomod.registry;
 
 import net.hydra.jojomod.Roundabout;
-import net.hydra.jojomod.menu.LyinEyesInventoryMenu;
-import net.hydra.jojomod.menu.ModMenus;
-import net.hydra.jojomod.menu.GamblingTableMenu;
+import net.hydra.jojomod.menu.*;
 import net.hydra.jojomod.menu.diverdown.*;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.*;
@@ -39,6 +37,11 @@ public final class ForgeMenus {
             MENUS.register("gambling_table", () -> new MenuType<>(GamblingTableMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final RegistryObject<MenuType<LyinEyesInventoryMenu>> LYIN_EYES_INVENTORY =
             MENUS.register("lyin_eyes_inventory", () -> new MenuType<>(LyinEyesInventoryMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    public static final RegistryObject<MenuType<DivinationTableMenu>> DIVINATION_TABLE =
+            MENUS.register("divination_table", () -> new MenuType<>(DivinationTableMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    public static final RegistryObject<MenuType<SpinSteelBallMakerMenu>> STEEL_BALL_MAKER =
+            MENUS.register("steel_ball_maker", () -> new MenuType<>(SpinSteelBallMakerMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
 
     private ForgeMenus() {
     }
@@ -51,5 +54,7 @@ public final class ForgeMenus {
         ModMenus.DIVER_DOWN_LOOM = DIVER_DOWN_LOOM.get();
         ModMenus.GAMBLING_TABLE = GAMBLING_TABLE.get();
         ModMenus.LYIN_EYES_INVENTORY = LYIN_EYES_INVENTORY.get();
+        ModMenus.DIVINATION_TABLE = DIVINATION_TABLE.get();
+        ModMenus.STEEL_BALL_MAKER = STEEL_BALL_MAKER.get();
     }
 }

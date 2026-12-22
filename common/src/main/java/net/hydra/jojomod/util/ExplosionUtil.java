@@ -4,29 +4,22 @@ import java.util.HashSet;
 import java.util.List;
 
 import net.hydra.jojomod.client.ClientNetworking;
+import net.hydra.jojomod.entity.stand.FollowingStandEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.ModGamerules;
-import net.hydra.jojomod.event.powers.ModDamageTypes;
-import net.minecraft.core.Direction;
-import net.minecraft.server.level.ChunkMap;
+import net.hydra.jojomod.event.index.OffsetIndex;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ThrownEnderpearl;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.phys.BlockHitResult;
 import org.joml.Vector3f;
-
-//import net.hydra.jojomod.client.ClientNetworking;
-//import net.hydra.jojomod.event.ModParticles;
-//import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -38,6 +31,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 
 import javax.annotation.Nullable;
 
@@ -92,48 +87,44 @@ public class ExplosionUtil {
     }
 
 	public static HashSet<LivingEntity> explosionHurtWithMulti(Vec3 pos, DamageSource dmgSource, Level level, float damage, float knockBack, float range, float mobMult, float playerMult) {
-		return explosionHurtBaseWithMulti(false, pos, dmgSource, level, damage, knockBack, range, mobMult, playerMult);
+		return explosionHurtBaseWithMulti(false, pos, dmgSource, null, level, damage,  knockBack, range, mobMult, playerMult);
 	}
 
-	public static HashSet<LivingEntity> explosionHurtSneakyWithMulti(Vec3 pos, DamageSource dmgSource, Level level, float damage, float knockBack, float range, float mobMult, float playerMult) {
-		return explosionHurtBaseWithMulti(true, pos, dmgSource, level, damage, knockBack, range, mobMult, playerMult);
+	public static HashSet<LivingEntity> explosionHurtSneakyWithMulti(Vec3 pos, DamageSource dmgSource, DamageSource sneakyDmgSource, Level level, float damage, float knockBack, float range, float mobMult, float playerMult) {
+		return explosionHurtBaseWithMulti(true, pos, dmgSource, sneakyDmgSource, level, damage, knockBack, range, mobMult, playerMult);
 	}
 
-	public static HashSet<LivingEntity> explosionHurt(Vec3 pos, DamageSource dmgSource, Level level, float damage, float knockBack, float range) {
-		return explosionHurtBase(false, pos, dmgSource, level, damage, knockBack, range);
+	public static HashSet<LivingEntity> explosionHurtBaseWithMulti(Boolean sneaky, Vec3 pos, DamageSource dmgSource, DamageSource sneakyDmgSource, Level level, float damage, float knockBack, float range, float mobMult, float playerMult) {
+		return explosionHurtBaseWithMulti(sneaky, pos, dmgSource, sneakyDmgSource, level, damage, knockBack, range, mobMult, playerMult, false);
 	}
-
-	public static HashSet<LivingEntity> explosionHurtSneaky(Vec3 pos, DamageSource dmgSource, Level level, float damage, float knockBack, float range) {
-		return explosionHurtBase(true, pos, dmgSource, level, damage, knockBack, range);
-	}
-
-	public static HashSet<LivingEntity> explosionHurtBase(Boolean sneaky, Vec3 pos, DamageSource dmgSource, Level level, float damage, float knockBack, float range) {
-		return explosionHurtBaseWithMulti(sneaky, pos, dmgSource, level, damage, knockBack, range, 1.0f, 1.0f);
-    }
-
-	public static HashSet<LivingEntity> explosionHurtBaseWithMulti(Boolean sneaky, Vec3 pos, DamageSource dmgSource, Level level, float damage, float knockBack, float range, float mobMult, float playerMult) {
-		return explosionHurtBaseWithMulti(sneaky, pos, dmgSource, level, damage, knockBack, range, mobMult, playerMult, false);
-	}
-	public static HashSet<LivingEntity> explosionHurtBaseWithMulti(Boolean sneaky, Vec3 pos, DamageSource dmgSource, Level level, float damage, float knockBack, float range, float mobMult, float playerMult, boolean hurtItems) {
+	public static HashSet<LivingEntity> explosionHurtBaseWithMulti(Boolean sneaky, Vec3 pos, DamageSource dmgSource, DamageSource notSeenDamage, Level level, float damage, float knockBack, float range, float mobMult, float playerMult, boolean hurtItems) {
 		List<Entity> damages = MainUtil.genHitbox(level, pos.x(), pos.y(), pos.z(), range, range, range);
 
 		Entity causer = dmgSource.getEntity();
 
-		DamageSource notSeenDamage =  ModDamageTypes.of(level, ModDamageTypes.EXPLOSIVE_STAND, null);
-
 		HashSet<LivingEntity> victims = new HashSet<>();
 
         for (Entity entity : damages) {
-            if (entity instanceof StandEntity || !(entity.isAttackable() || (entity instanceof ItemEntity && hurtItems))) {
+            if (!(entity.isAttackable() || (entity instanceof ItemEntity && hurtItems))) {
                 continue;
             }
+
+			boolean isStandCheck = false;
+			if (entity instanceof StandEntity SE) {
+				if (!SE.canStandBeHurt() && victims.contains(SE.getUser())) {
+					continue;
+				}else {
+					if (SE instanceof FollowingStandEntity FSE
+							&& FSE.getOffsetType() != OffsetIndex.LOOSE && FSE.getOffsetType() != OffsetIndex.LOOSE_NOLEAN
+							&& FSE.getOffsetType() != OffsetIndex.LOOSE_STYLE) {
+						continue;
+					}
+					isStandCheck = true;
+				}
+			}
 
             if (entity instanceof Player PL && (PL.isCreative() || PL.isSpectator())) {
                 continue;
-            }
-
-            if (entity instanceof LivingEntity LE && !(LE instanceof ArmorStand)) {
-                victims.add(LE);
             }
 
             double dist = entity.distanceToSqr(pos);
@@ -147,24 +138,37 @@ public class ExplosionUtil {
                 hasSeen = (LE.hasLineOfSight(causer));
             }
 
+			boolean hurtCheck;
+
             if (hasSeen || MainUtil.isBossMob(entity)) {
                 if (MainUtil.getReducedDamage(entity)) {
-                    entity.hurt(dmgSource, perc * damage * playerMult);
+					hurtCheck = entity.hurt(dmgSource, perc * damage * playerMult);
                 } else {
-                    entity.hurt(dmgSource, perc * damage * mobMult);
+					hurtCheck = entity.hurt(dmgSource, perc * damage * mobMult);
                 }
             } else {
                 if (MainUtil.getReducedDamage(entity)) {
-                    entity.hurt(notSeenDamage, perc * damage * playerMult);
+					hurtCheck = entity.hurt(notSeenDamage == null ? dmgSource : notSeenDamage, perc * damage * playerMult);
                 } else {
-                    entity.hurt(notSeenDamage, perc * damage * mobMult);
+					hurtCheck = entity.hurt(notSeenDamage == null ? dmgSource : notSeenDamage, perc * damage * mobMult);
                 }
             }
 
-            Vec3 knockbackUnhand = new Vec3(entity.getX() - pos.x(), entity.getY() - pos.y(), entity.getZ() - pos.z());
-            Vec3 knockback = knockbackUnhand.normalize().scale(Math.min(knockBack, percKnockback * knockBack));
+			if (hurtCheck) {
+				if (entity instanceof LivingEntity LE && !(LE instanceof ArmorStand)) {
+					if (entity instanceof StandEntity SE) {
+						victims.add(SE.getUser());
+					}else {
+						victims.add(LE);
+					}
+				}
+			}
+			if (!isStandCheck || hurtCheck) {
+				Vec3 knockbackUnhand = new Vec3(entity.getX() - pos.x(), entity.getY() - pos.y(), entity.getZ() - pos.z());
+				Vec3 knockback = knockbackUnhand.normalize().scale(Math.min(knockBack, percKnockback * knockBack));
 
-            MainUtil.takeLiteralUnresistableKnockbackWithY(entity, knockback.x, knockback.y, knockback.z);
+				MainUtil.takeLiteralUnresistableKnockbackWithY(entity, knockback.x, knockback.y, knockback.z);
+			}
         }
 
 		return victims;
@@ -182,10 +186,6 @@ public class ExplosionUtil {
 		explodeBlocksBase(location, level, range, ignoreOres, causer, false);
 	}
 	public static void explodeBlocksBase(BlockPos location, Level level, Float range, boolean ignoreOres, Entity causer, boolean useTool) {
-
-		if (ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims) {
-			return;
-		}
 
 		Vec3 center = new Vec3(location.getX(), location.getY(), location.getZ());
 
@@ -218,18 +218,17 @@ public class ExplosionUtil {
 			if (dist2 <= explosionDistance) {
 				boolean shouldDrop = (useTool && causer instanceof Player PL && canMineWithAnyInventoryTool(PL, info, true)) && level.getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING_OBTAINMENT);
 
-				destroyBlockHandled(level, pos, shouldDrop, causer);
+				destroyBlockHandled(level, pos, shouldDrop, causer, location);
 			}
 		}
 	}
 
-	public static void destroyBlockHandled(Level level, BlockPos $$0, boolean $$1, @Nullable Entity $$2) {
+	public static void destroyBlockHandled(Level level, BlockPos $$0, boolean $$1, @Nullable Entity $$2, BlockPos origin) {
 		if ($$2 instanceof Player p) {
-			if (
-					!level.mayInteract(p, $$0)
-			) {
-				return;
-			}
+			if (!level.mayInteract(p, $$0)) { return; }
+		}
+		if (level instanceof ServerLevel SL) {
+			if (!ClaimsCheck.canBreakBlock(SL, $$2, $$0)) { return; }
 		}
 
 		BlockState $$4 = level.getBlockState($$0);

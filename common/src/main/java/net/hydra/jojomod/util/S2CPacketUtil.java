@@ -1,17 +1,22 @@
 package net.hydra.jojomod.util;
 
 import net.hydra.jojomod.access.IPlayerEntity;
+import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.VampireData;
 import net.hydra.jojomod.networking.ServerToClientPackets;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.zetalasis.networking.message.api.ModMessageEvents;
 import org.joml.Vector3f;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**it is NOT okay to have client only classes here
  *  This is where we send packets from the server to the client :O
@@ -33,7 +38,7 @@ public class S2CPacketUtil {
             ModMessageEvents.sendToPlayer(SP,
                     ServerToClientPackets.S2CPackets.MESSAGES.KnAddItemContainer.value,
                     pos,
-                    pos2);
+                    pos2 == null ? pos : pos2);
         }
     }
 
@@ -177,9 +182,22 @@ public class S2CPacketUtil {
 
     public static void sendConfigPacket(Player player){
         if (player instanceof ServerPlayer SP) {
+            // Minecraft has this 30k character limit for messages, and since the advanced config is so large it needs to be broken down to fit that limit
+            // That's what this for loop is for.
+            String configJson = ConfigManager.serializeConfig();
+            String advancedJson = ConfigManager.serializeAdvancedConfig();
+            int chunkSize = 30000;
+            int advChunks = (advancedJson.length() + chunkSize - 1) / chunkSize;
+            Object[] args = new Object[1 + advChunks];
+            args[0] = configJson;
+            for (int i = 0; i < advChunks; i++) {
+                int start = i * chunkSize;
+                int end = Math.min(start + chunkSize, advancedJson.length());
+                args[1 + i] = advancedJson.substring(start, end);
+            }
             ModMessageEvents.sendToPlayer(SP,
                     ServerToClientPackets.S2CPackets.MESSAGES.SendConfig.value,
-                    ConfigManager.serializeConfig()
+                    args
             );
         }
     }
@@ -410,6 +428,13 @@ public class S2CPacketUtil {
             );
         }
     }
+    public static void bulletLandingSound(Player player, byte bulletType){
+        if (player instanceof ServerPlayer SP) {
+            ModMessageEvents.sendToPlayer(SP,
+                    ServerToClientPackets.S2CPackets.MESSAGES.BulletLandingSound.value, bulletType
+            );
+        }
+    }
     public static void creamUpdateTransformTimer(Player player, int time){
         if (player instanceof ServerPlayer SP) {
             ModMessageEvents.sendToPlayer(SP,
@@ -549,6 +574,31 @@ public class S2CPacketUtil {
                     startPos.x, startPos.y, startPos.z,
                     endPos.x, endPos.y, endPos.z,
                     startYaw, startPitch, endYaw, endPitch
+            );
+        }
+    }
+    public static void beamSpinData(Player player) {
+        if (player instanceof ServerPlayer SP) {
+            SpinData data = ((IPlayerEntity) player).rdbt$getSpinData();
+            List<String> itemIds = new ArrayList<>();
+            for (ResourceLocation id : data.thrownUniqueItems) {
+                if (id != null) {
+                    itemIds.add(id.toString());
+                }
+            }
+            ModMessageEvents.sendToPlayer(SP,
+                    ServerToClientPackets.S2CPackets.MESSAGES.UpdateSpinData.value,
+                    data.spinLearningStage,
+                    data.uniqueItemsThrown,
+                    data.uniqueItemsNeeded,
+                    data.doctorExp,
+                    data.doctorLevel,
+                    data.technicianEXP,
+                    data.technicianLevel,
+                    data.knightExp,
+                    data.knightLevel,
+                    String.join(",", itemIds),
+                    data.activePath
             );
         }
     }

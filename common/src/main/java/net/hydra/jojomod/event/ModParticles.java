@@ -1,6 +1,7 @@
 package net.hydra.jojomod.event;
 
 import net.hydra.jojomod.particles.ColorParticleOptions;
+import net.hydra.jojomod.particles.GESkinCrackParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 
@@ -96,8 +97,10 @@ public class ModParticles {
 
     public static ParticleType<ColorParticleOptions> MOLD_DUST;
     public static ParticleType<ColorParticleOptions> MOLD;
+
     public static SimpleParticleType RAGING_LIGHT; // anubis particles
     public static SimpleParticleType ALLURING_LIGHT;
+    public static SimpleParticleType SLIPSTREAM;
 
     public static SimpleParticleType MUD_RIPPLE;
     public static SimpleParticleType HYPNO_SWIRL;
@@ -125,14 +128,14 @@ public class ModParticles {
 
     public static SimpleParticleType TUSK_HOLE;
     public static SimpleParticleType GOLDEN_SPIRAL;
+    public static SimpleParticleType INFINITE_SPIN;
     public static SimpleParticleType KILLER_QUEEN_EXPLOSION;
 
-    public static SimpleParticleType PW_FIREBALL_EXPLOSION;
-    public static SimpleParticleType PW_BLASTWAVE_EXPLOSION;
-    public static SimpleParticleType PW_MUSHROOM_EXPLOSION;
-    public static SimpleParticleType PW_BLUE_FIREBALL_EXPLOSION;
-    public static SimpleParticleType PW_BLUE_BLASTWAVE_EXPLOSION;
-    public static SimpleParticleType PW_BLUE_MUSHROOM_EXPLOSION;
+    public static ParticleType<ColorParticleOptions> PW_FIREBALL_EXPLOSION;
+    public static ParticleType<ColorParticleOptions> PW_BLASTWAVE_EXPLOSION;
+    public static ParticleType<ColorParticleOptions> PW_MUSHROOM_EXPLOSION;
+    public static ParticleType<ColorParticleOptions> PW_METEOR_WARNING;
+    public static ParticleType<ColorParticleOptions> PW_METEOR_WARNING_FAST;
 
     public static ParticleType<ColorParticleOptions> PURPLE_HAZE_SMOKE;
     public static SimpleParticleType DISTORTION_SMOKE;
@@ -145,6 +148,13 @@ public class ModParticles {
 
     public static SimpleParticleType VITAL_ESSENCE;
     public static SimpleParticleType GE_WAVE;
+    public static SimpleParticleType GOLDEN_CLOUD;
+    public static SimpleParticleType GOLDEN_CLOUD_SMALL_A;
+    public static SimpleParticleType GOLDEN_CLOUD_SMALL_B;
+    public static SimpleParticleType GOLDEN_CLOUD_SMALL_C;
+    public static SimpleParticleType GOLDEN_CLOUD_SMALL_D;
+    public static ParticleType<GESkinCrackParticleOptions> GE_SKIN_CRACK;
+    public static SimpleParticleType REQUIEM_FLARE;
 
     public static SimpleParticleType RAIN_BUBBLE;
     public static SimpleParticleType RAIN_SHARD_1;

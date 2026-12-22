@@ -30,7 +30,9 @@ public class D4CEntity extends FollowingStandEntity {
             CHOCOLATE = 18,
             BLACK_WHITE = 19,
             REVERSE = 20,
-            INVERSE = 21;
+            INVERSE = 21,
+            DRIPSTONE = 22,
+            FREEZING = 23;
 
     public final AnimationState finalPunch = new AnimationState();
     public final AnimationState finalPunch2 = new AnimationState();

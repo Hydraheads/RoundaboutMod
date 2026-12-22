@@ -1,8 +1,15 @@
 package net.hydra.jojomod.entity.stand;
 
-import net.minecraft.world.entity.AnimationState;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
+import net.hydra.jojomod.event.index.OffsetIndex;
+import net.hydra.jojomod.event.powers.ModDamageTypes;
+import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.stand.powers.PowersPlanetWaves;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
 
 public class PlanetWavesEntity extends FollowingStandEntity {
@@ -22,7 +29,9 @@ public class PlanetWavesEntity extends FollowingStandEntity {
             SPARTA2 = 9,
             HALLOWEEN=10,
             COSMIC=11,
-            GRAPESODA=12;
+            GRAPESODA=12,
+            COCONUT = 13,
+            EXILED = 14;
 
     public final AnimationState floating_pw = new AnimationState();
     public final AnimationState bury_horizontal = new AnimationState();
@@ -31,6 +40,38 @@ public class PlanetWavesEntity extends FollowingStandEntity {
     public final AnimationState grab_horizontal = new AnimationState();
     public final AnimationState grab_downwards = new AnimationState();
     public final AnimationState grab_upwards = new AnimationState();
+
+    @Override
+    public boolean isPickable() {
+        return  getOffsetType() == OffsetIndex.LOOSE;
+    }
+
+    @Override
+    public boolean isAttackable(){
+        return  getOffsetType() == OffsetIndex.LOOSE;
+    }
+    @Override
+    public boolean skipAttackInteraction(Entity $$0) {
+        return  getOffsetType() != OffsetIndex.LOOSE;
+    }
+    @Override
+    public boolean isInvulnerable() {
+        return getOffsetType() != OffsetIndex.LOOSE;
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount){
+        if (source.getEntity() != null && source.getEntity() != this.getUser()) {
+            if (this.getUser() != null ) {
+                if (((StandUser) this.getUser()).roundabout$getStandPowers() instanceof PowersPlanetWaves pw) {
+                    pw.attemptStandRetrieving();
+                    markHurt();
+                    this.getUser().hurt(ModDamageTypes.of(this.level(),ModDamageTypes.STAND,source.getEntity()),(float) Mth.clamp(amount*0.5,0,0.5));
+                }
+            }
+        }
+        return false;
+    }
 
     public static byte
             FLOATING = 19,

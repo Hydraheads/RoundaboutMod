@@ -9,6 +9,7 @@ import net.hydra.jojomod.event.index.SoundIndex;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersKillerQueen;
+import net.hydra.jojomod.stand.powers.PowersSilverChariot;
 import net.hydra.jojomod.util.C2SPacketUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.ChatFormatting;
@@ -58,6 +59,11 @@ public class AnubisItem extends Item {
                 if (SU.roundabout$getStandPowers() instanceof PowersKillerQueen PKQ && SU.roundabout$hasStandOut()
                         && !((IPlayerEntity)P).roundabout$getUnlockedBonusSkin()) {
                     PKQ.samuraiUnlockTrigger();
+                    return $$0;
+                }
+
+                if (SU.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && SU.roundabout$hasStandOut() && !((IPlayerEntity) P).roundabout$getUnlockedBonusSkin()) {
+                    PSC.secretSkinUnlockTrigger();
                     return $$0;
                 }
 

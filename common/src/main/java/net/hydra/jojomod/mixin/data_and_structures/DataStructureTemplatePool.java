@@ -35,7 +35,7 @@ public class DataStructureTemplatePool {
                 String str = structurePoolElement.toString();
                 if (str != null && str.contains("roundabout:meteorite_site")) {
                     second = conf.worldgenSettings.meteoriteWeight;
-                } else if (str != null && str.contains("roundabout:cinderella")) {
+                } else if (str != null && (str.contains("roundabout:cinderella_cherry") || str.contains("roundabout:cinderella_desert") || str.contains("roundabout:cinderella_jungle") || str.contains("roundabout:cinderella_mangrove") || str.contains("roundabout:cinderella_plains") || str.contains("roundabout:cinderella_savanna") || str.contains("roundabout:cinderella_snowy") || str.contains("roundabout:cinderella_swamp") || str.contains("roundabout:cinderella_taiga"))) {
                     second = conf.worldgenSettings.cinderellaWeight;
                 }
 

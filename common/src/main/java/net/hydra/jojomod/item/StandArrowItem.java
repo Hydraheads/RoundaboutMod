@@ -65,10 +65,10 @@ public class StandArrowItem extends RoundaboutArrowItem {
             CompoundTag tag = $$3.isEmpty() ? null : $$3.getTagElement("StandDisc");
             CompoundTag tag2 = tag != null ? tag.getCompound("DiscItem") : null;
             if (tag2 != null) {
-                if ($$1.isCrouching() && !ConfigManager.getAdvancedConfig().standArrowSecondaryPoolv9.isEmpty()) {
+                if ($$1.isCrouching() && !ConfigManager.getAdvancedConfig().standArrowSecondaryPoolv12.isEmpty()) {
                     int reroll = ClientNetworking.getAppropriateConfig().itemSettings.levelsToRerollStandWithArrow;
                     if ($$1.experienceLevel >= reroll || $$1.isCreative()) {
-                        if (ConfigManager.getAdvancedConfig().standArrowSecondaryPoolv9.isEmpty()) {
+                        if (ConfigManager.getAdvancedConfig().standArrowSecondaryPoolv12.isEmpty()) {
                             if (!$$1.isCreative()) {
                                 $$1.giveExperienceLevels(-reroll);
                             }
@@ -90,14 +90,14 @@ public class StandArrowItem extends RoundaboutArrowItem {
                     }
                     return InteractionResultHolder.consume($$3);
                 }
-            } else if(((StandUser) $$1).roundabout$getStandPowers().canUseStandArrow()) {
+            } else if(((StandUser) $$1).roundabout$getStandPowers().canUseStandArrow() && !$$1.isCrouching()) {
                 $$1.startUsingItem($$2);
                 if ($$0.isClientSide()) {
                     C2SPacketUtil.trySingleBytePacket(PacketDataIndex.SINGLE_BYTE_STAND_ARROW_START_SOUND);
                 }
                 return InteractionResultHolder.consume($$3);
             } else {
-                if (ConfigManager.getAdvancedConfig().standArrowSecondaryPoolv9.isEmpty()) {
+                if (ConfigManager.getAdvancedConfig().standArrowSecondaryPoolv12.isEmpty()) {
                     if (!$$0.isClientSide) {
                         rollStand($$0, $$1, $$3, true);
                         return InteractionResultHolder.consume($$3);

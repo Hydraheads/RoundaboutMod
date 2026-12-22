@@ -10,7 +10,8 @@ public final class ModMenus {
     public static MenuType<LoomMenu> DIVER_DOWN_LOOM;
     public static MenuType<GamblingTableMenu> GAMBLING_TABLE;
     public static MenuType<LyinEyesInventoryMenu> LYIN_EYES_INVENTORY;
-
+    public static MenuType<DivinationTableMenu> DIVINATION_TABLE;
+    public static MenuType<SpinSteelBallMakerMenu> STEEL_BALL_MAKER;
     private ModMenus() {
     }
 }

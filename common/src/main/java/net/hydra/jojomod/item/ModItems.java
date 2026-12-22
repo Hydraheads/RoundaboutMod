@@ -28,6 +28,7 @@ public class ModItems {
     public static Item STAND_ARROW;
     public static Item STAND_BEETLE_ARROW;
     public static Item WORTHY_ARROW;
+    public static Item STAND_ARROW_SHARD;
     public static Item STAND_DISC_STAR_PLATINUM;
     public static Item MAX_STAND_DISC_STAR_PLATINUM;
     public static Item STAND_DISC_THE_WORLD;
@@ -81,6 +82,7 @@ public class ModItems {
     public static Item STAND_DISC_MANDOM;
     public static Item STAND_DISC_SURVIVOR;
     public static Item STAND_DISC_ACHTUNG;
+    public static Item STAND_DISC_OZON_BABY;
     public static Item STAND_DISC_CENTURY_BOY;
     public static Item STAND_DISC_LYIN_EYES;
     public static Item STAND_DISC_DIVER_DOWN;
@@ -94,6 +96,7 @@ public class ModItems {
     public static Item MAX_STAND_DISC_METALLICA;
     public static Item STAND_DISC_CREAM;
     public static Item MAX_STAND_DISC_CREAM;
+    public static Item STAND_DISC_SEX_PISTOLS;
     public static Item STAND_DISC_EMPEROR;
     public static Item MAX_STAND_DISC_EMPEROR;
     public static Item STAND_DISC_KING_NOTHING;
@@ -148,6 +151,7 @@ public class ModItems {
 
     public static Item IRON_BALL_CROSSBOW;
 
+    public static Item OZON_BABY;
     public static Item GINKGO_LOG;
     public static Item GINKGO_PLANKS;
     public static Item GINKGO_LEAVES;
@@ -168,6 +172,8 @@ public class ModItems {
     public static Item GINKGO_PRESSURE_PLATE;
     public static Item GINKGO_BUTTON;
     public static Item GINKGO_FALLEN_LEAVES;
+    public static Item DIVINATION_TABLE;
+    public static Item SUPERFLY_BLOCK;
 
     public static Item CAT_REMAINS;
     public static Item OCELOT_REMAINS;
@@ -226,6 +232,7 @@ public class ModItems {
     public static Item MUSIC_DISC_TORTURE_DANCE;
     public static Item MUSIC_DISC_HALLELUJAH;
     public static Item MUSIC_DISC_CHAKA_HFTF;
+    public static Item MUSIC_DISC_BUCCIARATI_PS2;
     public static Item LUCKY_LIPSTICK;
 
     public static Item MEMORY_PAWN;
@@ -245,11 +252,15 @@ public class ModItems {
     public static Item BLANK_MASK;
     public static Item RAT_MASK;
     public static Item MODIFICATION_MASK;
+    public static Item GIORNO_MASK;
+    public static Item NARANCIA_GHIRGA_MASK;
+    public static Item GIORNO_BOSS_MASK;
     public static Item DIAVOLO_MASK;
     public static Item DOPPIO_MASK;
     public static Item KHAN_MASK;
     public static Item BOSS_MASK;
     public static Item TIM_MASK;
+    public static Item MAGENTA_MAGENTA_MASK;
     public static Item SANDMAN_MASK;
     public static Item JOTARO_MASK;
     public static Item JOTARO_4_MASK;
@@ -311,6 +322,7 @@ public class ModItems {
     public static Item DAIYA_MASK;
     public static Item DAIYA_2_MASK;
     public static Item LAEM_MASK;
+    public static Item YASUHO_HIROSE_MASK;
     public static Item CIOCCOLATA_MASK;
     public static Item INTERDIMENSIONAL_KEY;
 
@@ -337,13 +349,20 @@ public class ModItems {
     public static Item PAINTING_MONA_LISA;
     public static Item PAINTING_BIRTH_OF_VENUS;
     public static Item PAINTING_ZOMBIE_HORSE;
+    public static Item PAINTING_SPIRAL;
 
     public static Item ZOMBIE_HORSE_MURAL;
+
+    public static Item STEEL_BALL;
+    public static Item WRECKING_BALL;
 
     public static Item ULTRAVIOLET_BLASTER;
     public static Item FLESH_BUCKET;
     public static Item CHERRIES;
     public static Item ZOMBIE_HORSE_THREAD;
+
+    public static Item BANANA;
+    public static Item BANANA_PEEL;
 
     public static Item GINKGO_BOAT;
     public static Item GINKGO_CHEST_BOAT;
@@ -399,13 +418,16 @@ public class ModItems {
         addToVisageStore(POLNAREFF_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(BLACK_POLNAREFF_MASK,page, characterCostExp, characterCostEmerald);
 
-        page++; // 20 / 25
+        page++; // 25 / 25 FULL
         addToVisageStore(JOTARO_4_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(AYA_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(KIRA_PART_FOUR_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(KIRASAKU_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(KOSAKU_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(HAYATO_KAWAJIRI_MASK,page, characterCostExp, characterCostEmerald);
+        addToVisageStore(GIORNO_MASK,page, characterCostExp, characterCostEmerald);
+        addToVisageStore(GIORNO_BOSS_MASK,page, characterCostExp, characterCostEmerald);
+        addToVisageStore(NARANCIA_GHIRGA_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(POLPO_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(MISTA_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(ABBACCHIO_MASK,page, characterCostExp, characterCostEmerald);
@@ -423,7 +445,7 @@ public class ModItems {
         addToVisageStore(ANAKISS_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(GUCCIO_MASK,page, characterCostExp, characterCostEmerald);
 
-        page++; // 15 / 25
+        page++; // 17 / 25
         addToVisageStore(JOHNNY_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(GYRO_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(LUCY_MASK,page, characterCostExp, characterCostEmerald);
@@ -436,16 +458,19 @@ public class ModItems {
         addToVisageStore(TIM_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(SHERIFF_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(RINGO_MASK,page, characterCostExp, characterCostEmerald);
+        addToVisageStore(MAGENTA_MAGENTA_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(VALENTINE_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(DOT_HAN_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(AVDUL_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(BLACKMORE_MASK,page, characterCostExp, characterCostEmerald);
 
-        page++;
+        page++; // 8 / 25
         addToVisageStore(JOSUKE_PART_EIGHT_MASK,page, characterCostExp, characterCostEmerald);
+        addToVisageStore(YASUHO_HIROSE_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(DAIYA_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(DAIYA_2_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(HATO_MASK,page, characterCostExp, characterCostEmerald);
+        addToVisageStore(NORISUKE_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(KIRA_PART_EIGHT_MASK, page, characterCostExp, characterCostEmerald);
         addToVisageStore(LAEM_MASK,page, characterCostExp, characterCostEmerald);
         if (ClientNetworking.getAppropriateConfig().cinderellaSettings.enableJojoveinVisagesInShop){
