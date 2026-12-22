@@ -27,6 +27,7 @@ import net.hydra.jojomod.util.C2SPacketUtil;
 import net.hydra.jojomod.util.HeatUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
@@ -177,7 +178,8 @@ public class PowersWhiteAlbum extends NewDashPreset {
     }
 
     public boolean useSledgehammer(){
-        return ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
+        return false;
+        //return ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
     }
     @Override
     public void onChangedBlock(BlockPos blockPos){
@@ -1393,6 +1395,10 @@ public class PowersWhiteAlbum extends NewDashPreset {
                             }
 
                             BlockPos pos = center.offset(x, y, z);
+
+                            if (self.level() instanceof ServerLevel SL && !ClaimsCheck.canBreakBlock(SL, self, pos)) {
+                                continue;
+                            }
 
                             BlockState state = self.level().getBlockState(pos);
 

@@ -235,8 +235,8 @@ public class PurpleSmokeEntity extends StandEntity {
         LivingEntity user = this.getUser();
 
         boolean canGrief =
-                !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims
-                        && sl.getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)
+                /*!ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims
+                        && */sl.getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)
                         && user instanceof Player
                         && MainUtil.getIsGamemodeApproriateForGrief(user);
 
@@ -257,6 +257,8 @@ public class PurpleSmokeEntity extends StandEntity {
 
             double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
             if (dist > range * 0.95) continue;
+
+            if (!MainUtil.canBreakOnClaim(getUser(), pos)) { continue; }
 
             BlockState state = sl.getBlockState(pos);
             BlockState decayed = getDecayedState(state);
