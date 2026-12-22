@@ -1955,6 +1955,9 @@ public class ClientUtil {
     public static void openPlunderScreen(){
         Minecraft.getInstance().setScreen(new PlunderScreen());
     }
+    public static void openMinion(){
+        Minecraft.getInstance().setScreen(new D4CMinionScreen());
+    }
     public static void openPowerSwitchScreen(){
         Minecraft.getInstance().setScreen(new PowerSwitcherScreen());
     }

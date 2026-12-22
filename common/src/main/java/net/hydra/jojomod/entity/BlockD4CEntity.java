@@ -12,6 +12,7 @@ import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.stand.powers.PowersD4C;
 import net.hydra.jojomod.stand.powers.PowersWhiteAlbum;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -309,8 +310,8 @@ public class BlockD4CEntity extends Entity {
                         if (canGrief){
                             BlockState state = level().getBlockState(getStartPos());
                             if (MainUtil.isDestructible2(level(),getStartPos(), state)
-                                    && !MainUtil.isBlockDestructionBlacklisted(state)) {
-                                if (!ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims) {
+                                    && !MainUtil.isBlockDestructionBlacklisted(state) && this.level() instanceof ServerLevel SL) {
+                                if (ClaimsCheck.canBreakBlock(SL, user, getStartPos())) {
                                     level().removeBlock(getStartPos(), true);
                                 }
                             }

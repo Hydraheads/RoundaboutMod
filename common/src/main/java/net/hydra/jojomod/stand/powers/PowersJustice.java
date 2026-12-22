@@ -1543,7 +1543,7 @@ public class PowersJustice extends NewDashPreset {
                     int cdr = ClientNetworking.getAppropriateConfig().justiceSettings.fogChainCooldown;
                     this.setCooldown(PowerIndex.SKILL_2, cdr);
                     playSoundIfPossible(self.level(),null, this.self.getX(), this.self.getY(),
-                            this.self.getZ(), ModSounds.INHALE_EVENT, this.self.getSoundSource(), 100.0F, 0.5F);
+                            this.self.getZ(), ModSounds.INHALE_EVENT, this.self.getSoundSource(), 1.0F, 0.5F);
                     return true;
                 }
             }

@@ -24,6 +24,7 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewPunchingStand;
 import net.hydra.jojomod.util.*;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.ChatFormatting;
@@ -4318,7 +4319,7 @@ public class PowersSilverChariot extends NewPunchingStand {
     public void destroyBlocksRapierSlash() {
         LivingEntity origin = actionOrigin();
         if (!this.self.level().isClientSide() && this.self instanceof Player PL) {
-            if (MainUtil.getIsGamemodeApproriateForGrief(PL) && !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims) {
+            if (MainUtil.getIsGamemodeApproriateForGrief(PL) && self.level() instanceof ServerLevel SL && ClaimsCheck.canBreakBlock(SL, PL, origin.blockPosition())) {
                 int radius = this.getRapierSlashRadius();
                 BlockPos center = origin.blockPosition();
                 for (int x = -radius; x <= radius; x++) {
@@ -4337,19 +4338,6 @@ public class PowersSilverChariot extends NewPunchingStand {
                                 this.addEXP(1);
                             }
 
-                            /*
-                            if (
-                                    state.is(ModBlocks.STAND_FIRE) ||
-                                    state.is(Blocks.FIRE) ||
-                                    state.is(Blocks.SOUL_FIRE) ||
-                                    state.is(Blocks.TALL_GRASS) ||
-                                    state.is(Blocks.BAMBOO) ||
-                                    state.is(Blocks.BAMBOO_SAPLING)
-                            ) {
-                                this.self.level().destroyBlock(pos, true);
-                                this.addEXP(1);
-                            }
-                            */
                         }
                     }
                 }
