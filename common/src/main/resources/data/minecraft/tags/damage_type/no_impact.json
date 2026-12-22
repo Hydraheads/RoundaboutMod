@@ -1,11 +1,5 @@
 {
   "replace": false,
   "values": [
-    "roundabout:stand_fire",
-    "roundabout:stand_virus",
-    "roundabout:hamon",
-    "roundabout:vampire",
-    "roundabout:stand_brawl",
-    "roundabout:martial_arts"
   ]
 }

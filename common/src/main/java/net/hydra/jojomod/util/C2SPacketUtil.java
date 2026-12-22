@@ -1,6 +1,7 @@
 package net.hydra.jojomod.util;
 
 import net.hydra.jojomod.client.ClientUtil;
+import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.networking.ClientToServerPackets;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -8,7 +9,9 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.zetalasis.networking.message.api.ModMessageEvents;
@@ -65,6 +68,16 @@ public class C2SPacketUtil {
                 new Vector3f((float) vec.x, (float) vec.y, (float) vec.z),
                 pos,
                 entity
+        );
+    }
+
+
+    public static void d4cTaskDefine(BlockPos start, BlockPos end, byte taskNo){
+        ModMessageEvents.sendToServer(
+                ClientToServerPackets.StandPowerPackets.MESSAGES.D4CTaskDefine.value,
+                start,
+                end,
+                taskNo
         );
     }
 
@@ -376,11 +389,25 @@ public class C2SPacketUtil {
                 ClientToServerPackets.StandPowerPackets.MESSAGES.HandshakeCooldowns.value
         );
     }
-
+    public static boolean isBlocking(Player player) {
+        if (player.isUsingItem() && !player.getUseItem().isEmpty()) {
+            Item $$0 = player.getUseItem().getItem();
+            if ($$0.getUseAnimation(player.getUseItem()) != UseAnim.BLOCK) {
+                return false;
+            } else {
+                return $$0.getUseDuration(player.getUseItem()) - player.getUseItemRemainingTicks() >= 5;
+            }
+        } else {
+            return false;
+        }
+    }
     /**Fire the gun when left-clicking*/
     public static void gunShot(){
         Player player = Minecraft.getInstance().player;
         if(player == null || player.getAttackStrengthScale(1) < 1F || (player.level().isClientSide && ClientUtil.hasAttributeSwapped(Minecraft.getInstance())) ) {
+            return;
+        }
+        if (isBlocking(player) || ((StandUser)player).roundabout$isGuarding()){
             return;
         }
         ModMessageEvents.sendToServer(
@@ -392,6 +419,12 @@ public class C2SPacketUtil {
         ModMessageEvents.sendToServer(
                 ClientToServerPackets.StandPowerPackets.MESSAGES.WhitesnakeDisguise.value,
                 name
+        );
+    }
+    public static void badCompanyFormation(String formation) {
+        ModMessageEvents.sendToServer(
+                ClientToServerPackets.StandPowerPackets.MESSAGES.BadCompanyFormation.value,
+                formation
         );
     }
 

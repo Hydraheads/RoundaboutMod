@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "roundabout:item/wrecking_ball_base",
+    "layer1": "roundabout:item/wrecking_ball_satellites"
+  }
+}

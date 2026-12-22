@@ -52,22 +52,7 @@ public class RoundaboutBulletEntityRenderer extends EntityRenderer<RoundaboutBul
             $$3.popPose();
 
             // for rendering the bullet trail
-            Vec3 anchor = $$0.getPosition($$2);
-            List<Vec3> points = $$0.getTrailPoints();
-
-            if (points != null && points.size() >= 2) {
-                $$3.pushPose();
-                TrailRenderer.drawTrailRaw(
-                        anchor,
-                        points,
-                        $$3.last(),
-                        $$5,
-                        $$2,
-                        TrailRenderer.Settings.BULLETS,
-                        $$4
-                );
-                $$3.popPose();
-            }
+            TrailRenderer.renderEntityTrail($$0, $$3, $$4, $$5, $$2);
 
             super.render($$0, $$1, $$2, $$3, $$4, $$5);
         }

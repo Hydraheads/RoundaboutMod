@@ -7,6 +7,7 @@ import net.hydra.jojomod.entity.gold_experience.*;
 import net.hydra.jojomod.entity.mobs.*;
 import net.hydra.jojomod.entity.corpses.*;
 import net.hydra.jojomod.entity.npcs.Aesthetician;
+import net.hydra.jojomod.entity.npcs.SpinMaster;
 import net.hydra.jojomod.entity.npcs.ZombieAesthetician;
 import net.hydra.jojomod.entity.objects.*;
 import net.hydra.jojomod.entity.paintings.*;
@@ -166,6 +167,12 @@ public class ForgeEntities {
                     EntityType.Builder.of(HatoNPC::new, MobCategory.MISC).sized(0.6f, 1.8f).
                             clientTrackingRange(10).
                             build(new ResourceLocation(Roundabout.MOD_ID, "jojo_npc_hato").toString())
+            );
+    public static final RegistryObject<EntityType<NorisukeNPC>> NORISUKE =
+            ENTITY_TYPES.register("jojo_npc_norisuke", () ->
+                    EntityType.Builder.of(NorisukeNPC::new, MobCategory.MISC).sized(0.6f, 1.8f).
+                            clientTrackingRange(10).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "jojo_npc_norisuke").toString())
             );
     public static final RegistryObject<EntityType<ShizukaNPC>> SHIZUKA =
             ENTITY_TYPES.register("jojo_npc_shizuka", () ->
@@ -341,10 +348,20 @@ public class ForgeEntities {
                     EntityType.Builder.of(ZombieHorsePainting::new, MobCategory.MISC).sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).clientTrackingRange(10).
                             build(new ResourceLocation(Roundabout.MOD_ID, "zombie_horse_painting").toString())
             );
+    public static final RegistryObject<EntityType<SpiralPainting>> SPIRAL_PAINTING =
+            ENTITY_TYPES.register("spiral_painting", () ->
+                    EntityType.Builder.of(SpiralPainting::new, MobCategory.MISC).sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).clientTrackingRange(10).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "spiral_painting").toString())
+            );
+    public static final RegistryObject<EntityType<SpinMaster>> SPIN_MASTER =
+            ENTITY_TYPES.register("spin_master", () ->
+                    EntityType.Builder.of(SpinMaster::new, MobCategory.MISC).sized(0.6F, 1.95F).clientTrackingRange(10).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "spin_master").toString())
+            );
     public static final RegistryObject<EntityType<ZombieHorseMural>> ZOMBIE_HORSE_MURAL =
             ENTITY_TYPES.register("zombie_horse_mural", () ->
                     EntityType.Builder.of(ZombieHorseMural::new, MobCategory.MISC).sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).clientTrackingRange(10).
-                            build(new ResourceLocation(Roundabout.MOD_ID, "zombei_horse_mural").toString())
+                            build(new ResourceLocation(Roundabout.MOD_ID, "zombie_horse_mural").toString())
             );
 
     public static final RegistryObject<EntityType<TheWorldEntity>> THE_WORLD =
@@ -435,6 +452,12 @@ public class ForgeEntities {
                             clientTrackingRange(14).
                             build(new ResourceLocation(Roundabout.MOD_ID, "green_day").toString())
             );
+    public static final RegistryObject<EntityType<GreenDayBetaEntity>> GREEN_DAY_BETA =
+            ENTITY_TYPES.register("green_day_beta", () ->
+                    EntityType.Builder.of(GreenDayBetaEntity::new, MobCategory.MISC).sized(0.75F, 1.2f).
+                        clientTrackingRange(14).
+                        build(new ResourceLocation(Roundabout.MOD_ID, "green_day_beta").toString())
+    );
     public static final RegistryObject<EntityType<RattEntity>> RATT =
             ENTITY_TYPES.register("ratt", () ->
                     EntityType.Builder.of(RattEntity::new, MobCategory.MISC).sized(0.75f, 1.2f).
@@ -549,6 +572,12 @@ public class ForgeEntities {
                             clientTrackingRange(14).
                             build(new ResourceLocation(Roundabout.MOD_ID, "california_king_bed").toString())
             );
+    public static final RegistryObject<EntityType<OzonBabyEntity>> OZON_BABY =
+            ENTITY_TYPES.register("ozon_baby", () ->
+                    EntityType.Builder.of(OzonBabyEntity::new, MobCategory.MISC).sized(0.75F, 2.05f).
+                            clientTrackingRange(14).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "ozon_baby").toString())
+            );
     public static final RegistryObject<EntityType<PlanetWavesEntity>> PLANET_WAVES =
             ENTITY_TYPES.register("planet_waves", () ->
                     EntityType.Builder.of(PlanetWavesEntity::new, MobCategory.MISC).sized(0.75F, 2.05f).
@@ -561,6 +590,18 @@ public class ForgeEntities {
                             clientTrackingRange(14).
                             build(new ResourceLocation(Roundabout.MOD_ID, "planet_waves_sparta").toString())
             );
+    public static final RegistryObject<EntityType<PlanetWavesCoconutEntity>> PLANET_WAVES_COCONUT =
+            ENTITY_TYPES.register("planet_waves_coconut", () ->
+                    EntityType.Builder.of(PlanetWavesCoconutEntity::new, MobCategory.MISC).sized(0.75F, 2.05f).
+                            clientTrackingRange(14).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "planet_waves_coconut").toString())
+            );
+    public static final RegistryObject<EntityType<PlanetWavesExiledEntity>> PLANET_WAVES_EXILED =
+            ENTITY_TYPES.register("planet_waves_exiled", () ->
+                    EntityType.Builder.of(PlanetWavesExiledEntity::new, MobCategory.MISC).sized(0.75F, 2.05f).
+                            clientTrackingRange(14).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "planet_waves_exiled").toString())
+            );
     public static final RegistryObject<EntityType<PlanetWavesCosmicEntity>> PLANET_WAVES_COSMIC =
             ENTITY_TYPES.register("planet_waves_cosmic", () ->
                     EntityType.Builder.of(PlanetWavesCosmicEntity::new, MobCategory.MISC).sized(0.75F, 2.05f).
@@ -570,14 +611,26 @@ public class ForgeEntities {
     public static final RegistryObject<EntityType<PWMeteorEntity>> PW_METEOR =
             ENTITY_TYPES.register("pw_meteor", () ->
                     EntityType.Builder.<PWMeteorEntity>of(PWMeteorEntity::new, MobCategory.MISC).sized(0.9F, 0.9F).
-                            clientTrackingRange(15).
+                            clientTrackingRange(20).
                             build(new ResourceLocation(Roundabout.MOD_ID, "pw_meteor").toString())
             );
     public static final RegistryObject<EntityType<PWBigMeteorEntity>> PW_BIG_METEOR =
             ENTITY_TYPES.register("pw_big_meteor", () ->
-                    EntityType.Builder.<PWBigMeteorEntity>of(PWBigMeteorEntity::new, MobCategory.MISC).sized(15.0F, 15.0F).
-                            clientTrackingRange(15).
+                    EntityType.Builder.<PWBigMeteorEntity>of(PWBigMeteorEntity::new, MobCategory.MISC).sized(3.0F, 3.0F).
+                            clientTrackingRange(20).
                             build(new ResourceLocation(Roundabout.MOD_ID, "pw_big_meteor").toString())
+            );
+    public static final RegistryObject<EntityType<PWStarEntity>> PW_STAR =
+            ENTITY_TYPES.register("pw_star", () ->
+                    EntityType.Builder.<PWStarEntity>of(PWStarEntity::new, MobCategory.MISC).sized(0.9F, 0.9F).
+                            clientTrackingRange(20).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "pw_star").toString())
+            );
+    public static final RegistryObject<EntityType<PWBigStarEntity>> PW_BIG_STAR =
+            ENTITY_TYPES.register("pw_big_star", () ->
+                    EntityType.Builder.<PWBigStarEntity>of(PWBigStarEntity::new, MobCategory.MISC).sized(3.0F, 3.0F).
+                            clientTrackingRange(20).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "pw_big_star").toString())
             );
     public static final RegistryObject<EntityType<VirusSpitEntity>> VIRUS_SPIT =
             ENTITY_TYPES.register("virus_spit", () ->
@@ -690,8 +743,8 @@ public class ForgeEntities {
             );
     public static final RegistryObject<EntityType<TrackingCloudEntity>> TRACKING_CLOUD =
             ENTITY_TYPES.register("tracking_cloud",
-                    () -> EntityType.Builder.of(TrackingCloudEntity::new, MobCategory.MISC).sized(0.5f,
-                            0.5f).clientTrackingRange(14).build(Roundabout.location("tracking_cloud").toString())
+                    () -> EntityType.Builder.of(TrackingCloudEntity::new, MobCategory.MISC).sized(0.1f,
+                            0.1f).clientTrackingRange(14).build(Roundabout.location("tracking_cloud").toString())
             );
     public static final RegistryObject<EntityType<TuskEntity>> TUSK_A1 =
             ENTITY_TYPES.register("tusk_a1", () ->
@@ -784,6 +837,12 @@ public class ForgeEntities {
                             .clientTrackingRange(14)
                             .build(new ResourceLocation(Roundabout.MOD_ID, "gold_experience_beta").toString())
             );
+    public static final RegistryObject<EntityType<GoldExperienceRequiemDeimosEntity>> GOLD_EXPERIENCE_REQUIEM_DEIMOS =
+            ENTITY_TYPES.register("gold_experience_requiem_deimos", () ->
+                    EntityType.Builder.of(GoldExperienceRequiemDeimosEntity::new, MobCategory.MISC).sized(0.75f, 2.05f).
+                            clientTrackingRange(14).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "gold_experience_requiem_deimos").toString())
+            );
     public static final RegistryObject<EntityType<GEBrambleEntity>> GE_BRAMBLE = ENTITY_TYPES.register("ge_bramble",
             () -> EntityType.Builder.<GEBrambleEntity>of(GEBrambleEntity::new, MobCategory.MISC)
                     .sized(0.8f, 1.8f)
@@ -847,6 +906,12 @@ public class ForgeEntities {
                     EntityType.Builder.of(SilverChariotEntity::new, MobCategory.MISC).sized(SilverChariotEntity.eWidth, SilverChariotEntity.eHeight).
                             clientTrackingRange(14).
                             build(new ResourceLocation(Roundabout.MOD_ID, "silver_chariot_pharaoh").toString())
+            );
+    public static final RegistryObject<EntityType<SilverChariotEntity>> SILVER_CHARIOT_ANUBIS =
+            ENTITY_TYPES.register("silver_chariot_anubis", () ->
+                    EntityType.Builder.of(SilverChariotEntity::new, MobCategory.MISC).sized(SilverChariotEntity.eWidth, SilverChariotEntity.eHeight).
+                            clientTrackingRange(14).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "silver_chariot_anubis").toString())
             );
     public static final RegistryObject<EntityType<SilverChariotSwordProjectile>> SILVER_CHARIOT_SWORD_PROJECTILE =
             ENTITY_TYPES.register("silver_chariot_sword_projectile", () ->
@@ -965,6 +1030,12 @@ public class ForgeEntities {
                             clientTrackingRange(10).
                             build(new ResourceLocation(Roundabout.MOD_ID, "ratt_dart").toString())
             );
+    public static final RegistryObject<EntityType<BadCompanyTankMisselEntity>> BAD_COMPANY_TANK_MISSEL_ENTITY =
+            ENTITY_TYPES.register("bad_company_tank_missel", () ->
+                    EntityType.Builder.<BadCompanyTankMisselEntity>of(BadCompanyTankMisselEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).
+                            clientTrackingRange(10).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "bad_company_tank_missel").toString())
+            );
     public static final RegistryObject<EntityType<PoisonLlamaSpit>> POISON_LLAMA_SPIT =
             ENTITY_TYPES.register("poison_llama_spit", () ->
                     EntityType.Builder.<PoisonLlamaSpit>of(PoisonLlamaSpit::new, MobCategory.MISC).
@@ -982,6 +1053,48 @@ public class ForgeEntities {
                     EntityType.Builder.<BladedBowlerHatEntity>of(BladedBowlerHatEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).
                             clientTrackingRange(16).
                             build(new ResourceLocation(Roundabout.MOD_ID, "bladed_bowler_hat").toString())
+            );
+    public static final RegistryObject<EntityType<SteelBallEntity>> STEEL_BALL_PROJECTILE =
+            ENTITY_TYPES.register("steel_ball_projectile", () ->
+                    EntityType.Builder.<SteelBallEntity>of(SteelBallEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).
+                            clientTrackingRange(16).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "steel_ball_projectile").toString())
+            );
+    public static final RegistryObject<EntityType<WreckingBallEntity>> WRECKING_BALL_PROJECTILE =
+            ENTITY_TYPES.register("wrecking_ball_projectile", () ->
+                    EntityType.Builder.<WreckingBallEntity>of(WreckingBallEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).
+                            clientTrackingRange(16).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "wrecking_ball_projectile").toString())
+            );
+    public static final RegistryObject<EntityType<WreckingBallSatelliteEntity>> WRECKING_BALL_SATELLITE =
+            ENTITY_TYPES.register("wrecking_ball_satellite", () ->
+                    EntityType.Builder.<WreckingBallSatelliteEntity>of(WreckingBallSatelliteEntity::new, MobCategory.MISC).sized(0.3f, 0.3f).
+                            clientTrackingRange(16).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "wrecking_ball_satellite").toString())
+            );
+    public static final RegistryObject<EntityType<SpinThrownItemEntity>> SPIN_THROWN_ITEM =
+            ENTITY_TYPES.register("spin_thrown_item", () ->
+                    EntityType.Builder.<SpinThrownItemEntity>of(SpinThrownItemEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).
+                            clientTrackingRange(16).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "spin_thrown_item").toString())
+            );
+    public static final RegistryObject<EntityType<CarvedBallEntity>> CARVED_BALL =
+            ENTITY_TYPES.register("carved_ball", () ->
+                    EntityType.Builder.<CarvedBallEntity>of(CarvedBallEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).
+                            clientTrackingRange(16).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "carved_ball").toString())
+            );
+    public static final RegistryObject<EntityType<AirLensEntity>> AIR_LENS =
+            ENTITY_TYPES.register("air_lens_entity", () ->
+                    EntityType.Builder.<AirLensEntity>of(AirLensEntity::new, MobCategory.MISC).sized(5f, 5f).
+                            clientTrackingRange(16).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "air_lens_entity").toString())
+            );
+    public static final RegistryObject<EntityType<SpinDashVibrationEntity>> SPIN_DASH_VIBRATION =
+            ENTITY_TYPES.register("spin_dash_vibration", () ->
+                    EntityType.Builder.<SpinDashVibrationEntity>of(SpinDashVibrationEntity::new, MobCategory.MISC).sized(0.75f, 0.25f).
+                            clientTrackingRange(16).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "spin_dash_vibration").toString())
             );
     public static final RegistryObject<EntityType<RoundaboutBulletEntity>> ROUNDABOUT_BULLET_ENTITY =
             ENTITY_TYPES.register("roundabout_bullet_entity", () ->
@@ -1098,6 +1211,12 @@ public class ForgeEntities {
                     EntityType.Builder.<BloodSplatterEntity>of(BloodSplatterEntity::new, MobCategory.MISC).sized(0.8f, 0.8f).
                             clientTrackingRange(10).
                             build(new ResourceLocation(Roundabout.MOD_ID, "blood_splatter").toString())
+            );
+    public static final RegistryObject<EntityType<BananaPeelEntity>> BANANA_PEEL =
+            ENTITY_TYPES.register("banana_peel", () ->
+                    EntityType.Builder.<BananaPeelEntity>of(BananaPeelEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).
+                            clientTrackingRange(10).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "banana_peel").toString())
             );
     public static final RegistryObject<EntityType<StandArrowEntity>> STAND_ARROW =
             ENTITY_TYPES.register("stand_arrow", () ->
@@ -1301,6 +1420,12 @@ public class ForgeEntities {
                     EntityType.Builder.of(BCTank::new, MobCategory.CREATURE).sized(BCTank.width, BCTank.height).
                             clientTrackingRange(10).
                             build(new ResourceLocation(Roundabout.MOD_ID, "bad_company_tank").toString())
+            );
+    public static final RegistryObject<EntityType<BCPlane>> BAD_COMPANY_PLANE =
+            ENTITY_TYPES.register("bad_company_plane", () ->
+                    EntityType.Builder.of(BCPlane::new, MobCategory.CREATURE).sized(BCPlane.width, BCPlane.height).
+                            clientTrackingRange(10).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "bad_company_plane").toString())
             );
     public static final RegistryObject<EntityType<PHCapsuleEntity>> PH_CAPSULE =
             ENTITY_TYPES.register("ph_capsule", () ->

@@ -2,6 +2,7 @@ package net.hydra.jojomod.mixin.silver_chariot;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.hydra.jojomod.access.ICamera;
+import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.SilverChariotClient;
 import net.hydra.jojomod.client.gui.PowerInventoryMenu;
 import net.hydra.jojomod.entity.stand.SilverChariotEntity;
@@ -62,11 +63,11 @@ public class SilverChariotEntityRenderDispatcherMixin {
             return;
         }
 
-        if (!SCE.getUser().hasLineOfSight(entity)) {
+        if (!SCE.getUser().hasLineOfSight(entity) && ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotControlModeEntityRendering) {
             ci.cancel();
         }
 
-        if (!SilverChariotClient.shouldBeVisibleToUser(player, entity, partialTick)) {
+        if (!SilverChariotClient.shouldBeVisibleToUser(player, entity, partialTick) && ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotControlModeEntityRendering) {
             ci.cancel();
         }
     }

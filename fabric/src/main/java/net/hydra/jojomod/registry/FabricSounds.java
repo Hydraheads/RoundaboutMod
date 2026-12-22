@@ -155,6 +155,8 @@ public class FabricSounds {
         addSound(ModSounds.COLD_SHOT_ID, ModSounds.COLD_SHOT_EVENT);
         addSound(ModSounds.GENTLY_WEEPS_ID, ModSounds.GENTLY_WEEPS_EVENT);
         addSound(ModSounds.DING_ID, ModSounds.DING_EVENT);
+        addSound(ModSounds.SEX_PISTOLS_DESELECT_ID, ModSounds.SEX_PISTOLS_DESELECT_EVENT);
+        addSound(ModSounds.SEX_PISTOLS_SELECT_ID, ModSounds.SEX_PISTOLS_SELECT_EVENT);
         addSound(ModSounds.BANISH_ID, ModSounds.BANISH_EVENT);
 
         addSound(ModSounds.IRON_BALL_BOUNCE_ID, ModSounds.IRON_BALL_BOUNCE_EVENT);
@@ -318,6 +320,14 @@ public class FabricSounds {
         addSound(ModSounds.KING_NOTHING_SUMMON_ID, ModSounds.KING_NOTHING_SUMMON_EVENT);
         addSound(ModSounds.KING_NOTHING_PHASE_ID, ModSounds.KING_NOTHING_PHASE_EVENT);
         addSound(ModSounds.KING_NOTHING_DESUMMON_ID, ModSounds.KING_NOTHING_DESUMMON_EVENT);
+        addSound(ModSounds.KING_NOTHING_SNIFF_ID, ModSounds.KING_NOTHING_SNIFF_EVENT);
+        addSound(ModSounds.KING_NOTHING_DETECT_ID, ModSounds.KING_NOTHING_DETECT_EVENT);
+        addSound(ModSounds.KING_NOTHING_FAIL_ID, ModSounds.KING_NOTHING_FAIL_EVENT);
+        addSound(ModSounds.KING_NOTHING_HIDDEN_MODE_ID, ModSounds.KING_NOTHING_HIDDEN_MODE_EVENT);
+        addSound(ModSounds.KING_NOTHING_HIDDEN_TRACK_START_ID, ModSounds.KING_NOTHING_HIDDEN_TRACK_START_EVENT);
+        addSound(ModSounds.KING_NOTHING_HIDDEN_TRACK_END_ID, ModSounds.KING_NOTHING_HIDDEN_TRACK_END_EVENT);
+        addSound(ModSounds.KING_NOTHING_GUI_HOVER_ID, ModSounds.KING_NOTHING_GUI_HOVER_EVENT);
+        addSound(ModSounds.KING_NOTHING_GUI_CONFIRM_ID, ModSounds.KING_NOTHING_GUI_CONFIRM_EVENT);
 
         addSound(ModSounds.MANHATTAN_SUMMON_ID, ModSounds.MANHATTAN_SUMMON_EVENT);
         addSound(ModSounds.MANHATTAN_DODGING_ID, ModSounds.MANHATTAN_DODGING_EVENT);
@@ -658,8 +668,22 @@ public class FabricSounds {
         addSound(ModSounds.GER_BARRAGE_HIT_ID, ModSounds.GER_BARRAGE_HIT_EVENT);
         addSound(ModSounds.GER_BARRAGE_WINDUP_ID, ModSounds.GER_BARRAGE_WINDUP_EVENT);
         addSound(ModSounds.GER_MUDA_RUSH_ID, ModSounds.GER_MUDA_RUSH_EVENT);
-
+        addSound(ModSounds.GOLD_EXPERIENCE_PS2_RUSH_ID, ModSounds.GOLD_EXPERIENCE_PS2_RUSH_EVENT);
+        addSound(ModSounds.GOLD_EXPERIENCE_PS2_ID, ModSounds.GOLD_EXPERIENCE_PS2_EVENT);
+        addSound(ModSounds.RTZ_SHORT_ID, ModSounds.RTZ_SHORT_EVENT);
         addSound(ModSounds.GE_REQUIEM_ARROW_ID, ModSounds.GE_REQUIEM_ARROW_EVENT);
+        addSound(ModSounds.GER_BLOCK_GRAB_ID, ModSounds.GER_BLOCK_GRAB_EVENT);
+        addSound(ModSounds.GER_BLOCK_THROW_ID, ModSounds.GER_BLOCK_THROW_EVENT);
+
+        addSound(ModSounds.GIORNO_IDLE_ID, ModSounds.GIORNO_IDLE_EVENT);
+        addSound(ModSounds.GIORNO_KILL_ID, ModSounds.GIORNO_KILL_EVENT);
+        addSound(ModSounds.GIORNO_HURT_ID, ModSounds.GIORNO_HURT_EVENT);
+        addSound(ModSounds.GIORNO_DEATH_ID, ModSounds.GIORNO_DEATH_EVENT);
+        addSound(ModSounds.GIORNO_SUMMON_ID, ModSounds.GIORNO_SUMMON_EVENT);
+        addSound(ModSounds.GIORNO_LIFE_ID, ModSounds.GIORNO_LIFE_EVENT);
+        addSound(ModSounds.GIORNO_DIAVOLO_ID, ModSounds.GIORNO_DIAVOLO_EVENT);
+
+        addSound(ModSounds.SPIN_ITEM_THROW_ID, ModSounds.SPIN_ITEM_THROW_EVENT);
 
         addSound(ModSounds.SUMMON_GREEN_DAY_ID, ModSounds.SUMMON_GREEN_DAY_EVENT);
         addSound(ModSounds.SUMMON_WALKING_ID, ModSounds.SUMMON_WALKING_EVENT);
@@ -687,6 +711,8 @@ public class FabricSounds {
         addSound(ModSounds.BC_TANK_SUMMON_ID, ModSounds.BC_TANK_SUMMON_EVENT);
         addSound(ModSounds.BC_PARACHUTE_OPEN_ID, ModSounds.BC_PARACHUTE_OPEN_EVENT);
         addSound(ModSounds.BC_PARACHUTE_LOOP_ID, ModSounds.BC_PARACHUTE_LOOP_EVENT);
+        addSound(ModSounds.BC_SOLDIER_SHOT_ID, ModSounds.BC_SOLDIER_SHOT_EVENT);
+        addSound(ModSounds.BC_BUNDLE_SHOT_ID, ModSounds.BC_BUNDLE_SHOT_EVENT);
 
         addSound(ModSounds.DIO_HOHO_ID, ModSounds.DIO_HOHO_EVENT);
         addSound(ModSounds.DIO_HOHO_2_ID, ModSounds.DIO_HOHO_2_EVENT);
@@ -781,6 +807,7 @@ public class FabricSounds {
         addSound(ModSounds.TORTURE_DANCE_ID, ModSounds.TORTURE_DANCE_EVENT);
         addSound(ModSounds.HALLELUJAH_ID, ModSounds.HALLELUJAH_EVENT);
         addSound(ModSounds.CHAKA_HFTF_ID, ModSounds.CHAKA_HFTF_EVENT);
+        addSound(ModSounds.BUCCIARATI_PS2_ID, ModSounds.BUCCIARATI_PS2_EVENT);
         addSound(ModSounds.VSONG_SILENT_REVERIES_ID, ModSounds.VSONG_SILENT_REVERIES_EVENT);
         addSound(ModSounds.VSONG_TWISTED_ID, ModSounds.VSONG_TWISTED_EVENT);
         addSound(ModSounds.VSONG_GOTHIC_ORGAN_ID, ModSounds.VSONG_GOTHIC_ORGAN_EVENT);
@@ -821,6 +848,16 @@ public class FabricSounds {
         addSound(ModSounds.KING_CRIMSON_PUNCH_3_ID,ModSounds.KING_CRIMSON_PUNCH_3_EVENT);
         addSound(ModSounds.KING_CRIMSON_PUNCH_4_ID,ModSounds.KING_CRIMSON_PUNCH_4_EVENT);
         addSound(ModSounds.KING_CRIMSON_PUNCH_5_ID,ModSounds.KING_CRIMSON_PUNCH_5_EVENT);
+
+        addSound(ModSounds.DIAVOLO_IDLE_ID,ModSounds.DIAVOLO_IDLE_EVENT);
+        addSound(ModSounds.DIAVOLO_KILL_ID,ModSounds.DIAVOLO_KILL_EVENT);
+        addSound(ModSounds.DIAVOLO_HURT_ID,ModSounds.DIAVOLO_HURT_EVENT);
+        addSound(ModSounds.DIAVOLO_DEATH_ID,ModSounds.DIAVOLO_DEATH_EVENT);
+        addSound(ModSounds.DIAVOLO_SUMMON_ID,ModSounds.DIAVOLO_SUMMON_EVENT);
+        addSound(ModSounds.DIAVOLO_GIORNO_ID,ModSounds.DIAVOLO_GIORNO_EVENT);
+        addSound(ModSounds.DIAVOLO_EPITAPH_ID,ModSounds.DIAVOLO_EPITAPH_EVENT);
+        addSound(ModSounds.DIAVOLO_TIME_ERASE_ID,ModSounds.DIAVOLO_TIME_ERASE_EVENT);
+
         addSound(ModSounds.D4C_PUNCH_ID,ModSounds.D4C_PUNCH_EVENT);
         addSound(ModSounds.D4C_PUNCH_2_ID,ModSounds.D4C_PUNCH_2_EVENT);
 
@@ -899,6 +936,7 @@ public class FabricSounds {
         addSound(ModSounds.SILVER_CHARIOT_BARRAGE_ID,ModSounds.SILVER_CHARIOT_BARRAGE_EVENT);
         addSound(ModSounds.SILVER_CHARIOT_BARRAGE_CRY_ID,ModSounds.SILVER_CHARIOT_BARRAGE_CRY_EVENT);
         addSound(ModSounds.SILVER_CHARIOT_RAPIER_SLASH_ID,ModSounds.SILVER_CHARIOT_RAPIER_SLASH_EVENT);
+        addSound(ModSounds.SILVER_CHARIOT_RAPIER_SLASH_ENTITY_HIT_ID,ModSounds.SILVER_CHARIOT_RAPIER_SLASH_ENTITY_HIT_EVENT);
         addSound(ModSounds.SILVER_CHARIOT_ARMOR_SHED_ID,ModSounds.SILVER_CHARIOT_ARMOR_SHED_EVENT);
         addSound(ModSounds.SILVER_CHARIOT_RAPIER_SHOT_ID,ModSounds.SILVER_CHARIOT_RAPIER_SHOT_EVENT);
         addSound(ModSounds.SILVER_CHARIOT_OFFHAND_WEAPON_HIT_ID,ModSounds.SILVER_CHARIOT_OFFHAND_WEAPON_HIT_EVENT);
@@ -918,6 +956,8 @@ public class FabricSounds {
         addSound(ModSounds.SILVER_CHARIOT_RAPIER_SPIN_ID, ModSounds.SILVER_CHARIOT_RAPIER_SPIN_EVENT);
         addSound(ModSounds.SILVER_CHARIOT_VAULT_ID, ModSounds.SILVER_CHARIOT_VAULT_EVENT);
         addSound(ModSounds.SILVER_CHARIOT_REBOUND_ID, ModSounds.SILVER_CHARIOT_REBOUND_EVENT);
+        addSound(ModSounds.SILVER_CHARIOT_WHIFF_1_ID, ModSounds.SILVER_CHARIOT_WHIFF_1_EVENT);
+        addSound(ModSounds.SILVER_CHARIOT_WHIFF_2_ID, ModSounds.SILVER_CHARIOT_WHIFF_2_EVENT);
 
         addSound(ModSounds.EMPEROR_SUMMON_ID,ModSounds.EMPEROR_SUMMON_EVENT);
         addSound(ModSounds.EMPEROR_IMPACT_ID,ModSounds.EMPEROR_IMPACT_EVENT);

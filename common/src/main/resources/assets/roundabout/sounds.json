@@ -610,12 +610,6 @@
       "roundabout:return_to_zero_rewind"
     ]
   },
-  "summon_king_crimson": {
-    "subtitle": "sounds.roundabout.summon_king_crimson",
-    "sounds": [
-      "roundabout:summon_king_crimson"
-    ]
-  },
   "ger_barrage": {
     "subtitle": "sounds.roundabout.stand_barrage_hit",
     "sounds": [
@@ -633,6 +627,103 @@
     "subtitle": "sounds.roundabout.the_world_muda",
     "sounds": [
       "roundabout:requiem_muda"
+    ]
+  },
+  "ger_block_grab": {
+    "subtitle": "sounds.roundabout.block_grab",
+    "sounds": [
+      "roundabout:ger_laser_windup"
+    ]
+  },
+  "ger_block_throw": {
+    "subtitle": "sounds.roundabout.block_throw",
+    "sounds": [
+      "roundabout:ger_beam1",
+      "roundabout:ger_beam2"
+    ]
+  },
+  "ge_ps2_muda_rush": {
+    "subtitle": "sounds.roundabout.the_world_muda",
+    "sounds": [
+      "roundabout:ge_ps2_rush_1",
+      "roundabout:ge_ps2_rush_2"
+    ]
+  },
+  "ge_ps2_muda": {
+    "subtitle": "sounds.roundabout.the_world_muda",
+    "sounds": [
+      "roundabout:ge_ps2_muda_1",
+      "roundabout:ge_ps2_muda_2",
+      "roundabout:ge_ps2_muda_3"
+    ]
+  },
+  "rtz_short": {
+    "subtitle": "sounds.roundabout.return_to_zero",
+    "sounds": [
+      "roundabout:rtz_short"
+    ]
+  },
+  "giorno_idle": {
+    "subtitle": "sounds.roundabout.giorno_idle",
+    "sounds": [
+      "roundabout:giorno_idle1",
+      "roundabout:giorno_idle2",
+      "roundabout:giorno_idle3",
+      "roundabout:giorno_idle4",
+      "roundabout:giorno_idle5",
+      "roundabout:giorno_idle6"
+    ]
+  },
+  "giorno_kill": {
+    "subtitle": "sounds.roundabout.giorno_idle",
+    "sounds": [
+      "roundabout:giorno_visage_kill1",
+      "roundabout:giorno_visage_kill2",
+      "roundabout:giorno_visage_kill3",
+      "roundabout:giorno_visage_kill4"
+    ]
+  },
+  "giorno_death": {
+    "subtitle": "sounds.roundabout.giorno_idle",
+    "sounds": [
+      "roundabout:giorno_visage_die1",
+      "roundabout:giorno_visage_die2",
+      "roundabout:giorno_visage_die3"
+    ]
+  },
+  "giorno_hurt": {
+    "subtitle": "sounds.roundabout.giorno_idle",
+    "sounds": [
+      "roundabout:giorno_visage_hurt1",
+      "roundabout:giorno_visage_hurt2",
+      "roundabout:giorno_visage_hurt3",
+      "roundabout:giorno_visage_hurt4"
+    ]
+  },
+  "giorno_summon": {
+    "subtitle": "sounds.roundabout.giorno_idle",
+    "sounds": [
+      "roundabout:giorno_visage_summon1",
+      "roundabout:giorno_visage_summon2"
+    ]
+  },
+  "giorno_life": {
+    "subtitle": "sounds.roundabout.giorno_idle",
+    "sounds": [
+      "roundabout:giorno_visage_createlife1",
+      "roundabout:giorno_visage_createlife2"
+    ]
+  },
+  "giorno_diavolo": {
+    "subtitle": "sounds.roundabout.giorno_idle",
+    "sounds": [
+      "roundabout:giorno_diavolo"
+    ]
+  },
+  "summon_king_crimson": {
+    "subtitle": "sounds.roundabout.summon_king_crimson",
+    "sounds": [
+      "roundabout:summon_king_crimson"
     ]
   },
   "king_crimson_impale": {
@@ -711,6 +802,73 @@
     "subtitle": "sounds.roundabout.epitaph_fade",
     "sounds": [
       "roundabout:epitaph_fade"
+    ]
+  },
+  "diavolo_idle": {
+    "subtitle": "sounds.roundabout.diavolo_idle",
+    "sounds": [
+      "roundabout:diavolo_idle1",
+      "roundabout:diavolo_idle2",
+      "roundabout:diavolo_idle3",
+      "roundabout:diavolo_idle4",
+      "roundabout:diavolo_idle5",
+      "roundabout:diavolo_idle6",
+      "roundabout:diavolo_idle7"
+    ]
+  },
+  "diavolo_kill": {
+    "subtitle": "sounds.roundabout.diavolo_idle",
+    "sounds": [
+      "roundabout:diavolo_kill1",
+      "roundabout:diavolo_kill2",
+      "roundabout:diavolo_kill3",
+      "roundabout:diavolo_kill4",
+      "roundabout:diavolo_kill5"
+    ]
+  },
+  "diavolo_hurt": {
+    "subtitle": "sounds.roundabout.diavolo_idle",
+    "sounds": [
+      "roundabout:diavolo_hurt1",
+      "roundabout:diavolo_hurt2",
+      "roundabout:diavolo_hurt3",
+      "roundabout:diavolo_hurt4"
+    ]
+  },
+  "diavolo_death": {
+    "subtitle": "sounds.roundabout.diavolo_idle",
+    "sounds": [
+      "roundabout:diavolo_die1",
+      "roundabout:diavolo_die2",
+      "roundabout:diavolo_die3"
+    ]
+  },
+  "diavolo_summon": {
+    "subtitle": "sounds.roundabout.diavolo_idle",
+    "sounds": [
+      "roundabout:diavolo_summon1",
+      "roundabout:diavolo_summon2"
+    ]
+  },
+  "diavolo_giorno": {
+    "subtitle": "sounds.roundabout.diavolo_idle",
+    "sounds": [
+      "roundabout:diavolo_giorno"
+    ]
+  },
+  "diavolo_epitaph": {
+    "subtitle": "sounds.roundabout.diavolo_idle",
+    "sounds": [
+      "roundabout:diavolo_epitaph1",
+      "roundabout:diavolo_epitaph2"
+    ]
+  },
+  "diavolo_time_erase": {
+    "subtitle": "sounds.roundabout.diavolo_idle",
+    "sounds": [
+      "roundabout:diavolo_time_erase1",
+      "roundabout:diavolo_time_erase2",
+      "roundabout:diavolo_time_erase3"
     ]
   },
   "summon_california": {
@@ -821,6 +979,53 @@
       "roundabout:king_nothing_desummon"
     ]
   },
+  "king_nothing_detect": {
+    "subtitle": "sounds.roundabout.king_nothing_detect",
+    "sounds": [
+      "roundabout:king_nothing_detect"
+    ]
+  },
+  "king_nothing_fail": {
+    "subtitle": "sounds.roundabout.king_nothing_fail",
+    "sounds": [
+      "roundabout:king_nothing_fail"
+    ]
+  },
+  "king_nothing_sniff": {
+    "subtitle": "sounds.roundabout.king_nothing_sniff",
+    "sounds": [
+      "roundabout:king_nothing_sniff",
+      "roundabout:king_nothing_sniff_2"
+    ]
+  },
+  "king_nothing_hidden_track_start": {
+    "subtitle": "sounds.roundabout.king_nothing_hidden_track_start",
+    "sounds": [
+      "roundabout:king_nothing_hidden_track_start"
+    ]
+  },
+  "king_nothing_hidden_track_end": {
+    "subtitle": "sounds.roundabout.king_nothing_hidden_track_end",
+    "sounds": [
+      "roundabout:king_nothing_hidden_track_end"
+    ]
+  },
+  "king_nothing_hidden_mode": {
+    "subtitle": "sounds.roundabout.king_nothing_hidden_mode",
+    "sounds": [
+      "roundabout:king_nothing_hidden_mode"
+    ]
+  },
+  "king_nothing_gui_hover": {
+    "sounds": [
+      "roundabout:king_nothing_gui_hover"
+    ]
+  },
+  "king_nothing_gui_confirm": {
+    "sounds": [
+      "roundabout:king_nothing_gui_confirm"
+    ]
+  },
   "ice_blast_charge": {
     "subtitle": "sounds.roundabout.ice_blast_charge",
     "sounds": [
@@ -891,6 +1096,12 @@
     "subtitle": "sounds.roundabout.ice_wall",
     "sounds": [
       "roundabout:ice_wall"
+    ]
+  },
+  "jackal_shoot": {
+    "subtitle": "sounds.roundabout.sniper_shoot",
+    "sounds": [
+
     ]
   },
   "emperor_impact": {
@@ -1685,7 +1896,10 @@
   "snubnose_fire": {
     "subtitle": "sounds.roundabout.snubnose_fire",
     "sounds": [
-      "roundabout:snubnose_fire"
+      "roundabout:snubnose1",
+      "roundabout:snubnose2",
+      "roundabout:snubnose3",
+      "roundabout:snubnose4"
     ]
   },
   "snubnose_dry_fire": {
@@ -1697,13 +1911,16 @@
   "snubnose_reload": {
     "subtitle": "sounds.roundabout.snubnose_reload",
     "sounds": [
-      "roundabout:snubnose_reload"
+      "roundabout:snubnosereload"
     ]
   },
   "tommy_fire": {
     "subtitle": "sounds.roundabout.tommy_gun_fire",
     "sounds": [
-      "roundabout:tommy_gun_fire"
+      "roundabout:tommy1",
+      "roundabout:tommy2",
+      "roundabout:tommy3",
+      "roundabout:tommy4"
     ]
   },
   "hair_sharpen": {
@@ -1715,19 +1932,22 @@
   "tommy_reload": {
     "subtitle": "sounds.roundabout.tommy_reload",
     "sounds": [
-      "roundabout:tommy_reload"
+      "roundabout:tommyreload"
     ]
   },
   "jackal_fire": {
     "subtitle": "sounds.roundabout.jackal_fire",
     "sounds": [
-      "roundabout:jackal_fire"
+      "roundabout:jackal1",
+      "roundabout:jackal2",
+      "roundabout:jackal3",
+      "roundabout:jackal4"
     ]
   },
   "jackal_reload": {
     "subtitle": "sounds.roundabout.jackal_reload",
     "sounds": [
-      "roundabout:jackal_reload"
+      "roundabout:jackalreload"
     ]
   },
   "colt_fire": {
@@ -2103,6 +2323,18 @@
     "subtitle": "sounds.roundabout.timestop_resume_theworld2",
     "sounds": [
       "roundabout:timestop_resume_theworld2"
+    ]
+  },
+  "sex_pistols_deselect": {
+    "subtitle": "sounds.roundabout.sex_pistols_deselect",
+    "sounds": [
+      "roundabout:sex_pistols_deselect"
+    ]
+  },
+  "sex_pistols_select": {
+    "subtitle": "sounds.roundabout.sex_pistols_select",
+    "sounds": [
+      "roundabout:sex_pistols_select"
     ]
   },
   "diego_kono_diego": {
@@ -3712,6 +3944,13 @@
       "roundabout:vampire_dive"
     ]
   },
+  "spin_item_throw": {
+    "subtitle": "sounds.roundabout.harpoon_throw",
+    "sounds": [
+      "roundabout:spin_item_throw1",
+      "roundabout:spin_item_throw2"
+    ]
+  },
   "timestop_the_world": {
     "subtitle": "sounds.roundabout.timestop_the_world",
     "sounds": [
@@ -4213,6 +4452,15 @@
       }
     ]
   },
+  "bucciarati_ps2": {
+    "subtitle": "sounds.roundabout.bucciarati_ps2",
+    "sounds": [
+      {
+        "name": "roundabout:bucciarati_ps2",
+        "stream": true
+      }
+    ]
+  },
   "vsong_silent_reveries": {
     "subtitle": "sounds.roundabout.vsong_silent_reveries",
     "sounds": [
@@ -4481,10 +4729,7 @@
   "planet_waves_disintegration": {
     "subtitle": "sounds.roundabout.planet_waves_disintegration",
     "sounds": [
-      {
-        "name": "roundabout:planet_waves_disintegration",
-        "stream": true
-      }
+      "roundabout:planet_waves_disintegration"
     ]
   },
   "planet_waves_target": {
@@ -5001,6 +5246,12 @@
       "roundabout:silver_chariot_rapier_slash"
     ]
   },
+  "silver_chariot_rapier_slash_entity_hit": {
+    "subtitle": "sounds.roundabout.silver_chariot_rapier_slash_entity_hit",
+    "sounds": [
+      "roundabout:silver_chariot_rapier_slash_entity_hit"
+    ]
+  },
   "silver_chariot_rapier_shot": {
     "subtitle": "sounds.roundabout.silver_chariot_rapier_shot",
     "sounds": [
@@ -5115,6 +5366,33 @@
       "roundabout:silver_chariot_rebound"
     ]
   },
+  "silver_chariot_whiff_1": {
+    "subtitle": "sounds.roundabout.silver_chariot_whiff_1",
+    "sounds": [
+      "roundabout:silver_chariot_whiff_1"
+    ]
+  },
+  "silver_chariot_whiff_2": {
+    "subtitle": "sounds.roundabout.silver_chariot_whiff_2",
+    "sounds": [
+      "roundabout:silver_chariot_whiff_2"
+    ]
+  },
+  "bc_soldier_shot": {
+    "subtitle" : "sounds.roundabout.bc_soldier_shot",
+    "sounds": [
+      "roundabout:bc_shot1",
+      "roundabout:bc_shot2",
+      "roundabout:bc_shot3",
+      "roundabout:bc_shot4"
+    ]
+  },
+  "bc_bundle_shot": {
+    "subtitle" : "sounds.roundabout.bc_blunde_shot",
+    "sounds": [
+      "roundabout:bc_bundleshot"
+    ]
+  },
   "bc_parachute_open": {
     "subtitle" : "sounds.roundabout.bc_parachute_open",
     "sounds": [
@@ -5185,12 +5463,6 @@
     "subtitle": "sounds.roundabout.ctr_detach_2",
     "sounds": [
       "roundabout:ctr_detach_2"
-    ]
-  },
-  "ctr_dodge": {
-    "subtitle": "sounds.roundabout.ctr_dodge",
-    "sounds": [
-      "roundabout:ctr_dodge"
     ]
   },
   "ctr_life_clutch": {

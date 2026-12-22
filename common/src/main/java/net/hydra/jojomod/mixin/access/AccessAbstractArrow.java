@@ -2,6 +2,7 @@ package net.hydra.jojomod.mixin.access;
 
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.hydra.jojomod.access.IAbstractArrowAccess;
+import net.hydra.jojomod.access.IProjectileAccess;
 import net.hydra.jojomod.access.PenetratableWithProjectile;
 import net.hydra.jojomod.entity.objects.GentlyWeepsEntity;
 import net.hydra.jojomod.entity.stand.ManhattanTransferEntity;
@@ -153,7 +154,7 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
         }
 
         if(entity instanceof ManhattanTransferEntity ME && isManhattanProjectile){
-            ME.getUser().hurt(damageSources().arrow(ABA, ABA.getOwner()), roundabout$lastHattanDamage);
+            //ME.getUser().hurt(damageSources().arrow(ABA, ABA.getOwner()), roundabout$lastHattanDamage);
             this.discard();
             ci.cancel();
         }
@@ -188,17 +189,13 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
         AbstractArrow ABA = (AbstractArrow) (Object) this;
         Entity entity2 = ABA.getOwner();
         damageSource = ModDamageTypes.of(this.level(), ModDamageTypes.STAND, this, entity2);
-        float amount = 1 + (roundabout$lastHattanDamage / 5);
-        float damage = amount <= 4 ? amount : 4;
-
-        float amountPlayersAndBosses = 1 + (roundabout$lastHattanDamage / 8);
-        float damagePlayersAndBosses = Math.min(amountPlayersAndBosses, 1.5F);
+        float balanceDamage = entity instanceof Player || MainUtil.isBossMob(entity) ? ((IProjectileAccess)ABA).roundabout$getManhattanDamageModifier() / 2F : ((IProjectileAccess)ABA).roundabout$getManhattanDamageModifier() / 1.5F;
 
         if(!isManhattanProjectileMobAI) {
             if (entity instanceof Player || MainUtil.isBossMob(entity)) {
-                entity.hurt(damageSource, damagePlayersAndBosses);
+                entity.hurt(damageSource, Math.min(balanceDamage, 8));
             } else {
-                entity.hurt(damageSource, damage);
+                entity.hurt(damageSource, Math.min(balanceDamage, 8));
             }
         } else {
             entity.hurt(damageSource, 1);

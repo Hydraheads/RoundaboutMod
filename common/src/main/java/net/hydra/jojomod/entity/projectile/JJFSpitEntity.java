@@ -1,6 +1,7 @@
 package net.hydra.jojomod.entity.projectile;
 
 import net.hydra.jojomod.entity.ModEntities;
+import net.hydra.jojomod.event.powers.jumpingJackFlash.JJFFloatingBlocks;
 import net.hydra.jojomod.event.powers.jumpingJackFlash.ZeroGravityAccess;
 import net.hydra.jojomod.event.powers.jumpingJackFlash.ZeroGravitySource;
 import net.hydra.jojomod.event.powers.jumpingJackFlash.ZeroGravityState;
@@ -94,7 +95,7 @@ public class JJFSpitEntity extends ThrowableProjectile {
         Entity owner =
                 getOwner();
 
-        if (!(target instanceof LivingEntity living)) {
+        if (!(target instanceof LivingEntity living) || !living.isAlive()) {
             discard();
             return;
         }
@@ -119,8 +120,11 @@ public class JJFSpitEntity extends ThrowableProjectile {
             return;
         }
 
-        if (state.getSource()
-                == ZeroGravitySource.SPREAD) {
+        if (state.isSpread()) {
+            if (!state.isFieldCenter() && owner != null && owner.getUUID().equals(state.getOwnerUUID())) {
+                state.markFieldCenter(living.getUUID());
+                state.resetZeroGravityTicks();
+            }
             discard();
             return;
         }
@@ -129,6 +133,7 @@ public class JJFSpitEntity extends ThrowableProjectile {
                 ZeroGravitySource.SPREAD
         );
 
+        state.markFieldCenter(living.getUUID());
         if (owner != null) {
             state.setOwnerUUID(
                     owner.getUUID()
@@ -174,7 +179,8 @@ public class JJFSpitEntity extends ThrowableProjectile {
     protected void onHitBlock(
             BlockHitResult result
     ) {
-        if (!level().isClientSide()) {
+        if (level() instanceof ServerLevel server) {
+            JJFFloatingBlocks.floatBlock(server, result.getBlockPos(), getOwner());
             spawnMissParticles();
         }
 

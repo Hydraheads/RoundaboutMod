@@ -28,16 +28,22 @@ public class PlanetWavesBaseRenderer<M extends StandEntity> extends StandRendere
     private static final ResourceLocation HALLOWEEN = new ResourceLocation(Roundabout.MOD_ID,"textures/stand/planet_waves/halloween.png");
     private static final ResourceLocation COSMIC = new ResourceLocation(Roundabout.MOD_ID,"textures/stand/planet_waves/cosmic_waves.png");
     private static final ResourceLocation GRAPESODA = new ResourceLocation(Roundabout.MOD_ID,"textures/stand/planet_waves/grapesoda.png");
+    private static final ResourceLocation COCONUT = new ResourceLocation(Roundabout.MOD_ID,"textures/stand/planet_waves/coconutwaves.png");
+    private static final ResourceLocation EXILED = new ResourceLocation(Roundabout.MOD_ID,"textures/stand/planet_waves/jester.png");
 
     private final StandModel<PlanetWavesEntity> baseModel;
     private final StandModel<PlanetWavesEntity> spartaModel;
     private final StandModel<PlanetWavesEntity> cosmicModel;
+    private final StandModel<PlanetWavesEntity> coconutModel;
+    private final StandModel<PlanetWavesEntity> exiledModel;
 
     public PlanetWavesBaseRenderer(EntityRendererProvider.Context context, StandModel<PlanetWavesEntity> entityModel, float f) {
         super(context, entityModel, f);
         this.baseModel = entityModel;
         this.spartaModel = new PlanetWavesSpartaModel<>(context.bakeLayer(ModEntityRendererClient.PLANET_WAVES_SPARTA_LAYER));
         this.cosmicModel = new PlanetWavesCosmicModel<>(context.bakeLayer(ModEntityRendererClient.PLANET_WAVES_COSMIC_LAYER));
+        this.coconutModel = new PlanetWavesCosmicModel<>(context.bakeLayer(ModEntityRendererClient.PLANET_WAVES_COCONUT_LAYER));
+        this.exiledModel = new PlanetWavesCosmicModel<>(context.bakeLayer(ModEntityRendererClient.PLANET_WAVES_EXILED_LAYER));
     }
 
     @Override
@@ -65,6 +71,10 @@ public class PlanetWavesBaseRenderer<M extends StandEntity> extends StandRendere
                 return COSMIC;
             case (PlanetWavesEntity.GRAPESODA):
                 return GRAPESODA;
+            case (PlanetWavesEntity.COCONUT):
+                return COCONUT;
+            case (PlanetWavesEntity.EXILED):
+                return EXILED;
             default:
                 return PART_6_SKIN;
         }
@@ -77,7 +87,10 @@ public class PlanetWavesBaseRenderer<M extends StandEntity> extends StandRendere
             this.model = spartaModel;
         } else if(skin == PlanetWavesEntity.COSMIC){
             this.model = cosmicModel;
-
+        } else if (skin == PlanetWavesEntity.COCONUT){
+            this.model = coconutModel;
+        }else if (skin == PlanetWavesEntity.EXILED){
+            this.model = exiledModel;
         }else this.model = baseModel;
 
         float factor = 0.5F + (mobEntity.getSizePercent() / 2);

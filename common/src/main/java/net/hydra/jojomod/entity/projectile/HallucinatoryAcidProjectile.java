@@ -9,7 +9,9 @@ import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.stand.WhitesnakeEntity;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.ModItems;
+import net.hydra.jojomod.mixin.access.FlowingFluidAccessor;
 import net.hydra.jojomod.sound.ModSounds;
+import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -20,10 +22,14 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlockContainer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
@@ -33,6 +39,7 @@ import java.util.UUID;
 public final class HallucinatoryAcidProjectile extends ThrowableItemProjectile {
     public static final String SKIN_TAG = "WhitesnakeAcidSkin";
     private int puddleAmount = 8;
+    private boolean acidToss = true;
     public boolean acidTossAlwaysExpires;
 
     public HallucinatoryAcidProjectile(EntityType<? extends HallucinatoryAcidProjectile> type, Level level) {
@@ -47,6 +54,7 @@ public final class HallucinatoryAcidProjectile extends ThrowableItemProjectile {
     public HallucinatoryAcidProjectile(LivingEntity owner, Level level, int puddleAmount) {
         this(owner, level);
         this.puddleAmount = Mth.clamp(puddleAmount, 1, 8);
+        this.acidToss = false;
     }
 
     @Override
@@ -77,8 +85,14 @@ public final class HallucinatoryAcidProjectile extends ThrowableItemProjectile {
                 getX(), getY(), getZ(), 18, 0.4, 0.25, 0.4, 0.25);
         playSound(random.nextBoolean() ? ModSounds.WHITESNAKE_GOO_DRIP_1_EVENT
                 : ModSounds.WHITESNAKE_GOO_DRIP_2_EVENT, 1.0F, 1.0F);
-        if (hit.getDirection().getAxis().isHorizontal()) placeWallAcid(hit, puddleAmount);
-        else placePuddle(hit.getBlockPos(), puddleAmount);
+        BlockPos pos = hit.getBlockPos();
+        if (canWashAway(pos, server.getBlockState(pos)) && server.destroyBlock(pos, true)) {
+            placePuddle(pos.below(), puddleAmount);
+        } else if (hit.getDirection().getAxis().isHorizontal()) {
+            placeWallAcid(hit, puddleAmount);
+        } else {
+            placePuddle(pos, puddleAmount);
+        }
         discard();
     }
 
@@ -86,6 +100,7 @@ public final class HallucinatoryAcidProjectile extends ThrowableItemProjectile {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("PuddleAmount", puddleAmount);
+        tag.putBoolean("AcidToss", acidToss);
         tag.putBoolean("AcidTossAlwaysExpires", acidTossAlwaysExpires);
     }
 
@@ -93,12 +108,31 @@ public final class HallucinatoryAcidProjectile extends ThrowableItemProjectile {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         if (tag.contains("PuddleAmount")) puddleAmount = Mth.clamp(tag.getInt("PuddleAmount"), 1, 8);
+        acidToss = tag.contains("AcidToss") ? tag.getBoolean("AcidToss") : puddleAmount == 8;
         acidTossAlwaysExpires = tag.getBoolean("AcidTossAlwaysExpires");
+    }
+
+    private boolean canWashAway(BlockPos pos, BlockState state) {
+        return acidToss && !state.isAir() && state.getFluidState().isEmpty()
+                && !(state.getBlock() instanceof LiquidBlockContainer)
+                && state.getDestroySpeed(level(), pos) >= 0.0F
+                && ((FlowingFluidAccessor) Fluids.FLOWING_WATER)
+                        .roundabout$canHoldFluid(level(), pos, state, Fluids.FLOWING_WATER)
+                && MainUtil.getIsGamemodeApproriateForGrief(getOwner())
+                && (!(getOwner() instanceof Player player) || level().mayInteract(player, pos));
+    }
+
+    private boolean canReplaceWithAcid(BlockPos pos, BlockState state) {
+        return HallucinatoryAcidBlock.canReplaceWithAcid(state)
+                && (!acidToss || state.isAir() || state.is(Blocks.WATER))
+                || canWashAway(pos, state);
     }
 
     private void placePuddle(BlockPos impact, int amount) {
         int[][] layers = new int[][]{{0, 0, 0}, {0, 1, 0}, {0, 0, 0}};
-        if (!level().getBlockState(impact.above()).isAir()) layers[1][1] = -1;
+        BlockPos pos = impact.above();
+        BlockState state = level().getBlockState(pos);
+        if (!state.isAir() && !canWashAway(pos, state)) layers[1][1] = -1;
         for (int x = 0; x < 3; x++) {
             for (int z = 0; z < 3; z++) {
                 if (findPlacement(impact, x - 1, z - 1, 1) == null) layers[x][z] = -1;
@@ -142,8 +176,9 @@ public final class HallucinatoryAcidProjectile extends ThrowableItemProjectile {
                 if (old.getValue(HallucinatoryAcidWallBlock.FACING) != facing) continue;
             } else {
                 BlockPos supportPos = pos.relative(facing.getOpposite());
-                if (!HallucinatoryAcidBlock.canReplaceWithAcid(old) || !level().getBlockState(supportPos)
+                if (!canReplaceWithAcid(pos, old) || !level().getBlockState(supportPos)
                         .isFaceSturdy(level(), supportPos, facing)) continue;
+                if (canWashAway(pos, old)) Block.dropResources(old, level(), pos);
                 level().setBlockAndUpdate(pos, ModBlocks.HALLUCINATORY_ACID_WALL.defaultBlockState()
                         .setValue(HallucinatoryAcidWallBlock.FACING, facing)
                         .setValue(HallucinatoryAcidWallBlock.SKIN, skin)
@@ -163,8 +198,9 @@ public final class HallucinatoryAcidProjectile extends ThrowableItemProjectile {
             BlockState state = level().getBlockState(pos);
             if (state.is(ModBlocks.HALLUCINATORY_ACID)
                     && state.getValue(HallucinatoryAcidBlock.LAYERS) + addedLayers <= 4) return pos;
-            if (HallucinatoryAcidBlock.canReplaceWithAcid(state)
-                    && HallucinatoryAcidBlock.hasSpreadSupport(level(), pos)) {
+            if (canReplaceWithAcid(pos, state)
+                    && (HallucinatoryAcidBlock.hasSpreadSupport(level(), pos)
+                    || (acidToss && level().getBlockState(pos.below()).is(Blocks.FARMLAND)))) {
                 return pos;
             }
         }
@@ -176,6 +212,7 @@ public final class HallucinatoryAcidProjectile extends ThrowableItemProjectile {
         BlockPos pos = findPlacement(origin, offsetX, offsetZ, amount);
         if (pos == null) return;
         BlockState old = level().getBlockState(pos);
+        if (canWashAway(pos, old)) Block.dropResources(old, level(), pos);
         int total = Mth.clamp(amount + (old.is(ModBlocks.HALLUCINATORY_ACID)
                 ? old.getValue(HallucinatoryAcidBlock.LAYERS) : 0), 1, 4);
         level().setBlockAndUpdate(pos, ModBlocks.HALLUCINATORY_ACID.defaultBlockState()

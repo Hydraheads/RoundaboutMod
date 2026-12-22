@@ -163,6 +163,10 @@ public class ForgeSounds {
             register(ModSounds.GENTLY_WEEPS, ModSounds.GENTLY_WEEPS_ID);
     public static final RegistryObject<SoundEvent> DING_EVENT =
             register(ModSounds.DING, ModSounds.DING_ID);
+    public static final RegistryObject<SoundEvent> SEX_PISTOLS_DESELECT_EVENT =
+            register(ModSounds.SEX_PISTOLS_DESELECT, ModSounds.SEX_PISTOLS_DESELECT_ID);
+    public static final RegistryObject<SoundEvent> SEX_PISTOLS_SELECT_EVENT =
+            register(ModSounds.SEX_PISTOLS_SELECT, ModSounds.SEX_PISTOLS_SELECT_ID);
     public static final RegistryObject<SoundEvent> BANISH_EVENT =
             register(ModSounds.BANISH, ModSounds.BANISH_ID);
     public static final RegistryObject<SoundEvent> IRON_BALL_BOUNCE_EVENT =
@@ -778,6 +782,22 @@ public class ForgeSounds {
             register(ModSounds.KING_NOTHING_PHASE, ModSounds.KING_NOTHING_PHASE_ID);
     public static final RegistryObject<SoundEvent> KING_NOTHING_DESUMMON_EVENT =
             register(ModSounds.KING_NOTHING_DESUMMON, ModSounds.KING_NOTHING_DESUMMON_ID);
+    public static final RegistryObject<SoundEvent> KING_NOTHING_SNIFF_EVENT =
+            register(ModSounds.KING_NOTHING_SNIFF, ModSounds.KING_NOTHING_SNIFF_ID);
+    public static final RegistryObject<SoundEvent> KING_NOTHING_DETECT_EVENT =
+            register(ModSounds.KING_NOTHING_DETECT, ModSounds.KING_NOTHING_DETECT_ID);
+    public static final RegistryObject<SoundEvent> KING_NOTHING_FAIL_EVENT =
+            register(ModSounds.KING_NOTHING_FAIL, ModSounds.KING_NOTHING_FAIL_ID);
+    public static final RegistryObject<SoundEvent> KING_NOTHING_HIDDEN_MODE_EVENT =
+            register(ModSounds.KING_NOTHING_HIDDEN_MODE, ModSounds.KING_NOTHING_HIDDEN_MODE_ID);
+    public static final RegistryObject<SoundEvent> KING_NOTHING_HIDDEN_TRACK_START_EVENT =
+            register(ModSounds.KING_NOTHING_HIDDEN_TRACK_START, ModSounds.KING_NOTHING_HIDDEN_TRACK_START_ID);
+    public static final RegistryObject<SoundEvent> KING_NOTHING_HIDDEN_TRACK_END_EVENT =
+            register(ModSounds.KING_NOTHING_HIDDEN_TRACK_END, ModSounds.KING_NOTHING_HIDDEN_TRACK_END_ID);
+    public static final RegistryObject<SoundEvent> KING_NOTHING_GUI_HOVER_EVENT =
+            register(ModSounds.KING_NOTHING_GUI_HOVER, ModSounds.KING_NOTHING_GUI_HOVER_ID);
+    public static final RegistryObject<SoundEvent> KING_NOTHING_GUI_CONFIRM_EVENT =
+            register(ModSounds.KING_NOTHING_GUI_CONFIRM, ModSounds.KING_NOTHING_GUI_CONFIRM_ID);
 
     public static final RegistryObject<SoundEvent> RATT_SUMMON_EVENT =
             register(ModSounds.RATT_SUMMON, ModSounds.RATT_SUMMON_ID);
@@ -1227,9 +1247,36 @@ public class ForgeSounds {
             register(ModSounds.GER_BARRAGE_WINDUP, ModSounds.GER_BARRAGE_WINDUP_ID);
     public static final RegistryObject<SoundEvent> GER_MUDA_RUSH =
             register(ModSounds.GER_MUDA_RUSH, ModSounds.GER_MUDA_RUSH_ID);
-
+    public static final RegistryObject<SoundEvent> GOLD_EXPERIENCE_PS2_RUSH =
+            register(ModSounds.GOLD_EXPERIENCE_PS2_RUSH, ModSounds.GOLD_EXPERIENCE_PS2_RUSH_ID);
+    public static final RegistryObject<SoundEvent> GOLD_EXPERIENCE_PS2 =
+            register(ModSounds.GOLD_EXPERIENCE_PS2, ModSounds.GOLD_EXPERIENCE_PS2_ID);
+    public static final RegistryObject<SoundEvent> RTZ_SHORT =
+            register(ModSounds.RTZ_SHORT, ModSounds.RTZ_SHORT_ID);
     public static final RegistryObject<SoundEvent> GE_REQUIEM_ARROW =
             register(ModSounds.GE_REQUIEM_ARROW, ModSounds.GE_REQUIEM_ARROW_ID);
+    public static final RegistryObject<SoundEvent> GER_BLOCK_GRAB =
+            register(ModSounds.GER_BLOCK_GRAB, ModSounds.GER_BLOCK_GRAB_ID);
+    public static final RegistryObject<SoundEvent> GER_BLOCK_THROW =
+            register(ModSounds.GER_BLOCK_THROW, ModSounds.GER_BLOCK_THROW_ID);
+
+    public static final RegistryObject<SoundEvent> GIORNO_IDLE =
+            register(ModSounds.GIORNO_IDLE, ModSounds.GIORNO_IDLE_ID);
+    public static final RegistryObject<SoundEvent> GIORNO_KILL =
+            register(ModSounds.GIORNO_KILL, ModSounds.GIORNO_KILL_ID);
+    public static final RegistryObject<SoundEvent> GIORNO_DEATH =
+            register(ModSounds.GIORNO_DEATH, ModSounds.GIORNO_DEATH_ID);
+    public static final RegistryObject<SoundEvent> GIORNO_HURT =
+            register(ModSounds.GIORNO_HURT, ModSounds.GIORNO_HURT_ID);
+    public static final RegistryObject<SoundEvent> GIORNO_SUMMON =
+            register(ModSounds.GIORNO_SUMMON, ModSounds.GIORNO_SUMMON_ID);
+    public static final RegistryObject<SoundEvent> GIORNO_LIFE =
+            register(ModSounds.GIORNO_LIFE, ModSounds.GIORNO_LIFE_ID);
+    public static final RegistryObject<SoundEvent> GIORNO_DIAVOLO =
+            register(ModSounds.GIORNO_DIAVOLO, ModSounds.GIORNO_DIAVOLO_ID);
+
+    public static final RegistryObject<SoundEvent> SPIN_ITEM_THROW =
+            register(ModSounds.SPIN_ITEM_THROW, ModSounds.SPIN_ITEM_THROW_ID);
 
     public static final RegistryObject<SoundEvent> SUMMON_GREEN_DAY =
             register(ModSounds.SUMMON_GREEN_DAY, ModSounds.SUMMON_GREEN_DAY_ID);
@@ -1267,6 +1314,24 @@ public class ForgeSounds {
             register(ModSounds.KING_CRIMSON_PUNCH_4, ModSounds.KING_CRIMSON_PUNCH_4_ID);
     public static final RegistryObject<SoundEvent> KING_CRIMSON_PUNCH_5 =
             register(ModSounds.KING_CRIMSON_PUNCH_5, ModSounds.KING_CRIMSON_PUNCH_5_ID);
+
+    public static final RegistryObject<SoundEvent> DIAVOLO_IDLE =
+            register(ModSounds.DIAVOLO_IDLE, ModSounds.DIAVOLO_IDLE_ID);
+    public static final RegistryObject<SoundEvent> DIAVOLO_KILL =
+            register(ModSounds.DIAVOLO_KILL, ModSounds.DIAVOLO_KILL_ID);
+    public static final RegistryObject<SoundEvent> DIAVOLO_HURT =
+            register(ModSounds.DIAVOLO_HURT, ModSounds.DIAVOLO_HURT_ID);
+    public static final RegistryObject<SoundEvent> DIAVOLO_DEATH =
+            register(ModSounds.DIAVOLO_DEATH, ModSounds.DIAVOLO_DEATH_ID);
+    public static final RegistryObject<SoundEvent> DIAVOLO_SUMMON =
+            register(ModSounds.DIAVOLO_SUMMON, ModSounds.DIAVOLO_SUMMON_ID);
+    public static final RegistryObject<SoundEvent> DIAVOLO_GIORNO =
+            register(ModSounds.DIAVOLO_GIORNO, ModSounds.DIAVOLO_GIORNO_ID);
+    public static final RegistryObject<SoundEvent> DIAVOLO_EPITAPH =
+            register(ModSounds.DIAVOLO_EPITAPH, ModSounds.DIAVOLO_EPITAPH_ID);
+    public static final RegistryObject<SoundEvent> DIAVOLO_TIME_ERASE =
+            register(ModSounds.DIAVOLO_TIME_ERASE, ModSounds.DIAVOLO_TIME_ERASE_ID);
+
     public static final RegistryObject<SoundEvent> D4C_PUNCH =
             register(ModSounds.D4C_PUNCH, ModSounds.D4C_PUNCH_ID);
     public static final RegistryObject<SoundEvent> D4C_PUNCH_2 =
@@ -1337,6 +1402,10 @@ public class ForgeSounds {
             register(ModSounds.BC_PARACHUTE_OPEN, ModSounds.BC_PARACHUTE_OPEN_ID);
     public static final RegistryObject<SoundEvent> BC_PARACHUTE_LOOP =
             register(ModSounds.BC_PARACHUTE_LOOP, ModSounds.BC_PARACHUTE_LOOP_ID);
+    public static final RegistryObject<SoundEvent> BC_SOLDIER_SHOT =
+            register(ModSounds.BC_SOLDIER_SHOT, ModSounds.BC_SOLDIER_SHOT_ID);
+    public static final RegistryObject<SoundEvent> BC_BUNDLE_SHOT =
+            register(ModSounds.BC_BUNDLE_SHOT, ModSounds.BC_BUNDLE_SHOT_ID);
 
     public static final RegistryObject<SoundEvent> PLANET_WAVES_SUMMON =
             register(ModSounds.PLANET_WAVES_SUMMON, ModSounds.PLANET_WAVES_SUMMON_ID);
@@ -1418,6 +1487,8 @@ public class ForgeSounds {
             register(ModSounds.SILVER_CHARIOT_BARRAGE_CRY, ModSounds.SILVER_CHARIOT_BARRAGE_CRY_ID);
     public static final RegistryObject<SoundEvent> SILVER_CHARIOT_RAPIER_SLASH =
             register(ModSounds.SILVER_CHARIOT_RAPIER_SLASH, ModSounds.SILVER_CHARIOT_RAPIER_SLASH_ID);
+    public static final RegistryObject<SoundEvent> SILVER_CHARIOT_RAPIER_SLASH_ENTITY_HIT =
+            register(ModSounds.SILVER_CHARIOT_RAPIER_SLASH_ENTITY_HIT, ModSounds.SILVER_CHARIOT_RAPIER_SLASH_ENTITY_HIT_ID);
     public static final RegistryObject<SoundEvent> SILVER_CHARIOT_RAPIER_SHOT =
             register(ModSounds.SILVER_CHARIOT_RAPIER_SHOT, ModSounds.SILVER_CHARIOT_RAPIER_SHOT_ID);
     public static final RegistryObject<SoundEvent> SILVER_CHARIOT_ARMOR_SHED =
@@ -1456,6 +1527,10 @@ public class ForgeSounds {
             register(ModSounds.SILVER_CHARIOT_VAULT, ModSounds.SILVER_CHARIOT_VAULT_ID);
     public static final RegistryObject<SoundEvent> SILVER_CHARIOT_REBOUND =
             register(ModSounds.SILVER_CHARIOT_REBOUND, ModSounds.SILVER_CHARIOT_REBOUND_ID);
+    public static final RegistryObject<SoundEvent> SILVER_CHARIOT_WHIFF_1 =
+            register(ModSounds.SILVER_CHARIOT_WHIFF_1, ModSounds.SILVER_CHARIOT_WHIFF_1_ID);
+    public static final RegistryObject<SoundEvent> SILVER_CHARIOT_WHIFF_2 =
+            register(ModSounds.SILVER_CHARIOT_WHIFF_2, ModSounds.SILVER_CHARIOT_WHIFF_2_ID);
 
     public static final RegistryObject<SoundEvent> EMPEROR_SUMMON =
             register(ModSounds.EMPEROR_SUMMON, ModSounds.EMPEROR_SUMMON_ID);
@@ -1679,6 +1754,8 @@ public class ForgeSounds {
             register(ModSounds.TORTURE_DANCE, ModSounds.TORTURE_DANCE_ID);
     public static final RegistryObject<SoundEvent> CHAKA_HFTF =
             register(ModSounds.CHAKA_HFTF, ModSounds.CHAKA_HFTF_ID);
+    public static final RegistryObject<SoundEvent> BUCCIARATI_PS2 =
+            register(ModSounds.BUCCIARATI_PS2, ModSounds.BUCCIARATI_PS2_ID);
     public static final RegistryObject<SoundEvent> WHITESNAKE_SUMMON =
             register(ModSounds.WHITESNAKE_SUMMON, ModSounds.WHITESNAKE_SUMMON_ID);
     public static final RegistryObject<SoundEvent> WHITESNAKE_PUNCH_HIT =

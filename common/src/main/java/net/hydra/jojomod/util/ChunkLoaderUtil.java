@@ -20,6 +20,12 @@ public class ChunkLoaderUtil {
 
     public static HashSet<Entity> chunkLoadersEntities = new HashSet<>();
 
+    public static IChunkLoader chunkLoaderHelper;
+
+    public static void setChunkLoaderHelper(IChunkLoader chunkLoader) {
+
+    }
+
     /// should be called in the mixin
     public static boolean isAnyEntityInsideOf(ChunkPos pos) {
         safeInitList();

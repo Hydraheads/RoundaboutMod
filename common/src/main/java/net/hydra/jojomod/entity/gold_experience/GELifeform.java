@@ -1,6 +1,9 @@
 package net.hydra.jojomod.entity.gold_experience;
 
-import net.minecraft.world.entity.LivingEntity;
+import net.hydra.jojomod.entity.stand.StandEntity;
+import net.hydra.jojomod.event.index.PowerTypes;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -42,5 +45,17 @@ public interface GELifeform {
     default float getItemShrinkScale(LivingEntity self, float partialTicks) {
         float progress = getGrowthProgress(self, partialTicks);
         return Math.max(0.0F, 1.0F - progress);
+    }
+
+    default boolean isValidTarget(LivingEntity entity) {
+        return entity != this
+                && (this.getCreatorUUID() != null && !this.getCreatorUUID().equals(entity.getUUID()))
+                && entity.isAlive()
+                && (entity instanceof Mob || entity instanceof Player)
+                && !(entity instanceof GELifeform)
+                && !(entity instanceof StandEntity)
+                && !(PowerTypes.isInADifferentExistence((Entity) this, entity))
+                && !(entity instanceof OwnableEntity TA && TA.getOwner() != null && TA.getOwner().is(getCreator()))
+                && !(entity instanceof Player PE && PE.isSpectator());
     }
 }

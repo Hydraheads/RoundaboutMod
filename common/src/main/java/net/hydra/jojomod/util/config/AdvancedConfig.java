@@ -13,6 +13,7 @@ import java.util.*;
 
 public class AdvancedConfig implements Cloneable {
     private static AdvancedConfig SERVER_OINLY_INSTANCE = new AdvancedConfig();
+    private static AdvancedConfig LOCAL_INSTANCE = new AdvancedConfig();
 
     public AdvancedConfig() {
     }
@@ -21,17 +22,25 @@ public class AdvancedConfig implements Cloneable {
         return SERVER_OINLY_INSTANCE;
     }
 
+    public static AdvancedConfig getLocalInstance() {
+        return LOCAL_INSTANCE;
+    }
+
 
     @Override
     public AdvancedConfig clone() {
         return ConfigManager.GSON.fromJson(ConfigManager.GSON.toJson(this), AdvancedConfig.class);
     }
 
+    static void updateLocal(AdvancedConfig config) {
+        LOCAL_INSTANCE = config;
+    }
+
     static void updateServer(AdvancedConfig config) {
         SERVER_OINLY_INSTANCE = config;
     }
 
-    public Set<String> standArrowPoolv10 = new HashSet<>(
+    public Set<String> standArrowPoolv11 = new HashSet<>(
             Arrays.asList(
                     "roundabout:star_platinum_disc",
                     "roundabout:the_world_disc",
@@ -45,11 +54,12 @@ public class AdvancedConfig implements Cloneable {
                     "roundabout:killer_queen_disc",
                     "roundabout:diver_down_disc",
                     "roundabout:green_day_disc",
-                    "roundabout:purple_haze_disc"
+                    "roundabout:purple_haze_disc",
+                    "roundabout:gold_experience_disc"
                     // "roundabout:silver_chariot_disc"
             )
     );
-    public Set<String> standArrowSecondaryPoolv9 = new HashSet<>(
+    public Set<String> standArrowSecondaryPoolv12 = new HashSet<>(
             Arrays.asList(
                     "roundabout:cinderella_disc",
                     "roundabout:hey_ya_disc",
@@ -58,11 +68,13 @@ public class AdvancedConfig implements Cloneable {
                     "roundabout:achtung_baby_disc",
                     "roundabout:manhattan_transfer_disc",
                     "roundabout:california_king_bed_disc",
-                    "roundabout:lyin_eyes_disc"
-                    //"roundabout:20th_century_boy_disc"
+                    "roundabout:lyin_eyes_disc",
+                    "roundabout:black_sabbath_disc",
+                    "roundabout:20th_century_boy_disc",
+                    "roundabout:king_nothing_disc"
             )
     );
-    public Set<String> naturalStandUserMobPoolv12 = new HashSet<>(
+    public Set<String> naturalStandUserMobPoolv15 = new HashSet<>(
             Arrays.asList(
                     "roundabout:star_platinum_disc",
                     "roundabout:the_world_disc",
@@ -79,7 +91,10 @@ public class AdvancedConfig implements Cloneable {
                     "roundabout:california_king_bed_disc",
                     "roundabout:killer_queen_disc",
                     "roundabout:diver_down_disc",
-                    "roundabout:lyin_eyes_disc"
+                    "roundabout:lyin_eyes_disc",
+                    "roundabout:black_sabbath_disc",
+                    "roundabout:king_nothing_disc",
+                    "roundabout:gold_experience_disc"
                     // "roundabout:silver_chariot_disc"
             )
     );
@@ -116,12 +131,12 @@ public class AdvancedConfig implements Cloneable {
 
 
 
-    public Set<String> humanoidOnlyStandUserMobPoolv3 = new HashSet<>(
+    public Set<String> humanoidOnlyStandUserMobPoolv4 = new HashSet<>(
             Arrays.asList(
                     "roundabout:hey_ya_disc",
                     "roundabout:mandom_disc",
-                    "roundabout:lyin_eyes_disc"
-                    //"roundabout:20th_century_boy_disc"
+                    "roundabout:lyin_eyes_disc",
+                    "roundabout:20th_century_boy_disc"
             )
     );
 
@@ -283,7 +298,7 @@ public class AdvancedConfig implements Cloneable {
             )
     );
 
-    public Set<String> kingNothingBlockFormPredictions = new HashSet<>(
+    public Set<String> kingNothingBlockFormPredictionsV5 = new HashSet<>(
             Arrays.asList(
                     "minecraft:coal:minecraft:coal_ore",
                     "minecraft:raw_iron:minecraft:iron_ore",
@@ -316,10 +331,281 @@ public class AdvancedConfig implements Cloneable {
                     "roundabout:meteorite:roundabout:ancient_meteor",
                     "roundabout:meteorite_ingot:roundabout:ancient_meteor",
                     "roundabout:stand_arrow:roundabout:ancient_meteor",
-                    "roundabout:stand_beetle_arrow:roundabout:ancient_meteor"
+                    "roundabout:stand_beetle_arrow:roundabout:ancient_meteor",
+                    "minecraft:oak_wood:minecraft:oak_log",
+                    "minecraft:stripped_oak_log:minecraft:oak_log",
+                    "minecraft:stripped_oak_wood:minecraft:oak_log",
+                    "minecraft:oak_planks:minecraft:oak_log",
+                    "minecraft:oak_stairs:minecraft:oak_log",
+                    "minecraft:oak_slab:minecraft:oak_log",
+                    "minecraft:oak_fence:minecraft:oak_log",
+                    "minecraft:oak_fence_gate:minecraft:oak_log",
+                    "minecraft:oak_door:minecraft:oak_log",
+                    "minecraft:oak_trapdoor:minecraft:oak_log",
+                    "minecraft:oak_pressure_plate:minecraft:oak_log",
+                    "minecraft:oak_button:minecraft:oak_log",
+                    "minecraft:oak_sign:minecraft:oak_log",
+                    "minecraft:oak_hanging_sign:minecraft:oak_log",
+                    "minecraft:oak_boat:minecraft:oak_log",
+                    "minecraft:oak_chest_boat:minecraft:oak_log",
+                    "minecraft:birch_wood:minecraft:birch_log",
+                    "minecraft:stripped_birch_log:minecraft:birch_log",
+                    "minecraft:stripped_birch_wood:minecraft:birch_log",
+                    "minecraft:birch_planks:minecraft:birch_log",
+                    "minecraft:birch_stairs:minecraft:birch_log",
+                    "minecraft:birch_slab:minecraft:birch_log",
+                    "minecraft:birch_fence:minecraft:birch_log",
+                    "minecraft:birch_fence_gate:minecraft:birch_log",
+                    "minecraft:birch_door:minecraft:birch_log",
+                    "minecraft:birch_trapdoor:minecraft:birch_log",
+                    "minecraft:birch_pressure_plate:minecraft:birch_log",
+                    "minecraft:birch_button:minecraft:birch_log",
+                    "minecraft:birch_sign:minecraft:birch_log",
+                    "minecraft:birch_hanging_sign:minecraft:birch_log",
+                    "minecraft:birch_boat:minecraft:birch_log",
+                    "minecraft:birch_chest_boat:minecraft:birch_log",
+                    "minecraft:spruce_wood:minecraft:spruce_log",
+                    "minecraft:stripped_spruce_log:minecraft:spruce_log",
+                    "minecraft:stripped_spruce_wood:minecraft:spruce_log",
+                    "minecraft:spruce_planks:minecraft:spruce_log",
+                    "minecraft:spruce_stairs:minecraft:spruce_log",
+                    "minecraft:spruce_slab:minecraft:spruce_log",
+                    "minecraft:spruce_fence:minecraft:spruce_log",
+                    "minecraft:spruce_fence_gate:minecraft:spruce_log",
+                    "minecraft:spruce_door:minecraft:spruce_log",
+                    "minecraft:spruce_trapdoor:minecraft:spruce_log",
+                    "minecraft:spruce_pressure_plate:minecraft:spruce_log",
+                    "minecraft:spruce_button:minecraft:spruce_log",
+                    "minecraft:spruce_sign:minecraft:spruce_log",
+                    "minecraft:spruce_hanging_sign:minecraft:spruce_log",
+                    "minecraft:spruce_boat:minecraft:spruce_log",
+                    "minecraft:spruce_chest_boat:minecraft:spruce_log",
+                    "minecraft:acacia_wood:minecraft:acacia_log",
+                    "minecraft:stripped_acacia_log:minecraft:acacia_log",
+                    "minecraft:stripped_acacia_wood:minecraft:acacia_log",
+                    "minecraft:acacia_planks:minecraft:acacia_log",
+                    "minecraft:acacia_stairs:minecraft:acacia_log",
+                    "minecraft:acacia_slab:minecraft:acacia_log",
+                    "minecraft:acacia_fence:minecraft:acacia_log",
+                    "minecraft:acacia_fence_gate:minecraft:acacia_log",
+                    "minecraft:acacia_door:minecraft:acacia_log",
+                    "minecraft:acacia_trapdoor:minecraft:acacia_log",
+                    "minecraft:acacia_pressure_plate:minecraft:acacia_log",
+                    "minecraft:acacia_button:minecraft:acacia_log",
+                    "minecraft:acacia_sign:minecraft:acacia_log",
+                    "minecraft:acacia_hanging_sign:minecraft:acacia_log",
+                    "minecraft:acacia_boat:minecraft:acacia_log",
+                    "minecraft:acacia_chest_boat:minecraft:acacia_log",
+                    "minecraft:jungle_wood:minecraft:jungle_log",
+                    "minecraft:stripped_jungle_log:minecraft:jungle_log",
+                    "minecraft:stripped_jungle_wood:minecraft:jungle_log",
+                    "minecraft:jungle_planks:minecraft:jungle_log",
+                    "minecraft:jungle_stairs:minecraft:jungle_log",
+                    "minecraft:jungle_slab:minecraft:jungle_log",
+                    "minecraft:jungle_fence:minecraft:jungle_log",
+                    "minecraft:jungle_fence_gate:minecraft:jungle_log",
+                    "minecraft:jungle_door:minecraft:jungle_log",
+                    "minecraft:jungle_trapdoor:minecraft:jungle_log",
+                    "minecraft:jungle_pressure_plate:minecraft:jungle_log",
+                    "minecraft:jungle_button:minecraft:jungle_log",
+                    "minecraft:jungle_sign:minecraft:jungle_log",
+                    "minecraft:jungle_hanging_sign:minecraft:jungle_log",
+                    "minecraft:jungle_boat:minecraft:jungle_log",
+                    "minecraft:jungle_chest_boat:minecraft:jungle_log",
+                    "minecraft:dark_oak_wood:minecraft:dark_oak_log",
+                    "minecraft:stripped_dark_oak_log:minecraft:dark_oak_log",
+                    "minecraft:stripped_dark_oak_wood:minecraft:dark_oak_log",
+                    "minecraft:dark_oak_planks:minecraft:dark_oak_log",
+                    "minecraft:dark_oak_stairs:minecraft:dark_oak_log",
+                    "minecraft:dark_oak_slab:minecraft:dark_oak_log",
+                    "minecraft:dark_oak_fence:minecraft:dark_oak_log",
+                    "minecraft:dark_oak_fence_gate:minecraft:dark_oak_log",
+                    "minecraft:dark_oak_door:minecraft:dark_oak_log",
+                    "minecraft:dark_oak_trapdoor:minecraft:dark_oak_log",
+                    "minecraft:dark_oak_pressure_plate:minecraft:dark_oak_log",
+                    "minecraft:dark_oak_button:minecraft:dark_oak_log",
+                    "minecraft:dark_oak_sign:minecraft:dark_oak_log",
+                    "minecraft:dark_oak_hanging_sign:minecraft:dark_oak_log",
+                    "minecraft:dark_oak_boat:minecraft:dark_oak_log",
+                    "minecraft:dark_oak_chest_boat:minecraft:dark_oak_log",
+                    "minecraft:mangrove_wood:minecraft:mangrove_log",
+                    "minecraft:stripped_mangrove_log:minecraft:mangrove_log",
+                    "minecraft:stripped_mangrove_wood:minecraft:mangrove_log",
+                    "minecraft:mangrove_planks:minecraft:mangrove_log",
+                    "minecraft:mangrove_stairs:minecraft:mangrove_log",
+                    "minecraft:mangrove_slab:minecraft:mangrove_log",
+                    "minecraft:mangrove_fence:minecraft:mangrove_log",
+                    "minecraft:mangrove_fence_gate:minecraft:mangrove_log",
+                    "minecraft:mangrove_door:minecraft:mangrove_log",
+                    "minecraft:mangrove_trapdoor:minecraft:mangrove_log",
+                    "minecraft:mangrove_pressure_plate:minecraft:mangrove_log",
+                    "minecraft:mangrove_button:minecraft:mangrove_log",
+                    "minecraft:mangrove_sign:minecraft:mangrove_log",
+                    "minecraft:mangrove_hanging_sign:minecraft:mangrove_log",
+                    "minecraft:mangrove_boat:minecraft:mangrove_log",
+                    "minecraft:mangrove_chest_boat:minecraft:mangrove_log",
+                    "minecraft:cherry_wood:minecraft:cherry_log",
+                    "minecraft:stripped_cherry_log:minecraft:cherry_log",
+                    "minecraft:stripped_cherry_wood:minecraft:cherry_log",
+                    "minecraft:cherry_planks:minecraft:cherry_log",
+                    "minecraft:cherry_stairs:minecraft:cherry_log",
+                    "minecraft:cherry_slab:minecraft:cherry_log",
+                    "minecraft:cherry_fence:minecraft:cherry_log",
+                    "minecraft:cherry_fence_gate:minecraft:cherry_log",
+                    "minecraft:cherry_door:minecraft:cherry_log",
+                    "minecraft:cherry_trapdoor:minecraft:cherry_log",
+                    "minecraft:cherry_pressure_plate:minecraft:cherry_log",
+                    "minecraft:cherry_button:minecraft:cherry_log",
+                    "minecraft:cherry_sign:minecraft:cherry_log",
+                    "minecraft:cherry_hanging_sign:minecraft:cherry_log",
+                    "minecraft:cherry_boat:minecraft:cherry_log",
+                    "minecraft:cherry_chest_boat:minecraft:cherry_log",
+                    "roundabout:ginkgo_wood:roundabout:ginkgo_log",
+                    "roundabout:stripped_ginkgo_log:roundabout:ginkgo_log",
+                    "roundabout:stripped_ginkgo_wood:roundabout:ginkgo_log",
+                    "roundabout:ginkgo_planks:roundabout:ginkgo_log",
+                    "roundabout:ginkgo_stairs:roundabout:ginkgo_log",
+                    "roundabout:ginkgo_slab:roundabout:ginkgo_log",
+                    "roundabout:ginkgo_fence:roundabout:ginkgo_log",
+                    "roundabout:ginkgo_fence_gate:roundabout:ginkgo_log",
+                    "roundabout:ginkgo_door:roundabout:ginkgo_log",
+                    "roundabout:ginkgo_trapdoor:roundabout:ginkgo_log",
+                    "roundabout:ginkgo_pressure_plate:roundabout:ginkgo_log",
+                    "roundabout:ginkgo_button:roundabout:ginkgo_log",
+                    "roundabout:ginkgo_sign:roundabout:ginkgo_log",
+                    "roundabout:ginkgo_hanging_sign:roundabout:ginkgo_log",
+                    "roundabout:ginkgo_boat:roundabout:ginkgo_log",
+                    "roundabout:ginkgo_chest_boat:roundabout:ginkgo_log",
+                    "roundabout:fancy_ginkgo_door:roundabout:ginkgo_log",
+                    "minecraft:crimson_hyphae:minecraft:crimson_stem",
+                    "minecraft:stripped_crimson_stem:minecraft:crimson_stem",
+                    "minecraft:stripped_crimson_hyphae:minecraft:crimson_stem",
+                    "minecraft:crimson_planks:minecraft:crimson_stem",
+                    "minecraft:crimson_stairs:minecraft:crimson_stem",
+                    "minecraft:crimson_slab:minecraft:crimson_stem",
+                    "minecraft:crimson_fence:minecraft:crimson_stem",
+                    "minecraft:crimson_fence_gate:minecraft:crimson_stem",
+                    "minecraft:crimson_door:minecraft:crimson_stem",
+                    "minecraft:crimson_trapdoor:minecraft:crimson_stem",
+                    "minecraft:crimson_pressure_plate:minecraft:crimson_stem",
+                    "minecraft:crimson_button:minecraft:crimson_stem",
+                    "minecraft:crimson_sign:minecraft:crimson_stem",
+                    "minecraft:crimson_hanging_sign:minecraft:crimson_stem",
+                    "minecraft:warped_hyphae:minecraft:warped_stem",
+                    "minecraft:stripped_warped_stem:minecraft:warped_stem",
+                    "minecraft:stripped_warped_hyphae:minecraft:warped_stem",
+                    "minecraft:warped_planks:minecraft:warped_stem",
+                    "minecraft:warped_stairs:minecraft:warped_stem",
+                    "minecraft:warped_slab:minecraft:warped_stem",
+                    "minecraft:warped_fence:minecraft:warped_stem",
+                    "minecraft:warped_fence_gate:minecraft:warped_stem",
+                    "minecraft:warped_door:minecraft:warped_stem",
+                    "minecraft:warped_trapdoor:minecraft:warped_stem",
+                    "minecraft:warped_pressure_plate:minecraft:warped_stem",
+                    "minecraft:warped_button:minecraft:warped_stem",
+                    "minecraft:warped_sign:minecraft:warped_stem",
+                    "minecraft:warped_hanging_sign:minecraft:warped_stem",
+                    "minecraft:bamboo_block:minecraft:bamboo",
+                    "minecraft:stripped_bamboo_block:minecraft:bamboo",
+                    "minecraft:bamboo_mosaic:minecraft:bamboo",
+                    "minecraft:bamboo_planks:minecraft:bamboo",
+                    "minecraft:bamboo_stairs:minecraft:bamboo",
+                    "minecraft:bamboo_mosaic_stairs:minecraft:bamboo",
+                    "minecraft:bamboo_slab:minecraft:bamboo",
+                    "minecraft:bamboo_mosaic_slab:minecraft:bamboo",
+                    "minecraft:bamboo_fence:minecraft:bamboo",
+                    "minecraft:bamboo_fence_gate:minecraft:bamboo",
+                    "minecraft:bamboo_door:minecraft:bamboo",
+                    "minecraft:bamboo_trapdoor:minecraft:bamboo",
+                    "minecraft:bamboo_pressure_plate:minecraft:bamboo",
+                    "minecraft:bamboo_button:minecraft:bamboo",
+                    "minecraft:bamboo_sign:minecraft:bamboo",
+                    "minecraft:bamboo_hanging_sign:minecraft:bamboo",
+                    "minecraft:bamboo_raft:minecraft:bamboo",
+                    "minecraft:bamboo_chest_raft:minecraft:bamboo",
+                    "minecraft:iron_bars:minecraft:iron_ore",
+                    "minecraft:iron_door:minecraft:iron_ore",
+                    "minecraft:iron_trapdoor:minecraft:iron_ore",
+                    "minecraft:heavy_weighted_pressure_plate:minecraft:iron_ore",
+                    "minecraft:light_weighted_pressure_plate:minecraft:gold_ore",
+                    "roundabout:locacaca_branch:roundabout:new_locacaca_plant",
+                    "minecraft:coal_block:minecraft:coal_ore",
+                    "minecraft:iron_block:minecraft:iron_ore",
+                    "minecraft:gold_block:minecraft:gold_ore",
+                    "minecraft:copper_block:minecraft:copper_ore",
+                    "minecraft:redstone_block:minecraft:redstone_ore",
+                    "minecraft:emerald_block:minecraft:emerald_ore",
+                    "minecraft:lapis_block:minecraft:lapis_ore",
+                    "minecraft:diamond_block:minecraft:diamond_ore",
+                    "roundabout:aja_block:roundabout:aja_ore",
+                    "minecraft:netherite_block:minecraft:ancient_debris",
+                    "minecraft:quartz_block:minecraft:nether_quartz_ore",
+                    "minecraft:raw_copper_block:minecraft:copper_ore",
+                    "minecraft:raw_iron_block:minecraft:iron_ore",
+                    "minecraft:raw_gold_block:minecraft:gold_ore",
+                    "minecraft:torchflower:minecraft:torchflower_crop",
+                    "minecraft:pitcher_plant:minecraft:pitcher_crop",
+                    "minecraft:cut_copper:minecraft:copper_ore",
+                    "minecraft:cut_copper_stairs:minecraft:copper_ore",
+                    "minecraft:cut_copper_slab:minecraft:copper_ore",
+                    "minecraft:waxed_copper_block:minecraft:copper_ore",
+                    "minecraft:waxed_cut_copper:minecraft:copper_ore",
+                    "minecraft:waxed_cut_copper_stairs:minecraft:copper_ore",
+                    "minecraft:waxed_cut_copper_slab:minecraft:copper_ore",
+                    "minecraft:exposed_copper:minecraft:copper_ore",
+                    "minecraft:exposed_cut_copper:minecraft:copper_ore",
+                    "minecraft:exposed_cut_copper_stairs:minecraft:copper_ore",
+                    "minecraft:exposed_cut_copper_slab:minecraft:copper_ore",
+                    "minecraft:waxed_exposed_copper:minecraft:copper_ore",
+                    "minecraft:waxed_exposed_cut_copper:minecraft:copper_ore",
+                    "minecraft:waxed_exposed_cut_copper_stairs:minecraft:copper_ore",
+                    "minecraft:waxed_exposed_cut_copper_slab:minecraft:copper_ore",
+                    "minecraft:weathered_copper:minecraft:copper_ore",
+                    "minecraft:weathered_cut_copper:minecraft:copper_ore",
+                    "minecraft:weathered_cut_copper_stairs:minecraft:copper_ore",
+                    "minecraft:weathered_cut_copper_slab:minecraft:copper_ore",
+                    "minecraft:waxed_weathered_copper:minecraft:copper_ore",
+                    "minecraft:waxed_weathered_cut_copper:minecraft:copper_ore",
+                    "minecraft:waxed_weathered_cut_copper_stairs:minecraft:copper_ore",
+                    "minecraft:waxed_weathered_cut_copper_slab:minecraft:copper_ore",
+                    "minecraft:oxidized_copper:minecraft:copper_ore",
+                    "minecraft:oxidized_cut_copper:minecraft:copper_ore",
+                    "minecraft:oxidized_cut_copper_stairs:minecraft:copper_ore",
+                    "minecraft:oxidized_cut_copper_slab:minecraft:copper_ore",
+                    "minecraft:waxed_oxidized_copper:minecraft:copper_ore",
+                    "minecraft:waxed_oxidized_cut_copper:minecraft:copper_ore",
+                    "minecraft:waxed_oxidized_cut_copper_stairs:minecraft:copper_ore",
+                    "minecraft:waxed_oxidized_cut_copper_slab:minecraft:copper_ore",
+                    "minecraft:quartz:minecraft:nether_quartz_ore",
+                    "roundabout:meteor_block:roundabout:ancient_meteor",
+                    "roundabout:melon_parfait:minecraft:melon",
+                    "minecraft:melon_slice:minecraft:melon",
+                    "minecraft:melon_seeds:minecraft:melon_stem",
+                    "minecraft:melon:minecraft:melon_stem",
+                    "minecraft:carved_pumpkin:minecraft:pumpkin",
+                    "minecraft:jack_o_lantern:minecraft:pumpkin",
+                    "minecraft:pumpkin:minecraft:pumpkin_stem",
+                    "minecraft:pumpkin_seeds:minecraft:pumpkin_stem",
+                    "minecraft:wheat_seeds:minecraft:wheat",
+                    "minecraft:beetroot_seeds:minecraft:beetroots",
+                    "minecraft:torchflower_seeds:minecraft:torchflower_crop",
+                    "minecraft:pitcher_pod:minecraft:pitcher_crop",
+                    "minecraft:iron_nugget:minecraft:iron_ore",
+                    "minecraft:gold_nugget:minecraft:gold_ore",
+                    "minecraft:glow_berries:minecraft:cave_vines",
+                    "minecraft:sweet_berries:minecraft:sweet_berry_bush",
+                    "roundabout:glass_door:minecraft:glass",
+                    "minecraft:hay_block:minecraft:wheat",
+                    "minecraft:honeycomb_block:minecraft:bee_nest",
+                    "minecraft:honeycomb:minecraft:bee_nest",
+                    "minecraft:kelp:minecraft:kelp",
+                    "minecraft:dried_kelp:minecraft:kelp",
+                    "minecraft:dried_kelp_block:minecraft:kelp",
+                    "minecraft:chorus_fruit:minecraft:chorus_plant",
+                    "minecraft:ender_eye:minecraft:end_portal_frame"
             )
     );
-    public Set<String> kingNothingEntityFormPredictionsv2 = new HashSet<>(
+    public Set<String> kingNothingEntityFormPredictionsV6 = new HashSet<>(
             Arrays.asList(
                     "minecraft:phantom_membrane:minecraft:phantom",
                     "minecraft:wither_skeleton_skull:minecraft:wither_skeleton",
@@ -391,48 +677,160 @@ public class AdvancedConfig implements Cloneable {
                     "minecraft:tadpole_bucket:minecraft:tadpole",
                     "roundabout:piranha_bucket:roundabout:piranha",
                     "minecraft:goat_horn:minecraft:goat",
-                    "minecraft:leather_horse_armor:minecraft:cow"
+                    "minecraft:leather_horse_armor:minecraft:cow",
+                    "minecraft:dragon_egg:minecraft:ender_dragon",
+                    "minecraft:turtle_egg:minecraft:turtle",
+                    "minecraft:frogspawn:minecraft:tadpole",
+                    "minecraft:cooked_porkchop:minecraft:pig",
+                    "minecraft:cooked_mutton:minecraft:sheep",
+                    "minecraft:cooked_chicken:minecraft:chicken",
+                    "minecraft:cooked_rabbit:minecraft:rabbit",
+                    "minecraft:cooked_cod:minecraft:cod",
+                    "minecraft:cooked_salmon:minecraft:salmon",
+                    "roundabout:cooked_piranha:roundabout:piranha",
+                    "minecraft:cooked_beef:minecraft:cow",
+                    "minecraft:magma_cream:minecraft:magma_cube",
+                    "minecraft:ink_sac:minecraft:squid",
+                    "minecraft:glow_ink_sac:minecraft:glow_squid",
+                    "minecraft:gunpowder:minecraft:creeper",
+                    "minecraft:rotten_flesh:minecraft:zombie",
+                    "minecraft:bone:minecraft:skeleton",
+                    "minecraft:spider_eye:minecraft:spider",
+                    "minecraft:ghast_tear:minecraft:ghast",
+                    "minecraft:dragon_breath:minecraft:ender_dragon"
             )
     );
 
-    public Set<String> kingNothingBlockGroups = new HashSet<>(
+    public Set<String> kingNothingBlockGroupsV7 = new HashSet<>(
             Arrays.asList(
-                    "minecraft:iron_ore:minecraft:deepslate_iron_ore",
-                    "minecraft:gold_ore:minecraft:deepslate_gold_ore:minecraft:nether_gold_ore",
-                    "minecraft:coal_ore:minecraft:deepslate_coal_ore",
-                    "minecraft:diamond_ore:minecraft:deepslate_diamond_ore",
-                    "minecraft:emerald_ore:minecraft:deepslate_emerald_ore",
-                    "minecraft:copper_ore:minecraft:deepslate_copper_ore",
-                    "minecraft:redstone_ore:minecraft:deepslate_redstone_ore",
-                    "minecraft:lapis_ore:minecraft:deepslate_lapis_ore",
-                    "minecraft:oak_log:minecraft:oak_wood",
-                    "minecraft:birch_log:minecraft:birch_wood",
-                    "minecraft:spruce_log:minecraft:spruce_wood",
-                    "minecraft:jungle_log:minecraft:jungle_wood",
-                    "minecraft:acacia_log:minecraft:acacia_wood",
-                    "minecraft:dark_oak_log:minecraft:dark_oak_wood",
-                    "minecraft:mangrove_log:minecraft:mangrove_wood",
-                    "minecraft:cherry_log:minecraft:cherry_wood",
-                    "minecraft:crimson_log:minecraft:crimson_wood",
-                    "minecraft:warped_log:minecraft:warped_wood",
-                    "roundabout:new_locacaca_plant:roundabout:locacaca_cactus"
+                    "iron_ore:minecraft:iron_ore",
+                    "iron_ore:minecraft:deepslate_iron_ore",
+                    "gold_ore:minecraft:gold_ore",
+                    "gold_ore:minecraft:deepslate_gold_ore",
+                    "gold_ore:minecraft:nether_gold_ore",
+                    "coal_ore:minecraft:coal_ore",
+                    "coal_ore:minecraft:deepslate_coal_ore",
+                    "diamond_ore:minecraft:diamond_ore",
+                    "diamond_ore:minecraft:deepslate_diamond_ore",
+                    "emerald_ore:minecraft:emerald_ore",
+                    "emerald_ore:minecraft:deepslate_emerald_ore",
+                    "copper_ore:minecraft:copper_ore",
+                    "copper_ore:minecraft:deepslate_copper_ore",
+                    "redstone_ore:minecraft:redstone_ore",
+                    "redstone_ore:minecraft:deepslate_redstone_ore",
+                    "lapis_ore:minecraft:lapis_ore",
+                    "lapis_ore:minecraft:deepslate_lapis_ore",
+                    "aja_ore:roundabout:aja_ore",
+                    "aja_ore:roundabout:deepslate_aja_ore",
+                    "bamboo:minecraft:bamboo",
+                    "bamboo:minecraft:bamboo_sapling",
+                    "shulker:minecraft:shulker_box",
+                    "shulker:minecraft:white_shulker_box",
+                    "shulker:minecraft:light_gray_shulker_box",
+                    "shulker:minecraft:gray_shulker_box",
+                    "shulker:minecraft:black_shulker_box",
+                    "shulker:minecraft:brown_shulker_box",
+                    "shulker:minecraft:red_shulker_box",
+                    "shulker:minecraft:orange_shulker_box",
+                    "shulker:minecraft:yellow_shulker_box",
+                    "shulker:minecraft:lime_shulker_box",
+                    "shulker:minecraft:green_shulker_box",
+                    "shulker:minecraft:cyan_shulker_box",
+                    "shulker:minecraft:light_blue_shulker_box",
+                    "shulker:minecraft:blue_shulker_box",
+                    "shulker:minecraft:purple_shulker_box",
+                    "shulker:minecraft:magenta_shulker_box",
+                    "shulker:minecraft:pink_shulker_box",
+                    "bed:minecraft:white_bed",
+                    "bed:minecraft:light_gray_bed",
+                    "bed:minecraft:gray_bed",
+                    "bed:minecraft:black_bed",
+                    "bed:minecraft:brown_bed",
+                    "bed:minecraft:red_bed",
+                    "bed:minecraft:orange_bed",
+                    "bed:minecraft:yellow_bed",
+                    "bed:minecraft:lime_bed",
+                    "bed:minecraft:green_bed",
+                    "bed:minecraft:cyan_bed",
+                    "bed:minecraft:light_blue_bed",
+                    "bed:minecraft:blue_bed",
+                    "bed:minecraft:purple_bed",
+                    "bed:minecraft:magenta_bed",
+                    "bed:minecraft:pink_bed",
+                    "anvil:minecraft:anvil",
+                    "anvil:minecraft:chipped_anvil",
+                    "anvil:minecraft:damaged_anvil",
+                    "melon_stem:minecraft:melon_stem",
+                    "melon_stem:minecraft:attached_melon_stem",
+                    "pumpkin_stem:minecraft:pumpkin_stem",
+                    "pumpkin_stem:minecraft:attached_pumpkin_stem",
+                    "hive:minecraft:beehive",
+                    "hive:minecraft:bee_nest",
+                    "kelp:minecraft:kelp_plant",
+                    "kelp:minecraft:kelp"
             )
     );
 
-    public Set<String> kingNothingBlockSniffBlacklist = new HashSet<>(
+    public Set<String> kingNothingEntityGroupsV3 = new HashSet<>(
+            Arrays.asList(
+                    "snake:roundabout:snake",
+                    "snake:roundabout:ge_snake",
+                    "bee:minecraft:bee",
+                    "bee:roundabout:ge_bee",
+                    "fox:minecraft:fox",
+                    "fox:roundabout:ge_fox",
+                    "piranha:roundabout:piranha",
+                    "piranha:roundabout:ge_piranha",
+                    "butterfly:roundabout:butterfly",
+                    "butterfly:roundabout:ge_butterfly",
+                    "bat:minecraft:bat",
+                    "bat:roundabout:ge_bat",
+                    "salmon:minecraft:salmon",
+                    "salmon:roundabout:ge_fish",
+                    "spider:minecraft:spider",
+                    "spider:minecraft:cave_spider"
+            )
+    );
+
+    public Set<String> kingNothingBlockSniffBlacklistV4 = new HashSet<>(
             Arrays.asList(
                     "minecraft:barrier",
-                    "minecraft:bedrock"
+                    "minecraft:piston",
+                    "minecraft:sticky_piston",
+                    "minecraft:piston"
             )
     );
 
-    public Set<String> kingNothingMobSniffBlacklist = new HashSet<>(
+    public Set<String> kingNothingMobSniffBlacklistv2 = new HashSet<>(
             Arrays.asList(
-                    "roundabout:fog_clone"
+                    "roundabout:fog_clone",
+                    "minecraft:armor_stand"
             )
     );
 
-    public Set<String> goldExperienceDropsAndRatesv2 = new HashSet<>(
+    public Set<String> kingNothingBlockSniffOverridesV5 = new HashSet<>(
+            Arrays.asList(
+                    "minecraft:bamboo_sapling:minecraft:bamboo",
+                    "minecraft:attached_melon_stem:minecraft:melon_stem",
+                    "minecraft:attached_pumpkin_stem:minecraft:pumpkin_stem",
+                    "minecraft:kelp_plant:minecraft:kelp"
+            )
+    );
+
+    public Set<String> kingNothingEntitySniffOverridesv2 = new HashSet<>(
+            Arrays.asList(
+                    "roundabout:ge_fish:minecraft:salmon",
+                    "roundabout:ge_piranha:roundabout:piranha",
+                    "roundabout:ge_bee:minecraft:bee",
+                    "roundabout:ge_snake:roundabout:snake",
+                    "roundabout:ge_fox:minecraft:fox",
+                    "roundabout:ge_frog:minecraft:frog",
+                    "roundabout:ge_butterfly:roundabout:butterfly",
+                    "roundabout:ge_bat:minecraft:bat"
+            )
+    );
+
+    public Set<String> goldExperienceDropsAndRatesv3 = new HashSet<>(
             Arrays.asList(
                     "minecraft:rabbit:minecraft:rabbit:120:adult",
                     "minecraft:beef:minecraft:cow:2400:baby",
@@ -443,7 +841,27 @@ public class AdvancedConfig implements Cloneable {
                     "minecraft:porkchop:minecraft:pig:2000:baby",
                     "minecraft:mutton:minecraft:sheep:2400:baby",
                     "minecraft:goat_horn:minecraft:goat:1500:baby",
-                    "minecraft:scute:minecraft:turtle:1800:baby"
+                    "minecraft:scute:minecraft:turtle:1800:baby",
+                    "minecraft:chicken:minecraft:chicken:180:adult",
+                    "roundabout:cat_remains:minecraft:cat:1000:adult",
+                    "roundabout:mooshroom_remains:minecraft:mooshroom:2400:baby",
+                    "roundabout:goat_remains:minecraft:goat:1500:baby",
+                    "roundabout:ocelot_remains:minecraft:ocelot:1000:adult",
+                    "roundabout:parrot_remains:minecraft:parrot:800:adult",
+                    "roundabout:axolotl_remains:minecraft:axolotl:1000:adult",
+                    "roundabout:chicken_remains:minecraft:chicken:160:adult",
+                    "roundabout:dog_remains:minecraft:wolf:1200:baby",
+                    "roundabout:snake_skin:roundabout:snake:1000:adult",
+                    "roundabout:piranha:roundabout:piranha:1000:adult",
+                    "minecraft:cod:minecraft:cod:160:adult",
+                    "minecraft:salmon:minecraft:salmon:160:adult",
+                    "minecraft:pufferfish:minecraft:pufferfish:160:adult",
+                    "minecraft:tropical_fish:minecraft:tropical_fish:160:adult",
+                    "minecraft:leather:minecraft:cow:2400:baby",
+                    "minecraft:rabbit_hide:minecraft:rabbit:120:adult",
+                    "minecraft:rabbit_foot:minecraft:rabbit:120:adult",
+                    "minecraft:turtle_egg:minecraft:turtle:1800:baby",
+                    "minecraft:frogspawn:minecraft:frog:1200:adult"
             )
     );
     public List<String> goldExperienceDisguiseItemsv1 = new ArrayList<>(
@@ -531,6 +949,60 @@ public class AdvancedConfig implements Cloneable {
             )
     );
 
+    public List<String> spinEffectSwapv1 = new ArrayList<>(
+            Arrays.asList(
+                    "minecraft:slowness:minecraft:weakness",
+                    "minecraft:blindness:minecraft:darkness",
+                    "minecraft:hunger:minecraft:nausea"
+            )
+    );
+    public List<String> spinGoldenRatiov1 = new ArrayList<>(
+            Arrays.asList(
+                    "minecraft:wolf",
+                    "minecraft:fox",
+                    "minecraft:cat",
+                    "minecraft:ocelot",
+                    "minecraft:squid",
+                    "minecraft:glow_squid",
+                    "minecraft:parrot",
+                    "minecraft:horse",
+                    "minecraft:pig",
+                    "minecraft:chicken",
+                    "minecraft:cow",
+                    "minecraft:sheep",
+                    "minecraft:frog",
+                    "minecraft:allay",
+                    "minecraft:cod",
+                    "minecraft:salmon",
+                    "minecraft:bee",
+                    "minecraft:bat",
+                    "minecraft:axolotl",
+                    "minecraft:strider",
+                    "minecraft:dolphin",
+                    "roundabout:butterfly",
+                    "roundabout:snake",
+                    "roundabout:piranha"
+            )
+    );
+
+    public Set<String> silverChariotRapierSlashBreakableBlocksV2 = new HashSet<>(
+            Arrays.asList(
+                    "minecraft:sunflower",
+                    "minecraft:lilac",
+                    "minecraft:rose_bush",
+                    "minecraft:peony",
+                    "minecraft:fire",
+                    "minecraft:soul_fire",
+                    "minecraft:tall_grass",
+                    "minecraft:large_fern",
+                    "minecraft:cactus",
+                    "minecraft:sugar_cane",
+                    "minecraft:bamboo",
+                    "minecraft:kelp",
+                    "minecraft:kelp_plant",
+                    "roundabout:stand_fire"
+            )
+    );
     public Set<String> silverChariotBlocksToSlabsV2 = new HashSet<>(
             Arrays.asList(
                     "minecraft:stone:minecraft:stone_slab",
@@ -613,11 +1085,12 @@ public class AdvancedConfig implements Cloneable {
                     "minecraft:ancient_debris"
             )
     );
-    public Set<String> standDisassemblyBlacklistv2 = new HashSet<>(
+    public Set<String> standDisassemblyBlacklistv3 = new HashSet<>(
             Arrays.asList(
                     "roundabout:melon_parfait",
                     "minecraft:lodestone",
-                    "minecraft:grass_block"
+                    "minecraft:grass_block",
+                    "roundabout:shiny_quartz_tiles"
             )
     );
     public Set<String> standBlockExplosionBlacklist = new HashSet<>(
@@ -720,6 +1193,8 @@ public class AdvancedConfig implements Cloneable {
     public Set<String> naturalStandUserMobBlacklist = new HashSet<>(
             Arrays.asList(
                     "minecraft:zombie_horse",
+                    "minecraft:bat",
+                    "roundabout:butterfly",
                     "minecraft:vex"
             )
     );
@@ -815,7 +1290,7 @@ public class AdvancedConfig implements Cloneable {
             )
     );
 
-    public Set<String> pearlJamFoodEffect = new HashSet<>(
+    public Set<String> pearlJamFoodEffectv2 = new HashSet<>(
             /*
                 ! -> Adds the effect instead of removing
                 % -> Deals with stuff that isn't MobEffect related
@@ -845,6 +1320,8 @@ public class AdvancedConfig implements Cloneable {
                     "minecraft:cooked_salmon:%fire:%gasoline",
                     "minecraft:tropical_fish:%fire:%gasoline",
                     "minecraft:pufferfish:%fire:%gasoline",
+                    "roundabout:piranha:%fire:%gasoline",
+                    "roundabout:cooked_piranha:%fire:%gasoline",
                     "minecraft:potion:%insomnia",
                     "fallback:minecraft:weakness"
             )

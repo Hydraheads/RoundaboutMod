@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IAbstractArrowAccess;
+import net.hydra.jojomod.access.IProjectileAccess;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.sound.ModSounds;
@@ -189,7 +190,7 @@ public class IronBallEntity extends AbstractArrow {
             }
 
 
-            float knockbackStrength = 3.3F;
+            float knockbackStrength = 3.2F;
             if (getOwner() instanceof Player PE && PE.distanceTo(this) < 10) {
                 knockbackStrength = 3.5F;
             }
@@ -215,12 +216,20 @@ public class IronBallEntity extends AbstractArrow {
                 this.bonusIronBallDamage(entity);
             }
         } else {
-            if (pl > 0 && !bl) {
+            if (!bl) {
                 //reduced kb
                 if (!(getOwner() instanceof Player PE && entity.getUUID() == PE.getUUID())) {
-                    float knockbackStrength = 1.8F;
+
+                    float knockbackStrength = 0.3F;
+                    if (pl > 0){
+                        knockbackStrength = 1.8F;
+                    }
                     if (getOwner() instanceof Player PE && PE.distanceTo(this) < 10) {
-                        knockbackStrength = 2.2F;
+                        if (pl > 0){
+                            knockbackStrength = 2.2F;
+                        } else {
+                            knockbackStrength = 0.6F;
+                        }
                     }
                     MainUtil.takeKnockback(entity, knockbackStrength,
                             between.x,
@@ -243,12 +252,8 @@ public class IronBallEntity extends AbstractArrow {
 
     protected void bonusIronBallDamage(Entity hitent){
         /*Iron Ball and Manhattan Transfer bonus damage*/
-        DamageSource damageSource;
-        Entity entity2 = this.getOwner();
-        damageSource = ModDamageTypes.of(this.level(), ModDamageTypes.STAND, this, entity2);
-        float amount = MainUtil.isBossMob(hitent) || hitent instanceof Player ? 1 : 2;
-        hitent.hurt(damageSource, amount);
-        if(hitent.hurt(damageSource, amount)){}
+        float balanceDamage = hitent instanceof Player || MainUtil.isBossMob(hitent) ? ((IProjectileAccess)this).roundabout$getManhattanDamageModifier() / 2f : ((IProjectileAccess)this).roundabout$getManhattanDamageModifier() / 1.5f;;
+        hitent.hurt(ModDamageTypes.of(level(), ModDamageTypes.STAND, this, this.getOwner()), Math.min(balanceDamage, 6));
     }
 
 

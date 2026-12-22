@@ -53,6 +53,7 @@ public abstract class LayerPlayerRendererMixin<T extends LivingEntity, M extends
         this.addLayer(new LyinEyesLayer<>($$0, this));
         this.addLayer(new GERootsLayer<>($$0, this));
         this.addLayer(new SilverChariotArmsLayer<>($$0, this));
+        this.addLayer(new SteelBallLayer<>($$0, this));
     }
 
     /**Shadows, ignore

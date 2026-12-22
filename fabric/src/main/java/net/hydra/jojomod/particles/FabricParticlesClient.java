@@ -92,15 +92,16 @@ public class FabricParticlesClient {
         ParticleFactoryRegistry.getInstance().register(FabricParticles.MOLD, MoldParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.RAGING_LIGHT, AnubisLightParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.ALLURING_LIGHT, AnubisLightParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(FabricParticles.SLIPSTREAM, SlipstreamParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.TUSK_HOLE, TuskHoleParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.GOLDEN_SPIRAL, GoldenSpiralParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(FabricParticles.INFINITE_SPIN, GoldenSpiralParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.KILLER_QUEEN_EXPLOSION, KQExplosionParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.PW_FIREBALL_EXPLOSION, PWFireballExplosionParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.PW_BLASTWAVE_EXPLOSION, PWBlastwaveExplosionParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.PW_MUSHROOM_EXPLOSION, PWMushroomExplosionParticle.Provider::new);
-        ParticleFactoryRegistry.getInstance().register(FabricParticles.PW_BLUE_FIREBALL_EXPLOSION, PWBlueFireballExplosionParticle.Provider::new);
-        ParticleFactoryRegistry.getInstance().register(FabricParticles.PW_BLUE_BLASTWAVE_EXPLOSION, PWBlueBlastwaveExplosionParticle.Provider::new);
-        ParticleFactoryRegistry.getInstance().register(FabricParticles.PW_BLUE_MUSHROOM_EXPLOSION, PWBlueMushroomExplosionParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(FabricParticles.PW_METEOR_WARNING, PlanetWavesMeteorWarning.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(FabricParticles.PW_METEOR_WARNING_FAST, PlanetWavesMeteorWarningFast.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.BLACK_SABBATH_MOVING_RIPPLE, BlackSabbathMovingRippleParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.BLACK_SABBATH_IDLE_RIPPLE, BlackSabbathIdleRippleParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.PURPLE_HAZE_SMOKE, PurpleHazeSmokeParticle.Provider::new);
@@ -131,10 +132,20 @@ public class FabricParticlesClient {
 
         ParticleFactoryRegistry.getInstance().register(FabricParticles.VITAL_ESSENCE, VitalEssenceParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.GE_WAVE, GEWaveParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(FabricParticles.GOLDEN_CLOUD, GoldenCloudParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(FabricParticles.GOLDEN_CLOUD_SMALL_A, GoldenCloudSmallParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(FabricParticles.GOLDEN_CLOUD_SMALL_B, GoldenCloudSmallParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(FabricParticles.GOLDEN_CLOUD_SMALL_C, GoldenCloudSmallParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(FabricParticles.GOLDEN_CLOUD_SMALL_D, GoldenCloudSmallParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(FabricParticles.GE_SKIN_CRACK, GESkinCrackParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(FabricParticles.REQUIEM_FLARE, RequiemFlareParticle.Provider::new);
 
         ParticleFactoryRegistry.getInstance().register(FabricParticles.AUTUMN_LEAVES, AutumnLeavesParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.GINKGO_LEAVES, GinkgoLeavesParticle.Provider::new);
 
         ParticleFactoryRegistry.getInstance().register(FabricParticles.RAIN_BUBBLE, RainBubbleParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(FabricParticles.RAIN_SHARD_1, RainShardParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(FabricParticles.RAIN_SHARD_2, RainShardParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(FabricParticles.RAIN_SHARD_3, RainShardParticle.Provider::new);
     }
 }

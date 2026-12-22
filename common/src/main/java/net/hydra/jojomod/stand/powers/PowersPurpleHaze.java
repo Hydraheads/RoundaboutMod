@@ -351,7 +351,7 @@ public class PowersPurpleHaze extends NewPunchingStand {
     @Override
     public boolean isAttackIneptVisually(byte activeP, int slot) {
         byte pods = ((IPlayerEntity) this.getSelf()).roundabout$getPurpleHazePods();
-        if (activeP == PowerIndex.SKILL_1 || activeP == PowerIndex.SKILL_1_SNEAK || activeP == PowerIndex.SKILL_2_SNEAK) {
+        if (activeP == PowerIndex.SKILL_1 || activeP == PowerIndex.SKILL_1_SNEAK) {
             if (pods==0) {
                 return true;
             }
@@ -680,10 +680,14 @@ public class PowersPurpleHaze extends NewPunchingStand {
                 }else this.tryPowerPacket(PowerIndex.POWER_1_SNEAK);
             }
             case SKILL_2_NORMAL, SKILL_2_GUARD -> {
-                this.tryPowerPacket(PowerIndex.POWER_2);
+                if(activePower != PowerIndex.BARRAGE && activePower != PowerIndex.BARRAGE_2) {
+                    this.tryPowerPacket(PowerIndex.POWER_2);
+                }
             }
             case SKILL_2_CROUCH,SKILL_2_CROUCH_GUARD -> {
-                this.tryPowerPacket(PowerIndex.POWER_2_SNEAK);
+                if(activePower != PowerIndex.BARRAGE && activePower != PowerIndex.BARRAGE_2) {
+                    this.tryPowerPacket(PowerIndex.POWER_2_SNEAK);
+                }
             }
             case SKILL_3_NORMAL -> {
                 tryToDashClient();
@@ -1285,14 +1289,21 @@ public class PowersPurpleHaze extends NewPunchingStand {
             return;
         }
 
-
         if (!canExecuteMoveWithLevel(getPodRegenLevel())) {
             podRechargeTicks = 0;
+            if (wasRecharging) {
+                wasRecharging = false;
+                S2CPacketUtil.sendIntPowerDataPacket(PL, PowerIndex.POWER_4_BONUS, 0);
+            }
             return;
         }
 
         if (getPods() >= MAX_PODS) {
             podRechargeTicks = 0;
+            if (wasRecharging) {
+                wasRecharging = false;
+                S2CPacketUtil.sendIntPowerDataPacket(PL, PowerIndex.POWER_4_BONUS, 0);
+            }
             return;
         }else if (!wasRecharging) {
             wasRecharging = true;

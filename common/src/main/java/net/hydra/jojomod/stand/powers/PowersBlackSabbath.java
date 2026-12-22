@@ -8,6 +8,8 @@ import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.entity.ModEntities;
+import net.hydra.jojomod.entity.corpses.FallenMob;
+import net.hydra.jojomod.entity.projectile.CrossfireHurricaneEntity;
 import net.hydra.jojomod.entity.projectile.RoadRollerEntity;
 import net.hydra.jojomod.entity.stand.*;
 import net.hydra.jojomod.event.AbilityIconInstance;
@@ -25,16 +27,11 @@ import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
 import net.hydra.jojomod.util.gravity.GravityAPI;
 import net.hydra.jojomod.util.gravity.RotationUtil;
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
-import net.minecraft.core.Vec3i;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -42,10 +39,8 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.*;
@@ -54,29 +49,16 @@ import net.minecraft.world.entity.monster.piglin.PiglinBrute;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.WanderingTrader;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Arrow;
-import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.LightLayer;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec2;
-import net.minecraft.world.phys.Vec3;
-import org.apache.logging.log4j.core.pattern.AbstractStyleNameConverter;
-import org.joml.Vector3f;
+import net.minecraft.world.phys.*;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -110,7 +92,7 @@ public class PowersBlackSabbath extends NewDashPreset {
             for (LivingEntity value : fogControlledEntities2) {
                 if (value != null) {
                     if(!isClient()) {
-                        if (value.isRemoved() || !value.isAlive() || value.isDeadOrDying() || value instanceof Player P && (P.isSpectator() || P.isCreative())) {
+                        if (value.isRemoved() || !value.isAlive() || value.isDeadOrDying() || value instanceof Player P && (P.isSpectator() || P.isCreative()) || value.is(this.getSelf()) || value instanceof StandEntity) {
                             if (this.getStandEntity(self) instanceof BlackSabbathEntity BE) {
                                 BE.setMeleeInteractionTicks(-1);
                                 if (MainUtil.cheapDistanceTo(BE.getX(), BE.getY(), BE.getZ(), value.getX(), value.getY(), value.getZ()) < 10) {
@@ -124,6 +106,7 @@ public class PowersBlackSabbath extends NewDashPreset {
                                         BE.setMeleeInteractionTicks(-1);
                                         BE.killSoul();
                                         ((StandUser) LE).roundabout$setGrabberSabbath(0);
+                                        if(LE instanceof Mob mob){}
                                     }
                                 }
                             }
@@ -139,6 +122,7 @@ public class PowersBlackSabbath extends NewDashPreset {
                                         BE.setMeleeInteractionTicks(-1);
                                         BE.killSoul();
                                         ((StandUser) LE).roundabout$setGrabberSabbath(0);
+                                        if(LE instanceof Mob mob){}
                                     }
                                 }
                                 removeTargetEntities(value);
@@ -148,7 +132,9 @@ public class PowersBlackSabbath extends NewDashPreset {
                             if (blackSabbathTargets.isEmpty()) {
                                 this.clearTargetEntities();
                                 setTickDown2(40);
-                                clearTargetEntitiesOnStandDeath();
+                                if(this.self instanceof Player) {
+                                    clearTargetEntitiesOnStandDeath();
+                                }
                             }
                         }
                     }
@@ -182,7 +168,7 @@ public class PowersBlackSabbath extends NewDashPreset {
     }
     public List<LivingEntity> clearTargetEntitiesOnStandDeath(){
         blackSabbathTargets = new ArrayList<>();
-        S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(),PowersBlackSabbath.C2S_SYNC_DESTROY_LIST, 0);
+        S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(), PowersBlackSabbath.C2S_SYNC_DESTROY_LIST, 0);
         return blackSabbathTargets;
     }
 
@@ -219,6 +205,8 @@ public class PowersBlackSabbath extends NewDashPreset {
         super.updatePowerInt(activePower,data);
 
     }
+
+    public int lighterPause = 0;
 
     public void setNull(){
         moveMode = 0;
@@ -260,6 +248,7 @@ public class PowersBlackSabbath extends NewDashPreset {
             Entity e = be.level().getEntity(be.getGrabbing());
             if(e != null && e instanceof LivingEntity l) {
                 ((StandUser)l).roundabout$setGrabberSabbath(0);
+                if(l instanceof Mob mob){}
                 be.killSoul();
             }
             killTargetListClient();
@@ -288,7 +277,9 @@ public class PowersBlackSabbath extends NewDashPreset {
                     }
                     if (moveMode == 3) {
                         setNull();
-                        clearTargetEntitiesOnStandDeath();
+                        if(this.self instanceof Player) {
+                            clearTargetEntitiesOnStandDeath();
+                        }
                         killTargetListClient();
                         setTickDown2(20);
                     }
@@ -303,6 +294,7 @@ public class PowersBlackSabbath extends NewDashPreset {
             if(this.getStandEntity(self) instanceof BlackSabbathEntity BE){
                 if(BE.level().getEntity(BE.getGrabbing()) != null) {
                     ((StandUser)BE.level().getEntity(BE.getGrabbing())).roundabout$setGrabberSabbath(0);
+                    if(BE.level().getEntity(BE.getGrabbing()) instanceof Mob mob){}
                     BE.killSoul();
                 }
             }
@@ -401,7 +393,7 @@ public class PowersBlackSabbath extends NewDashPreset {
         switch (context)
         {
             case SKILL_1_NORMAL, SKILL_1_CROUCH ->{
-                if(!onCooldown(PowerIndex.SKILL_1) && !isAttackIneptVisually(PowerIndex.SKILL_1, 1)) {
+                if(!onCooldown(PowerIndex.SKILL_1) && !isAttackIneptVisually(PowerIndex.SKILL_1, 1) && self.onGround()) {
                     blackChestClient();
                 }
             }
@@ -546,9 +538,6 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
                     }
                 }
             }
-            if(isClient()){
-                //makeSoulTest();
-            }
         } else {
             if (!this.getSelf().level().isClientSide()) {
                 blackSelect.forceDespawnSet = true;
@@ -558,11 +547,6 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
         }
         return true;
     }
-
-    public boolean isWideSkin(Player p) {
-        return ((AbstractClientPlayer) p).getModelName().equals("default");
-    }
-
     private boolean biteFingers(LivingEntity ojiroSasame){
         if(this.self.isAlive()) {
             if (!isClient()) {
@@ -585,30 +569,6 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
             }
         }
          return true;
-    }
-    public boolean checkIfYouAreInDark(){
-        Entity $$0 = this.getSelf();
-        BlockPos pos = $$0.blockPosition();
-        long timeOfDay = $$0.level().getDayTime() % 24000L;
-        Vec3 yes = $$0.getEyePosition();
-        BlockPos atVec = BlockPos.containing(yes);
-        boolean isDay = timeOfDay < 12555L || timeOfDay > 23470;
-        if($$0.level().getBrightness(LightLayer.BLOCK, pos) < 12){
-            if(isDay){
-                 if ($$0.level().isRaining() || $$0.level().isThundering()){
-                    return true;
-                } else if ( $$0.level().getBrightness(LightLayer.SKY, atVec) < 14){
-                    return true;
-                }else {
-                    return false;
-                }
-            } else if (!isDay){
-                return true;
-            } else {
-                return false;
-            }
-        }
-        return  false;
     }
     public boolean checkIfBposIsInDark(Vec3 bla){
         Entity $$0 = this.getSelf();
@@ -643,7 +603,7 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
     }
     @Override
     public void tickMobAI(LivingEntity attackTarget){
-        if(attackTarget != null){
+        if(attackTarget != null && !attackTarget.is(self) && !(attackTarget instanceof FallenMob)){
             if(!blackSabbathTargets.contains(attackTarget)) {
                 if (blackSabbathTargets.isEmpty()) {
                     this.blackSabbathTargets.add(attackTarget);
@@ -655,6 +615,7 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
             if(this.getStandEntity(self) == null && !blackSabbathTargets.isEmpty() && tickBeforeHunt < 1){
                 this.setTickBeforeHunt(20);
                 moveMode = 3;
+                setStupidTicksSon(8);
             }
         }
         if(this.getSelf() instanceof AbstractIllager || this.getSelf() instanceof Raider || this.getSelf() instanceof Witch){
@@ -680,16 +641,14 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
                 self.hurt(ModDamageTypes.of(this.self.level(), ModDamageTypes.STAND), 4f);
             }
             if(effect.getDuration() > 35 && effect.getDuration() < 65){
-                Random random = new Random();
-                float flute5 = random.nextFloat(0F, 0.15F);
-                float flute6 = random.nextFloat(-0.35F, 0.35F);
-                float flute7 = random.nextFloat(-0.35F, 0.35F);
                 if(this.self.onGround()) {
-                    ((ServerLevel) self.level()).sendParticles((new DustParticleOptions(new Vector3f(flute5, flute5, flute5), 1.75f)), self.getX() + flute6,
-                            self.getY() - 0.175, self.getZ() + flute7,
-                            200,
-                            0.01, 0.01, 0.01,
-                            0.1);
+                    ((ServerLevel) self.level()).addParticle(
+                            ModParticles.BLACK_SABBATH_MOVING_RIPPLE,
+                            self.getX(),
+                            self.getY() + 0.05f,
+                            self.getZ(),
+                            0.0, 0.0, 0.0
+                    );
                 }
             }
         }
@@ -717,6 +676,16 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
             }
         }
         return super.tryPower(move, forced);
+    }
+
+    private Vec3 spawnPos = null;
+
+    public Vec3 getSpawnPos() {
+        return spawnPos;
+    }
+
+    public void setSpawnPos(Vec3 vec3) {
+        spawnPos = vec3;
     }
 
     private BlockPos getValidPlacement(){
@@ -751,13 +720,16 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
         if(slot == 4 && this.getSelf().getHealth() <= 1) {
             return  true;
         }
-        if (slot == 2 && ((!this.checkIfYouAreInDark() && !(moveMode == 3) || this.getStandEntity(self) != null && moveMode != 2 && moveMode != 3|| this.securityTickDown > 1 && this.blackSabbathTargets.isEmpty()))) {
+        if (slot == 2 && ((!checkIfBposIsInDark(self.position()) && !(moveMode == 3) || this.getStandEntity(self) != null && moveMode != 2 && moveMode != 3|| this.securityTickDown > 1 && this.blackSabbathTargets.isEmpty()))) {
             return true;
         }
-        if(slot == 1 && (!this.checkIfYouAreInDark() || getValidPlacement() == null || self.isSwimming() || this.getStandEntity(self) != null || this.moveMode == 3 || this.securityTickDown > 1 || gravityDirection != Direction.DOWN || !self.onGround())){
+        if(slot == 1 && (!checkIfBposIsInDark(self.position()) || getValidPlacement() == null || self.isSwimming() || this.getStandEntity(self) != null || this.moveMode == 3 || this.securityTickDown > 1 || gravityDirection != Direction.DOWN)){
             return true;
         }
         return super.isAttackIneptVisually(activeP, slot);
+    }
+    public double getBaseDistance(){
+        return 6D;
     }
     public boolean active = false;
     public boolean selecting = false;
@@ -798,27 +770,31 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
             }
         }
 
+        if(lighterPause >= 1){
+            lighterPause--;
+        }
+        if(blackSabbathTargets.isEmpty() && moveMode == 0){
+
+        }
+
         if(tickBeforeHunt > 0){
             tickBeforeHunt--;
-            if(tickBeforeHunt == 1){
-                if(!this.isClient() && this.spawnTarget() != null && this.self.level() instanceof ServerLevel sl){
-                    //createTheMightyHunterOfTheShadows((findBlackSabbathSpawnPosition(sl,spawnTarget(), 25D)));
-
-                    if(findBlackSabbathSpawnPosition(sl,spawnTarget(), 25D) != null) {
-                        createTheMightyHunterOfTheShadows((findBlackSabbathSpawnPosition(sl, spawnTarget(), 25D)));
+            if(tickBeforeHunt == 1) {
+                if (!this.isClient() && this.spawnTarget() != null && this.self.level() instanceof ServerLevel sl) {
+                    if (getSpawnPos() != null) {
+                        createTheMightyHunterOfTheShadows(getSpawnPos());
+                        setSpawnPos(null);
                     } else {
-                        if(this.checkIfBposIsInDark(self.position())){
-                            createTheMightyHunterOfTheShadows(self.position());
-                        } else {
                             setNull();
-                            if(this.getSelf() instanceof Player PE){
+                            if (this.getSelf() instanceof Player PE) {
                                 PE.displayClientMessage(Component.translatable("text.roundabout.failed_black_sabbath_summon"), true);
                             }
                             return;
-                        }
                     }
                 }
             }
+        } else {
+            setSpawnPos(null);
         }
 
         if(this.getStandEntity(self) != null){
@@ -884,23 +860,6 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
                 }
 
 
-                if (ClientNetworking.getAppropriateConfig().blackSabbathSettings.selectionModeUsesNightVision) {
-                    if (moveMode == 2) {
-                        if (!this.getSelf().hasEffect(MobEffects.NIGHT_VISION)) {
-                            this.getSelf().addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, -1, 20, false, false), null);
-                        }
-                    } else {
-                        MobEffectInstance ME = this.getSelf().getEffect(MobEffects.NIGHT_VISION);
-                        if (ME != null && ME.isInfiniteDuration() && ME.getAmplifier() == 20) {
-                            this.getSelf().removeEffect(MobEffects.NIGHT_VISION);
-                        }
-                    }
-                } else {
-                    MobEffectInstance ME = this.getSelf().getEffect(MobEffects.NIGHT_VISION);
-                    if (ME != null && ME.isInfiniteDuration() && ME.getAmplifier() == 20) {
-                        this.getSelf().removeEffect(MobEffects.NIGHT_VISION);
-                    }
-                }
             }
         }
         if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof BlackSabbathEntity be){
@@ -926,7 +885,6 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
             }
 
             if(this.getGrabbed() != null){
-               /* ((StandUser) getGrabbed()).roundabout$updateSealedTicks(-1);*/
                 setGrabbed(null);
                 if(getGrabbedSoul() != null && getGrabbedSoul() instanceof StandEntity se){
                     se.forceDespawn(true);
@@ -950,13 +908,13 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
                             BSE.openCustomInventoryScreen(PL);
                         }
                     }
-                    if(!checkIfYouAreInDark()){
+                    if(!checkIfBposIsInDark(self.position())){
                         this.active = false;
                         this.RecallClient();
                     }
                 }
                 if(selecting){
-                    if(!checkIfYouAreInDark()){
+                    if(!checkIfBposIsInDark(self.position())){
                         playSoundIfPossible(self.level(),null, this.self.getX(), this.self.getY(),
                                 this.self.getZ(), ModSounds.RATT_DEPLACE_EVENT, this.self.getSoundSource(), 1F, 1.1F);
                         this.selecting = false;
@@ -965,15 +923,6 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
                 }
             }
         }
-
-        String test = "";
-
-        if(this.isClient()){
-            test = "Level is Clientside";
-        } else {
-            test = "Level is Serverside";
-        }
-
         if(active && this.getStandEntity(self) != null){
             if(this.getStandEntity(self).tickCount % 6 == 0) {
                 this.getStandEntity(self).level().addParticle(
@@ -985,11 +934,32 @@ private void setStupidTicksSon(int ticks){stupidTicksSon = ticks;}
                 );
             }
         }
+        if(!this.isClient() && this.self.level() instanceof ServerLevel sl) {
+            if(spawnTarget() != null) {
+                if (findBlackSabbathSpawnPosition(sl, spawnTarget(), getBaseDistance()) != null){
+                        setSpawnPos(findBlackSabbathSpawnPosition(sl, spawnTarget(), getBaseDistance()));
+                }
+            }
+        }
 
-        //System.out.println(tickDown2 + ". " + test);
-       // System.out.println(blackSabbathTargets + ". " + test);
-       // System.out.println(moveMode + ". " + test);
 if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof BlackSabbathEntity be) {
+
+    if(moveMode == 3 && (be.level().getMinBuildHeight() - 10) > (be.getY())){
+        if (be.getGrabbing() != 0) {
+            Entity ent = be.level().getEntity(be.getGrabbing());
+            if (ent != null && ent instanceof LivingEntity LE) {
+                be.setMeleeInteractionTicks(-1);
+                be.killSoul();
+                ((StandUser) LE).roundabout$setGrabberSabbath(0);
+                if(LE instanceof Mob mob){}
+                ((StandUser)self).roundabout$setSealedTicks(300);
+            }
+        }
+        if(this.self instanceof Player) {
+            this.clearTargetEntitiesOnStandDeath();
+        }
+    }
+
     DimensionType t = be.level().dimensionType();
     DimensionType T = this.getSelf().level().dimensionType();
     if (t != T) {
@@ -1006,9 +976,12 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                         be.setMeleeInteractionTicks(-1);
                         be.killSoul();
                         ((StandUser) LE).roundabout$setGrabberSabbath(0);
+                        if(LE instanceof Mob mob){}
                     }
                 }
-                this.clearTargetEntitiesOnStandDeath();
+                if(this.self instanceof Player) {
+                    this.clearTargetEntitiesOnStandDeath();
+                }
             }
             setNull();
         }
@@ -1019,7 +992,6 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             StandEntity s = this.getStandEntity(this.getSelf());
             if(s != null && s instanceof BlackSabbathEntity BE){
                 if(BE.targetSabbath() instanceof Player p){
-                    System.out.println(BE.isWideSkin(p));
                     int slim = BE.isWideSkin(p) ? 1 : 0;
 
                     if(BE.isWideSkin(p) != BE.getSlimSoul()) {
@@ -1043,39 +1015,41 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             }
 
             if(this.getStandEntity(this.getSelf()) instanceof BlackSabbathEntity BE){
-                if(BE.targetSabbath() != null && (MainUtil.cheapDistanceTo(BE.getX(), BE.getY(), BE.getZ(), BE.targetSabbath().getX(), BE.targetSabbath().getY(), BE.targetSabbath().getZ()) > 30 || BE.isStuck)){
-                    if(BE.getUnrender()){
-                        if(tooFarTicks <= 100) {
-                            tooFarTicks++;
-                            if(tooFarTicks == 99) {
-                                LivingEntity ts = null;
-                                if(BE.targetSabbath() != null) {
-                                    ts = BE.targetSabbath();
+                if(!BE.getRiding()) {
+                    if (BE.targetSabbath() != null && (MainUtil.cheapDistanceTo(BE.getX(), BE.getY(), BE.getZ(), BE.targetSabbath().getX(), BE.targetSabbath().getY(), BE.targetSabbath().getZ()) > 30 || BE.isStuck)) {
+                        if (BE.getUnrender()) {
+                            if (tooFarTicks <= 100) {
+                                tooFarTicks++;
+                                if (tooFarTicks == 99) {
+                                    LivingEntity ts = null;
+                                    if (BE.targetSabbath() != null) {
+                                        ts = BE.targetSabbath();
+                                    }
+                                    if (!this.isClient() && this.self.level() instanceof ServerLevel sl) {
+                                        if (findBlackSabbathSpawnPosition(sl, ts, getBaseDistance()) != null) {
+                                            spawnTp(ts);
+                                        }
+                                    }
                                 }
-                                if(!this.isClient() && this.self.level() instanceof ServerLevel sl) {
-                                    if(findBlackSabbathSpawnPosition(sl, ts, 25D) != null) {
+                            }
+                            if (BE.isStuck) {
+                                LivingEntity ts = null;
+                                if (BE.targetSabbath() != null) {
+                                    ts = BE.targetSabbath();
+                                } else if (!this.blackSabbathTargets.isEmpty()) {
+                                    ts = spawnTarget();
+                                }
+                                if (ts != null) {
+                                    if (!this.isClient() && this.self.level() instanceof ServerLevel sl) {
                                         spawnTp(ts);
                                     }
                                 }
                             }
                         }
-                        if(BE.isStuck){
-                            LivingEntity ts = null;
-                            if(BE.targetSabbath() != null) {
-                                ts = BE.targetSabbath();
-                            } else if (!this.blackSabbathTargets.isEmpty()){
-                               ts =  spawnTarget();
-                            }
-                            if(ts != null) {
-                                if (!this.isClient() && this.self.level() instanceof ServerLevel sl) {
-                                    spawnTp(ts);
-                                }
-                            }
+                    } else {
+                        if (tooFarTicks != 0) {
+                            tooFarTicks = 0;
                         }
-                    }
-                } else {
-                    if(tooFarTicks != 0){
-                        tooFarTicks = 0;
                     }
                 }
             }
@@ -1101,17 +1075,37 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
 
     void spawnTp(LivingEntity le){
         if(!this.isClient() && this.self.level() instanceof ServerLevel sl) {
-            if(this.getStandEntity(this.getSelf()) != null && this.getStandEntity(this.getSelf()) instanceof BlackSabbathEntity BE) {
-                BE.discard();
+            if(getSpawnPos() != null) {
+                if (this.getStandEntity(this.getSelf()) != null && this.getStandEntity(this.getSelf()) instanceof BlackSabbathEntity BE) {
+                    BE.discard();
+                }
+                createTheMightyHunterOfTheShadows(getSpawnPos());
+                setSpawnPos(null);
             }
-            createTheMightyHunterOfTheShadows((findBlackSabbathSpawnPosition(sl, le, 25D)));
         }
     }
+
+    boolean sealStandPenalty = false;
+    int lostHp = 0;
 
     public void tickPowerEnd() {
         if (blackSelect != null && this.getStandEntity(self) != null) {
             if (!this.self.level().isClientSide()) {
-                blackRotation((BlackSabbathEntity) this.getStandEntity(self));
+                //blackRotation((BlackSabbathEntity) this.getStandEntity(self));
+                int difference = (int) this.getStandEntity(self).getMaxHealth() - (int) this.getStandEntity(self).getHealth();
+                lostHp = difference;
+                if(this.getStandEntity(self) instanceof BlackSabbathEntity bs && bs.isBlackSabbathUnderLight() && bs.getHunting()){
+                    sealStandPenalty = true;
+                }
+            }
+        } else {
+            if(!isClient() && sealStandPenalty){
+                sealStandPenalty = false;
+                if(lostHp >= 3) {
+                    ((StandUser) this.getSelf()).roundabout$setSealedTicks(lostHp * 15);
+                    this.setTickDown2(20);
+                    lostHp = 0;
+                }
             }
         }
     }
@@ -1122,11 +1116,9 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             LivingEntity lent,
             double radius
     ) {
-        int attempts = 100;
-        double minDistance = 1D;
-
+        int attempts = 110;
+        double minDistance = ((lent.getBbWidth()*0.5F)+0.4F);
         /*Just to make sure it summons in the right place :)*/
-
         for (int i = 0; i < attempts; i++) {
             double angle = Math.random() * Math.PI * 2.0D;
             double distance = minDistance
@@ -1136,18 +1128,18 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             int baseY = Mth.floor(lent.getY());
             double y = Mth.floor(baseY);
             Vec3 candidate = new Vec3(x, y, z);
-            BlockPos bpos = BlockPos.containing(x, y, z);
-            var blockState = this.self.level().getBlockState(bpos);
+            BlockPos Twobpos = BlockPos.containing(x, y - 0.1f, z);
+            var blockStateXtra = this.self.level().getBlockState(Twobpos);
             AABB yesbox = ModEntities.BLACK_SABBATH.getAABB(lent.getX(), Mth.floor(lent.getY()), lent.getZ());
             AABB testBox = yesbox.move(
                     candidate.x - lent.getX(),
                     candidate.y - lent.getY(),
                     candidate.z - lent.getZ()
             );
-            if (level.noCollision(lent, testBox) && !blockState.isAir() && checkIfBposIsInDark(candidate)) {
+            if (level.noCollision(lent, testBox) && !blockStateXtra.isAir() && checkIfBposIsInDark(candidate)) {
                 return candidate;
-            } else if (i > 90) {
-                for (int yOffset = 0; yOffset <= 13; yOffset++) {
+            } else if (i > 105) {
+                for (int yOffset = 0; yOffset <= 6; yOffset++) {
                     for (int i3 = 0; i3 < attempts; i3++) {
                         double angle3 = Math.random() * Math.PI * 2.0D;
                         double distance3 = minDistance
@@ -1157,35 +1149,40 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                         int baseY3 = Mth.floor(lent.getY());
                         double y3 = Mth.floor(baseY3 + yOffset);
                         Vec3 candidate3 = new Vec3(x3, y3, z3);
-                        BlockPos bpos3 = BlockPos.containing(x3, y3, z3);
-                        var blockState3 = this.self.level().getBlockState(bpos3);
+                        BlockPos Twobpos3 = BlockPos.containing(x3, y3 - 0.1f, z3);
+                        var blockStateXtra3 = this.self.level().getBlockState(Twobpos3);
                         AABB yesbox3 = ModEntities.BLACK_SABBATH.getAABB(lent.getX(), Mth.floor(lent.getY()), lent.getZ());
                         AABB testBox3 = yesbox3.move(
-                                candidate.x - lent.getX(),
-                                candidate.y - lent.getY(),
-                                candidate.z - lent.getZ()
-                        );;
-                        if (level.noCollision(lent, testBox3) && !blockState3.is(Blocks.LAVA) && !blockState3.isAir() && checkIfBposIsInDark(candidate3)) {
+                                candidate3.x - lent.getX(),
+                                candidate3.y - lent.getY(),
+                                candidate3.z - lent.getZ()
+                        );
+                        if (level.noCollision(lent, testBox3) && !blockStateXtra3.isAir() && checkIfBposIsInDark(candidate3)) {
                             return candidate3;
-                        } else if (yOffset == 13 && i3 > 90){
-                            for (int yOffset2 = 0; yOffset2 >= -13; yOffset2--) {
+                        } else if (yOffset == 6 && i3 > 108){
+                            for (int yOffset2 = 0; yOffset2 >= -6; yOffset2--) {
                                 for (int i2 = 0; i2 < attempts; i2++) {
+                                    double angle2 = Math.random() * Math.PI * 2.0D;
                                     double distance2 = minDistance
                                             + Math.sqrt(Math.random()) * (radius - minDistance);
-                                    double x2 = lent.getX() + Math.cos(angle) * distance2;
-                                    double z2 = lent.getZ() + Math.sin(angle) * distance2;
+                                    double x2 = lent.getX() + Math.cos(angle2) * distance2;
+                                    double z2 = lent.getZ() + Math.sin(angle2) * distance2;
                                     double y2 = Mth.floor(baseY + yOffset2);
                                     Vec3 candidate2 = new Vec3(x2, y2, z2);
-                                    BlockPos bpos2 = BlockPos.containing(x, y2, z);
-                                    var blockState2 = this.self.level().getBlockState(bpos2);
+                                    BlockPos Twobpos2 = BlockPos.containing(x2, y2 - 0.1f, z2);
+                                    var blockStateXtra2 = this.self.level().getBlockState(Twobpos2);
                                     AABB yesbox2 = ModEntities.BLACK_SABBATH.getAABB(lent.getX(), lent.getY(), lent.getZ());
                                     AABB testBox2 = yesbox2.move(
                                             candidate2.x - lent.getX(),
                                             candidate2.y - lent.getY(),
                                             candidate2.z - lent.getZ()
                                     );
-                                    if (level.noCollision(lent, testBox2) && !blockState.is(Blocks.LAVA) && !blockState2.isAir() && checkIfBposIsInDark(candidate)) {
-                                        return candidate2;
+                                    if (level.noCollision(lent, testBox2) && !blockStateXtra2.isAir() && checkIfBposIsInDark(candidate2)) {
+                                        /*if (hasLineOfSight(lent, new Vec3(
+                                                candidate2.x, candidate2.y + 0.5F, candidate2.z)
+                                        ))*/ {
+                                            return candidate2;
+                                        }
                                     }
                                 }
                             }
@@ -1196,6 +1193,20 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
         }
 
         return null;
+    }
+
+    public boolean hasLineOfSight(Entity $$0, Vec3 vec) {
+        if ($$0.level() != $$0.level()) {
+            return false;
+        } else {
+            Vec3 $$1 = new Vec3($$0.getX(), $$0.getEyeY(), $$0.getZ());
+            Vec3 $$2 = new Vec3(vec.x(), vec.y(), vec.z());
+            if ($$2.distanceTo($$1) > (double)128.0F) {
+                return false;
+            } else {
+                return $$0.level().clip(new ClipContext($$1, $$2, ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, $$0)).getType() == HitResult.Type.MISS;
+            }
+        }
     }
     private LivingEntity spawnTarget(){
         if(!this.blackSabbathTargets.isEmpty()){
@@ -1227,7 +1238,8 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                             if(pos != null) {
                                 BE.absMoveTo(pos.x(), pos.y(), pos.z());
                             } else {
-                                BE.absMoveTo(self.getX(), self.getY(), self.getZ());
+                                Roundabout.LOGGER.error("Something unexpected happened at PowersBlackSabbath.java line 1414: spawn position is null, canceling stand summon");
+                                return;
                             }
                             BE.setYRot(randomInt);
                             BE.setMaster(this.self);
@@ -1252,10 +1264,15 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                                 }
                             } else if (BE.getUser() != null && !(BE.getUser() instanceof Player)) {
                                 ItemStack stack = ItemStack.EMPTY;
-                                if(self instanceof Pillager || self instanceof Skeleton) {
+                                if(self instanceof Pillager || self instanceof Skeleton && !(self instanceof Stray)) {
                                     stack = new ItemStack(Items.ARROW);
                                     stack.setCount(64);
-                                } else if (self instanceof WitherSkeleton){
+                                } else if (self instanceof Stray){
+                                    Potion $$7 = Potions.STRONG_SLOWNESS;
+                                    stack = new ItemStack(Items.TIPPED_ARROW);
+                                    stack.setCount(64);
+                                    PotionUtils.setPotion(stack, $$7);
+                                }else if (self instanceof WitherSkeleton){
                                     stack = new ItemStack(Items.STONE_SWORD);
                                 }else if (self instanceof Piglin || self instanceof ZombifiedPiglin){
                                     stack = new ItemStack(Items.GOLDEN_SWORD);
@@ -1280,14 +1297,18 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                                         }
                                     }
                                 }else if (self instanceof Evoker){
-                                    stack = new ItemStack(ModItems.STAND_ARROW);
+                                    Random weaponRandom = new Random();
+                                    int weapon = weaponRandom.nextInt(0, 5);
+                                    if(weapon == 4) {
+                                        stack = new ItemStack(ModItems.STAND_ARROW);
+                                    }
                                 }else if (self instanceof Vindicator){
                                     stack = new ItemStack(Items.IRON_AXE);
                                 }else if (self instanceof PiglinBrute){
                                     stack = new ItemStack(Items.GOLDEN_AXE);
                                 }else if (self instanceof WanderingTrader){
                                     Random weaponRandom = new Random();
-                                    int weapon = weaponRandom.nextInt(0, 9);
+                                    int weapon = weaponRandom.nextInt(0, 8);
                                     switch (weapon) {
                                         case 0 -> {
                                             stack = new ItemStack(Items.NETHERITE_SWORD);
@@ -1311,30 +1332,23 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                                             stack.setCount(16);
                                         }
                                         case 6 -> {
-                                            stack = new ItemStack(ModItems.HARPOON);
-                                            stack.setCount(64);
-                                        }
-                                        case 7 -> {
                                             Potion $$7 = Potions.STRONG_HARMING;
                                             stack = new ItemStack(Items.TIPPED_ARROW);
                                             stack.setCount(64);
                                             PotionUtils.setPotion(stack, $$7);
                                         }
-                                        case 8 -> {
+                                        case 7 -> {
                                             Potion $$7 = Potions.LONG_INVISIBILITY;
                                             stack = new ItemStack(Items.POTION);
                                             PotionUtils.setPotion(stack, $$7);
                                         }
                                     }
                                 }else if (self instanceof Creeper){
-                                    Potion $$7 = Potions.LONG_SLOWNESS;
-                                    stack = new ItemStack(Items.POTION);
-                                    PotionUtils.setPotion(stack, $$7);
-                                }else if (self instanceof Drowned){
+                                Potion $$7 = Potions.LONG_SLOWNESS;
+                                stack = new ItemStack(Items.POTION);
+                                PotionUtils.setPotion(stack, $$7);
+                            }else if (self instanceof Drowned){
                                     stack = new ItemStack(Items.TRIDENT);
-                                    Map<Enchantment, Integer> map = Maps.newHashMap();
-                                    map.put(Enchantments.LOYALTY, 3);
-                                    EnchantmentHelper.setEnchantments(map, stack);
                                 }
 
                                 if(!isClient()) {
@@ -1354,9 +1368,6 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                 }
             }
         }
-    }
-    public void blackRotation(BlackSabbathEntity blackSabbathEntity) {
-        transformSabbath(blackSabbathEntity);
     }
     public void transformSabbath(BlackSabbathEntity value){
         if (value != null) {
@@ -1400,11 +1411,15 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
     public boolean highlightsEntity(Entity entity,Player player){
           if(self != null) {
               if(moveMode == 2 || moveMode == 3 && this.blackSabbathTargets.contains(entity)) {
-                  Entity TE = MainUtil.getTargetEntity(self, 100, 10);
-                  if (TE != null && TE.is(entity) && !(TE instanceof StandEntity) && !TE.isInvisible() && TE instanceof LivingEntity && !(TE instanceof RoadRollerEntity)) {
-                      if(TE instanceof Player p && (p.isCreative() || p.isSpectator())){
-                          return false;
+                  Entity TE = getTarget();
+                  if(TE != null && TE.is(entity)) {
+                      if (!(TE instanceof StandEntity) && !TE.isInvisible() && TE instanceof LivingEntity && !(TE instanceof RoadRollerEntity)) {
+                          if (TE instanceof Player p && (p.isCreative() || p.isSpectator())) {
+                              return false;
+                          }
+                          return true;
                       }
+                  } else if (this.blackSabbathTargets.contains(entity) && moveMode == 2 && self.hasLineOfSight(entity) && !entity.isInvisible() && !(entity instanceof RoadRollerEntity)){
                       return true;
                   }
               }
@@ -1413,8 +1428,11 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
     }
 
     public int highlightsEntityColor(Entity ent, Player player){
-        if(blackSabbathTargets.contains(ent)) {
+        Entity TE = getTarget();
+        if(blackSabbathTargets.contains(ent) && TE != null && TE.is(ent)) {
             return 14877186;
+        } else if (blackSabbathTargets.contains(ent) && self.hasLineOfSight(ent) && !ent.isInvisible() && !(ent instanceof RoadRollerEntity) && moveMode == 2){
+            return 6684708;
         } else {
             return 9371857;
         }
@@ -1444,7 +1462,6 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
         StandEntity stand = getNewStandEntity();
         Vec3 lvec = getLookAngleChest(self.getYRot(), self);
         Position pn = self.getEyePosition().add(lvec.scale(1));
-        BlockPos position = this.getValidPlacement();
         if (self.level() instanceof ServerLevel sl){
             playSoundIfPossible(self.level(),null, this.self.blockPosition(),
                     ModSounds.OPEN_BLACK_SABBATH_CHEST_EVENT, SoundSource.PLAYERS, 1F,
@@ -1452,6 +1469,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
         }
         float evilY = shouldBSummonBot ? (float) self.getY() - 1 : (float) self.getY();
         if (stand instanceof BlackSabbathEntity BE) {
+                BE.setBsAnimations((byte)1);
                 BE.absMoveTo(pn.x(), Math.round(evilY), pn.z());
                 BE.setMaster(this.self);
                 BE.setYRot((self.getYRot() % 360) - 180);
@@ -1510,7 +1528,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             case PowersBlackSabbath.CLIENT_SYNC_REMOVE_TARGET -> {
                 this.setActivePower(PowersBlackSabbath.CLIENT_SYNC_REMOVE_TARGET);
                 if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof BlackSabbathEntity be && be.getGrabbing() != 0){
-                    if(be.level().getEntity(be.getGrabbing()) instanceof LivingEntity e){((StandUser)e).roundabout$setGrabberSabbath(0);/*((StandUser) e).roundabout$updateSealedTicks(-1);*/}
+                    if(be.level().getEntity(be.getGrabbing()) instanceof LivingEntity e){((StandUser)e).roundabout$setGrabberSabbath(0);if(e instanceof Mob mob){}/*((StandUser) e).roundabout$updateSealedTicks(-1);*/}
                 }
                 this.setAttackTime(0);
                 Entity target = this.getSelf().level().getEntity(value);
@@ -1524,7 +1542,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                 this.setActivePower(PowersBlackSabbath.CLIENT_SYNC_REMOVE_TARGET_LIST);
                 this.setAttackTime(0);
                 if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof BlackSabbathEntity be){
-                    if(be.level().getEntity(be.getGrabbing()) instanceof LivingEntity e){be.killSoul();((StandUser)e).roundabout$setGrabberSabbath(0);}
+                    if(be.level().getEntity(be.getGrabbing()) instanceof LivingEntity e){be.killSoul();((StandUser)e).roundabout$setGrabberSabbath(0);if(e instanceof Mob mob){}}
                 }
                 setTickDown2(40);
                 this.clearTargetEntities();
@@ -1549,7 +1567,10 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
     private Entity getTarget() {
         Entity target = MainUtil.getTargetEntity(this.getSelf(),100,10);
         if (target instanceof LivingEntity LE) {
-            if (LE.isInvisible() || LE instanceof RoadRollerEntity || LE.isDeadOrDying() || LE.isRemoved() || !LE.isAlive() || LE instanceof StandEntity || LE instanceof Player p && (p.isCreative() || p.isSpectator())) {
+            if (LE.isInvisible() || LE instanceof RoadRollerEntity || LE.isDeadOrDying() || LE.isRemoved() || !LE.isAlive() || LE instanceof StandEntity || LE instanceof Player p && (p.isCreative() || p.isSpectator()) || LE instanceof FallenMob) {
+                return null;
+            }
+            if (LE.distanceTo(self) > 12 && !(blackSabbathTargets != null && blackSabbathTargets.contains(LE))){
                 return null;
             }
         }
@@ -1561,6 +1582,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                 be.setMeleeInteractionTicks(-1);
                 be.killSoul();
                 ((StandUser)e).roundabout$setGrabberSabbath(0);
+                if(e instanceof Mob mob){}
             }
         }
         if(blackSabbathTargets.contains(LE)) {
@@ -1588,6 +1610,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
                         be.setMeleeInteractionTicks(-1);
                         be.killSoul();
                         ((StandUser)e).roundabout$setGrabberSabbath(0);
+                        if(e instanceof Mob mob){}
                     }
                 }
                 if(blackSabbathTargets.contains(LE)) {
@@ -1606,7 +1629,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             this.clearTargetEntities();
             setTickDown2(40);
             if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof BlackSabbathEntity be){
-                if(be.level().getEntity(be.getGrabbing()) instanceof LivingEntity e){be.killSoul();((StandUser)e).roundabout$setGrabberSabbath(0);}
+                if(be.level().getEntity(be.getGrabbing()) instanceof LivingEntity e){be.killSoul();((StandUser)e).roundabout$setGrabberSabbath(0);if(e instanceof Mob mob){}}
             }
             tryIntPower(PowersBlackSabbath.CLIENT_SYNC_REMOVE_TARGET_LIST, true, 0);
             tryIntPowerPacket(PowersBlackSabbath.CLIENT_SYNC_REMOVE_TARGET_LIST, 0);
@@ -1619,7 +1642,9 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
         if(!blackSabbathTargets.isEmpty()) {
             this.clearTargetEntities();
             setTickDown2(40);
-            clearTargetEntitiesOnStandDeath();
+            if(this.self instanceof Player) {
+                clearTargetEntitiesOnStandDeath();
+            }
         }
     }
     public void selectTargetClient(){
@@ -1727,6 +1752,8 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             return Component.translatable("skins.roundabout.black_sabbath.crimson");
         }else if (skinId == BlackSabbathEntity.FUNGUS) {
             return Component.translatable("skins.roundabout.black_sabbath.mushroom");
+        }else if (skinId == BlackSabbathEntity.SCULK) {
+            return Component.translatable("skins.roundabout.black_sabbath.sculk");
         }
         return Component.translatable("skins.roundabout.black_sabbath.anime");
     }
@@ -1796,9 +1823,10 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             OCULUS = 20,
             CRIMSON = 21,
             SACTHOTH_SKIN = 22,
-            COWBOY = 23,
-            BEACH = 24,
-            SANTA = 25;
+            SCULK = 23,
+            COWBOY = 24,
+            BEACH = 25,
+            SANTA = 26;
     @Override
     public List<Byte> getSkinList() {
         if (isPlaced()) {
@@ -1831,6 +1859,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
             list.add(OCULUS);
             list.add(CRIMSON);
             list.add(SACTHOTH_SKIN);
+            list.add(SCULK);
             list.add(COWBOY);
             list.add(BEACH);
             list.add(SANTA);
@@ -1867,7 +1896,7 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
         $$1.add(drawSingleGUIIcon(context, 18, leftPos + 39, topPos + 99, 0, "ability.roundabout.black_sabbath_target_selection_tutorial",
                 "instruction.roundabout.press_skill", StandIcons.POLPO_SELECTING_TARGET_MODE,2,level,bypass));
         $$1.add(drawSingleGUIIcon(context, 18, leftPos + 39, topPos + 118, 0, "ability.roundabout.black_sabbath_target_selection_tutorial_2",
-                "instruction.roundabout.passive", StandIcons.POLPO_SELECTING_TARGET_CONFIRM,2,level,bypass));
+                "instruction.roundabout.press_skill", StandIcons.POLPO_SELECTING_TARGET_CONFIRM,2,level,bypass));
         $$1.add(drawSingleGUIIcon(context, 18, leftPos + 58, topPos + 80, 0, "ability.roundabout.dodge",
                 "instruction.roundabout.press_skill", StandIcons.DODGE,3,level,bypass));
         $$1.add(drawSingleGUIIcon(context, 18, leftPos + 58, topPos + 99, 0, "ability.roundabout.black_sabbath_biting_finger",
@@ -1875,17 +1904,5 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
         $$1.add(drawSingleGUIIcon(context, 18, leftPos + 58, topPos + 118, 0, "ability.roundabout.black_sabbath_lighter_mechanics",
                 "instruction.roundabout.passive", StandIcons.POLPO_LIGHTER_TUTORIAL,4,level,bypass));
         return $$1;
-    }
-    @Override
-    public boolean isWip(){
-        return true;
-    }
-    @Override
-    public Component ifWipListDevStatus(){
-        return Component.translatable(  "roundabout.dev_status.active").withStyle(ChatFormatting.LIGHT_PURPLE);
-    }
-    @Override
-    public Component ifWipListDev(){
-        return Component.literal(  "14Kacper").withStyle(ChatFormatting.DARK_PURPLE);
     }
 }

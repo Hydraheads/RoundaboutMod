@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "MCM",
+    "MSM",
+    "L L"
+  ],
+  "key": {
+    "M": {
+      "item": "roundabout:meteorite_ingot"
+    },
+    "C": {
+      "tag": "minecraft:wool_carpets"
+    },
+    "S": {
+      "tag": "minecraft:wooden_slabs"
+    },
+    "L": {
+      "tag": "minecraft:logs"
+    }
+  },
+  "result": {
+    "item": "roundabout:divination_table",
+    "count": 1
+  }
+}

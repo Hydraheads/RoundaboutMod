@@ -155,6 +155,10 @@ public class CultivationPotBlock extends Block implements BonemealableBlock {
         }
     }
 
+    public Block getContent() {
+        return content;
+    }
+
 
 
     private static final Map<Block, Block> POTTED_BY_CONTENT = Maps.newHashMap();

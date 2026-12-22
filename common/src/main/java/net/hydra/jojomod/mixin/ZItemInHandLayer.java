@@ -77,6 +77,10 @@ public class ZItemInHandLayer<T extends LivingEntity, M extends EntityModel<T> &
             ci.cancel();
             return;
         }
+        if (((StandUser) entity).roundabout$getStandPowers() instanceof PowersSilverChariot PSC && (PSC.getArmSummonActive() || PowerTypes.hasHandsActive(entity)) && PowerTypes.isUsingStand(entity)) {
+            ci.cancel();
+            return;
+        }
 
 
         dominant$Hand = entity.getMainArm() == HumanoidArm.RIGHT;
@@ -201,6 +205,13 @@ public class ZItemInHandLayer<T extends LivingEntity, M extends EntityModel<T> &
             }
         }
         return it;
+    }
+
+    // GE item disguise
+    @ModifyVariable(method = "renderArmWithItem", at = @At("HEAD"), argsOnly = true)
+    private ItemStack roundabout$disguisePlayerThirdPersonItem(ItemStack stack) {
+        ItemStack fake = PowersGoldExperience.getDisguisedDisplayStack(stack);
+        return fake.isEmpty() ? stack : fake;
     }
 
     @Shadow

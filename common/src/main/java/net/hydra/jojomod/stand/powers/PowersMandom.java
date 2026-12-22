@@ -6,6 +6,7 @@ import net.hydra.jojomod.access.IEntityAndData;
 import net.hydra.jojomod.access.IMob;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientNetworking;
+import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.entity.substand.PurpleSmokeEntity;
 import net.hydra.jojomod.entity.visages.CloneEntity;
@@ -76,6 +77,7 @@ public class PowersMandom extends NewDashPreset {
         return true;
     }
 
+    static final byte SYNC_SAVE_TO_DISC = 100;
 
     public byte watchStyle = WATCHLESS;
     @Override
@@ -134,14 +136,19 @@ public class PowersMandom extends NewDashPreset {
         return watchStyle;
     }
     public void swapWatchStyle(){
-        byte style = getWatchStyle();
-        style++;
-        if (style > ROLEX){
-            style = WATCHLESS;
+        if(isClient()){
+            ClientUtil.openMandomClockUI();
         }
-        watchStyle = style;
-        saveDiscAndSync();
     }
+
+    public void setWatchStyle(byte bt, boolean bool){
+        watchStyle = bt;
+        if(bool) {
+            tryIntPower(PowersMandom.SYNC_SAVE_TO_DISC, true, bt);
+            tryIntPowerPacket(PowersMandom.SYNC_SAVE_TO_DISC, bt);
+        }
+    }
+
     public boolean activatedPastVision(){
         return getStandUserSelf().roundabout$getUniqueStandModeToggle();
     }
@@ -172,20 +179,6 @@ public class PowersMandom extends NewDashPreset {
     }
     public boolean switchWatch(){
         swapWatchStyle();
-        if (!isClient() && this.self instanceof ServerPlayer PE) {
-            switch (getWatchStyle())
-            {
-                case WATCHLESS -> {
-                    PE.displayClientMessage(Component.translatable("text.roundabout.mandom.watch_off").withStyle(ChatFormatting.GOLD), true);
-                }
-                case MAIN -> {
-                    PE.displayClientMessage(Component.translatable("text.roundabout.mandom.watch_on").withStyle(ChatFormatting.GOLD), true);
-                }
-                case ROLEX -> {
-                    PE.displayClientMessage(Component.translatable("text.roundabout.mandom.watch_on_rolex").withStyle(ChatFormatting.GOLD), true);
-                }
-            }
-        }
         return true;
     }
     public void rewindTimeClient(){
@@ -213,6 +206,16 @@ public class PowersMandom extends NewDashPreset {
             }
         }
         return super.setPowerOther(move,lastMove);
+    }
+    @Override
+    public boolean tryIntPower(int move, boolean forced, int value) {
+        switch (move) {
+            case PowersMandom.SYNC_SAVE_TO_DISC -> {
+                watchStyle = (byte) value;
+                saveDiscAndSync();
+            }
+        }
+        return super.tryIntPower(move, forced, value);
     }
 
     public static final byte
@@ -346,7 +349,17 @@ public class PowersMandom extends NewDashPreset {
     public static final byte
             WATCHLESS = 0,
             MAIN = 1,
-            ROLEX = 2;
+            ROLEX = 2,
+            GIORNO = 3,
+            BRUNO = 4,
+            ABBACCHIO = 5,
+            MISTA = 6,
+            NARANCIA = 7,
+            FUGO = 8,
+            TRISH = 9,
+            CRIMSON = 10,
+            DARK_RUBY = 11;
+
     public byte getWatchStyle = WATCHLESS;
 
     public void rewindTimeActivation(){

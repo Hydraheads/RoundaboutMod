@@ -80,7 +80,7 @@ public class IceTwisterEntity extends WhiteAlbumFreezingEntity {
                             if (this.tickCount%2==0){
                                 if (HeatUtil.getHeat(mob)> -102 && this.tickCount > 4) {
                                     int amt = -1;
-                                    if (!HeatUtil.isArmsFrozen(mob) && ClientNetworking.getAppropriateConfig().experimentalSettings.whiteAlbumTwisterFast) {
+                                    if (!HeatUtil.isArmsFrozen(mob)) {
                                         amt = -2;
                                     }
                                     HeatUtil.addHeat(mob, amt);
@@ -101,9 +101,9 @@ public class IceTwisterEntity extends WhiteAlbumFreezingEntity {
                 }
             }
 
-            if (tickCount > 6) {
+            if (tickCount > 4) {
                 int range = 0;
-                if (tickCount > 9) {
+                if (tickCount > 7) {
                     range = 1;
                 }
                 for (int y = 0; y < 3; y++) {
@@ -141,10 +141,11 @@ public class IceTwisterEntity extends WhiteAlbumFreezingEntity {
                     continue;
                 }
                 if (mob.getBoundingBox().intersects(wallBox)) {
-                    if (!mob.onGround()){
+                    if (!mob.onGround() && !mob.isHurt()){
                         if (!(((StandUser)mob).roundabout$getStandPowers() instanceof PowersWhiteAlbum PW &&
                                 PowerTypes.hasStandActive(mob))) {
-                            MainUtil.takeLiteralUnresistableKnockbackWithY(mob, 0, -0.5F, 0);
+                            MainUtil.takeLiteralUnresistableKnockbackWithY(mob,
+                                    mob.getDeltaMovement().x, -0.5F,  mob.getDeltaMovement().z);
                         }
                     }
                 }

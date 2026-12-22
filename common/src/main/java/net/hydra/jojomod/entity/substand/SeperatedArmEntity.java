@@ -8,11 +8,14 @@ import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModGamerules;
 import net.hydra.jojomod.event.ModParticles;
+import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
+import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.FleshBucketItem;
 import net.hydra.jojomod.item.GlaiveItem;
 import net.hydra.jojomod.item.KnifeItem;
+import net.hydra.jojomod.item.ScissorItem;
 import net.hydra.jojomod.particles.ColorParticleOptions;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersCatchTheRainbow;
@@ -58,9 +61,11 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -85,7 +90,7 @@ public class SeperatedArmEntity extends StandEntity {
     public int SpinTicks = 0;
     public BlockPos MiningPos = new BlockPos(0,-60,0);
     public String userUUID;
-    public int neuteredSpinTicks = 0;
+    public int neuteredSpinTicks = -1;
 
     public void setSpinTicks(int val){SpinTicks = val;};
     public void setNeuteredSpinTicks(int val){neuteredSpinTicks = val;}
@@ -115,8 +120,8 @@ public class SeperatedArmEntity extends StandEntity {
 
     public void jump(Vec3 jumpT0Pos){
         Vec3 location = new Vec3(this.getX(),this.getY(),this.getZ());
-        if (((StandUser) this.getUser()).roundabout$getStandPowers() instanceof PowersGreenDay PGD) {
-            ((ServerLevel) this.level()).sendParticles(ColorParticleOptions.fromPackedColor(ModParticles.MOLD_DUST, PGD.getMoldDustParticleColor()), location.x,
+        if (((StandUser) this.getUser()).roundabout$getStandPowers() instanceof PowersGreenDay PGD && this.level() instanceof ServerLevel SL) {
+            SL.sendParticles(ColorParticleOptions.fromPackedColor(ModParticles.MOLD_DUST, PGD.getMoldDustParticleColor()), location.x,
                     location.y, location.z,
                     24,
                     0.005, 0.005, 0.005,
@@ -145,8 +150,8 @@ public class SeperatedArmEntity extends StandEntity {
 
     public void jump2(Vec3 jumpT0Pos){
         Vec3 location = new Vec3(this.getX(),this.getY(),this.getZ());
-        if (((StandUser) this.getUser()).roundabout$getStandPowers() instanceof PowersGreenDay PGD) {
-            ((ServerLevel) this.level()).sendParticles(ColorParticleOptions.fromPackedColor(ModParticles.MOLD_DUST, PGD.getMoldDustParticleColor()), location.x,
+        if (((StandUser) this.getUser()).roundabout$getStandPowers() instanceof PowersGreenDay PGD && this.level() instanceof ServerLevel SL) {
+            SL.sendParticles(ColorParticleOptions.fromPackedColor(ModParticles.MOLD_DUST, PGD.getMoldDustParticleColor()), location.x,
                     location.y, location.z,
                     24,
                     0.005, 0.005, 0.005,
@@ -240,8 +245,20 @@ public class SeperatedArmEntity extends StandEntity {
             return true;
         }else {
             BlockPos $$0 = this.blockPosition();
-            return this.level().isRainingAt($$0)
-                    || this.level().isRainingAt(BlockPos.containing((double) $$0.getX(), this.getBoundingBox().maxY, (double) $$0.getZ()));
+            return this.isRainingOrSnowingAt($$0) || this.isRainingOrSnowingAt($$0.west()) || this.isRainingOrSnowingAt($$0.east()) || this.isRainingOrSnowingAt($$0.north()) || this.isRainingOrSnowingAt($$0.south())
+                    || this.isRainingOrSnowingAt(BlockPos.containing((double) $$0.getX(), this.getBoundingBox().maxY, (double) $$0.getZ()));
+        }
+    }
+    private boolean isRainingOrSnowingAt(BlockPos $$0) {
+        if (!this.level().isRaining()) {
+            return false;
+        } else if (!this.level().canSeeSky($$0)) {
+            return false;
+        } else if (this.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, $$0).getY() > $$0.getY()) {
+            return false;
+        } else {
+            Biome biome = this.level().getBiome($$0).value();
+            return biome.getPrecipitationAt($$0) == Biome.Precipitation.RAIN || biome.getPrecipitationAt($$0) == Biome.Precipitation.SNOW;
         }
     }
 
@@ -282,7 +299,7 @@ public class SeperatedArmEntity extends StandEntity {
                             grabbedEntity = null;
                         }
                         if (isInRain() && grabbedEntity != null && grabbedEntity instanceof LivingEntity) {
-                            this.setPos(rayCastFromGrabbedEntity(0.5).subtract(0, 0.35, 0));
+                            this.setPos(rayCastFromGrabbedEntity(0.5).subtract(0, 0.5, 0));
                             this.lookAt(EntityAnchorArgument.Anchor.EYES, grabbedEntity.getEyePosition());
 
                             if (chokeTimer == 0) {
@@ -291,7 +308,7 @@ public class SeperatedArmEntity extends StandEntity {
                             } else {
                                 chokeTimer--;
                             }
-                            ((LivingEntity) grabbedEntity).addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 2), grabbedEntity);
+                            ((LivingEntity) grabbedEntity).addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 1), grabbedEntity);
                         } else {
                             grabbedEntity = null;
                         }
@@ -424,12 +441,14 @@ public class SeperatedArmEntity extends StandEntity {
 
                                     this.setDeltaMovement(0, 0, 0);
 
-
-                                        if (!((Player) user).isCreative()) {
-                                            if (!(this.getMainHandItem().getItem() instanceof FleshBucketItem)) {
-                                                this.getMainHandItem().hurt(1, this.level().getRandom(), null);
-                                            }
+                                    if (!(user instanceof Player PE && PE.isCreative())) {
+                                        if (user instanceof ServerPlayer SP) {
+                                            this.getMainHandItem().hurt(1, this.level().getRandom(), SP);
                                         }
+                                        else {
+                                            this.getMainHandItem().hurt(1, this.level().getRandom(), null);
+                                        }
+                                    }
 
                                     Can_activate = false;
                                 }
@@ -442,12 +461,14 @@ public class SeperatedArmEntity extends StandEntity {
                                     Block.dropResources(bstate, this.level(), targetpos, blockEnt, this, this.getMainHandItem());
                                     this.setDeltaMovement(0, 0, 0);
                                     level.destroyBlock(targetpos, false);
-
-                                        if (!((Player) user).isCreative()) {
-                                            if (!(this.getMainHandItem().getItem() instanceof FleshBucketItem)) {
-                                                this.getMainHandItem().hurt(1, this.level().getRandom(), null);
-                                            }
+                                    if (!(user instanceof Player PE && PE.isCreative())) {
+                                        if (user instanceof ServerPlayer SP) {
+                                            this.getMainHandItem().hurt(1, this.level().getRandom(), SP);
                                         }
+                                        else {
+                                            this.getMainHandItem().hurt(1, this.level().getRandom(), null);
+                                        }
+                                    }
 
                                     Can_activate = false;
                                 }
@@ -460,12 +481,14 @@ public class SeperatedArmEntity extends StandEntity {
                                     Block.dropResources(bstate, this.level(), targetpos, blockEnt, this, this.getMainHandItem());
                                     level.destroyBlock(targetpos, false);
                                     this.setDeltaMovement(0, 0, 0);
-
-                                        if (!((Player) user).isCreative()) {
-                                            if (!(this.getMainHandItem().getItem() instanceof FleshBucketItem)) {
-                                                this.getMainHandItem().hurt(1, this.level().getRandom(), null);
-                                            }
+                                    if (!(user instanceof Player PE && PE.isCreative())) {
+                                        if (user instanceof ServerPlayer SP) {
+                                            this.getMainHandItem().hurt(1, this.level().getRandom(), SP);
                                         }
+                                        else {
+                                            this.getMainHandItem().hurt(1, this.level().getRandom(), null);
+                                        }
+                                    }
 
                                     Can_activate = false;
                                 }
@@ -473,7 +496,7 @@ public class SeperatedArmEntity extends StandEntity {
                             }
                         }
 
-                        Can_activate_special = false;
+
                     }doAttack();
                 }
                 attractMobs();
@@ -555,11 +578,16 @@ public class SeperatedArmEntity extends StandEntity {
     }
 
     public void doSpin(){
+        if(neuteredSpinTicks == 0){
+            this.level().playSound(null,this.blockPosition(), ModSounds.GREEN_DAY_ARM_SPIN_EVENT, SoundSource.PLAYERS, 1.0F, 2.0F);
+            neuteredSpinTicks --;
+        }
 
         if(SpinTicks > 0){
-            this.setYRot(this.getYRot() + 25);
-            this.setYHeadRot(this.getYHeadRot() + 45);
-            if(neuteredSpinTicks == 0) {
+
+            if(!(neuteredSpinTicks >= 0)) {
+                this.setYRot(this.getYRot() + 25);
+                this.setYHeadRot(this.getYHeadRot() + 45);
                 if (IsArmContactingBlock() != null) {
                     if (level().getBlockState(IsArmContactingBlock()).getBlock() instanceof LeverBlock) {
                         ((LeverBlock) level().getBlockState(IsArmContactingBlock()).getBlock()).pull(level().getBlockState(IsArmContactingBlock()), this.level(), IsArmContactingBlock());
@@ -613,6 +641,7 @@ public class SeperatedArmEntity extends StandEntity {
                                 3);
                     }
                     if (!level().isClientSide()) {
+                        User.resetFallDistance();
                         User.teleportTo(this.getX(), this.getY(), this.getZ());
                         level().playSound(null, this.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.0F, 1.0F);
                         level().playSound(null, this.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.0F);
@@ -627,6 +656,7 @@ public class SeperatedArmEntity extends StandEntity {
         }else{
             hasUsedItem = false;
             this.getHeldItem();
+            Can_activate_special = false;
         }
     }
 
@@ -706,6 +736,9 @@ public class SeperatedArmEntity extends StandEntity {
             if(entity instanceof EndCrystal){
                 ((EndCrystal)entity).hurt(ModDamageTypes.of(level(), DamageTypes.PLAYER_ATTACK, this.getUser(), user), 1);
             }
+            if (PowerTypes.isInADifferentExistence(this,entity)){
+                continue;
+            }
 
             if ((entity instanceof LivingEntity) && !((entity.equals(this) || entity.equals(user)) || entity instanceof StandEntity || entity instanceof ItemEntity)) {
                 if (!(SpinTicks > 0)) {
@@ -714,23 +747,41 @@ public class SeperatedArmEntity extends StandEntity {
                     }
                 }
                 if ( SpinTicks > 0) {
-                    if (Math.abs(this.getY()-(entity.getOnPos().getY())) < 2 ) {
-                        entity.addDeltaMovement(new Vec3(0, 0.17, 0));
-                        ((ServerLevel) this.level()).sendParticles(ParticleTypes.CRIT, this.getX(),
-                                this.getY(), this.getZ(),
-                                16,
-                                0.85, 0, 0.85,
-                                0.1);
+                    if(!(neuteredSpinTicks > 0)) {
+                        if (((StandUser) this.getUser()).roundabout$getStandPowers() instanceof PowersGreenDay PGD)
+                            if (this.getMainHandItem().isEmpty()) {
+                                MainUtil.takeUnresistableKnockbackWithY2(entity, 0, 1.0, 0);
+
+                                double diameter = 0.6d;
+                                //ColorParticleOptions.fromPackedColor(ModParticles.MOLD_DUST, PGD.getMoldDustParticleColor())
+                                for (int i = 0; i < 11; i = i + 1) {
+                                    double xspawn = this.getX() + (diameter * Math.sin(i * 4));
+                                    double yspawn = this.getY() + 0.2;
+                                    double zspawn = this.getZ() + (diameter * Math.cos(i * 4));
+                                    ((ServerLevel) this.level()).sendParticles(new DustParticleOptions(PGD.getFloatDustParticleColor(), 2F),
+                                            xspawn,
+                                            yspawn,
+                                            zspawn,
+                                            0, (this.getX() - xspawn) * 0.4, 0, (this.getZ() - zspawn) * 0.4, 0);
+                                }
+                            }
                     }
                 }
 
                 if(SpinTicks == 0) {
-                    if (this.getMainHandItem().isDamageableItem()) {
-                        if(!((Player)user).isCreative()) {
-                            if(!(this.getMainHandItem().getItem() instanceof FleshBucketItem)) {
-                                this.getMainHandItem().hurt(1, this.level().getRandom(), null);
-                            }
+                    if (this.getMainHandItem().isDamageableItem() && !(user instanceof Player PE && PE.isCreative())) {
+                        if (user instanceof ServerPlayer SP) {
+                            this.getMainHandItem().hurt(1, this.level().getRandom(), SP);
                         }
+                        else {
+                            this.getMainHandItem().hurt(1, this.level().getRandom(), null);
+                        }
+                    }
+                }
+
+                if(item instanceof ScissorItem){
+                    if (MainUtil.getMobBleed(entity)) {
+                        MainUtil.makeBleed(entity, 0, 400, getUser());
                     }
                 }
 
@@ -805,13 +856,15 @@ public class SeperatedArmEntity extends StandEntity {
                     }
                 } else {
                     if(entity instanceof LivingEntity LE) {
-                        if (breakShield && ((StandUser) LE).roundabout$getStandPowers().interceptGuard()
-                                && LE.isBlocking() && !((StandUser) LE).roundabout$isGuarding()) {
-                            knockShield2(entity, 60);
-                        } else {
-                            knockShield2(entity, 40);
+                        if (!((((StandUser) this.getUser()).roundabout$getStandPowers() instanceof PowersCatchTheRainbow))) {
+                            if (breakShield && ((StandUser) LE).roundabout$getStandPowers().interceptGuard()
+                                    && LE.isBlocking() && !((StandUser) LE).roundabout$isGuarding()) {
+                                knockShield2(entity, 60);
+                            } else {
+                                knockShield2(entity, 40);
+                            }
                         }
-                        if (!((StandUser) LE).roundabout$isGuarding() || LE.isBlocking()) {
+                        if (!((StandUser) LE).roundabout$isGuarding() && !LE.isBlocking()) {
                             Can_activate = false;
                             this.setDeltaMovement(0, 0, 0);
                             Vec3 location = new Vec3(this.getX(), this.getY(), this.getZ());
@@ -821,8 +874,8 @@ public class SeperatedArmEntity extends StandEntity {
                                     0.45, 0.45, 0.45,
                                     0.1);
                             if (entity instanceof Player) {
-                                entity.hurt(ModDamageTypes.of(level(), DamageTypes.PLAYER_ATTACK, this.getUser(), user), (Double.valueOf(this.getAttributeValue(Attributes.ATTACK_DAMAGE)).floatValue()) * 0.5f);
-                                entity.hurt(ModDamageTypes.of(level(), ModDamageTypes.ARMTHROW, this.getUser(), user), 1.5f);
+                                entity.hurt(ModDamageTypes.of(level(), DamageTypes.PLAYER_ATTACK, this.getUser(), user), (Double.valueOf(this.getAttributeValue(Attributes.ATTACK_DAMAGE)).floatValue()) * 1f);
+                                entity.hurt(ModDamageTypes.of(level(), ModDamageTypes.ARMTHROW, this.getUser(), user), 1.0f);
                             } else {
                                 entity.hurt(ModDamageTypes.of(level(), DamageTypes.PLAYER_ATTACK, this.getUser(), user), (Double.valueOf(this.getAttributeValue(Attributes.ATTACK_DAMAGE)).floatValue()) * 1f);
                             }
@@ -835,6 +888,9 @@ public class SeperatedArmEntity extends StandEntity {
                                     this.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
                                 }
                             }
+                        } else if ((((StandUser) this.getUser()).roundabout$getStandPowers() instanceof PowersCatchTheRainbow)) {
+                            Can_activate = false;
+                            this.setDeltaMovement(0, 0, 0);
                         }
                     } else {
                         entity.hurt(ModDamageTypes.of(level(), DamageTypes.PLAYER_ATTACK, this.getUser(), user), (Double.valueOf(this.getAttributeValue(Attributes.ATTACK_DAMAGE)).floatValue()) * 1f);

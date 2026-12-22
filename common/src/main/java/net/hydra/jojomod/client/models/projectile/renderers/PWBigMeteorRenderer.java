@@ -55,8 +55,19 @@ public class PWBigMeteorRenderer extends EntityRenderer<PWBigMeteorEntity> {
         poseStack.mulPose(Axis.YP.rotationDegrees(yaw));
         poseStack.mulPose(Axis.XP.rotationDegrees(pitch));
 
-        float scale = entity.getMeteorScale();
-        float finalScale = 3.5f * scale;
+        this.model.setLayerRotation((float) Math.toRadians(90.0F), 0.0F, -2.5F, 0.0F);
+
+        float rsize = 100;
+        if(entity.getShouldShrink()){
+            if (entity.getRenderSize() > 0) {
+                entity.setRenderSize(Math.max((float) (entity.getLastRenderSize() - (partialTick)), 0));
+            }
+        } else {
+            if (entity.getRenderSize() < 100) {
+                entity.setRenderSize(Math.min((float) (entity.getLastRenderSize() + (partialTick)), rsize));
+            }
+        }
+        float finalScale = 3.5f * (entity.getRenderSize() / 100);
         poseStack.scale(finalScale, finalScale, finalScale);
 
         ResourceLocation texture = getTextureLocation(entity);
@@ -77,14 +88,15 @@ public class PWBigMeteorRenderer extends EntityRenderer<PWBigMeteorEntity> {
             new ResourceLocation(Roundabout.MOD_ID, "textures/entity/projectile/pw_big_meteor_cosmic.png");
     public static final ResourceLocation PW_BIG_METEOR_GRAPE_TEXTURE =
             new ResourceLocation(Roundabout.MOD_ID, "textures/entity/projectile/pw_big_meteor_grape.png");
+    public static final ResourceLocation PW_BIG_STAR_TEXTURE =
+            new ResourceLocation(Roundabout.MOD_ID, "textures/entity/projectile/pw_big_star.png");
 
 
 
     @Override
     public ResourceLocation getTextureLocation(PWBigMeteorEntity entity) {
         LivingEntity user = entity.getUser();
-        if (user != null && ((StandUser) user).roundabout$getStandPowers() instanceof PowersPlanetWaves PPW) {
-            byte sft = PPW.getFireballColor();
+            byte sft = entity.getSkin();
             if (sft == 3) {
                 //return PW_METEOR_BLUE_TEXTURE;
             } else if (sft == 4) {
@@ -97,8 +109,9 @@ public class PWBigMeteorRenderer extends EntityRenderer<PWBigMeteorEntity> {
                 return PW_BIG_METEOR_COSMIC_TEXTURE;
             } else if (sft == 8) {
                 return PW_BIG_METEOR_GRAPE_TEXTURE;
+            } else if (sft == 10){
+                return PW_BIG_STAR_TEXTURE;
             }
-        }
         return PW_BIG_METEOR_TEXTURE;
     }
 }

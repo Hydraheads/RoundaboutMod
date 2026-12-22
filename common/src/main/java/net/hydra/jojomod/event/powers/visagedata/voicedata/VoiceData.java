@@ -102,6 +102,10 @@ public class VoiceData {
         challengeCooldown = ticksLasting+2400;
         this.self.level().playSound(null, this.self, se, this.self.getSoundSource(), 2F, 1F);
     }
+    // use for voicelines that nobody else should here, i.e. Diavolo saying "epitaph"
+    // there used to be a method here for client voices, but the client doesn't store the voice data,
+    // so instead look at PowersKingCrimson and copy how it handles voicelines via s2c sound packets
+
 
     public void challengeId(int tickCount, int challengeID){
         challengeNumber = challengeID;

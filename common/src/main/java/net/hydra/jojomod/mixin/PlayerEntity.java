@@ -9,6 +9,7 @@ import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.block.StoneMaskBlock;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
+import net.hydra.jojomod.client.GERNetherIllusionHelper;
 import net.hydra.jojomod.entity.SilverChariotMountEntity;
 import net.hydra.jojomod.entity.pathfinding.AnubisPossessorEntity;
 import net.hydra.jojomod.entity.stand.BlackSabbathEntity;
@@ -17,15 +18,14 @@ import net.hydra.jojomod.entity.stand.SilverChariotEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModParticles;
+import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.VampireData;
 import net.hydra.jojomod.event.index.*;
-import net.hydra.jojomod.event.powers.ModDamageTypes;
-import net.hydra.jojomod.event.powers.StandPowers;
-import net.hydra.jojomod.event.powers.StandUser;
-import net.hydra.jojomod.event.powers.TimeStop;
+import net.hydra.jojomod.event.powers.*;
 import net.hydra.jojomod.fates.powers.ZombieFate;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.powers.GeneralPowers;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.event.powers.visagedata.voicedata.VoiceData;
 import net.hydra.jojomod.sound.ModSounds;
@@ -33,11 +33,16 @@ import net.hydra.jojomod.util.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Rotations;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -170,6 +175,33 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
     private static final EntityDataAccessor<Rotations> ROUNDABOUT$HAIR_COLOR = SynchedEntityData.defineId(Player.class,
             EntityDataSerializers.ROTATIONS);
 
+    // In your Player mixin
+    @Unique
+    private int roundabout$gerDeathLoops = 0;
+
+    @Unique
+    private ListTag roundabout$gerSavedInventory = null;
+
+    @Override
+    public int rdbt$getGerDeathLoops() {
+        return this.roundabout$gerDeathLoops;
+    }
+
+    @Override
+    public void rdbt$setGerDeathLoops(int loops) {
+        this.roundabout$gerDeathLoops = loops;
+    }
+
+    @Override
+    public ListTag rdbt$getGerSavedInventory() {
+        return this.roundabout$gerSavedInventory;
+    }
+
+    @Override
+    public void rdbt$setGerSavedInventory(ListTag inv) {
+        this.roundabout$gerSavedInventory = inv;
+    }
+
     @Unique
     public Deque<Vec3> rdbt$movementHistory = new ArrayDeque<>();
 
@@ -274,6 +306,20 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
         ((StandUser)this).roundabout$getStandPowers().onSpinAttackStart();
     }
 
+
+    @Inject(
+            method = "getDimensions(Lnet/minecraft/world/entity/Pose;)Lnet/minecraft/world/entity/EntityDimensions;",
+            at = @At("HEAD"),
+            cancellable = true, require = 0
+    )
+    public EntityDimensions rdbt$getDimensions(Pose pose, CallbackInfoReturnable<EntityDimensions> cir){
+        if (((StandUser)this).roundabout$getStandPowers() != null && ((StandUser)this).roundabout$getStandPowers().changingEntityDimensions(pose)) {
+            EntityDimensions dimen = ((StandUser)this).roundabout$getStandPowers().getEntityDimensions(pose);
+            if (dimen != null) { cir.setReturnValue(dimen); }
+        }
+
+        return null;
+    }
 
     //0.00392156862
     @Unique
@@ -627,9 +673,11 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
         return ((Player) (Object) this).getEntityData().get(ROUNDABOUT$POS_2);
     }
     public void roundabout$SetPoseEmote(byte Pos){
-                byte posEmote = ((Player) (Object) this).getEntityData().get(ROUNDABOUT$POSE_EMOTE);
-        ((Player) (Object) this).getEntityData().set(ROUNDABOUT$POSE_EMOTE, Pos);
-        ((StandUser)this).roundabout$getStandPowers().onPoseEmoteSwitch(posEmote,Pos);
+        byte posEmote = ((Player) (Object) this).getEntityData().get(ROUNDABOUT$POSE_EMOTE);
+        if (((StandUser)this).roundabout$getStandPowers().canHitPose(posEmote, Pos)) {
+            ((Player) (Object) this).getEntityData().set(ROUNDABOUT$POSE_EMOTE, Pos);
+            ((StandUser) this).roundabout$getStandPowers().onPoseEmoteSwitch(posEmote, Pos);
+        }
     }
     public byte roundabout$GetPoseEmote(){
         return ((Player) (Object) this).getEntityData().get(ROUNDABOUT$POSE_EMOTE);
@@ -1213,7 +1261,8 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
             }
         }
         if (this.getVehicle() != null && this.getVehicle() instanceof SilverChariotMountEntity scme) {
-            // cir.setReturnValue(false);
+            this.setShiftKeyDown(false);
+            cir.setReturnValue(false);
         }
     }
     @Inject(method = "rideTick", at = @At(value = "HEAD"), cancellable = true)
@@ -1244,7 +1293,7 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
                 }
             }
         } else if (this.getVehicle() != null && this.getVehicle() instanceof SilverChariotMountEntity scme) {
-            // this.setShiftKeyDown(false);
+            this.setShiftKeyDown(false);
             // ci.cancel();
         }
     }
@@ -1354,6 +1403,8 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
     }
     @Unique
     public VampireData rdbt$vampireData = new VampireData(level());
+    @Unique
+    public SpinData rdbt$spinData = new SpinData(level());
 
     @ModifyVariable(method = "addAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V", at = @At(value = "TAIL"),
             ordinal = 0, argsOnly = true)
@@ -1424,6 +1475,25 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
             vampire.putByte("freezeLevel", rdbt$vampireData.freezeLevel);
             $$0.put("roundaboutVampire", vampire);
         }
+        CompoundTag spin = $$0.getCompound("roundaboutSpin");
+        spin.putInt("spinLearningStage", rdbt$spinData.spinLearningStage);
+        spin.putInt("uniqueItemsThrown", rdbt$spinData.uniqueItemsThrown);
+        spin.putInt("uniqueItemsNeeded", rdbt$spinData.uniqueItemsNeeded);
+        spin.putInt("doctorExp", rdbt$spinData.doctorExp);
+        spin.putByte("doctorLevel", rdbt$spinData.doctorLevel);
+        spin.putInt("technicianEXP", rdbt$spinData.technicianEXP);
+        spin.putByte("technicianLevel", rdbt$spinData.technicianLevel);
+        spin.putInt("knightExp", rdbt$spinData.knightExp);
+        spin.putByte("knightLevel", rdbt$spinData.knightLevel);
+        ListTag thrownItemsTag = new ListTag();
+        for (ResourceLocation id : rdbt$spinData.thrownUniqueItems) {
+            if (id != null) {
+                thrownItemsTag.add(StringTag.valueOf(id.toString()));
+            }
+        }
+        spin.put("thrownUniqueItems", thrownItemsTag);
+        spin.putByte("activePath", rdbt$spinData.activePath);
+        $$0.put("roundaboutSpin", spin);
 
         return $$0;
     }
@@ -1435,6 +1505,14 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
     @Override
     public void rdbt$setVampireData(VampireData vdata){
         rdbt$vampireData = vdata;
+    }
+        @Override
+    public SpinData rdbt$getSpinData() {
+        return rdbt$spinData;
+    }
+    @Override
+    public void rdbt$setSpinData(SpinData sdata) {
+        rdbt$spinData = sdata;
     }
     @Inject(method = "readAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V", at = @At(value = "TAIL"))
     public void roundabout$readAdditionalSaveData(CompoundTag $$0, CallbackInfo ci){
@@ -1580,6 +1658,47 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
             if (vampire.contains("freezeLevel")) {
                 rdbt$vampireData.freezeLevel = vampire.getByte("freezeLevel");
             }
+        }
+        CompoundTag spin = $$0.getCompound("roundaboutSpin");
+        if (spin.contains("spinLearningStage")) {
+            rdbt$spinData.spinLearningStage = spin.getInt("spinLearningStage");
+        }
+        if (spin.contains("uniqueItemsThrown")) {
+            rdbt$spinData.uniqueItemsThrown = spin.getInt("uniqueItemsThrown");
+        }
+        if (spin.contains("uniqueItemsNeeded")) {
+            rdbt$spinData.uniqueItemsNeeded = spin.getInt("uniqueItemsNeeded");
+        }
+        if (spin.contains("doctorExp")) {
+            rdbt$spinData.doctorExp = spin.getInt("doctorExp");
+        }
+        if (spin.contains("doctorLevel")) {
+            rdbt$spinData.doctorLevel = spin.getByte("doctorLevel");
+        }
+        if (spin.contains("technicianEXP")) {
+            rdbt$spinData.technicianEXP = spin.getInt("technicianEXP");
+        }
+        if (spin.contains("technicianLevel")) {
+            rdbt$spinData.technicianLevel = spin.getByte("technicianLevel");
+        }
+        if (spin.contains("knightExp")) {
+            rdbt$spinData.knightExp = spin.getInt("knightExp");
+        }
+        if (spin.contains("knightLevel")) {
+            rdbt$spinData.knightLevel = spin.getByte("knightLevel");
+        }
+        if (spin.contains("thrownUniqueItems", Tag.TAG_LIST)) {
+            rdbt$spinData.thrownUniqueItems.clear();
+            ListTag thrownItemsTag = spin.getList("thrownUniqueItems", Tag.TAG_STRING);
+            for (int i = 0; i < thrownItemsTag.size(); i++) {
+                ResourceLocation id = ResourceLocation.tryParse(thrownItemsTag.getString(i));
+                if (id != null) {
+                    rdbt$spinData.thrownUniqueItems.add(id);
+                }
+            }
+        }
+        if (spin.contains("activePath")) {
+            rdbt$spinData.activePath = spin.getByte("activePath");
         }
 
         PowerTypes.initializeStandPower(this);
@@ -1778,7 +1897,11 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
                 mspeed= powers.getSwordMiningSpeed()/4;
             }
         } else {
-            mspeed= powers.getPickMiningSpeed()*3;
+            if ($$0.is(Blocks.NETHERRACK)){
+                mspeed= powers.getPickMiningSpeed();
+            } else {
+                mspeed= powers.getPickMiningSpeed()*3;
+            }
         }
 
         if (this.isEyeInFluid(FluidTags.WATER) && !EnchantmentHelper.hasAquaAffinity(this)) {
@@ -1897,6 +2020,9 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
 
         roundabout$tickStandOrStandless();
         if (this.level().isClientSide()) {
+            if (ClientUtil.isPlayer(this)) {
+                GERNetherIllusionHelper.update((Player) (Object) this);
+            }
             if (MainUtil.isHoldingBanner(this)){
                 if (rdbt$flagTicks < 5){
                     rdbt$flagTicks++;
@@ -1908,6 +2034,12 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
                 if (rdbt$getVampireData().vampireLevel == -1){
                     rdbt$getVampireData().vampireLevel = 0;
                     C2SPacketUtil.trySingleBytePacket(PacketDataIndex.QUERY_VAMPIRE_UPDATE);
+                }
+            }
+            if (((SpinUser) this).roundabout$hasSpin() && ClientUtil.isPlayer(this)) {
+                if (rdbt$getSpinData().spinLearningStage == -1) {
+                    rdbt$getSpinData().spinLearningStage = 0;
+                    C2SPacketUtil.trySingleBytePacket(PacketDataIndex.QUERY_SPIN_UPDATE);
                 }
             }
 
@@ -2166,6 +2298,19 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
         }
         if (!$$0.level().isClientSide()) {
             if (!this.isSpectator()) {
+        if (!this.isSpectator()) {
+            if ($$1 == InteractionHand.MAIN_HAND
+                    && $$0 instanceof Player targetPlayer
+                    && ((IPowersPlayer) this).rdbt$getPowers() instanceof SpinGeneralPowers spin
+                    && spin.inFlattenMode()
+                    && (targetPlayer.isShiftKeyDown() || targetPlayer.isCrouching())) {
+                if (!$$0.level().isClientSide()) {
+                    spin.flattenTarget(targetPlayer);
+                }
+                cir.setReturnValue(InteractionResult.sidedSuccess(this.level().isClientSide()));
+                return;
+            }
+            if (!$$0.level().isClientSide()) {
                 ItemStack $$2 = this.getItemInHand($$1);
                 if ($$0 instanceof LivingEntity LE && ((StandUser) LE).roundabout$isBubbleEncased()) {
                     if (!$$2.isEmpty() && ($$2.getItem() instanceof ShearsItem || $$2.getItem() instanceof ScissorItem)) {
@@ -2245,7 +2390,7 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
     @Unique
     private boolean roundabout$SilverChariotForceLeftArm() {
         StandUser SU = (StandUser) this;
-        if (SU.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.hasStandActive(this) && PSC.hasHandsOut() && SilverChariotEntity.isPart5Skin(SU.roundabout$getStandSkin())) {
+        if (SU.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.hasStandActive(this) && (PSC.hasHandsOut() || PSC.getArmSummonActive()) && SilverChariotEntity.isPart5Skin(SU.roundabout$getStandSkin())) {
             return true;
         }
         return false;

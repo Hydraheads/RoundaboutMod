@@ -155,6 +155,7 @@ public class ModBlocks {
     public static Block CULTIVATED_CHERRY_SAPLING;
     public static Block CULTIVATED_OAK_SAPLING;
     public static Block CULTIVATED_LOCACACA;
+    public static Block CULTIVATED_JUNGLE_SAPLING;
 
     public static Block STAND_FIRE;
     public static Block ORANGE_FIRE;
@@ -170,6 +171,7 @@ public class ModBlocks {
     public static Block OASIS_MUD_BLOCK;
 
     public static Block CLIMBING_WIRE;
+    public static Block WOOD_BRIDGE;
 
     public static Block FROZEN_DIRT;
     public static Block FROZEN_STONE;
@@ -212,9 +214,11 @@ public class ModBlocks {
 
     public static final WoodType GINKGO_WOOD_TYPE =
             AccessWoodType.roundabout$register(
-                    new WoodType("roundabout_ginkgo", BlockSetType.OAK)
+                    new WoodType("roundabout:ginkgo", BlockSetType.OAK)
             );
 
+    public static Block OZON_BABY;
+    public static BlockEntityType<OzonBabyBlockEntity> OZON_BABY_BLOCK_ENTITY;
     public static Block GINKGO_LOG;
     public static Block GINKGO_PLANKS;
     public static Block GINKGO_LEAVES;
@@ -237,6 +241,10 @@ public class ModBlocks {
     public static Block GINKGO_PRESSURE_PLATE;
     public static Block GINKGO_BUTTON;
     public static Block GINKGO_FALLEN_LEAVES;
+    public static Block DIVINATION_TABLE;
+    public static BlockEntityType<DivinationTableBlockEntity> DIVINATION_TABLE_BLOCK_ENTITY;
+    public static Block SUPERFLY_BLOCK;
+    public static BlockEntityType<SuperflyBlockEntity> SUPERFLY_BLOCK_ENTITY;
 
     public static Block GAMBLING_TABLE;
     public static final EnumProperty<GamblingTablePart> GAMBLING_TABLE_PART = EnumProperty.create("part", GamblingTablePart.class);
@@ -261,6 +269,7 @@ public class ModBlocks {
     public static BlockEntityType<ProtectionBlockEntity> PROTECTION_BLOCK_ENTITY;
     public static BlockEntityType<HallucinatoryAcidBlockEntity> HALLUCINATORY_ACID_BLOCK_ENTITY;
     public static BlockEntityType<HandBlockEntity> HAND_BLOCK_ENTITY;
+    public static BlockEntityType<WoodBridgeBlockEntity> WOOD_BRIDGE_BLOCK_ENTITY;
 
     //public static BlockEntityType<ChessBoardBlockEntity> CHESSBOARD_BLOCK_ENTITY;
 
@@ -281,15 +290,16 @@ public class ModBlocks {
                     .lightLevel((L) -> {
                         return 1;
                     }).
-                    randomTicks().friction(0.98F).strength(0.5F).forceSolidOff().sound(SoundType.GLASS).
-                    noCollission().noOcclusion().pushReaction(PushReaction.IGNORE));
+                    randomTicks().friction(0.98F).replaceable().strength(0.5F).forceSolidOff().sound(SoundType.GLASS).
+                    noCollission().noOcclusion().pushReaction(PushReaction.BLOCK)
+            );
     public static Block ICE_SPIKE_PROPERTIES =
             new IceSpikeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.ICE).friction(0.98F)
                     .lightLevel((L) -> {
                         return 1;
                     }).
                     randomTicks().friction(0.98F).strength(0.5F).forceSolidOff().sound(SoundType.GLASS).
-                    noCollission().noOcclusion().pushReaction(PushReaction.IGNORE));
+                    noCollission().noOcclusion().pushReaction(PushReaction.BLOCK));
 
     public static Block OASIS_MUD_BLOCK_PROPERTIES =
             new OasisMudBlock(BlockBehaviour.Properties.of()
@@ -1000,6 +1010,8 @@ public class ModBlocks {
 
     public static Block CLIMBING_WIRE_PROPERTIES = new ClimbingWireBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).
             strength(1F).sound(SoundType.METAL).noOcclusion());
+    public static Block WOOD_BRIDGE_PROPERTIES = new WoodBridgeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(1.0F).
+            sound(SoundType.WOOD).noOcclusion().ignitedByLava().pushReaction(PushReaction.DESTROY).noLootTable());
     public static Block FROZEN_DIRT_PROPERTIES = new FrozenBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).
             strength(0.2F).sound(SoundType.GLASS).friction(0.98F)
             ,() -> Blocks.DIRT);
@@ -1112,7 +1124,13 @@ public class ModBlocks {
                     .noOcclusion()
                     .ignitedByLava()
     );
-
+    public static final Block OZON_BABY_PROPERTIES =
+            new OzonBabyBlock(
+                    BlockBehaviour.Properties.of()
+                            .strength(1.5F)
+                            .sound(SoundType.WOOD)
+                            .noOcclusion()
+            );
     public static Block GINKGO_LOG_PROPERTIES = new RotatedPillarBlock(
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD)
@@ -1195,6 +1213,7 @@ public class ModBlocks {
                     .mapColor(MapColor.WOOD)
                     .strength(1.0F)
                     .noOcclusion()
+                    .noCollission()
                     .ignitedByLava(),
             GINKGO_WOOD_TYPE
     );
@@ -1204,6 +1223,7 @@ public class ModBlocks {
                     .mapColor(MapColor.WOOD)
                     .strength(1.0F)
                     .noOcclusion()
+                    .noCollission()
                     .ignitedByLava(),
             GINKGO_WOOD_TYPE
     );
@@ -1213,6 +1233,7 @@ public class ModBlocks {
                     .mapColor(MapColor.WOOD)
                     .strength(1.0F)
                     .noOcclusion()
+                    .noCollission()
                     .sound(SoundType.HANGING_SIGN)
                     .ignitedByLava(),
             GINKGO_WOOD_TYPE
@@ -1302,6 +1323,25 @@ public class ModBlocks {
             30,
             true
     );
+    //
+    public static Block DIVINATION_TABLE_PROPERTIES = new DivinationTableBlock(
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .instrument(NoteBlockInstrument.BASS)
+                    .strength(2.0F)
+                    .sound(SoundType.WOOD)
+                    .noOcclusion()
+                    .ignitedByLava()
+    );
+
+    public static Block SUPERFLY_BLOCK_PROPERTIES = new SuperflyBlock(
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(2.0F)
+                    .sound(SoundType.STONE)
+                    .noOcclusion()
+    );
+
     public static List<String> dontGenState = new ArrayList<String>();
     public static List<String> blockBlacklist = Arrays.asList(
             "soul_fire", "air", "allium", "lava_cauldron", "end_gateway", "cave_air", "void_air", "infested_stone",

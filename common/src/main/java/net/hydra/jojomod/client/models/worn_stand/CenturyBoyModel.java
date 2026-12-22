@@ -58,7 +58,7 @@ public class CenturyBoyModel extends PsuedoHierarchicalModel {
 
 		PartDefinition stand = partdefinition.addOrReplaceChild("stand", CubeListBuilder.create(), PartPose.offset(0.0F, -1.0F, 8.4F));
 
-		PartDefinition head = stand.addOrReplaceChild("head", CubeListBuilder.create().texOffs(32, 31).addBox(-4.0F, -7.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(0.55F)), PartPose.offset(0.0F, 0.0F, -8.4F));
+		PartDefinition head = stand.addOrReplaceChild("head", CubeListBuilder.create().texOffs(32, 31).addBox(-4.0F, -7.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(0.63F)), PartPose.offset(0.0F, 0.0F, -8.4F));
 
 		PartDefinition RightAntennaExtra_r1 = head.addOrReplaceChild("RightAntennaExtra_r1", CubeListBuilder.create().texOffs(72, 6).addBox(0.0F, -10.0F, -7.0F, 0.0F, 17.0F, 14.0F, new CubeDeformation(0F)), PartPose.offsetAndRotation(-3.0F, -8.0F, -1.0F, 0.0F, 1.5708F, -0.0873F));
 
@@ -152,6 +152,8 @@ public class CenturyBoyModel extends PsuedoHierarchicalModel {
 			"textures/stand/20_centuryboy/wandering.png");
 	public static ResourceLocation parasite = new ResourceLocation(Roundabout.MOD_ID,
 			"textures/stand/20_centuryboy/parasite.png");
+	public static ResourceLocation chorus = new ResourceLocation(Roundabout.MOD_ID,
+			"textures/stand/20_centuryboy/chorus.png");
 
 	public static ResourceLocation parasite_overlay = new ResourceLocation(Roundabout.MOD_ID,
 			"textures/stand/20_centuryboy/parasite_overlay.png");
@@ -181,6 +183,7 @@ public class CenturyBoyModel extends PsuedoHierarchicalModel {
 			case Powers20thCenturyBoy.GHOST -> {return  ghost;}
 			case Powers20thCenturyBoy.WANDERING -> {return  wandering;}
 			case Powers20thCenturyBoy.PARASITE -> {return  parasite;}
+			case Powers20thCenturyBoy.CHORUS -> {return  chorus;}
 			default -> {return manga;}
 		}
 	}

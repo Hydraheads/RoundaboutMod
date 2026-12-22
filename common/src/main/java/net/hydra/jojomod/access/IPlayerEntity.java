@@ -1,11 +1,13 @@
 package net.hydra.jojomod.access;
 
+import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.VampireData;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.visagedata.voicedata.VoiceData;
 import net.hydra.jojomod.powers.GeneralPowers;
 import net.hydra.jojomod.util.BlackSabbathPlayerInventory;
 import net.hydra.jojomod.util.PlayerMaskSlots;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.player.Inventory;
@@ -82,6 +84,8 @@ public interface IPlayerEntity {
 
     void rdbt$setVampireData(VampireData vdata);
     VampireData rdbt$getVampireData();
+    SpinData rdbt$getSpinData();
+    void rdbt$setSpinData(SpinData sdata);
     void roundabout$setShapeShiftExtraData(byte level);
     byte roundabout$getShapeShift();
     byte roundabout$getShapeShiftExtraData();
@@ -153,4 +157,9 @@ public interface IPlayerEntity {
     byte roundabout$getPurpleHazePods();
     void roundabout$setPurpleHazePods(byte pods);
 
+    int rdbt$getGerDeathLoops();
+    void rdbt$setGerDeathLoops(int loops);
+    // used to temp clear the inventory for things like keep inventory true
+    ListTag rdbt$getGerSavedInventory();
+    void rdbt$setGerSavedInventory(ListTag inv);
 }

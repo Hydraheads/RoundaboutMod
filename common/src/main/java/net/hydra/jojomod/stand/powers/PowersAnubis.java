@@ -19,6 +19,7 @@ import net.hydra.jojomod.entity.projectile.AnubisSlipstreamEntity;
 import net.hydra.jojomod.entity.projectile.ThrownAnubisEntity;
 import net.hydra.jojomod.entity.projectile.ThrownObjectEntity;
 import net.hydra.jojomod.entity.stand.AnubisEntity;
+import net.hydra.jojomod.entity.stand.ManhattanTransferEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.ModGamerules;
@@ -26,7 +27,7 @@ import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.*;
 import net.hydra.jojomod.item.AnubisItem;
-import net.hydra.jojomod.item.FirearmItem;
+
 import net.hydra.jojomod.item.MaxStandDiscItem;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.sound.ModSounds;
@@ -262,7 +263,8 @@ public class PowersAnubis extends NewDashPreset {
         return this.getActivePower() == PowerIndex.GUARD
                 || this.getActivePower() == PowersAnubis.CLEAVE
                 || this.getActivePower() == PowersAnubis.SPIN
-                || this.getActivePower() == PowersAnubis.FLURRY;
+                || this.getActivePower() == PowersAnubis.FLURRY
+                || (this.getActivePower() == PowerIndex.SNEAK_ATTACK && this.getAttackTimeDuring() < 7);
     }
     @Override
     public float inputSpeedModifiers(float basis) {
@@ -610,21 +612,14 @@ public class PowersAnubis extends NewDashPreset {
             }
             case PowerIndex.BARRAGE_2 -> BarrageSlash();
 
-            case PowerIndex.SNEAK_ATTACK_CHARGE -> {
-                this.attackTimeDuring = 0;
-                this.setActivePower(PowerIndex.SNEAK_ATTACK_CHARGE);
-                this.setAnimation(PowerIndex.SNEAK_ATTACK_CHARGE);
-            }
             case PowerIndex.SNEAK_ATTACK -> {
-                this.chargedFinal = this.attackTimeDuring;
-
-                this.setAttackTimeDuring(-10);
-                this.setAttackTime(0);
-                this.setAttackTimeMax((int) (30 + chargedFinal * 1.5));
-                this.setActivePowerPhase(this.getActivePowerPhaseMax());
-
-                this.setAnimation(PowerIndex.SNEAK_ATTACK);
+                uppercut = false;
                 this.setActivePower(PowerIndex.SNEAK_ATTACK);
+                this.setAttackTimeDuring(0);
+                this.setAttackTime(0);
+                this.setAttackTimeMax(30);
+                this.setActivePowerPhase((byte) (this.getActivePowerPhase()+1));
+                this.setAnimation(PowerIndex.SNEAK_ATTACK);
             }
 
             case PowerIndex.POWER_4_SNEAK -> {
@@ -634,13 +629,11 @@ public class PowersAnubis extends NewDashPreset {
                 this.setActivePower(PowerIndex.POWER_4_SNEAK);
             }
 
-            case PowersAnubis.CLEAVE -> setPowerVariant(PowersAnubis.CLEAVE,120);
-            case PowersAnubis.SPIN -> {
-                setPowerVariant(PowersAnubis.SPIN,160);
-            }
+            case PowersAnubis.CLEAVE -> setPowerVariant(PowersAnubis.CLEAVE,110);
+            case PowersAnubis.SPIN -> setPowerVariant(PowersAnubis.SPIN,200);
 
             case PowersAnubis.FLURRY -> {
-                setPowerVariant(PowersAnubis.FLURRY,140);
+                setPowerVariant(PowersAnubis.FLURRY,120);
                 this.setAttackTimeMax(50);
                 this.setActivePowerPhase(this.getActivePowerPhaseMax());
             }
@@ -699,7 +692,8 @@ public class PowersAnubis extends NewDashPreset {
 
     int fallTime = 0;
 
-    int pogoTime = 0;
+    private boolean uppercut = false;
+    private int pogoTime = 0;
     public boolean canPogo() {return pogoTime == 0;}
     public void enablePogo() {pogoTime = 0;}
     public void disablePogo() {pogoTime = -1;}
@@ -707,22 +701,28 @@ public class PowersAnubis extends NewDashPreset {
     int pogoCounter = 0;
     @Override
     public void tickPower() {
-
-       // Roundabout.LOGGER.info("CA: " + this.getActivePower() + " | " + this.getAttackTime() + " | "+ this.getAttackTimeDuring() + "/" + this.getAttackTimeMax() + " PHASE: " + this.getActivePowerPhase());
-
+        //Roundabout.LOGGER.info("CA: " + this.getActivePower() + " | " + this.getAttackTime() + " | "+ this.getAttackTimeDuring() + "/" + this.getAttackTimeMax() + " PHASE: " + this.getActivePowerPhase());
         StandUser SU = this.getStandUserSelf();
 
         if (SU.roundabout$isSealed()) {MemoryCancelClient();}
 
+        if (isPacketPlayer()) {
+            if (this.getActivePower() == PowerIndex.BARRAGE_CHARGE && this.getAttackTimeDuring() > this.getBarrageWindup()) {
+                tryPowerPackets(PowerIndex.BARRAGE);
+            }
+        }
 
         if (pogoTime > 0) {pogoTime -= 1;}
         if (this.getSelf().onGround() && this.isClient()) {
+            if (this.getActivePower() != PowerIndex.SNEAK_ATTACK) {
+                uppercut = true;
+            }
             if ((this.getActivePower() != PowersAnubis.POGO && this.getActivePower() != PowersAnubis.STAB) || this.attackTime <= getPogoDelay()) {
                 if (isPogoing()) {
                     this.setPowerNone();
                 }
                 if (pogoTime == -1) {
-                    setPogo(60);
+                    setPogo(80);
                 }
             }
         } else if (!canPogo()) {
@@ -959,16 +959,15 @@ public class PowersAnubis extends NewDashPreset {
                 case PowerIndex.BARRAGE_2 -> anim = leftArm ? AnubisAnimations.L_ShieldbreakHit : AnubisAnimations.ShieldbreakHit;
                 case PowerIndex.BARRAGE_CHARGE-> anim = leftArm ? AnubisAnimations.L_BarrageCharge : AnubisAnimations.BarrageCharge;
                 case PowerIndex.BARRAGE -> anim = leftArm ? AnubisAnimations.L_BarrageDash : AnubisAnimations.BarrageDash;
-                case PowerIndex.SNEAK_ATTACK_CHARGE -> anim = leftArm ? AnubisAnimations.L_UppercutCharge : AnubisAnimations.UppercutCharge;
                 case PowerIndex.SNEAK_ATTACK -> anim = leftArm ? AnubisAnimations.L_UppercutRelease : AnubisAnimations.UppercutRelease;
                 case PowerIndex.ATTACK -> {
-                    if (PA.activePowerPhase == 1) {
                         anim = leftArm ? AnubisAnimations.L_Attack : AnubisAnimations.Attack;
-                    }  else if (PA.activePowerPhase == 2) {
+                }
+                case PowerIndex.POWER_1_BLOCK -> {
                         anim = leftArm ? AnubisAnimations.L_Attack2 : AnubisAnimations.Attack2;
-                    } else {
+                }
+                case PowerIndex.POWER_2_BLOCK -> {
                         anim = leftArm ? AnubisAnimations.L_Attack3 : AnubisAnimations.Attack3;
-                    }
                 }
                 case PowersAnubis.CLEAVE -> anim = leftArm ? AnubisAnimations.L_Cleave : AnubisAnimations.Cleave;
                 case PowersAnubis.SPIN -> anim = leftArm ? AnubisAnimations.L_Spin : AnubisAnimations.Spin;
@@ -990,7 +989,6 @@ public class PowersAnubis extends NewDashPreset {
                 case PowerIndex.BARRAGE_CHARGE -> AnubisFirstPersonAnimations.BarrageCharge;
                 case PowerIndex.BARRAGE_CHARGE_2 -> AnubisFirstPersonAnimations.Shieldbreak;
                 case PowerIndex.BARRAGE_2 -> AnubisFirstPersonAnimations.ShieldbreakHit;
-                case PowerIndex.SNEAK_ATTACK_CHARGE -> AnubisFirstPersonAnimations.UppercutCharge;
                 case PowerIndex.SNEAK_ATTACK -> AnubisFirstPersonAnimations.UppercutRelease;
                 case PowersAnubis.POGO -> AnubisFirstPersonAnimations.Pogo;
                 case PowersAnubis.FLURRY -> AnubisFirstPersonAnimations.Flurry;
@@ -1005,13 +1003,13 @@ public class PowersAnubis extends NewDashPreset {
             if (anim == null) {
                 switch (SU.roundabout$getStandAnimation()) {
                     case PowerIndex.ATTACK -> {
-                        if (PA.activePowerPhase == 1) {
-                            anim = AnubisFirstPersonAnimations.Attack;
-                        } else if (PA.activePowerPhase == 2) {
-                            anim = AnubisFirstPersonAnimations.Attack2;
-                        } else if (PA.activePowerPhase == 3) {
-                            anim = AnubisFirstPersonAnimations.Attack3;
-                        }
+                        anim = AnubisFirstPersonAnimations.Attack;
+                    }
+                    case PowerIndex.POWER_1_BLOCK -> {
+                        anim = AnubisFirstPersonAnimations.Attack2;
+                    }
+                    case PowerIndex.POWER_2_BLOCK -> {
+                        anim = AnubisFirstPersonAnimations.Attack3;
                     }
                 }
             }
@@ -1075,39 +1073,32 @@ public class PowersAnubis extends NewDashPreset {
     @Override
     public boolean interceptAttack(){return true;}
     public static final int maxSuperHitTime = 25;
-    private int chargedFinal = 0;
     @Override
     public void buttonInputAttack(boolean keyIsDown, Options options) {
         if (this.getStandUserSelf().roundabout$isDazed()) {return;}
-        if ( (!keyIsDown || this.attackTimeDuring > maxSuperHitTime) && this.getActivePower() == PowerIndex.SNEAK_ATTACK_CHARGE) {
-            this.chargedFinal = this.attackTimeDuring;
-            tryPowerPackets(PowerIndex.SNEAK_ATTACK);
-        } else {
-            if (keyIsDown) {
-                if (pogoChecks() && !this.isBarrageCharging()) {
-                    if (this.isEmpowered()) {
-                        tryPowerPackets(PowersAnubis.STAB);
-                    } else {
-                        tryPowerPackets(PowersAnubis.POGO);
-                    }
-
+        if (keyIsDown) {
+            if (pogoChecks() && !this.isBarrageCharging()) {
+                if (this.isEmpowered()) {
+                    tryPowerPackets(PowersAnubis.STAB);
                 } else {
-                    if (isEmpowered()) {
-                        if (this.isHoldingSneak()) {
-                            tryPowerPackets(PowersAnubis.LAUNCH);
-                        } else {
-                            tryPowerPackets(PowersAnubis.CLEAVE);
-                        }
-                    } else if (this.canAttack()) {
-
-                        if (this.isHoldingSneak()) {
-                            tryPowerPackets(PowerIndex.SNEAK_ATTACK_CHARGE);
-                        } else {
-                            tryPowerPackets(PowerIndex.ATTACK);
-                        }
-                    }
-
+                    tryPowerPackets(PowersAnubis.POGO);
                 }
+
+            } else {
+                if (isEmpowered()) {
+                    if (this.isHoldingSneak()) {
+                        tryPowerPackets(PowersAnubis.LAUNCH);
+                    } else {
+                        tryPowerPackets(PowersAnubis.CLEAVE);
+                    }
+                } else if (this.canAttack()) {
+                    if (this.isHoldingSneak() && uppercut) {
+                        tryPowerPackets(PowerIndex.SNEAK_ATTACK);
+                    } else {
+                        tryPowerPackets(PowerIndex.ATTACK);
+                    }
+                }
+
             }
         }
     }
@@ -1120,7 +1111,7 @@ public class PowersAnubis extends NewDashPreset {
     public void tryBasicAttack(byte move) {
         this.activePowerPhase++;
         if (this.activePowerPhase == 3) {
-            this.attackTimeMax= ClientNetworking.getAppropriateConfig().generalStandSettings.finalStandPunchInStringCooldown-3;
+            this.attackTimeMax= ClientNetworking.getAppropriateConfig().generalStandSettings.finalStandPunchInStringCooldown;
         } else {
             this.attackTimeMax= ClientNetworking.getAppropriateConfig().generalStandSettings.standPunchCooldown;
         }
@@ -1128,7 +1119,13 @@ public class PowersAnubis extends NewDashPreset {
         this.attackTimeDuring = 0;
         this.setAttackTime(0);
 
-        this.setAnimation(move);
+        if (activePowerPhase == 1){
+            this.setAnimation(move);
+        } else if (activePowerPhase == 2){
+            this.setAnimation(PowerIndex.POWER_1_BLOCK);
+        } else {
+            this.setAnimation(PowerIndex.POWER_2_BLOCK);
+        }
         setActivePower(move);
     }
 
@@ -1177,22 +1174,24 @@ public class PowersAnubis extends NewDashPreset {
 
 
     public void updateUppercut() {
-        if (this.getAttackTimeDuring() < 5) {
-            removeBubble();
-            if (this.isPacketPlayer()) {
-                if (self.onGround()) {
-                    self.setDeltaMovement(self.getLookAngle().scale(0.4f));
-                } else {
-                    self.setDeltaMovement(self.getLookAngle().scale(0.3f));
+        if (this.getAttackTimeDuring() > 7) {
+            if (this.getAttackTimeDuring() < 11) {
+                removeBubble();
+                if (this.isPacketPlayer()) {
+                    if (self.onGround()) {
+                        self.setDeltaMovement(self.getLookAngle().scale(0.4f));
+                    } else {
+                        self.setDeltaMovement(self.getLookAngle().scale(0.3f));
+                    }
                 }
+                Entity TE2 = getTargetEntity(self, 1.7F, 40);
+                if (TE2 != null) {
+                    this.uppercutAttack();
+                }
+            } else {
+                this.playMissSound(this.getSelf().level());
+                this.setPowerNone();
             }
-            Entity TE2 = getTargetEntity(self, 1.4F, 40);
-            if (TE2 != null) {
-                this.uppercutAttack();
-            }
-        } else {
-            this.playMissSound(this.getSelf().level());
-            this.setPowerNone();
         }
     }
 
@@ -1212,6 +1211,7 @@ public class PowersAnubis extends NewDashPreset {
                 uppercutHit(e);
             }
         }
+        this.uppercut = false;
 
         if (!isClient()) {
             if (!entities.isEmpty()) {
@@ -1247,7 +1247,7 @@ public class PowersAnubis extends NewDashPreset {
                 this.attackTimeDuring = -10;
                 if (!entities.isEmpty()){
                     for (Entity entity : entities) {
-                        if (!(entity instanceof StandEntity SE && !SE.isAttackable())) {
+                        if (!(entity instanceof StandEntity SE && !SE.isAttackable()) || entity instanceof ManhattanTransferEntity) {
                             C2SPacketUtil.standPunchPacket(entity.getId(),this.getActivePowerPhase());
                         }
                     }
@@ -1259,7 +1259,7 @@ public class PowersAnubis extends NewDashPreset {
             /*Caps how far out the punch goes*/
             if (!entities.isEmpty()){
                 for (Entity entity : entities) {
-                    if (!(entity instanceof StandEntity SE && !SE.isAttackable())) {
+                    if (!(entity instanceof StandEntity SE && !SE.isAttackable()) || entity instanceof ManhattanTransferEntity) {
                         punchImpact(entity);
                     }
                 }
@@ -1792,12 +1792,11 @@ public class PowersAnubis extends NewDashPreset {
         if (this.getAttackTimeDuring() > 3) {
             super.setPowerNone();
             this.setAttackTime(0);
-            this.setAttackTimeMax(22);
+            this.setAttackTimeMax(40);
             this.setActivePowerPhase(this.getActivePowerPhaseMax());
             removeBubble();
 
             boolean hit = !this.getLaunchHitbox().isEmpty();
-            boolean launched = false;
             if (this.getSelf() instanceof Player) {
                 if (isPacketPlayer()) {
                     this.attackTimeDuring = -20;
@@ -1825,7 +1824,6 @@ public class PowersAnubis extends NewDashPreset {
 
                 BlockState state = this.getSelf().level().getBlockState(blockHit.getBlockPos());
                 if (MainUtil.canBlockGrab(this.getSelf(),blockHit.getBlockPos())) {
-                    launched = true;
 
                     if (!isClient()) {
                         if (this.getSelf().level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)) {
@@ -1849,7 +1847,7 @@ public class PowersAnubis extends NewDashPreset {
                 }
             }
             if (hit) {
-                this.setCooldown(PowerIndex.SKILL_1,launched ? 150 : 200);
+                this.setCooldown(PowerIndex.SKILL_1,200);
             }
 
         }
@@ -2012,20 +2010,14 @@ public class PowersAnubis extends NewDashPreset {
         super.setPowerNone();
         this.iframeTicks = 5;
 
-        float pow = getUppercutStrength(target);
+        float pow = getPunchStrength(target);
         if (StandDamageEntityAttack(target, pow, 0, this.self)) {
             if (target instanceof LivingEntity) {
                 addEXP(2);
             }
             Vec3 look = this.getSelf().getLookAngle().normalize();
             look = new Vec3(look.x, 0, look.z).normalize().reverse().scale(this.getSelf().isSprinting() ? 1.3 : 1);
-            MainUtil.takeUnresistableKnockbackWithY(target,Math.max(0.3,(this.chargedFinal/(float)maxSuperHitTime)*0.8F), look.x, -3, look.z);
-        } else {
-            if (target instanceof LivingEntity LE) {
-                if (LE.isBlocking()) {
-                    MainUtil.knockShieldPlusStand(target, this.chargedFinal > maxSuperHitTime - 1 ? 60 : 30);
-                }
-            }
+            MainUtil.takeUnresistableKnockbackWithY(target,0.6F, look.x, -2.5, look.z);
         }
     }
 
@@ -2173,9 +2165,8 @@ public class PowersAnubis extends NewDashPreset {
     public boolean isBarrageAttacking() {return super.isBarrageAttacking() || this.getActivePower() == PowerIndex.BARRAGE_2;}
     @Override
     public boolean isBarrageCharging() {return super.isBarrageCharging() || this.getActivePower() == PowerIndex.BARRAGE_CHARGE_2;}
-    public int getBarrageMinimum() {return getBarrageWindup();}
     @Override
-    public int getBarrageWindup() {return super.getBarrageWindup()+10;}
+    public int getBarrageWindup() {return super.getBarrageWindup()+5;}
 
     public int getCleaveWindup() {return 20;}
     public int getSpinWindup() {return 7;}
@@ -2189,13 +2180,7 @@ public class PowersAnubis extends NewDashPreset {
     }
     @Override
     public boolean onClickRelease() {
-        if (this.getActivePower() == PowerIndex.BARRAGE_CHARGE) {
-            if (this.getAttackTimeDuring() > this.getBarrageMinimum()) {
-                tryPowerPackets(PowerIndex.BARRAGE);
-                return true;
-            }
-
-        } else if (this.getActivePower() == PowerIndex.BARRAGE_CHARGE_2) {
+        if (this.getActivePower() == PowerIndex.BARRAGE_CHARGE_2) {
             if (this.getAttackTimeDuring() >= this.getKickBarrageWindup()) {
                 tryPowerPackets(PowerIndex.BARRAGE_2);
                 return true;
@@ -2467,7 +2452,7 @@ public class PowersAnubis extends NewDashPreset {
     }
     public List<Entity> doAttackChecks(List<Entity> list) {
         list.remove(this.getSelf());
-        list.removeIf(entity -> !entity.isAttackable() || !entity.isAlive() );
+        list.removeIf(entity -> (!entity.isAttackable() && !(entity instanceof ManhattanTransferEntity)) || !entity.isAlive() );
         list.removeIf(entity -> (entity instanceof TamableAnimal TA && Objects.equals(TA.getOwner(), this.getSelf())) );
         return  list;
     }
@@ -2496,7 +2481,7 @@ public class PowersAnubis extends NewDashPreset {
     @Override
     public float getPunchStrength(Entity entity){
         if (this.getReducedDamage(entity)){
-            return levelupDamageMod(multiplyPowerByStandConfigPlayers(1.2F));
+            return levelupDamageMod(multiplyPowerByStandConfigPlayers(1.1F));
         } else {
             return levelupDamageMod(multiplyPowerByStandConfigMobs(5F));
         }
@@ -2504,19 +2489,9 @@ public class PowersAnubis extends NewDashPreset {
     @Override
     public float getHeavyPunchStrength(Entity entity){
         if (this.getReducedDamage(entity)){
-            return levelupDamageMod(multiplyPowerByStandConfigPlayers(1.7F));
+            return levelupDamageMod(multiplyPowerByStandConfigPlayers(1.65F));
         } else {
             return levelupDamageMod(multiplyPowerByStandConfigMobs(6F));
-        }
-    }
-
-    public float getUppercutStrength(Entity entity){
-        float punchD = this.getPunchStrength(entity)+this.getHeavyPunchStrength(entity)*1.3F;
-        float scale = (float) Math.min(((float)this.chargedFinal/(float)maxSuperHitTime)+0.2,1);
-        if (this.getReducedDamage(entity)){
-            return (scale*punchD);
-        } else {
-            return (scale*punchD)+1;
         }
     }
 

@@ -1,6 +1,7 @@
 package net.hydra.jojomod.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.hydra.jojomod.access.IEntityAndData;
 import net.hydra.jojomod.entity.DNACreationEntity;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.client.Minecraft;
@@ -31,6 +32,8 @@ public class DNACreationRenderer extends EntityRenderer<DNACreationEntity> {
     public void render(DNACreationEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         ItemStack itemStack = entity.getDNAItem();
         if (itemStack.isEmpty()) return;
+        if (((IEntityAndData)entity).roundabout$getTrueInvisibility() > -1 && !ClientUtil.checkIfClientCanSeeInvisAchtung())
+            return;
 
         Item dnaItem = itemStack.getItem();
 
@@ -38,7 +41,7 @@ public class DNACreationRenderer extends EntityRenderer<DNACreationEntity> {
         float requiredTicks = requiredSeconds * 20.0f;
 
         // this one is pretty easy, it just gets completion in percent. updated to only trigger when there's a pulse.
-        float steppedTickCount = (entity.tickCount / 20) * 20;
+        float steppedTickCount = (entity.getTransformTicks() / 20) * 20;
         float percentComplete = Math.min(1.0F, steppedTickCount / requiredTicks);
 
         poseStack.pushPose();
@@ -82,6 +85,10 @@ public class DNACreationRenderer extends EntityRenderer<DNACreationEntity> {
 
                 if (renderEntityCache != null) {
                     renderEntityCache.tickCount = entity.tickCount;
+                    renderEntityCache.setPosRaw(entity.getX(), entity.getY(), entity.getZ());
+                    renderEntityCache.xo = entity.xo;
+                    renderEntityCache.yo = entity.yo;
+                    renderEntityCache.zo = entity.zo;
 
                     poseStack.pushPose();
                     // Scale the mob independently

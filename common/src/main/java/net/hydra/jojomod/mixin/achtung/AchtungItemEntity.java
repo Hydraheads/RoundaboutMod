@@ -31,7 +31,9 @@ public abstract class AchtungItemEntity extends Entity {
                 if (MainUtil.getEntityIsTrulyInvisible(pl) && ClientNetworking.getAppropriateConfig().achtungSettings.hidesShotProjectiles){
                     ((IEntityAndData)this).roundabout$setTrueInvisibility(MainUtil.getEntityTrulyInvisibleTicks(pl));
                 }
-                PowerTypes.copyPlaneOfExisting(pl,this);
+                if (!PowerTypes.isInDropSafeWorld(pl)) {
+                    PowerTypes.copyPlaneOfExisting(pl, this);
+                }
             }
         }
     }
@@ -39,7 +41,9 @@ public abstract class AchtungItemEntity extends Entity {
     @Inject(method = "<init>(Lnet/minecraft/world/entity/item/ItemEntity;)V", at = @At(value = "RETURN"))
     protected void roundabout$setPlaneOfItem(ItemEntity $$0, CallbackInfo ci) {
         if ($$0 != null) {
-            PowerTypes.copyPlaneOfExisting($$0,this);
+            if (!PowerTypes.isInDropSafeWorld(this)) {
+                PowerTypes.copyPlaneOfExisting($$0, this);
+            }
         }
     }
 

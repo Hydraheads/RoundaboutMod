@@ -4,6 +4,7 @@ package net.hydra.jojomod.mixin.time_stop;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.hydra.jojomod.access.IBlockEntityAccess;
 import net.hydra.jojomod.access.IBlockEntityClientAccess;
+import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.event.powers.TimeStop;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -47,6 +48,21 @@ public class TimeStopBlockEntityRenderDispatcher {
                 ((IBlockEntityClientAccess) $$0).roundabout$setPreTSTick();
                 ((IBlockEntityAccess) $$0).roundabout$setRoundaboutTimeInteracted(false);
             }
+        }
+    }
+
+    // for return to zero to prevent block entities from rendering
+    @Inject(
+            method = "render(Lnet/minecraft/world/level/block/entity/BlockEntity;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;)V",
+            at = @At("HEAD"),
+            cancellable = true
+    )
+    private <E extends BlockEntity> void roundabout$renderBlockEntity(E blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, CallbackInfo ci) {
+        if (ClientUtil.isUnderRTZ()
+                && !ClientUtil.rtzSkyboxOnlyUser
+                && ClientUtil.rtzTicks >= 4
+                && ClientUtil.rtzTicks < ClientUtil.RTZ_DURATION - 4) {
+            ci.cancel();
         }
     }
 
