@@ -4686,6 +4686,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
             case GoldExperienceEntity.COPPER -> {
                 return Component.translatable("skins.roundabout.gold_experience.copper");
             }
+            case GoldExperienceEntity.DAHLIA -> {
+                return Component.translatable("skins.roundabout.gold_experience.dahlia");
+            }
             default -> {
                 return Component.translatable("skins.roundabout.gold_experience.base");
             }
@@ -4703,6 +4706,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
             boolean bypass = PE.isCreative() || (!goldDisc.isEmpty() && goldDisc.getItem() instanceof MaxStandDiscItem);
             if (Level > 1 || bypass) {
                 l.add(GoldExperienceEntity.AGOGO);
+                l.add(GoldExperienceEntity.DAHLIA);
             }
             if (Level > 2 || bypass) {
                 l.add(GoldExperienceEntity.JOJOVELLER);

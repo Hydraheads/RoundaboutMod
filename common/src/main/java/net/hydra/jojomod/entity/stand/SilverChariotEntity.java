@@ -59,16 +59,36 @@ public class SilverChariotEntity extends FollowingStandEntity {
             SANDY = 18,
             TURQUOISE = 19,
             YELLOW = 20,
-            PHARAOH = 21,
-            ANUBIS_CHARIOT = 22;
+            A_GO_GO = 21,
+            ARCADE_A = 22,
+            ARCADE_B = 23,
+            ARCADE_C = 24,
+            ARCADE_D = 25,
+            ARCADE_E = 26,
+            BLACK_A = 27,
+            BLACK_B = 28,
+            BLACK_C = 29,
+            BLACK_D = 30,
+            BLACK_E = 31,
+            EOH_A = 32,
+            EOH_B = 33,
+            EOH_C = 34,
+            EOH_D = 35,
+            GIOGIO = 36,
+            HFTF = 37,
+            JOJOS_VENTURE = 38,
+            SFC = 39,
+            SUSHIRO_TAPESTRY = 40,
+            PHARAOH = 41,
+            ANUBIS_CHARIOT = 42;
 
     public boolean isPart5Skin() {
         byte skin = this.getSkin();
-        return skin == PART_5;
+        return skin == PART_5 || skin == GIOGIO;
     }
 
     public static boolean isPart5Skin(byte skin) {
-        return skin == PART_5;
+        return skin == PART_5 || skin == GIOGIO;
     }
 
     public boolean isRightHanded() {

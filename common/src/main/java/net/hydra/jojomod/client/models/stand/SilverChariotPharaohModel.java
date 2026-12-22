@@ -308,9 +308,10 @@ public class SilverChariotPharaohModel<T extends SilverChariotEntity> extends St
     public void renderArmsOnlyForUserInFirstPersonControlMode() {
         stand.skipDraw = true;
         stand2.skipDraw = true;
-        head.skipDraw = true;
-        head2.skipDraw = true;
-        head_armor.skipDraw = true;
+        head.visible = false;
+        // head.skipDraw = true;
+        // head2.skipDraw = true;
+        // head_armor.skipDraw = true;
 
         body.skipDraw = true;
         body2.skipDraw = true;
@@ -335,9 +336,10 @@ public class SilverChariotPharaohModel<T extends SilverChariotEntity> extends St
     public void resetSkipDraw() {
         stand.skipDraw = false;
         stand2.skipDraw = false;
-        head.skipDraw = false;
-        head2.skipDraw = false;
-        head_armor.skipDraw = false;
+        head.visible = true;
+        // head.skipDraw = false;
+        // head2.skipDraw = false;
+        // head_armor.skipDraw = false;
 
         body.skipDraw = false;
         body2.skipDraw = false;
