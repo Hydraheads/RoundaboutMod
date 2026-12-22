@@ -2912,8 +2912,7 @@ public class MainUtil {
                 sauce.is(ModDamageTypes.CORPSE_ARROW) || sauce.is(ModDamageTypes.STAND_RUSH)
                 || sauce.is(ModDamageTypes.CROSSFIRE) ||
                 sauce.is(ModDamageTypes.CORPSE_EXPLOSION) || sauce.is(ModDamageTypes.BRAMBLE)
-                || sauce.is(ModDamageTypes.GER_STAND)
-                || sauce.is(ModDamageTypes.TWO_HUNDRED_BALLOONS_POP)) {
+                || sauce.is(ModDamageTypes.GER_STAND)) {
             return true;
         }
         return false;

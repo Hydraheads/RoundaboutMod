@@ -492,6 +492,7 @@ public class RoundaboutCommands {
                         zf.setZombieFishCount(5);
                     }
                     ((StandUser) PE).roundabout$setHeat(0);
+                    ((StandUser) PE).roundabout$setBalloonLevel(0);
                     MainUtil.clearCooldowns(PE);
                     ((StandUser) PE).roundabout$updateSealedTicks(-1);
                     ((StandUser) PE).roundabout$setMaxSealedTicks(-1);
