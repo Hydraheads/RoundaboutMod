@@ -65,7 +65,7 @@ public abstract class FatesLocalPlayerMixin extends Entity {
     /**Vampires can sprint even at low food*/
     @Inject(method = "hasEnoughFoodToStartSprinting", at = @At(value = "HEAD"), cancellable = true)
     protected void roundabout$hasEnoughFoodToStartSprinting(CallbackInfoReturnable<Boolean> cir) {
-        if (FateTypes.hasBloodHunger(((LocalPlayer)(Object)this))) {
+        if (FateTypes.hasBloodHunger(((LocalPlayer)(Object)this)) || FateTypes.hasHydrationBar(((LocalPlayer)(Object)this))) {
             cir.setReturnValue(true);
         }
     }
