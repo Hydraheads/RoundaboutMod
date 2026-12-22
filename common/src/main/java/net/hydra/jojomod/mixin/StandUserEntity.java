@@ -7835,10 +7835,27 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     @Unique
     private boolean roundabout$isRainWalking = false;
 
+    @Unique
+    @Override
+    public boolean roundabout$eatingRainWalkCancel() {
+        if (ClientNetworking.getAppropriateConfig().catchTheRainbowSettings.catchTheRainbowEatingCancelsRainWalk) {
+            if (this.roundabout$getStandPowers() instanceof PowersCatchTheRainbow pctr) {
+                if (pctr.self.isUsingItem()) {
+                    if (pctr.self.getUseItem().getItem().isEdible()) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     @Inject(method = "travel",at = @At("HEAD"),cancellable = true)
     private void roundabout$rainWalk(CallbackInfo ci) {
-        if (((StandUser) this).roundabout$getStandPowers() instanceof PowersCatchTheRainbow pctr && pctr.isInRain() && pctr.hasStandActive(pctr.self)) {
-            if (!pctr.self.isCrouching() && !pctr.self.onGround() && !this.isFallFlying() && pctr.stunTicks == 0 && roundabout$getIsRainWalking()) {
+        if (this.roundabout$getStandPowers() instanceof PowersCatchTheRainbow pctr && pctr.isInRain() && pctr.hasStandActive(pctr.self)) {
+            if (!pctr.self.isCrouching() && !pctr.self.onGround() && !this.isFallFlying()
+                    && pctr.stunTicks == 0 && roundabout$getIsRainWalking()
+                    && !roundabout$eatingRainWalkCancel()) {
                 if (this.getDeltaMovement().y < 0) {
                     this.setOnGround(true);
                     pctr.dropTimer = 0;

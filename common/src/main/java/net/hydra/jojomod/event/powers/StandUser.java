@@ -463,6 +463,7 @@ public interface StandUser {
     /** catch the rainbow **/
     boolean roundabout$getIsRainWalking();
     void roundabout$setIsRainWalking(boolean bool);
+    boolean roundabout$eatingRainWalkCancel();
 
     void roundabout$setInfiniteSpinPoint(Vec3 v);
 
