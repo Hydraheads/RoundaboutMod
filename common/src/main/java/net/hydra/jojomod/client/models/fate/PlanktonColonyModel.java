@@ -66,9 +66,10 @@ public class PlanktonColonyModel<T extends JojoNPC> extends PlayerLikeModel<T> {
 		rightArm = this.right_arm.getChild("lower_right_arm");
 		this.upper_right_arm2 = this.right_arm.getChild("upper_right_arm2");
 		this.left_arm = this.upper_chest.getChild("left_arm");
-		leftArm = this.upper_chest.getChild("left_arm");
+		// leftArm = this.upper_chest.getChild("left_arm");
 		this.upper_left_arm = this.left_arm.getChild("upper_left_arm");
 		this.lower_left_arm = this.left_arm.getChild("lower_left_arm");
+		leftArm = this.left_arm.getChild("lower_left_arm");
 		this.lower_chest = this.torso.getChild("lower_chest");
 		this.lower_torso = this.lower_chest.getChild("lower_torso");
 		this.legs = this.body2.getChild("legs");

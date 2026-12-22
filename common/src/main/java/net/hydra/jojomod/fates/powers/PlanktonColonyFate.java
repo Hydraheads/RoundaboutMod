@@ -4,12 +4,16 @@ import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.index.ShapeShifts;
+import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.fates.FatePowers;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Position;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
@@ -35,6 +39,18 @@ public class PlanktonColonyFate extends FatePowers {
         return Component.translatable("text.roundabout.fate.plankton_colony");
     }
 
+    @Override
+    public float getDamageReduction(DamageSource source, float amt) {
+        if (source.is(DamageTypes.FIREBALL) || source.is(DamageTypes.HOT_FLOOR) || source.is(DamageTypes.ON_FIRE) || source.is(DamageTypes.IN_FIRE)){
+            return (-0.50F);
+        }
+        if (source.is(DamageTypes.LAVA) || source.is(DamageTypes.LIGHTNING_BOLT)){
+            return (-5F);
+        }
+        return super.getDamageReduction(source, amt);
+    }
+
+    /** Fate and Powers abilities start */
     @Override
     public void powerActivate(PowerContext context) {
         switch (context)
@@ -95,4 +111,8 @@ public class PlanktonColonyFate extends FatePowers {
         }
         return super.setPowerOther(move, lastMove);
     }
+
+    /** Fate and Powers abilities end */
+
+
 }

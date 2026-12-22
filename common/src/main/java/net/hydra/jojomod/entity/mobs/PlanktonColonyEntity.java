@@ -11,7 +11,7 @@ import net.minecraft.world.level.Level;
 
 public class PlanktonColonyEntity extends JojoNPC {
 
-    public PlanktonColonyEntity(EntityType<? extends PlanktonColonyEntity> $$0, Level $$1) {
+    public PlanktonColonyEntity(EntityType<? extends JojoNPC> $$0, Level $$1) {
         super($$0, $$1);
     }
 

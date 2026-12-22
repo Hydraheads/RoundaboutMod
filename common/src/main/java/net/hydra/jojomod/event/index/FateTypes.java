@@ -107,11 +107,12 @@ public enum FateTypes {
     public static boolean isPlanktonColony(LivingEntity entity){
         if (entity instanceof Player PE){
             return ((IPlayerEntity)PE).roundabout$getFate() == PLANKTON_COLONY.ordinal();
-        } else if (entity instanceof Mob mb){
-            return ((IMob)mb).roundabout$getFate() == PLANKTON_COLONY.ordinal();
+        } else if (entity instanceof Mob){
+            return false;
         }
         return false;
     }
+    /** To give a fate a weakness, make the return value of getDamageReduction be negative */
     public static float getDamageResist(LivingEntity entity, DamageSource source, float amt){
         if (entity instanceof Player PE){
             return ((IFatePlayer)PE).rdbt$getFatePowers().getDamageReduction(source,amt);
@@ -182,6 +183,14 @@ public enum FateTypes {
         }
         if (entity instanceof Mob mb && ((IMob)mb).roundabout$isVampire())
             return true;
+        return false;
+    }
+    public static boolean hasHydrationBar(LivingEntity entity){
+        if (entity instanceof Player PE){
+            return ((IPlayerEntity)PE).roundabout$getFate() == PLANKTON_COLONY.ordinal();
+        }
+        if (entity instanceof Mob)
+            return false;
         return false;
     }
     public static boolean hasBloodHunger(LivingEntity entity){
