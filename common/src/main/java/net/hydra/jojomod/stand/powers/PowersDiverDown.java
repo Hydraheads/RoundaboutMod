@@ -2783,7 +2783,7 @@ public class PowersDiverDown extends NewPunchingStand {
             if (isInDiveHitbox(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5)) {
                 BlockState state = stand.level().getBlockState(pos);
                 if (state.getBlock() instanceof ChestBlock || state.getBlock() instanceof BarrelBlock) {
-                    if (this.self instanceof Player player && !MainUtil.canInteractWithBlock(player, pos)) {
+                    if (this.self instanceof Player player /*&& !MainUtil.canInteractWithBlock(player, pos)*/) {
                         continue;
                     }
                     // distanceToSqr calculates 3D distance squared to stand's position
@@ -2822,15 +2822,17 @@ public class PowersDiverDown extends NewPunchingStand {
         if (chestPos == null) {
             return false;
         }
+        if (!ClaimsCheck.canInteractBlock((ServerLevel) serverPlayer.level(), self, chestPos)) {
+            return false;
+        }
 
         // this is like my third attempt to fix claims with chests. bruh
         StandEntity stand = getStandEntity(this.self);
         BlockPos standPos = stand != null ? stand.blockPosition() : serverPlayer.blockPosition();
-        if (!MainUtil.canInteractWithBlock(serverPlayer, chestPos) ||
+        /*if (!MainUtil.canInteractWithBlock(serverPlayer, chestPos) ||
                 (ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims)) {
             return false;
-        }
-
+        }*/
         if (stand != null) {
             if (!isPiloting()) {
                 setPiloting(stand.getId());
@@ -4772,7 +4774,6 @@ public class PowersDiverDown extends NewPunchingStand {
             if (!level.getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)) return false;
             if (PE.blockActionRestricted(PE.serverLevel(), pos, PE.gameMode.getGameModeForPlayer())) return false;
             if (!level.mayInteract(PE, pos)) return false;
-            //if (ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims) return false;
             if (PE.level() instanceof ServerLevel SL && !ClaimsCheck.canBreakBlock(SL, PE, pos)) { return false; }
         }
 
