@@ -1770,7 +1770,7 @@ public class PowersPurpleHaze extends NewPunchingStand {
         }
         ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.NONE, true);
     }
-    private static final float SALIMO_RANGE = 3.5F;
+    private static final float SALIMO_RANGE = 5F;
     private static final float SALIMO_KNOCKBACK = 2.5F;      // KQ impale is 1.3 so maybe this is ok idk
     private static final byte IMPALE_CHARGE_NOISE = 105;
     public int salimoTicks = 0;
