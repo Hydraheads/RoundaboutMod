@@ -257,6 +257,8 @@ public class RoundaboutCommands {
                 } else if (fate.equalsIgnoreCase("hallowed")){
                     if (LE instanceof Player PL){
                         ((IPlayerEntity)PL).roundabout$setFate((byte) FateTypes.HALLOWED.ordinal());
+                        ((IPlayerEntity)PL).rdbt$getHallowedData().corpsePartsMask = Mth.clamp(level,0,1023);
+                        S2CPacketUtil.beamHallowedData(PL);
                     }
                 } else if (fate.equalsIgnoreCase("human") || fate.equalsIgnoreCase("none")){
                     if (LE instanceof Player PL){

@@ -1,6 +1,7 @@
 package net.hydra.jojomod.util;
 
 import net.hydra.jojomod.access.IPlayerEntity;
+import net.hydra.jojomod.event.HallowedData;
 import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.VampireData;
 import net.hydra.jojomod.networking.ServerToClientPackets;
@@ -599,6 +600,15 @@ public class S2CPacketUtil {
                     data.knightLevel,
                     String.join(",", itemIds),
                     data.activePath
+            );
+        }
+    }
+    public static void beamHallowedData(Player player) {
+        if (player instanceof ServerPlayer SP) {
+            HallowedData data = ((IPlayerEntity) player).rdbt$getHallowedData();
+            ModMessageEvents.sendToPlayer(SP,
+                    ServerToClientPackets.S2CPackets.MESSAGES.UpdateHallowedData.value,
+                    data.corpsePartsMask
             );
         }
     }

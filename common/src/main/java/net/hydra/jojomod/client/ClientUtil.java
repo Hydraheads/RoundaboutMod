@@ -30,10 +30,7 @@ import net.hydra.jojomod.entity.substand.MoldSporesEntity;
 import net.hydra.jojomod.entity.substand.SeperatedArmEntity;
 import net.hydra.jojomod.entity.substand.SeperatedLegsEntity;
 import net.hydra.jojomod.entity.visages.CloneEntity;
-import net.hydra.jojomod.event.ModEffects;
-import net.hydra.jojomod.event.ModParticles;
-import net.hydra.jojomod.event.SpinData;
-import net.hydra.jojomod.event.VampireData;
+import net.hydra.jojomod.event.*;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.visagedata.VisageData;
 import net.hydra.jojomod.fates.FatePowers;
@@ -1248,6 +1245,10 @@ public class ClientUtil {
                         }
                     }
                     sdata.activePath = (byte) vargs[10];
+                }
+                else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.UpdateHallowedData.value)) {
+                    HallowedData hdata = ((IPlayerEntity) player).rdbt$getHallowedData();
+                    hdata.corpsePartsMask = (int) vargs[0];
                 }
                 // theoretical deregister dynamic worlds packet
                 // String name = buf.readUtf();

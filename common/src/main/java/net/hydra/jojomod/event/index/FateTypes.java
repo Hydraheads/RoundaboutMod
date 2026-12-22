@@ -112,6 +112,14 @@ public enum FateTypes {
         }
         return false;
     }
+    public static boolean isHallowed(LivingEntity entity){
+        if (entity instanceof Player PE){
+            return ((IPlayerEntity)PE).roundabout$getFate() == HALLOWED.ordinal();
+        } else if (entity instanceof Mob mb){
+            return ((IMob)mb).roundabout$getFate() == HALLOWED.ordinal();
+        }
+        return false;
+    }
     /** To give a fate a weakness, make the return value of getDamageReduction be negative */
     public static float getDamageResist(LivingEntity entity, DamageSource source, float amt){
         if (entity instanceof Player PE){

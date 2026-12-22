@@ -259,6 +259,7 @@ public abstract class PlayerEntityServer extends Player implements IPlayerEntity
             }
 
             ipe.rdbt$setVampireData(((IPlayerEntity) $$0).rdbt$getVampireData());
+            ipe.rdbt$setHallowedData(((IPlayerEntity) $$0).rdbt$getHallowedData());
             ipe.roundabout$setPower(((IPlayerEntity) $$0).roundabout$getPower());
 
             IPlayerEntity oldIpe = (IPlayerEntity) $$0;
