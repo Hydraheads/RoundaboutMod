@@ -33,6 +33,7 @@ import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.stand.powers.*;
+import net.hydra.jojomod.util.InflationUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
@@ -394,6 +395,8 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
         }
     }
 
+    float lerpRenderBalloon = 0;
+
     @Inject(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at= @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", shift = At.Shift.AFTER))
     private void roundabout$renderLivingEntity(T entity, float $$1, float $$2, PoseStack matrices, MultiBufferSource $$4, int $$5, CallbackInfo ci)
     {
@@ -414,6 +417,8 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
         } else if (entity instanceof JosukePartEightNPC jp && jp.isSleeping()){
             matrices.translate(0,-0.4,0);
         }
+        float additionalInflate = 0;
+
         if (((StandUser)entity).roundabout$getExplosionInflation() > 4) {
 
             float value = ((((StandUser)entity).roundabout$getExplosionInflation() - 4) /14.0f);
@@ -421,8 +426,24 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
             float tween = 0.14f * (value * value * value);
 
             matrices.scale(1.0f + tween, 1.0f + tween, 1.0f + tween);
-
+            additionalInflate += tween;
         }
+
+        //Balloon Rendering
+            float value = ((((StandUser)entity).roundabout$getBalloonLevel()) / 100.0f);
+            float betterLarp = lerpRenderBalloon;
+            if(lerpRenderBalloon < value){
+                betterLarp = Math.min( betterLarp+0.01f, value);
+                lerpRenderBalloon = betterLarp;
+            } else if (lerpRenderBalloon > value){
+                betterLarp = Math.max(betterLarp-0.01f, value);
+                lerpRenderBalloon = betterLarp;
+            }
+
+            float tween = 0.14f * (lerpRenderBalloon * lerpRenderBalloon * lerpRenderBalloon);
+            additionalInflate += Math.max(0, tween);
+
+            matrices.scale(1.0f + additionalInflate, 1.0f + additionalInflate, 1.0f + additionalInflate);
     }
 
 

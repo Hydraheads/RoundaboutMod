@@ -654,7 +654,7 @@ public class SoftAndWetPlunderBubbleEntity extends SoftAndWetBubbleEntity {
         if (!this.level().isClientSide()) {
 
             if ($$0.getEntity() instanceof Sheep S && !S.isSheared() && this.getPlunderType() == PlunderTypes.ITEM.id) {
-                if (ClaimsCheck.canInteractEntity((ServerLevel) level(), getOwner(), getOwner(), S)/*!ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims*/){
+                if (ClaimsCheck.canInteractEntity((ServerLevel) level(), getOwner(), S)/*!ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims*/){
                     this.level().playSound(null, this, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);
                     S.setSheared(true);
                     this.setHeldItem(new ItemStack(MainUtil.SHEEP_DYE.get(S.getColor()), 1 + this.random.nextInt(3)));
@@ -670,7 +670,7 @@ public class SoftAndWetPlunderBubbleEntity extends SoftAndWetBubbleEntity {
                 this.level().playSound(null, this, SoundEvents.COW_MILK, SoundSource.NEUTRAL, 1.0F, 1.0F);
                 return;
             } else if ($$0.getEntity() instanceof AbstractArrow ac && this.getPlunderType() == PlunderTypes.ITEM.id) {
-                if (ClaimsCheck.canInteractEntity((ServerLevel) level(), getOwner(), getOwner(), ac)/*!ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims*/) {
+                if (ClaimsCheck.canInteractEntity((ServerLevel) level(), getOwner(), ac)/*!ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims*/) {
                     this.setHeldItem(((IAbstractArrowAccess) ac).roundabout$GetPickupItem().copyAndClear());
                     startReturning();
                     ac.discard();
