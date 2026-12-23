@@ -468,6 +468,8 @@ public class PowersBadCompany extends NewDashPreset {
     }
 
     HashSet<BCTroop> lastWalkedForwardsTroops = new HashSet<>();
+    double lastMarchRot = 0;
+
 
     public void walkForwards(){
 
@@ -499,8 +501,8 @@ public class PowersBadCompany extends NewDashPreset {
             }
         }
         if (!targets.isEmpty()) {
-            double rot = (this.getSelf().getYHeadRot() % 360);
-            targets.forEach((t) ->  t.setMarchForwards(rot));
+            lastMarchRot = (this.getSelf().getYHeadRot() % 360);
+            targets.forEach((t) ->  t.setMarchForwards(lastMarchRot));
             lastWalkedForwardsTroops = targets;
         }
 
@@ -763,8 +765,8 @@ public class PowersBadCompany extends NewDashPreset {
                 }
 
                 if (isTroopCheck) {
-                    double rot = (this.getSelf().getYHeadRot() % 360);
-                    troop.setMarchForwards(rot);
+                    troop.setMarchForwards(lastMarchRot);
+                    lastWalkedForwardsTroops.add(troop);
                     syncTotalTroopsOut();
                     return;
                 }
