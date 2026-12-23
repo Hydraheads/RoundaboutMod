@@ -247,28 +247,30 @@ public class StandIcons {
     public static final ResourceLocation GENERIC_ICE_LAYER = new ResourceLocation(Roundabout.MOD_ID,
             "textures/entity/other_layers/thin_ice.png");
 
-    public static final ResourceLocation OASIS_MUD_HIT = new ResourceLocation(Roundabout.MOD_ID,
-            "textures/gui/icons/oasis/mud_hit.png");
+    public static final ResourceLocation OASIS_RAPID_LIQUEFY = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/oasis/rapid_liquefy.png");
     public static final ResourceLocation OASIS_DIVE = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/oasis/dive.png");
-    public static final ResourceLocation OASIS_DIVE_LAUNCH = new ResourceLocation(Roundabout.MOD_ID,
-            "textures/gui/icons/oasis/dive_launch.png");
-    public static final ResourceLocation OASIS_LIQUEFY = new ResourceLocation(Roundabout.MOD_ID,
-            "textures/gui/icons/oasis/liquefy.png");
-    public static final ResourceLocation OASIS_UNDERGROUND_MOB_GRAB = new ResourceLocation(Roundabout.MOD_ID,
-            "textures/gui/icons/oasis/underground_mob_grab.png");
-    public static final ResourceLocation OASIS_MOLD_PASSIVE = new ResourceLocation(Roundabout.MOD_ID,
-            "textures/gui/icons/oasis/mold_passive.png");
-    public static final ResourceLocation OASIS_MOB_GRAB = new ResourceLocation(Roundabout.MOD_ID,
-            "textures/gui/icons/oasis/mob_grab.png");
+    public static final ResourceLocation OASIS_SUBMERGE_LAUNCH = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/oasis/submerge_launch.png");
+    public static final ResourceLocation OASIS_BLOCK_LIQUEFY = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/oasis/block_liquefy.png");
+    public static final ResourceLocation OASIS_OVERHEAD_GRAB = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/oasis/overhead_grab.png");
+    public static final ResourceLocation OASIS_MOLD_IMMUNITY_PASSIVE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/oasis/mold_immunity_passive.png");
     public static final ResourceLocation OASIS_SHIELD = new ResourceLocation(Roundabout.MOD_ID,
-            "textures/gui/icons/oasis/shield.png");
-    public static final ResourceLocation OASIS_SPIT = new ResourceLocation(Roundabout.MOD_ID,
-            "textures/gui/icons/oasis/spit.png");
-    public static final ResourceLocation OASIS_SPIT_SPIKE = new ResourceLocation(Roundabout.MOD_ID,
-            "textures/gui/icons/oasis/spit_spike.png");
+            "textures/gui/icons/oasis/oasis_shield.png");
+    public static final ResourceLocation OASIS_ITEM_EAT = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/oasis/item_eat.png");
+    public static final ResourceLocation OASIS_BLOCK_SLURP = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/oasis/block_slurp.png");
     public static final ResourceLocation OASIS_SUBMERGE = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/oasis/submerge.png");
+    public static final ResourceLocation OASIS_BRAWL_MODE_ON = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/oasis/brawl_mode_on.png");
+    public static final ResourceLocation OASIS_BRAWL_MODE_OFF = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/oasis/brawl_mode_off.png");
 
     public static final ResourceLocation STONE_HEAD_OVERLAY = new ResourceLocation(Roundabout.MOD_ID,
             "textures/misc/stone_face.png");

@@ -3,6 +3,7 @@ package net.hydra.jojomod.util;
 import net.hydra.jojomod.access.IGravityEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.index.PowerTypes;
+import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.fates.powers.AbilityScapeBasis;
 import net.hydra.jojomod.sound.ModSounds;
@@ -12,6 +13,7 @@ import net.minecraft.server.Main;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -26,7 +28,7 @@ public class InflationUtil {
     ///From 0 to 10
     public static int getBalloonsLevel(Entity entity){
         if (entity instanceof LivingEntity LE) {
-            return Math.max(0, (int) ((StandUser) LE).roundabout$getBalloonLevel() / 10);
+            return Mth.clamp((int) ((StandUser) LE).roundabout$getBalloonLevel() / 10, 0, 10);
         }
         return 0;
     }
@@ -53,30 +55,10 @@ public class InflationUtil {
         }
     }
 
-    public static void popBalloon(Entity entity, LivingEntity self) {
-        if (entity instanceof LivingEntity LE) {
-            StandUser su = ((StandUser) LE);
-            if(su.roundabout$getBalloonLevel() > 0) {
-                su.roundabout$setBalloonLevel(0);
-
-                if (getBalloonsLevelScale(entity) == 10){
-                    MainUtil.makeBleed(entity, 2, 30, self);
-                    MainUtil.makeMobBleed(entity);
-
-                } else if (getBalloonsLevelScale(entity) > 7){
-                    MainUtil.makeBleed(entity, 2, 10, self);
-                    MainUtil.makeMobBleed(entity);
-                } else if (getBalloonsLevelScale(entity) > 4){
-                    MainUtil.makeBleed(entity, 1, 10, self);
-                }
-            }
-        }
-    }
-
     public static void setBalloon(Entity entity, int heat) {
         if (entity instanceof LivingEntity LE) {
             StandUser su = ((StandUser) LE);
-            su.roundabout$setBalloonLevel(Mth.clamp(heat,0,100));
+            su.roundabout$setBalloonLevel(Mth.clamp(heat,0,110));
         }
     }
 
@@ -92,7 +74,7 @@ public class InflationUtil {
             StandUser su = ((StandUser)LE);
             int heat = su.roundabout$getBalloonLevel();
             int prevHeat = heat;
-            heat = Mth.clamp(heat+amt,0,100);
+            heat = Mth.clamp(heat+amt,0,110);
         }
 
     }
@@ -109,13 +91,10 @@ public class InflationUtil {
             int heat = su.roundabout$getBalloonLevel();
             if(LE instanceof Mob mob && mob.getTarget() != null || LE instanceof Player){
                 if (entity.tickCount%10==0){
-                    heat = Mth.clamp(heat-1,0,100);
+                    int i = getBalloonsLevel(entity) >= 5 ? 3 : 2;
+                    heat = Mth.clamp(heat-i,0,110);
                     su.roundabout$setBalloonLevel(heat);
                 }
-            }
-
-            if(getBalloonsLevel(entity) > 0){
-                //System.out.println(getBalloonsLevel(entity));
             }
         }
     }

@@ -262,6 +262,12 @@ public class RoundaboutCommands {
                     if (LE instanceof Player PL){
                         ((IPlayerEntity)PL).roundabout$setFate((byte) FateTypes.PLANKTON_COLONY.ordinal());
                     }
+                } else if (fate.equalsIgnoreCase("hallowed")){
+                    if (LE instanceof Player PL){
+                        ((IPlayerEntity)PL).roundabout$setFate((byte) FateTypes.HALLOWED.ordinal());
+                        ((IPlayerEntity)PL).rdbt$getHallowedData().corpsePartsMask = Mth.clamp(level,0,1023);
+                        S2CPacketUtil.beamHallowedData(PL);
+                    }
                 } else if (fate.equalsIgnoreCase("human") || fate.equalsIgnoreCase("none")){
                     if (LE instanceof Player PL){
                         ((IPlayerEntity)PL).roundabout$setFate((byte) FateTypes.HUMAN.ordinal());
@@ -492,6 +498,7 @@ public class RoundaboutCommands {
                         zf.setZombieFishCount(5);
                     }
                     ((StandUser) PE).roundabout$setHeat(0);
+                    ((StandUser) PE).roundabout$setBalloonLevel(0);
                     MainUtil.clearCooldowns(PE);
                     ((StandUser) PE).roundabout$updateSealedTicks(-1);
                     ((StandUser) PE).roundabout$setMaxSealedTicks(-1);
