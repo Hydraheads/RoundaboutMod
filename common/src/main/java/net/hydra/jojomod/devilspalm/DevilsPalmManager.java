@@ -88,7 +88,9 @@ public final class DevilsPalmManager {
                 requestRelocation(level, "Selected biome is no longer eligible");
             }
         }
-        if (!data.automatic() || now < data.nextAttempt()) return;
+        // NOTE FOR FUTURE SELF: REMOVE THIS TRUE WHEN DEVIL'S PALM IS READY TO BE SPAWNED NATURALLY IN GAME
+        // TODO: i added a TODO here so that it'll be easier to find
+        if (!data.automatic() || now < data.nextAttempt() || true) return;
         List<ServerPlayer> players = eligiblePlayers(level);
         if (players.isEmpty()) {
             data.setNextAttempt(now + SEARCH_INTERVAL);
