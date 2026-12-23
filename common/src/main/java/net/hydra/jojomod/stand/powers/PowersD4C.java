@@ -2375,6 +2375,10 @@ public class PowersD4C extends NewPunchingStand {
     }
     @Override
     public boolean isAttackIneptVisually(byte activeP, int slot){
+        if (isInSelectionMode) {
+            return super.isAttackIneptVisually(activeP, slot);
+        }
+
         boolean dworld = PowerTypes.isInD4CWorld(self);
         if (!(slot == 2 && dworld)){
             if (slot == 2 && isGuarding()){
