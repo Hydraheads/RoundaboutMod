@@ -467,9 +467,9 @@ public class PowersBadCompany extends NewDashPreset {
         }
     }
 
-    HashSet<BCTroop> lastWalkedForwardsTroops = new HashSet<>();
-    double lastMarchRot = 0;
-
+    private HashSet<BCTroop> lastWalkedForwardsTroops = new HashSet<>();
+    private double lastMarchRot = 0;
+    private int lastTroopMarch = 0;
 
     public void walkForwards(){
 
@@ -501,6 +501,7 @@ public class PowersBadCompany extends NewDashPreset {
             }
         }
         if (!targets.isEmpty()) {
+            lastTroopMarch = currentMode;
             lastMarchRot = (this.getSelf().getYHeadRot() % 360);
             targets.forEach((t) ->  t.setMarchForwards(lastMarchRot));
             lastWalkedForwardsTroops = targets;
@@ -750,19 +751,7 @@ public class PowersBadCompany extends NewDashPreset {
         if (troop != null) {
             if (lastWalkedForwardsTroops == null) { lastWalkedForwardsTroops = new HashSet<>(); }
             if (!lastWalkedForwardsTroops.isEmpty()) {
-                boolean isTroopCheck = false;
-                for (BCTroop t : lastWalkedForwardsTroops) {
-                    if (t instanceof BCSoldier && (id == INFANTRYMEN || id == BUNDLE)) {
-                        isTroopCheck = true;
-                        break;
-                    }else if (t instanceof BCTank && (id == TANK)) {
-                        isTroopCheck = true;
-                        break;
-                    }else if (t instanceof BCPlane && (id == HELICOPTER)) {
-                        isTroopCheck = true;
-                        break;
-                    }
-                }
+                boolean isTroopCheck = (lastTroopMarch == id || (lastTroopMarch == INFANTRYMEN && id == BUNDLE));
 
                 if (isTroopCheck) {
                     troop.setMarchForwards(lastMarchRot);
