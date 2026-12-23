@@ -648,7 +648,9 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
             if (!level().hasChunkAt(pos)) {
                 continue;
             }
-
+            if (!ClaimsCheck.canInteractBlock((ServerLevel) this.level(), getPlayer(), pos)){
+                continue;
+            }
             BlockState state = level().getBlockState(pos);
 
             if (!isHarvestable(state)) {
