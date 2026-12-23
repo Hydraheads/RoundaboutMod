@@ -400,7 +400,7 @@ public class PurpleSmokeEntity extends StandEntity {
         for (Entity entity : damages) {
             if (!(entity instanceof LivingEntity living)) continue;
 
-            if (!ClaimsCheck.canAttackEntity((ServerLevel) level(), getUser(), getUser(), entity)) {
+            if (!ClaimsCheck.canAttackEntity((ServerLevel) level(), getUser(), entity)) {
                 continue;
             }
 

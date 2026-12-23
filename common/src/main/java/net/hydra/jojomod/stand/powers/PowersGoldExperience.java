@@ -2981,7 +2981,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
             }
         }
 
-        if (!isSafe) {
+        if (!isSafe || !ClaimsCheck.canPlaceBlock(self, centerPos)) {
             return false;
         }
 
