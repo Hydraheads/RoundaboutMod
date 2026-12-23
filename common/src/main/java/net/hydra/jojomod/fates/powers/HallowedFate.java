@@ -111,6 +111,7 @@ public class HallowedFate extends FatePowers {
     // right eye start
 
     public void setScanClient(){
+        if (!hasAnEye()) return;
         if (isScanning()){
             stopScanClient();
             return;
@@ -161,24 +162,21 @@ public class HallowedFate extends FatePowers {
      */
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
-        if (this.getSelf() instanceof IPlayerEntity playerEntity) {
-            HallowedData data = playerEntity.rdbt$getHallowedData();
-            // Ability 1 (Z)
-            if (data.hasPart(CorpseParts.EARS)) {
-                setSkillIcon(context, x, y, 2, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2_SNEAK);
-            }
-            // Ability 2 (X)
-            if (data.hasPart(CorpseParts.RIGHT_EYE) || data.hasPart(CorpseParts.LEFT_EYE)) {
-                setSkillIcon(context, x, y, 2, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2_SNEAK);
-            }
-            // Ability 3 (C)
-            if (data.hasPart(CorpseParts.LEGS)) {
-                setSkillIcon(context, x, y, 2, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2_SNEAK);
-            }
-            // Ability 4 (V)
-            if (data.hasPart(CorpseParts.SPINE)) {
-                setSkillIcon(context, x, y, 2, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2_SNEAK);
-            }
+        // Ability 1 (Z)
+        if (hasPart(CorpseParts.EARS)) {
+            setSkillIcon(context, x, y, 2, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2_SNEAK);
+        }
+        // Ability 2 (X)
+        if (hasAnEye()) {
+            setSkillIcon(context, x, y, 2, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2_SNEAK);
+        }
+        // Ability 3 (C)
+        if (hasPart(CorpseParts.LEGS)) {
+            setSkillIcon(context, x, y, 2, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2_SNEAK);
+        }
+        // Ability 4 (V)
+        if (hasPart(CorpseParts.SPINE)) {
+            setSkillIcon(context, x, y, 2, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2_SNEAK);
         }
     }
 
@@ -187,5 +185,22 @@ public class HallowedFate extends FatePowers {
     // getters and setters
     private boolean isScanning(){
         return getActivePower() == SCAN;
+    }
+    private boolean hasPart(CorpseParts part) {
+        if (this.getSelf() instanceof IPlayerEntity playerEntity) {
+            HallowedData data = playerEntity.rdbt$getHallowedData();
+            return data.hasPart(part);
+        }
+        return false;
+    }
+    private boolean hasAnEye() {
+        return hasPart(CorpseParts.LEFT_EYE) || hasPart(CorpseParts.RIGHT_EYE);
+    }
+    private boolean hasBothEyes() {
+        return hasPart(CorpseParts.LEFT_EYE) && hasPart(CorpseParts.RIGHT_EYE);
+    }
+    // might be useful for the range check probably? idk, might as well add it
+    private boolean hasAnEyeButNotBoth() {
+        return hasAnEye() && !hasBothEyes();
     }
 }
