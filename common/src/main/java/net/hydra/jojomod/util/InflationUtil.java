@@ -2,6 +2,7 @@ package net.hydra.jojomod.util;
 
 import net.hydra.jojomod.access.IGravityEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
+import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandUser;
@@ -10,6 +11,7 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersWhiteAlbum;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.server.Main;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
@@ -68,6 +70,11 @@ public class InflationUtil {
             if(su.roundabout$getBalloonLevel() > 0) {
                 float i = Mth.clamp((float) (((StandUser) entity).roundabout$getBalloonLevel() / 15f), 0, 10);
                 DamageSource sauce = ModDamageTypes.of(entity.level(), ModDamageTypes.TWO_HUNDRED_BALLOONS_POP, self);
+
+                if (!entity.level().isClientSide()){
+                    entity.level().playSound(null,entity.blockPosition(), ModSounds.EXPLOSIVE_BUBBLE_POP_EVENT,
+                            SoundSource.PLAYERS, 2F, (float)(1.38+(Math.random()*0.09)));
+                }
                 entity.hurt(sauce, i);
                 if (getBalloonsLevel(entity) >= 10){
                     MainUtil.makeBleed(entity, 2, 30, self);
@@ -102,7 +109,7 @@ public class InflationUtil {
 
     public static void tickBalloon(Entity entity){
         if (entity instanceof LivingEntity LE) {
-            if (LE instanceof Player PE && PE.isCreative()) {
+            if (LE instanceof Player PE && (PE.isCreative() || PE.isSpectator())) {
                 if (getBalloonsLevelScale(entity) != 0) {
                     resetBalloon(PE);
                 }
@@ -116,6 +123,9 @@ public class InflationUtil {
                     heat = Mth.clamp(heat-i,0,110);
                     su.roundabout$setBalloonLevel(heat);
                 }
+            }
+            if(su.roundabout$getBalloonLevel() >= 110){
+                InflationUtil.popBalloon(entity, null);
             }
         }
     }
