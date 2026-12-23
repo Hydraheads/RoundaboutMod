@@ -193,7 +193,7 @@ public class HallowedFate extends FatePowers {
         }
         return false;
     }
-    private boolean hasAnEye() {
+    public boolean hasAnEye() {
         return hasPart(CorpseParts.LEFT_EYE) || hasPart(CorpseParts.RIGHT_EYE);
     }
     private boolean hasBothEyes() {
