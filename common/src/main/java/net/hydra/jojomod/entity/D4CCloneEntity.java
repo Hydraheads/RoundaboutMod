@@ -82,11 +82,16 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
     public int timer = 0;
     public D4CCloneEntity(EntityType<? extends PathfinderMob> $$0, Level $$1) {
         super($$0, $$1);
-        this.goalSelector.addGoal(1, new OpenDoorGoal(this, true));
-        this.goalSelector.addGoal(3, new FloatGoal(this));
+        resetGoals();
         ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(true);
         ((GroundPathNavigation)this.getNavigation()).setCanPassDoors(true);
         this.createInventory();
+    }
+
+    @Override
+    public void resetGoals(){
+        this.goalSelector.addGoal(1, new OpenDoorGoal(this, true));
+        this.goalSelector.addGoal(4, new FloatGoal(this));
     }
 
     public int getInventorySize() {

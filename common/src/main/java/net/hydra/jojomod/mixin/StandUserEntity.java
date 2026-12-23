@@ -1345,6 +1345,21 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     }
 
     @Unique
+    public boolean roundabout$balloonFloating = false;
+    
+    @Unique
+    @Override
+    public void roundabout$setBalloonFloating(boolean bool){
+        roundabout$balloonFloating = bool;
+    }
+
+    @Unique
+    @Override
+    public boolean roundabout$getBalloonFloating(){
+       return roundabout$balloonFloating;
+    }
+
+    @Unique
     @Override
     public void roundabout$aggressivelyEnforceZapAggro() {
 
@@ -1973,16 +1988,6 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                     }
                 }
             }
-        }
-
-        if(roundabout$getBalloonLevel() >= 110){
-            float i = Mth.clamp((float) (((StandUser) rdbt$this()).roundabout$getBalloonLevel() / 11f), 0, 10);
-            int level = Math.max(0, (int) ((StandUser) rdbt$this()).roundabout$getBalloonLevel() / 10);
-
-            InflationUtil.popBalloon(rdbt$this(), null);
-           /* DamageSource sauce = ModDamageTypes.of(rdbt$this().level(), ModDamageTypes.TWO_HUNDRED_BALLOONS_POP, null);
-            this.dealPopDamageBalloon(rdbt$this(), sauce, i, level, null);
-            InflationUtil.resetBalloon(rdbt$this());*/
         }
 
         if (roundabout$isSealed() && !level().isClientSide()) {
@@ -6040,6 +6045,13 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 S2CPacketUtil.shatterIce(getId());
                 ci.cancel();
                 return;
+            }
+
+            //Balloon popping when hiting a floating entity
+            if(damageSource.getEntity() instanceof LivingEntity LE && !damageSource.is(ModDamageTypes.TWO_HUNDRED_BALLOONS_POP)) {
+                 if (roundabout$getBalloonFloating() && InflationUtil.getBalloonsLevel(entity) > 0) {
+                        InflationUtil.popBalloon(rdbt$this(), LE);
+                 }
             }
         }
 

@@ -189,7 +189,9 @@ public class AbilityScapeBasis {
     public float getStepHeightAddon(){
         return 0;
     }
+    public void onDeath(Entity entity, DamageSource source){
 
+    }
     public void onKill(Entity target, DamageSource source){
 
     }
