@@ -1331,7 +1331,7 @@ public class Config implements Cloneable {
         public Boolean enableD4c;
         @IntOption(group = "inherit", value = 1, min = 0, max = 3)
         public Integer dropMode;
-        @IntOption(group = "inherit", value = 10, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 7, min = 0, max = 72000)
         public Integer cloneLimit;
         @FloatOption(group = "inherit", value = 0.05F, min = 0.0F, max = 1.0F)
         public Float chanceForFatClone;

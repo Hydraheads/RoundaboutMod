@@ -1708,7 +1708,7 @@ public class PowersD4C extends NewPunchingStand {
                                 cloneNum++;
                             }
                     }
-                    setCooldown(PowerIndex.SKILL_2, 40 + (cloneNum*20));
+                    setCooldown(PowerIndex.SKILL_2, 40 + (cloneNum*40));
                     Vector3f color = new Vector3f(0.97F, 1F, 0.3F);
                     MainUtil.sendParticlesIfPossible(self, self.level(),
                             new DustParticleOptions(
