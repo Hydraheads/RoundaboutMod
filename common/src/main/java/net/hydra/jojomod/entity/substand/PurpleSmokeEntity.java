@@ -15,6 +15,7 @@ import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.particles.ColorParticleOptions;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersGER;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -398,6 +399,10 @@ public class PurpleSmokeEntity extends StandEntity {
 
         for (Entity entity : damages) {
             if (!(entity instanceof LivingEntity living)) continue;
+
+            if (!ClaimsCheck.canAttackEntity((ServerLevel) level(), getUser(), entity)) {
+                continue;
+            }
 
             if (!((StandUser) living).roundabout$isBubbleEncased() && !(living instanceof StrayCatEntity c && c.getBubbleShield())
                     && PowerTypes.isExistentiallyElsewhereTogether(this, living)
