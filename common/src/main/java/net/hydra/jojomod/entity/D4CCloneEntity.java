@@ -1339,6 +1339,14 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
             return true;
         }
 
+        int minX = Math.min(altStartBlockPos.getX(), altEndBlockPos.getX()) - 2;
+        int minY = Math.min(altStartBlockPos.getY(), altEndBlockPos.getY()) - 2;
+        int minZ = Math.min(altStartBlockPos.getZ(), altEndBlockPos.getZ()) - 2;
+
+        int maxX = Math.max(altStartBlockPos.getX(), altEndBlockPos.getX()) + 2;
+        int maxY = Math.max(altStartBlockPos.getY(), altEndBlockPos.getY()) + 2;
+        int maxZ = Math.max(altStartBlockPos.getZ(), altEndBlockPos.getZ()) + 2;
+
         List<ItemEntity> items = level().getEntitiesOfClass(
                 ItemEntity.class,
                 getBoundingBox().inflate(12.0D),
@@ -1346,6 +1354,9 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
                         && !item.hasPickUpDelay()
                         && !item.getItem().isEmpty()
                         && item != miningDropFailedItem
+                        && item.getX() >= minX && item.getX() <= maxX + 1
+                        && item.getY() >= minY && item.getY() <= maxY + 1
+                        && item.getZ() >= minZ && item.getZ() <= maxZ + 1
         );
 
         ItemEntity closest = null;
