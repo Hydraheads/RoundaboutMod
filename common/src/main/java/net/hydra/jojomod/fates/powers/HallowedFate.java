@@ -36,18 +36,22 @@ public class HallowedFate extends FatePowers {
     public HallowedFate() {
         super();
     }
+
     public HallowedFate(LivingEntity self) {
         super(self);
     }
 
-    /**This is imporant, on every fate class, override this and do something like
-     *     return new VampireFate(entity); */
-    public FatePowers generateFatePowers(LivingEntity entity){
+    /**
+     * This is imporant, on every fate class, override this and do something like
+     * return new VampireFate(entity);
+     */
+    public FatePowers generateFatePowers(LivingEntity entity) {
         return new HallowedFate(entity);
     }
+
     @Override
     /**The text name of the fate*/
-    public Component getFateName(){
+    public Component getFateName() {
         return Component.translatable("text.roundabout.fate.hallowed");
     }
 
@@ -55,8 +59,7 @@ public class HallowedFate extends FatePowers {
 
     @Override
     public void powerActivate(PowerContext context) {
-        switch (context)
-        {
+        switch (context) {
             case SKILL_2_NORMAL, SKILL_2_CROUCH -> {
                 setScanClient();
             }
@@ -89,8 +92,7 @@ public class HallowedFate extends FatePowers {
     public boolean setPowerOther(int move, int lastMove) {
         if (move == DEBUG_PRINT_THING) {
             return executePrintThing();
-        }
-        else if (move == SCAN) {
+        } else if (move == SCAN) {
             setScanServer();
         }
         return super.setPowerOther(move, lastMove);
@@ -118,8 +120,11 @@ public class HallowedFate extends FatePowers {
     // DEAR @UFO:
     // next up you need to reduce fall damage if they have legs equipped.
     // this is the same thing as last time, guard the damage reduction with a check to see if the player has the legs.
-    // hint: look at VampiricFate and try to find a method that reduces fall damage
-
+    // hint: look at VampiricFate and try to find a method that reduces fall damageat VampiricFate and try to find a method that reduces fall damage
+    public float getJumpDamageMult() {
+        if (hasPart(CorpseParts.LEGS)) return 0.5F;
+        return super.getJumpDamageMult();
+    }
     // legs end
 
     // right eye start
