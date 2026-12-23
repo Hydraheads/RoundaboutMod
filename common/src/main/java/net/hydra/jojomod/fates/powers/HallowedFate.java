@@ -60,11 +60,6 @@ public class HallowedFate extends FatePowers {
             case SKILL_2_NORMAL, SKILL_2_CROUCH -> {
                 setScanClient();
             }
-            // DEAR @UFO:
-            // great job on adding dash! as a tip, you might want to follow the formatting and indentation next time so
-            // it isn't hard to read.
-            // Your next assignment is to guard this dash check with an if statement that checks to see if the user has LEGS equipped as a corpse part
-            // hint: scroll down a bit, there are some examples there for checking to see if the user has a corpse part equipped
             case SKILL_3_NORMAL -> {
                 if (hasPart(CorpseParts.LEGS)) {
                     dash();
@@ -117,6 +112,15 @@ public class HallowedFate extends FatePowers {
         }
         return false;
     }
+
+    // legs start
+
+    // DEAR @UFO:
+    // next up you need to reduce fall damage if they have legs equipped.
+    // this is the same thing as last time, guard the damage reduction with a check to see if the player has the legs.
+    // hint: look at VampiricFate and try to find a method that reduces fall damage
+
+    // legs end
 
     // right eye start
 
@@ -174,7 +178,7 @@ public class HallowedFate extends FatePowers {
     public void renderIcons(GuiGraphics context, int x, int y) {
         // Ability 1 (Z)
         if (hasPart(CorpseParts.EARS)) {
-            setSkillIcon(context, x, y, 2, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2_SNEAK);
+            setSkillIcon(context, x, y, 1, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2_SNEAK);
         }
         // Ability 2 (X)
         if (hasAnEye()) {
@@ -182,11 +186,11 @@ public class HallowedFate extends FatePowers {
         }
         // Ability 3 (C)
         if (hasPart(CorpseParts.LEGS)) {
-            setSkillIcon(context, x, y, 2, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2_SNEAK);
+            setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
         }
         // Ability 4 (V)
         if (hasPart(CorpseParts.SPINE)) {
-            setSkillIcon(context, x, y, 2, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2_SNEAK);
+            setSkillIcon(context, x, y, 4, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2_SNEAK);
         }
     }
 
