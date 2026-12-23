@@ -2887,7 +2887,8 @@ public class PowersDiverDown extends NewPunchingStand {
                 // method to copy as that drags in ALL items, not just one
                 // unlike phase grab
                 boolean collected = false;
-                if (target instanceof ItemEntity itemEntity) {
+                if (target instanceof ItemEntity itemEntity
+                        && ClaimsCheck.canPickUpItem((ServerLevel) self.level(), self, itemEntity)) {
                     // fix is here in case, for some reason, you decide to drop an item only to immediately grab it with X
                     itemEntity.setPickUpDelay(0);
                     itemEntity.playerTouch(player);
