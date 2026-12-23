@@ -64,7 +64,7 @@ public class HallowedFate extends FatePowers {
             // this is the method that's used to run moves depending on what button you press.
             // you might want to look at some other power classes to see how they handle dash
             // hint: look for the "dash()" method, then hook it up here under the third skill
-
+            case SKILL_3_NORMAL -> {dash();}
             // debug thing to test the corpse part byte tracker
             case SKILL_4_NORMAL -> {
                 if (this.getSelf() instanceof IPlayerEntity playerEntity) {
