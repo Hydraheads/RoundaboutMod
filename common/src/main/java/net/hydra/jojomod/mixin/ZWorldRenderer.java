@@ -188,6 +188,7 @@ public class ZWorldRenderer {
 
         if (ClientUtil.getPlayer() != null
                 && ((StandUser) ClientUtil.getPlayer()).roundabout$getStandPowers() instanceof PowersD4C pd4) {
+
             if (pd4.isInSelectionMode) {
                 if (pd4.altStartBlockPos != null) {
                     if (pd4.altEndBlockPos != null) {

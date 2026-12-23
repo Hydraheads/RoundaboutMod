@@ -622,6 +622,21 @@ public class PowersD4C extends NewPunchingStand {
         return selectedClones;
     }
 
+    //clear nearby clones on death for pvp cleanup but not ones doing tasks cuz that would suck
+    @Override
+    public void onDeath(Entity entity, DamageSource source) {
+        List<D4CCloneEntity> lev = self.level().getNearbyEntities(D4CCloneEntity.class, HURT_BY_TARGETING, self, self.getBoundingBox().inflate(40));
+        if (!lev.isEmpty()) {
+            for (D4CCloneEntity target : lev)
+                if (target.getSafeCopy() && target.getPlayerUUID().isPresent() && target.getPlayerUUID().get().equals(self.getUUID())) {
+                    if (storedTask == MINING || storedTask == BUILDING || storedTask == FARMING){
+                        return;
+                    }
+                    target.peaceOut();
+                }
+        }
+    }
+
     @Override
     public boolean highlightsEntity(Entity ent,Player player){
         if (isInSelectionMode) {
