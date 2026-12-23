@@ -1974,6 +1974,17 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 }
             }
         }
+
+        if(roundabout$getBalloonLevel() >= 110){
+            float i = Mth.clamp((float) (((StandUser) rdbt$this()).roundabout$getBalloonLevel() / 11f), 0, 10);
+            int level = Math.max(0, (int) ((StandUser) rdbt$this()).roundabout$getBalloonLevel() / 10);
+
+            InflationUtil.popBalloon(rdbt$this(), null);
+           /* DamageSource sauce = ModDamageTypes.of(rdbt$this().level(), ModDamageTypes.TWO_HUNDRED_BALLOONS_POP, null);
+            this.dealPopDamageBalloon(rdbt$this(), sauce, i, level, null);
+            InflationUtil.resetBalloon(rdbt$this());*/
+        }
+
         if (roundabout$isSealed() && !level().isClientSide()) {
             roundabout$updateSealedTicks(roundabout$sealedTicks - 1);
             if (((LivingEntity) (Object) this) instanceof Player PE && PE.isCreative()) {
@@ -5378,23 +5389,6 @@ public abstract class StandUserEntity extends Entity implements StandUser {
         return basis;
     }
 
-    private void dealPopDamageBalloon(LivingEntity entity, DamageSource source, float amount, int level, Entity self){
-        if (level >= 9){
-            entity.hurt(source, amount / 1.15f);
-            MainUtil.makeBleed(entity, 1, 500, self);
-            MainUtil.makeMobBleed(entity);
-        } else if (level >= 7){
-            entity.hurt(source, amount / 1.15f);
-            MainUtil.makeBleed(entity, 1, 200, self);
-            MainUtil.makeMobBleed(entity);
-        } else if (level >= 2){
-            entity.hurt(source, amount / 1.1f);
-            MainUtil.makeBleed(entity, 0, 200, self);
-        } else {
-            entity.hurt(source, amount / 1.1f);
-        }
-    }
-
     @Override
     @Unique
     public boolean roundabout$mutualActuallyHurt(DamageSource $$0, float $$1) {
@@ -5475,31 +5469,6 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                                 this.getX(), this.getY() + this.getBbHeight() * 0.5, this.getZ(),
                                 5, 0.25, 0.25, 0.25, 0.025);
                     }
-                }
-            }
-            //System.out.print(roundabout$getBalloonLevel());
-
-            if(roundabout$getBalloonLevel() > 0){
-                if (($$0.getEntity() != null && !$$0.is(ModDamageTypes.TWO_HUNDRED_BALLOONS_POP) || $$0.is(DamageTypes.THORNS) || $$0.is(DamageTypes.ARROW)
-                        || $$0.is(DamageTypes.STALAGMITE) || $$0.is(DamageTypes.FALLING_STALACTITE)
-                        || $$0.is(DamageTypes.SWEET_BERRY_BUSH)
-                        || $$0.is(DamageTypes.THROWN) || $$0.is(ModDamageTypes.KNIFE)
-                        || $$0.is(DamageTypes.CACTUS) || $$0.is(ModDamageTypes.THROWN_OBJECT)
-                        || $$0.is(ModDamageTypes.BARBED_WIRE) || $$0.is(ModDamageTypes.STATUE))) {
-                    float i = Mth.clamp((float) (((StandUser) rdbt$this()).roundabout$getBalloonLevel() / 10f), 0, 10);
-                    int level = Math.max(0, (int) ((StandUser) rdbt$this()).roundabout$getBalloonLevel() / 10);
-
-                    if($$0.getEntity() != null && $$0.getEntity() instanceof LivingEntity LIV) {
-                        DamageSource source = ModDamageTypes.of(rdbt$this().level(), ModDamageTypes.TWO_HUNDRED_BALLOONS_POP, $$0.getEntity());
-                        this.dealPopDamageBalloon(rdbt$this(), source, i, level, $$0.getEntity());
-                        InflationUtil.resetBalloon(rdbt$this());
-                    } else {
-                        DamageSource sauce = ModDamageTypes.of(rdbt$this().level(), ModDamageTypes.TWO_HUNDRED_BALLOONS_POP, null);
-                        this.dealPopDamageBalloon(rdbt$this(), sauce, i, level, $$0.getEntity());
-                        InflationUtil.resetBalloon(rdbt$this());
-                    }
-                    this.level().playSound(null, this.blockPosition(), ModSounds.EXPLOSIVE_BUBBLE_POP_EVENT,
-                            SoundSource.PLAYERS, 2F, (float) (1.38 + (Math.random() * 0.04)));
                 }
             }
 
