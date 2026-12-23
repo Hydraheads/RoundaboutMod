@@ -80,13 +80,13 @@ public class InflationUtil {
                 }
                 entity.hurt(sauce, i);
                 if (getBalloonsLevel(entity) >= 10){
-                    MainUtil.makeBleed(entity, 2, 30, self);
+                    MainUtil.makeBleed(entity, 1, 300, self);
                     MainUtil.makeMobBleed(entity);
                 } else if (getBalloonsLevel(entity) > 7){
-                    MainUtil.makeBleed(entity, 2, 10, self);
+                    MainUtil.makeBleed(entity, 1, 200, self);
                     MainUtil.makeMobBleed(entity);
                 } else if (getBalloonsLevel(entity) > 4){
-                    MainUtil.makeBleed(entity, 1, 10, self);
+                    MainUtil.makeBleed(entity, 0, 100, self);
                 }
                 su.roundabout$setBalloonLevel(0);
             }
