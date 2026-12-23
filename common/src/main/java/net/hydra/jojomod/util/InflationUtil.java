@@ -114,6 +114,11 @@ public class InflationUtil {
                     resetBalloon(PE);
                 }
                 return;
+            } else if (!MainUtil.isActuallyALivingEntityNoCap(entity)){
+                if (getBalloonsLevelScale(entity) != 0) {
+                    resetBalloon(entity);
+                }
+                return;
             }
             StandUser su = ((StandUser)LE);
             int heat = su.roundabout$getBalloonLevel();
