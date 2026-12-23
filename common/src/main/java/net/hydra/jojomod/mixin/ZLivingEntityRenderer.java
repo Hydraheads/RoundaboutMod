@@ -395,6 +395,8 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
         }
     }
 
+    float lerpRenderBalloon = 0;
+
     @Inject(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at= @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", shift = At.Shift.AFTER))
     private void roundabout$renderLivingEntity(T entity, float $$1, float $$2, PoseStack matrices, MultiBufferSource $$4, int $$5, CallbackInfo ci)
     {
@@ -427,14 +429,21 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
             additionalInflate += tween;
         }
 
-        if(InflationUtil.getBalloonsLevel(entity) >= 1){
-            float value = ((((StandUser)entity).roundabout$getBalloonLevel() - 4) / 100.0f);
+        //Balloon Rendering
+            float value = ((((StandUser)entity).roundabout$getBalloonLevel()) / 100.0f);
+            float betterLarp = lerpRenderBalloon;
+            if(lerpRenderBalloon < value){
+                betterLarp = Math.min( betterLarp+0.01f, value);
+                lerpRenderBalloon = betterLarp;
+            } else if (lerpRenderBalloon > value){
+                betterLarp = Math.max(betterLarp-0.01f, value);
+                lerpRenderBalloon = betterLarp;
+            }
 
-            float tween = 0.14f * (value * value * value);
-            additionalInflate += tween;
+            float tween = 0.14f * (lerpRenderBalloon * lerpRenderBalloon * lerpRenderBalloon);
+            additionalInflate += Math.max(0, tween);
 
             matrices.scale(1.0f + additionalInflate, 1.0f + additionalInflate, 1.0f + additionalInflate);
-        }
     }
 
 
