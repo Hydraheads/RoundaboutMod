@@ -1,7 +1,6 @@
 package net.hydra.jojomod.entity;
 
 import com.google.common.collect.Lists;
-import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.AccessCropBlock;
 import net.hydra.jojomod.access.IEntityAndData;
 import net.hydra.jojomod.access.IItemEntityAccess;
@@ -18,6 +17,7 @@ import net.hydra.jojomod.entity.goals.D4CMeleeAttackGoal;
 import net.hydra.jojomod.entity.visages.CloneEntity;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.item.FirearmItem;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersD4C;
@@ -50,15 +50,12 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.DirectionalPlaceContext;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
@@ -67,7 +64,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Unique;
@@ -93,6 +89,115 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         this.goalSelector.addGoal(1, new OpenDoorGoal(this, true));
         this.goalSelector.addGoal(4, new FloatGoal(this));
     }
+
+    public void initializeHand(ItemStack basis, Player source){
+        if (basis.getItem() instanceof BannerItem){
+            basis = ItemStack.EMPTY;
+            Inventory inv = source.getInventory();
+            for (ItemStack stack : inv.items) {
+                if (countsAsWeapon(stack.getItem())){
+                    basis = stack.copy();
+                    break;
+                }
+            }
+        }
+        summonItem = basis;
+
+        setItemSlot(EquipmentSlot.MAINHAND, basis);
+        Item tem = basis.getItem();
+
+        if (tem instanceof SwordItem){
+            swordItem = basis;
+        } else {
+            Inventory inv = source.getInventory();
+            for (ItemStack stack : inv.items) {
+                if (stack.getItem() instanceof SwordItem){
+                    swordItem = stack.copy();
+                    break;
+                }
+            }
+        }
+
+        if (tem instanceof PickaxeItem){
+            pickaxeItem = basis;
+        } else {
+            Inventory inv = source.getInventory();
+            for (ItemStack stack : inv.items) {
+                if (stack.getItem() instanceof PickaxeItem){
+                    pickaxeItem = stack.copy();
+                    break;
+                }
+            }
+        }
+
+
+        if (tem instanceof AxeItem){
+            axeItem = basis;
+        } else {
+            Inventory inv = source.getInventory();
+            for (ItemStack stack : inv.items) {
+                if (stack.getItem() instanceof AxeItem){
+                    axeItem = stack.copy();
+                    break;
+                }
+            }
+        }
+
+
+        if (tem instanceof ShovelItem){
+            shovelItem = basis;
+        } else {
+            Inventory inv = source.getInventory();
+            for (ItemStack stack : inv.items) {
+                if (stack.getItem() instanceof ShovelItem){
+                    shovelItem = stack.copy();
+                    break;
+                }
+            }
+        }
+
+
+        if (tem instanceof HoeItem){
+            hoeItem = basis;
+        } else {
+            Inventory inv = source.getInventory();
+            for (ItemStack stack : inv.items) {
+                if (stack.getItem() instanceof HoeItem){
+                    hoeItem = stack.copy();
+                    break;
+                }
+            }
+        }
+
+
+        if (tem instanceof ShearsItem){
+            shearsItem = basis;
+        } else {
+            Inventory inv = source.getInventory();
+            for (ItemStack stack : inv.items) {
+                if (stack.getItem() instanceof ShearsItem){
+                    shearsItem = stack.copy();
+                    break;
+                }
+            }
+        }
+    }
+
+    public boolean countsAsWeapon(Item tem){
+        if (tem instanceof TieredItem || tem instanceof FirearmItem || tem instanceof BowItem
+                || tem instanceof CrossbowItem){
+            return true;
+        }
+        return false;
+    }
+    public boolean isOffWeapon = false;
+    public ItemStack summonItem = ItemStack.EMPTY;
+    public ItemStack swordItem = ItemStack.EMPTY;
+    public ItemStack pickaxeItem = ItemStack.EMPTY;
+    public ItemStack axeItem = ItemStack.EMPTY;
+    public ItemStack shovelItem = ItemStack.EMPTY;
+    public ItemStack hoeItem = ItemStack.EMPTY;
+    public ItemStack shearsItem = ItemStack.EMPTY;
 
     public int getInventorySize() {
         return 15;
@@ -992,9 +1097,11 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
                 if (result.consumesAction()) {
                     inventory.setChanged();
                     if (!stack.isEmpty() && stack.getCount() > 0){
-                        setItemInHand(InteractionHand.MAIN_HAND,stack.copy());
+                        isOffWeapon = true;
+                        setItemSlot(EquipmentSlot.MAINHAND,stack.copy());
                     } else {
-                        setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+                        isOffWeapon = true;
+                        setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
                     }
                     return true;
                 }
@@ -1269,6 +1376,8 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
 
         BlockState state = level().getBlockState(miningTarget);
 
+        switchMiningItemIfNeeded(state);
+
         miningProgress += getMiningProgress(miningTarget, state);
         int stage = Math.min(9, (int) (miningProgress * 10));
 
@@ -1283,6 +1392,31 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         if (miningProgress >= 1.0F) {
             finishMiningBlock(miningTarget, state);
         }
+    }
+
+    public void switchMiningItemIfNeeded(BlockState state){
+        if (!getMainHandItem().isCorrectToolForDrops(state)){
+            if (pickaxeItem.isCorrectToolForDrops(state)){
+                isOffWeapon = false;
+                setItemSlot(EquipmentSlot.MAINHAND, pickaxeItem);
+            } else if (axeItem.isCorrectToolForDrops(state)){
+                isOffWeapon = false;
+                setItemSlot(EquipmentSlot.MAINHAND, axeItem);
+            } else if (shovelItem.isCorrectToolForDrops(state)){
+                isOffWeapon = false;
+                setItemSlot(EquipmentSlot.MAINHAND, shovelItem);
+            } else if (swordItem.isCorrectToolForDrops(state)){
+                isOffWeapon = false;
+                setItemSlot(EquipmentSlot.MAINHAND, swordItem);
+            } else if (shearsItem.isCorrectToolForDrops(state)){
+                isOffWeapon = false;
+                setItemSlot(EquipmentSlot.MAINHAND, shearsItem);
+            }else if (hoeItem.isCorrectToolForDrops(state)){
+                isOffWeapon = false;
+                setItemSlot(EquipmentSlot.MAINHAND, hoeItem);
+            }
+        }
+
     }
 
     private void finishMiningBlock(BlockPos pos, BlockState state) {
@@ -1936,6 +2070,11 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
                 tickBuildTask();
             } else if (storedTask == PowersD4C.MINING) {
                 tickMiningTask();
+            } else {
+                if (isOffWeapon){
+                    isOffWeapon = false;
+                    setItemSlot(EquipmentSlot.MAINHAND, summonItem);
+                }
             }
         }
 
