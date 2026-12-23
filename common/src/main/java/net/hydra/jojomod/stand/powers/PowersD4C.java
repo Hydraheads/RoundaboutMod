@@ -1302,7 +1302,7 @@ public class PowersD4C extends NewPunchingStand {
         if (Math.random() < ClientNetworking.getAppropriateConfig().d4cSettings.chanceForFatClone){
            copy.roundabout$setWidthFactor((byte) (Math.random() * 10 + 1));
         }
-        ((IMob)copy).roundabout$setFate(((IPlayerEntity)original).roundabout$getFate());
+        copy.setFate(((IPlayerEntity)original).roundabout$getFate());
         copy.setItemSlot(EquipmentSlot.HEAD, original.getItemBySlot(EquipmentSlot.HEAD).copy());
         copy.setItemSlot(EquipmentSlot.CHEST, original.getItemBySlot(EquipmentSlot.CHEST).copy());
         copy.setItemSlot(EquipmentSlot.LEGS, original.getItemBySlot(EquipmentSlot.LEGS).copy());
