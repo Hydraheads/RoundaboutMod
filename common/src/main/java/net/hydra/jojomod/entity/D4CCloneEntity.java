@@ -22,6 +22,7 @@ import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersD4C;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -1040,6 +1041,9 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         if (level().isClientSide || !level().getBlockState(target).canBeReplaced()) {
             return false;
         }
+        if (!ClaimsCheck.canInteractBlock((ServerLevel) this.level(), getPlayer(), target)){
+            return false;
+        }
         Direction[] placementFaces = {Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, Direction.DOWN};
 
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
@@ -1619,10 +1623,12 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         if (state.isAir() || !level().hasChunkAt(pos)) {
             return false;
         }
+        if (!ClaimsCheck.canBreakBlock((ServerLevel) this.level(), getPlayer(), pos)){
+            return false;
+        }
 
         return state.getDestroySpeed(level(), pos) >= 0;
     }
-
     private void tickMiningTarget() {
         if (miningTarget == null) {
             return;

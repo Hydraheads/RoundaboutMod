@@ -1963,8 +1963,7 @@ public class PowersD4C extends NewPunchingStand {
         storedTask = taskType;
     }
     public void taskMinion(D4CCloneEntity d4CCloneEntity){
-        if ((MainUtil.getIsGamemodeApproriateForGrief(self) &&
-                !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims)
+        if ((MainUtil.getIsGamemodeApproriateForGrief(self))
         || (storedTask != FARMING && storedTask != MINING && storedTask != BUILDING)) {
             ((StandUser)d4CCloneEntity).roundabout$deeplyRemoveAttackTarget();
             d4CCloneEntity.resetBuildTask();
