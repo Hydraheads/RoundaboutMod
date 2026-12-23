@@ -62,6 +62,27 @@ public class InflationUtil {
         }
     }
 
+    public static void popBalloon(Entity entity, LivingEntity self) {
+        if (entity instanceof LivingEntity LE) {
+            StandUser su = ((StandUser) LE);
+            if(su.roundabout$getBalloonLevel() > 0) {
+                float i = Mth.clamp((float) (((StandUser) entity).roundabout$getBalloonLevel() / 15f), 0, 10);
+                DamageSource sauce = ModDamageTypes.of(entity.level(), ModDamageTypes.TWO_HUNDRED_BALLOONS_POP, self);
+                entity.hurt(sauce, i);
+                if (getBalloonsLevel(entity) >= 10){
+                    MainUtil.makeBleed(entity, 2, 30, self);
+                    MainUtil.makeMobBleed(entity);
+                } else if (getBalloonsLevel(entity) > 7){
+                    MainUtil.makeBleed(entity, 2, 10, self);
+                    MainUtil.makeMobBleed(entity);
+                } else if (getBalloonsLevel(entity) > 4){
+                    MainUtil.makeBleed(entity, 1, 10, self);
+                }
+                su.roundabout$setBalloonLevel(0);
+            }
+        }
+    }
+
     public static void addBalloon(Entity entity, int amt) {
         if (PowerTypes.isErasingTime(entity)) {
             return;
