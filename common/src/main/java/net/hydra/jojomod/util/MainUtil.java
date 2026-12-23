@@ -4088,6 +4088,10 @@ public class MainUtil {
             if (player != null) {
                 S2CPacketUtil.beamVampireData(player);
             }
+        } else if (context == PacketDataIndex.QUERY_HALLOWED_UPDATE) {
+            if (player != null) {
+                S2CPacketUtil.beamHallowedData(player);
+            }
         } else if (context == PacketDataIndex.SINGLE_BYTE_LEFT_POWERS) {
             List<PowerTypes> powerTypes = PowerTypes.getAvailablePowers(player);
             int queryNumber = 0;

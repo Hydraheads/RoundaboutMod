@@ -860,6 +860,7 @@ public class ForgeEvents {
         ModItems.PAINTING_SPIRAL = ForgeItems.PAINTING_SPIRAL.get();
         ModItems.STEEL_BALL = ForgeItems.STEEL_BALL.get();
         ModItems.WRECKING_BALL = ForgeItems.WRECKING_BALL.get();
+        ModItems.RIGHT_EYE = ForgeItems.RIGHT_EYE.get();
         ModItems.FOG_BLOCK_ITEMS = ForgeCreativeTab.FOG_GROUP.get();
 
      //   ModItems.INTERDIMENSIONAL_KEY = ForgeItems.INTERDIMENSIONAL_KEY.get();
