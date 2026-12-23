@@ -66,7 +66,9 @@ public class HallowedFate extends FatePowers {
             // Your next assignment is to guard this dash check with an if statement that checks to see if the user has LEGS equipped as a corpse part
             // hint: scroll down a bit, there are some examples there for checking to see if the user has a corpse part equipped
             case SKILL_3_NORMAL -> {
-                dash();
+                if (hasPart(CorpseParts.LEGS)) {
+                    dash();
+                }
             }
             // debug thing to test the corpse part byte tracker
             case SKILL_4_NORMAL -> {
