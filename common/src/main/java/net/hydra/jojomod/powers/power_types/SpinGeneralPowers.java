@@ -2305,4 +2305,6 @@ public class SpinGeneralPowers extends GeneralPowers {
         }
         return false;
     }
+
+    // I'M GONNA LAUNCH A COUP ON HYDRA
 }
