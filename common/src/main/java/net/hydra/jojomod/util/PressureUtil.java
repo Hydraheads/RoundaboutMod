@@ -46,8 +46,14 @@ public class PressureUtil {
     }
 
     public static void addPressure(Entity entity, int amount) {
-        if (entity instanceof StandEntity) {
-            return;
+        if (entity.level().isClientSide()) return;
+        if (entity instanceof StandEntity) return;
+
+        if (entity instanceof LivingEntity LE) {
+            if (amount > 0 && ((StandUser) LE).roundabout$isBubbleEncased()) {
+                storedPressure.merge(entity, amount, Integer::sum);
+                return;
+            }
         }
 
         setPressure(entity, getPressure(entity) + amount);
@@ -105,6 +111,10 @@ public class PressureUtil {
         //            S2CPacketUtil.syncOzonBabyPhantom(player, housePos);
         //        }
 
+        if (!((StandUser) LE).roundabout$isBubbleEncased()) {
+            releaseStoredPressure(entity);
+        }
+
         int pressure = getPressure(entity);
 
         if (pressure == 0) {
@@ -138,6 +148,8 @@ public class PressureUtil {
     }
     private static final Map<ServerLevel, Map<BlockPos, Double>>
             pressureZones = new WeakHashMap<>();
+    private static final Map<Entity, Integer> storedPressure =
+            new WeakHashMap<>();
     public static void registerPressureZone(
             ServerLevel level, BlockPos pos, double radius) {
 
@@ -331,5 +343,14 @@ public class PressureUtil {
         return entityPos
                 .add(direction.scale(3.0))
                 .add(0, 1.5, 0);
+    }
+    public static void releaseStoredPressure(Entity entity) {
+        if (entity.level().isClientSide()) return;
+
+        Integer stored = storedPressure.remove(entity);
+
+        if (stored != null) {
+            setPressure(entity, getPressure(entity) + stored);
+        }
     }
 }
