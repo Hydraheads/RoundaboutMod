@@ -57,8 +57,10 @@ public class BCBulletEntity extends AbstractArrow implements ITrailedEntity {
         super(ModEntities.BAD_COMPANY_BULLET_ENTITY, livingEntity, level);
         setNoGravity(true);
     }
-    public BCBulletEntity(Level $$0, LivingEntity $$1, ItemStack $$2, double p_36862_, double p_36863_, double p_36864_) {
+    public BCBulletEntity(Level $$0, LivingEntity $$1, double p_36862_, double p_36863_, double p_36864_) {
         super(ModEntities.BAD_COMPANY_BULLET_ENTITY, p_36862_, p_36863_, p_36864_, $$0);
+        setOwner($$1);
+        setNoGravity(true);
     }
 
 

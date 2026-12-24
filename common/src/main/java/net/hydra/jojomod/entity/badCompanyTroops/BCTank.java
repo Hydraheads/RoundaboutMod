@@ -122,9 +122,8 @@ public class BCTank extends BCTroop{
 
 
     public void shootSingleBulletAtPosition(Vec3 positionShoot, Vec3 targetPosition) {
-        BCMissileEntity bullet = new BCMissileEntity(level(), getUser());
+        BCMissileEntity bullet = new BCMissileEntity(level(), getUser(), positionShoot.x, positionShoot.y, positionShoot.z);
         level().addFreshEntity(bullet);
-        bullet.absMoveTo(positionShoot.x, positionShoot.y, positionShoot.z);
         bullet.setInitialPos(positionShoot);
         bullet.setIsMiningBullet(getIsMining());
         bullet.setMaxDistance(getMaxShootDistance());

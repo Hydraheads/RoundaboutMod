@@ -653,7 +653,7 @@ public class PowersBadCompany extends NewDashPreset {
                 }
                 troop = soldier;
 
-                targetPosition.add(0, 1.5, 0);
+                targetPosition.add(0, self.getEyeHeight()+0.55, 0);
             }
 
             if (troop != null) { troop.setTargetPos(targetPosition); }
@@ -894,6 +894,7 @@ public class PowersBadCompany extends NewDashPreset {
             BlockHitResult blockHit = this.self.level().clip(new ClipContext(vec3d, vec3d3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.self));
 
             tryPosPowerPacket(PowerIndex.POWER_2_EXTRA, blockHit.getLocation());
+            selectedTank = null;
         }
     }
 
@@ -1003,8 +1004,6 @@ public class PowersBadCompany extends NewDashPreset {
 
         saveDiscAndSync();
     }
-
-
 
     private int regenInfantryMenTicks = -1;
     private int regenTanksTicks = -1;

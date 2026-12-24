@@ -96,6 +96,13 @@ public class BCMissileEntity extends AbstractArrow  implements ITrailedEntity {
         //alignDart(player);
     }
 
+    public BCMissileEntity(Level $$0, LivingEntity $$1, double p_36862_, double p_36863_, double p_36864_) {
+        super(ModEntities.BAD_COMPANY_TANK_MISSEL_ENTITY, p_36862_, p_36863_, p_36864_, $$0);
+        setOwner($$1);
+    }
+
+
+
     public BCMissileEntity(EntityType<? extends BCMissileEntity> entity, Level world) {
         super(entity, world);
     }

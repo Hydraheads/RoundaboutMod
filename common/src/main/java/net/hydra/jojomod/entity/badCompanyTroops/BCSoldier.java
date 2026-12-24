@@ -71,6 +71,7 @@ public class BCSoldier extends BCTroop {
 
     private boolean hasParachuteOff = false;
     private boolean wasParachuteOff = false;
+    private int fallingTicks = 0;
 
     public int formationSummonTicks = 0;
 
@@ -119,7 +120,7 @@ public class BCSoldier extends BCTroop {
 
     public void tick() {
         super.tick();
-        hasParachuteOff = !onGround() && !(isInWater() || isInLava() || wasTouchingWater) && !isDisplay;
+        hasParachuteOff = !onGround() && fallingTicks > 8 && !isDisplay;
 
         if (hasParachuteOff && !wasParachuteOff && formationSummonTicks <= 0) {
             level().playSound(null, blockPosition(), ModSounds.BC_PARACHUTE_OPEN_EVENT, SoundSource.AMBIENT, 0.5f, 1.0f);
@@ -171,7 +172,14 @@ public class BCSoldier extends BCTroop {
         super.aiStep();
         Vec3 $$0 = this.getDeltaMovement();
         if (!this.onGround() && $$0.y < 0.0F) {
-            this.setDeltaMovement($$0.multiply(1.0F, 0.3, 1.0F));
+            fallingTicks++;
+            if (hasParachuteOff) {
+                this.setDeltaMovement($$0.multiply(0.8F, 0.3, 0.8F));
+            }else {
+                this.setDeltaMovement($$0.multiply(1F, 0.7, 1F));
+            }
+        }else {
+            fallingTicks = 0;
         }
         $$0 = this.getDeltaMovement();
         if (shootingTicks > 0) {

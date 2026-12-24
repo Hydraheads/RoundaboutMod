@@ -1,5 +1,6 @@
 package net.hydra.jojomod.entity.badCompanyTroops;
 
+import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.goals.badCompanyGoals.ReturnToLeaderGoal;
 import net.hydra.jojomod.entity.projectile.BCBulletEntity;
 import net.hydra.jojomod.entity.stand.MultipleTypeStand;
@@ -322,9 +323,8 @@ public class BCTroop extends MultipleTypeStand {
 
 
     public void shootSingleBulletAtPosition(Vec3 positionShoot, Vec3 targetPosition) {
-        BCBulletEntity bullet = new BCBulletEntity(level(), getUser());
+        BCBulletEntity bullet = new BCBulletEntity(level(), getUser(), positionShoot.x, positionShoot.y, positionShoot.z);
         level().addFreshEntity(bullet);
-        bullet.absMoveTo(positionShoot.x, positionShoot.y, positionShoot.z);
         bullet.setInitialPos(positionShoot);
         bullet.setMaxDistance(getMaxShootDistance());
         bullet.shoot(targetPosition.x - positionShoot.x, targetPosition.y - positionShoot.y, targetPosition.z - positionShoot.z, 3.5F, 1.25F);

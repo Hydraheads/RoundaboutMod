@@ -65,6 +65,8 @@ public class BCPlaneModel<T extends BCPlane> extends StandModel<T>  {
     public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         super.setupAnim(entity, limbSwing,limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
 
+        stand2.yRot = netHeadYaw * ((float) Math.PI / 180F);
+
         defaultModifiers(entity);
 
         this.animate(entity.idle, BCPlaneAnimations.idle, ageInTicks, 1.0f);
