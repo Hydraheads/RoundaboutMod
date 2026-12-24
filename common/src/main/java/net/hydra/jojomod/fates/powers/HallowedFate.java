@@ -180,6 +180,11 @@ public class HallowedFate extends FatePowers {
         return isScanning() && MainUtil.getMobBleed(ent) && (!isSoundStolen(ent)) && ent.distanceTo(origin) <= getScanDistance();
     }
 
+    @Override
+    public int highlightsEntityColor(Entity ent, Player player) {
+        return 0xa1e269;
+    }
+
     private boolean isSoundStolen(Entity ent){
         if ((((ILevelAccess)ent.level()).roundabout$isSoundPlunderedEntity(ent)) ||
                 (((ILevelAccess)ent.level()).roundabout$isSoundPlundered(ent.blockPosition()))){

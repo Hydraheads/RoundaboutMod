@@ -4129,6 +4129,11 @@ public class MainUtil {
             if (!inTSRange) {
                 MemoryChessPieceItem.attackThePerson(player);
             }
+        }else if (context == PacketDataIndex.RESET_PASSIVE_200BALLOONS_BAR) {
+            StandUser su = ((StandUser) player);
+            if(su.roundabout$getStandPowers() instanceof Powers200Balloons PTB){
+                PTB.resetAttackPassiveBar();
+            }
         } else if (context == PacketDataIndex.CALIFORNIA_BISHOP_USE) {
             boolean inTSRange = ((TimeStop) player.level()).CanTimeStopEntity(player);
             if (!inTSRange) {

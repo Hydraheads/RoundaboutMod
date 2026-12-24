@@ -104,11 +104,11 @@ public class InflationUtil {
         if(entity instanceof Player P && (P.isSpectator() || P.isCreative()) || !MainUtil.isActuallyALivingEntityNoCap(entity)) {
             return;
         }
-
         if (entity instanceof LivingEntity LE){
                 StandUser su = ((StandUser) LE);
                 int heat = su.roundabout$getBalloonLevel();
                 heat = Mth.clamp(heat + amt, 0, 110);
+                su.roundabout$setBalloonLevel(heat);
         }
 
     }

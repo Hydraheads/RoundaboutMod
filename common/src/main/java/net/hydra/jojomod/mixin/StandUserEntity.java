@@ -5477,6 +5477,16 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 }
             }
 
+            /**Balloon inflation if you have 99 Luftballons*/
+            if($$0.getEntity() != null && $$0.is(DamageTypes.PLAYER_ATTACK) || $$0.is(DamageTypes.MOB_ATTACK)) {
+                StandUser su = (StandUser) $$0.getEntity();
+                if(!su.roundabout$isSealed() && su.roundabout$getActive() && su.roundabout$getStandPowers() instanceof Powers200Balloons TB){
+                    if(TB.attackPassiveProgress >= 10 || $$0.is(DamageTypes.MOB_ATTACK)) {
+                        InflationUtil.addBalloon(rdbt$this(), 11);
+                    }
+                }
+            }
+
             if (($$0.getEntity() != null || $$0.is(DamageTypes.THROWN)) && !$$0.is(DamageTypes.THORNS)) {
                 if (((IEntityAndData) this).roundabout$getTrueInvisibility() > -1 &&
                         ClientNetworking.getAppropriateConfig().achtungSettings.revealLocationWhenHurt) {
@@ -5509,6 +5519,19 @@ public abstract class StandUserEntity extends Entity implements StandUser {
         }
         return false;
     }
+
+
+    //ONLY FOR MOB AI
+    @Inject(method = "swing(Lnet/minecraft/world/InteractionHand;Z)V", at = @At(value = "TAIL"), cancellable = true, require = 0)
+    protected void roundabout$swingBalloon(InteractionHand $$0, boolean $$1, CallbackInfo ci) {
+            StandUser su = ((StandUser) rdbt$this());
+            if(su.roundabout$getStandPowers() instanceof Powers200Balloons PTB && rdbt$this() instanceof Mob){
+                if(PTB.attackPassiveProgress >= 10) {
+                    PTB.resetAttackPassiveBar();
+                }
+            }
+    }
+
 
     /** swing sharp item to pop bubble */
     @Inject(method = "swing(Lnet/minecraft/world/InteractionHand;Z)V", at = @At(value = "HEAD"), cancellable = true, require = 0)
