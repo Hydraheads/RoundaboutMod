@@ -2828,8 +2828,6 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
                         setInteractedPlayer(player);
                         this.openCustomInventoryScreen(player);
                         return InteractionResult.sidedSuccess(this.level().isClientSide);
-                    } else {
-                        setSafeCopy(false);
                     }
                 }
             }
