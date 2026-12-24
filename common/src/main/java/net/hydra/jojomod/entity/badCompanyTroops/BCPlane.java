@@ -4,6 +4,7 @@ import net.hydra.jojomod.entity.stand.MultipleTypeStand;
 import net.hydra.jojomod.sound.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
@@ -33,10 +34,15 @@ public class BCPlane extends BCTroop{
     public float getMaxShootDistance() { return 8.5F; }
 
     public SoundEvent getFireSound() { return ModSounds.BC_SOLDIER_SHOT_EVENT; }
-
+    public final AnimationState idle = new AnimationState();
 
     public final static float width = 0.5F;
     public final static float height = 0.5F;
+
+    @Override
+    public void setupAnimationStates() {
+        idle.startIfStopped(tickCount);
+    }
 
     public int getBulletsAmount() { return 24; }
     public float getFireSoundVolume() { return 1.2F; }
