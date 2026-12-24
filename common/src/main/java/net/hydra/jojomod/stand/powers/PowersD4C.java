@@ -183,6 +183,7 @@ public class PowersD4C extends NewPunchingStand {
     public void enactEligability(){
         if (!isInBetweenSpace() && !self.isUnderWater()){
             if (hasBanner()){
+                capeStarted = true;
                 useUpBanner(self.getMainHandItem());
             }
         }
@@ -2490,6 +2491,7 @@ public class PowersD4C extends NewPunchingStand {
         }
 
     }
+    public boolean capeStarted = false;
     public void updateDrag(){
         if (this.attackTimeDuring > -1) {
             if (!isEligable()) {
@@ -2718,7 +2720,7 @@ public class PowersD4C extends NewPunchingStand {
 
     public void updateMeltDodge(){
         if (!self.level().isClientSide()){
-            if (attackTimeDuring >= 95){
+            if (attackTimeDuring >= 95 || (!isEligable() && !capeStarted)){
 
                 xTryPower(PowerIndex.NONE,true);
             } else {
@@ -3237,6 +3239,7 @@ public class PowersD4C extends NewPunchingStand {
             setCooldown(PowerIndex.SKILL_EXTRA,140);
             this.setActivePower(PowerIndex.POWER_3_BLOCK);
             playStandUserOnlySoundsIfNearby(MELT_DODGE, 50, false, false);
+            capeStarted = false;
             enactEligability();
         }
     }
