@@ -1042,10 +1042,10 @@ public class AbilityScapeBasis {
             KeyMapping key = null;
 
             switch (slot) {
-                case 4 -> { key = KeyInputRegistry.abilityFourKey; }
-                case 3 -> { key = KeyInputRegistry.abilityThreeKey; }
-                case 2 -> { key = KeyInputRegistry.abilityTwoKey; }
                 case 1 -> { key = KeyInputRegistry.abilityOneKey; }
+                case 2 -> { key = KeyInputRegistry.abilityTwoKey; }
+                case 3 -> { key = KeyInputRegistry.abilityThreeKey; }
+                case 4 -> { key = KeyInputRegistry.abilityFourKey; }
             }
 
 
@@ -1087,8 +1087,10 @@ public class AbilityScapeBasis {
                         buttonType = specialKey.getString().length() > 1 ? 1 : 0;
                         int textX = x + squareWidth / 2 + ConfigManager.getClientConfig().abilityKeybindIconHudX;
 
-                        context.drawCenteredString(renderer, specialKey, textX, y + ConfigManager.getClientConfig().abilityKeybindIconHudY + 4, 0x000000);
-                        context.drawCenteredString(renderer, specialKey, textX, y + ConfigManager.getClientConfig().abilityKeybindIconHudY + 3, 0xffffff);
+                        int textY = y + ConfigManager.getClientConfig().abilityKeybindIconHudY;
+
+                        context.drawCenteredString(renderer, specialKey, textX, textY + 4, 0x000000);
+                        context.drawCenteredString(renderer, specialKey, textX, textY + 3, 0xffffff);
                     }
                 }
             }
@@ -1140,7 +1142,7 @@ public class AbilityScapeBasis {
                 int extra = buttonType % 16;
                 int offsetX = ((buttonType - extra) / 16) * 46;
 
-                context.blit(StandIcons.KEY_BUTTON, x+ConfigManager.getClientConfig().abilityKeybindIconHudX, y + 17, offsetX, 16*extra, 23, 16, keyBindsSheetCanvas, keyBindsSheetCanvas);
+                context.blit(StandIcons.KEY_BUTTON, x+ConfigManager.getClientConfig().abilityKeybindIconHudX, + ConfigManager.getClientConfig().abilityKeybindIconHudY, offsetX, 16*extra, 23, 16, keyBindsSheetCanvas, keyBindsSheetCanvas);
             }
         }
     }
