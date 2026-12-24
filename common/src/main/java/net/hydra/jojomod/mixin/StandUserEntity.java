@@ -5344,7 +5344,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             if (!FateTypes.isHidden(rdbt$this())) {
                 if (!FateTypes.canCurrentlyAvoidSunlight(rdbt$this())) {
                     // IF not protected by white album's suit, the sun slows you down
-                    basis *= 0.15F;
+                    basis *= ClientNetworking.getAppropriateConfig().vampireSettings.sunDamageSpeedMult;
                 }
             }
         }

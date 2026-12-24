@@ -346,6 +346,8 @@ public class Config implements Cloneable {
         public Integer getMiningTierVampire;
         @FloatOption(group = "inherit", value = 0.4F, min = 0, max = 100F)
         public Float sunDamagePercentPerDamageTick;
+        @FloatOption(group = "inherit", value = 0.15F, min = 0, max = 100F)
+        public Float sunDamageSpeedMult;
         @BooleanOption(group = "inherit", value = false)
         public Boolean canSurviveInRain;
         @BooleanOption(group = "inherit", value = false)
