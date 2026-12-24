@@ -1671,11 +1671,8 @@ public class PowersKillerQueen extends NewPunchingStand {
 
                 if (this.self instanceof Player pl) {
                     S2CPacketUtil.sendIntPowerDataPacket(pl, PowersKillerQueen.ENTITY_BOMB, entID);
-
                     S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), MOB_PLANT);
-
                 }
-
             }
             if (this.getSelf() instanceof Player) {
                 S2CPacketUtil.sendCooldownSyncPacket(((ServerPlayer) this.getSelf()), PowerIndex.SKILL_2, ClientNetworking.getAppropriateConfig().killerQueenSettings.mobPlantCooldown);

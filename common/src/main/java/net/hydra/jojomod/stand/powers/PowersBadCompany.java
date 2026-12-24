@@ -33,6 +33,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.monster.AbstractIllager;
@@ -818,7 +819,7 @@ public class PowersBadCompany extends NewDashPreset {
                     }
                 }else {
                     if (troop instanceof BCPlane) {
-                        troop.setTargetPos(blockHit.getLocation());
+                        troop.setTargetPos(blockHit.getLocation().add(0, 1.3, 0));
                     }else {
                         double rot = (this.getSelf().getYHeadRot() % 360);
                         troop.setDirection(rot);
@@ -826,7 +827,7 @@ public class PowersBadCompany extends NewDashPreset {
                 }
             } else {
                 if (troop instanceof BCPlane) {
-                    troop.setTargetPos(blockHit.getLocation());
+                    troop.setTargetPos(vec3d3);
                 }else {
                     double rot = (this.getSelf().getYHeadRot() % 360);
                     troop.setDirection(rot);
@@ -983,6 +984,7 @@ public class PowersBadCompany extends NewDashPreset {
     public void troopRemoved(BCTroop soldier) {
         initActiveTroops();
         activeTroops.remove(soldier);
+        lastWalkedForwardsTroops.remove(soldier);
         syncTotalTroopsOut();
     }
 
@@ -1121,6 +1123,38 @@ public class PowersBadCompany extends NewDashPreset {
         StandHudRender.renderBadCompanyHud(context, Minecraft.getInstance(), screenWidth, screenHeight, x,
                 totalTroopsOut, getTroopLimit(), StandIcons.JOJO_ICONS_3, 0, 20, 0x7fd355, this);
 
+    }
+
+    // hightlights entity things :0
+    public boolean highlightsEntity(Entity ent,Player player) {
+        if (MainUtil.getEntityIsTrulyInvisible(ent) || (ent instanceof LivingEntity LE
+                && LE.getEffect(MobEffects.INVISIBILITY) != null) || !player.hasLineOfSight(ent)) {
+            return false;
+        }
+
+        if (isHoldingSneak() && isTank()) {
+            if (ent instanceof BCTank T) { return T.getUser() == self; }
+        }
+
+        return super.highlightsEntity(ent, player);
+    }
+
+
+    @Override
+    public int highlightsEntityColor(Entity ent, Player player){
+        if (ent == selectedTank) {
+            return 0xffffff;
+        }else if (ent instanceof BCTank T) {
+            if (T == MainUtil.getTargetEntity(self,8)) {
+                if (T.getIsMining()) { return 0x8dfb5c; }
+                else { return 0x5c9fae; }
+            }
+
+            if (T.getIsMining()) { return 0x1db945; }
+            else { return 0x335668; }
+        }
+
+        return super.highlightsEntityColor(ent, player);
     }
 
     private HashMap<String, Vec3> positions = new HashMap<>();
