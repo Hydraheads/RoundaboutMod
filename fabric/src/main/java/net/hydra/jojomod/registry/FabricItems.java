@@ -12,6 +12,7 @@ import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.powers.visagedata.*;
 import net.hydra.jojomod.event.powers.visagedata.aesthetician.*;
 import net.hydra.jojomod.item.*;
+import net.hydra.jojomod.item.corpse_parts.RightEyeCorpsePart;
 import net.hydra.jojomod.item.paintings.*;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.*;
@@ -200,6 +201,10 @@ public class FabricItems {
             new StandDiscItem(new Item.Properties().stacksTo(1), new PowersPlanetWaves(null)));
     public static Item MAX_STAND_DISC_PLANET_WAVES= registerItem("max_planet_waves_disc",
             new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersPlanetWaves(null)));
+    public static Item STAND_DISC_TWO_HUNDRED_BALLOONS = registerItem("two_hundred_balloons_disc",
+            new StandDiscItem(new Item.Properties().stacksTo(1), new Powers200Balloons(null)));
+    public static Item MAX_STAND_DISC_TWO_HUNDRED_BALLOONS= registerItem("max_two_hundred_balloons_disc",
+            new MaxStandDiscItem(new Item.Properties().stacksTo(1), new Powers200Balloons(null)));
     public static Item STAND_DISC_MANHATTAN_TRANSFER = registerItem("manhattan_transfer_disc",
             new StandDiscItem(new Item.Properties().stacksTo(1), new PowersManhattanTransfer(null)));
     public static Item STAND_DISC_BLACK_SABBATH = registerItem("black_sabbath_disc",
@@ -534,6 +539,8 @@ public class FabricItems {
 
     public static Item ZOMBIE_HORSE_MURAL = registerItem("zombie_horse_mural_item", new ZombieHorseMuralItem(new Item.Properties().stacksTo(1)));
     public static Item ZOMBIE_HORSE_THREAD = registerItem("zombie_horse_thread", new ZombieHorseThreadItem(new Item.Properties().stacksTo(1).durability(16)));
+
+    public static Item RIGHT_EYE = registerItem("right_eye", new RightEyeCorpsePart(new Item.Properties().stacksTo(1)));
 
     public static Item STEEL_BALL = registerItem("steel_ball", new SteelBallItem(new Item.Properties().stacksTo(1)));
     public static Item WRECKING_BALL = registerItem("wrecking_ball", new WreckingBallItem(new Item.Properties().stacksTo(1)));
@@ -989,6 +996,7 @@ public class FabricItems {
                         entries.accept(STEEL_BALL);
                         entries.accept(WRECKING_BALL);
                         entries.accept(PAINTING_SPIRAL);
+                        entries.accept(RIGHT_EYE);
                         entries.accept(STAND_DISC_TUSK);
                         entries.accept(MAX_STAND_DISC_TUSK);
                         entries.accept(CHAMOMILE_SEEDS);
@@ -1004,6 +1012,8 @@ public class FabricItems {
                         entries.accept(MAX_STAND_DISC_EMPEROR);
                         entries.accept(STAND_DISC_PLANET_WAVES);
                         entries.accept(MAX_STAND_DISC_PLANET_WAVES);
+                        entries.accept(STAND_DISC_TWO_HUNDRED_BALLOONS);
+                        entries.accept(MAX_STAND_DISC_TWO_HUNDRED_BALLOONS);
                         entries.accept(STAND_DISC_OASIS);
                         entries.accept(MAX_STAND_DISC_OASIS);
                         entries.accept(STAND_DISC_PEARL_JAM);
@@ -1137,6 +1147,9 @@ public class FabricItems {
         ModItems.STAND_DISC_PLANET_WAVES = STAND_DISC_PLANET_WAVES;
         ModItems.MAX_STAND_DISC_PLANET_WAVES = MAX_STAND_DISC_PLANET_WAVES;
         ((MaxStandDiscItem)MAX_STAND_DISC_PLANET_WAVES).baseDisc = ((StandDiscItem)STAND_DISC_PLANET_WAVES);
+        ModItems.STAND_DISC_TWO_HUNDRED_BALLOONS = STAND_DISC_TWO_HUNDRED_BALLOONS;
+        ModItems.MAX_STAND_DISC_TWO_HUNDRED_BALLOONS = MAX_STAND_DISC_TWO_HUNDRED_BALLOONS;
+        ((MaxStandDiscItem)MAX_STAND_DISC_TWO_HUNDRED_BALLOONS).baseDisc = ((StandDiscItem)STAND_DISC_TWO_HUNDRED_BALLOONS);
         ModItems.STAND_DISC_EMPEROR = STAND_DISC_EMPEROR;
         ModItems.MAX_STAND_DISC_EMPEROR = MAX_STAND_DISC_EMPEROR;
         ((MaxStandDiscItem)MAX_STAND_DISC_EMPEROR).baseDisc = ((StandDiscItem)STAND_DISC_EMPEROR);
@@ -1426,6 +1439,8 @@ public class FabricItems {
 
         ModItems.STEEL_BALL = STEEL_BALL;
         ModItems.WRECKING_BALL = WRECKING_BALL;
+
+        ModItems.RIGHT_EYE = RIGHT_EYE;
 
         ModItems.ZOMBIE_HORSE_MURAL = ZOMBIE_HORSE_MURAL;
         ModItems.ZOMBIE_HORSE_THREAD = ZOMBIE_HORSE_THREAD;

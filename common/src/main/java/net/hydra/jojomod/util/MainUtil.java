@@ -1398,8 +1398,14 @@ public class MainUtil {
 
     public static void onDeath(Entity entity, DamageSource source) {
         StandPowers powers = ((StandUser) entity).roundabout$getStandPowers();
-        if (powers != null && powers.isClashing()) {
-            powers.endClash();
+        if (powers != null){
+            powers.onDeath(entity,source);
+            if (powers.isClashing()) {
+                powers.endClash();
+            }
+        }
+        if (entity instanceof Player pl) {
+            ((IFatePlayer)pl).rdbt$getFatePowers().onDeath(entity,source);
         }
 
         if (entity instanceof ServerPlayer pl) {
@@ -2924,8 +2930,7 @@ public class MainUtil {
                 sauce.is(ModDamageTypes.CORPSE_ARROW) || sauce.is(ModDamageTypes.STAND_RUSH)
                 || sauce.is(ModDamageTypes.CROSSFIRE) ||
                 sauce.is(ModDamageTypes.CORPSE_EXPLOSION) || sauce.is(ModDamageTypes.BRAMBLE)
-                || sauce.is(ModDamageTypes.GER_STAND)
-                || sauce.is(ModDamageTypes.TWO_HUNDRED_BALLOONS_POP)) {
+                || sauce.is(ModDamageTypes.GER_STAND)) {
             return true;
         }
         return false;
@@ -4100,6 +4105,10 @@ public class MainUtil {
         } else if (context == PacketDataIndex.QUERY_VAMPIRE_UPDATE) {
             if (player != null) {
                 S2CPacketUtil.beamVampireData(player);
+            }
+        } else if (context == PacketDataIndex.QUERY_HALLOWED_UPDATE) {
+            if (player != null) {
+                S2CPacketUtil.beamHallowedData(player);
             }
         } else if (context == PacketDataIndex.SINGLE_BYTE_LEFT_POWERS) {
             List<PowerTypes> powerTypes = PowerTypes.getAvailablePowers(player);

@@ -577,6 +577,10 @@ public class Powers20thCenturyBoy extends NewDashPreset {
 
                     Set<BlockPos> doorOtherParts = new HashSet<>();
                     for (BlockPos targetPos : BlockPos.betweenClosed(corner1, corner2)) {
+                        if (!ClaimsCheck.canInteractBlock((ServerLevel) self.level(), self, targetPos)) {
+                            continue;
+                        }
+
                         BlockState state = level.getBlockState(targetPos);
                         Block block = state.getBlock();
                         if (block instanceof TntBlock tnt) {

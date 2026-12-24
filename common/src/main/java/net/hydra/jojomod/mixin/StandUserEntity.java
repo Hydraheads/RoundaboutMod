@@ -1345,6 +1345,21 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     }
 
     @Unique
+    public boolean roundabout$balloonFloating = false;
+    
+    @Unique
+    @Override
+    public void roundabout$setBalloonFloating(boolean bool){
+        roundabout$balloonFloating = bool;
+    }
+
+    @Unique
+    @Override
+    public boolean roundabout$getBalloonFloating(){
+       return roundabout$balloonFloating;
+    }
+
+    @Unique
     @Override
     public void roundabout$aggressivelyEnforceZapAggro() {
 
@@ -1474,12 +1489,12 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 Mth.clamp(pressure, -100, 100));
     }
 
-    /// From 0 to 100
+    /// From 0 to 110
 
     @Unique
     @Override
     public void roundabout$setBalloonLevel(int e) {
-        this.getEntityData().set(ROUNDABOUT$BALLOON, Mth.clamp(e, 0, 100));
+        this.getEntityData().set(ROUNDABOUT$BALLOON, Mth.clamp(e, 0, 110));
     }
 
     @Unique
@@ -1974,6 +1989,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 }
             }
         }
+
         if (roundabout$isSealed() && !level().isClientSide()) {
             roundabout$updateSealedTicks(roundabout$sealedTicks - 1);
             if (((LivingEntity) (Object) this) instanceof Player PE && PE.isCreative()) {
@@ -5328,7 +5344,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             if (!FateTypes.isHidden(rdbt$this())) {
                 if (!FateTypes.canCurrentlyAvoidSunlight(rdbt$this())) {
                     // IF not protected by white album's suit, the sun slows you down
-                    basis *= 0.15F;
+                    basis *= ClientNetworking.getAppropriateConfig().vampireSettings.sunDamageSpeedMult;
                 }
             }
         }
@@ -6029,6 +6045,13 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 S2CPacketUtil.shatterIce(getId());
                 ci.cancel();
                 return;
+            }
+
+            //Balloon popping when hiting a floating entity
+            if(damageSource.getEntity() instanceof LivingEntity LE && !damageSource.is(ModDamageTypes.TWO_HUNDRED_BALLOONS_POP)) {
+                 if (roundabout$getBalloonFloating() && InflationUtil.getBalloonsLevel(entity) > 0) {
+                        InflationUtil.popBalloon(rdbt$this(), LE);
+                 }
             }
         }
 

@@ -1,6 +1,7 @@
 package net.hydra.jojomod.mixin.keyboard;
 
 import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.access.IPowersPlayer;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.KeyboardPilotInput;
 import net.hydra.jojomod.entity.SilverChariotMountEntity;
@@ -8,6 +9,7 @@ import net.hydra.jojomod.entity.corpses.FallenPhantom;
 import net.hydra.jojomod.entity.stand.SilverChariotEntity;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.stand.powers.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -41,7 +43,8 @@ public abstract class KeysKeyboardInput extends Input {
                     || (user.roundabout$getStandPowers() instanceof PowersCream PC && PC.getTransformTimer() > 0)
                     || (user.roundabout$getStandPowers() instanceof PowersTusk PT && PT.getActivePower() == PowersTusk.FLATTEN)
                     || user.roundabout$hasSpringLegs() || user.roundabout$hasGERooted()
-                    || (PowerTypes.getPlaneOfExisting(player) == 13 && !player.level().getEntitiesOfClass(FallingBlockEntity.class, player.getBoundingBox().inflate(8.0D, 40.0D, 8.0D)).isEmpty());
+                    || (PowerTypes.getPlaneOfExisting(player) == 13 && !player.level().getEntitiesOfClass(FallingBlockEntity.class, player.getBoundingBox().inflate(8.0D, 40.0D, 8.0D)).isEmpty()
+                    || (((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spin && spin.isPilotingBall()));
                     // || (user.roundabout$getStand() instanceof SilverChariotEntity sc && sc.isSelfCarryModeActive());
 
             boolean forwardKeys = user.roundabout$hasRibcageTrap();

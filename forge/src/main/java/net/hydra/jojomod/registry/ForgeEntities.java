@@ -638,6 +638,13 @@ public class ForgeEntities {
                             build(new ResourceLocation(Roundabout.MOD_ID, "virus_spit").toString())
             );
 
+    public static final RegistryObject<EntityType<TwoHundredBalloonsEntity>> TWO_HUNDRED_BALLOONS =
+            ENTITY_TYPES.register("two_hundred_balloons", () ->
+                    EntityType.Builder.of(TwoHundredBalloonsEntity::new, MobCategory.MISC).sized(0.85F, 2.05f).
+                            clientTrackingRange(14).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "two_hundred_balloons").toString())
+            );
+
     public static final RegistryObject<EntityType<ManhattanTransferEntity>> MANHATTAN_TRANSFER =
             ENTITY_TYPES.register("manhattan_transfer", () ->
                     EntityType.Builder.of(ManhattanTransferEntity::new, MobCategory.MISC).sized(0.70F, 0.60f).

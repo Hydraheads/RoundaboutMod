@@ -49,6 +49,7 @@
   "text.roundabout.fate.vampire": "Vampire",
   "text.roundabout.fate.vampire_hair": "Change Hair Color",
   "text.roundabout.fate.zombie": "Zombie",
+  "text.roundabout.fate.hallowed": "Hallowed",
   "text.roundabout.fate.plankton_colony": "Plankton Colony",
 
   "text.roundabout.ckb_rule_0": "\"Don't Step Here!\"",
@@ -157,6 +158,9 @@
   "item.roundabout.steel_ball": "Steel Ball",
   "item.roundabout.wrecking_ball": "Wrecking Ball",
 
+  "item.roundabout.corpse_part": "Corpse Part",
+  "item.roundabout.right_eye.desc": "Right Eye",
+
   "item.roundabout.zombie_horse_thread": "Zombie Horse's Thread",
   "item.roundabout.zombie_horse_mural_item": "Zombie Horse Mural",
   "item.roundabout.zombie_horse_painting_item": "Zombie Horse Painting",
@@ -260,6 +264,9 @@
   "item.roundabout.max_planet_waves_disc": "Stand Disc+",
   "item.roundabout.planet_waves_disc.desc": "Planet Waves",
   "item.roundabout.max_planet_waves_disc.desc": "Planet Waves",
+  "item.roundabout.two_hundred_balloons_disc": "Stand Disc",
+  "item.roundabout.max_two_hundred_balloons_disc": "Stand Disc+",
+  "item.roundabout.two_hundred_balloons_disc.desc": "200 Balloons",
   "item.roundabout.soft_and_wet_disc.desc": "Soft And Wet",
   "item.roundabout.killer_queen_disc.desc": "Killer Queen",
   "item.roundabout.magicians_red_disc.desc": "Magician's Red",
@@ -773,6 +780,7 @@
   "entity.roundabout.planet_waves_coconut": "Coconut Waves",
   "entity.roundabout.planet_waves_exiled": "Exiled Wave",
   "entity.roundabout.purple_haze": "Purple Haze",
+  "entity.roundabout.two_hundred_balloons": "200 Balloons",
   "entity.roundabout.manhattan_transfer": "Manhattan Transfer",
   "entity.roundabout.pollination_transfer": "Pollination Transfer",
   "entity.roundabout.blaze_transfer": "Blaze Transfer",
@@ -3791,6 +3799,12 @@
   "skins.roundabout.catch_the_rainbow.umvuthi_off": "Sun Bird",
   "skins.roundabout.catch_the_rainbow.knight": "Knight",
 
+  "skins.roundabout.two_hundred_balloons.manga": "Part 9",
+  "skins.roundabout.two_hundred_balloons.white": "White",
+  "skins.roundabout.two_hundred_balloons.cherry": "Cherry",
+  "skins.roundabout.two_hundred_balloons.tomato": "Tomato",
+  "skins.roundabout.two_hundred_balloons.noon": "Orange",
+
   "skins.roundabout.manhattan_transfer.manhattan_part_6": "Part 6",
   "skins.roundabout.manhattan_transfer.manhattan_manga_part_6": "Manga",
   "skins.roundabout.manhattan_transfer.manhattan_aerosmith": "Aerosmith",
@@ -4444,6 +4458,9 @@
 
   "config.roundabout.cloneLimit.name": "Clone Limit",
   "config.roundabout.cloneLimit.desc": "How many of your parallel selves can exist in a space before leaving home.",
+
+  "config.roundabout.d4cSelectionSize.name": "Box Selection Size",
+  "config.roundabout.d4cSelectionSize.desc": "How many blocks in every direction away can a selection for orders be?",
 
 
   "config.roundabout.chanceForFatClone.name": "Fat Chance",
@@ -5203,8 +5220,8 @@
   "config.roundabout.playerTrackingRange.desc": "The range that King Nothing can detect and track players in. Setting this value to -1 can allow King Nothing to track players from any range.",
   "config.roundabout.blockTrackingRangev2.name": "Block Tracking Range",
   "config.roundabout.blockTrackingRangev2.desc": "The range that King Nothing can detect and track blocks in. Higher values WILL cause lag.",
-  "config.roundabout.xRayRangeReductionPercentv3.name": "X-Ray Mode Range Percentage",
-  "config.roundabout.xRayRangeReductionPercentv3.desc": "The percent of your normal tracking range you will have while using X-Ray mode.",
+  "config.roundabout.xRayRangeReductionPercentv4.name": "X-Ray Mode Range Percentage",
+  "config.roundabout.xRayRangeReductionPercentv4.desc": "The percent of your normal tracking range you will have while using X-Ray mode.",
   "config.roundabout.trackingConfigFastToggle.name": "Tracking Config Fast Toggle",
   "config.roundabout.trackingConfigFastToggle.desc": "When enabled, exiting Tracking Config while hovering a button will toggle it.",
 
@@ -6107,6 +6124,10 @@
   "config.roundabout.drownSpeedModifier.desc": "When drowning, instead of taking damage, vampiric players are slowed down using this multiplier. Lower = slower.",
   "config.roundabout.sunDamagePercentPerDamageTick.name": "Sun Damage Per Dose",
   "config.roundabout.sunDamagePercentPerDamageTick.desc": "How much of your health is drained, percentage wise of max health, per hit under the sun as a vampiric player? If you set this to 0, you will be fully immune to sunlight. Be warned that removing this drawback just makes vampires objectively better, and not vampires.",
+  "config.roundabout.sunDamageSpeedMult.name": "Sun Slowdown Mult",
+  "config.roundabout.sunDamageSpeedMult.desc": "The multiplier of the sun slowing you down.",
+
+
   "config.roundabout.vampireUsesInternalSaturation.name": "Internal Saturation",
   "config.roundabout.vampireUsesInternalSaturation.desc": "Set to false to make forge appleskin render golden meat sticks over blood bar.",
 

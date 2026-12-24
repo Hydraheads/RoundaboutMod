@@ -7,6 +7,7 @@ import com.mojang.math.Axis;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.AccessLoweringRenderer;
 import net.hydra.jojomod.access.IPlayerEntity;
+import net.hydra.jojomod.access.IPowersPlayer;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.ModStrayModels;
 import net.hydra.jojomod.client.models.layers.anubis.AnubisLayer;
@@ -19,6 +20,7 @@ import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.*;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.client.Minecraft;
@@ -105,6 +107,10 @@ public abstract class ZItemInHandRenderer {
                     ci.cancel();
                     return;
                 }
+            }
+            if (((IPowersPlayer) localPlayer).rdbt$getPowers() instanceof SpinGeneralPowers spin && spin.isPilotingBall()) {
+                ci.cancel();
+                return;
             }
 
            // if (user.roundabout$getStandPowers() instanceof PowersGreenDay PGD ) {

@@ -85,6 +85,7 @@ public class ModEntities {
     public static EntityType<PlanetWavesCosmicEntity> PLANET_WAVES_COSMIC;
     public static EntityType<PlanetWavesCoconutEntity> PLANET_WAVES_COCONUT;
     public static EntityType<PlanetWavesExiledEntity> PLANET_WAVES_EXILED;
+    public static EntityType<TwoHundredBalloonsEntity> TWO_HUNDRED_BALLOONS;
     public static EntityType<ManhattanTransferEntity> MANHATTAN_TRANSFER;
     public static EntityType<PollinationTransferEntity> POLLINATION_TRANSFER;
     public static EntityType<BlazeTransferEntity> BLAZE_TRANSFER;

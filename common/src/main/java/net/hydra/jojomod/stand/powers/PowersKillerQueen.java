@@ -891,6 +891,8 @@ public class PowersKillerQueen extends NewPunchingStand {
     
     @Override
     public boolean isAttackIneptVisually(byte activeP, int slot) {
+        if (super.isAttackIneptVisually(activeP, slot)) { return true; }
+
         if (getStandEntity(self) != null && !getStandEntity(self).getHeldItem().isEmpty()) {
             return slot == 4;
         }

@@ -1,9 +1,8 @@
 package net.hydra.jojomod.util.compat.opac;
 
-import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.util.compat.MODS;
 import net.hydra.jojomod.util.compat.ModsAccess;
-import net.hydra.jojomod.util.config.ConfigManager;
+import net.hydra.jojomod.util.compat.opac.server.OPACServerAPI;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -29,12 +28,23 @@ public class ClaimsCheck {
             @Nonnull ServerLevel level, Entity ent, InteractionHand hand, ItemStack heldItem,
             BlockPos pos, Direction direction
     ) {
-        /*if (ModsAccess.isLoaded(MODS.OPAC)) {
+        if (ModsAccess.isLoaded(MODS.OPAC)) {
             return OPACServerAPI.canBreakBlock(level, ent, hand, heldItem, pos, direction);
         }
 
-        return true;*/
-        return !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
+        return true;
+        //return !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
+    }
+
+    public static boolean canBreakBlock(
+             Entity ent, InteractionHand hand, ItemStack heldItem,
+            BlockPos pos, Direction direction
+    ) {
+        if (ent.level() instanceof ServerLevel SL) {
+            return canBreakBlock(SL, ent, hand, heldItem, pos, direction);
+        }
+
+        return true;
     }
 
     public static boolean canBreakBlock(
@@ -44,16 +54,23 @@ public class ClaimsCheck {
         return canBreakBlock(level, ent, null, ItemStack.EMPTY, pos, null);
     }
 
+    public static boolean canBreakBlock(Entity ent,  BlockPos pos) {
+        if (ent.level() instanceof ServerLevel SL) {
+            return canBreakBlock(SL, ent, pos);
+        }
+        return true;
+    }
+
     public static boolean canInteractBlock(
             @Nonnull ServerLevel level, Entity ent, InteractionHand hand, ItemStack heldItem,
             BlockPos pos, Direction direction
     ) {
-        /*if (ModsAccess.isLoaded(MODS.OPAC)) {
+        if (ModsAccess.isLoaded(MODS.OPAC)) {
             return OPACServerAPI.canInteractBlock(level, ent, hand, heldItem, pos, direction);
         }
 
-        return true;*/
-        return !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
+        return true;
+        //return !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
     }
 
     /**
@@ -69,15 +86,34 @@ public class ClaimsCheck {
         return canInteractBlock(level, ent, null, ItemStack.EMPTY, pos, null);
     }
 
+    public static boolean canInteractBlock(Entity ent, BlockPos pos){
+        if (ent.level() instanceof ServerLevel SL) {
+            return canInteractBlock(SL, ent, pos);
+        }
+
+        return true;
+    }
+
     public static boolean canPlaceBlock(
             @Nonnull ServerLevel level, Entity ent, BlockPos pos, @Nullable BlockState state
     ) {
-        /*if (ModsAccess.isLoaded(MODS.OPAC)) {
+        if (ModsAccess.isLoaded(MODS.OPAC)) {
             return OPACServerAPI.canPlaceBlock(level, ent, pos, state);
-        }*/
+        }
 
-        //return true;
-        return !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
+        return true;
+    }
+
+    public static boolean canPlaceBlock(Entity ent, BlockPos pos, @Nullable BlockState state){
+        if (ent.level() instanceof ServerLevel SL) {
+            return canPlaceBlock(SL, ent, pos, state);
+        }
+
+        return true;
+    }
+
+    public static boolean canPlaceBlock(Entity ent, BlockPos pos){
+        return canPlaceBlock(ent, pos, null);
     }
 
     /*
@@ -90,12 +126,12 @@ public class ClaimsCheck {
     }
 
     public static boolean canAttackEntity(@Nonnull ServerLevel level, Entity attacker, Entity projectile, Entity target) {
-        /*if (ModsAccess.isLoaded(MODS.OPAC)) {
+        if (ModsAccess.isLoaded(MODS.OPAC)) {
             // Item and hand doesn't really matter for this.
-            return OPACServerAPI.canInteractWithEntity(level, attacker, projectile, target, null, ItemStack.EMPTY, true, true);
+            return OPACServerAPI.canInteractWithEntity(level, attacker, projectile, target, null, ItemStack.EMPTY, true, false);
         }
-        return true;*/
-        return !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
+        return true;
+        //return !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
     }
 
     public static boolean canAttackEntity(@Nonnull ServerLevel level, Entity attacker, Entity target) {
@@ -107,13 +143,13 @@ public class ClaimsCheck {
             @Nonnull ServerLevel level, Entity attacker, Entity projectile, Entity target,
             InteractionHand hand, ItemStack heldItem
     ) {
-        /*
+
         if (ModsAccess.isLoaded(MODS.OPAC)) {
             // Item and hand doesn't really matter for this.
-            return OPACServerAPI.canInteractWithEntity(level, attacker, projectile, target, hand, heldItem, false, true);
+            return OPACServerAPI.canInteractWithEntity(level, attacker, projectile, target, hand, heldItem, false, false);
         }
-        return true;*/
-        return !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
+        return true;
+        //return !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
     }
 
     public static boolean canInteractEntity(
@@ -121,11 +157,16 @@ public class ClaimsCheck {
     ){
         return canInteractEntity(level, attacker, projectile, target, null, ItemStack.EMPTY);
     }
+    public static boolean canInteractEntity(
+            @Nonnull ServerLevel level, Entity attacker, Entity target
+    ){
+        return canInteractEntity(level, attacker, attacker, target, null, ItemStack.EMPTY);
+    }
 
     public static boolean canPickUpItem(@Nonnull ServerLevel level, Entity ent, ItemEntity item) {
-        /*if (ModsAccess.isLoaded(MODS.OPAC)) { return OPACServerAPI.canPickUpItem(level, ent, item); }
+        if (ModsAccess.isLoaded(MODS.OPAC)) { return OPACServerAPI.canPickUpItem(level, ent, item); }
 
-        return true;*/
-        return !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
+        return true;
+        //return !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
     }
 }

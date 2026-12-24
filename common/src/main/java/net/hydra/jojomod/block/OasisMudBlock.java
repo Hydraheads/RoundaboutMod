@@ -21,13 +21,13 @@ import org.jetbrains.annotations.Nullable;
 
 public class OasisMudBlock extends BaseEntityBlock {
 
-    public static final BooleanProperty COPYING = BooleanProperty.create("copying");
+    public static final BooleanProperty REPLACED = BooleanProperty.create("copying");
     public static final IntegerProperty LEVEL = BlockStateProperties.LEVEL;
 
 
     public OasisMudBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(COPYING, false).setValue(LEVEL, 0));
+        this.registerDefaultState(this.stateDefinition.any().setValue(REPLACED, false).setValue(LEVEL, 0));
     }
 
     @Nullable
@@ -38,7 +38,7 @@ public class OasisMudBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> definitionBuilder) {
-        definitionBuilder.add(COPYING, LEVEL);
+        definitionBuilder.add(REPLACED, LEVEL);
     }
 
     @Override
@@ -53,7 +53,7 @@ public class OasisMudBlock extends BaseEntityBlock {
     @Nullable
     private static BlockState getCopiedBlockState(BlockState blockState, BlockGetter level, BlockPos blockPos) {
 
-        if (!blockState.getValue(COPYING)) {
+        if (!blockState.getValue(REPLACED)) {
             return null;
         }
 
@@ -72,7 +72,8 @@ public class OasisMudBlock extends BaseEntityBlock {
         BlockState blockState = level.getBlockState(blockPos);
 
 
-        BlockState placed = ModBlocks.OASIS_MUD_BLOCK.defaultBlockState().setValue(COPYING, true).setValue(LEVEL, blockState.getLightEmission());
+        BlockState placed = ModBlocks.OASIS_MUD_BLOCK.defaultBlockState().setValue(REPLACED, true);
+        //.setValue(LEVEL, blockState.getLightEmission());
 
         if (!level.setBlock(blockPos, placed, UPDATE)) return false;
 
@@ -97,6 +98,7 @@ public class OasisMudBlock extends BaseEntityBlock {
         }
     }
 
+    /*
     @Override
     public ItemStack getCloneItemStack(BlockGetter level, BlockPos blockPos, BlockState blockState) {
         BlockState copiedBlockState = getCopiedBlockState(blockState, level, blockPos);
@@ -107,6 +109,8 @@ public class OasisMudBlock extends BaseEntityBlock {
             return super.getCloneItemStack(level, blockPos, blockState);
         }
     }
+
+     */
 
 /*
     @Override
