@@ -720,6 +720,11 @@ public class PowersD4C extends NewPunchingStand {
                         if (altBlockPhase == 0){
                             altStartBlockPos = pos;
                         } else {
+                            int maxSize = ClientNetworking.getAppropriateConfig().d4cSettings.d4cSelectionSize;
+                            if (altStartBlockPos != null &&
+                                    (Math.abs(altStartBlockPos.getCenter().x-pos.getX()) <= maxSize) &&
+                                    (Math.abs(altStartBlockPos.getCenter().y-pos.getY()) <= maxSize) &&
+                                    (Math.abs(altStartBlockPos.getCenter().z-pos.getZ()) <= maxSize))
                             altEndBlockPos = pos;
                         }
                     }
@@ -1943,6 +1948,7 @@ public class PowersD4C extends NewPunchingStand {
     public byte storedTask = 0;
 
     public boolean sendTaskToServer(byte tas){
+        Roundabout.LOGGER.info("tas: "+tas);
         boolean needsZone = (tas == MINING || tas == FARMING || tas == BUILDING || tas == HUNTING_MONSTERS ||
                 tas == HUNTING_ANIMALS || tas == HUNTING_PLAYERS);
         if (needsZone && (altStartBlockPos == null || altEndBlockPos == null)){
@@ -1956,6 +1962,8 @@ public class PowersD4C extends NewPunchingStand {
         && !selectedClones.isEmpty()) {
             if (needsZone) {
                 C2SPacketUtil.d4cTaskDefine(altStartBlockPos, altEndBlockPos, tas);
+            } else {
+                C2SPacketUtil.d4cTaskDefine2(tas);
             }
             for (D4CCloneEntity value : selectedClones) {
                 C2SPacketUtil.intToServerPacket(PacketDataIndex.D4C_ORDER_MINION,
@@ -1974,6 +1982,9 @@ public class PowersD4C extends NewPunchingStand {
 
         altStartBlockPos = start;
         altEndBlockPos = end;
+        storedTask = taskType;
+    }
+    public void receiveTaskFromServer2(byte taskType){
         storedTask = taskType;
     }
     public void taskMinion(D4CCloneEntity d4CCloneEntity){

@@ -4449,6 +4449,9 @@
   "config.roundabout.cloneLimit.name": "Clone Limit",
   "config.roundabout.cloneLimit.desc": "How many of your parallel selves can exist in a space before leaving home.",
 
+  "config.roundabout.d4cSelectionSize.name": "Box Selection Size",
+  "config.roundabout.d4cSelectionSize.desc": "How many blocks in every direction away can a selection for orders be?",
+
 
   "config.roundabout.chanceForFatClone.name": "Fat Chance",
   "config.roundabout.chanceForFatClone.desc": "Chance that a clone has more or less weight.",

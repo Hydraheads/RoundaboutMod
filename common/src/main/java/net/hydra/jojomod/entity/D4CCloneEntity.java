@@ -10,10 +10,7 @@ import net.hydra.jojomod.block.LocacacaBlock;
 import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.block.NewLocacacaBlock;
 import net.hydra.jojomod.client.ClientNetworking;
-import net.hydra.jojomod.entity.goals.AvoidLearnedAnnihilatorGoal;
-import net.hydra.jojomod.entity.goals.D4CCloneLookAtMaster;
-import net.hydra.jojomod.entity.goals.D4CCloneObeyMasterGoal;
-import net.hydra.jojomod.entity.goals.D4CMeleeAttackGoal;
+import net.hydra.jojomod.entity.goals.*;
 import net.hydra.jojomod.entity.visages.CloneEntity;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandUser;
@@ -90,11 +87,84 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
 
     @Override
     public void resetGoals(){
-        this.goalSelector.addGoal(1, new OpenDoorGoal(this, true));
-        this.goalSelector.addGoal(6, new FloatGoal(this));
         registerGoals();
     }
+    @Override
+    protected void registerGoals() {
+        this.goalSelector.addGoal(
+                1,
+                new AvoidLearnedAnnihilatorGoal(this)
+        );
+        this.goalSelector.addGoal(1, new OpenDoorGoal(this, true));
+        this.goalSelector.addGoal(1, new D4CCloneObeyMasterGoal(this));
+        this.goalSelector.addGoal(1, new D4CCloneLookAtMaster(this));
 
+        this.goalSelector.addGoal(4, new D4CMeleeAttackGoal(this, 1.0D, false));
+
+        this.goalSelector.addGoal(5, new FloatGoal(this));
+
+        this.goalSelector.addGoal(6, new FloatGoal(this));
+        this.goalSelector.addGoal(7, new D4CMinionFollowCommanderGoal(this, 1.2, 10.0F, 1.5F, false));
+
+        this.goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(
+                this, 1.0D, 0.0F) {
+
+            @Override
+            public boolean canUse() {
+                return storedTask == 0 && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return storedTask == 0 && super.canContinueToUse();
+            }
+        });
+        this.goalSelector.addGoal(9, new LookAtPlayerGoal(this, Player.class, 8.0F) {
+            @Override
+            public boolean canUse() {
+                return canUseIdleLookGoals() && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return canUseIdleLookGoals() && super.canContinueToUse();
+            }
+        });
+
+        this.goalSelector.addGoal(10, new RandomLookAroundGoal(this) {
+            @Override
+            public boolean canUse() {
+                return canUseIdleLookGoals() && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return canUseIdleLookGoals() && super.canContinueToUse();
+            }
+        });
+
+        addBehaviourGoals();
+    }
+    public void addBehaviourGoals() {
+        this.targetSelector.addGoal(4, new HurtByTargetGoal(this) {
+            @Override
+            public boolean canUse() {
+                return super.canUse()
+                        && (!isHuntingTask()
+                        || isValidHuntingTarget(getLastHurtByMob()));
+            }
+        });
+
+        this.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(
+                this,
+                LivingEntity.class,
+                5,
+                false,
+                false,
+                entity -> isValidTarget(entity) && canFocusOnFighting(entity)
+                && storedTask != PowersD4C.FOLLOW
+        ));
+    }
     public void initializeHand(ItemStack basis, Player source){
         if (basis.getItem() instanceof BannerItem){
             basis = ItemStack.EMPTY;
@@ -246,79 +316,9 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
             EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Boolean> SPAWNED = SynchedEntityData.defineId(D4CCloneEntity.class,
             EntityDataSerializers.BOOLEAN);
-    @Override
-    protected void registerGoals() {
-        this.goalSelector.addGoal(
-                1,
-                new AvoidLearnedAnnihilatorGoal(this)
-        );
-        this.goalSelector.addGoal(1, new D4CCloneObeyMasterGoal(this));
-        this.goalSelector.addGoal(1, new D4CCloneLookAtMaster(this));
 
-        this.goalSelector.addGoal(4, new D4CMeleeAttackGoal(this, 1.0D, false));
-
-        this.goalSelector.addGoal(5, new FloatGoal(this));
-
-        this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F) {
-            @Override
-            public boolean canUse() {
-                return canUseIdleLookGoals() && super.canUse();
-            }
-
-            @Override
-            public boolean canContinueToUse() {
-                return canUseIdleLookGoals() && super.canContinueToUse();
-            }
-        });
-
-        this.goalSelector.addGoal(9, new RandomLookAroundGoal(this) {
-            @Override
-            public boolean canUse() {
-                return canUseIdleLookGoals() && super.canUse();
-            }
-
-            @Override
-            public boolean canContinueToUse() {
-                return canUseIdleLookGoals() && super.canContinueToUse();
-            }
-        });
-        this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(
-                this, 1.0D, 0.0F) {
-
-            @Override
-            public boolean canUse() {
-                return storedTask == 0 && super.canUse();
-            }
-
-            @Override
-            public boolean canContinueToUse() {
-                return storedTask == 0 && super.canContinueToUse();
-            }
-        });
-
-        addBehaviourGoals();
-    }
     private boolean canUseIdleLookGoals() {
         return storedTask == 0;
-    }
-    public void addBehaviourGoals() {
-        this.targetSelector.addGoal(4, new HurtByTargetGoal(this) {
-            @Override
-            public boolean canUse() {
-                return super.canUse()
-                        && (!isHuntingTask()
-                        || isValidHuntingTarget(getLastHurtByMob()));
-            }
-        });
-
-        this.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(
-                this,
-                LivingEntity.class,
-                5,
-                false,
-                false,
-                entity -> isValidTarget(entity) && canFocusOnFighting(entity)
-        ));
     }
 
     public void peaceOut(){
