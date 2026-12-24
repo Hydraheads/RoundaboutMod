@@ -53,6 +53,7 @@ public class PacketDataIndex {
     public static final byte D4C_ORDER_MINION = 23;
     public static final byte MELEE_SWAP = 24;
     public static final byte DIVE_DOWN = 25;
+    public static final byte INT_HALLOWED_PARTS_EXTRACT = 26;
 
     /**Single Byte packets*/
     public static final byte SINGLE_BYTE_GLAIVE_START_SOUND = 1;
