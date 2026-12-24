@@ -30,30 +30,30 @@ public class BCPlaneModel<T extends BCPlane> extends StandModel<T>  {
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
 
-        PartDefinition stand = partdefinition.addOrReplaceChild("stand", CubeListBuilder.create(), PartPose.offset(-1.0F, 20.5F, -2.0F));
+        PartDefinition stand = partdefinition.addOrReplaceChild("stand", CubeListBuilder.create(), PartPose.offset(0.0F, 20.5F, 0.0F));
 
-        PartDefinition stand2 = stand.addOrReplaceChild("stand2", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.5F));
+        PartDefinition stand2 = stand.addOrReplaceChild("stand2", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
 
-        PartDefinition body = stand2.addOrReplaceChild("body", CubeListBuilder.create().texOffs(20, 20).addBox(-1.0015F, -0.5F, -8.5F, 3.0F, 2.0F, 5.0F, new CubeDeformation(0.0F))
-                .texOffs(14, 30).addBox(1.9985F, 1.5F, -6.5F, 0.0F, 2.0F, 1.0F, new CubeDeformation(0.0F))
-                .texOffs(16, 30).addBox(-1.0015F, 1.5F, -6.5F, 0.0F, 2.0F, 1.0F, new CubeDeformation(0.0F))
-                .texOffs(30, 11).addBox(-1.5015F, 2.5F, -6.5F, 1.0F, 1.0F, 1.0F, new CubeDeformation(-0.1F))
-                .texOffs(30, 11).addBox(1.4985F, 2.5F, -6.5F, 1.0F, 1.0F, 1.0F, new CubeDeformation(-0.1F))
-                .texOffs(0, 19).addBox(-0.0015F, -0.5F, -8.5F, 1.0F, 1.0F, 9.0F, new CubeDeformation(0.0F))
-                .texOffs(20, 27).addBox(-0.5015F, -1.5F, -8.0F, 2.0F, 2.0F, 4.0F, new CubeDeformation(0.0F))
-                .texOffs(10, 30).addBox(-0.0015F, -2.5F, -6.5F, 1.0F, 2.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offset(0.5F, 0.0F, 5.75F));
+        PartDefinition body = stand2.addOrReplaceChild("body", CubeListBuilder.create().texOffs(20, 20).addBox(-1.5015F, -0.5F, -2.55F, 3.0F, 2.0F, 5.0F, new CubeDeformation(0.0F))
+                .texOffs(14, 30).addBox(1.4985F, 1.5F, -0.55F, 0.0F, 2.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(16, 30).addBox(-1.5015F, 1.5F, -0.55F, 0.0F, 2.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(30, 11).addBox(-2.0015F, 2.5F, -0.55F, 1.0F, 1.0F, 1.0F, new CubeDeformation(-0.1F))
+                .texOffs(30, 11).addBox(0.9985F, 2.5F, -0.55F, 1.0F, 1.0F, 1.0F, new CubeDeformation(-0.1F))
+                .texOffs(5, 24).addBox(-0.5015F, -0.5F, 2.45F, 1.0F, 1.0F, 4.0F, new CubeDeformation(0.0F))
+                .texOffs(20, 27).addBox(-1.0015F, -1.5F, -2.05F, 2.0F, 2.0F, 4.0F, new CubeDeformation(0.0F))
+                .texOffs(10, 30).addBox(-0.5015F, -2.5F, -0.55F, 1.0F, 2.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
 
-        PartDefinition cube_r1 = body.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(30, 6).addBox(-1.0F, -1.5F, -1.0F, 2.0F, 3.0F, 2.0F, new CubeDeformation(-0.1F)), PartPose.offsetAndRotation(0.4985F, 0.0F, -8.5F, -0.6981F, 0.0F, 0.0F));
+        PartDefinition cube_r1 = body.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(30, 6).addBox(-1.0F, -1.5F, -1.0F, 2.0F, 3.0F, 2.0F, new CubeDeformation(-0.1F)), PartPose.offsetAndRotation(-0.0015F, 0.0F, -2.55F, -0.6981F, 0.0F, 0.0F));
 
         PartDefinition propeller = body.addOrReplaceChild("propeller", CubeListBuilder.create().texOffs(28, 30).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 0.0F, 12.0F, new CubeDeformation(0.0F))
-                .texOffs(28, 42).addBox(-6.0F, 0.1F, -6.0F, 12.0F, 0.0F, 12.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.4985F, -2.5F, -6.0F, 0.0F, -1.5708F, 0.0F));
+                .texOffs(28, 42).addBox(-6.0F, 0.1F, -6.0F, 12.0F, 0.0F, 12.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.0015F, -2.6F, -0.05F, 0.0F, -1.5708F, 0.0F));
 
-        PartDefinition propellerSmol = body.addOrReplaceChild("propellerSmol", CubeListBuilder.create().texOffs(0, -3).addBox(0.0F, -1.5F, -1.5F, 0.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offset(-0.0015F, 0.0F, 0.0F));
+        PartDefinition propellerSmol = body.addOrReplaceChild("propellerSmol", CubeListBuilder.create().texOffs(0, -3).addBox(-0.1F, -1.5F, -1.5F, 0.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offset(-0.5015F, 0.0F, 5.95F));
 
-        PartDefinition wings = body.addOrReplaceChild("wings", CubeListBuilder.create().texOffs(0, 30).addBox(2.0F, -1.5F, -8.0F, 1.0F, 2.0F, 4.0F, new CubeDeformation(0.0F))
-                .texOffs(30, 0).addBox(-2.0F, -1.5F, -8.0F, 1.0F, 2.0F, 4.0F, new CubeDeformation(0.0F))
-                .texOffs(0, 14).addBox(-6.5F, -0.5F, -8.0F, 14.0F, 1.0F, 4.0F, new CubeDeformation(-0.25F))
-                .texOffs(20, 19).addBox(-6.5F, 0.25F, -6.0F, 14.0F, 1.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offset(-0.0015F, 0.0F, 0.0F));
+        PartDefinition wings = body.addOrReplaceChild("wings", CubeListBuilder.create().texOffs(0, 30).addBox(1.4985F, -1.5F, -2.05F, 1.0F, 2.0F, 4.0F, new CubeDeformation(0.0F))
+                .texOffs(30, 0).addBox(-2.5015F, -1.5F, -2.05F, 1.0F, 2.0F, 4.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 14).addBox(-7.0015F, -0.5F, -2.05F, 14.0F, 1.0F, 4.0F, new CubeDeformation(-0.25F))
+                .texOffs(20, 19).addBox(-7.0015F, 0.25F, -0.05F, 14.0F, 1.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
 
         return LayerDefinition.create(meshdefinition, 64, 64);
     }
