@@ -1,10 +1,15 @@
 package net.hydra.jojomod.item.corpse_parts;
 
 import net.hydra.jojomod.access.IPlayerEntity;
+import net.hydra.jojomod.access.IPowersPlayer;
 import net.hydra.jojomod.event.HallowedData;
 import net.hydra.jojomod.event.index.CorpseParts;
 import net.hydra.jojomod.event.index.FateTypes;
+import net.hydra.jojomod.event.index.SpinThrowOptions;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.config.ClientConfig;
+import net.hydra.jojomod.util.config.ConfigManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -38,6 +43,25 @@ public abstract class AbstractCorpsePart extends Item {
             return InteractionResultHolder.fail(stack);
         }
 
+        // turns the scan shot thing on when first obtaining an eye
+        boolean isEye = part == CorpseParts.LEFT_EYE || part == CorpseParts.RIGHT_EYE;
+        boolean hadEye = data.hasPart(CorpseParts.LEFT_EYE) || data.hasPart(CorpseParts.RIGHT_EYE);
+        if (isEye && !hadEye && level.isClientSide()) {
+            ClientConfig clientConfig = ConfigManager.getClientConfig();
+            if (clientConfig != null && clientConfig.dynamicSettings != null) {
+                int current = clientConfig.dynamicSettings.spinThrowConfig == null
+                        ? 0
+                        : clientConfig.dynamicSettings.spinThrowConfig;
+                int updated = current | (1 << SpinThrowOptions.SCAN_SHOT.bitIndex);
+                if (updated != current) {
+                    clientConfig.dynamicSettings.spinThrowConfig = updated;
+                    ConfigManager.saveClientConfig();
+                }
+            }
+            if (((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spin) {
+                spin.spinConfigPacket();
+            }
+        }
         if (!level.isClientSide()) {
             if (!isHallowed) {
                 playerData.roundabout$setFate((byte) FateTypes.HALLOWED.ordinal());
