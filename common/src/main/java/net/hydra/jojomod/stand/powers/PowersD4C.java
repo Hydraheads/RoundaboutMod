@@ -625,6 +625,14 @@ public class PowersD4C extends NewPunchingStand {
     //clear nearby clones on death for pvp cleanup but not ones doing tasks cuz that would suck
     @Override
     public void onDeath(Entity entity, DamageSource source) {
+        killOffNonEssentialWorkerMinions();
+    }
+    @Override
+    public void onStandSwitch(){
+        killOffNonEssentialWorkerMinions();
+        super.onStandSwitch();
+    }
+    public void killOffNonEssentialWorkerMinions(){
         List<D4CCloneEntity> lev = self.level().getNearbyEntities(D4CCloneEntity.class, HURT_BY_TARGETING, self, self.getBoundingBox().inflate(40));
         if (!lev.isEmpty()) {
             for (D4CCloneEntity target : lev)
