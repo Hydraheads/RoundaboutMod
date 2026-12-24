@@ -273,6 +273,9 @@
   "item.roundabout.max_planet_waves_disc": "Stand Disc+",
   "item.roundabout.planet_waves_disc.desc": "Planet Waves",
   "item.roundabout.max_planet_waves_disc.desc": "Planet Waves",
+  "item.roundabout.two_hundred_balloons_disc": "Stand Disc",
+  "item.roundabout.max_two_hundred_balloons_disc": "Stand Disc+",
+  "item.roundabout.two_hundred_balloons_disc.desc": "200 Balloons",
   "item.roundabout.soft_and_wet_disc.desc": "Soft And Wet",
   "item.roundabout.killer_queen_disc.desc": "Killer Queen",
   "item.roundabout.magicians_red_disc.desc": "Magician's Red",
@@ -786,6 +789,7 @@
   "entity.roundabout.planet_waves_coconut": "Coconut Waves",
   "entity.roundabout.planet_waves_exiled": "Exiled Wave",
   "entity.roundabout.purple_haze": "Purple Haze",
+  "entity.roundabout.two_hundred_balloons": "200 Balloons",
   "entity.roundabout.manhattan_transfer": "Manhattan Transfer",
   "entity.roundabout.pollination_transfer": "Pollination Transfer",
   "entity.roundabout.blaze_transfer": "Blaze Transfer",
@@ -3808,6 +3812,12 @@
   "skins.roundabout.catch_the_rainbow.umvuthi_off": "Sun Bird",
   "skins.roundabout.catch_the_rainbow.knight": "Knight",
 
+  "skins.roundabout.two_hundred_balloons.manga": "Part 9",
+  "skins.roundabout.two_hundred_balloons.white": "White",
+  "skins.roundabout.two_hundred_balloons.cherry": "Cherry",
+  "skins.roundabout.two_hundred_balloons.tomato": "Tomato",
+  "skins.roundabout.two_hundred_balloons.noon": "Orange",
+
   "skins.roundabout.manhattan_transfer.manhattan_part_6": "Part 6",
   "skins.roundabout.manhattan_transfer.manhattan_manga_part_6": "Manga",
   "skins.roundabout.manhattan_transfer.manhattan_aerosmith": "Aerosmith",
@@ -4461,6 +4471,9 @@
 
   "config.roundabout.cloneLimit.name": "Clone Limit",
   "config.roundabout.cloneLimit.desc": "How many of your parallel selves can exist in a space before leaving home.",
+
+  "config.roundabout.d4cSelectionSize.name": "Box Selection Size",
+  "config.roundabout.d4cSelectionSize.desc": "How many blocks in every direction away can a selection for orders be?",
 
 
   "config.roundabout.chanceForFatClone.name": "Fat Chance",
@@ -6124,6 +6137,10 @@
   "config.roundabout.drownSpeedModifier.desc": "When drowning, instead of taking damage, vampiric players are slowed down using this multiplier. Lower = slower.",
   "config.roundabout.sunDamagePercentPerDamageTick.name": "Sun Damage Per Dose",
   "config.roundabout.sunDamagePercentPerDamageTick.desc": "How much of your health is drained, percentage wise of max health, per hit under the sun as a vampiric player? If you set this to 0, you will be fully immune to sunlight. Be warned that removing this drawback just makes vampires objectively better, and not vampires.",
+  "config.roundabout.sunDamageSpeedMult.name": "Sun Slowdown Mult",
+  "config.roundabout.sunDamageSpeedMult.desc": "The multiplier of the sun slowing you down.",
+
+
   "config.roundabout.vampireUsesInternalSaturation.name": "Internal Saturation",
   "config.roundabout.vampireUsesInternalSaturation.desc": "Set to false to make forge appleskin render golden meat sticks over blood bar.",
 

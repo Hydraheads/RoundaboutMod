@@ -1024,6 +1024,12 @@ public class ForgeItems {
             () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersPlanetWaves(null))))
             ;
 
+    public static final RegistryObject<Item> STAND_DISC_TWO_HUNDRED_BALLOONS = addToWIPTab(ITEMS.register("two_hundred_balloons_disc",
+            () -> new StandDiscItem(new Item.Properties().stacksTo(1), new Powers200Balloons(null))));
+    public static final RegistryObject<Item> MAX_STAND_DISC_TWO_HUNDRED_BALLOONS = addToWIPTab(ITEMS.register("max_two_hundred_balloons_disc",
+            () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1), new Powers200Balloons(null))))
+            ;
+
     public static final RegistryObject<Item> STAND_DISC_CINDERELLA = addToDiscTab(ITEMS.register("cinderella_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersCinderella(null))));
 

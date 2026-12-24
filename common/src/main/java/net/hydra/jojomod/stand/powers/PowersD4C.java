@@ -183,6 +183,7 @@ public class PowersD4C extends NewPunchingStand {
     public void enactEligability(){
         if (!isInBetweenSpace() && !self.isUnderWater()){
             if (hasBanner()){
+                capeStarted = true;
                 useUpBanner(self.getMainHandItem());
             }
         }
@@ -625,6 +626,14 @@ public class PowersD4C extends NewPunchingStand {
     //clear nearby clones on death for pvp cleanup but not ones doing tasks cuz that would suck
     @Override
     public void onDeath(Entity entity, DamageSource source) {
+        killOffNonEssentialWorkerMinions();
+    }
+    @Override
+    public void onStandSwitch(){
+        killOffNonEssentialWorkerMinions();
+        super.onStandSwitch();
+    }
+    public void killOffNonEssentialWorkerMinions(){
         List<D4CCloneEntity> lev = self.level().getNearbyEntities(D4CCloneEntity.class, HURT_BY_TARGETING, self, self.getBoundingBox().inflate(40));
         if (!lev.isEmpty()) {
             for (D4CCloneEntity target : lev)
@@ -720,6 +729,11 @@ public class PowersD4C extends NewPunchingStand {
                         if (altBlockPhase == 0){
                             altStartBlockPos = pos;
                         } else {
+                            int maxSize = ClientNetworking.getAppropriateConfig().d4cSettings.d4cSelectionSize;
+                            if (altStartBlockPos != null &&
+                                    (Math.abs(altStartBlockPos.getCenter().x-pos.getX()) <= maxSize) &&
+                                    (Math.abs(altStartBlockPos.getCenter().y-pos.getY()) <= maxSize) &&
+                                    (Math.abs(altStartBlockPos.getCenter().z-pos.getZ()) <= maxSize))
                             altEndBlockPos = pos;
                         }
                     }
@@ -1677,28 +1691,38 @@ public class PowersD4C extends NewPunchingStand {
     }
     public void isekaiTarget(Entity target){
         if (isEligable()) {
-            setCooldown(PowerIndex.SKILL_1_SNEAK,300);
             this.setAttackTimeDuring(-7);
+            if (target != null && target.distanceTo(self) > grabRange+0.75F ||
+                    MainUtil.isBossMob(target)) {
+                target = null;
+            }
             if (target != null && !target.isRemoved()){
-                if (target.distanceTo(self) > grabRange+0.75F ||
-                MainUtil.isBossMob(target)) {
-                    target = null;
-                }
-                Vector3f color = new Vector3f(0.97F, 1F, 0.3F);
-                int worldId = ((int) (Math.random() * 2)) + 6;
-                PowerTypes.setPlaneOfExisting(target, (byte) worldId);
-                if (target instanceof Player pl){
-                populateWorld((byte) worldId, false);
-                }
+                if (target instanceof D4CCloneEntity d4CCloneEntity && d4CCloneEntity.getSafeCopy()
+                        && d4CCloneEntity.getPlayerUUID().isPresent() &&
+                        d4CCloneEntity.getPlayerUUID().get().equals(self.getUUID())) {
+                    d4CCloneEntity.peaceOut();
+                    setCooldown(PowerIndex.SKILL_1_SNEAK,20);
+                    playStandUserOnlySoundsIfNearby(WORLD_MERGE, 50, false, false);
+                } else {
+                    setCooldown(PowerIndex.SKILL_1_SNEAK,300);
+                    Vector3f color = new Vector3f(0.97F, 1F, 0.3F);
+                    int worldId = ((int) (Math.random() * 2)) + 6;
+                    PowerTypes.setPlaneOfExisting(target, (byte) worldId);
+                    if (target instanceof Player pl) {
+                        populateWorld((byte) worldId, false);
+                    }
 
-                MainUtil.sendParticlesIfPossible(self,self.level(),
-                        new DustParticleOptions(
-                                color,
-                                1.0F
-                        ), target.getEyePosition().x,
-                        target.getEyePosition().y, target.getEyePosition().z,
-                        20, 0.3, 0.3, 0.3, 0.3);
-                playStandUserOnlySoundsIfNearby(WORLD_MERGE, 50, false, false);
+                    MainUtil.sendParticlesIfPossible(self, self.level(),
+                            new DustParticleOptions(
+                                    color,
+                                    1.0F
+                            ), target.getEyePosition().x,
+                            target.getEyePosition().y, target.getEyePosition().z,
+                            20, 0.3, 0.3, 0.3, 0.3);
+                    playStandUserOnlySoundsIfNearby(WORLD_MERGE, 50, false, false);
+                }
+            } else {
+                setCooldown(PowerIndex.SKILL_1_SNEAK,200);
             }
             if (target == null){
                 playSoundIfPossible(self.level(),null, this.self.blockPosition(), ModSounds.PUNCH_1_SOUND_EVENT,
@@ -1855,6 +1879,10 @@ public class PowersD4C extends NewPunchingStand {
     }
 
     public void worldHop2Client(){
+        if (isInSelectionMode){
+            flipSelectionMode();
+            return;
+        }
         if (PowerTypes.isInD4CWorld(self)){
             altBlockGrabClient();
             return;
@@ -1929,6 +1957,7 @@ public class PowersD4C extends NewPunchingStand {
     public byte storedTask = 0;
 
     public boolean sendTaskToServer(byte tas){
+        Roundabout.LOGGER.info("tas: "+tas);
         boolean needsZone = (tas == MINING || tas == FARMING || tas == BUILDING || tas == HUNTING_MONSTERS ||
                 tas == HUNTING_ANIMALS || tas == HUNTING_PLAYERS);
         if (needsZone && (altStartBlockPos == null || altEndBlockPos == null)){
@@ -1942,6 +1971,8 @@ public class PowersD4C extends NewPunchingStand {
         && !selectedClones.isEmpty()) {
             if (needsZone) {
                 C2SPacketUtil.d4cTaskDefine(altStartBlockPos, altEndBlockPos, tas);
+            } else {
+                C2SPacketUtil.d4cTaskDefine2(tas);
             }
             for (D4CCloneEntity value : selectedClones) {
                 C2SPacketUtil.intToServerPacket(PacketDataIndex.D4C_ORDER_MINION,
@@ -1960,6 +1991,9 @@ public class PowersD4C extends NewPunchingStand {
 
         altStartBlockPos = start;
         altEndBlockPos = end;
+        storedTask = taskType;
+    }
+    public void receiveTaskFromServer2(byte taskType){
         storedTask = taskType;
     }
     public void taskMinion(D4CCloneEntity d4CCloneEntity){
@@ -2046,6 +2080,7 @@ public class PowersD4C extends NewPunchingStand {
     public void worldTakingClient(){
 
         if (isInSelectionMode){
+            ClientUtil.openMinion();
             return;
         }
         if (PowerTypes.isInD4CWorld(self)){
@@ -2075,7 +2110,9 @@ public class PowersD4C extends NewPunchingStand {
     public boolean seesBetween = false;
     public int seesBetweenTicks = 0;
     public void switchCloneClient(){
+
         if (isInSelectionMode){
+            switchBlockMode();
             return;
         }
         if (PowerTypes.isInD4CWorld(self)){
@@ -2308,11 +2345,7 @@ public class PowersD4C extends NewPunchingStand {
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
         if (isInSelectionMode){
-            if (isHoldingSneak()) {
-                setSkillIcon(context, x, y, 1, StandIcons.D4C_CLONE_COMMAND_STOP, PowerIndex.NO_CD);
-            }else {
-                setSkillIcon(context, x, y, 1, StandIcons.D4C_CLONE_COMMAND, PowerIndex.NO_CD);
-            }
+            setSkillIcon(context, x, y, 1, StandIcons.D4C_CLONE_COMMAND, PowerIndex.NO_CD);
         } else if (isGuarding()) {
             setSkillIcon(context, x, y, 1, StandIcons.D4C_BETWEEN_VISION, PowerIndex.NO_CD);
         } else if (PowerTypes.isInD4CWorld(self)){
@@ -2458,6 +2491,7 @@ public class PowersD4C extends NewPunchingStand {
         }
 
     }
+    public boolean capeStarted = false;
     public void updateDrag(){
         if (this.attackTimeDuring > -1) {
             if (!isEligable()) {
@@ -2686,7 +2720,7 @@ public class PowersD4C extends NewPunchingStand {
 
     public void updateMeltDodge(){
         if (!self.level().isClientSide()){
-            if (attackTimeDuring >= 95){
+            if (attackTimeDuring >= 95 || (!isEligable() && !capeStarted)){
 
                 xTryPower(PowerIndex.NONE,true);
             } else {
@@ -3205,6 +3239,7 @@ public class PowersD4C extends NewPunchingStand {
             setCooldown(PowerIndex.SKILL_EXTRA,140);
             this.setActivePower(PowerIndex.POWER_3_BLOCK);
             playStandUserOnlySoundsIfNearby(MELT_DODGE, 50, false, false);
+            capeStarted = false;
             enactEligability();
         }
     }

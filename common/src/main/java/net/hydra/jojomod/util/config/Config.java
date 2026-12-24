@@ -346,6 +346,8 @@ public class Config implements Cloneable {
         public Integer getMiningTierVampire;
         @FloatOption(group = "inherit", value = 0.4F, min = 0, max = 100F)
         public Float sunDamagePercentPerDamageTick;
+        @FloatOption(group = "inherit", value = 0.15F, min = 0, max = 100F)
+        public Float sunDamageSpeedMult;
         @BooleanOption(group = "inherit", value = false)
         public Boolean canSurviveInRain;
         @BooleanOption(group = "inherit", value = false)
@@ -1333,6 +1335,8 @@ public class Config implements Cloneable {
         public Integer dropMode;
         @IntOption(group = "inherit", value = 7, min = 0, max = 72000)
         public Integer cloneLimit;
+        @IntOption(group = "inherit", value = 30, min = 0, max = 72000)
+        public Integer d4cSelectionSize;
         @FloatOption(group = "inherit", value = 0.05F, min = 0.0F, max = 1.0F)
         public Float chanceForFatClone;
         @BooleanOption(group = "inherit", value = false)
