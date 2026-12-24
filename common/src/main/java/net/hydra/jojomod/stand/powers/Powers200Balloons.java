@@ -123,7 +123,7 @@ public class Powers200Balloons extends NewDashPreset {
     public SoundEvent getSoundFromByte(byte soundChoice){
         byte bt = ((StandUser)this.getSelf()).roundabout$getStandSkin();
         if (soundChoice == SoundIndex.SUMMON_SOUND) {
-            return ModSounds.BITES_THE_DUST_DAY_EVENT;
+            return ModSounds.TIME_ERASE_FULL_EVENT;
         }
         return super.getSoundFromByte(soundChoice);
     }
