@@ -82,7 +82,7 @@ public class InflationUtil {
                 if (getBalloonsLevel(entity) >= 10){
                     MainUtil.makeBleed(entity, 1, 300, self);
                     MainUtil.makeMobBleed(entity);
-                } else if (getBalloonsLevel(entity) > 7){
+                } else if (getBalloonsLevel(entity) >= 7){
                     MainUtil.makeBleed(entity, 1, 200, self);
                     MainUtil.makeMobBleed(entity);
                 } else if (getBalloonsLevel(entity) > 4){
