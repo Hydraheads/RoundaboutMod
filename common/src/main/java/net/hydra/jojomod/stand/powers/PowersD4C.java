@@ -1307,7 +1307,7 @@ public class PowersD4C extends NewPunchingStand {
         copy.setItemSlot(EquipmentSlot.CHEST, original.getItemBySlot(EquipmentSlot.CHEST).copy());
         copy.setItemSlot(EquipmentSlot.LEGS, original.getItemBySlot(EquipmentSlot.LEGS).copy());
         copy.setItemSlot(EquipmentSlot.FEET, original.getItemBySlot(EquipmentSlot.FEET).copy());
-        copy.setItemSlot(EquipmentSlot.MAINHAND, original.getMainHandItem().copy());
+        copy.initializeHand(original.getMainHandItem().copy(), original);
         copy.setItemSlot(EquipmentSlot.OFFHAND, original.getOffhandItem().copy());
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             copy.setDropChance(slot, 0.0F);
@@ -1963,8 +1963,7 @@ public class PowersD4C extends NewPunchingStand {
         storedTask = taskType;
     }
     public void taskMinion(D4CCloneEntity d4CCloneEntity){
-        if ((MainUtil.getIsGamemodeApproriateForGrief(self) &&
-                !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims)
+        if ((MainUtil.getIsGamemodeApproriateForGrief(self))
         || (storedTask != FARMING && storedTask != MINING && storedTask != BUILDING)) {
             ((StandUser)d4CCloneEntity).roundabout$deeplyRemoveAttackTarget();
             d4CCloneEntity.resetBuildTask();
