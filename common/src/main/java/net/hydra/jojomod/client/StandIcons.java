@@ -208,6 +208,9 @@ public class StandIcons {
     public static final ResourceLocation ZOMBIE_WORM_5 = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui//icons/fates/zombie/worm_5.png");
 
+    public static final ResourceLocation HALLOWED = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/passive.png");
+
     public static final ResourceLocation SURVIVOR_ANGER = new ResourceLocation(Roundabout.MOD_ID,
             "textures/misc/survivor_anger.png");
     public static final ResourceLocation CREAM_OVERLAY = new ResourceLocation(Roundabout.MOD_ID,

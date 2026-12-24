@@ -33,16 +33,14 @@ import net.hydra.jojomod.entity.stand.*;
 import net.hydra.jojomod.entity.substand.EncasementBubbleEntity;
 import net.hydra.jojomod.entity.visages.CloneEntity;
 import net.hydra.jojomod.entity.visages.JojoNPC;
-import net.hydra.jojomod.event.ModEffects;
-import net.hydra.jojomod.event.ModGamerules;
-import net.hydra.jojomod.event.ModParticles;
-import net.hydra.jojomod.event.VampireData;
+import net.hydra.jojomod.event.*;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.*;
 import net.hydra.jojomod.fates.FatePowers;
 import net.hydra.jojomod.fates.powers.VampiricFate;
 import net.hydra.jojomod.powers.GeneralPowers;
 import net.hydra.jojomod.powers.power_types.PunchingGeneralPowers;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.networking.ModPacketHandler;
@@ -1473,6 +1471,18 @@ public class MainUtil {
                     return ItemStack.EMPTY;
                 }
             }
+
+            if (su.roundabout$getStandPowers() instanceof PowersCatchTheRainbow PCR && ES == EquipmentSlot.OFFHAND) {
+                if (!PCR.HasOffHand && (PCR.self.getMainArm() == HumanoidArm.RIGHT)) {
+                    return ItemStack.EMPTY;
+                }
+            }
+            if (su.roundabout$getStandPowers() instanceof PowersCatchTheRainbow PCR && ES == EquipmentSlot.OFFHAND) {
+                if (!PCR.HasOffHand && (PCR.self.getMainArm() == HumanoidArm.LEFT)) {
+                    return ItemStack.EMPTY;
+                }
+            }
+
             if (su.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.hasStandActive(pl) && (PowerTypes.hasHandsActive(pl) || PSC.getArmSummonActive())) {
                 if (ES == EquipmentSlot.MAINHAND) {
                     if (PSC.self.getMainArm() == HumanoidArm.RIGHT) {
@@ -4593,6 +4603,72 @@ public class MainUtil {
             if (((StandUser) player).roundabout$getStandPowers() instanceof
                     PowersDiverDown ps){
                 ps.completeDive2(player.level().getEntity(data));
+            }
+        } else if (context == PacketDataIndex.INT_HALLOWED_PARTS_EXTRACT) {
+            IPlayerEntity playerData = (IPlayerEntity) player;
+            HallowedData hdata = playerData.rdbt$getHallowedData();
+            boolean removed = false;
+
+            if (data == 1) {
+                if (hdata.removePart(CorpseParts.HEART)) {
+                    player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.RIGHT_EYE));
+                    removed = true;
+                }
+            } else if (data == 2) {
+                if (hdata.removePart(CorpseParts.LEFT_ARM)) {
+                    player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.RIGHT_EYE));
+                    removed = true;
+                }
+            } else if (data == 3) {
+                if (hdata.removePart(CorpseParts.RIGHT_ARM)) {
+                    player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.RIGHT_EYE));
+                    removed = true;
+                }
+            } else if (data == 4) {
+                if (hdata.removePart(CorpseParts.RIGHT_EYE)) {
+                    player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.RIGHT_EYE));
+                    removed = true;
+                }
+            } else if (data == 5) {
+                if (hdata.removePart(CorpseParts.LEFT_EYE)) {
+                    player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.RIGHT_EYE));
+                    removed = true;
+                }
+            } else if (data == 6) {
+                if (hdata.removePart(CorpseParts.LEGS)) {
+                    player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.RIGHT_EYE));
+                    removed = true;
+                }
+            } else if (data == 7) {
+                if (hdata.removePart(CorpseParts.TORSO)) {
+                    player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.RIGHT_EYE));
+                    removed = true;
+                }
+            } else if (data == 8) {
+                if (hdata.removePart(CorpseParts.SPINE)) {
+                    player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.RIGHT_EYE));
+                    removed = true;
+                }
+            } else if (data == 9) {
+                if (hdata.removePart(CorpseParts.EARS)) {
+                    player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.RIGHT_EYE));
+                    removed = true;
+                }
+            } else if (data == 10) {
+                if (hdata.removePart(CorpseParts.HEAD)) {
+                    player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.RIGHT_EYE));
+                    removed = true;
+                }
+            }
+
+            if (removed) {
+                if (hdata.getObtainedCount() == 0) {
+                    if (((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spin) {
+                        spin.stopBallPilotServer();
+                    }
+                    playerData.roundabout$setFate((byte) FateTypes.HUMAN.ordinal());
+                }
+                S2CPacketUtil.beamHallowedData(player);
             }
         }
     }
