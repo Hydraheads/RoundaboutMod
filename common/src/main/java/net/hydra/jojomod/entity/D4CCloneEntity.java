@@ -2265,13 +2265,15 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
             Player pl = getPlayer();
             if (pl != null){
                 if (letsNotAttackOurMasterOrPeers(pl)){
-                    if (pl.distanceTo(this) < 30){
-                        LivingEntity hurt = pl.getLastHurtMob();
-                        LivingEntity hurtBy = pl.getLastHurtByMob();
-                        if (hurt != null && hurt.isAlive()){
-                            setTarget(hurt);
-                        } else if (hurtBy != null && hurtBy.isAlive()){
-                            setTarget(hurtBy);
+                    if ((((StandUser)pl).roundabout$getStandPowers() instanceof PowersD4C pd4c)){
+                        if (pl.distanceTo(this) < 30){
+                            LivingEntity hurt = pl.getLastHurtMob();
+                            LivingEntity hurtBy = pl.getLastHurtByMob();
+                            if (hurt != null && hurt.isAlive()){
+                                setTarget(hurt);
+                            } else if (hurtBy != null && hurtBy.isAlive()){
+                                setTarget(hurtBy);
+                            }
                         }
                     }
                 }
@@ -2366,8 +2368,12 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
             resetHuntingTask();
         }
 
-
-        if (isHuntingTask()) {
+        if (storedTask == PowersD4C.FOLLOW) {
+            if (getPlayer() != null && (!(((StandUser)getPlayer()).roundabout$getStandPowers()
+                    instanceof PowersD4C pd4c) || getPlayer().isRemoved())){
+                storedTask = 0;
+            }
+        } else if (isHuntingTask()) {
             if (isOffWeapon){
                 isOffWeapon = false;
                 setItemSlot(EquipmentSlot.MAINHAND, summonItem);
@@ -2818,9 +2824,13 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
                 if (((StandUser)player).roundabout$getStandPowers() instanceof PowersD4C pd4c && pd4c.isInSelectionMode
                     || !((StandUser)player).roundabout$getActive()
                 ) {
-                    setInteractedPlayer(player);
-                    this.openCustomInventoryScreen(player);
-                    return InteractionResult.sidedSuccess(this.level().isClientSide);
+                    if (((StandUser)player).roundabout$getStandPowers() instanceof PowersD4C pd4c){
+                        setInteractedPlayer(player);
+                        this.openCustomInventoryScreen(player);
+                        return InteractionResult.sidedSuccess(this.level().isClientSide);
+                    } else {
+                        setSafeCopy(false);
+                    }
                 }
             }
         }
