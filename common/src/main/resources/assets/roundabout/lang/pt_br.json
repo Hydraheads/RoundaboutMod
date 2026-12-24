@@ -5203,8 +5203,8 @@
   "config.roundabout.playerTrackingRange.desc": "Até onde King Nothing consegue detectar e rastrear jogadores. Use -1 para rastrear jogadores a qualquer distância.",
   "config.roundabout.blockTrackingRangev2.name": "Alcance de rastreamento de blocos",
   "config.roundabout.blockTrackingRangev2.desc": "Até onde King Nothing consegue detectar e rastrear blocos. Cuidado! Um alcance muito alto VAI deixar o jogo lento.",
-  "config.roundabout.xRayRangeReductionPercentv3.name": "Alcance percentual no modo de raios X",
-  "config.roundabout.xRayRangeReductionPercentv3.desc": "Porcentagem do alcance normal de rastreamento que você mantém no modo de raios X.",
+  "config.roundabout.xRayRangeReductionPercentv4.name": "Alcance percentual no modo de raios X",
+  "config.roundabout.xRayRangeReductionPercentv4.desc": "Porcentagem do alcance normal de rastreamento que você mantém no modo de raios X.",
   "config.roundabout.trackingConfigFastToggle.name": "Ajuste rápido do rastreamento",
   "config.roundabout.trackingConfigFastToggle.desc": "Se você fechar as configurações de rastreamento com o cursor sobre um botão, é como se tivesse clicado nele.",
 
