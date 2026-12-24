@@ -13,12 +13,15 @@ import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.SpinDashVibrationEntity;
 import net.hydra.jojomod.entity.UnburnableProjectile;
 import net.hydra.jojomod.entity.projectile.*;
+import net.hydra.jojomod.entity.stand.DiverDownEntity;
+import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.*;
+import net.hydra.jojomod.fates.powers.HallowedFate;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.item.SteelBallItem;
 import net.hydra.jojomod.item.WreckingBallItem;
@@ -75,6 +78,7 @@ import net.minecraft.world.phys.*;
 import org.joml.Vector2i;
 import org.joml.Vector3f;
 
+import javax.annotation.Nullable;
 import java.util.*;
 
 public class SpinGeneralPowers extends GeneralPowers {
@@ -96,7 +100,9 @@ public class SpinGeneralPowers extends GeneralPowers {
             BACKFLIP = 66,
             SPIN_HARDENING = 67,
             SET_GOLDEN_RATIO = 68,
-            STEEL_BALL_MAKER = 69;
+            STEEL_BALL_MAKER = 69,
+            UPDATE_PILOT_BALL_ROT = 70,
+            LAUNCH_PILOTED_BALL = 71;
 
     // steel ball throw types
     // for the purposes of wrecking ball, STRAIGHT is the surface throw, BOOMERANG is mob throw, SPIRAL is minigun throw
@@ -182,6 +188,12 @@ public class SpinGeneralPowers extends GeneralPowers {
     private static final int PATH_V_EMPTY = 0;
     private static final int PATH_V_FILL = 21;
     private static final int PATH_V_MAX = 42;
+
+    // for scan throw/pilot
+    private int pilotedBallId = -1;
+    private float lastSentPilotYRot = Float.NaN;
+    private float lastSentPilotXRot = Float.NaN;
+    private int pilotStartTick = -1;
 
     // setup stuff
     public SpinGeneralPowers(LivingEntity self) {
@@ -370,6 +382,10 @@ public class SpinGeneralPowers extends GeneralPowers {
 
         // client ticks
         if (this.self.level().isClientSide()) {
+            // scan throw
+            if (isPacketPlayer()) {
+                tickBallPilotClient();
+            }
             // golden ratio thing
             if (isPacketPlayer() && this.self instanceof Player player) {
                 if (isBallSpinning() && !isHoldingWreckingBallSpecifically()) {
@@ -543,6 +559,17 @@ public class SpinGeneralPowers extends GeneralPowers {
         return super.tryIntPower(move, forced, passedInt);
     }
 
+    @Override
+    public boolean tryPosPower(int move, boolean forced, Vec3 pos) {
+        if (move == UPDATE_PILOT_BALL_ROT) {
+            if (Float.isFinite((float) pos.x) && Float.isFinite((float) pos.y)) {
+                applyPilotedBallRotationServer(this.pilotedBallId, (float) pos.x, (float) pos.y);
+            }
+            return true;
+        }
+        return super.tryPosPower(move, forced, pos);
+    }
+
     // processes moves
     @Override
     public boolean setPowerOther(int move, int lastMove) {
@@ -578,6 +605,11 @@ public class SpinGeneralPowers extends GeneralPowers {
         }
         if (move == STEEL_BALL_MAKER) {
             return openSteelBallMakerServer();
+        }
+        if (move == LAUNCH_PILOTED_BALL) {
+            stopBallPilotServer();
+            this.setPowerNone();
+            return true;
         }
         return super.setPowerOther(move, lastMove);
     }
@@ -623,6 +655,212 @@ public class SpinGeneralPowers extends GeneralPowers {
         }
         return super.inputSpeedModifiers(basis);
     }
+
+    // scan throw start
+
+    // "pilot" is a thing that's only used for stands. it's in the stand class,
+    // so i'm going to need to do some spin specific stuff to get the same effect
+    public void tryStartBallPilotClient() {
+        if (!(this.getSelf() instanceof Player player)) {
+            return;
+        }
+        SteelBallEntity ball = SteelBallEntity.findPilotableScanBall(player);
+        if (ball != null) {
+            attachPilotCameraClient(ball);
+        }
+    }
+
+    public void attachPilotCameraClient(SteelBallEntity ball) {
+        if (!(this.getSelf() instanceof Player player) || !player.isLocalPlayer() || ball.isClientPilotReleased()) {
+            return;
+        }
+        ICamera cam = (ICamera) Minecraft.getInstance().gameRenderer.getMainCamera();
+        if (this.pilotedBallId == ball.getId() && cam.roundabout$getPovSwitch() == ball) {
+            return;
+        }
+        if (this.pilotedBallId != -1 && this.pilotedBallId != ball.getId()) {
+            SteelBallEntity existing = getPilotedBall();
+            if (existing != null && existing.isAlive() && !existing.isRemoved()
+                    && existing.getScanPhase() == SteelBallEntity.SCAN_PAUSED) {
+                return;
+            }
+        }
+        if (this.pilotedBallId != ball.getId()) {
+            this.pilotedBallId = ball.getId();
+            this.pilotStartTick = player.tickCount;
+            ball.alignRotationForPilotOnce();
+            this.lastSentPilotYRot = Float.NaN;
+            this.lastSentPilotXRot = Float.NaN;
+        }
+        cam.roundabout$setEntity(ball);
+    }
+
+    public void launchPilotedBallClient() {
+        if (!isPilotingBall()) {
+            return;
+        }
+        stopBallPilotClient(true);
+        tryPowerPacket(LAUNCH_PILOTED_BALL);
+    }
+
+    public void stopBallPilotClient() {
+        stopBallPilotClient(true);
+    }
+
+    public void stopBallPilotClient(boolean sendFinalRot) {
+        if (this.pilotedBallId == -1) {
+            return;
+        }
+        int oldId = this.pilotedBallId;
+        Entity ent = this.getSelf().level().getEntity(oldId);
+        if (ent instanceof SteelBallEntity ball) {
+            ball.markClientPilotReleased();
+            if (sendFinalRot && ball.isAlive() && ball.getScanPhase() == SteelBallEntity.SCAN_PAUSED) {
+                sendPilotRotationToServer(ball.getId(), ball.getYRot(), ball.getXRot());
+            }
+            ball.resetPilotAlignment();
+        }
+        this.pilotedBallId = -1;
+        this.pilotStartTick = -1;
+        this.lastSentPilotYRot = Float.NaN;
+        this.lastSentPilotXRot = Float.NaN;
+
+        ICamera cam = (ICamera) Minecraft.getInstance().gameRenderer.getMainCamera();
+        Entity current = cam.roundabout$getPovSwitch();
+        if (current != null && current.getId() == oldId) {
+            cam.roundabout$setEntity(null);
+        }
+    }
+
+    public void releasePilotIfMatchingClient(int ballId) {
+        if (this.pilotedBallId == ballId) {
+            stopBallPilotClient(false);
+        }
+    }
+
+    public void tickBallPilotClient() {
+        if (this.pilotedBallId == -1 || !this.getSelf().level().isClientSide || !isPilotingBall()) {
+            return;
+        }
+        SteelBallEntity ball = getPilotedBall();
+        if (ball == null) {
+            stopBallPilotClient(false);
+            return;
+        }
+        ICamera cam = (ICamera) Minecraft.getInstance().gameRenderer.getMainCamera();
+        if (cam.roundabout$getPovSwitch() != ball) {
+            cam.roundabout$setEntity(ball);
+        }
+        if (ball.getYRot() != this.lastSentPilotYRot || ball.getXRot() != this.lastSentPilotXRot) {
+            this.lastSentPilotYRot = ball.getYRot();
+            this.lastSentPilotXRot = ball.getXRot();
+            sendPilotRotationToServer(ball.getId(), this.lastSentPilotYRot, this.lastSentPilotXRot);
+        }
+    }
+
+    public void tryStartBallPilotServer() {
+        if (!(this.getSelf() instanceof Player player)) {
+            return;
+        }
+        SteelBallEntity ball = SteelBallEntity.findPilotableScanBall(player);
+        if (ball != null) {
+            ball.enterPilotMode();
+            this.pilotedBallId = ball.getId();
+        }
+    }
+
+    public void stopBallPilotServer() {
+        if (this.pilotedBallId == -1) {
+            return;
+        }
+        Entity ent = this.getSelf().level().getEntity(this.pilotedBallId);
+        this.pilotedBallId = -1;
+        if (ent instanceof SteelBallEntity ball) {
+            ball.launchFromPilot(ball.getLookAngle());
+        }
+    }
+
+    public void clearPilotedBall(SteelBallEntity ball) {
+        if (this.pilotedBallId == ball.getId()) {
+            this.pilotedBallId = -1;
+        }
+    }
+
+    public void applyPilotedBallRotationServer(int ballId, float yRot, float xRot) {
+        if (this.pilotedBallId != ballId) {
+            return;
+        }
+        Entity ent = this.getSelf().level().getEntity(ballId);
+        if (ent instanceof SteelBallEntity ball
+                && ball.getOwner() != null
+                && ball.getOwner().getUUID().equals(this.getSelf().getUUID())
+                && ball.isScanPiloted()) {
+            float clampedX = Mth.clamp(xRot, -90.0F, 90.0F);
+            ball.setYRot(yRot);
+            ball.setXRot(clampedX);
+            ball.yRotO = yRot;
+            ball.xRotO = clampedX;
+        }
+    }
+
+    public boolean isPilotingBall() {
+        if (this.pilotedBallId == -1) {
+            return false;
+        }
+        SteelBallEntity ball = getPilotedBall();
+        if (this.getSelf().level().isClientSide) {
+            int elapsed = this.getSelf().tickCount - this.pilotStartTick;
+            boolean awaitingInitialSync = this.pilotStartTick != -1 && elapsed >= 0 && elapsed <= 10;
+            boolean scanning = this.getSelf() instanceof Player player
+                    && ((IFatePlayer) player).rdbt$getFatePowers() instanceof HallowedFate fate
+                    && fate.isScanning();
+            boolean valid = ball != null
+                    && ball.isAlive()
+                    && !ball.isRemoved()
+                    && !ball.isNoPhysics()
+                    && !ball.hasDealtDamage()
+                    && ball.getScanPhase() != SteelBallEntity.SCAN_LAUNCHED
+                    && (ball.getScanPhase() == SteelBallEntity.SCAN_PAUSED || awaitingInitialSync);
+            if (!valid || (!ball.isScanPiloted() && !scanning && !awaitingInitialSync)) {
+                stopBallPilotClient(false);
+                return false;
+            }
+            return true;
+        }
+        boolean validServer = ball != null
+                && ball.isAlive()
+                && !ball.isRemoved()
+                && !ball.isNoPhysics()
+                && !ball.hasDealtDamage()
+                && ball.getScanPhase() == SteelBallEntity.SCAN_PAUSED
+                && ball.isScanPiloted();
+        if (!validServer) {
+            this.pilotedBallId = -1;
+            return false;
+        }
+        return true;
+    }
+
+    public boolean isPilotingBall(SteelBallEntity ball) {
+        return this.pilotedBallId == ball.getId();
+    }
+
+    @Nullable
+    public SteelBallEntity getPilotedBall() {
+        if (this.pilotedBallId == -1) {
+            return null;
+        }
+        return this.getSelf().level().getEntity(this.pilotedBallId) instanceof SteelBallEntity ball
+                ? ball
+                : null;
+    }
+
+    // tells the server where the player is facing so the ball can go that way
+    private void sendPilotRotationToServer(int ballId, float yRot, float xRot) {
+        tryPosPowerPacket(UPDATE_PILOT_BALL_ROT, new Vec3(yRot, xRot, 0.0D));
+    }
+
+    // scan throw end
 
     // steel ball creation menu start
 
@@ -2305,4 +2543,6 @@ public class SpinGeneralPowers extends GeneralPowers {
         }
         return false;
     }
+
+    // I'M GONNA LAUNCH A COUP ON HYDRA
 }

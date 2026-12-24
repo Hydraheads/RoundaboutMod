@@ -299,6 +299,11 @@ public abstract class InputEvents implements IInputEvents {
                 powers.pilotInputAttack();
                 return;
             }
+            if (((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spin && spin.isPilotingBall()) {
+                ci.setReturnValue(false);
+                spin.launchPilotedBallClient();
+                return;
+            }
             if (PowerTypes.isBrawling(player)) {
                 ci.setReturnValue(rdbt$stopBreakingBlock());
                 return;
@@ -524,7 +529,7 @@ public abstract class InputEvents implements IInputEvents {
         public void roundaboutBlockBreak(boolean $$0, CallbackInfo ci) {
             if (player != null) {
                 if (((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spinPowers
-                        && spinPowers.interceptAttack()) {
+                        && (spinPowers.interceptAttack() || spinPowers.isPilotingBall())) {
                     if (this.gameMode != null) {
                         this.gameMode.stopDestroyBlock();
                     }
@@ -1655,7 +1660,7 @@ public abstract class InputEvents implements IInputEvents {
             }
 
             // for spin boomerang throw
-            if (generalPowers instanceof SpinGeneralPowers spinPowers) {
+            if (generalPowers instanceof SpinGeneralPowers spinPowers && !spinPowers.isPilotingBall()) {
                 boolean holdingAttack = this.options.keyAttack.isDown() || KeyInputRegistry.fire_firearms.isDown();
                 spinPowers.syncBoomerangHoldClient(holdingAttack);
             }
