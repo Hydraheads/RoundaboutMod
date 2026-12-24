@@ -7,7 +7,6 @@ import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.TrailRenderer;
 import net.hydra.jojomod.client.models.layers.ModEntityRendererClient;
-import net.hydra.jojomod.client.models.projectile.RattDartModel;
 import net.hydra.jojomod.client.models.projectile.RoundaboutBulletModel;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.projectile.RoundaboutBulletEntity;

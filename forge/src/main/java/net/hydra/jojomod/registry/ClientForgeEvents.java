@@ -203,7 +203,7 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.AIR_LENS.get(), AirLensRenderer::new);
         event.registerEntityRenderer(ForgeEntities.SPIN_DASH_VIBRATION.get(), SpinDashVibrationRenderer::new);
         event.registerEntityRenderer(ForgeEntities.ROUNDABOUT_BULLET_ENTITY.get(), RoundaboutBulletEntityRenderer::new);
-        event.registerEntityRenderer(ForgeEntities.BAD_COMPANY_BULLET_ENTITY.get(), BadCompanyBulletEntityRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.BAD_COMPANY_BULLET_ENTITY.get(), BCBulletRenderer::new);
         event.registerEntityRenderer(ForgeEntities.THROWN_KNIFE.get(), KnifeRenderer::new);
         event.registerEntityRenderer(ForgeEntities.BLOCK_WALL.get(), BlockWallEntityRenderer::new);
         event.registerEntityRenderer(ForgeEntities.PARALLEL_CHEST.get(), ParallelChestRenderer::new);
@@ -213,7 +213,7 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.STRAY_CAT.get(), StrayCatEntityRenderer::new);
         event.registerEntityRenderer(ForgeEntities.METALLICA_KNIFE.get(), MetallicaKnifeRenderer::new);
         event.registerEntityRenderer(ForgeEntities.RATT_DART.get(), RattDartRenderer::new);
-        event.registerEntityRenderer(ForgeEntities.BAD_COMPANY_TANK_MISSEL_ENTITY.get(), BadCompanyTankMisselRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.BAD_COMPANY_TANK_MISSEL_ENTITY.get(), BCMissileRenderer::new);
         event.registerEntityRenderer(ForgeEntities.POISON_LLAMA_SPIT.get(), PoisonLlamaSpitRenderer::new);
         event.registerEntityRenderer(ForgeEntities.THROWN_MATCH.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ForgeEntities.THROWN_WATER_BOTTLE.get(), ThrownItemRenderer::new);

@@ -36,6 +36,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.monster.AbstractIllager;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.raid.Raider;
@@ -498,6 +499,8 @@ public class PowersBadCompany extends NewDashPreset {
                 targets.add(troop);
             }else if (isTank() && troop instanceof BCTank) {
                 targets.add(troop);
+            }else if (isHelicopter() && troop instanceof BCPlane) {
+                targets.add(troop);
             }
         }
         if (!targets.isEmpty()) {
@@ -542,6 +545,21 @@ public class PowersBadCompany extends NewDashPreset {
         activeFormationPositions.clear();
     }
 
+    private String getFormationFromMob() {
+
+        // TODO: make formations for each mob :D
+
+        if (self instanceof Zombie) {
+            return "";
+        }
+
+        return "";
+    }
+
+    private void mobAIFormationActivate() {
+
+    }
+
     public void formationActivateClient(String formation) {
         C2SPacketUtil.badCompanyFormation(formation);
     }
@@ -560,9 +578,15 @@ public class PowersBadCompany extends NewDashPreset {
             activeFormationPositions.put(values[0], value);
         }
 
+        sendTroopsIntoFormation();
+    }
+
+    public void sendTroopsIntoFormation() {
+
         List<BCSoldier> infantrymen = Lists.newArrayList();
         List<BCSoldier> infantry_bundle = Lists.newArrayList();
         List<BCTank> tank = Lists.newArrayList();
+        List<BCPlane> plane = Lists.newArrayList();
 
         initActiveTroops();
 
@@ -572,6 +596,8 @@ public class PowersBadCompany extends NewDashPreset {
                 else { infantrymen.add(BCS); }
             }else if (troop instanceof BCTank T) {
                 tank.add(T);
+            }else if (troop instanceof BCPlane P) {
+                plane.add(P);
             }
         }
 
@@ -616,6 +642,17 @@ public class PowersBadCompany extends NewDashPreset {
                 troop = soldier;
 
                 if (soldier != null) { soldier.setIsMining(false); }
+            }else if (id == 4) {
+                BCPlane soldier;
+                if (!plane.isEmpty()) {
+                    soldier = plane.get(0);
+                    plane.remove(0);
+                }else {
+                    soldier = spawnPlane(false);
+                }
+                troop = soldier;
+
+                targetPosition.add(0, 1.5, 0);
             }
 
             if (troop != null) { troop.setTargetPos(targetPosition); }
@@ -624,6 +661,7 @@ public class PowersBadCompany extends NewDashPreset {
         infantrymen.forEach(Entity::discard);
         infantry_bundle.forEach(Entity::discard);
         tank.forEach(Entity::discard);
+        plane.forEach(Entity::discard);
 
         syncTotalTroopsOut();
     }
@@ -773,14 +811,26 @@ public class PowersBadCompany extends NewDashPreset {
                 BlockPos pos = blockHit.getBlockPos();
                 BlockState state = self.level().getBlockState(pos.above());
                 if (state.isAir()) {
+                    if (troop instanceof BCPlane) {
+                        troop.setTargetPos(blockHit.getLocation().add(0, 1.3, 0));
+                    }else {
+                        troop.setTargetPos(blockHit.getLocation());
+                    }
+                }else {
+                    if (troop instanceof BCPlane) {
+                        troop.setTargetPos(blockHit.getLocation());
+                    }else {
+                        double rot = (this.getSelf().getYHeadRot() % 360);
+                        troop.setDirection(rot);
+                    }
+                }
+            } else {
+                if (troop instanceof BCPlane) {
                     troop.setTargetPos(blockHit.getLocation());
                 }else {
                     double rot = (this.getSelf().getYHeadRot() % 360);
                     troop.setDirection(rot);
                 }
-            } else {
-                double rot = (this.getSelf().getYHeadRot() % 360);
-                troop.setDirection(rot);
             }
         }
         syncTotalTroopsOut();
@@ -968,6 +1018,8 @@ public class PowersBadCompany extends NewDashPreset {
                 killedInfantryMen += S.getBundle() ? 6 : 1;
             } else if (soldier instanceof BCTank) {
                 killedTanks += 1;
+            } else if (soldier instanceof BCPlane) {
+                killedPlanes += 1;
             }
         }
 
@@ -1284,7 +1336,6 @@ public class PowersBadCompany extends NewDashPreset {
         for (LivingEntity target : availableTargets) {
             float distant = (float)troop.distanceToSqr(target);
             if (distant > rangeSqr || distant > nearestRecord) {
-                Roundabout.LOGGER.info("distant: " + distant + " rangeSqr: " + rangeSqr + " nearestRecord: " + nearestRecord);
 
                 continue; }
 

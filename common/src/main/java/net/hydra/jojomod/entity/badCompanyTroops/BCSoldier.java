@@ -1,10 +1,5 @@
 package net.hydra.jojomod.entity.badCompanyTroops;
 
-import net.hydra.jojomod.Roundabout;
-import net.hydra.jojomod.client.ClientUtil;
-import net.hydra.jojomod.entity.goals.badCompanyGoals.*;
-import net.hydra.jojomod.entity.projectile.BadCompanyBulletEntity;
-import net.hydra.jojomod.event.index.BadCompanyTactics;
 import net.hydra.jojomod.sound.ModSounds;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -13,17 +8,11 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.*;
-import net.hydra.jojomod.event.powers.StandUser;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
-import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.Random;
 
 public class BCSoldier extends BCTroop {
     public BCSoldier(EntityType<? extends BCTroop> entityType, Level world) {
