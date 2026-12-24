@@ -47,10 +47,13 @@ import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
@@ -88,7 +91,8 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
     @Override
     public void resetGoals(){
         this.goalSelector.addGoal(1, new OpenDoorGoal(this, true));
-        this.goalSelector.addGoal(4, new FloatGoal(this));
+        this.goalSelector.addGoal(6, new FloatGoal(this));
+        registerGoals();
     }
 
     public void initializeHand(ItemStack basis, Player source){
@@ -251,9 +255,9 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         this.goalSelector.addGoal(1, new D4CCloneObeyMasterGoal(this));
         this.goalSelector.addGoal(1, new D4CCloneLookAtMaster(this));
 
-        this.goalSelector.addGoal(2, new D4CMeleeAttackGoal(this, 1.0D, false));
+        this.goalSelector.addGoal(4, new D4CMeleeAttackGoal(this, 1.0D, false));
 
-        this.goalSelector.addGoal(3, new FloatGoal(this));
+        this.goalSelector.addGoal(5, new FloatGoal(this));
 
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F) {
             @Override
@@ -298,17 +302,22 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         return storedTask == 0;
     }
     public void addBehaviourGoals() {
-        this.targetSelector.addGoal(4, new HurtByTargetGoal(this));
+        this.targetSelector.addGoal(4, new HurtByTargetGoal(this) {
+            @Override
+            public boolean canUse() {
+                return super.canUse()
+                        && (!isHuntingTask()
+                        || isValidHuntingTarget(getLastHurtByMob()));
+            }
+        });
+
         this.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(
                 this,
                 LivingEntity.class,
                 5,
                 false,
                 false,
-                entity -> (
-                        isValidTarget(entity)
-                        && canFocusOnFighting(entity)
-                )
+                entity -> isValidTarget(entity) && canFocusOnFighting(entity)
         ));
     }
 
@@ -1792,6 +1801,277 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
     }
     /** Mining Code End*/
 
+    /** Hunting Code, this is gonna be the easiest one */
+
+    private ItemEntity huntingDropTarget;
+    private ItemEntity huntingDropFailedItem;
+    private boolean huntingDropPathStarted;
+    private int huntingDropRetryCooldown;
+    private int huntingWanderCooldown;
+    private static final int HUNTING_DROP_SEARCH_RADIUS = 12;
+    private static final int HUNTING_DROP_SELECTION_MARGIN = 2;
+    private boolean isHuntingTask() {
+        return storedTask == PowersD4C.HUNTING_ANIMALS
+                || storedTask == PowersD4C.HUNTING_MONSTERS
+                || storedTask == PowersD4C.HUNTING_PLAYERS;
+    }
+
+    private boolean isValidHuntingTarget(LivingEntity entity) {
+        return isValidHuntingTargetType(entity)
+                && isInsideHuntingSelection(
+                entity.getX(),
+                entity.getY(),
+                entity.getZ()
+        );
+    }
+    private boolean isValidHuntingTargetType(LivingEntity entity) {
+        if (entity == null || entity == this || !entity.isAlive()) {
+            return false;
+        }
+
+        if (letsNotAttackOurMasterOrPeers(entity)) {
+            return false;
+        }
+
+        if (!canFocusOnFighting(entity)) {
+            return false;
+        }
+        if (!isInsideHuntingSelection(
+                entity.getX(),
+                entity.getY(),
+                entity.getZ())) {
+            return false;
+        }
+        return switch (storedTask) {
+            case PowersD4C.HUNTING_ANIMALS ->
+                    entity instanceof Animal || entity instanceof WaterAnimal;
+
+            case PowersD4C.HUNTING_MONSTERS ->
+                    entity instanceof Monster;
+
+            case PowersD4C.HUNTING_PLAYERS ->
+                    entity instanceof Player;
+
+            default -> false;
+        };
+    }
+
+    private boolean isInsideHuntingSelection(double x, double y, double z) {
+        if (altStartBlockPos == null || altEndBlockPos == null) {
+            return false;
+        }
+
+        int minX = Math.min(altStartBlockPos.getX(), altEndBlockPos.getX());
+        int minY = Math.min(altStartBlockPos.getY(), altEndBlockPos.getY());
+        int minZ = Math.min(altStartBlockPos.getZ(), altEndBlockPos.getZ());
+
+        int maxX = Math.max(altStartBlockPos.getX(), altEndBlockPos.getX());
+        int maxY = Math.max(altStartBlockPos.getY(), altEndBlockPos.getY());
+        int maxZ = Math.max(altStartBlockPos.getZ(), altEndBlockPos.getZ());
+
+        return x >= minX && x <= maxX + 1
+                && y >= minY && y <= maxY + 1
+                && z >= minZ && z <= maxZ + 1;
+    }
+
+    private void resetHuntingTask() {
+        huntingDropTarget = null;
+        huntingDropFailedItem = null;
+
+        huntingDropPathStarted = false;
+        huntingDropRetryCooldown = 0;
+        huntingWanderCooldown = 0;
+    }
+
+    private void tickHuntingTask() {
+        if (altStartBlockPos == null || altEndBlockPos == null) {
+            resetHuntingTask();
+            getNavigation().stop();
+            return;
+        }
+
+        LivingEntity target = getTarget();
+
+        if (!isValidHuntingTargetType(target)) {
+            setTarget(null);
+        } else {
+            return;
+        }
+
+        if (huntingDropRetryCooldown > 0) {
+            huntingDropRetryCooldown--;
+
+            if (huntingDropRetryCooldown == 0) {
+                huntingDropFailedItem = null;
+            }
+        }
+
+        if (tickHuntingDrops()) {
+            return;
+        }
+
+        if (huntingWanderCooldown > 0) {
+            huntingWanderCooldown--;
+            return;
+        }
+
+        if (!getNavigation().isDone()) {
+            return;
+        }
+
+        Path path = findHuntingWanderPath();
+
+        if (path != null && path.canReach()) {
+            getNavigation().moveTo(path, 1.0D);
+            huntingWanderCooldown = 20;
+        } else {
+            huntingWanderCooldown = 40;
+        }
+    }
+
+    private boolean tickHuntingDrops() {
+        if (huntingDropTarget != null) {
+            ItemEntity item = huntingDropTarget;
+
+            if (!item.isAlive()
+                    || item.getItem().isEmpty()
+                    || !isInsideHuntingSelection(
+                    item.getX(),
+                    item.getY(),
+                    item.getZ())) {
+                huntingDropTarget = null;
+                huntingDropPathStarted = false;
+                return false;
+            }
+
+            if (distanceToSqr(item) <= 2.25D) {
+                touch(item);
+
+                getNavigation().stop();
+
+                huntingDropTarget = null;
+                huntingDropPathStarted = false;
+
+                if (item.isAlive() && !item.getItem().isEmpty()) {
+                    huntingDropFailedItem = item;
+                    huntingDropRetryCooldown = 20;
+                }
+
+                return false;
+            }
+
+            if (huntingDropPathStarted && getNavigation().isDone()) {
+                huntingDropFailedItem = item;
+                huntingDropRetryCooldown = 20;
+
+                huntingDropTarget = null;
+                huntingDropPathStarted = false;
+                return false;
+            }
+
+            if (!huntingDropPathStarted) {
+                Path path = getNavigation().createPath(item.blockPosition(), 0);
+
+                if (path == null || !path.canReach()) {
+                    huntingDropFailedItem = item;
+                    huntingDropRetryCooldown = 20;
+
+                    huntingDropTarget = null;
+                    return false;
+                }
+
+                getNavigation().moveTo(path, 1.0D);
+                huntingDropPathStarted = true;
+            }
+
+            return true;
+        }
+
+        if (huntingDropRetryCooldown > 0) {
+            return false;
+        }
+
+        int minX = Math.min(altStartBlockPos.getX(), altEndBlockPos.getX())
+                - HUNTING_DROP_SELECTION_MARGIN;
+        int minY = Math.min(altStartBlockPos.getY(), altEndBlockPos.getY())
+                - HUNTING_DROP_SELECTION_MARGIN;
+        int minZ = Math.min(altStartBlockPos.getZ(), altEndBlockPos.getZ())
+                - HUNTING_DROP_SELECTION_MARGIN;
+
+        int maxX = Math.max(altStartBlockPos.getX(), altEndBlockPos.getX())
+                + HUNTING_DROP_SELECTION_MARGIN;
+        int maxY = Math.max(altStartBlockPos.getY(), altEndBlockPos.getY())
+                + HUNTING_DROP_SELECTION_MARGIN;
+        int maxZ = Math.max(altStartBlockPos.getZ(), altEndBlockPos.getZ())
+                + HUNTING_DROP_SELECTION_MARGIN;
+
+        List<ItemEntity> items = level().getEntitiesOfClass(
+                ItemEntity.class,
+                getBoundingBox().inflate(HUNTING_DROP_SEARCH_RADIUS),
+                item -> item.isAlive()
+                        && !item.hasPickUpDelay()
+                        && !item.getItem().isEmpty()
+                        && item != huntingDropFailedItem
+                        && item.getX() >= minX
+                        && item.getX() <= maxX + 1
+                        && item.getY() >= minY
+                        && item.getY() <= maxY + 1
+                        && item.getZ() >= minZ
+                        && item.getZ() <= maxZ + 1
+        );
+
+        ItemEntity closest = null;
+        double closestDistance = Double.MAX_VALUE;
+
+        for (ItemEntity item : items) {
+            double distance = item.distanceToSqr(this);
+
+            if (distance < closestDistance) {
+                closestDistance = distance;
+                closest = item;
+            }
+        }
+
+        if (closest != null) {
+            huntingDropTarget = closest;
+            huntingDropPathStarted = false;
+            return tickHuntingDrops();
+        }
+
+        return false;
+    }
+
+    private Path findHuntingWanderPath() {
+        int minX = Math.min(altStartBlockPos.getX(), altEndBlockPos.getX());
+        int minY = Math.min(altStartBlockPos.getY(), altEndBlockPos.getY());
+        int minZ = Math.min(altStartBlockPos.getZ(), altEndBlockPos.getZ());
+
+        int maxX = Math.max(altStartBlockPos.getX(), altEndBlockPos.getX());
+        int maxY = Math.max(altStartBlockPos.getY(), altEndBlockPos.getY());
+        int maxZ = Math.max(altStartBlockPos.getZ(), altEndBlockPos.getZ());
+
+        for (int i = 0; i < 24; i++) {
+            int x = Mth.floor(minX + getRandom().nextDouble() * (maxX - minX + 1));
+            int y = Mth.floor(minY + getRandom().nextDouble() * (maxY - minY + 1));
+            int z = Mth.floor(minZ + getRandom().nextDouble() * (maxZ - minZ + 1));
+
+            BlockPos target = new BlockPos(x, y, z);
+
+            if (!level().hasChunkAt(target)) {
+                continue;
+            }
+
+            Path path = getNavigation().createPath(target, 0);
+
+            if (path != null && path.canReach()) {
+                return path;
+            }
+        }
+
+        return null;
+    }
+
+    /** Hunting Code End*/
     //Selection Task Block
     public BlockPos altStartBlockPos = null;
     //Selection Task Block END
@@ -1880,29 +2160,30 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         if (entity == null || entity == this) {
             return false;
         }
-        if (letsNotAttackOurMasterOrPeers(entity)){
+
+        if (letsNotAttackOurMasterOrPeers(entity)) {
             return false;
+        }
+
+        if (isHuntingTask()) {
+            return isValidHuntingTarget(entity);
         }
 
         if (!canFocusOnFighting(entity)) {
             return false;
         }
 
-        // Normal enemies
         if (entity instanceof Enemy && !(entity instanceof Creeper)
                 && !(entity instanceof EnderMan)) {
             return true;
         }
 
         if (learnedAnnihilator != null) {
-
-            // Something that is attacking the learned player.
             if (entity.getLastHurtByMob() != null &&
                     entity.getLastHurtByMob().getUUID().equals(learnedAnnihilator)) {
                 return true;
             }
 
-            // A clone whose current target is the learned player.
             if (entity instanceof CloneEntity clone &&
                     clone.getTarget() != null &&
                     clone.getTarget().getUUID().equals(learnedAnnihilator)) {
@@ -2081,19 +2362,27 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         if (storedTask != PowersD4C.BUILDING && buildTaskActive) {
             resetBuildTask();
         }
+        if (!isHuntingTask()) {
+            resetHuntingTask();
+        }
 
-        if (getTarget() == null) {
-            if (storedTask == PowersD4C.FARMING) {
-                tickFarmTask();
-            } else if (storedTask == PowersD4C.BUILDING) {
-                tickBuildTask();
-            } else if (storedTask == PowersD4C.MINING) {
-                tickMiningTask();
-            } else {
-                if (isOffWeapon){
-                    isOffWeapon = false;
-                    setItemSlot(EquipmentSlot.MAINHAND, summonItem);
-                }
+
+        if (isHuntingTask()) {
+            if (isOffWeapon){
+                isOffWeapon = false;
+                setItemSlot(EquipmentSlot.MAINHAND, summonItem);
+            }
+            tickHuntingTask();
+        } else if (storedTask == PowersD4C.FARMING) {
+            tickFarmTask();
+        } else if (storedTask == PowersD4C.BUILDING) {
+            tickBuildTask();
+        } else if (storedTask == PowersD4C.MINING) {
+            tickMiningTask();
+        } else {
+            if (isOffWeapon){
+                isOffWeapon = false;
+                setItemSlot(EquipmentSlot.MAINHAND, summonItem);
             }
         }
 
