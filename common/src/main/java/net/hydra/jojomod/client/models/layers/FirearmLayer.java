@@ -8,7 +8,9 @@ import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.ModStrayModels;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.*;
+import net.hydra.jojomod.stand.powers.PowersCatchTheRainbow;
 import net.hydra.jojomod.stand.powers.PowersGoldExperience;
+import net.hydra.jojomod.stand.powers.PowersGreenDay;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -47,6 +49,23 @@ public class FirearmLayer<T extends LivingEntity, A extends HumanoidModel<T>> ex
             getParentModel().rightArm.translateAndRotate(poseStack);
         } else {
             getParentModel().leftArm.translateAndRotate(poseStack);
+        }
+
+        if (entity != null) {
+            if (((StandUser) entity).roundabout$getStandPowers() instanceof PowersGreenDay PGD) {
+                if (!PGD.HasOffHand && !rightSide) {
+                    return;
+                }
+                if (!PGD.HasMainArm && rightSide) {
+                    return;
+                }
+            }
+
+            if (((StandUser) entity).roundabout$getStandPowers() instanceof PowersCatchTheRainbow PCR) {
+                if (!PCR.HasOffHand && !rightSide) {
+                    return;
+                }
+            }
         }
 
         if (isSnub) {
