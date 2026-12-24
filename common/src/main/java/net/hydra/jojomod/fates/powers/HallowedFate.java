@@ -3,6 +3,7 @@ package net.hydra.jojomod.fates.powers;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.ILevelAccess;
 import net.hydra.jojomod.access.IPlayerEntity;
+import net.hydra.jojomod.access.IPowersPlayer;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.event.HallowedData;
 import net.hydra.jojomod.event.SpinData;
@@ -11,6 +12,7 @@ import net.hydra.jojomod.event.index.LocacacaCurseIndex;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.fates.FatePowers;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.client.gui.GuiGraphics;
@@ -18,6 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import org.intellij.lang.annotations.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,18 +39,22 @@ public class HallowedFate extends FatePowers {
     public HallowedFate() {
         super();
     }
+
     public HallowedFate(LivingEntity self) {
         super(self);
     }
 
-    /**This is imporant, on every fate class, override this and do something like
-     *     return new VampireFate(entity); */
-    public FatePowers generateFatePowers(LivingEntity entity){
+    /**
+     * This is imporant, on every fate class, override this and do something like
+     * return new VampireFate(entity);
+     */
+    public FatePowers generateFatePowers(LivingEntity entity) {
         return new HallowedFate(entity);
     }
+
     @Override
     /**The text name of the fate*/
-    public Component getFateName(){
+    public Component getFateName() {
         return Component.translatable("text.roundabout.fate.hallowed");
     }
 
@@ -55,10 +62,14 @@ public class HallowedFate extends FatePowers {
 
     @Override
     public void powerActivate(PowerContext context) {
-        switch (context)
-        {
+        switch (context) {
             case SKILL_2_NORMAL, SKILL_2_CROUCH -> {
                 setScanClient();
+            }
+            case SKILL_3_NORMAL -> {
+                if (hasPart(CorpseParts.LEGS)) {
+                    dash();
+                }
             }
             // debug thing to test the corpse part byte tracker
             case SKILL_4_NORMAL -> {
@@ -84,9 +95,12 @@ public class HallowedFate extends FatePowers {
     public boolean setPowerOther(int move, int lastMove) {
         if (move == DEBUG_PRINT_THING) {
             return executePrintThing();
-        }
-        else if (move == SCAN) {
+        } else if (move == SCAN) {
             setScanServer();
+        }
+        else if (move == PowerIndex.NONE && this.getSelf() instanceof Player player
+                && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spin) {
+            spin.stopBallPilotServer();
         }
         return super.setPowerOther(move, lastMove);
     }
@@ -108,6 +122,16 @@ public class HallowedFate extends FatePowers {
         return false;
     }
 
+    // legs start
+
+    @Override
+    public float getJumpDamageMult() {
+        if (hasPart(CorpseParts.LEGS)) return 0.5F;
+        return super.getJumpDamageMult();
+    }
+
+    // legs end
+
     // right eye start
 
     public void setScanClient(){
@@ -117,27 +141,41 @@ public class HallowedFate extends FatePowers {
             return;
         }
         tryPower(SCAN, true);
+        if (this.getSelf() instanceof Player player
+                && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spin) {
+            spin.tryStartBallPilotClient();
+        }
         tryPowerPacket(SCAN);
     }
 
     public void setScanServer(){
+        if (this.getSelf() instanceof Player player
+                && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spin) {
+            spin.tryStartBallPilotServer();
+        }
         setAttackTimeDuring(0);
         setActivePower(SCAN);
     }
 
     public void stopScanClient(){
+        if (this.getSelf() instanceof Player player
+                && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spin) {
+            spin.stopBallPilotClient();
+        }
         tryPower(PowerIndex.NONE,true);
         tryPowerPacket(PowerIndex.NONE);
     }
 
     @Override
     public boolean highlightsEntity(Entity ent, Player player){
-        return isScanning() && MainUtil.getMobBleed(ent) && (!isSoundStolen(ent)) && ent.distanceTo(player) <= SCAN_DISTANCE;
-    }
-
-    @Override
-    public int highlightsEntityColor(Entity ent, Player player) {
-        return 0xa1e269;
+        Entity origin = player;
+        if (((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spin && spin.isPilotingBall()) {
+            Entity piloted = spin.getPilotedBall();
+            if (piloted != null) {
+                origin = piloted;
+            }
+        }
+        return isScanning() && MainUtil.getMobBleed(ent) && (!isSoundStolen(ent)) && ent.distanceTo(origin) <= SCAN_DISTANCE;
     }
 
     private boolean isSoundStolen(Entity ent){
@@ -164,7 +202,7 @@ public class HallowedFate extends FatePowers {
     public void renderIcons(GuiGraphics context, int x, int y) {
         // Ability 1 (Z)
         if (hasPart(CorpseParts.EARS)) {
-            setSkillIcon(context, x, y, 2, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2_SNEAK);
+            setSkillIcon(context, x, y, 1, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2_SNEAK);
         }
         // Ability 2 (X)
         if (hasAnEye()) {
@@ -172,18 +210,18 @@ public class HallowedFate extends FatePowers {
         }
         // Ability 3 (C)
         if (hasPart(CorpseParts.LEGS)) {
-            setSkillIcon(context, x, y, 2, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2_SNEAK);
+            setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
         }
         // Ability 4 (V)
         if (hasPart(CorpseParts.SPINE)) {
-            setSkillIcon(context, x, y, 2, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2_SNEAK);
+            setSkillIcon(context, x, y, 4, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2_SNEAK);
         }
     }
 
     // icons end
 
     // getters and setters
-    private boolean isScanning(){
+    public boolean isScanning(){
         return getActivePower() == SCAN;
     }
     private boolean hasPart(CorpseParts part) {

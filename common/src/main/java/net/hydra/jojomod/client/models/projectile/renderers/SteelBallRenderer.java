@@ -2,8 +2,10 @@ package net.hydra.jojomod.client.models.projectile.renderers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.access.ICamera;
 import net.hydra.jojomod.client.ModStrayModels;
 import net.hydra.jojomod.entity.projectile.SteelBallEntity;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -16,6 +18,10 @@ public class SteelBallRenderer extends EntityRenderer<SteelBallEntity> {
 
     @Override
     public void render(SteelBallEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+        if (entity == ((ICamera) Minecraft.getInstance().gameRenderer.getMainCamera()).roundabout$getPovSwitch()
+                && Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
+            return;
+        }
         poseStack.pushPose();
         poseStack.translate(0.0D, -1.5D, 0.0D);
 

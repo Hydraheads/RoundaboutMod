@@ -94,6 +94,7 @@ public class ClientToServerPackets {
             NailColor("nail_color"),
             WarHammer("war_hammer"),
             D4CTaskDefine("d4c_task_define"),
+            D4CTaskDefine2("d4c_task_define_2"),
             FinishSucking("finish_sucking"),
             CancelSucking("cancel_sucking"),
             HandshakeCooldowns("handshake_cooldowns"),
@@ -305,6 +306,15 @@ public class ClientToServerPackets {
                         if (((StandUser) sender).roundabout$getStandPowers() instanceof
                                 PowersD4C pd4) {
                             pd4.receiveTaskFromServer(a,b,c);
+                        }
+                    });
+                }
+                if (message.equals(MESSAGES.D4CTaskDefine2.value)) {
+                    server.execute(() -> {
+                        byte c = (byte) vargs[0];
+                        if (((StandUser) sender).roundabout$getStandPowers() instanceof
+                                PowersD4C pd4) {
+                            pd4.receiveTaskFromServer2(c);
                         }
                     });
                 }
