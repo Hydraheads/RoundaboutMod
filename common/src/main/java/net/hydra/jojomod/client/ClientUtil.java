@@ -687,6 +687,11 @@ public class ClientUtil {
         SoundManager soundmanager = Minecraft.getInstance().getSoundManager();
         soundmanager.play(SimpleSoundInstance.forUI(ModSounds.VAMPIRE_DRAIN_EVENT, 1.0F));
     }
+    public static void clickHallowedSlot(int slot){
+        C2SPacketUtil.intToServerPacket(PacketDataIndex.INT_HALLOWED_PARTS_EXTRACT,slot);
+        SoundManager soundmanager = Minecraft.getInstance().getSoundManager();
+        soundmanager.play(SimpleSoundInstance.forUI(ModSounds.VAMPIRE_DRAIN_EVENT, 1.0F));
+    }
 
     public static @Nullable Connection getC2SConnection()
     {
