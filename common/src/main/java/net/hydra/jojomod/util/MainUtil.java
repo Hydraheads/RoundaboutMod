@@ -1398,8 +1398,14 @@ public class MainUtil {
 
     public static void onDeath(Entity entity, DamageSource source) {
         StandPowers powers = ((StandUser) entity).roundabout$getStandPowers();
-        if (powers != null && powers.isClashing()) {
-            powers.endClash();
+        if (powers != null){
+            powers.onDeath(entity,source);
+            if (powers.isClashing()) {
+                powers.endClash();
+            }
+        }
+        if (entity instanceof Player pl) {
+            ((IFatePlayer)pl).rdbt$getFatePowers().onDeath(entity,source);
         }
 
         if (entity instanceof ServerPlayer pl) {

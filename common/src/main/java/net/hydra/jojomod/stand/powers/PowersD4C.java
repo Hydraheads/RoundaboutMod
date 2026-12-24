@@ -622,6 +622,21 @@ public class PowersD4C extends NewPunchingStand {
         return selectedClones;
     }
 
+    //clear nearby clones on death for pvp cleanup but not ones doing tasks cuz that would suck
+    @Override
+    public void onDeath(Entity entity, DamageSource source) {
+        List<D4CCloneEntity> lev = self.level().getNearbyEntities(D4CCloneEntity.class, HURT_BY_TARGETING, self, self.getBoundingBox().inflate(40));
+        if (!lev.isEmpty()) {
+            for (D4CCloneEntity target : lev)
+                if (target.getSafeCopy() && target.getPlayerUUID().isPresent() && target.getPlayerUUID().get().equals(self.getUUID())) {
+                    if (storedTask == MINING || storedTask == BUILDING || storedTask == FARMING){
+                        return;
+                    }
+                    target.peaceOut();
+                }
+        }
+    }
+
     @Override
     public boolean highlightsEntity(Entity ent,Player player){
         if (isInSelectionMode) {
@@ -1287,12 +1302,12 @@ public class PowersD4C extends NewPunchingStand {
         if (Math.random() < ClientNetworking.getAppropriateConfig().d4cSettings.chanceForFatClone){
            copy.roundabout$setWidthFactor((byte) (Math.random() * 10 + 1));
         }
-        ((IMob)copy).roundabout$setFate(((IPlayerEntity)original).roundabout$getFate());
+        copy.setFate(((IPlayerEntity)original).roundabout$getFate());
         copy.setItemSlot(EquipmentSlot.HEAD, original.getItemBySlot(EquipmentSlot.HEAD).copy());
         copy.setItemSlot(EquipmentSlot.CHEST, original.getItemBySlot(EquipmentSlot.CHEST).copy());
         copy.setItemSlot(EquipmentSlot.LEGS, original.getItemBySlot(EquipmentSlot.LEGS).copy());
         copy.setItemSlot(EquipmentSlot.FEET, original.getItemBySlot(EquipmentSlot.FEET).copy());
-        copy.setItemSlot(EquipmentSlot.MAINHAND, original.getMainHandItem().copy());
+        copy.initializeHand(original.getMainHandItem().copy(), original);
         copy.setItemSlot(EquipmentSlot.OFFHAND, original.getOffhandItem().copy());
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             copy.setDropChance(slot, 0.0F);
@@ -1708,7 +1723,7 @@ public class PowersD4C extends NewPunchingStand {
                                 cloneNum++;
                             }
                     }
-                    setCooldown(PowerIndex.SKILL_2, 40 + (cloneNum*20));
+                    setCooldown(PowerIndex.SKILL_2, 40 + (cloneNum*40));
                     Vector3f color = new Vector3f(0.97F, 1F, 0.3F);
                     MainUtil.sendParticlesIfPossible(self, self.level(),
                             new DustParticleOptions(
@@ -1948,8 +1963,7 @@ public class PowersD4C extends NewPunchingStand {
         storedTask = taskType;
     }
     public void taskMinion(D4CCloneEntity d4CCloneEntity){
-        if ((MainUtil.getIsGamemodeApproriateForGrief(self) &&
-                !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims)
+        if ((MainUtil.getIsGamemodeApproriateForGrief(self))
         || (storedTask != FARMING && storedTask != MINING && storedTask != BUILDING)) {
             ((StandUser)d4CCloneEntity).roundabout$deeplyRemoveAttackTarget();
             d4CCloneEntity.resetBuildTask();
@@ -2360,6 +2374,10 @@ public class PowersD4C extends NewPunchingStand {
     }
     @Override
     public boolean isAttackIneptVisually(byte activeP, int slot){
+        if (isInSelectionMode) {
+            return super.isAttackIneptVisually(activeP, slot);
+        }
+
         boolean dworld = PowerTypes.isInD4CWorld(self);
         if (!(slot == 2 && dworld)){
             if (slot == 2 && isGuarding()){

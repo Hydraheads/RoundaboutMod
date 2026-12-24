@@ -1117,6 +1117,8 @@ public class PowersWhiteAlbum extends NewDashPreset {
                                 .relative(side, width)
                                 .above(height);
 
+                        if (!ClaimsCheck.canPlaceBlock(self, spawnPos)) { continue; }
+
                         Vector3f newVec = new Vector3f((float) (spawnPos.getX()+0.5),
                                 (float) (spawnPos.getY()),
                                 (float) (spawnPos.getZ() + 0.5)).add(0, -1, 0);

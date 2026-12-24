@@ -50,8 +50,7 @@ public class PermissionsUtil {
                     !((ent instanceof Player PL &&
                             (PL.blockActionRestricted(ent.level(), pos,
                                     ((ServerPlayer) ent).gameMode.getGameModeForPlayer())))
-                            ||
-                            (ent instanceof Player && !ent.level().mayInteract(((Player) ent), pos))));
+                            || (ent instanceof Player && !ent.level().mayInteract(((Player) ent), pos))));
         }
 
         return false;

@@ -2783,9 +2783,6 @@ public class PowersDiverDown extends NewPunchingStand {
             if (isInDiveHitbox(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5)) {
                 BlockState state = stand.level().getBlockState(pos);
                 if (state.getBlock() instanceof ChestBlock || state.getBlock() instanceof BarrelBlock) {
-                    if (this.self instanceof Player player /*&& !MainUtil.canInteractWithBlock(player, pos)*/) {
-                        continue;
-                    }
                     // distanceToSqr calculates 3D distance squared to stand's position
                     double distSq = stand.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
                     if (distSq < closestDistSq) {
@@ -2890,7 +2887,8 @@ public class PowersDiverDown extends NewPunchingStand {
                 // method to copy as that drags in ALL items, not just one
                 // unlike phase grab
                 boolean collected = false;
-                if (target instanceof ItemEntity itemEntity) {
+                if (target instanceof ItemEntity itemEntity
+                        && ClaimsCheck.canPickUpItem((ServerLevel) self.level(), self, itemEntity)) {
                     // fix is here in case, for some reason, you decide to drop an item only to immediately grab it with X
                     itemEntity.setPickUpDelay(0);
                     itemEntity.playerTouch(player);
