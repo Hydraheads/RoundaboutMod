@@ -11,6 +11,7 @@ import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.entity.stand.TwoHundredBalloonsEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.index.PowerIndex;
+import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.index.SoundIndex;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
@@ -69,8 +70,49 @@ public class Powers200Balloons extends NewDashPreset {
     }
 
     //TICK FUNCTIONS, LEAVE ONLY THOSE BELOW, PUT THE SINGULAR METHODS ABOVE
+    @Override
+    public void tickMobAI(LivingEntity attackTarget){
+        if(attackPassiveProgress < 10 && ((StandUser)self).roundabout$getActive()){
+            attackPassiveProgress++;
+        } else if (!((StandUser)self).roundabout$getActive()) {
+            attackPassiveProgress = 0;
+        }
+    }
+
     public void tickPower() {
         super.tickPower();
+        if(attackPassiveProgress < 10 && ((StandUser)self).roundabout$getActive()){
+            attackPassiveProgress++;
+        } else if (!((StandUser)self).roundabout$getActive()) {
+            attackPassiveProgress = 0;
+        }
+    }
+
+    public int attackPassiveProgress = 0;
+    public void resetAttackPassiveBar(){
+        attackPassiveProgress = 0;
+    }
+
+    //ATTACK HUD
+    @Override
+    public void renderAttackHud(GuiGraphics context, Player playerEntity,
+                                int scaledWidth, int scaledHeight, int ticks, int vehicleHeartCount,
+                                float flashAlpha, float otherFlashAlpha) {
+        boolean standOn = PowerTypes.hasStandActive(playerEntity);
+        int j = scaledHeight / 2 - 7 - 4;
+        int k = scaledWidth / 2 - 8;
+        byte active = this.getActivePower();
+        int rangeJ = j + 3;
+
+        if(((StandUser)playerEntity).roundabout$isSealed() || !(((StandUser)playerEntity).roundabout$getActive())){
+            return;
+        }
+
+        if(attackPassiveProgress < 10) {
+            context.blit(StandIcons.JOJO_ICONS_3, k + 3, rangeJ + 22, 185, 21, 10, 4);
+            context.blit(StandIcons.JOJO_ICONS_3, k + 3, rangeJ + 22, 185, 26, attackPassiveProgress, 4);
+        }
+        super.renderAttackHud(context, playerEntity, scaledWidth, scaledHeight, ticks, vehicleHeartCount, flashAlpha, otherFlashAlpha);
     }
 
     //ICONS, SKINS AND SUMMON SOUND BETTER REMAIN DOWN HERE
