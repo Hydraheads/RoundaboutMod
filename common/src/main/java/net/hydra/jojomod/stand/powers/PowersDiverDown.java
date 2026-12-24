@@ -3561,6 +3561,7 @@ public class PowersDiverDown extends NewPunchingStand {
     }
 
     private void tryToggleTrapMode() {
+        if (!canExecuteMoveWithLevel(getKickStorageLevel())) return;
         this.isAutoRelease = !this.isAutoRelease;
         this.tryPower(TOGGLE_TRAP_MODE, true);
         tryPowerPacket(TOGGLE_TRAP_MODE);
