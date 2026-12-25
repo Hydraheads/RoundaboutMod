@@ -35,9 +35,7 @@ public class PowersSexPistols extends NewDashPreset {
     public void addTargetEntity(LivingEntity LE){
         sexPistolsTarget = LE;
     }
-    public void removeTargetEntities() {
-        sexPistolsTarget = null;
-    }
+
     public LivingEntity sexPistolsTarget = null;
 
 
@@ -70,7 +68,8 @@ public class PowersSexPistols extends NewDashPreset {
 
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
-        if (sexPistolsTarget == null){
+
+        if (getTarget() != null && sexPistolsTarget != getTarget() || sexPistolsTarget == null){
             setSkillIcon(context, x, y, 2, StandIcons.SEX_PISTOLS_TARGETING, PowerIndex.SKILL_2);
         }else {
             setSkillIcon(context, x, y, 2, StandIcons.SEX_PISTOLS_TARGET, PowerIndex.SKILL_2);
@@ -78,6 +77,14 @@ public class PowersSexPistols extends NewDashPreset {
 
         setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
     }
+
+    public boolean isAttackIneptVisually(byte activeP, int slot){
+        if (slot == 2 && sexPistolsTarget == null && getTarget() == null) {
+            return true;
+        }
+        return super.isAttackIneptVisually(activeP, slot);
+    }
+
     @Override
     public void powerActivate(PowerContext context) {
         switch (context)
@@ -97,10 +104,10 @@ public class PowersSexPistols extends NewDashPreset {
         if (move == CLIENT_SYNC_ADD_TARGET) {
             Entity target = self.level().getEntity(chargeTime);
             if (target instanceof LivingEntity LE) {
-                this.addTargetEntity(LE);
+                sexPistolsTarget = LE;
             }
         }else if (move == CLIENT_SYNC_REMOVE_TARGET) {
-            this.removeTargetEntities();
+            sexPistolsTarget = null;
         }
 
         return super.tryIntPower(move,forced,chargeTime);
@@ -124,7 +131,7 @@ public class PowersSexPistols extends NewDashPreset {
                 if (LE.equals(sexPistolsTarget)) {
                     unselectClient();
                 }else {
-                    this.addTargetEntity(LE);
+                    sexPistolsTarget = LE;
                     int id = LE.getId();
                     tryIntPower(CLIENT_SYNC_ADD_TARGET, true, id);
                     tryIntPowerPacket(CLIENT_SYNC_ADD_TARGET, id);
@@ -186,17 +193,16 @@ public class PowersSexPistols extends NewDashPreset {
             return 16776960;
     }
     public void unselectClient(){
-        Entity TE = sexPistolsTarget;
-        if (TE != null) {
-            if (TE instanceof LivingEntity LE) {
-                    this.removeTargetEntities();
-                    tryIntPower(CLIENT_SYNC_REMOVE_TARGET, true, LE.getId());
-                    tryIntPowerPacket(CLIENT_SYNC_REMOVE_TARGET, LE.getId());
-                    if(this.isClient()) {
-                        this.self.playSound(ModSounds.SEX_PISTOLS_DESELECT_EVENT, 0.6F, 0.8F);
-                    }
-            }
+
+
+        sexPistolsTarget = null;
+        tryPower(CLIENT_SYNC_REMOVE_TARGET, true);
+        tryPowerPacket(CLIENT_SYNC_REMOVE_TARGET);
+        if(this.isClient()) {
+            this.self.playSound(ModSounds.SEX_PISTOLS_DESELECT_EVENT, 0.6F, 0.8F);
         }
+
+
     }
 
     // se bullet piloting system:
