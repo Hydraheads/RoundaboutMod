@@ -79,13 +79,14 @@ import java.util.*;
 import java.util.function.Predicate;
 
 public class D4CCloneEntity extends CloneEntity implements ContainerListener,HasCustomInventoryScreen,
-RangedAttackMob, CrossbowAttackMob{
+RangedAttackMob, CrossbowAttackMob, ShootingEntity{
     @Unique
     private static final EntityDataAccessor<Boolean> SAFE_COPY = SynchedEntityData.defineId(D4CCloneEntity.class,
             EntityDataSerializers.BOOLEAN);
     private D4CRangedBowAttackGoal<D4CCloneEntity> bowGoal;
     private D4CMeleeAttackGoal meleeGoal;
     private D4CRangedCrossbowAttackGoal crossbowGoal;
+    private D4CFirearmAttackGoal firearmGoal;
     private static final EntityDataAccessor<Boolean> IS_CHARGING_CROSSBOW =
             SynchedEntityData.defineId(D4CCloneEntity.class, EntityDataSerializers.BOOLEAN);;
     public int timer = 0;
@@ -176,13 +177,19 @@ RangedAttackMob, CrossbowAttackMob{
             if (crossbowGoal == null){
                 crossbowGoal = new D4CRangedCrossbowAttackGoal(this, (double)1.0F, 8.0F);
             }
+            if (firearmGoal == null){
+                firearmGoal = new D4CFirearmAttackGoal(this, (double)1.0F, 8.0F);
+            }
             removeGoalsOfClass(this.goalSelector, MeleeAttackGoal.class);
             removeGoalsOfClass(this.goalSelector, D4CMeleeAttackGoal.class);
             removeGoalsOfClass(this.goalSelector, D4CRangedBowAttackGoal.class);
             removeGoalsOfClass(this.goalSelector, D4CRangedCrossbowAttackGoal.class);
+            removeGoalsOfClass(this.goalSelector, D4CFirearmAttackGoal.class);
             ItemStack itemStack = this.getItemInHand(InteractionHand.MAIN_HAND);
 
-            if (itemStack.getItem() instanceof CrossbowItem) {
+            if (itemStack.getItem() instanceof FirearmItem) {
+                this.goalSelector.addGoal(4, this.firearmGoal);
+            } else if (itemStack.getItem() instanceof CrossbowItem) {
                 this.goalSelector.addGoal(4, this.crossbowGoal);
             } else if (itemStack.getItem() instanceof BowItem) {
                 int i = 40;
@@ -2301,6 +2308,25 @@ RangedAttackMob, CrossbowAttackMob{
         } else {
             if (swingCD > 0){
                 swingCD--;
+            }if (shootCD > 0){
+                shootCD--;
+            }if (reloadCD > 0){
+                reloadCD--;
+            }
+            ItemStack $$6 = this.getItemInHand(InteractionHand.MAIN_HAND);
+            if ($$6.getItem() instanceof FirearmItem) {
+                int ammoCount = FirearmItem.getAmmo2($$6);
+                if ($$6.getItem() instanceof FirearmItem fi) {
+                    if (ammoCount <= 0 && !(this.onBulletCooldown())) {
+                        if (!this.isReloading()) {
+                            fi.setReloading($$6, true);
+                            setReloadCD(fi.getReloadCooldown(this));
+                            ((StandUser) this).roundabout$getStandPowers().playSoundsIfNearby(fi.getReloadSound(), 10, false);
+                        } else {
+                            fi.inventoryTick($$6,level(),this,0,true);
+                        }
+                    }
+                }
             }
             if (tickCount % 15 == 0){
                 AABB $$0 = this.getBoundingBox().inflate(40, 40, 40);
@@ -2986,4 +3012,28 @@ RangedAttackMob, CrossbowAttackMob{
     }
     public int swingCD = 0;
 
+    public int shootCD = 0;
+    public int getReloadCD = 0;
+    public void setBulletCooldown(int cd) {
+        shootCD = cd;
+    }
+    public boolean onBulletCooldown(){
+        return shootCD > 0;
+    }
+    public int reloadCD = 0;
+    @Override
+    public void setReloadCD(int cd) {
+        reloadCD = cd;
+    }
+    @Override
+    public boolean isOnReloadingCD(){
+        return reloadCD > 0;
+    }
+    public boolean isReloading(){
+        ItemStack $$6 = this.getMainHandItem();
+        if ($$6.getItem() instanceof FirearmItem fi){
+            return fi.isReloading($$6);
+        }
+        return false;
+    }
 }
