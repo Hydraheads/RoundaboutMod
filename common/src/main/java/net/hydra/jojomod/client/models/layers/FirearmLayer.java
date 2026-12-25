@@ -21,6 +21,7 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -161,6 +162,9 @@ public class FirearmLayer<T extends LivingEntity, A extends HumanoidModel<T>> ex
         boolean isHoldingFirearmLeft = (offHeld.getItem() instanceof FirearmItem && PowersGoldExperience.getDisguisedDisplayStack(offHeld).isEmpty());
 
         boolean mainArmRight = entity instanceof Player player && player.getMainArm() == HumanoidArm.RIGHT;
+        if (entity instanceof Mob mob){
+            mainArmRight = mob.getMainArm() == HumanoidArm.RIGHT;
+        }
 
         poseStack.pushPose();
 
