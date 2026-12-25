@@ -20,6 +20,7 @@ public class FabricParticles {
     public static final SimpleParticleType PUNCH_IMPACT_C = FabricParticleTypes.simple();
     public static final SimpleParticleType DISC_STEAL_HIT = FabricParticleTypes.simple();
     public static final SimpleParticleType GOLD_PUNCH_IMPACT_A = FabricParticleTypes.simple();
+    public static final SimpleParticleType SEX_PISTOL_KICK = FabricParticleTypes.simple();
     public static final SimpleParticleType GOLD_PUNCH_IMPACT_B = FabricParticleTypes.simple();
     public static final SimpleParticleType GOLD_PUNCH_IMPACT_C = FabricParticleTypes.simple();
     public static final SimpleParticleType REQUIEM_PUNCH_IMPACT_A = FabricParticleTypes.simple();
@@ -166,6 +167,7 @@ public class FabricParticles {
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("punch_impact_c"), PUNCH_IMPACT_C);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("disc_steal_hit"), DISC_STEAL_HIT);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("gold_punch_impact_a"), GOLD_PUNCH_IMPACT_A);
+        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("sex_pistol_kick"), SEX_PISTOL_KICK);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("gold_punch_impact_b"), GOLD_PUNCH_IMPACT_B);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("gold_punch_impact_c"), GOLD_PUNCH_IMPACT_C);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("requiem_punch_impact_a"), REQUIEM_PUNCH_IMPACT_A);
@@ -315,6 +317,7 @@ public class FabricParticles {
         ModParticles.PUNCH_IMPACT_B = PUNCH_IMPACT_B;
         ModParticles.PUNCH_IMPACT_C = PUNCH_IMPACT_C;
         ModParticles.DISC_STEAL_HIT = DISC_STEAL_HIT;
+        ModParticles.SEX_PISTOL_KICK = SEX_PISTOL_KICK;
         ModParticles.GOLD_PUNCH_IMPACT_A = GOLD_PUNCH_IMPACT_A;
         ModParticles.GOLD_PUNCH_IMPACT_B = GOLD_PUNCH_IMPACT_B;
         ModParticles.GOLD_PUNCH_IMPACT_C = GOLD_PUNCH_IMPACT_C;

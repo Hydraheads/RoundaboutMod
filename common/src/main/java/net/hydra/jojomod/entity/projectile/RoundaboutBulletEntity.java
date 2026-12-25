@@ -240,13 +240,6 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
 
             float damage = getBulletDamage();
 
-            if (!((IAbstractArrowAccess)this).roundabout$getGotRedirected() && ((IAbstractArrowAccess)this).roundabout$getSexPistolShoot()) {
-                if (PowersSexPistols.hitFromTheBack(livingEntity, this)) {
-                    damage *= 4;
-                    this.playSound(ModSounds.HARPOON_CRIT_EVENT, 1F, 1.0F);
-                }
-            }
-
             float damageManhattan = this.manhattanDamage;
 
             boolean sniperGood = false;

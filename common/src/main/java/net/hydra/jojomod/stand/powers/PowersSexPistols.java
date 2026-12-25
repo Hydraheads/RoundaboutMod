@@ -208,7 +208,7 @@ public class PowersSexPistols extends NewDashPreset {
     }
 
     // detection of a shot in the back of a entity
-    public static boolean hitFromTheBack(LivingEntity livingEntity, Projectile projectile) {
+    public static boolean hitFromTheBack(Entity livingEntity, Projectile projectile) {
         float bodyYrot = livingEntity.getYRot() % 360;
 
         Vec3 lookingDir = new Vec3(
