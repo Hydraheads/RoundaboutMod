@@ -2256,7 +2256,7 @@
   "ability.roundabout.deflection.desc": "Enter a temporary state of deflecting most incoming projectiles.",
 
   "ability.roundabout.ripper_eyes": "Space Ripper Stingy Eyes",
-  "ability.roundabout.ripper_eyes.desc": "Charges up a continuous beam that does massive damage and bleed, traveling through even blocks. Can be interrupted. If you press it again, you can fire it off early as a weaker projectile.",
+  "ability.roundabout.ripper_eyes.desc": "Charges up a continuous beam that does massive damage and bleed, even traveling through blocks. Can be interrupted. If you press it again, you can fire it off early as a weaker projectile.",
 
   "instruction.roundabout.passive_manhattan": "Enter Control Mode or Activate Wind Vision",
 
