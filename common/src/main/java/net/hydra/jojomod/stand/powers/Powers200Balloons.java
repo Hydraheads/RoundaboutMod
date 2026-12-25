@@ -62,8 +62,14 @@ public class Powers200Balloons extends NewDashPreset {
                 dash();
             }
 
+            case SKILL_1_NORMAL -> {
+                if(!onCooldown(PowerIndex.SKILL_1))
+                    this.tryPowerPacket(PowerIndex.POWER_1);
+                this.setCooldown(PowerIndex.SKILL_1, 10);
+            }
+
             case SKILL_4_NORMAL -> {
-                if(!onCooldown(PowerIndex.SKILL_4_SNEAK))
+                if(!onCooldown(PowerIndex.SKILL_4))
                 this.tryPowerPacket(PowerIndex.POWER_4);
                 this.setCooldown(PowerIndex.SKILL_4, 10);
             }
@@ -81,7 +87,9 @@ public class Powers200Balloons extends NewDashPreset {
     public boolean setPowerOther(int move, int lastMove) {
 
         switch (move){
-
+            case PowerIndex.POWER_1 -> {
+                entitiesFloatUp();
+            }
             case PowerIndex.POWER_4 -> {
                 violentPopScan();
             }
@@ -93,6 +101,23 @@ public class Powers200Balloons extends NewDashPreset {
         return super.setPowerOther(move,lastMove);
     }
 
+    private void entitiesFloatUp(){
+        List<LivingEntity> lvent = self.level().getEntitiesOfClass(LivingEntity.class, self.getBoundingBox().inflate(20), (livingEntity) -> {
+            return true;
+        });
+        if(lvent.isEmpty()){
+            return;
+        } else {
+            for (LivingEntity value : lvent) {
+                if (value.is(self)) {
+                    continue;
+                }
+                if (InflationUtil.getBalloonsLevel(value) > 0) {
+                    ((StandUser)value).roundabout$setBalloonFloating(true);
+                }
+            }
+        }
+    }
     private void violentPopScan(){
             List<LivingEntity> lvent = self.level().getEntitiesOfClass(LivingEntity.class, self.getBoundingBox().inflate(20), (livingEntity) -> {
                 return true;
@@ -182,6 +207,8 @@ public class Powers200Balloons extends NewDashPreset {
         if(isHoldingSneak()){
             setSkillIcon(context, x, y, 4, StandIcons.KILLER_QUEEN_BOMB_DEFUSE, PowerIndex.SKILL_4_SNEAK);
         } else {
+            setSkillIcon(context, x, y, 1, StandIcons.GREEN_DAY_MOLD_LEAP, PowerIndex.SKILL_1);
+
             setSkillIcon(context, x, y, 4, StandIcons.KILLER_QUEEN_BOMB_DETONATE, PowerIndex.SKILL_4);
         }
 
