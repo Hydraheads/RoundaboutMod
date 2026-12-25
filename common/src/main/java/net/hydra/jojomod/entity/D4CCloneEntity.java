@@ -2965,4 +2965,5 @@ RangedAttackMob, CrossbowAttackMob{
     public void onCrossbowAttackPerformed() {
         this.noActionTime = 0;
     }
+
 }
