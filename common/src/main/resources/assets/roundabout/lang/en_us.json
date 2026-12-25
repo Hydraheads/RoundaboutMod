@@ -2212,8 +2212,11 @@
   "instruction.roundabout.shooting_barrage": "Trigger Barrage While In Shooting Mode",
   "instruction.roundabout.forward_barrage": "Press Skill %1$s While Barraging",
   "instruction.roundabout.press_skill": "Press Skill %1$s",
+  "instruction.roundabout.press_skill_between": "Press Skill %1$s (Between)",
   "instruction.roundabout.press_skill_crouch": "Press Skill %1$s While Crouching",
+  "instruction.roundabout.press_skill_crouch_between": "Press Skill %1$s While Crouching (Between)",
   "instruction.roundabout.press_skill_block": "Hold Interact, Press Skill %1$s",
+  "instruction.roundabout.press_skill_block_between": "Hold Interact, Press Skill %1$s (Between)",
   "instruction.roundabout.press_skill_falling": "While Falling, Press Skill %1$s",
   "instruction.roundabout.press_skill_near_mob": "Press Skill %1$s Near Mob",
   "instruction.roundabout.press_skill_rebound": "Press Skill %1$s During Leap",
@@ -2394,6 +2397,8 @@
   "ability.roundabout.final_punch.desc": "Hold and release to throw a super powerful punch! The longer you hold it down, the stronger it is.",
   "ability.roundabout.final_kick": "Final Kick",
   "ability.roundabout.final_kick.desc": "Hold and release to throw a super powerful kick! The longer you hold it down, the stronger it is.",
+  "ability.roundabout.cross_punch": "Cross Punch",
+  "ability.roundabout.cross_punch.desc": "Hold and release to throw a super powerful double punch! The longer you hold it down, the stronger it is. Starting at the halfway mark, the knockback is greatly increased.",
 
   "ability.roundabout.assault": "Assault",
   "ability.roundabout.assault.desc": "The World floats forwards in front of you, attacking whatever it touches and inflicting bleed! Pressing grab while this moves is active allows it to pick up blocks instead. For the attack, it becomes more powerful the longer it charges, so spinning it around like a flail lets it reach maximum power.",
@@ -2455,6 +2460,26 @@
 
   "ability.roundabout.hologram": "Hologram",
   "ability.roundabout.hologram.desc": "Epitaph is like a projector. Instead of using it on your hands, hair, etc, you use it to show a glimpse of the future to those around you. This hologram appears to every player as themselves. Mobs will attack it like a decoy if it is closer to them than you. As a result, you can manipulate their positions with time skip.",
+
+
+  "ability.roundabout.between_spaces": "Between Spaces",
+  "ability.roundabout.between_spaces.desc": "If you stand between two blocks, you are in between 2 objects and can use most of your abilities. Alternatively, you can substitute between spaces with a banner, but the banner has a cooldown.",
+
+  "ability.roundabout.world_merging": "World Merging",
+  "ability.roundabout.world_merging.desc": "Causes neighboring worlds to exist within the same space. As a result, you are instantly sent to a neighboring world through a portal which others can follow you through. In this world, you will find copies of yourself, mobs, and even occasional treasure chests. They may contain some loot or an ammo restock. If a mob from the original world meets with their counterpart, they will be pulled together and obliterated. As a result of worlds merging together, some particles and sounds may leak through.",
+
+  "ability.roundabout.entity_merge": "Entity Merge",
+  "ability.roundabout.entity_merge.desc": "While in a neighboring world, fuses the entity you are looking at back into the base world. Thus, you can introduce parallel copies of existing mobs. There is a chance they may run into their base world counterparts and be obliterated. However, if used carefully, this can be used to get new animals and villagers.",
+
+  "ability.roundabout.block_merge": "Block Merge",
+  "ability.roundabout.block_merge.desc": "Samples a block from the neighboring world you are in. Pressing the key again while in the base world releases the parallel block, and it flies over to its original position as a deadly projectile until the two blocks meet and explode.",
+
+  "ability.roundabout.parallel_grab": "Dimension Kidnap",
+  "ability.roundabout.parallel_grab.desc": "A variation of world merging. By aiming at a mob or player, you can kidnap them into a neighboring world. Eventually, they will be ejected back to the base world. However, kidnapped players may meet with their counterpart within that world obliterating them. If used on your parallel selves, sends them back home peacefully.",
+
+
+  "ability.roundabout.dimension_hop": "World Travel (Not Made Yet)",
+  "ability.roundabout.dimension_hop.desc": "Allows you to visit a parallel world. These worlds are smaller in size and have random seeds. The portal to these worlds can be placed in your base for a little personal pocket dimension.",
 
 
   "ability.roundabout.fog_clones": "Illusion Clones",
