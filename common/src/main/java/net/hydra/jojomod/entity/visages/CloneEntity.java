@@ -175,13 +175,10 @@ public class CloneEntity extends PathfinderMob {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        Roundabout.LOGGER.info("1");
         if (tag.contains("roundabout.Mask", 10)) {
-            Roundabout.LOGGER.info("2");
             CompoundTag compoundtag = tag.getCompound("roundabout.Mask");
             ItemStack itemstack = ItemStack.of(compoundtag);
             if (!itemstack.isEmpty() && itemstack.getItem() instanceof MaskItem SD) {
-                Roundabout.LOGGER.info("3");
                 setVisage(itemstack);
             }
         }
