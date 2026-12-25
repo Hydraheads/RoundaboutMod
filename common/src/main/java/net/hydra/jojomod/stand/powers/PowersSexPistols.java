@@ -107,11 +107,11 @@ public class PowersSexPistols extends NewDashPreset {
     }
 
     public void targetSelect(){
-        if (sexPistolsTarget == null){
+        //if (sexPistolsTarget == null){
             selectTargetClient();
-        }else{
-            unselectClient();
-        }
+        //}else{
+        //    unselectClient();
+        //}
     }
 
 
@@ -121,14 +121,20 @@ public class PowersSexPistols extends NewDashPreset {
         Entity TE = getTarget();
         if (TE != null) {
             if(TE instanceof LivingEntity LE) {
-                this.addTargetEntity(LE);
-                int id = LE.getId();
-                tryIntPower(CLIENT_SYNC_ADD_TARGET, true, id);
-                tryIntPowerPacket(CLIENT_SYNC_ADD_TARGET, id);
-                if(this.isClient()) {
-                    this.self.playSound(ModSounds.SEX_PISTOLS_SELECT_EVENT, 1F, 0.8F);
+                if (LE.equals(sexPistolsTarget)) {
+                    unselectClient();
+                }else {
+                    this.addTargetEntity(LE);
+                    int id = LE.getId();
+                    tryIntPower(CLIENT_SYNC_ADD_TARGET, true, id);
+                    tryIntPowerPacket(CLIENT_SYNC_ADD_TARGET, id);
+                    if (this.isClient()) {
+                        this.self.playSound(ModSounds.SEX_PISTOLS_SELECT_EVENT, 0.6F, 0.8F);
+                    }
                 }
             }
+        }else {
+            unselectClient();
         }
     }
     private Entity getTarget() {
@@ -187,7 +193,7 @@ public class PowersSexPistols extends NewDashPreset {
                     tryIntPower(CLIENT_SYNC_REMOVE_TARGET, true, LE.getId());
                     tryIntPowerPacket(CLIENT_SYNC_REMOVE_TARGET, LE.getId());
                     if(this.isClient()) {
-                        this.self.playSound(ModSounds.SEX_PISTOLS_DESELECT_EVENT, 1F, 0.8F);
+                        this.self.playSound(ModSounds.SEX_PISTOLS_DESELECT_EVENT, 0.6F, 0.8F);
                     }
             }
         }
@@ -199,6 +205,11 @@ public class PowersSexPistols extends NewDashPreset {
     }
     // called when a shot is made, TODO: make a system of when a sex bullet is out, since you only have 6
     public void usedBullets() {
+
+    }
+
+    // when a projectile hit a wall or entity
+    public void sexBulletsBack(int amount) {
 
     }
 
