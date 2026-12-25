@@ -20,6 +20,7 @@ import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.entity.stand.StarPlatinumEntity;
 import net.hydra.jojomod.entity.visages.CloneEntity;
 import net.hydra.jojomod.entity.zombie_minion.BaseMinion;
+import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModGamerules;
 import net.hydra.jojomod.event.ModParticles;
@@ -1747,7 +1748,7 @@ public class PowersD4C extends NewPunchingStand {
                                 cloneNum++;
                             }
                     }
-                    setCooldown(PowerIndex.SKILL_2, 40 + (cloneNum*40));
+                    setCooldown(PowerIndex.SKILL_2, 60 + (cloneNum*40));
                     Vector3f color = new Vector3f(0.97F, 1F, 0.3F);
                     MainUtil.sendParticlesIfPossible(self, self.level(),
                             new DustParticleOptions(
@@ -3804,6 +3805,61 @@ public class PowersD4C extends NewPunchingStand {
 
         isInSelectionMode = $$0.getBoolean("isInSelectionMode");
 
+    }
+
+    @Override
+    public List<AbilityIconInstance> drawGUIIcons(GuiGraphics context, float delta, int mouseX, int mouseY, int leftPos, int topPos, byte level, boolean bypas){
+        List<AbilityIconInstance> $$1 = Lists.newArrayList();
+        int startPos = -8;
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+20+startPos,topPos+80,0, "ability.roundabout.punch",
+                "instruction.roundabout.press_attack", StandIcons.D4C_PUNCH,0,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+20+startPos, topPos+99,0, "ability.roundabout.guard",
+                "instruction.roundabout.hold_block", StandIcons.D4C_GUARD,0,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+20+startPos,topPos+118,0, "ability.roundabout.cross_punch",
+                "instruction.roundabout.hold_attack_crouch", StandIcons.D4C_CROSS_PUNCH,0,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+39+startPos,topPos+80,0, "ability.roundabout.barrage",
+                "instruction.roundabout.barrage", StandIcons.D4C_BARRAGE,0,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+39+startPos,topPos+99, 0, "ability.roundabout.between_spaces",
+                "instruction.roundabout.passive", StandIcons.D4C_BETWEEN_SPACES,1,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+39+startPos,topPos+118, 0, "ability.roundabout.world_merging",
+                "instruction.roundabout.press_skill_between", StandIcons.D4C_PARALLEL_RUNNING,1,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+58+startPos,topPos+80,0, "ability.roundabout.entity_merge",
+                "instruction.roundabout.press_skill", StandIcons.D4C_PARALLEL_GRAB_2,2,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+58+startPos,topPos+99,0, "ability.roundabout.block_merge",
+                "instruction.roundabout.press_skill", StandIcons.D4C_BLOCK_COPY,4,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+58+startPos,topPos+118,0, "ability.roundabout.parallel_grab",
+                "instruction.roundabout.press_skill_crouch_between", StandIcons.D4C_PARALLEL_GRAB,1,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+77+startPos,topPos+80,0, "ability.roundabout.mob_grab_sp",
+                "instruction.roundabout.press_skill_block", StandIcons.D4C_BETWEEN_VISION,1,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+77+startPos,topPos+99,0, "ability.roundabout.phase_grab",
+                "instruction.roundabout.press_skill_between", StandIcons.D4C_CLONE_SUMMON,2,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+77+startPos,topPos+118,0, "ability.roundabout.dodge",
+                "instruction.roundabout.press_skill_crouch_between", StandIcons.D4C_CLONE_SWAP_2,2,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+96+startPos,topPos+80,0, "ability.roundabout.fall_brace",
+                "instruction.roundabout.press_skill_block", StandIcons.D4C_CLONE_SWAP,2,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+96+startPos,topPos+99,0, "ability.roundabout.dodge",
+                "instruction.roundabout.press_skill", StandIcons.DODGE,3,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+96+startPos,topPos+118,0, "ability.roundabout.vault",
+                "instruction.roundabout.press_skill_air", StandIcons.D4C_LEDGE_GRAB,3,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+115+startPos,topPos+80,0, "ability.roundabout.fall_brace",
+                "instruction.roundabout.press_skill_crouch", StandIcons.D4C_CHOP,3,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+115+startPos,topPos+99,0, "ability.roundabout.dodge",
+                "instruction.roundabout.press_skill_block_between", StandIcons.D4C_MELT_DODGE,3,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+115+startPos,topPos+118,0, "ability.roundabout.dimension_hop",
+                "instruction.roundabout.press_skill_between", StandIcons.D4C_DIMENSION_HOP_2,4,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+134+startPos,topPos+80,0, "ability.roundabout.vault",
+                "instruction.roundabout.press_skill_crouch", StandIcons.D4C_SELECTION_MODE_ENTER,4,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+134+startPos,topPos+99,0, "ability.roundabout.dodge",
+                "instruction.roundabout.press_skill", StandIcons.D4C_CLONE_COMMAND,1,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+134+startPos,topPos+118,0, "ability.roundabout.vault",
+                "instruction.roundabout.press_skill", StandIcons.D4C_BLOCK_SELECTION,2,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+153+startPos,topPos+80,0, "ability.roundabout.vault",
+                "instruction.roundabout.press_skill", StandIcons.D4C_SELECT_ALL,3,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+153+startPos,topPos+99,0, "ability.roundabout.mining",
+                "instruction.roundabout.hold_attack", StandIcons.D4C_MINING,0,level,bypas));
+
+
+        return $$1;
     }
     public boolean isWip(){
         return true;

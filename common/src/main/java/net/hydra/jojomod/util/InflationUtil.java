@@ -54,6 +54,7 @@ public class InflationUtil {
         if (entity instanceof LivingEntity LE) {
             StandUser su = ((StandUser) LE);
             su.roundabout$setBalloonLevel(0);
+           // su.roundabout$setBalloonFloating(false);
         }
     }
 
@@ -89,6 +90,7 @@ public class InflationUtil {
                     MainUtil.makeBleed(entity, 0, 100, self);
                 }
                 su.roundabout$setBalloonLevel(0);
+                su.roundabout$setBalloonFloating(false);
             }
         }
     }
@@ -115,6 +117,14 @@ public class InflationUtil {
 
     public static void tickBalloon(Entity entity){
         if (entity instanceof LivingEntity LE) {
+            if(((StandUser)LE).roundabout$getBalloonLevel() <= 0){
+                if(!LE.isInWater()) {
+                    if (LE.onGround()) {
+                        ((StandUser) LE).roundabout$setBalloonFloating(false);
+                    }
+                }
+            }
+
             if (LE instanceof Player PE && (PE.isCreative() || PE.isSpectator())) {
                 if (getBalloonsLevelScale(entity) != 0) {
                     resetBalloon(PE);
