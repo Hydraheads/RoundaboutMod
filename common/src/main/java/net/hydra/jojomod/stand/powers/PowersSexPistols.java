@@ -138,7 +138,8 @@ public class PowersSexPistols extends NewDashPreset {
                     tryIntPower(CLIENT_SYNC_ADD_TARGET, true, id);
                     tryIntPowerPacket(CLIENT_SYNC_ADD_TARGET, id);
                     if (this.isClient()) {
-                        this.self.playSound(ModSounds.SEX_PISTOLS_SELECT_EVENT, 0.6F, 0.8F);
+                        //this.self.playSound(ModSounds.SEX_PISTOLS_SELECT_EVENT, 0.6F, 0.8F);
+                        this.self.playSound(ModSounds.JUSTICE_SELECT_ATTACK_EVENT, 0.6F, 0.8F);
                     }
                 }
             }
@@ -195,13 +196,12 @@ public class PowersSexPistols extends NewDashPreset {
             return 16776960;
     }
     public void unselectClient(){
-
-
         sexPistolsTarget = null;
         tryPower(CLIENT_SYNC_REMOVE_TARGET, true);
         tryPowerPacket(CLIENT_SYNC_REMOVE_TARGET);
         if(this.isClient()) {
-            this.self.playSound(ModSounds.SEX_PISTOLS_DESELECT_EVENT, 0.6F, 0.8F);
+            //this.self.playSound(ModSounds.SEX_PISTOLS_DESELECT_EVENT, 0.6F, 0.8F);
+            this.self.playSound(ModSounds.JUSTICE_SELECT_EVENT, 0.6F, 0.8F);
         }
 
 
@@ -239,6 +239,10 @@ public class PowersSexPistols extends NewDashPreset {
 
     public void tickPower() {
         super.tickPower();
+
+        if (sexPistolsTarget != null && (sexPistolsTarget.isRemoved() || sexPistolsTarget.isDeadOrDying())) {
+            sexPistolsTarget = null;
+        }
 
         if (bullets != null) {
             for (SexBulletCharacter bullet : bullets) { bullet.tick(); }

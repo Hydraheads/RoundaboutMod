@@ -237,30 +237,59 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
 
     }
 
+    @Unique
+    private int redirectionTicks = -1;
+
+    @Unique
+    private int flyingTicks = 0;
+
+    @Unique
+    private boolean wasNoGravity = false;
+
     @Inject(method = "tick", at = @At(value = "HEAD"))
     public void roundabout$tick(CallbackInfo ci) {
         AbstractArrow ABA = (AbstractArrow) (Object) this;
-
         if (!level().isClientSide /*&& tickCount % 3 == 0*/ && roundabout$getSexPistolShoot() && ABA.getOwner() instanceof StandUser SU) {
             if (SU.roundabout$getStandPowers() instanceof PowersSexPistols SP && SP.sexPistolsTarget != null
                     && !SP.sexPistolsTarget.isDeadOrDying() && !SP.sexPistolsTarget.isRemoved()) {
-
-                double distance = ABA.distanceTo(SP.sexPistolsTarget);
-                double distanceFromOwner = ABA.distanceTo(SP.self);
-                double distanceTargetFromOwner = SP.sexPistolsTarget.distanceTo(SP.self);
-                if (distance < 6) {
-                    Vec3 $$8 = ABA.position();
-                    Vec3 $$9 = $$8.add(ABA.getDeltaMovement().scale(6));
-                    HitResult hit = ABA.level().clip(new ClipContext($$8, $$9, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, ABA));
-                    if (hit.getType() != HitResult.Type.ENTITY && SP.sexPistolsTarget.hasLineOfSight(ABA)) {
-                        roundabout$redirectToTarget(ABA, SP.sexPistolsTarget);
-                    }
-                }else if (distanceFromOwner - distanceTargetFromOwner > 2.5) {
-                    if (SP.sexPistolsTarget.hasLineOfSight(ABA)) {
-                        roundabout$redirectToTarget(ABA, SP.sexPistolsTarget);
+                if (flyingTicks > 4) {
+                    if (redirectionTicks >= 0) {
+                        ABA.setDeltaMovement(new Vec3(0, 0, 0));
+                        ABA.setNoGravity(true);
+                        if (redirectionTicks == 0) {
+                            roundabout$redirectToTarget(ABA, SP.sexPistolsTarget);
+                        }
+                        redirectionTicks--;
+                    } else {
+                        double distance = ABA.distanceTo(SP.sexPistolsTarget);
+                        double distanceFromOwner = ABA.distanceTo(SP.self);
+                        double distanceTargetFromOwner = SP.sexPistolsTarget.distanceTo(SP.self);
+                        if (distance < 6) {
+                            Vec3 $$8 = ABA.position();
+                            Vec3 $$9 = $$8.add(ABA.getDeltaMovement().scale(6));
+                            HitResult hit = ABA.level().clip(new ClipContext($$8, $$9, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, ABA));
+                            if (hit.getType() != HitResult.Type.ENTITY && SP.sexPistolsTarget.hasLineOfSight(ABA)) {
+                                redirectionTicks = 8;
+                                wasNoGravity = ABA.isNoGravity();
+                                ABA.setDeltaMovement(new Vec3(0, 0, 0));
+                                ABA.setNoGravity(true);
+                            }
+                        } else if (distanceFromOwner - distanceTargetFromOwner > 2.5) {
+                            if (SP.sexPistolsTarget.hasLineOfSight(ABA)) {
+                                redirectionTicks = 8;
+                                wasNoGravity = ABA.isNoGravity();
+                                ABA.setDeltaMovement(new Vec3(0, 0, 0));
+                                ABA.setNoGravity(true);
+                            }
+                        }
                     }
                 }
+            } else if (redirectionTicks >= 0) {
+                redirectionTicks = -1;
+                ABA.setNoGravity(wasNoGravity);
             }
+
+            flyingTicks++;
         }
     }
     @Inject(method = "setOwner(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "TAIl"))
@@ -293,6 +322,8 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
                     0, 0, 0,
                     0.1);
         }
+
+        arrow.setNoGravity(wasNoGravity);
 
         Vec3 direction = target.getEyePosition(1).subtract(arrow.getPosition(1));
         arrow.shoot(direction.x, direction.y, direction.z, 5F * isSexPistolAmount, 1); // config for power and precision?
