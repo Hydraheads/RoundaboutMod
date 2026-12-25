@@ -180,7 +180,6 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
             return;
         }
 
-
         if (entity instanceof PenetratableWithProjectile PP){
             if (PP.dealWithPenetration(this)){
                 ci.cancel();
@@ -199,6 +198,8 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
             /** It's important to keep it here, because it should slow the arrow when it lands and then apply the damage at the very end*/
         }
 
+
+
     }
 
     @Inject(method = "onHitEntity", at = @At(value = "TAIL"),cancellable = true)
@@ -215,18 +216,19 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
                     doBonusDamageHattan(entity);
                 }
             }
-        }else if (this.isSexPistol || (roundabout$getGotRedirected() || roundabout$getSexPistolShoot())) {
-            Roundabout.LOGGER.info("PASS!");
+        }
+
+
+        if (this.isSexPistol) {
             entity.invulnerableTime = 0;
             if (entity.isAlive()) {
                 doBonusDamageSexPistol(entity);
             }
-        }else {
-            Roundabout.LOGGER.info("HMM?");
         }
+
     }
 
-    @Inject(method = "onHitBlock", at = @At(value = "HEAD"),cancellable = true)
+    //@Inject(method = "onHitBlock", at = @At(value = "HEAD"),cancellable = true)
     private void roundabout$onHitBlock(BlockHitResult $$0, CallbackInfo ci) {
         AbstractArrow ABA = (AbstractArrow) (Object) this;
         if (ABA.getOwner() instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersSexPistols SP) {
@@ -265,13 +267,12 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
         damageSource = ModDamageTypes.of(this.level(), ModDamageTypes.STAND, this, entity2);
         float balanceDamage = entity instanceof Player || MainUtil.isBossMob(entity) ? 5 / 2F : 5 / 1.5F;
 
-        Roundabout.LOGGER.info("extra damage");
         if (!this.roundabout$getGotRedirected() && this.roundabout$getSexPistolShoot()) {
             Roundabout.LOGGER.info("NOT REDIRECTED!");
             if (PowersSexPistols.hitFromTheBack(entity, ABA)) {
                 balanceDamage *= 4;
                 Roundabout.LOGGER.info("MISTAAAA");
-                this.playSound(ModSounds.HARPOON_CRIT_EVENT, 1F, 1.0F);
+                ABA.getOwner().playSound(ModSounds.HARPOON_CRIT_EVENT, 1F, 1.0F);
             }
         }
 
@@ -310,7 +311,7 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
                         double distance = ABA.distanceTo(SP.sexPistolsTarget);
                         double distanceFromOwner = ABA.distanceTo(SP.self);
                         double distanceTargetFromOwner = SP.sexPistolsTarget.distanceTo(SP.self);
-                        if (distance < 6) {
+                        if (distance > 2 && distance < 6) {
                             Vec3 $$8 = ABA.position();
                             Vec3 $$9 = $$8.add(ABA.getDeltaMovement().scale(8));
                             HitResult hit = ABA.level().clip(new ClipContext($$8, $$9, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, ABA));
@@ -320,7 +321,7 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
                                 ABA.setDeltaMovement(new Vec3(0, 0, 0));
                                 ABA.setNoGravity(true);
                             }
-                        } else if (distanceFromOwner - distanceTargetFromOwner > 2.5) {
+                        } else if (distanceFromOwner - distanceTargetFromOwner > 3.5) {
                             if (SP.sexPistolsTarget.hasLineOfSight(ABA)) {
                                 redirectionTicks = 8;
                                 wasNoGravity = ABA.isNoGravity();
