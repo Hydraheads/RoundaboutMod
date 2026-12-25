@@ -356,7 +356,7 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
     }
     @Inject(method = "setOwner(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "TAIl"))
     private void roundabout$init(@Nullable Entity ent, CallbackInfo ci) {
-        if (ent instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersSexPistols SP) {
+        if (ent instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersSexPistols SP && SP.getSexBulletsCharged() > 0) {
             this.roundabout$setSexPistolsAmount(SP.getSexBulletsCharged());
             SP.usedBullets();
             this.isSexPistol = true;
