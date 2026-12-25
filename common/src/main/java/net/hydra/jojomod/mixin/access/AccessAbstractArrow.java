@@ -4,22 +4,27 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.hydra.jojomod.access.IAbstractArrowAccess;
 import net.hydra.jojomod.access.IProjectileAccess;
 import net.hydra.jojomod.access.PenetratableWithProjectile;
+import net.hydra.jojomod.entity.goals.AnubisAttackGoal;
+import net.hydra.jojomod.entity.goals.RoundaboutFollowGoal;
 import net.hydra.jojomod.entity.objects.GentlyWeepsEntity;
 import net.hydra.jojomod.entity.stand.ManhattanTransferEntity;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.stand.powers.PowersSexPistols;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.monster.AbstractIllager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -117,6 +122,15 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
         this.isManhattanProjectileMobAI = isMobAIArrow;
     }
 
+    @Unique
+    public int isSexPistolAmount = 0;
+
+    @Override
+    public boolean roundabout$getSexPistolShoot() { return isSexPistolAmount > 0; }
+
+    @Override
+    public void roundabout$setSexPistolsAmount(int value) { isSexPistolAmount = value; }
+
     @Inject(method = "onHitEntity", at = @At(value = "HEAD"),cancellable = true)
     private void roundabout$onHitEntity(EntityHitResult $$0, CallbackInfo ci) {
         Entity entity = $$0.getEntity();
@@ -201,6 +215,49 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
             entity.hurt(damageSource, 1);
         }
 
+    }
+
+    @Inject(method = "tick", at = @At(value = "HEAD"))
+    public void roundabout$tick(CallbackInfo ci) {
+        AbstractArrow ABA = (AbstractArrow) (Object) this;
+        if (roundabout$getSexPistolShoot() && ABA.getOwner() instanceof StandUser SU) {
+            if (SU.roundabout$getStandPowers() instanceof PowersSexPistols SP && SP.sexPistolsTarget != null
+                    && !SP.sexPistolsTarget.isDeadOrDying() && !SP.sexPistolsTarget.isRemoved()) {
+
+                double distance = ABA.distanceTo(SP.sexPistolsTarget);
+                double distanceFromOwner = ABA.distanceTo(SP.self);
+                double distanceTargetFromOwner = SP.sexPistolsTarget.distanceTo(SP.self);
+                if (distance < 6) {
+                    Vec3 $$8 = ABA.position();
+                    Vec3 $$9 = $$8.add(ABA.getDeltaMovement().scale(6));
+                    HitResult hit = ABA.level().clip(new ClipContext($$8, $$9, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, ABA));
+                    if (hit.getType() != HitResult.Type.ENTITY && SP.sexPistolsTarget.hasLineOfSight(ABA)) {
+                        roundabout$redirectToTarget(ABA, SP.sexPistolsTarget);
+                    }
+                }else if (distanceFromOwner - distanceTargetFromOwner > 2.5) {
+                    if (SP.sexPistolsTarget.hasLineOfSight(ABA)) {
+                        roundabout$redirectToTarget(ABA, SP.sexPistolsTarget);
+                    }
+                }
+            }
+        }
+    }
+    @Inject(method = "<init>(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V", at = @At(value = "RETURN"))
+    private void roundabout$initRegisterCustomGoals(EntityType type, Level level, CallbackInfo ci) {
+        if (level != null && !level.isClientSide) {
+            AbstractArrow ABA = (AbstractArrow) (Object) this;
+            if (ABA.getOwner() instanceof StandUser SU && SU.roundabout$getStandPowers() instanceof PowersSexPistols SP) {
+                roundabout$setSexPistolsAmount(SP.getSexBulletsCharged());
+                SP.usedBullets();
+            }
+        }
+    }
+
+    public void roundabout$redirectToTarget(AbstractArrow arrow, Entity target) {
+        Vec3 direction = target.getEyePosition(1).subtract(arrow.getPosition(1));
+        arrow.shoot(direction.x, direction.y, direction.z, 5F * isSexPistolAmount, 1); // config for power and precision?
+
+        isSexPistolAmount = 0;
     }
 
     @Unique

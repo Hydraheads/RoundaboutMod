@@ -1142,7 +1142,7 @@ public class AbilityScapeBasis {
                 int extra = buttonType % 16;
                 int offsetX = ((buttonType - extra) / 16) * 46;
 
-                context.blit(StandIcons.KEY_BUTTON, x+ConfigManager.getClientConfig().abilityKeybindIconHudX, + ConfigManager.getClientConfig().abilityKeybindIconHudY, offsetX, 16*extra, 23, 16, keyBindsSheetCanvas, keyBindsSheetCanvas);
+                context.blit(StandIcons.KEY_BUTTON, x+ConfigManager.getClientConfig().abilityKeybindIconHudX, y + ConfigManager.getClientConfig().abilityKeybindIconHudY, offsetX, 16*extra, 23, 16, keyBindsSheetCanvas, keyBindsSheetCanvas);
             }
         }
     }

@@ -7408,7 +7408,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             }
         } catch (Exception e) {
             // I very much doubt this will error
-            Roundabout.LOGGER.info("???");
+            Roundabout.LOGGER.info("??? " + e);
         }
     }
 
