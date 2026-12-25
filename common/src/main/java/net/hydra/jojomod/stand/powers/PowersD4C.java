@@ -2931,6 +2931,8 @@ public class PowersD4C extends NewPunchingStand {
     public int ticksSinceSwitch = 0;
 
     public void replaceBodySwap(){
+        if (!self.isAlive() || (cloneInReach != null && !cloneInReach.isAlive()))
+            return;
         if (!onCooldown(PowerIndex.SKILL_2_SNEAK) && cloneInReach != null && cloneInReach.isAlive()) {
             if (self.level() instanceof ServerLevel sl) {
                 MobEffectInstance mei = self.getEffect(ModEffects.SWAPPED);
@@ -3088,6 +3090,8 @@ public class PowersD4C extends NewPunchingStand {
     }
 
     public void replaceBody(){
+        if (!self.isAlive())
+            return;
         if (!onCooldown(PowerIndex.SKILL_2_SNEAK)) {
             if (self.level() instanceof ServerLevel sl) {
                 MobEffectInstance mei = self.getEffect(ModEffects.SWAPPED);
