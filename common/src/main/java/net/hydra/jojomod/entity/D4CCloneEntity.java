@@ -42,6 +42,7 @@ import net.minecraft.world.*;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
@@ -2298,6 +2299,9 @@ RangedAttackMob, CrossbowAttackMob{
                 ticksSinceSwitch++;
             }
         } else {
+            if (swingCD > 0){
+                swingCD--;
+            }
             if (tickCount % 15 == 0){
                 AABB $$0 = this.getBoundingBox().inflate(40, 40, 40);
                 List<? extends D4CCloneEntity> $$1 = this.level().getNearbyEntities(D4CCloneEntity.class, MainUtil.plsWorkTargetting2, this, $$0);
@@ -2965,5 +2969,21 @@ RangedAttackMob, CrossbowAttackMob{
     public void onCrossbowAttackPerformed() {
         this.noActionTime = 0;
     }
+
+    public void applyCooldown(){
+        ItemStack weapon = getItemInHand(InteractionHand.MAIN_HAND);
+
+        double attackSpeed = 4.0;
+
+        for (AttributeModifier modifier : weapon.getAttributeModifiers(EquipmentSlot.MAINHAND)
+                .get(Attributes.ATTACK_SPEED)) {
+            attackSpeed += modifier.getAmount();
+        }
+
+        int cooldown = (int) Math.ceil(20.0 / attackSpeed);
+        cooldown+=7;
+        swingCD = Math.max(cooldown,11);
+    }
+    public int swingCD = 0;
 
 }

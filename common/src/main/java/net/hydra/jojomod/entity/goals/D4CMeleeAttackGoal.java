@@ -1,7 +1,9 @@
 package net.hydra.jojomod.entity.goals;
 
+import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.AccessMeleeAttackGoal;
 import net.hydra.jojomod.entity.D4CCloneEntity;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -36,19 +38,14 @@ public class D4CMeleeAttackGoal extends MeleeAttackGoal {
         return super.canContinueToUse();
     }
     @Override
-    protected void resetAttackCooldown() {
-        ItemStack weapon = mob.getMainHandItem();
-
-        double attackSpeed = 4.0;
-
-        for (AttributeModifier modifier : weapon.getAttributeModifiers(EquipmentSlot.MAINHAND)
-                .get(Attributes.ATTACK_SPEED)) {
-            attackSpeed += modifier.getAmount();
+    protected void checkAndPerformAttack(LivingEntity $$0, double $$1) {
+        double $$2 = this.getAttackReachSqr($$0);
+        if ($$1 <= $$2 && this.mob.swingCD <= 0) {
+            this.resetAttackCooldown();
+            this.mob.swing(InteractionHand.MAIN_HAND);
+            this.mob.doHurtTarget($$0);
+            this.mob.applyCooldown();
         }
 
-        int cooldown = (int) Math.ceil(20.0 / attackSpeed);
-
-        ((AccessMeleeAttackGoal)this).rdbt$setTicksUntilNextAttack(15+this.adjustedTickDelay(cooldown));
     }
-
 }
