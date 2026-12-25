@@ -3829,31 +3829,31 @@ public class PowersD4C extends NewPunchingStand {
                 "instruction.roundabout.press_skill", StandIcons.D4C_BLOCK_COPY,4,level,bypas));
         $$1.add(drawSingleGUIIcon(context,18,leftPos+58+startPos,topPos+118,0, "ability.roundabout.parallel_grab",
                 "instruction.roundabout.press_skill_crouch_between", StandIcons.D4C_PARALLEL_GRAB,1,level,bypas));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+77+startPos,topPos+80,0, "ability.roundabout.mob_grab_sp",
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+77+startPos,topPos+80,0, "ability.roundabout.between_vision",
                 "instruction.roundabout.press_skill_block", StandIcons.D4C_BETWEEN_VISION,1,level,bypas));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+77+startPos,topPos+99,0, "ability.roundabout.phase_grab",
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+77+startPos,topPos+99,0, "ability.roundabout.clone_summon",
                 "instruction.roundabout.press_skill_between", StandIcons.D4C_CLONE_SUMMON,2,level,bypas));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+77+startPos,topPos+118,0, "ability.roundabout.dodge",
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+77+startPos,topPos+118,0, "ability.roundabout.body_swap",
                 "instruction.roundabout.press_skill_crouch_between", StandIcons.D4C_CLONE_SWAP_2,2,level,bypas));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+96+startPos,topPos+80,0, "ability.roundabout.fall_brace",
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+96+startPos,topPos+80,0, "ability.roundabout.ally_swap",
                 "instruction.roundabout.press_skill_block", StandIcons.D4C_CLONE_SWAP,2,level,bypas));
         $$1.add(drawSingleGUIIcon(context,18,leftPos+96+startPos,topPos+99,0, "ability.roundabout.dodge",
                 "instruction.roundabout.press_skill", StandIcons.DODGE,3,level,bypas));
         $$1.add(drawSingleGUIIcon(context,18,leftPos+96+startPos,topPos+118,0, "ability.roundabout.vault",
                 "instruction.roundabout.press_skill_air", StandIcons.D4C_LEDGE_GRAB,3,level,bypas));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+115+startPos,topPos+80,0, "ability.roundabout.fall_brace",
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+115+startPos,topPos+80,0, "ability.roundabout.chop",
                 "instruction.roundabout.press_skill_crouch", StandIcons.D4C_CHOP,3,level,bypas));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+115+startPos,topPos+99,0, "ability.roundabout.dodge",
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+115+startPos,topPos+99,0, "ability.roundabout.melt_dodge",
                 "instruction.roundabout.press_skill_block_between", StandIcons.D4C_MELT_DODGE,3,level,bypas));
         $$1.add(drawSingleGUIIcon(context,18,leftPos+115+startPos,topPos+118,0, "ability.roundabout.dimension_hop",
                 "instruction.roundabout.press_skill_between", StandIcons.D4C_DIMENSION_HOP_2,4,level,bypas));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+134+startPos,topPos+80,0, "ability.roundabout.vault",
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+134+startPos,topPos+80,0, "ability.roundabout.selection_mode",
                 "instruction.roundabout.press_skill_crouch", StandIcons.D4C_SELECTION_MODE_ENTER,4,level,bypas));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+134+startPos,topPos+99,0, "ability.roundabout.dodge",
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+134+startPos,topPos+99,0, "ability.roundabout.clone_command",
                 "instruction.roundabout.press_skill", StandIcons.D4C_CLONE_COMMAND,1,level,bypas));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+134+startPos,topPos+118,0, "ability.roundabout.vault",
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+134+startPos,topPos+118,0, "ability.roundabout.block_selection",
                 "instruction.roundabout.press_skill", StandIcons.D4C_BLOCK_SELECTION,2,level,bypas));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+153+startPos,topPos+80,0, "ability.roundabout.vault",
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+153+startPos,topPos+80,0, "ability.roundabout.select_all",
                 "instruction.roundabout.press_skill", StandIcons.D4C_SELECT_ALL,3,level,bypas));
         $$1.add(drawSingleGUIIcon(context,18,leftPos+153+startPos,topPos+99,0, "ability.roundabout.mining",
                 "instruction.roundabout.hold_attack", StandIcons.D4C_MINING,0,level,bypas));

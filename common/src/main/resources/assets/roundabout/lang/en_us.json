@@ -2481,6 +2481,36 @@
   "ability.roundabout.dimension_hop": "World Travel (Not Made Yet)",
   "ability.roundabout.dimension_hop.desc": "Allows you to visit a parallel world. These worlds are smaller in size and have random seeds. The portal to these worlds can be placed in your base for a little personal pocket dimension.",
 
+  "ability.roundabout.between_vision": "Between Vision",
+  "ability.roundabout.between_vision.desc": "Lets you see in between spaces so that you can run up to them to perform your abilities.",
+
+  "ability.roundabout.clone_summon": "Parallel Ally",
+  "ability.roundabout.clone_summon.desc": "D4C retrieves a parallel version of yourself in the blink of an eye. Your parallel selves are an exception to the obliteration rule. They will carry the weapon you hold when you bring them in, and are capable of fighting with a few weapons like bows/crossbows/firearms. They fight alongside you.",
+
+  "ability.roundabout.body_swap": "Body Swap",
+  "ability.roundabout.body_swap.desc": "Switches your body out for a new one from another world. Your health and status are fully restored. However, you are weakened and temporarily lose max health. While D4C is passing along your memories, you briefly cannot act and must rely on your parallel alies to fight.",
+
+  "ability.roundabout.ally_swap": "Ally Body Swap",
+  "ability.roundabout.ally_swap.desc": "While guarding, a parallel ally is highlighted. This ability transmits d4c, switching consciousness with that ally. You take control of them. While ally swapping lets you travel a good distance towards or away from the action, it does not fully restore your health, and the same penalties apply as body swapping.",
+
+  "ability.roundabout.chop": "Chop",
+  "ability.roundabout.chop.desc": "After a brief windup, uses a close-ranged chop attack that inflicts bleed. This is a good gap-filling ability to finish off mobs.",
+
+  "ability.roundabout.melt_dodge": "Menger Dodge",
+  "ability.roundabout.melt_dodge.desc": "Your body melts into menger particles allowing many types of projectiles to pass through you during the held duration.",
+
+  "ability.roundabout.selection_mode": "Selection Mode",
+  "ability.roundabout.selection_mode.desc": "Switches to ally selection. Attacking now selects mobs or highlights areas. Your moveset shifts into task management.",
+
+  "ability.roundabout.clone_command": "Command Allies",
+  "ability.roundabout.clone_command.desc": "Opens a menu that makes all selected allies do the selected tasks. There are many tasks, and the menu explains them all. Note that you can't make allies do certain tasks like mining or farming without also selecting an area for them to work in.",
+
+  "ability.roundabout.block_selection": "Block/Ally Selection",
+  "ability.roundabout.block_selection.desc": "Changes the highlight mode from block area to ally. If you want to make allies mine out an area, for instance, you must select both the allies you want to go mining and the area you want them to mine in.",
+
+  "ability.roundabout.select_all": "Select/Deselect All",
+  "ability.roundabout.select_all.desc": "Makes you select or deselect all nearby allies so you don't have to manually select them individually.",
+
 
   "ability.roundabout.fog_clones": "Illusion Clones",
   "ability.roundabout.fog_clones.desc": "Create fake mirages of yourself. If you are attacked, perhaps it was one of the mirages that was attacked, not you...",
