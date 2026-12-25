@@ -2,7 +2,10 @@ package net.hydra.jojomod.entity.goals;
 
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.entity.D4CCloneEntity;
+import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.FirearmItem;
+import net.hydra.jojomod.item.TommyGunItem;
+import net.hydra.jojomod.stand.powers.PowersD4C;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.InteractionHand;
@@ -137,6 +140,16 @@ public class D4CFirearmAttackGoal<T extends D4CCloneEntity & RangedAttackMob & C
                     rotateMobHead($$0);
                     if ($$1 && ammoCount > 0){
                         if ($$6.getItem() instanceof FirearmItem fi){
+                            if (this.mob.getPlayer() != null && ((StandUser)this.mob.getPlayer()).roundabout$getStandPowers() instanceof
+                                    PowersD4C pd4){
+                                float chance = 0.15F;
+                                if (fi instanceof TommyGunItem){
+                                    chance = 0.05F;
+                                }
+                                if (Math.random() < chance) {
+                                    pd4.addEXP(1, $$0);
+                                }
+                            }
                             fi.fireBullet(this.mob.level(),this.mob,InteractionHand.MAIN_HAND);
                         }
                     } else {

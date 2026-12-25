@@ -2945,6 +2945,12 @@ RangedAttackMob, CrossbowAttackMob, ShootingEntity{
     }
     @Override
     public void performRangedAttack(LivingEntity livingEntity, float f) {
+        if (getPlayer() != null && ((StandUser)getPlayer()).roundabout$getStandPowers() instanceof
+                PowersD4C pd4){
+            if (Math.random() < 0.33) {
+                pd4.addEXP(1, livingEntity);
+            }
+        }
         if (getItemBySlot(EquipmentSlot.MAINHAND).getItem() instanceof CrossbowItem){
             if (getItemBySlot(EquipmentSlot.MAINHAND).getItem() instanceof IronBallCrossbowItem){
                 IronBallCrossbowItem.performShooting(this.level(), this, InteractionHand.MAIN_HAND,
