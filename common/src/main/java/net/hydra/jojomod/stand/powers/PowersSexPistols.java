@@ -18,9 +18,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
@@ -204,6 +206,22 @@ public class PowersSexPistols extends NewDashPreset {
 
 
     }
+
+    // detection of a shot in the back of a entity
+    public static boolean hitFromTheBack(LivingEntity livingEntity, Projectile projectile) {
+        float bodyYrot = livingEntity.getYRot() % 360;
+
+        Vec3 lookingDir = new Vec3(
+                Mth.sin(bodyYrot * ((float) Math.PI / 180)),
+                0,
+                -Mth.cos(bodyYrot * ((float) Math.PI / 180))
+        ).normalize().scale(-1); // took from purple strangle
+
+        Vec3 bulletPositioning = livingEntity.getPosition(1).subtract(projectile.getPosition(1)).normalize();
+
+        return (lookingDir.distanceTo(bulletPositioning) < 0.6);
+    }
+
 
     // se bullet piloting system:
     public int getSexBulletsCharged() {

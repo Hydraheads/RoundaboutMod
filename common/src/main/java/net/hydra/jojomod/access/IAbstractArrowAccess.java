@@ -35,6 +35,8 @@ public interface IAbstractArrowAccess {
 
     /** sex pistol **/
     void roundabout$setSexPistolsAmount(int value);
+    void roundabout$setGotRedirected();
+    boolean roundabout$getGotRedirected();
     boolean roundabout$getSexPistolShoot();
     int roundabout$getSexPistolAmount();
 

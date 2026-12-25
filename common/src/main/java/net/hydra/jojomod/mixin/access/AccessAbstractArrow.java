@@ -271,6 +271,18 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
         }
     }
 
+    @Unique
+    public boolean roundabout$hadRedirected = false;
+
+    @Override
+    public void roundabout$setGotRedirected() {
+        this.roundabout$hadRedirected = true;
+    }
+    @Override
+    public boolean roundabout$getGotRedirected() {
+        return this.roundabout$hadRedirected;
+    }
+
     public void roundabout$redirectToTarget(AbstractArrow arrow, Entity target) {
         if (arrow.level() instanceof ServerLevel SL) {
             SL.sendParticles(ModParticles.PUNCH_IMPACT_A,
@@ -284,6 +296,8 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
 
         Vec3 direction = target.getEyePosition(1).subtract(arrow.getPosition(1));
         arrow.shoot(direction.x, direction.y, direction.z, 5F * isSexPistolAmount, 1); // config for power and precision?
+
+        roundabout$setGotRedirected();
 
         isSexPistolAmount = 0;
     }

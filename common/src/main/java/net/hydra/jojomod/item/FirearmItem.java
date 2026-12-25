@@ -247,11 +247,6 @@ public abstract class FirearmItem extends Item {
             LivingEntity shotSource = player;
             RoundaboutBulletEntity bullet = new RoundaboutBulletEntity(level, shotSource);
 
-            // for sexBullets
-            if (((StandUser) player).roundabout$getStandPowers() instanceof PowersSexPistols) {
-                bullet.isSexBulletShoot = true;
-            }
-
             // for whitesnake
             if (canWhitesnakeUse() && WhitesnakeControlInventory.isActive(player)
                     && ((StandUser) player).roundabout$getStandPowers() instanceof PowersWhitesnake powers
