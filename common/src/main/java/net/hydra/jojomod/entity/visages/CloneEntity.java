@@ -165,7 +165,6 @@ public class CloneEntity extends PathfinderMob {
         super.addAdditionalSaveData(tag);
 
         if (!getVisage().isEmpty() || tag.contains("roundabout.Mask", 10)) {
-            Roundabout.LOGGER.info("1");
             CompoundTag compoundtag = new CompoundTag();
             tag.put("roundabout.Mask",getVisage().save(compoundtag));
         }
