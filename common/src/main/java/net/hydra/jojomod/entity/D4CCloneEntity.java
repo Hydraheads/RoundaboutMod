@@ -1,6 +1,7 @@
 package net.hydra.jojomod.entity;
 
 import com.google.common.collect.Lists;
+import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.AccessCropBlock;
 import net.hydra.jojomod.access.IEntityAndData;
 import net.hydra.jojomod.access.IItemEntityAccess;
@@ -20,6 +21,8 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersD4C;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
+import net.hydra.jojomod.util.gravity.GravityAPI;
+import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -47,12 +50,11 @@ import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.Creeper;
-import net.minecraft.world.entity.monster.EnderMan;
-import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.*;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.DirectionalPlaceContext;
@@ -72,10 +74,13 @@ import org.spongepowered.asm.mixin.Unique;
 import javax.annotation.Nullable;
 import java.util.*;
 
-public class D4CCloneEntity extends CloneEntity implements ContainerListener,HasCustomInventoryScreen {
+public class D4CCloneEntity extends CloneEntity implements ContainerListener,HasCustomInventoryScreen,
+RangedAttackMob{
     @Unique
     private static final EntityDataAccessor<Boolean> SAFE_COPY = SynchedEntityData.defineId(D4CCloneEntity.class,
             EntityDataSerializers.BOOLEAN);
+    private D4CRangedBowAttackGoal<D4CCloneEntity> bowGoal;
+    private D4CMeleeAttackGoal meleeGoal;
     public int timer = 0;
     public D4CCloneEntity(EntityType<? extends PathfinderMob> $$0, Level $$1) {
         super($$0, $$1);
@@ -99,8 +104,7 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         this.goalSelector.addGoal(1, new D4CCloneObeyMasterGoal(this));
         this.goalSelector.addGoal(1, new D4CCloneLookAtMaster(this));
 
-        this.goalSelector.addGoal(4, new D4CMeleeAttackGoal(this, 1.0D, false));
-
+        reassessWeaponGoal();
         this.goalSelector.addGoal(5, new FloatGoal(this));
 
         this.goalSelector.addGoal(6, new FloatGoal(this));
@@ -144,6 +148,37 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         });
 
         addBehaviourGoals();
+    }
+    @Override
+    public void setItemSlot(EquipmentSlot equipmentSlot, ItemStack itemStack) {
+        super.setItemSlot(equipmentSlot, itemStack);
+        if (!this.level().isClientSide) {
+            this.reassessWeaponGoal();
+        }
+
+    }
+    public boolean establishedGoal = false;
+    public void reassessWeaponGoal() {
+        if (this.level() != null && !this.level().isClientSide) {
+            if (!establishedGoal){
+                bowGoal = new D4CRangedBowAttackGoal(this, (double)1.0F, 20, 15.0F);
+                meleeGoal = new D4CMeleeAttackGoal(this, 1.0D, false);
+                establishedGoal = true;
+            }
+            this.goalSelector.removeGoal(this.meleeGoal);
+            this.goalSelector.removeGoal(this.bowGoal);
+            ItemStack itemStack = this.getItemInHand(InteractionHand.MAIN_HAND);
+
+            if (itemStack.getItem() instanceof BowItem) {
+                int i = 40;
+
+                this.bowGoal.setMinAttackInterval(i);
+                this.goalSelector.addGoal(4, this.bowGoal);
+            } else {
+                this.goalSelector.addGoal(4, this.meleeGoal);
+            }
+
+        }
     }
     public void addBehaviourGoals() {
         this.targetSelector.addGoal(4, new HurtByTargetGoal(this) {
@@ -1423,22 +1458,22 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
     public void switchMiningItemIfNeeded(BlockState state){
         if (!getMainHandItem().isCorrectToolForDrops(state)){
             if (pickaxeItem.isCorrectToolForDrops(state)){
-                isOffWeapon = false;
+                isOffWeapon = true;
                 setItemSlot(EquipmentSlot.MAINHAND, pickaxeItem);
             } else if (axeItem.isCorrectToolForDrops(state)){
-                isOffWeapon = false;
+                isOffWeapon = true;
                 setItemSlot(EquipmentSlot.MAINHAND, axeItem);
             } else if (shovelItem.isCorrectToolForDrops(state)){
-                isOffWeapon = false;
+                isOffWeapon = true;
                 setItemSlot(EquipmentSlot.MAINHAND, shovelItem);
             } else if (swordItem.isCorrectToolForDrops(state)){
-                isOffWeapon = false;
+                isOffWeapon = true;
                 setItemSlot(EquipmentSlot.MAINHAND, swordItem);
             } else if (shearsItem.isCorrectToolForDrops(state)){
-                isOffWeapon = false;
+                isOffWeapon = true;
                 setItemSlot(EquipmentSlot.MAINHAND, shearsItem);
             }else if (hoeItem.isCorrectToolForDrops(state)){
-                isOffWeapon = false;
+                isOffWeapon = true;
                 setItemSlot(EquipmentSlot.MAINHAND, hoeItem);
             }
         }
@@ -2143,6 +2178,7 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
                     tag.getInt("altEndBlockPosZ")
             );
         }
+        this.reassessWeaponGoal();
     }
     public SlotAccess getSlot(int i) {
         int k = i - 500;
@@ -2372,6 +2408,10 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
             if (getPlayer() != null && (!(((StandUser)getPlayer()).roundabout$getStandPowers()
                     instanceof PowersD4C pd4c) || getPlayer().isRemoved())){
                 storedTask = 0;
+            }
+            if (isOffWeapon){
+                isOffWeapon = false;
+                setItemSlot(EquipmentSlot.MAINHAND, summonItem);
             }
         } else if (isHuntingTask()) {
             if (isOffWeapon){
@@ -2841,5 +2881,22 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
     public Entity changeDimension(ServerLevel p_35295_) {
         stopInteraction();
         return super.changeDimension(p_35295_);
+    }
+
+    @Override
+    public void performRangedAttack(LivingEntity livingEntity, float f) {
+        Direction gravityDirection = GravityAPI.getGravityDirection(livingEntity);
+        ItemStack $$2 = this.getProjectile(this.getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, Items.BOW)));
+        AbstractArrow $$3 = this.getArrow($$2, f);
+        double $$4 = livingEntity.position().add(RotationUtil.vecPlayerToWorld(0.0D, livingEntity.getBbHeight() * 0.3333333333333333D, 0.0D, gravityDirection)).x - this.getX();
+        double $$5 = livingEntity.position().add(RotationUtil.vecPlayerToWorld(0.0D, livingEntity.getBbHeight() * 0.3333333333333333D, 0.0D, gravityDirection)).y - $$3.getY();
+        double $$6 = livingEntity.position().add(RotationUtil.vecPlayerToWorld(0.0D, livingEntity.getBbHeight() * 0.3333333333333333D, 0.0D, gravityDirection)).z - this.getZ();
+        double $$7 = Math.sqrt(Math.sqrt($$4 * $$4 + $$6 * $$6));
+        $$3.shoot($$4, $$5 + $$7 * 0.2F, $$6, 1.6F, (float)(14 - this.level().getDifficulty().getId() * 4));
+        this.playSound(SoundEvents.SKELETON_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
+        this.level().addFreshEntity($$3);
+    }
+    protected AbstractArrow getArrow(ItemStack itemStack, float f) {
+        return ProjectileUtil.getMobArrow(this, itemStack, f);
     }
 }
