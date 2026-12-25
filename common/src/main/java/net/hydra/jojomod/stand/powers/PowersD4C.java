@@ -3275,8 +3275,31 @@ public class PowersD4C extends NewPunchingStand {
             }
         }
     }
+    @Override
+    public void tickStandRejection(MobEffectInstance effect) {
+        if (!this.getSelf().level().isClientSide()) {
+            if (effect.getDuration() == 50) {
+                int worldId = ((int) (Math.random() * 2)) + 6;
+                PowerTypes.setPlaneOfExisting(self, (byte) worldId);
+                if (self instanceof Player pl) {
+                    populateWorld((byte) worldId, false);
+                }
+            }
+        }
+    }
     public void exitWorldServer(){
         if (isEligableForExit()){
+//            List<LivingEntity> lev = self.level().getNearbyEntities(LivingEntity.class, HURT_BY_TARGETING, self, self.getBoundingBox().inflate(50));
+//            if (!lev.isEmpty()) {
+//                for (LivingEntity target : lev) {
+//                    if (lev instanceof Player || lev instanceof KingCrimsonCloneEntity) {
+//                        if (PowerTypes.getPlaneOfExisting(target) == PowerTypes.getPlaneOfExisting(self)) {
+//                            PowerTypes.setPlaneOfExisting(target, (byte) 0);
+//                        }
+//
+//                    }
+//                }
+//            }
             PowerTypes.setPlaneOfExisting(self,(byte)0);
         }
     }
