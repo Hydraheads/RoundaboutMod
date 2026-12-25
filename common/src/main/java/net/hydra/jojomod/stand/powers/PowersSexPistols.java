@@ -17,6 +17,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -67,6 +68,32 @@ public class PowersSexPistols extends NewDashPreset {
         }
     }
 
+    // prevents running out of bullets in case the projectiles gets destroyed
+    // or fail to give the bullet back
+    public int bulletsRegenTicks = -1;
+
+    public int getMaxRegenTicks() {
+        return 160;
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        tag.putInt("sexBulletsLeft", bulletsLeft);
+        tag.putInt("bulletRegenTicks", bulletsRegenTicks);
+
+        super.addAdditionalSaveData(tag);
+    }
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        if (tag.contains("sexBulletsLeft")) {
+            bulletsLeft = tag.getInt("sexBulletsLeft");
+        }
+        if (tag.contains("bulletRegenTicks")) {
+            bulletsRegenTicks = tag.getInt("bulletRegenTicks");
+        }
+
+        super.readAdditionalSaveData(tag);
+    }
 
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
@@ -102,9 +129,7 @@ public class PowersSexPistols extends NewDashPreset {
 
 
     public boolean tryPower(int move, boolean forced) {
-        if (move == CLIENT_SYNC_REMOVE_TARGET) {
-            sexPistolsTarget = null;
-        }
+        if (move == CLIENT_SYNC_REMOVE_TARGET) { sexPistolsTarget = null; }
 
         return super.tryPower(move, forced);
     }
@@ -228,18 +253,22 @@ public class PowersSexPistols extends NewDashPreset {
     }
 
 
+    public int bulletsLeft = 6;
+
     // se bullet piloting system:
     public int getSexBulletsCharged() {
-        return 1; // TODO: make the charge skill, which will return the amount of sex bullets in the projectile.
+        return bulletsLeft == 0 ? 0 : 1;
     }
     // called when a shot is made, TODO: make a system of when a sex bullet is out, since you only have 6
     public void usedBullets() {
-
+        bulletsLeft--;
+        saveDiscAndSync();
     }
 
     // when a projectile hit a wall or entity
     public void sexBulletsBack(int amount) {
-
+        bulletsLeft = 6;
+        saveDiscAndSync();
     }
 
     public void tickPower() {
@@ -251,6 +280,27 @@ public class PowersSexPistols extends NewDashPreset {
 
         if (bullets != null) {
             for (SexBulletCharacter bullet : bullets) { bullet.tick(); }
+        }
+
+        if (bulletsLeft < 6) {
+            if (bulletsRegenTicks == -1) {
+                bulletsRegenTicks = getMaxRegenTicks();
+            }else {
+                bulletsRegenTicks--;
+                if (bulletsRegenTicks == 0) {
+                    bulletsLeft++;
+
+                    if (bulletsLeft >= 6) {
+                        bulletsRegenTicks = -1;
+                    }else {
+                        bulletsRegenTicks = getMaxRegenTicks();
+                    }
+
+                    if (!self.level().isClientSide) {
+                        saveDiscAndSync();
+                    }
+                }
+            }
         }
     }
 

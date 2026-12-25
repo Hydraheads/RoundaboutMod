@@ -21,18 +21,18 @@ public class SexBulletsHudManager {
         int l;
         int k;
         l = scaledHeight - 32 + 3;
-        /*
-        amount = Mth.clamp(amount, 0, max);
+
+        int amount = Mth.clamp(powers.bulletsLeft, 0, 6);
         //int blt2 = 182 - (int) Math.floor(((double) 182 / st) * (sc));
-        int blt2 = (int) Math.floor(((double) 182 / max) * (amount));
-        */
-        int blt2 = 182;
+        int blt2 = (int) Math.floor(((double) 182 / 6) * (amount));
+        if (amount == 6) {
+            blt2 = 182;
+        }
 
         context.blit(StandIcons.JOJO_ICONS_2, x, l, 0, 164, 182, 5);
-        //if (blt2 > 0) {
-
+        if (blt2 > 0) {
             context.blit(StandIcons.JOJO_ICONS_2, x, l, 0, 169, blt2, 5);
-        //}
+        }
 
     }
 }
