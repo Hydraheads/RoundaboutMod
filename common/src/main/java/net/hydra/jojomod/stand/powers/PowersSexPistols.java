@@ -101,6 +101,14 @@ public class PowersSexPistols extends NewDashPreset {
     }
 
 
+    public boolean tryPower(int move, boolean forced) {
+        if (move == CLIENT_SYNC_REMOVE_TARGET) {
+            sexPistolsTarget = null;
+        }
+
+        return super.tryPower(move, forced);
+    }
+
     @Override
     public boolean tryIntPower(int move, boolean forced, int chargeTime){
         if (move == CLIENT_SYNC_ADD_TARGET) {
@@ -108,8 +116,6 @@ public class PowersSexPistols extends NewDashPreset {
             if (target instanceof LivingEntity LE) {
                 sexPistolsTarget = LE;
             }
-        }else if (move == CLIENT_SYNC_REMOVE_TARGET) {
-            sexPistolsTarget = null;
         }
 
         return super.tryIntPower(move,forced,chargeTime);
@@ -203,7 +209,6 @@ public class PowersSexPistols extends NewDashPreset {
             //this.self.playSound(ModSounds.SEX_PISTOLS_DESELECT_EVENT, 0.6F, 0.8F);
             this.self.playSound(ModSounds.JUSTICE_SELECT_EVENT, 0.6F, 0.8F);
         }
-
 
     }
 
