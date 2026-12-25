@@ -18,6 +18,7 @@ import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
+import net.hydra.jojomod.util.InflationUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
@@ -60,13 +61,72 @@ public class Powers200Balloons extends NewDashPreset {
             case SKILL_3_NORMAL-> {
                 dash();
             }
+
+            case SKILL_4_NORMAL -> {
+                if(!onCooldown(PowerIndex.SKILL_4_SNEAK))
+                this.tryPowerPacket(PowerIndex.POWER_4);
+                this.setCooldown(PowerIndex.SKILL_4, 10);
+            }
+
+            case SKILL_4_CROUCH -> {
+                if(!onCooldown(PowerIndex.SKILL_4_SNEAK)) {
+                    this.tryPowerPacket(PowerIndex.POWER_4_SNEAK);
+                    this.setCooldown(PowerIndex.SKILL_4_SNEAK, 10);
+                }
+            }
         }
     }
 
     @Override
     public boolean setPowerOther(int move, int lastMove) {
 
+        switch (move){
+
+            case PowerIndex.POWER_4 -> {
+                violentPopScan();
+            }
+            case PowerIndex.POWER_4_SNEAK -> {
+                peacefulPopScan();
+            }
+
+        }
         return super.setPowerOther(move,lastMove);
+    }
+
+    private void violentPopScan(){
+            List<LivingEntity> lvent = self.level().getEntitiesOfClass(LivingEntity.class, self.getBoundingBox().inflate(20), (livingEntity) -> {
+                return true;
+            });
+            if(lvent.isEmpty()){
+                return;
+            } else {
+                for (LivingEntity value : lvent) {
+                    if (value.is(self)) {
+                        continue;
+                    }
+                    if (InflationUtil.getBalloonsLevel(value) > 0) {
+                        InflationUtil.popBalloon(value, self);
+                    }
+                }
+            }
+    }
+
+    private void peacefulPopScan(){
+            List<LivingEntity> lvent = self.level().getEntitiesOfClass(LivingEntity.class, self.getBoundingBox().inflate(20), (livingEntity) -> {
+                return true;
+            });
+        if(lvent.isEmpty()){
+            return;
+        } else {
+            for (LivingEntity value : lvent) {
+                if (value.is(self)) {
+                    continue;
+                }
+                if (InflationUtil.getBalloonsLevel(value) > 0) {
+                    InflationUtil.resetBalloon(value);
+                }
+            }
+        }
     }
 
     //TICK FUNCTIONS, LEAVE ONLY THOSE BELOW, PUT THE SINGULAR METHODS ABOVE
@@ -118,6 +178,13 @@ public class Powers200Balloons extends NewDashPreset {
     //ICONS, SKINS AND SUMMON SOUND BETTER REMAIN DOWN HERE
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
+
+        if(isHoldingSneak()){
+            setSkillIcon(context, x, y, 4, StandIcons.KILLER_QUEEN_BOMB_DEFUSE, PowerIndex.SKILL_4_SNEAK);
+        } else {
+            setSkillIcon(context, x, y, 4, StandIcons.KILLER_QUEEN_BOMB_DETONATE, PowerIndex.SKILL_4);
+        }
+
         setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
     }
     public List<AbilityIconInstance> drawGUIIcons(GuiGraphics context, float delta, int mouseX, int mouseY, int leftPos, int topPos, byte level, boolean bypass) {
