@@ -16,6 +16,7 @@ import net.hydra.jojomod.entity.visages.CloneEntity;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.FirearmItem;
+import net.hydra.jojomod.item.IronBallCrossbowItem;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersD4C;
@@ -54,6 +55,7 @@ import net.minecraft.world.entity.monster.*;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -73,14 +75,18 @@ import org.spongepowered.asm.mixin.Unique;
 
 import javax.annotation.Nullable;
 import java.util.*;
+import java.util.function.Predicate;
 
 public class D4CCloneEntity extends CloneEntity implements ContainerListener,HasCustomInventoryScreen,
-RangedAttackMob{
+RangedAttackMob, CrossbowAttackMob{
     @Unique
     private static final EntityDataAccessor<Boolean> SAFE_COPY = SynchedEntityData.defineId(D4CCloneEntity.class,
             EntityDataSerializers.BOOLEAN);
     private D4CRangedBowAttackGoal<D4CCloneEntity> bowGoal;
     private D4CMeleeAttackGoal meleeGoal;
+    private D4CRangedCrossbowAttackGoal crossbowGoal;
+    private static final EntityDataAccessor<Boolean> IS_CHARGING_CROSSBOW =
+            SynchedEntityData.defineId(D4CCloneEntity.class, EntityDataSerializers.BOOLEAN);;
     public int timer = 0;
     public D4CCloneEntity(EntityType<? extends PathfinderMob> $$0, Level $$1) {
         super($$0, $$1);
@@ -160,16 +166,24 @@ RangedAttackMob{
     public boolean establishedGoal = false;
     public void reassessWeaponGoal() {
         if (this.level() != null && !this.level().isClientSide) {
-            if (!establishedGoal){
+            if (bowGoal == null){
                 bowGoal = new D4CRangedBowAttackGoal(this, (double)1.0F, 20, 15.0F);
-                meleeGoal = new D4CMeleeAttackGoal(this, 1.0D, false);
-                establishedGoal = true;
             }
-            this.goalSelector.removeGoal(this.meleeGoal);
-            this.goalSelector.removeGoal(this.bowGoal);
+            if (meleeGoal == null){
+                meleeGoal = new D4CMeleeAttackGoal(this, 1.0D, false);
+            }
+            if (crossbowGoal == null){
+                crossbowGoal = new D4CRangedCrossbowAttackGoal(this, (double)1.0F, 8.0F);
+            }
+            removeGoalsOfClass(this.goalSelector, MeleeAttackGoal.class);
+            removeGoalsOfClass(this.goalSelector, D4CMeleeAttackGoal.class);
+            removeGoalsOfClass(this.goalSelector, D4CRangedBowAttackGoal.class);
+            removeGoalsOfClass(this.goalSelector, D4CRangedCrossbowAttackGoal.class);
             ItemStack itemStack = this.getItemInHand(InteractionHand.MAIN_HAND);
 
-            if (itemStack.getItem() instanceof BowItem) {
+            if (itemStack.getItem() instanceof CrossbowItem) {
+                this.goalSelector.addGoal(4, this.crossbowGoal);
+            } else if (itemStack.getItem() instanceof BowItem) {
                 int i = 40;
 
                 this.bowGoal.setMinAttackInterval(i);
@@ -179,6 +193,11 @@ RangedAttackMob{
             }
 
         }
+    }
+    public static void removeGoalsOfClass(GoalSelector selector, Class<? extends Goal> goalClass) {
+        selector.getAvailableGoals().removeIf(
+                wrappedGoal -> goalClass.isInstance(wrappedGoal.getGoal())
+        );
     }
     public void addBehaviourGoals() {
         this.targetSelector.addGoal(4, new HurtByTargetGoal(this) {
@@ -2778,6 +2797,7 @@ RangedAttackMob{
             this.entityData.define(DATA_ID_FLAGS, (byte)0);
             this.entityData.define(SAFE_COPY, false);
             this.entityData.define(SPAWNED, false);
+            this.entityData.define(IS_CHARGING_CROSSBOW, false);
         }
     }
     public boolean getSafeCopy(){
@@ -2884,7 +2904,31 @@ RangedAttackMob{
     }
 
     @Override
+    public ItemStack getProjectile(ItemStack $$0) {
+        if ($$0.getItem() instanceof ProjectileWeaponItem) {
+            Predicate<ItemStack> $$1 = ((ProjectileWeaponItem)$$0.getItem()).getSupportedHeldProjectiles();
+            ItemStack $$2 = ProjectileWeaponItem.getHeldProjectile(this, $$1);
+            return $$2.isEmpty() ? new ItemStack(Items.ARROW) : $$2;
+        } else {
+            return ItemStack.EMPTY;
+        }
+    }
+    @Override
     public void performRangedAttack(LivingEntity livingEntity, float f) {
+        if (getItemBySlot(EquipmentSlot.MAINHAND).getItem() instanceof CrossbowItem){
+            if (getItemBySlot(EquipmentSlot.MAINHAND).getItem() instanceof IronBallCrossbowItem){
+                IronBallCrossbowItem.performShooting(this.level(), this, InteractionHand.MAIN_HAND,
+                        getItemBySlot(EquipmentSlot.MAINHAND), 1.6f,
+                        13);
+            } else {
+                CrossbowItem.performShooting(this.level(), this, InteractionHand.MAIN_HAND,
+                        getItemBySlot(EquipmentSlot.MAINHAND), 1.6f,
+                        13);
+            }
+
+            this.onCrossbowAttackPerformed();
+            return;
+        }
         Direction gravityDirection = GravityAPI.getGravityDirection(livingEntity);
         ItemStack $$2 = this.getProjectile(this.getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, Items.BOW)));
         AbstractArrow $$3 = this.getArrow($$2, f);
@@ -2898,5 +2942,27 @@ RangedAttackMob{
     }
     protected AbstractArrow getArrow(ItemStack itemStack, float f) {
         return ProjectileUtil.getMobArrow(this, itemStack, f);
+    }
+
+    public boolean canFireProjectileWeapon(ProjectileWeaponItem $$0) {
+        return $$0 instanceof CrossbowItem;
+    }
+
+    public boolean isChargingCrossbow() {
+        return (Boolean)this.entityData.get(IS_CHARGING_CROSSBOW);
+    }
+    @Override
+    public void setChargingCrossbow(boolean b) {
+        this.entityData.set(IS_CHARGING_CROSSBOW, b);
+    }
+
+    @Override
+    public void shootCrossbowProjectile(LivingEntity livingEntity, ItemStack itemStack, Projectile projectile, float v) {
+        this.shootCrossbowProjectile(this, livingEntity, projectile, v, 1.6F);
+    }
+
+    @Override
+    public void onCrossbowAttackPerformed() {
+        this.noActionTime = 0;
     }
 }
