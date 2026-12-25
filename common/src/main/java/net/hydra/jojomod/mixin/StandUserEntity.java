@@ -1676,6 +1676,9 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     @Unique
     public int roundabout$zappedTicks = -1;
 
+    @Unique
+    private float floatingStartY = 0;
+
     @Inject(method = "tick", at = @At(value = "HEAD"))
     public void roundabout$tick(CallbackInfo ci) {
 
@@ -1764,6 +1767,26 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                     this.roundabout$setGrabberSabbath(0);
                     roundabout$setDazed((byte)0);
                 }
+            }
+        }
+        if(!this.roundabout$getBalloonFloating()){
+            floatingStartY = (float) rdbt$this().getY();
+        }
+
+        float maxFloatingHeight = floatingStartY + 8;
+        if(this.roundabout$getBalloonFloating()){
+            if(InflationUtil.getBalloonsLevel(rdbt$this()) > 0) {
+                if (this.getY() < maxFloatingHeight) {
+                    if (InflationUtil.getBalloonsLevel(rdbt$this()) < 4) {
+                        setDeltaMovement(rdbt$this().getDeltaMovement().x, rdbt$this().getDeltaMovement().y + 0.02F, rdbt$this().getDeltaMovement().z);
+                    } else if (InflationUtil.getBalloonsLevel(rdbt$this()) >= 4 && InflationUtil.getBalloonsLevel(rdbt$this()) != 0) {
+                        setDeltaMovement(rdbt$this().getDeltaMovement().x, 0.015F * ((float) InflationUtil.getBalloonsLevel(rdbt$this()) / 2.5f), rdbt$this().getDeltaMovement().z);
+                    }
+                } else {
+                    setDeltaMovement(rdbt$this().getDeltaMovement().x, 0, rdbt$this().getDeltaMovement().z);
+                }
+            } else {
+                setDeltaMovement(rdbt$this().getDeltaMovement().x, -0.09, rdbt$this().getDeltaMovement().z);
             }
         }
         // if (StandID > -1) {
@@ -5597,7 +5620,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             return;
         }
 
-        if (this.roundabout$leapTicks > -1 || roundabout$isBubbleEncased()) {
+        if (this.roundabout$leapTicks > -1 || roundabout$isBubbleEncased() || roundabout$getBalloonFloating()) {
             cir.setReturnValue(0);
             return;
         }
