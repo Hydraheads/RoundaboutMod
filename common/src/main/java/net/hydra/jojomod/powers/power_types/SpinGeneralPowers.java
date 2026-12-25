@@ -2494,8 +2494,10 @@ public class SpinGeneralPowers extends GeneralPowers {
         else {
             buttonType = specialKey.getString().length() > 1 ? 1 : 0;
             int textX = slotX + squareWidth / 2 + ConfigManager.getClientConfig().abilityKeybindIconHudX;
-            context.drawCenteredString(renderer, specialKey, textX, ConfigManager.getClientConfig().abilityKeybindIconHudY + 8, 0x000000);
-            context.drawCenteredString(renderer, specialKey, textX, ConfigManager.getClientConfig().abilityKeybindIconHudY + 7, 0xFFFFFF);
+            int textY = slotY + ConfigManager.getClientConfig().abilityKeybindIconHudY;
+
+            context.drawCenteredString(renderer, specialKey, textX, textY + 4, 0x000000);
+            context.drawCenteredString(renderer, specialKey, textX, textY + 3, 0xFFFFFF);
         }
 
         if (buttonType != -1) {
@@ -2511,7 +2513,7 @@ public class SpinGeneralPowers extends GeneralPowers {
                 context.setColor(1.0F, 1.0F, 1.0F, 1.0F);
                 context.blit(StandIcons.KEY_BUTTON,
                         slotX + ConfigManager.getClientConfig().abilityKeybindIconHudX,
-                        slotY + 17,
+                        slotY + ConfigManager.getClientConfig().abilityKeybindIconHudY,
                         offsetX, 16 * extra, 23, 16, keyBindsSheetCanvas, keyBindsSheetCanvas);
             }
         }

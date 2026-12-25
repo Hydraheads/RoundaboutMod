@@ -1656,6 +1656,11 @@ public class PowersKillerQueen extends NewPunchingStand {
             if (entity != null) {
                 if (entity instanceof LivingEntity LE) {
                     addEXP(1, LE);
+
+                    if (((StandUser)LE).roundabout$hasAStand() && !hasHandsOut() && LE instanceof Mob M) {
+                        M.setLastHurtByMob(self);
+                        if (self instanceof Player P) { M.setLastHurtByPlayer(P); }
+                    }
                 }
 
                 this.bombEntity = entity;
@@ -1666,9 +1671,7 @@ public class PowersKillerQueen extends NewPunchingStand {
 
                 if (this.self instanceof Player pl) {
                     S2CPacketUtil.sendIntPowerDataPacket(pl, PowersKillerQueen.ENTITY_BOMB, entID);
-
                     S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), MOB_PLANT);
-
                 }
             }
             if (this.getSelf() instanceof Player) {

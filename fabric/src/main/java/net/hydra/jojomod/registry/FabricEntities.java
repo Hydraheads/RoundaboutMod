@@ -692,6 +692,14 @@ public class FabricEntities {
                                sized(0.75F, 2.05f).clientTrackingRange(14).build(Roundabout.MOD_ID+":planet_waves_cosmic")
                 );
 
+    public static final EntityType<TwoHundredBalloonsEntity> TWO_HUNDRED_BALLOONS =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "two_hundred_balloons"),
+                    EntityType.Builder.of(TwoHundredBalloonsEntity::new, MobCategory.MISC).
+                            sized(0.85F, 2.05f).clientTrackingRange(14).build(Roundabout.MOD_ID+":two_hundred_balloons")
+            );
+
     public static final EntityType<ManhattanTransferEntity> MANHATTAN_TRANSFER =
             Registry.register(
                     BuiltInRegistries.ENTITY_TYPE,
@@ -1108,18 +1116,18 @@ public class FabricEntities {
                         EntityType.Builder.<RoundaboutBulletEntity>of(RoundaboutBulletEntity::new, MobCategory.MISC).
                                 sized(0.25f, 0.25f).clientTrackingRange(16).build(Roundabout.MOD_ID+":roundabout_bullet_entity")
                 );
-        public static final EntityType<BadCompanyBulletEntity> BAD_COMPANY_BULLET_ENTITY =
+        public static final EntityType<BCBulletEntity> BAD_COMPANY_BULLET_ENTITY =
                 Registry.register(
                         BuiltInRegistries.ENTITY_TYPE,
                         new ResourceLocation(Roundabout.MOD_ID, "bad_company_bullet_entity"),
-                        EntityType.Builder.<BadCompanyBulletEntity>of(BadCompanyBulletEntity::new, MobCategory.MISC).
+                        EntityType.Builder.<BCBulletEntity>of(BCBulletEntity::new, MobCategory.MISC).
                                 sized(0.25f, 0.25f).clientTrackingRange(16).build(Roundabout.MOD_ID+":bad_company_bullet_entity")
                 );
-    public static final EntityType<BadCompanyTankMisselEntity> BAD_COMPANY_TANK_MISSEL_ENTITY =
+    public static final EntityType<BCMissileEntity> BAD_COMPANY_TANK_MISSEL_ENTITY =
             Registry.register(
                     BuiltInRegistries.ENTITY_TYPE,
                     new ResourceLocation(Roundabout.MOD_ID, "bad_company_tank_missel"),
-                    EntityType.Builder.<BadCompanyTankMisselEntity>of(BadCompanyTankMisselEntity::new, MobCategory.MISC).
+                    EntityType.Builder.<BCMissileEntity>of(BCMissileEntity::new, MobCategory.MISC).
                             sized(0.5f, 0.5f).clientTrackingRange(10).build(Roundabout.MOD_ID+":bad_company_tank_missel")
             );
 
@@ -1767,6 +1775,7 @@ public class FabricEntities {
                 ModEntities.PLANET_WAVES_COSMIC = PLANET_WAVES_COSMIC;
                 ModEntities.PLANET_WAVES_COCONUT = PLANET_WAVES_COCONUT;
                 ModEntities.PLANET_WAVES_EXILED = PLANET_WAVES_EXILED;
+                ModEntities.TWO_HUNDRED_BALLOONS = TWO_HUNDRED_BALLOONS;
                 ModEntities.MANHATTAN_TRANSFER = MANHATTAN_TRANSFER;
                 ModEntities.POLLINATION_TRANSFER = POLLINATION_TRANSFER;
                 ModEntities.BLAZE_TRANSFER = BLAZE_TRANSFER;
@@ -2072,6 +2081,7 @@ public class FabricEntities {
                 FabricDefaultAttributeRegistry.register(PLANET_WAVES_COSMIC, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(PLANET_WAVES_COCONUT, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(PLANET_WAVES_EXILED, StandEntity.createStandAttributes());
+                FabricDefaultAttributeRegistry.register(TWO_HUNDRED_BALLOONS, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(MANHATTAN_TRANSFER, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(POLLINATION_TRANSFER, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(BLAZE_TRANSFER, StandEntity.createStandAttributes());

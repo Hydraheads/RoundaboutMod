@@ -1,0 +1,249 @@
+package net.hydra.jojomod.stand.powers;
+
+import com.google.common.collect.Lists;
+import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.client.hud.SexBulletsHudManager;
+import net.hydra.jojomod.entity.ModEntities;
+import net.hydra.jojomod.entity.corpses.FallenMob;
+import net.hydra.jojomod.entity.projectile.RoadRollerEntity;
+import net.hydra.jojomod.entity.stand.CinderellaEntity;
+import net.hydra.jojomod.entity.stand.StandEntity;
+import net.hydra.jojomod.entity.stand.TwoHundredBalloonsEntity;
+import net.hydra.jojomod.event.AbilityIconInstance;
+import net.hydra.jojomod.event.index.PowerIndex;
+import net.hydra.jojomod.event.index.PowerTypes;
+import net.hydra.jojomod.event.index.SoundIndex;
+import net.hydra.jojomod.event.powers.StandPowers;
+import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.sound.ModSounds;
+import net.hydra.jojomod.stand.powers.elements.PowerContext;
+import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
+import net.hydra.jojomod.util.InflationUtil;
+import net.hydra.jojomod.util.MainUtil;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+
+import java.util.HashSet;
+import java.util.List;
+
+public class Powers200Balloons extends NewDashPreset {
+
+    public Powers200Balloons(LivingEntity self) {
+        super(self);
+    }
+    @Override
+    public StandPowers generateStandPowers(LivingEntity entity) {
+        return new Powers200Balloons(entity);
+    }
+    @Override
+    public StandEntity getNewStandEntity(){
+        return ModEntities.TWO_HUNDRED_BALLOONS.create(this.getSelf().level());
+    }
+    @Override
+    public void onStandSummon(boolean desummon) {
+        super.onStandSummon(desummon);
+    }
+
+    @Override
+    public List<Byte> getPosList(){
+        return humanoidPosList();
+    }
+
+    @Override
+    public void powerActivate(PowerContext context) {
+        switch (context)
+        {
+            case SKILL_3_NORMAL-> {
+                dash();
+            }
+
+            case SKILL_4_NORMAL -> {
+                if(!onCooldown(PowerIndex.SKILL_4_SNEAK))
+                this.tryPowerPacket(PowerIndex.POWER_4);
+                this.setCooldown(PowerIndex.SKILL_4, 10);
+            }
+
+            case SKILL_4_CROUCH -> {
+                if(!onCooldown(PowerIndex.SKILL_4_SNEAK)) {
+                    this.tryPowerPacket(PowerIndex.POWER_4_SNEAK);
+                    this.setCooldown(PowerIndex.SKILL_4_SNEAK, 10);
+                }
+            }
+        }
+    }
+
+    @Override
+    public boolean setPowerOther(int move, int lastMove) {
+
+        switch (move){
+
+            case PowerIndex.POWER_4 -> {
+                violentPopScan();
+            }
+            case PowerIndex.POWER_4_SNEAK -> {
+                peacefulPopScan();
+            }
+
+        }
+        return super.setPowerOther(move,lastMove);
+    }
+
+    private void violentPopScan(){
+            List<LivingEntity> lvent = self.level().getEntitiesOfClass(LivingEntity.class, self.getBoundingBox().inflate(20), (livingEntity) -> {
+                return true;
+            });
+            if(lvent.isEmpty()){
+                return;
+            } else {
+                for (LivingEntity value : lvent) {
+                    if (value.is(self)) {
+                        continue;
+                    }
+                    if (InflationUtil.getBalloonsLevel(value) > 0) {
+                        InflationUtil.popBalloon(value, self);
+                    }
+                }
+            }
+    }
+
+    private void peacefulPopScan(){
+            List<LivingEntity> lvent = self.level().getEntitiesOfClass(LivingEntity.class, self.getBoundingBox().inflate(20), (livingEntity) -> {
+                return true;
+            });
+        if(lvent.isEmpty()){
+            return;
+        } else {
+            for (LivingEntity value : lvent) {
+                if (value.is(self)) {
+                    continue;
+                }
+                if (InflationUtil.getBalloonsLevel(value) > 0) {
+                    InflationUtil.resetBalloon(value);
+                }
+            }
+        }
+    }
+
+    //TICK FUNCTIONS, LEAVE ONLY THOSE BELOW, PUT THE SINGULAR METHODS ABOVE
+    @Override
+    public void tickMobAI(LivingEntity attackTarget){
+        if(attackPassiveProgress < 10 && ((StandUser)self).roundabout$getActive()){
+            attackPassiveProgress++;
+        } else if (!((StandUser)self).roundabout$getActive()) {
+            attackPassiveProgress = 0;
+        }
+    }
+
+    public void tickPower() {
+        super.tickPower();
+        if(attackPassiveProgress < 10 && ((StandUser)self).roundabout$getActive()){
+            attackPassiveProgress++;
+        } else if (!((StandUser)self).roundabout$getActive()) {
+            attackPassiveProgress = 0;
+        }
+    }
+
+    public int attackPassiveProgress = 0;
+    public void resetAttackPassiveBar(){
+        attackPassiveProgress = 0;
+    }
+
+    //ATTACK HUD
+    @Override
+    public void renderAttackHud(GuiGraphics context, Player playerEntity,
+                                int scaledWidth, int scaledHeight, int ticks, int vehicleHeartCount,
+                                float flashAlpha, float otherFlashAlpha) {
+        boolean standOn = PowerTypes.hasStandActive(playerEntity);
+        int j = scaledHeight / 2 - 7 - 4;
+        int k = scaledWidth / 2 - 8;
+        byte active = this.getActivePower();
+        int rangeJ = j + 3;
+
+        if(((StandUser)playerEntity).roundabout$isSealed() || !(((StandUser)playerEntity).roundabout$getActive())){
+            return;
+        }
+
+        if(attackPassiveProgress < 10) {
+            context.blit(StandIcons.JOJO_ICONS_3, k + 3, rangeJ + 22, 185, 21, 10, 4);
+            context.blit(StandIcons.JOJO_ICONS_3, k + 3, rangeJ + 22, 185, 26, attackPassiveProgress, 4);
+        }
+        super.renderAttackHud(context, playerEntity, scaledWidth, scaledHeight, ticks, vehicleHeartCount, flashAlpha, otherFlashAlpha);
+    }
+
+    //ICONS, SKINS AND SUMMON SOUND BETTER REMAIN DOWN HERE
+    @Override
+    public void renderIcons(GuiGraphics context, int x, int y) {
+
+        if(isHoldingSneak()){
+            setSkillIcon(context, x, y, 4, StandIcons.KILLER_QUEEN_BOMB_DEFUSE, PowerIndex.SKILL_4_SNEAK);
+        } else {
+            setSkillIcon(context, x, y, 4, StandIcons.KILLER_QUEEN_BOMB_DETONATE, PowerIndex.SKILL_4);
+        }
+
+        setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
+    }
+    public List<AbilityIconInstance> drawGUIIcons(GuiGraphics context, float delta, int mouseX, int mouseY, int leftPos, int topPos, byte level, boolean bypass) {
+        List<AbilityIconInstance> $$1 = Lists.newArrayList();
+        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 20, topPos + 118, 0, "ability.roundabout.dodge",
+                "instruction.roundabout.press_skill", StandIcons.DODGE,3,level,bypass));
+        return $$1;
+    }
+
+
+    @Override
+    public List<Byte> getSkinList() {
+        List<Byte> $$1 = Lists.newArrayList();
+        $$1.add(TwoHundredBalloonsEntity.MANGA);
+        $$1.add(TwoHundredBalloonsEntity.WHITE);
+        $$1.add(TwoHundredBalloonsEntity.CHERRY);
+        $$1.add(TwoHundredBalloonsEntity.TOMATO);
+        $$1.add(TwoHundredBalloonsEntity.NOON);
+        return $$1;
+    }
+    @Override
+    public Component getSkinName(byte skinId) {
+        return getSkinNameT(skinId);
+    }
+    public static Component getSkinNameT(byte skinId){
+        if (skinId == TwoHundredBalloonsEntity.MANGA) {
+            return Component.translatable("skins.roundabout.two_hundred_balloons.manga");
+        } if (skinId == TwoHundredBalloonsEntity.WHITE) {
+            return Component.translatable("skins.roundabout.two_hundred_balloons.white");
+        } if (skinId == TwoHundredBalloonsEntity.CHERRY) {
+            return Component.translatable("skins.roundabout.two_hundred_balloons.cherry");
+        } if (skinId == TwoHundredBalloonsEntity.TOMATO) {
+            return Component.translatable("skins.roundabout.two_hundred_balloons.tomato");
+        } if (skinId == TwoHundredBalloonsEntity.NOON) {
+            return Component.translatable("skins.roundabout.two_hundred_balloons.noon");
+        }
+        return Component.translatable("skins.roundabout.two_hundred_balloons.manga");
+    }
+
+
+    @Override
+    protected Byte getSummonSound() {
+        return SoundIndex.SUMMON_SOUND;
+    }
+    public SoundEvent getSoundFromByte(byte soundChoice){
+        byte bt = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+        if (soundChoice == SoundIndex.SUMMON_SOUND) {
+            return ModSounds.TIME_ERASE_FULL_EVENT;
+        }
+        return super.getSoundFromByte(soundChoice);
+    }
+
+
+    //REMOVE WHEN THE STAND IS DONE
+    @Override
+    public boolean isWip() {return true;}
+    @Override
+    public Component ifWipListDevStatus() {return Component.translatable(  "roundabout.dev_status.active").withStyle(ChatFormatting.LIGHT_PURPLE);}
+    @Override
+    public Component ifWipListDev() {return Component.literal(  "14Kacper").withStyle(ChatFormatting.DARK_PURPLE);}
+}
+

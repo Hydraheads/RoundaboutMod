@@ -82,7 +82,7 @@ public class InflationUtil {
                 if (getBalloonsLevel(entity) >= 10){
                     MainUtil.makeBleed(entity, 1, 300, self);
                     MainUtil.makeMobBleed(entity);
-                } else if (getBalloonsLevel(entity) > 7){
+                } else if (getBalloonsLevel(entity) >= 7){
                     MainUtil.makeBleed(entity, 1, 200, self);
                     MainUtil.makeMobBleed(entity);
                 } else if (getBalloonsLevel(entity) > 4){
@@ -104,11 +104,11 @@ public class InflationUtil {
         if(entity instanceof Player P && (P.isSpectator() || P.isCreative()) || !MainUtil.isActuallyALivingEntityNoCap(entity)) {
             return;
         }
-
         if (entity instanceof LivingEntity LE){
                 StandUser su = ((StandUser) LE);
                 int heat = su.roundabout$getBalloonLevel();
                 heat = Mth.clamp(heat + amt, 0, 110);
+                su.roundabout$setBalloonLevel(heat);
         }
 
     }

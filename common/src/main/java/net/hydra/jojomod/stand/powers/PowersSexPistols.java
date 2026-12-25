@@ -193,6 +193,15 @@ public class PowersSexPistols extends NewDashPreset {
         }
     }
 
+    // se bullet piloting system:
+    public int getSexBulletsCharged() {
+        return 1; // TODO: make the charge skill, which will return the amount of sex bullets in the projectile.
+    }
+    // called when a shot is made, TODO: make a system of when a sex bullet is out, since you only have 6
+    public void usedBullets() {
+
+    }
+
     public void tickPower() {
         super.tickPower();
 

@@ -68,6 +68,7 @@ public class ModEntityRendererClient {
     public static final ModelLayerLocation PLANET_WAVES_COSMIC_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "planet_waves_cosmic"), "main");
     public static final ModelLayerLocation PLANET_WAVES_COCONUT_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "planet_waves_coconut"), "main");
     public static final ModelLayerLocation PLANET_WAVES_EXILED_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "planet_waves_exiled"), "main");
+    public static final ModelLayerLocation TWO_HUNDRED_BALLOONS_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "two_hundred_balloons"), "main");
     public static final ModelLayerLocation MANHATTAN_TRANSFER_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "manhattan_transfer"), "main");
     public static final ModelLayerLocation POLLINATION_TRANSFER_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "pollination_transfer"), "main");
     public static final ModelLayerLocation BLAZE_TRANSFER_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "blaze_transfer"), "main");

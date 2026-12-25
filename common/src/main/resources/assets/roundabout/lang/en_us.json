@@ -159,7 +159,16 @@
   "item.roundabout.wrecking_ball": "Wrecking Ball",
 
   "item.roundabout.corpse_part": "Corpse Part",
+  "item.roundabout.heart.desc": "Heart",
+  "item.roundabout.left_arm.desc": "Left Arm",
+  "item.roundabout.right_arm.desc": "Right Arm",
   "item.roundabout.right_eye.desc": "Right Eye",
+  "item.roundabout.left_eye.desc": "Left Eye",
+  "item.roundabout.legs.desc": "Legs",
+  "item.roundabout.torso.desc": "Torso",
+  "item.roundabout.spine.desc": "Spine",
+  "item.roundabout.ears.desc": "Ears",
+  "item.roundabout.head.desc": "Head",
 
   "item.roundabout.zombie_horse_thread": "Zombie Horse's Thread",
   "item.roundabout.zombie_horse_mural_item": "Zombie Horse Mural",
@@ -264,6 +273,9 @@
   "item.roundabout.max_planet_waves_disc": "Stand Disc+",
   "item.roundabout.planet_waves_disc.desc": "Planet Waves",
   "item.roundabout.max_planet_waves_disc.desc": "Planet Waves",
+  "item.roundabout.two_hundred_balloons_disc": "Stand Disc",
+  "item.roundabout.max_two_hundred_balloons_disc": "Stand Disc+",
+  "item.roundabout.two_hundred_balloons_disc.desc": "200 Balloons",
   "item.roundabout.soft_and_wet_disc.desc": "Soft And Wet",
   "item.roundabout.killer_queen_disc.desc": "Killer Queen",
   "item.roundabout.magicians_red_disc.desc": "Magician's Red",
@@ -777,6 +789,7 @@
   "entity.roundabout.planet_waves_coconut": "Coconut Waves",
   "entity.roundabout.planet_waves_exiled": "Exiled Wave",
   "entity.roundabout.purple_haze": "Purple Haze",
+  "entity.roundabout.two_hundred_balloons": "200 Balloons",
   "entity.roundabout.manhattan_transfer": "Manhattan Transfer",
   "entity.roundabout.pollination_transfer": "Pollination Transfer",
   "entity.roundabout.blaze_transfer": "Blaze Transfer",
@@ -2846,6 +2859,9 @@
   "ability.roundabout.eye_manipulation.locked": "???",
   "ability.roundabout.eye_manipulation.locked.desc": "As you practice your newfound body manipulation skills, you wonder what would happen if you manipulate your eye fluids. (powers moveset)",
 
+  "ability.roundabout.hallowed_passive": "Ordained",
+  "ability.roundabout.hallowed_passive.desc": "Various Corpse Parts grant various abilities. It is your duty to seek them and out collect the entire set. You can click on an ability icon to extract the Corpse Part",
+
 
   "ability.roundabout.gd_punch_left": "Main Arm Launch",
   "ability.roundabout.gd_punch_left.desc": "Separate your main hand from your body, throwing it out to attack or mine with the item in your main hand! Use again to control its movement.",
@@ -3208,6 +3224,7 @@
   "ability.roundabout.locked": "???",
   "ability.roundabout.locked.ctrl": "Locked",
   "ability.roundabout.locked.desc": "Unlock at Development Stage %1$s",
+  "ability.roundabout.hallowed_locked.desc": "Unlock by obtaining the %s",
 
   "leveling.roundabout.fate_development_point": "1 Point!",
   "leveling.roundabout.fate_development_points": "%s Points!",
@@ -3795,6 +3812,12 @@
   "skins.roundabout.catch_the_rainbow.umvuthi_off": "Sun Bird",
   "skins.roundabout.catch_the_rainbow.knight": "Knight",
 
+  "skins.roundabout.two_hundred_balloons.manga": "Part 9",
+  "skins.roundabout.two_hundred_balloons.white": "White",
+  "skins.roundabout.two_hundred_balloons.cherry": "Cherry",
+  "skins.roundabout.two_hundred_balloons.tomato": "Tomato",
+  "skins.roundabout.two_hundred_balloons.noon": "Orange",
+
   "skins.roundabout.manhattan_transfer.manhattan_part_6": "Part 6",
   "skins.roundabout.manhattan_transfer.manhattan_manga_part_6": "Manga",
   "skins.roundabout.manhattan_transfer.manhattan_aerosmith": "Aerosmith",
@@ -3981,8 +4004,10 @@
   "stand.bad_company.not_enought_space.soldier": "You don't have enough soldiers left for that troop!",
   "stand.bad_company.total_troops.soldier": "%1$s/%2$s active Soldiers.",
   "stand.bad_company.total_troops.tank": "%1$s/%2$s active Tanks.",
+  "stand.bad_company.total_troops.plane": "%1$s/%2$s active Helicopters.",
   "stand.bad_company.soldier_limit": "You already have released all your Soldiers!",
   "stand.bad_company.tank_limit": "You already have released all your Tanks!",
+  "stand.bad_company.plane_limit": "You already have released all your Helicopters!",
   "stand.bad_company.troop_limit": "You have reached army maximum size!",
   "text.roundabout.bc_troop_select_0": "Infantrymen",
   "text.roundabout.bc_troop_select_1": "Helicopter",
