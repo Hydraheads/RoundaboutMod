@@ -284,6 +284,11 @@ public abstract class InputEvents implements IInputEvents {
                 }
             }
 
+            if(powers instanceof Powers200Balloons PTB){
+                C2SPacketUtil.trySingleBytePacket(PacketDataIndex.RESET_PASSIVE_200BALLOONS_BAR);
+                PTB.resetAttackPassiveBar();
+            }
+
             // Silver Chariot's arm should render over the player and functions as a sword.
             /*
             if (powers instanceof PowersSilverChariot PSC) {

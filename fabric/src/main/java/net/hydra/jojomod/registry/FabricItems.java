@@ -933,6 +933,8 @@ public class FabricItems {
                         entries.accept(KOSAKU_MASK);
                         entries.accept(KIRASAKU_MASK);
                         entries.accept(HAYATO_KAWAJIRI_MASK);
+                        entries.accept(GIORNO_MASK);
+                        entries.accept(GIORNO_BOSS_MASK);
                         entries.accept(POLPO_MASK);
                         entries.accept(MISTA_MASK);
                         entries.accept(ABBACCHIO_MASK);
@@ -991,8 +993,6 @@ public class FabricItems {
                         entries.accept(STAND_DISC_D4C);
                         entries.accept(MAX_STAND_DISC_D4C);
                         entries.accept(STAND_DISC_OZON_BABY);
-                        entries.accept(GIORNO_MASK);
-                        entries.accept(GIORNO_BOSS_MASK);
                         entries.accept(STEEL_BALL);
                         entries.accept(WRECKING_BALL);
                         entries.accept(PAINTING_SPIRAL);

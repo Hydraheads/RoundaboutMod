@@ -38,7 +38,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
-public class BadCompanyBulletEntity extends AbstractArrow implements ITrailedEntity {
+public class BCBulletEntity extends AbstractArrow implements ITrailedEntity {
 
     private final TrailData trailData = new TrailData(16, new Vec3(0, 0.1, 0), 12);
 
@@ -49,16 +49,18 @@ public class BadCompanyBulletEntity extends AbstractArrow implements ITrailedEnt
     public void setInitialPos(Vec3 pos) { initialPos = pos; }
     public void setMaxDistance(float value) { maxDistance = value; }
 
-    public BadCompanyBulletEntity(EntityType<? extends BadCompanyBulletEntity> type, Level level) {
+    public BCBulletEntity(EntityType<? extends BCBulletEntity> type, Level level) {
         super(type, level);
     }
 
-    public BadCompanyBulletEntity(Level level, LivingEntity livingEntity) {
+    public BCBulletEntity(Level level, LivingEntity livingEntity) {
         super(ModEntities.BAD_COMPANY_BULLET_ENTITY, livingEntity, level);
         setNoGravity(true);
     }
-    public BadCompanyBulletEntity(Level $$0, LivingEntity $$1, ItemStack $$2, double p_36862_, double p_36863_, double p_36864_) {
+    public BCBulletEntity(Level $$0, LivingEntity $$1, double p_36862_, double p_36863_, double p_36864_) {
         super(ModEntities.BAD_COMPANY_BULLET_ENTITY, p_36862_, p_36863_, p_36864_, $$0);
+        setOwner($$1);
+        setNoGravity(true);
     }
 
 

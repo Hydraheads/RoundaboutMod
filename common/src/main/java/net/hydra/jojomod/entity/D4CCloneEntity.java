@@ -1,6 +1,7 @@
 package net.hydra.jojomod.entity;
 
 import com.google.common.collect.Lists;
+import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.AccessCropBlock;
 import net.hydra.jojomod.access.IEntityAndData;
 import net.hydra.jojomod.access.IItemEntityAccess;
@@ -15,11 +16,14 @@ import net.hydra.jojomod.entity.visages.CloneEntity;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.FirearmItem;
+import net.hydra.jojomod.item.IronBallCrossbowItem;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersD4C;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
+import net.hydra.jojomod.util.gravity.GravityAPI;
+import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -38,6 +42,7 @@ import net.minecraft.world.*;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
@@ -47,12 +52,12 @@ import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.Creeper;
-import net.minecraft.world.entity.monster.EnderMan;
-import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.*;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.DirectionalPlaceContext;
@@ -71,11 +76,19 @@ import org.spongepowered.asm.mixin.Unique;
 
 import javax.annotation.Nullable;
 import java.util.*;
+import java.util.function.Predicate;
 
-public class D4CCloneEntity extends CloneEntity implements ContainerListener,HasCustomInventoryScreen {
+public class D4CCloneEntity extends CloneEntity implements ContainerListener,HasCustomInventoryScreen,
+RangedAttackMob, CrossbowAttackMob, ShootingEntity{
     @Unique
     private static final EntityDataAccessor<Boolean> SAFE_COPY = SynchedEntityData.defineId(D4CCloneEntity.class,
             EntityDataSerializers.BOOLEAN);
+    private D4CRangedBowAttackGoal<D4CCloneEntity> bowGoal;
+    private D4CMeleeAttackGoal meleeGoal;
+    private D4CRangedCrossbowAttackGoal crossbowGoal;
+    private D4CFirearmAttackGoal firearmGoal;
+    private static final EntityDataAccessor<Boolean> IS_CHARGING_CROSSBOW =
+            SynchedEntityData.defineId(D4CCloneEntity.class, EntityDataSerializers.BOOLEAN);;
     public int timer = 0;
     public D4CCloneEntity(EntityType<? extends PathfinderMob> $$0, Level $$1) {
         super($$0, $$1);
@@ -99,8 +112,7 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         this.goalSelector.addGoal(1, new D4CCloneObeyMasterGoal(this));
         this.goalSelector.addGoal(1, new D4CCloneLookAtMaster(this));
 
-        this.goalSelector.addGoal(4, new D4CMeleeAttackGoal(this, 1.0D, false));
-
+        reassessWeaponGoal();
         this.goalSelector.addGoal(5, new FloatGoal(this));
 
         this.goalSelector.addGoal(6, new FloatGoal(this));
@@ -144,6 +156,56 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
         });
 
         addBehaviourGoals();
+    }
+    @Override
+    public void setItemSlot(EquipmentSlot equipmentSlot, ItemStack itemStack) {
+        super.setItemSlot(equipmentSlot, itemStack);
+        if (!this.level().isClientSide) {
+            this.reassessWeaponGoal();
+        }
+
+    }
+    public boolean establishedGoal = false;
+    public void reassessWeaponGoal() {
+        if (this.level() != null && !this.level().isClientSide) {
+            if (bowGoal == null){
+                bowGoal = new D4CRangedBowAttackGoal(this, (double)1.0F, 20, 15.0F);
+            }
+            if (meleeGoal == null){
+                meleeGoal = new D4CMeleeAttackGoal(this, 1.0D, false);
+            }
+            if (crossbowGoal == null){
+                crossbowGoal = new D4CRangedCrossbowAttackGoal(this, (double)1.0F, 8.0F);
+            }
+            if (firearmGoal == null){
+                firearmGoal = new D4CFirearmAttackGoal(this, (double)1.0F, 8.0F);
+            }
+            removeGoalsOfClass(this.goalSelector, MeleeAttackGoal.class);
+            removeGoalsOfClass(this.goalSelector, D4CMeleeAttackGoal.class);
+            removeGoalsOfClass(this.goalSelector, D4CRangedBowAttackGoal.class);
+            removeGoalsOfClass(this.goalSelector, D4CRangedCrossbowAttackGoal.class);
+            removeGoalsOfClass(this.goalSelector, D4CFirearmAttackGoal.class);
+            ItemStack itemStack = this.getItemInHand(InteractionHand.MAIN_HAND);
+
+            if (itemStack.getItem() instanceof FirearmItem) {
+                this.goalSelector.addGoal(4, this.firearmGoal);
+            } else if (itemStack.getItem() instanceof CrossbowItem) {
+                this.goalSelector.addGoal(4, this.crossbowGoal);
+            } else if (itemStack.getItem() instanceof BowItem) {
+                int i = 40;
+
+                this.bowGoal.setMinAttackInterval(i);
+                this.goalSelector.addGoal(4, this.bowGoal);
+            } else {
+                this.goalSelector.addGoal(4, this.meleeGoal);
+            }
+
+        }
+    }
+    public static void removeGoalsOfClass(GoalSelector selector, Class<? extends Goal> goalClass) {
+        selector.getAvailableGoals().removeIf(
+                wrappedGoal -> goalClass.isInstance(wrappedGoal.getGoal())
+        );
     }
     public void addBehaviourGoals() {
         this.targetSelector.addGoal(4, new HurtByTargetGoal(this) {
@@ -1423,22 +1485,22 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
     public void switchMiningItemIfNeeded(BlockState state){
         if (!getMainHandItem().isCorrectToolForDrops(state)){
             if (pickaxeItem.isCorrectToolForDrops(state)){
-                isOffWeapon = false;
+                isOffWeapon = true;
                 setItemSlot(EquipmentSlot.MAINHAND, pickaxeItem);
             } else if (axeItem.isCorrectToolForDrops(state)){
-                isOffWeapon = false;
+                isOffWeapon = true;
                 setItemSlot(EquipmentSlot.MAINHAND, axeItem);
             } else if (shovelItem.isCorrectToolForDrops(state)){
-                isOffWeapon = false;
+                isOffWeapon = true;
                 setItemSlot(EquipmentSlot.MAINHAND, shovelItem);
             } else if (swordItem.isCorrectToolForDrops(state)){
-                isOffWeapon = false;
+                isOffWeapon = true;
                 setItemSlot(EquipmentSlot.MAINHAND, swordItem);
             } else if (shearsItem.isCorrectToolForDrops(state)){
-                isOffWeapon = false;
+                isOffWeapon = true;
                 setItemSlot(EquipmentSlot.MAINHAND, shearsItem);
             }else if (hoeItem.isCorrectToolForDrops(state)){
-                isOffWeapon = false;
+                isOffWeapon = true;
                 setItemSlot(EquipmentSlot.MAINHAND, hoeItem);
             }
         }
@@ -2143,6 +2205,7 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
                     tag.getInt("altEndBlockPosZ")
             );
         }
+        this.reassessWeaponGoal();
     }
     public SlotAccess getSlot(int i) {
         int k = i - 500;
@@ -2243,6 +2306,28 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
                 ticksSinceSwitch++;
             }
         } else {
+            if (swingCD > 0){
+                swingCD--;
+            }if (shootCD > 0){
+                shootCD--;
+            }if (reloadCD > 0){
+                reloadCD--;
+            }
+            ItemStack $$6 = this.getItemInHand(InteractionHand.MAIN_HAND);
+            if ($$6.getItem() instanceof FirearmItem) {
+                int ammoCount = FirearmItem.getAmmo2($$6);
+                if ($$6.getItem() instanceof FirearmItem fi) {
+                    if (ammoCount <= 0 && !(this.onBulletCooldown())) {
+                        if (!this.isReloading()) {
+                            fi.setReloading($$6, true);
+                            setReloadCD(fi.getReloadCooldown(this));
+                            ((StandUser) this).roundabout$getStandPowers().playSoundsIfNearby(fi.getReloadSound(), 10, false);
+                        } else {
+                            fi.inventoryTick($$6,level(),this,0,true);
+                        }
+                    }
+                }
+            }
             if (tickCount % 15 == 0){
                 AABB $$0 = this.getBoundingBox().inflate(40, 40, 40);
                 List<? extends D4CCloneEntity> $$1 = this.level().getNearbyEntities(D4CCloneEntity.class, MainUtil.plsWorkTargetting2, this, $$0);
@@ -2372,6 +2457,10 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
             if (getPlayer() != null && (!(((StandUser)getPlayer()).roundabout$getStandPowers()
                     instanceof PowersD4C pd4c) || getPlayer().isRemoved())){
                 storedTask = 0;
+            }
+            if (isOffWeapon){
+                isOffWeapon = false;
+                setItemSlot(EquipmentSlot.MAINHAND, summonItem);
             }
         } else if (isHuntingTask()) {
             if (isOffWeapon){
@@ -2738,6 +2827,7 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
             this.entityData.define(DATA_ID_FLAGS, (byte)0);
             this.entityData.define(SAFE_COPY, false);
             this.entityData.define(SPAWNED, false);
+            this.entityData.define(IS_CHARGING_CROSSBOW, false);
         }
     }
     public boolean getSafeCopy(){
@@ -2841,5 +2931,109 @@ public class D4CCloneEntity extends CloneEntity implements ContainerListener,Has
     public Entity changeDimension(ServerLevel p_35295_) {
         stopInteraction();
         return super.changeDimension(p_35295_);
+    }
+
+    @Override
+    public ItemStack getProjectile(ItemStack $$0) {
+        if ($$0.getItem() instanceof ProjectileWeaponItem) {
+            Predicate<ItemStack> $$1 = ((ProjectileWeaponItem)$$0.getItem()).getSupportedHeldProjectiles();
+            ItemStack $$2 = ProjectileWeaponItem.getHeldProjectile(this, $$1);
+            return $$2.isEmpty() ? new ItemStack(Items.ARROW) : $$2;
+        } else {
+            return ItemStack.EMPTY;
+        }
+    }
+    @Override
+    public void performRangedAttack(LivingEntity livingEntity, float f) {
+        if (getItemBySlot(EquipmentSlot.MAINHAND).getItem() instanceof CrossbowItem){
+            if (getItemBySlot(EquipmentSlot.MAINHAND).getItem() instanceof IronBallCrossbowItem){
+                IronBallCrossbowItem.performShooting(this.level(), this, InteractionHand.MAIN_HAND,
+                        getItemBySlot(EquipmentSlot.MAINHAND), 1.6f,
+                        13);
+            } else {
+                CrossbowItem.performShooting(this.level(), this, InteractionHand.MAIN_HAND,
+                        getItemBySlot(EquipmentSlot.MAINHAND), 1.6f,
+                        13);
+            }
+
+            this.onCrossbowAttackPerformed();
+            return;
+        }
+        Direction gravityDirection = GravityAPI.getGravityDirection(livingEntity);
+        ItemStack $$2 = this.getProjectile(this.getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, Items.BOW)));
+        AbstractArrow $$3 = this.getArrow($$2, f);
+        double $$4 = livingEntity.position().add(RotationUtil.vecPlayerToWorld(0.0D, livingEntity.getBbHeight() * 0.3333333333333333D, 0.0D, gravityDirection)).x - this.getX();
+        double $$5 = livingEntity.position().add(RotationUtil.vecPlayerToWorld(0.0D, livingEntity.getBbHeight() * 0.3333333333333333D, 0.0D, gravityDirection)).y - $$3.getY();
+        double $$6 = livingEntity.position().add(RotationUtil.vecPlayerToWorld(0.0D, livingEntity.getBbHeight() * 0.3333333333333333D, 0.0D, gravityDirection)).z - this.getZ();
+        double $$7 = Math.sqrt(Math.sqrt($$4 * $$4 + $$6 * $$6));
+        $$3.shoot($$4, $$5 + $$7 * 0.2F, $$6, 1.6F, (float)(14 - this.level().getDifficulty().getId() * 4));
+        this.playSound(SoundEvents.SKELETON_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
+        this.level().addFreshEntity($$3);
+    }
+    protected AbstractArrow getArrow(ItemStack itemStack, float f) {
+        return ProjectileUtil.getMobArrow(this, itemStack, f);
+    }
+
+    public boolean canFireProjectileWeapon(ProjectileWeaponItem $$0) {
+        return $$0 instanceof CrossbowItem;
+    }
+
+    public boolean isChargingCrossbow() {
+        return (Boolean)this.entityData.get(IS_CHARGING_CROSSBOW);
+    }
+    @Override
+    public void setChargingCrossbow(boolean b) {
+        this.entityData.set(IS_CHARGING_CROSSBOW, b);
+    }
+
+    @Override
+    public void shootCrossbowProjectile(LivingEntity livingEntity, ItemStack itemStack, Projectile projectile, float v) {
+        this.shootCrossbowProjectile(this, livingEntity, projectile, v, 1.6F);
+    }
+
+    @Override
+    public void onCrossbowAttackPerformed() {
+        this.noActionTime = 0;
+    }
+
+    public void applyCooldown(){
+        ItemStack weapon = getItemInHand(InteractionHand.MAIN_HAND);
+
+        double attackSpeed = 4.0;
+
+        for (AttributeModifier modifier : weapon.getAttributeModifiers(EquipmentSlot.MAINHAND)
+                .get(Attributes.ATTACK_SPEED)) {
+            attackSpeed += modifier.getAmount();
+        }
+
+        int cooldown = (int) Math.ceil(20.0 / attackSpeed);
+        cooldown+=7;
+        swingCD = Math.max(cooldown,11);
+    }
+    public int swingCD = 0;
+
+    public int shootCD = 0;
+    public int getReloadCD = 0;
+    public void setBulletCooldown(int cd) {
+        shootCD = cd;
+    }
+    public boolean onBulletCooldown(){
+        return shootCD > 0;
+    }
+    public int reloadCD = 0;
+    @Override
+    public void setReloadCD(int cd) {
+        reloadCD = cd;
+    }
+    @Override
+    public boolean isOnReloadingCD(){
+        return reloadCD > 0;
+    }
+    public boolean isReloading(){
+        ItemStack $$6 = this.getMainHandItem();
+        if ($$6.getItem() instanceof FirearmItem fi){
+            return fi.isReloading($$6);
+        }
+        return false;
     }
 }

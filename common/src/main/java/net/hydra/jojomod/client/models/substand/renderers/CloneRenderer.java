@@ -21,6 +21,7 @@ import net.hydra.jojomod.entity.visages.CloneEntity;
 import net.hydra.jojomod.event.index.FateTypes;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.visagedata.VisageData;
+import net.hydra.jojomod.item.IronBallCrossbowItem;
 import net.hydra.jojomod.item.MaskItem;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.item.ModificationMaskItem;
@@ -403,7 +404,9 @@ public class CloneRenderer<T extends CloneEntity> extends LivingEntityRenderer<T
                 if ($$3 == UseAnim.BRUSH) {
                     return HumanoidModel.ArmPose.BRUSH;
                 }
-            } else if (!$$0.swinging && $$2.is(Items.CROSSBOW) && CrossbowItem.isCharged($$2)) {
+            } else if (!$$0.swinging && (($$2.is(Items.CROSSBOW) && CrossbowItem.isCharged($$2))
+            || ($$2.is(ModItems.IRON_BALL_CROSSBOW) && IronBallCrossbowItem.isCharged($$2)))) {
+
                 return HumanoidModel.ArmPose.CROSSBOW_HOLD;
             }
 

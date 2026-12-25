@@ -1,5 +1,6 @@
 package net.hydra.jojomod.mixin.gravity;
 
+import net.hydra.jojomod.access.AccessMeleeAttackGoal;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.gravity.GravityAPI;
@@ -17,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(MeleeAttackGoal.class)
-public abstract class GravityMeleeAttackGoalMixin {
+public abstract class GravityMeleeAttackGoalMixin implements AccessMeleeAttackGoal {
     @Shadow protected abstract double getAttackReachSqr(LivingEntity livingEntity);
 
     @Shadow private int ticksUntilNextAttack;
@@ -26,6 +27,10 @@ public abstract class GravityMeleeAttackGoalMixin {
 
     @Shadow @Final protected PathfinderMob mob;
 
+    @Override
+    public void rdbt$setTicksUntilNextAttack(int ticks){
+        ticksUntilNextAttack = ticks;
+    }
     @Inject(
             method = "checkAndPerformAttack(Lnet/minecraft/world/entity/LivingEntity;D)V",
             at = @At(

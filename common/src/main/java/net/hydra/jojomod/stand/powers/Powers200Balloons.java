@@ -11,12 +11,14 @@ import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.entity.stand.TwoHundredBalloonsEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.index.PowerIndex;
+import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.index.SoundIndex;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
+import net.hydra.jojomod.util.InflationUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
@@ -59,23 +61,157 @@ public class Powers200Balloons extends NewDashPreset {
             case SKILL_3_NORMAL-> {
                 dash();
             }
+
+            case SKILL_1_NORMAL -> {
+                if(!onCooldown(PowerIndex.SKILL_1))
+                    this.tryPowerPacket(PowerIndex.POWER_1);
+                this.setCooldown(PowerIndex.SKILL_1, 10);
+            }
+
+            case SKILL_4_NORMAL -> {
+                if(!onCooldown(PowerIndex.SKILL_4))
+                this.tryPowerPacket(PowerIndex.POWER_4);
+                this.setCooldown(PowerIndex.SKILL_4, 10);
+            }
+
+            case SKILL_4_CROUCH -> {
+                if(!onCooldown(PowerIndex.SKILL_4_SNEAK)) {
+                    this.tryPowerPacket(PowerIndex.POWER_4_SNEAK);
+                    this.setCooldown(PowerIndex.SKILL_4_SNEAK, 10);
+                }
+            }
         }
     }
 
     @Override
     public boolean setPowerOther(int move, int lastMove) {
 
+        switch (move){
+            case PowerIndex.POWER_1 -> {
+                entitiesFloatUp();
+            }
+            case PowerIndex.POWER_4 -> {
+                violentPopScan();
+            }
+            case PowerIndex.POWER_4_SNEAK -> {
+                peacefulPopScan();
+            }
+
+        }
         return super.setPowerOther(move,lastMove);
     }
 
+    private void entitiesFloatUp(){
+        List<LivingEntity> lvent = self.level().getEntitiesOfClass(LivingEntity.class, self.getBoundingBox().inflate(20), (livingEntity) -> {
+            return true;
+        });
+        if(lvent.isEmpty()){
+            return;
+        } else {
+            for (LivingEntity value : lvent) {
+                if (value.is(self)) {
+                    continue;
+                }
+                if (InflationUtil.getBalloonsLevel(value) > 0) {
+                    ((StandUser)value).roundabout$setBalloonFloating(true);
+                }
+            }
+        }
+    }
+    private void violentPopScan(){
+            List<LivingEntity> lvent = self.level().getEntitiesOfClass(LivingEntity.class, self.getBoundingBox().inflate(20), (livingEntity) -> {
+                return true;
+            });
+            if(lvent.isEmpty()){
+                return;
+            } else {
+                for (LivingEntity value : lvent) {
+                    if (value.is(self)) {
+                        continue;
+                    }
+                    if (InflationUtil.getBalloonsLevel(value) > 0) {
+                        InflationUtil.popBalloon(value, self);
+                    }
+                }
+            }
+    }
+
+    private void peacefulPopScan(){
+            List<LivingEntity> lvent = self.level().getEntitiesOfClass(LivingEntity.class, self.getBoundingBox().inflate(20), (livingEntity) -> {
+                return true;
+            });
+        if(lvent.isEmpty()){
+            return;
+        } else {
+            for (LivingEntity value : lvent) {
+                if (value.is(self)) {
+                    continue;
+                }
+                if (InflationUtil.getBalloonsLevel(value) > 0) {
+                    InflationUtil.resetBalloon(value);
+                }
+            }
+        }
+    }
+
     //TICK FUNCTIONS, LEAVE ONLY THOSE BELOW, PUT THE SINGULAR METHODS ABOVE
+    @Override
+    public void tickMobAI(LivingEntity attackTarget){
+        if(attackPassiveProgress < 10 && ((StandUser)self).roundabout$getActive()){
+            attackPassiveProgress++;
+        } else if (!((StandUser)self).roundabout$getActive()) {
+            attackPassiveProgress = 0;
+        }
+    }
+
     public void tickPower() {
         super.tickPower();
+        if(attackPassiveProgress < 10 && ((StandUser)self).roundabout$getActive()){
+            attackPassiveProgress++;
+        } else if (!((StandUser)self).roundabout$getActive()) {
+            attackPassiveProgress = 0;
+        }
+    }
+
+    public int attackPassiveProgress = 0;
+    public void resetAttackPassiveBar(){
+        attackPassiveProgress = 0;
+    }
+
+    //ATTACK HUD
+    @Override
+    public void renderAttackHud(GuiGraphics context, Player playerEntity,
+                                int scaledWidth, int scaledHeight, int ticks, int vehicleHeartCount,
+                                float flashAlpha, float otherFlashAlpha) {
+        boolean standOn = PowerTypes.hasStandActive(playerEntity);
+        int j = scaledHeight / 2 - 7 - 4;
+        int k = scaledWidth / 2 - 8;
+        byte active = this.getActivePower();
+        int rangeJ = j + 3;
+
+        if(((StandUser)playerEntity).roundabout$isSealed() || !(((StandUser)playerEntity).roundabout$getActive())){
+            return;
+        }
+
+        if(attackPassiveProgress < 10) {
+            context.blit(StandIcons.JOJO_ICONS_3, k + 3, rangeJ + 22, 185, 21, 10, 4);
+            context.blit(StandIcons.JOJO_ICONS_3, k + 3, rangeJ + 22, 185, 26, attackPassiveProgress, 4);
+        }
+        super.renderAttackHud(context, playerEntity, scaledWidth, scaledHeight, ticks, vehicleHeartCount, flashAlpha, otherFlashAlpha);
     }
 
     //ICONS, SKINS AND SUMMON SOUND BETTER REMAIN DOWN HERE
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
+
+        if(isHoldingSneak()){
+            setSkillIcon(context, x, y, 4, StandIcons.KILLER_QUEEN_BOMB_DEFUSE, PowerIndex.SKILL_4_SNEAK);
+        } else {
+            setSkillIcon(context, x, y, 1, StandIcons.GREEN_DAY_MOLD_LEAP, PowerIndex.SKILL_1);
+
+            setSkillIcon(context, x, y, 4, StandIcons.KILLER_QUEEN_BOMB_DETONATE, PowerIndex.SKILL_4);
+        }
+
         setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
     }
     public List<AbilityIconInstance> drawGUIIcons(GuiGraphics context, float delta, int mouseX, int mouseY, int leftPos, int topPos, byte level, boolean bypass) {

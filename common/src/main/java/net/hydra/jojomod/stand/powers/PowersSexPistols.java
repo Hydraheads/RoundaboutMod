@@ -18,9 +18,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
@@ -35,9 +37,7 @@ public class PowersSexPistols extends NewDashPreset {
     public void addTargetEntity(LivingEntity LE){
         sexPistolsTarget = LE;
     }
-    public void removeTargetEntities() {
-        sexPistolsTarget = null;
-    }
+
     public LivingEntity sexPistolsTarget = null;
 
 
@@ -70,7 +70,8 @@ public class PowersSexPistols extends NewDashPreset {
 
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
-        if (sexPistolsTarget == null){
+
+        if (getTarget() != null && sexPistolsTarget != getTarget() || sexPistolsTarget == null){
             setSkillIcon(context, x, y, 2, StandIcons.SEX_PISTOLS_TARGETING, PowerIndex.SKILL_2);
         }else {
             setSkillIcon(context, x, y, 2, StandIcons.SEX_PISTOLS_TARGET, PowerIndex.SKILL_2);
@@ -78,6 +79,14 @@ public class PowersSexPistols extends NewDashPreset {
 
         setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
     }
+
+    public boolean isAttackIneptVisually(byte activeP, int slot){
+        if (slot == 2 && sexPistolsTarget == null && getTarget() == null) {
+            return true;
+        }
+        return super.isAttackIneptVisually(activeP, slot);
+    }
+
     @Override
     public void powerActivate(PowerContext context) {
         switch (context)
@@ -97,21 +106,21 @@ public class PowersSexPistols extends NewDashPreset {
         if (move == CLIENT_SYNC_ADD_TARGET) {
             Entity target = self.level().getEntity(chargeTime);
             if (target instanceof LivingEntity LE) {
-                this.addTargetEntity(LE);
+                sexPistolsTarget = LE;
             }
         }else if (move == CLIENT_SYNC_REMOVE_TARGET) {
-            this.removeTargetEntities();
+            sexPistolsTarget = null;
         }
 
         return super.tryIntPower(move,forced,chargeTime);
     }
 
     public void targetSelect(){
-        if (sexPistolsTarget == null){
+        //if (sexPistolsTarget == null){
             selectTargetClient();
-        }else{
-            unselectClient();
-        }
+        //}else{
+        //    unselectClient();
+        //}
     }
 
 
@@ -121,14 +130,21 @@ public class PowersSexPistols extends NewDashPreset {
         Entity TE = getTarget();
         if (TE != null) {
             if(TE instanceof LivingEntity LE) {
-                this.addTargetEntity(LE);
-                int id = LE.getId();
-                tryIntPower(CLIENT_SYNC_ADD_TARGET, true, id);
-                tryIntPowerPacket(CLIENT_SYNC_ADD_TARGET, id);
-                if(this.isClient()) {
-                    this.self.playSound(ModSounds.SEX_PISTOLS_SELECT_EVENT, 1F, 0.8F);
+                if (LE.equals(sexPistolsTarget)) {
+                    unselectClient();
+                }else {
+                    sexPistolsTarget = LE;
+                    int id = LE.getId();
+                    tryIntPower(CLIENT_SYNC_ADD_TARGET, true, id);
+                    tryIntPowerPacket(CLIENT_SYNC_ADD_TARGET, id);
+                    if (this.isClient()) {
+                        //this.self.playSound(ModSounds.SEX_PISTOLS_SELECT_EVENT, 0.6F, 0.8F);
+                        this.self.playSound(ModSounds.JUSTICE_SELECT_ATTACK_EVENT, 0.6F, 0.8F);
+                    }
                 }
             }
+        }else {
+            unselectClient();
         }
     }
     private Entity getTarget() {
@@ -180,21 +196,53 @@ public class PowersSexPistols extends NewDashPreset {
             return 16776960;
     }
     public void unselectClient(){
-        Entity TE = sexPistolsTarget;
-        if (TE != null) {
-            if (TE instanceof LivingEntity LE) {
-                    this.removeTargetEntities();
-                    tryIntPower(CLIENT_SYNC_REMOVE_TARGET, true, LE.getId());
-                    tryIntPowerPacket(CLIENT_SYNC_REMOVE_TARGET, LE.getId());
-                    if(this.isClient()) {
-                        this.self.playSound(ModSounds.SEX_PISTOLS_DESELECT_EVENT, 1F, 0.8F);
-                    }
-            }
+        sexPistolsTarget = null;
+        tryPower(CLIENT_SYNC_REMOVE_TARGET, true);
+        tryPowerPacket(CLIENT_SYNC_REMOVE_TARGET);
+        if(this.isClient()) {
+            //this.self.playSound(ModSounds.SEX_PISTOLS_DESELECT_EVENT, 0.6F, 0.8F);
+            this.self.playSound(ModSounds.JUSTICE_SELECT_EVENT, 0.6F, 0.8F);
         }
+
+
+    }
+
+    // detection of a shot in the back of a entity
+    public static boolean hitFromTheBack(Entity livingEntity, Projectile projectile) {
+        float bodyYrot = livingEntity.getYRot() % 360;
+
+        Vec3 lookingDir = new Vec3(
+                Mth.sin(bodyYrot * ((float) Math.PI / 180)),
+                0,
+                -Mth.cos(bodyYrot * ((float) Math.PI / 180))
+        ).normalize().scale(-1); // took from purple strangle
+
+        Vec3 bulletPositioning = livingEntity.getPosition(1).subtract(projectile.getPosition(1)).normalize();
+
+        return (lookingDir.distanceTo(bulletPositioning) < 0.6);
+    }
+
+
+    // se bullet piloting system:
+    public int getSexBulletsCharged() {
+        return 1; // TODO: make the charge skill, which will return the amount of sex bullets in the projectile.
+    }
+    // called when a shot is made, TODO: make a system of when a sex bullet is out, since you only have 6
+    public void usedBullets() {
+
+    }
+
+    // when a projectile hit a wall or entity
+    public void sexBulletsBack(int amount) {
+
     }
 
     public void tickPower() {
         super.tickPower();
+
+        if (sexPistolsTarget != null && (sexPistolsTarget.isRemoved() || sexPistolsTarget.isDeadOrDying())) {
+            sexPistolsTarget = null;
+        }
 
         if (bullets != null) {
             for (SexBulletCharacter bullet : bullets) { bullet.tick(); }

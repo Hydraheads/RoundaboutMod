@@ -151,8 +151,8 @@ public class ModEntities {
     public static EntityType<AirLensEntity> AIR_LENS;
     public static EntityType<SpinDashVibrationEntity> SPIN_DASH_VIBRATION;
     public static EntityType<RoundaboutBulletEntity> ROUNDABOUT_BULLET_ENTITY;
-    public static EntityType<BadCompanyBulletEntity> BAD_COMPANY_BULLET_ENTITY;
-    public static EntityType<BadCompanyTankMisselEntity> BAD_COMPANY_TANK_MISSEL_ENTITY;
+    public static EntityType<BCBulletEntity> BAD_COMPANY_BULLET_ENTITY;
+    public static EntityType<BCMissileEntity> BAD_COMPANY_TANK_MISSEL_ENTITY;
     public static EntityType<EmperorBulletEntity> EMPEROR_BULLET;
     public static EntityType<PoisonLlamaSpit> POISON_LLAMA_SPIT;
     public static EntityType<RattDartEntity> RATT_DART;

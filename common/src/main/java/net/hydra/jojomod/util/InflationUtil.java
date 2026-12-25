@@ -54,6 +54,7 @@ public class InflationUtil {
         if (entity instanceof LivingEntity LE) {
             StandUser su = ((StandUser) LE);
             su.roundabout$setBalloonLevel(0);
+           // su.roundabout$setBalloonFloating(false);
         }
     }
 
@@ -82,13 +83,14 @@ public class InflationUtil {
                 if (getBalloonsLevel(entity) >= 10){
                     MainUtil.makeBleed(entity, 1, 300, self);
                     MainUtil.makeMobBleed(entity);
-                } else if (getBalloonsLevel(entity) > 7){
+                } else if (getBalloonsLevel(entity) >= 7){
                     MainUtil.makeBleed(entity, 1, 200, self);
                     MainUtil.makeMobBleed(entity);
                 } else if (getBalloonsLevel(entity) > 4){
                     MainUtil.makeBleed(entity, 0, 100, self);
                 }
                 su.roundabout$setBalloonLevel(0);
+                su.roundabout$setBalloonFloating(false);
             }
         }
     }
@@ -104,17 +106,25 @@ public class InflationUtil {
         if(entity instanceof Player P && (P.isSpectator() || P.isCreative()) || !MainUtil.isActuallyALivingEntityNoCap(entity)) {
             return;
         }
-
         if (entity instanceof LivingEntity LE){
                 StandUser su = ((StandUser) LE);
                 int heat = su.roundabout$getBalloonLevel();
                 heat = Mth.clamp(heat + amt, 0, 110);
+                su.roundabout$setBalloonLevel(heat);
         }
 
     }
 
     public static void tickBalloon(Entity entity){
         if (entity instanceof LivingEntity LE) {
+            if(((StandUser)LE).roundabout$getBalloonLevel() <= 0){
+                if(!LE.isInWater()) {
+                    if (LE.onGround()) {
+                        ((StandUser) LE).roundabout$setBalloonFloating(false);
+                    }
+                }
+            }
+
             if (LE instanceof Player PE && (PE.isCreative() || PE.isSpectator())) {
                 if (getBalloonsLevelScale(entity) != 0) {
                     resetBalloon(PE);
