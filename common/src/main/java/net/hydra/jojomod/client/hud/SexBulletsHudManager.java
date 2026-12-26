@@ -1,6 +1,7 @@
 package net.hydra.jojomod.client.hud;
 
 import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.event.powers.CooldownInstance;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.stand.powers.PowersSexPistols;
 import net.minecraft.client.gui.GuiGraphics;
@@ -15,24 +16,26 @@ public class SexBulletsHudManager {
     }
 
 
+    private static final float barrLength = 182 / 6F;
+
     public static void renderExpBarr(GuiGraphics context, Player playerEntity,
                                          int scaledWidth, int scaledHeight, int x, PowersSexPistols powers) {
+        int l = scaledHeight - 32 + 3;
 
-        int l;
-        int k;
-        l = scaledHeight - 32 + 3;
-
-        int amount = Mth.clamp(powers.bulletsLeft, 0, 6);
-        //int blt2 = 182 - (int) Math.floor(((double) 182 / st) * (sc));
-        int blt2 = (int) Math.floor(((double) 182 / 6) * (amount));
-        if (amount == 6) {
-            blt2 = 182;
-        }
-
-        context.blit(StandIcons.JOJO_ICONS_2, x, l, 0, 164, 182, 5);
-        if (blt2 > 0) {
+        context.blit(StandIcons.JOJO_ICONS_2, x, l, 0, 169, 182, 5);
+        /*if (blt2 > 0) {
             context.blit(StandIcons.JOJO_ICONS_2, x, l, 0, 169, blt2, 5);
+        }*/
+
+        int deltaX = x;
+
+        for (CooldownInstance cd : powers.bulletCooldowns) {
+            context.blit(StandIcons.JOJO_ICONS_2,deltaX,l,0,164,(int)barrLength,5);
+            int size = (int) (barrLength*cd.time/cd.maxTime);
+            context.blit(StandIcons.JOJO_ICONS_2,deltaX,l,0,169,size,5);
+            deltaX += (int)barrLength;
         }
+
 
     }
 }

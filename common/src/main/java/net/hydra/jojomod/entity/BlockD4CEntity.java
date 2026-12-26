@@ -1,16 +1,12 @@
 package net.hydra.jojomod.entity;
 
 import com.mojang.logging.LogUtils;
-import net.hydra.jojomod.client.ClientNetworking;
-import net.hydra.jojomod.entity.projectile.ThrownObjectEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandUser;
-import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.stand.powers.PowersD4C;
-import net.hydra.jojomod.stand.powers.PowersWhiteAlbum;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.minecraft.CrashReportCategory;
@@ -30,18 +26,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.AnvilBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.Fallable;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
@@ -52,7 +44,6 @@ import org.slf4j.Logger;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Predicate;
 
 public class BlockD4CEntity extends Entity {
 
@@ -277,7 +268,7 @@ public class BlockD4CEntity extends Entity {
                             }
 
                             // Damage
-                            if (entity instanceof LivingEntity living) {
+                            if (entity instanceof LivingEntity living && (targetID == 0 || targetID == living.getId())) {
                                 float dmg = 1;
                                 if (user != null && ((StandUser)user).roundabout$getStandPowers() instanceof
                                         PowersD4C pd4){
@@ -387,10 +378,12 @@ public class BlockD4CEntity extends Entity {
         return alreadyHitEntities.contains(entity);
     }
 
+    // If targetBlock is changed, it can only hit a mob id
+    public int targetID = 0;
     protected void onHitEntity(EntityHitResult $$0) {
         if (!this.level().isClientSide()) {
             if (!alreadyHitEntity($$0.getEntity())) {
-                if ($$0.getEntity() instanceof LivingEntity living) {
+                if ($$0.getEntity() instanceof LivingEntity living && (targetID == 0 || targetID == $$0.getEntity().getId())) {
                     float dmg = 1;
                     if (user != null && ((StandUser) user).roundabout$getStandPowers() instanceof
                             PowersD4C pd4) {
@@ -411,6 +404,7 @@ public class BlockD4CEntity extends Entity {
         $$0.put("BlockState", NbtUtils.writeBlockState(this.blockState));
         $$0.putInt("Time", this.time);
         $$0.putInt("DeathTimer", this.timing);
+        $$0.putInt("TargetID", this.targetID);
         $$0.putBoolean("WhiteAlbum", this.isWhiteAlbumWall);
         $$0.putBoolean("DropItem", this.dropItem);
         $$0.putBoolean("HurtEntities", this.hurtEntities);
@@ -431,6 +425,7 @@ public class BlockD4CEntity extends Entity {
         this.blockState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), $$0.getCompound("BlockState"));
         this.time = $$0.getInt("Time");
         this.timing = $$0.getInt("DeathTimer");
+        this.targetID = $$0.getInt("TargetID");
         this.isWhiteAlbumWall = $$0.getBoolean("WhiteAlbum");
         this.canGrief = $$0.getBoolean("CanGrief");
         if ($$0.contains("HurtEntities", 99)) {
