@@ -223,6 +223,14 @@ public class SpinGeneralPowers extends GeneralPowers {
 
     @Override
     public void tickPower() {
+        // turn ball breaker off if time ran out
+        if (SpinThrowOptions.BALL_BREAKER.isEnabled(getThrowConfig()) && !canExecuteBallBreaker()) {
+            this.throwConfig = SpinThrowOptions.BALL_BREAKER.toggle(getThrowConfig());
+            if (this.self.level().isClientSide() && isPacketPlayer()) {
+                ConfigManager.getClientConfig().dynamicSettings.spinThrowConfig = this.throwConfig;
+                tryIntPowerPacket(THROW_CONFIG, this.throwConfig);
+            }
+        }
         // spin hardening i guess
         if (this.hardeningTicks > 0) {
             this.self.setSprinting(false);
@@ -662,6 +670,14 @@ public class SpinGeneralPowers extends GeneralPowers {
     @Override
     public boolean ableToSpin() {
         return true;
+    }
+
+    public boolean canExecuteBallBreaker() {
+        if (this.getSelf() instanceof Player P) {
+            //TODO: replace this with the spin technician path max level check eventually as well
+            return ((true && this.isInfiniteSpinning()) || P.isCreative()) && !isHoldingWreckingBallSpecifically();
+        }
+        return false;
     }
 
     // ball breaker end
