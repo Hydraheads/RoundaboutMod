@@ -20,6 +20,7 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.Item;
@@ -120,7 +121,7 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
                 target.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 0));
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 0));
             }
-            else {
+            else if (!(target instanceof OwnableEntity TA && TA.getOwner() != null && TA.getOwner().is(player))){
                 target.addEffect(new MobEffectInstance(ModEffects.CRIPPLED, 100, 0));
                 float strength = 1.3f + level.random.nextFloat() * 0.15f;
                 MainUtil.takeDeterminedKnockbackWithY(player, target, strength);
