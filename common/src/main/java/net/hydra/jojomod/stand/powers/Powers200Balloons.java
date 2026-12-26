@@ -20,8 +20,12 @@ import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
 import net.hydra.jojomod.util.InflationUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.gravity.GravityAPI;
+import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Position;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -32,6 +36,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.HashSet;
 import java.util.List;
@@ -196,18 +202,19 @@ public class Powers200Balloons extends NewDashPreset {
     void updateBalloonGrab(){
         if (!this.self.level().isClientSide()) {
             if (getAttackTimeDuring() == 40) {
-                Entity TE2 = getTargetEntity(self, 1.85F, 5);
-                if (TE2 != null && TE2 instanceof LivingEntity LE2) {
+                Direction gravityDirection = GravityAPI.getGravityDirection(self);
+                Entity TE2 = getTargetEntity(self, 1.45F, 5);
+                if (TE2 != null && TE2 instanceof LivingEntity LE2 && gravityDirection == Direction.DOWN) {
                     grabbedVictim = LE2;
-                    if (getPlayerPos2() != PlayerPosIndex.CLUTCH_DASH_BALLOONS) {
-                        setPlayerPos2(PlayerPosIndex.CLUTCH_DASH_BALLOONS);
-                    }
                     tryIntPower(GRAB_INFLATE_INCIPIT, true, LE2.getId());
                     tryIntPowerPacket(GRAB_INFLATE_INCIPIT, LE2.getId());
                     if(this.getSelf() instanceof Player P){
                         S2CPacketUtil.sendIntPowerDataPacket(P, Powers200Balloons.GRAB_INFLATE_INCIPIT, LE2.getId());
                     }
                 } else {
+                    if (getPlayerPos2() != PlayerPosIndex.GUARD) {
+                        setPlayerPos2(PlayerPosIndex.GUARD);
+                    }
                     setActivePower(PowerIndex.NONE);
                 }
                 this.setAttackTimeDuring(-3);
@@ -221,7 +228,7 @@ public class Powers200Balloons extends NewDashPreset {
     private void updateBalloonPunch(){
         if (!this.self.level().isClientSide()) {
             if (getAttackTimeDuring() == 30) {
-                Entity TE2 = getTargetEntity(self, 3F, 5);
+                Entity TE2 = getTargetEntity(self, 2.5F, 5);
                 if (TE2 != null) {
                   //  TE2.kill();
                 }
@@ -232,7 +239,7 @@ public class Powers200Balloons extends NewDashPreset {
     }
     private void updateBalloonPunchFast(){
         if (!this.self.level().isClientSide()) {
-            Entity TE2 = getTargetEntity(self, 3F, 5);
+            Entity TE2 = getTargetEntity(self, 2.5F, 5);
             if (TE2 != null) {
                // TE2.kill();
             }
@@ -329,14 +336,13 @@ public class Powers200Balloons extends NewDashPreset {
                 setPlayerPos2(PlayerPosIndex.CLUTCH_DASH_BALLOONS);
             }
 
+            ((StandUser)grabbedVictim).roundabout$setRestrainedTicks(10);
             setDazedTrue(grabbedVictim, (byte)10);
-            if(chokeTicks > 50){
-                grabbedVictim.setDeltaMovement(grabbedVictim.getDeltaMovement().x / 10, grabbedVictim.getDeltaMovement().y, grabbedVictim.getDeltaMovement().z / 10);
-            }
+            grabbedVictim.setDeltaMovement(0, grabbedVictim.getDeltaMovement().y, 0);
             if(chokeTicks % 15 == 0){
-                if(!isClient()) {
+              //  if(!isClient()) {
                     InflationUtil.addBalloon(grabbedVictim, 11);
-                }
+               // }
             }
 
             float distanceToVictim = self.distanceTo(grabbedVictim);
@@ -349,8 +355,32 @@ public class Powers200Balloons extends NewDashPreset {
             chokeTicks = 60;
             if(getPlayerPos2() == PlayerPosIndex.CLUTCH_DASH_BALLOONS){
                 setPlayerPos2(PlayerPosIndex.NONE);
+                setActivePower(PowerIndex.NONE);
                 this.setAttackTimeDuring(-3);
             }
+        }
+        travelAhead(Entity::setPos);
+    }
+    public final Vec3 getLookAngleChest(float $$0, Entity selfie) {
+        Direction gravityDirection = GravityAPI.getGravityDirection(selfie);
+
+        if(gravityDirection != Direction.DOWN ){
+            Vec2 vecGravity = RotationUtil.rotPlayerToWorld(selfie.getYRot(), selfie.getXRot(), gravityDirection);
+            return ((StandUser) selfie).roundabout$calculateViewVectorButICanUseIt(0, vecGravity.x);
+        } else {
+            return ((StandUser)selfie).roundabout$calculateViewVectorButICanUseIt(0, selfie.getYRot());
+        }
+    }
+
+    public void travelAhead(Entity.MoveFunction positionUpdater) {
+        if (this.grabbedVictim != null) {
+                Direction gravityDirection = GravityAPI.getGravityDirection(self);
+                if(gravityDirection == Direction.DOWN) {
+                    Vec3 lvec =  this.getLookAngleChest(self.getYRot(), self);
+                    Position pn = self.getEyePosition().add(lvec.scale(0.5F));
+                    grabbedVictim.setYRot(self.getYRot() + 180);
+                    positionUpdater.accept(grabbedVictim, pn.x(), self.getY(), pn.z());
+                }
         }
     }
 
@@ -401,17 +431,30 @@ public class Powers200Balloons extends NewDashPreset {
         }
 
         if(getActivePower() == PowerIndex.POWER_1_SNEAK){
+            Direction gravityDirection = GravityAPI.getGravityDirection(self);
+
             float attackTimeFinal =  (float) this.getAttackTimeDuring() / 40;
-            Entity TE = getTargetEntity(playerEntity, 1.85f, 5);
+            Entity TE = getTargetEntity(playerEntity, 1.45f, 5);
             int progress = Math.round(attackTimeFinal * 15);
 
-            int barTexture = TE != null ? 68 : 30;
+            int barTexture = TE != null && gravityDirection == Direction.DOWN ? 68 : 30;
             context.blit(StandIcons.JOJO_ICONS, k, j, 193, 0, 15, 6);
             context.blit(StandIcons.JOJO_ICONS, k, j, 193, barTexture, progress, 6);
         }
 
         super.renderAttackHud(context, playerEntity, scaledWidth, scaledHeight, ticks, vehicleHeartCount, flashAlpha, otherFlashAlpha);
     }
+
+        @Override
+        public boolean isAttackIneptVisually(byte activeP, int slot) {
+            Direction gravityDirection = GravityAPI.getGravityDirection(self);
+           /* if(gravityDirection != Direction.DOWN) {
+                if(slot == 2 && isHoldingSneak()){
+                    return true;
+                }
+            }*/
+            return super.isAttackIneptVisually(activeP, slot);
+        }
 
     //ICONS, SKINS AND SUMMON SOUND BETTER REMAIN DOWN HERE
     @Override

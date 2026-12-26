@@ -7918,4 +7918,14 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             }
         }
     }
+
+    /**Doesn't get pushed while grabbin your target*/
+    @Inject(method = "doPush(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "HEAD"), cancellable = true)
+    protected void roundabout$doPush(Entity $$0, CallbackInfo ci) {
+        if(((StandUser)$$0).roundabout$getStandPowers() instanceof Powers200Balloons ball && ball.getGrabbedVictim() != null && ball.getGrabbedVictim().is(rdbt$this())){
+            //super.push($$0);
+            ci.cancel();
+            return;
+        }
+    }
 }
