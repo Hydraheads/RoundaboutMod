@@ -46,6 +46,9 @@ public class ModEntities {
     public static EntityType<TheWorldEntity> THE_WORLD_ULTIMATE;
     public static EntityType<WhitesnakeEntity> WHITESNAKE;
     public static EntityType<D4CEntity> D4C;
+    public static EntityType<D4CEntity> D4C_OLD;
+    public static EntityType<D4CEntity> D4C_OLDER;
+    public static EntityType<D4CEntity> D4C_ULTIMATE;
     public static EntityType<KingCrimsonEntity> KING_CRIMSON;
     public static EntityType<ReaperKingCrimsonEntity> KING_CRIMSON_REAPER;
     public static EntityType<StarPlatinumEntity> STAR_PLATINUM;

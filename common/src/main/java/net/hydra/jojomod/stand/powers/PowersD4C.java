@@ -1801,6 +1801,10 @@ public class PowersD4C extends NewPunchingStand {
 
     @Override
     public StandEntity getNewStandEntity() {
+        byte skin = ((StandUser)this.getSelf()).roundabout$getStandSkin();
+        if (skin == D4CEntity.OLD){return ModEntities.D4C_OLD.create(this.getSelf().level());}
+        if (skin == D4CEntity.OLDER){return ModEntities.D4C_OLDER.create(this.getSelf().level());}
+        if (skin == D4CEntity.ULTIMATE){return ModEntities.D4C_ULTIMATE.create(this.getSelf().level());}
         return ModEntities.D4C.create(this.getSelf().level());
     }
     @Override
@@ -3756,6 +3760,9 @@ public class PowersD4C extends NewPunchingStand {
             case D4CEntity.PORTAL -> "portal";
             case D4CEntity.DRIPSTONE -> "dripstone";
             case D4CEntity.FREEZING -> "freezing";
+            case D4CEntity.OLD -> "old";
+            case D4CEntity.OLDER -> "older";
+            case D4CEntity.ULTIMATE -> "ultimate";
             default -> "base";
         };
     }
@@ -3795,7 +3802,10 @@ public class PowersD4C extends NewPunchingStand {
                 $$1.add(D4CEntity.INVERSE);
                 $$1.add(D4CEntity.GOLDEN);
                 $$1.add(D4CEntity.GOLDEN_V2);
+                $$1.add(D4CEntity.OLD);
+                $$1.add(D4CEntity.OLDER);
             } if (((IPlayerEntity)PE).roundabout$getUnlockedBonusSkin() || bypass){
+                $$1.add(D4CEntity.ULTIMATE);
             }
         }
         return $$1;
