@@ -2320,7 +2320,7 @@ RangedAttackMob, CrossbowAttackMob, ShootingEntity{
                     if (ammoCount <= 0 && !(this.onBulletCooldown())) {
                         if (!this.isReloading()) {
                             fi.setReloading($$6, true);
-                            setReloadCD(fi.getReloadCooldown(this));
+                            setReloadCD(fi.getReloadCooldown(this)+20);
                             ((StandUser) this).roundabout$getStandPowers().playSoundsIfNearby(fi.getReloadSound(), 10, false);
                         } else {
                             fi.inventoryTick($$6,level(),this,0,true);
