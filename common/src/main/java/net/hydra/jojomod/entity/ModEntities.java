@@ -36,6 +36,7 @@ public class ModEntities {
     public static float justiceWidth = 0.65F;
     public static EntityType<TerrierEntity> TERRIER_DOG;
     public static EntityType<FalconEntity> FALCON;
+    public static EntityType<PlanktonColonyEntity> PLANKTON_COLONY;
     public static EntityType<Snake> SNAKE;
     public static EntityType<Piranha> PIRANHA;
     public static EntityType<Butterfly> BUTTERFLY;
@@ -45,6 +46,9 @@ public class ModEntities {
     public static EntityType<TheWorldEntity> THE_WORLD_ULTIMATE;
     public static EntityType<WhitesnakeEntity> WHITESNAKE;
     public static EntityType<D4CEntity> D4C;
+    public static EntityType<D4CEntity> D4C_OLD;
+    public static EntityType<D4CEntity> D4C_OLDER;
+    public static EntityType<D4CEntity> D4C_ULTIMATE;
     public static EntityType<KingCrimsonEntity> KING_CRIMSON;
     public static EntityType<ReaperKingCrimsonEntity> KING_CRIMSON_REAPER;
     public static EntityType<StarPlatinumEntity> STAR_PLATINUM;
@@ -78,11 +82,13 @@ public class ModEntities {
     public static EntityType<TrackingCloudEntity> TRACKING_CLOUD;
     public static EntityType<CinderellaEntity> CINDERELLA;
     public static EntityType<CaliforniaKingBedEntity> CALIFORNIA_KING_BED;
+    public static EntityType<OzonBabyEntity> OZON_BABY;
     public static EntityType<PlanetWavesEntity> PLANET_WAVES;
     public static EntityType<PlanetWavesSpartaEntity> PLANET_WAVES_SPARTA;
     public static EntityType<PlanetWavesCosmicEntity> PLANET_WAVES_COSMIC;
     public static EntityType<PlanetWavesCoconutEntity> PLANET_WAVES_COCONUT;
     public static EntityType<PlanetWavesExiledEntity> PLANET_WAVES_EXILED;
+    public static EntityType<TwoHundredBalloonsEntity> TWO_HUNDRED_BALLOONS;
     public static EntityType<ManhattanTransferEntity> MANHATTAN_TRANSFER;
     public static EntityType<PollinationTransferEntity> POLLINATION_TRANSFER;
     public static EntityType<BlazeTransferEntity> BLAZE_TRANSFER;
@@ -148,8 +154,8 @@ public class ModEntities {
     public static EntityType<AirLensEntity> AIR_LENS;
     public static EntityType<SpinDashVibrationEntity> SPIN_DASH_VIBRATION;
     public static EntityType<RoundaboutBulletEntity> ROUNDABOUT_BULLET_ENTITY;
-    public static EntityType<BadCompanyBulletEntity> BAD_COMPANY_BULLET_ENTITY;
-    public static EntityType<BadCompanyTankMisselEntity> BAD_COMPANY_TANK_MISSEL_ENTITY;
+    public static EntityType<BCBulletEntity> BAD_COMPANY_BULLET_ENTITY;
+    public static EntityType<BCMissileEntity> BAD_COMPANY_TANK_MISSEL_ENTITY;
     public static EntityType<EmperorBulletEntity> EMPEROR_BULLET;
     public static EntityType<PoisonLlamaSpit> POISON_LLAMA_SPIT;
     public static EntityType<RattDartEntity> RATT_DART;

@@ -54,7 +54,6 @@ public class PWMeteorRenderer extends EntityRenderer<PWMeteorEntity> {
 
         this.model.setLayerRotation((float) Math.toRadians(90.0F), 0.0F, -2.5F, 0.0F);
 
-        float scale = entity.getMeteorScale();
         float rsize = 100;
         if(entity.getShouldShrink()){
             if (entity.getRenderSize() > 0) {

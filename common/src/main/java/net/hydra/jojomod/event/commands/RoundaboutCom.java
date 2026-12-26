@@ -15,6 +15,7 @@ public class RoundaboutCom {
     protected static final int DEFAULT_LVL = 1;
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         JJFAirPressureCommand.register(dispatcher);
+        net.hydra.jojomod.devilspalm.DevilsPalmCommands.register(dispatcher);
         dispatcher.register(Commands.literal("roundaboutSetStandLevel")
                 .requires(source
                         -> source.hasPermission(2))
@@ -221,6 +222,17 @@ public class RoundaboutCom {
                                         EntityArgument.getEntities(context, "targets"),IntegerArgumentType.getInteger(context,"heat")))
                         )
                 ));
+        dispatcher.register(Commands.literal("roundaboutSetSwelling")
+                .requires(source
+                        -> source.hasPermission(2))
+                .executes(context -> net.hydra.jojomod.RoundaboutCommands.roundaboutSetBalloon((CommandSourceStack)context.getSource(),
+                        ImmutableList.of(((CommandSourceStack)context.getSource()).getEntityOrException()),DEFAULT_LVL))
+                .then(Commands.argument("targets", EntityArgument.entities())
+                        .then(Commands.argument("balloonLevel", IntegerArgumentType.integer())
+                                .executes(context -> RoundaboutCommands.roundaboutSetBalloon((CommandSourceStack)context.getSource(),
+                                        EntityArgument.getEntities(context, "targets"),IntegerArgumentType.getInteger(context,"balloonLevel")))
+                        )
+                ));
         dispatcher.register(Commands.literal("roundaboutReplenish")
                 .requires(source
                         -> source.hasPermission(2))
@@ -254,6 +266,34 @@ public class RoundaboutCom {
                         .executes(context -> RoundaboutCommands.roundaboutSpinSkipItemThrow(
                                 context.getSource(),
                                 EntityArgument.getEntities(context, "targets")))
+                )
+        );
+        dispatcher.register(Commands.literal("roundaboutSetPower")
+                .requires(source -> source.hasPermission(2))
+                .executes(context -> RoundaboutCommands.roundaboutSetPower(
+                        context.getSource(),
+                        ImmutableList.of(context.getSource().getEntityOrException()),
+                        "none"))
+                .then(Commands.argument("targets", EntityArgument.entities())
+                        .then(Commands.argument("power_name", StringArgumentType.word())
+                            .executes(context -> RoundaboutCommands.roundaboutSetPower(
+                                    context.getSource(),
+                                    EntityArgument.getEntities(context, "targets"),
+                                    StringArgumentType.getString(context, "power_name"))))
+                )
+        );
+        dispatcher.register(Commands.literal("roundaboutRemovePower")
+                .requires(source -> source.hasPermission(2))
+                .executes(context -> RoundaboutCommands.roundaboutRemovePower(
+                        context.getSource(),
+                        ImmutableList.of(context.getSource().getEntityOrException()),
+                        "none"))
+                .then(Commands.argument("targets", EntityArgument.entities())
+                        .then(Commands.argument("power_name", StringArgumentType.word())
+                                .executes(context -> RoundaboutCommands.roundaboutRemovePower(
+                                        context.getSource(),
+                                        EntityArgument.getEntities(context, "targets"),
+                                        StringArgumentType.getString(context, "power_name"))))
                 )
         );
     }

@@ -19,6 +19,7 @@ import net.hydra.jojomod.event.powers.SpinUser;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.fates.powers.AbilityScapeBasis;
 import net.hydra.jojomod.powers.GeneralPowers;
+import net.hydra.jojomod.powers.power_types.FooFightersGeneralPowers;
 import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.powers.power_types.StandGeneralPowers;
 import net.hydra.jojomod.powers.power_types.VampireGeneralPowers;
@@ -55,13 +56,16 @@ public enum PowerTypes {
     STAND(new StandGeneralPowers()),
     VAMPIRE(new VampireGeneralPowers()),
     HAMON(new GeneralPowers()),
-    SPIN(new SpinGeneralPowers());
+    SPIN(new SpinGeneralPowers()),
+    FOO_FIGHTERS(new FooFightersGeneralPowers());
 
     public final GeneralPowers generalPowers;
 
     public static PowerTypes getPowerFromByte(byte bt){
         if (bt == VAMPIRE.ordinal())
             return VAMPIRE;
+        if (bt == FOO_FIGHTERS.ordinal())
+            return FOO_FIGHTERS;
         if (bt == HAMON.ordinal())
             return HAMON;
         if (bt == SPIN.ordinal())
@@ -240,6 +244,9 @@ public enum PowerTypes {
             boolean hasStand = user.roundabout$hasAStand();
             if (hasStand){
                 powerList.add(STAND);
+            }
+            if (!hasStand && FateTypes.isPlanktonColony(pl)) {
+                powerList.add(FOO_FIGHTERS);
             }
             if (((SpinUser) pl).roundabout$hasSpin()) {
                 powerList.add(SPIN);
@@ -648,6 +655,11 @@ public enum PowerTypes {
                 }
             } else if (bt == VAMPIRE.ordinal()){
                 if (!FateTypes.isVampire(pl)){
+                    ((StandUser)entity).roundabout$setActive(false);
+                    setPowerType(entity, (byte) NONE.ordinal());
+                }
+            } else if (bt == FOO_FIGHTERS.ordinal()){
+                if (!FateTypes.isPlanktonColony(pl)){
                     ((StandUser)entity).roundabout$setActive(false);
                     setPowerType(entity, (byte) NONE.ordinal());
                 }

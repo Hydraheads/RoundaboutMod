@@ -55,6 +55,7 @@ public class ServerToClientPackets {
             UpdateVampireData3("update_vampire_data_3"),
             ZombieFish("zombie_fish"),
             GunRecoil("gun_recoil"),
+            BulletLandingSound("bullet_landing_sound"),
             SyncPossessor("sync_possessor"),
             ShatterIce("shatter_ice"),
             SyncAllies("sync_allies"),
@@ -72,7 +73,9 @@ public class ServerToClientPackets {
             KnAddItemContainer("kn_add_item_container"),
             KnRemoveItemContainer("kn_remove_item_container"),
             StartRTZ("start_rtz"),
-            UpdateSpinData("update_spin_data");
+            UpdateSpinData("update_spin_data"),
+            OzonBabyPhantom("ozon_baby_phantom"),
+            UpdateHallowedData("update_hallowed_data");
 
 
 

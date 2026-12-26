@@ -1,5 +1,7 @@
 package net.hydra.jojomod.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
@@ -31,6 +33,7 @@ import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.stand.powers.*;
+import net.hydra.jojomod.util.InflationUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
@@ -159,6 +162,7 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
         for (PowersPearlJam instance : PowersPearlJam.getInstances()){
             instance.renderEffectIcons(entity, matrixStack, buffer);
         }
+        OzonBabyPressureRenderer.renderPressure(entity, matrixStack, buffer);
         LocalPlayer player = Minecraft.getInstance().player;
 
 
@@ -391,6 +395,8 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
         }
     }
 
+    float lerpRenderBalloon = 0;
+
     @Inject(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at= @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", shift = At.Shift.AFTER))
     private void roundabout$renderLivingEntity(T entity, float $$1, float $$2, PoseStack matrices, MultiBufferSource $$4, int $$5, CallbackInfo ci)
     {
@@ -411,6 +417,8 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
         } else if (entity instanceof JosukePartEightNPC jp && jp.isSleeping()){
             matrices.translate(0,-0.4,0);
         }
+        float additionalInflate = 0;
+
         if (((StandUser)entity).roundabout$getExplosionInflation() > 4) {
 
             float value = ((((StandUser)entity).roundabout$getExplosionInflation() - 4) /14.0f);
@@ -418,8 +426,24 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
             float tween = 0.14f * (value * value * value);
 
             matrices.scale(1.0f + tween, 1.0f + tween, 1.0f + tween);
-
+            additionalInflate += tween;
         }
+
+        //Balloon Rendering
+            float value = ((((StandUser)entity).roundabout$getBalloonLevel()) / 100.0f);
+            float betterLarp = lerpRenderBalloon;
+            if(lerpRenderBalloon < value){
+                betterLarp = Math.min( betterLarp+0.01f, value);
+                lerpRenderBalloon = betterLarp;
+            } else if (lerpRenderBalloon > value){
+                betterLarp = Math.max(betterLarp-0.01f, value);
+                lerpRenderBalloon = betterLarp;
+            }
+
+            float tween = 0.14f * (lerpRenderBalloon * lerpRenderBalloon * lerpRenderBalloon);
+            additionalInflate += Math.max(0, tween);
+
+            matrices.scale(1.0f + (additionalInflate * 1.15f), 1.0f + (additionalInflate * 0.95f), 1.0f + additionalInflate);
     }
 
 
@@ -457,9 +481,10 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
     }
 
     // risky because it's brittle, but it honestly might just work
-   @Redirect(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isPassenger()Z"))
-    private boolean roundabout$allowWalkingAnimation(LivingEntity instance) {
-       return instance.isPassenger()
+    // unsure if the brittle part is due to it using redirect, but the swap of all redirects to WrapOperation means that it shouldn't be as brittle
+   @WrapOperation(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isPassenger()Z"))
+    private boolean roundabout$allowWalkingAnimation(LivingEntity instance, Operation<Boolean> original) {
+       return original.call(instance)
                && !(instance.getVehicle() instanceof AnubisPossessorEntity)
                && !(instance.getVehicle() instanceof CommandDiscPossession);
    }

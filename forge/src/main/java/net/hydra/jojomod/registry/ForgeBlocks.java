@@ -32,6 +32,13 @@ import static net.hydra.jojomod.registry.ForgeCreativeTab.FOG_TAB_ITEMS;
 public class ForgeBlocks {
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, Roundabout.MOD_ID);
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, Roundabout.MOD_ID);
+    static {
+        for (String name : net.hydra.jojomod.devilspalm.DevilsPalmBlocks.IDS) {
+            BLOCKS.register(net.hydra.jojomod.devilspalm.DevilsPalmBlocks.id(name),
+                    () -> net.hydra.jojomod.devilspalm.DevilsPalmBlocks.create(name));
+        }
+    }
+
     public static final RegistryObject<HallucinatoryAcidBlock> HALLUCINATORY_ACID = BLOCKS.register(
             "hallucinatory_acid", () -> new HallucinatoryAcidBlock(BlockBehaviour.Properties.of()
                     .noCollission().noOcclusion().strength(1.0F, 6.0F).noLootTable().randomTicks()
@@ -427,6 +434,16 @@ public class ForgeBlocks {
             () -> ModBlocks.GAMBLING_TABLE_PROPERTIES);
     public static final RegistryObject<BlockEntityType<GamblingTableBlockEntity>> GAMBLING_TABLE_BLOCK_ENTITY =
             BLOCK_ENTITIES.register("gambling_table", () -> BlockEntityType.Builder.of(GamblingTableBlockEntity::new, GAMBLING_TABLE.get()).build(null));
+    public static final RegistryObject<Block> OZON_BABY = BLOCKS.register("ozon_baby",
+            () -> ModBlocks.OZON_BABY_PROPERTIES);
+    public static final RegistryObject<BlockEntityType<OzonBabyBlockEntity>>
+            OZON_BABY_BLOCK_ENTITY = BLOCK_ENTITIES.register(
+            "ozon_baby",
+            () -> BlockEntityType.Builder.of(
+                    OzonBabyBlockEntity::new,
+                    OZON_BABY.get()
+            ).build(null)
+    );
     public static final RegistryObject<Block> GINKGO_LOG = BLOCKS.register("ginkgo_log",
             () -> GINKGO_LOG_PROPERTIES);
     public static final RegistryObject<Block> GINKGO_PLANKS = BLOCKS.register("ginkgo_planks",

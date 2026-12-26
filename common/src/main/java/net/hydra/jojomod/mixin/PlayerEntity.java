@@ -16,10 +16,7 @@ import net.hydra.jojomod.entity.stand.BlackSabbathEntity;
 import net.hydra.jojomod.entity.stand.FollowingStandEntity;
 import net.hydra.jojomod.entity.stand.SilverChariotEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
-import net.hydra.jojomod.event.ModEffects;
-import net.hydra.jojomod.event.ModParticles;
-import net.hydra.jojomod.event.SpinData;
-import net.hydra.jojomod.event.VampireData;
+import net.hydra.jojomod.event.*;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.*;
 import net.hydra.jojomod.fates.powers.ZombieFate;
@@ -1402,6 +1399,8 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
     public VampireData rdbt$vampireData = new VampireData(level());
     @Unique
     public SpinData rdbt$spinData = new SpinData(level());
+    @Unique
+    public HallowedData rdbt$hallowedData = new HallowedData(level());
 
     @ModifyVariable(method = "addAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V", at = @At(value = "TAIL"),
             ordinal = 0, argsOnly = true)
@@ -1491,6 +1490,9 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
         spin.put("thrownUniqueItems", thrownItemsTag);
         spin.putByte("activePath", rdbt$spinData.activePath);
         $$0.put("roundaboutSpin", spin);
+        CompoundTag hallowed = $$0.getCompound("roundaboutHallowed");
+        hallowed.putInt("corpsePartsMask", rdbt$hallowedData.corpsePartsMask);
+        $$0.put("roundaboutHallowed", hallowed);
 
         return $$0;
     }
@@ -1510,6 +1512,14 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
     @Override
     public void rdbt$setSpinData(SpinData sdata) {
         rdbt$spinData = sdata;
+    }
+    @Override
+    public HallowedData rdbt$getHallowedData() {
+        return rdbt$hallowedData;
+    }
+    @Override
+    public void rdbt$setHallowedData(HallowedData hdata) {
+        rdbt$hallowedData = hdata;
     }
     @Inject(method = "readAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V", at = @At(value = "TAIL"))
     public void roundabout$readAdditionalSaveData(CompoundTag $$0, CallbackInfo ci){
@@ -1696,6 +1706,10 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
         }
         if (spin.contains("activePath")) {
             rdbt$spinData.activePath = spin.getByte("activePath");
+        }
+        CompoundTag hallowed = $$0.getCompound("roundaboutHallowed");
+        if (hallowed.contains("corpsePartsMask")) {
+            rdbt$hallowedData.corpsePartsMask = hallowed.getInt("corpsePartsMask");
         }
 
         PowerTypes.initializeStandPower(this);
@@ -2037,6 +2051,12 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
                 if (rdbt$getSpinData().spinLearningStage == -1) {
                     rdbt$getSpinData().spinLearningStage = 0;
                     C2SPacketUtil.trySingleBytePacket(PacketDataIndex.QUERY_SPIN_UPDATE);
+                }
+            }
+            if (FateTypes.isHallowed(this) && ClientUtil.isPlayer(this)) {
+                if (!rdbt$getHallowedData().queried) {
+                    rdbt$getHallowedData().queried = true;
+                    C2SPacketUtil.trySingleBytePacket(PacketDataIndex.QUERY_HALLOWED_UPDATE);
                 }
             }
 

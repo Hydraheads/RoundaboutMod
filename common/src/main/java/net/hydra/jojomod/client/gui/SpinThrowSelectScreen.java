@@ -4,16 +4,21 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.access.IFatePlayer;
 import net.hydra.jojomod.access.IKeyMapping;
 import net.hydra.jojomod.access.IPowersPlayer;
 import net.hydra.jojomod.client.KeyInputRegistry;
+import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.event.index.SpinThrowOptions;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.fates.powers.HallowedFate;
 import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.powers.power_types.VampireGeneralPowers;
 import net.hydra.jojomod.sound.ModSounds;
+import net.hydra.jojomod.stand.powers.PowersDiverDown;
 import net.hydra.jojomod.util.config.ClientConfig;
 import net.hydra.jojomod.util.config.ConfigManager;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -123,7 +128,7 @@ public class SpinThrowSelectScreen extends Screen implements NoCancelInputScreen
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (button == 0) {
             // Left-click toggles the hovered option without closing the menu
-            if (this.currentlyHovered != null && this.currentlyHovered != SpinOption.NONE) {
+            if (this.currentlyHovered != null && this.currentlyHovered != SpinOption.NONE && isOptionUnlocked(this.currentlyHovered)) {
                 toggleOption(this.currentlyHovered.bitIndex);
                 SoundManager soundManager = Minecraft.getInstance().getSoundManager();
                 soundManager.play(SimpleSoundInstance.forUI(
@@ -197,6 +202,8 @@ public class SpinThrowSelectScreen extends Screen implements NoCancelInputScreen
 
         if (this.currentlyHovered != null) {
             Component title;
+            boolean isUnlocked = isOptionUnlocked(this.currentlyHovered);
+
             if (this.currentlyHovered != SpinOption.NONE) {
                 boolean enabled = isOptionEnabled(this.currentlyHovered.bitIndex);
                 title = Component.literal(this.currentlyHovered.getName().getString());
@@ -208,8 +215,12 @@ public class SpinThrowSelectScreen extends Screen implements NoCancelInputScreen
 
             if (this.currentlyHovered != SpinOption.NONE) {
                 List<Component> tooltipLines = Lists.newArrayList();
-                for (String line : splitIntoLine(this.currentlyHovered.desc.getString(), 30)) {
-                    tooltipLines.add(Component.literal(line));
+                if (!isUnlocked) {
+                    tooltipLines.add(Component.translatable("ability.roundabout.locked"));
+                } else {
+                    for (String line : splitIntoLine(this.currentlyHovered.desc.getString(), 30)) {
+                        tooltipLines.add(Component.literal(line));
+                    }
                 }
                 guiGraphics.renderTooltip(this.font, tooltipLines, Optional.empty(), mouseX, mouseY);
             }
@@ -300,8 +311,9 @@ public class SpinThrowSelectScreen extends Screen implements NoCancelInputScreen
             this.desc = desc;
         }
 
-        void drawIcon(GuiGraphics guiGraphics, int x, int y) {
-            guiGraphics.blit(rl, x - 1, y - 1, 0, 0, 18, 18, 18, 18);
+        void drawIcon(GuiGraphics guiGraphics, int x, int y, boolean isUnlocked) {
+            ResourceLocation texture = isUnlocked ? this.rl : StandIcons.LOCKED;
+            guiGraphics.blit(texture, x - 1, y - 1, 0, 0, 18, 18, 18, 18);
         }
 
         Component getName() {
@@ -322,7 +334,8 @@ public class SpinThrowSelectScreen extends Screen implements NoCancelInputScreen
         public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
             RenderSystem.enableBlend();
             if (this.option != SpinOption.NONE) {
-                boolean enabled = isOptionEnabled(this.option.bitIndex);
+                boolean isUnlocked = isOptionUnlocked(this.option);
+                boolean enabled = isUnlocked && isOptionEnabled(this.option.bitIndex);
                 if (enabled) {
                     if (this.isSelected) {
                         this.drawSlotOnHovered(guiGraphics);
@@ -336,7 +349,7 @@ public class SpinThrowSelectScreen extends Screen implements NoCancelInputScreen
                         this.drawSlotOff(guiGraphics);
                     }
                 }
-                this.option.drawIcon(guiGraphics, this.getX() + 5, this.getY() + 5);
+                this.option.drawIcon(guiGraphics, this.getX() + 5, this.getY() + 5, isUnlocked);
             }
             RenderSystem.disableBlend();
         }
@@ -406,5 +419,22 @@ public class SpinThrowSelectScreen extends Screen implements NoCancelInputScreen
             lineLen += word.length() + 1;
         }
         return output.toString().split("\n");
+    }
+
+    // used for scan shot and ball breaker checks and also level locks
+    private boolean isOptionUnlocked(SpinOption option) {
+        if (option == SpinOption.SCAN_SHOT) {
+            Player player = Minecraft.getInstance().player;
+            return player != null
+                    && ((IFatePlayer) player).rdbt$getFatePowers() instanceof HallowedFate powers
+                    && powers.hasAnEye();
+        }
+        if (option == SpinOption.BALL_BREAKER) {
+            Player player = Minecraft.getInstance().player;
+            return player != null
+                    && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers powers
+                    && powers.canExecuteBallBreaker();
+        }
+        return true;
     }
 }

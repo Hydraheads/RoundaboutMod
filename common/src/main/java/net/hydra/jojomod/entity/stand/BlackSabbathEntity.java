@@ -1248,6 +1248,7 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
                 if(gravityDirection == Direction.DOWN) {
                     Vec3 lvec = pb.getLookAngleChest(this.getUser().getYRot(), this.getUser());
                     Position pn = this.getUser().getEyePosition().add(lvec.scale(-0.90F));
+                    this.setYRot(this.getUser().getYRot());
                     positionUpdater.accept(this, pn.x(), this.getUser().getY() + (this.getUser().getBbHeight() / 2.45), pn.z());
                 } else {
                     Vec3 lvec = pb.self.getLookAngle();
@@ -1648,6 +1649,7 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
                                                 ((StandUser) ts).roundabout$setSummonCD(8);
                                                 ((StandUser) ts).roundabout$setActive(false);
                                                 ((StandUser) ts).roundabout$tryPower(PowerIndex.NONE, true);
+                                                ((StandUser)ts).roundabout$setDazed((byte) 10);
                                                 createSoul();
                                             }
                                         }

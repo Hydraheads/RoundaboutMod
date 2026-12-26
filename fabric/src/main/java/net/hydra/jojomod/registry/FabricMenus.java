@@ -1,10 +1,7 @@
 package net.hydra.jojomod.registry;
 
 import net.hydra.jojomod.Roundabout;
-import net.hydra.jojomod.menu.DivinationTableMenu;
-import net.hydra.jojomod.menu.LyinEyesInventoryMenu;
-import net.hydra.jojomod.menu.ModMenus;
-import net.hydra.jojomod.menu.GamblingTableMenu;
+import net.hydra.jojomod.menu.*;
 import net.hydra.jojomod.menu.diverdown.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.core.Registry;
@@ -55,6 +52,11 @@ public final class FabricMenus {
             new ResourceLocation(Roundabout.MOD_ID, "divination_table"),
             new MenuType<>(DivinationTableMenu::new, FeatureFlags.DEFAULT_FLAGS)
     );
+    public static final MenuType<SpinSteelBallMakerMenu> STEEL_BALL_MAKER = Registry.register(
+            BuiltInRegistries.MENU,
+            new ResourceLocation(Roundabout.MOD_ID, "steel_ball_maker"),
+            new MenuType<>(SpinSteelBallMakerMenu::new, FeatureFlags.DEFAULT_FLAGS)
+    );
     private FabricMenus() {
     }
 
@@ -67,6 +69,7 @@ public final class FabricMenus {
         ModMenus.GAMBLING_TABLE = GAMBLING_TABLE;
         ModMenus.LYIN_EYES_INVENTORY = LYIN_EYES_INVENTORY;
         ModMenus.DIVINATION_TABLE = DIVINATION_TABLE;
+        ModMenus.STEEL_BALL_MAKER = STEEL_BALL_MAKER;
     }
 
 }

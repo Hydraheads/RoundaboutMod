@@ -21,8 +21,9 @@ public class GoldExperienceEntity extends FollowingStandEntity {
             AGOGO = 7,
             JOJOVELLER = 8,
             TITLE_PAGE = 9,
-            CATERPILLAR = 10;
-            //YELLOW_EVENT = 11;
+            CATERPILLAR = 10,
+            COPPER = 11,
+            DAHLIA = 12;
 
     public final AnimationState lifePunch = new AnimationState();
     public final AnimationState doublePunch = new AnimationState();

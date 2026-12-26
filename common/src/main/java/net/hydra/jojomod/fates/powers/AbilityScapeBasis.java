@@ -189,7 +189,9 @@ public class AbilityScapeBasis {
     public float getStepHeightAddon(){
         return 0;
     }
+    public void onDeath(Entity entity, DamageSource source){
 
+    }
     public void onKill(Entity target, DamageSource source){
 
     }
@@ -1040,10 +1042,10 @@ public class AbilityScapeBasis {
             KeyMapping key = null;
 
             switch (slot) {
-                case 4 -> { key = KeyInputRegistry.abilityFourKey; }
-                case 3 -> { key = KeyInputRegistry.abilityThreeKey; }
-                case 2 -> { key = KeyInputRegistry.abilityTwoKey; }
                 case 1 -> { key = KeyInputRegistry.abilityOneKey; }
+                case 2 -> { key = KeyInputRegistry.abilityTwoKey; }
+                case 3 -> { key = KeyInputRegistry.abilityThreeKey; }
+                case 4 -> { key = KeyInputRegistry.abilityFourKey; }
             }
 
 
@@ -1085,8 +1087,10 @@ public class AbilityScapeBasis {
                         buttonType = specialKey.getString().length() > 1 ? 1 : 0;
                         int textX = x + squareWidth / 2 + ConfigManager.getClientConfig().abilityKeybindIconHudX;
 
-                        context.drawCenteredString(renderer, specialKey, textX, y + ConfigManager.getClientConfig().abilityKeybindIconHudY + 4, 0x000000);
-                        context.drawCenteredString(renderer, specialKey, textX, y + ConfigManager.getClientConfig().abilityKeybindIconHudY + 3, 0xffffff);
+                        int textY = y + ConfigManager.getClientConfig().abilityKeybindIconHudY;
+
+                        context.drawCenteredString(renderer, specialKey, textX, textY + 4, 0x000000);
+                        context.drawCenteredString(renderer, specialKey, textX, textY + 3, 0xffffff);
                     }
                 }
             }
@@ -1138,7 +1142,7 @@ public class AbilityScapeBasis {
                 int extra = buttonType % 16;
                 int offsetX = ((buttonType - extra) / 16) * 46;
 
-                context.blit(StandIcons.KEY_BUTTON, x+ConfigManager.getClientConfig().abilityKeybindIconHudX, y + 17, offsetX, 16*extra, 23, 16, keyBindsSheetCanvas, keyBindsSheetCanvas);
+                context.blit(StandIcons.KEY_BUTTON, x+ConfigManager.getClientConfig().abilityKeybindIconHudX, y + ConfigManager.getClientConfig().abilityKeybindIconHudY, offsetX, 16*extra, 23, 16, keyBindsSheetCanvas, keyBindsSheetCanvas);
             }
         }
     }
@@ -3808,6 +3812,8 @@ public class AbilityScapeBasis {
 
     private int infinite_spin = 0;
     private boolean infinite_spinning = false;
+    private int lastHorseId = -1;
+    private float lastHorseMoveDist;
     public int getInfiniteSpin() {return infinite_spin;}
     public void setInfiniteSpin(int value) {
         infinite_spin = Mth.clamp(value,0,getMaxInfiniteSpin());
@@ -3849,13 +3855,16 @@ public class AbilityScapeBasis {
             }
 
             if (this.getSelf().isPassenger() && this.getSelf().getVehicle() instanceof AbstractHorse AH) {
+                boolean moving = isHorseMoving(AH);
                 if (AH.hurtTime == 0) {
-                    if (AH.isTamed() && AH.isSaddled() && (true /* is moving around */)) {
+                    if (AH.isTamed() && AH.isSaddled() && moving) {
                         delta = (this.getSelf() instanceof Player P && P.isCreative()) ? 20 : 4;
                     }
                 } else {
                     delta = -4;
                 }
+            } else {
+                this.lastHorseId = -1;
             }
             this.setInfiniteSpin(infinite_spin + delta);
             if (this.getInfiniteSpin() == 0) {
@@ -3864,5 +3873,27 @@ public class AbilityScapeBasis {
                 tryInfiniteSpin(false);
             }
         }
+    }
+
+    private boolean isHorseMoving(AbstractHorse horse) {
+        if (!(this.getSelf() instanceof Player player) || horse.getControllingPassenger() != player) {
+            this.lastHorseId = -1;
+            return false;
+        }
+
+        int id = horse.getId();
+        float moveDist = horse.moveDist;
+        if (this.lastHorseId != id) {
+            this.lastHorseId = id;
+            this.lastHorseMoveDist = moveDist;
+            return false;
+        }
+
+        float deltaMoveDist = moveDist - this.lastHorseMoveDist;
+        this.lastHorseMoveDist = moveDist;
+
+        boolean hasInput = Math.abs(player.xxa) > 0.01F || Math.abs(player.zza) > 0.01F;
+        // large greater than movement check so that ramming your head into a wall won't count as moving
+        return hasInput && deltaMoveDist > 0.2F;
     }
 }

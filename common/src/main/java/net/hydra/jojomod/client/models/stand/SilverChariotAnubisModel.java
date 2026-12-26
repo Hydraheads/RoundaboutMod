@@ -202,9 +202,11 @@ public class SilverChariotAnubisModel<T extends SilverChariotEntity> extends Sta
 
         PartDefinition cube_r1 = right_sword.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(70, 110).addBox(-1.0F, -0.6F, -1.25F, 2.0F, 1.0F, 7.0F, new CubeDeformation(0.0F))
                 .texOffs(88, 110).addBox(-4.0F, -0.6F, -3.25F, 8.0F, 1.0F, 2.0F, new CubeDeformation(0.0F))
-                .texOffs(91, 114).addBox(-0.5F, 0.6F, -2.75F, 1.0F, 0.0F, 1.0F, new CubeDeformation(0.0F))
-                .texOffs(91, 114).addBox(-0.5F, -0.6F, -2.75F, 1.0F, 0.0F, 1.0F, new CubeDeformation(0.0F))
                 .texOffs(60, 118).addBox(-5.0F, -0.0714F, -4.1786F, 10.0F, 0.0F, 10.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -0.5F, -2.6595F, 0.0F, 0.0F, -1.5708F));
+
+        PartDefinition cube_r2 = right_sword.addOrReplaceChild("cube_r2", CubeListBuilder.create().texOffs(91, 114).addBox(-0.5F, 0.6F, -2.75F, 1.0F, 0.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.15F, -0.5F, -2.6595F, 0.0F, 0.0F, -1.5708F));
+
+        PartDefinition cube_r3 = right_sword.addOrReplaceChild("cube_r3", CubeListBuilder.create().texOffs(91, 114).addBox(-0.5F, -0.6F, -2.75F, 1.0F, 0.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.05F, -0.5F, -2.6595F, 0.0F, 0.0F, -1.5708F));
 
         PartDefinition right_blade = right_sword.addOrReplaceChild("right_blade", CubeListBuilder.create(), PartPose.offset(0.1F, 0.0F, -5.8167F));
 
@@ -236,11 +238,13 @@ public class SilverChariotAnubisModel<T extends SilverChariotEntity> extends Sta
 
         PartDefinition left_sword = lower_left_arm.addOrReplaceChild("left_sword", CubeListBuilder.create(), PartPose.offset(-0.5F, 4.75F, 0.0667F));
 
-        PartDefinition cube_r2 = left_sword.addOrReplaceChild("cube_r2", CubeListBuilder.create().texOffs(70, 110).addBox(-1.0F, -0.6F, -1.25F, 2.0F, 1.0F, 7.0F, new CubeDeformation(0.0F))
+        PartDefinition cube_r4 = left_sword.addOrReplaceChild("cube_r4", CubeListBuilder.create().texOffs(70, 110).addBox(-1.0F, -0.6F, -1.25F, 2.0F, 1.0F, 7.0F, new CubeDeformation(0.0F))
                 .texOffs(88, 110).addBox(-4.0F, -0.6F, -3.25F, 8.0F, 1.0F, 2.0F, new CubeDeformation(0.0F))
-                .texOffs(91, 114).addBox(-0.5F, 0.6F, -2.75F, 1.0F, 0.0F, 1.0F, new CubeDeformation(0.0F))
-                .texOffs(91, 114).addBox(-0.5F, -0.6F, -2.75F, 1.0F, 0.0F, 1.0F, new CubeDeformation(0.0F))
                 .texOffs(60, 118).addBox(-5.0F, -0.0714F, -4.1786F, 10.0F, 0.0F, 10.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -0.5F, -2.6595F, 0.0F, 0.0F, -1.5708F));
+
+        PartDefinition cube_r5 = left_sword.addOrReplaceChild("cube_r5", CubeListBuilder.create().texOffs(91, 114).addBox(-0.5F, 0.6F, -2.75F, 1.0F, 0.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.15F, -0.5F, -2.6595F, 0.0F, 0.0F, -1.5708F));
+
+        PartDefinition cube_r6 = left_sword.addOrReplaceChild("cube_r6", CubeListBuilder.create().texOffs(91, 114).addBox(-0.5F, -0.6F, -2.75F, 1.0F, 0.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.05F, -0.5F, -2.6595F, 0.0F, 0.0F, -1.5708F));
 
         PartDefinition left_blade = left_sword.addOrReplaceChild("left_blade", CubeListBuilder.create(), PartPose.offset(0.1F, 0.0F, -5.8167F));
 
@@ -334,9 +338,10 @@ public class SilverChariotAnubisModel<T extends SilverChariotEntity> extends Sta
     public void renderArmsOnlyForUserInFirstPersonControlMode() {
         stand.skipDraw = true;
         stand2.skipDraw = true;
-        head.skipDraw = true;
-        head2.skipDraw = true;
-        head_armor.skipDraw = true;
+        head.visible = false;
+        // head.skipDraw = true;
+        // head2.skipDraw = true;
+        // head_armor.skipDraw = true;
 
         body.skipDraw = true;
         body2.skipDraw = true;
@@ -361,9 +366,10 @@ public class SilverChariotAnubisModel<T extends SilverChariotEntity> extends Sta
     public void resetSkipDraw() {
         stand.skipDraw = false;
         stand2.skipDraw = false;
-        head.skipDraw = false;
-        head2.skipDraw = false;
-        head_armor.skipDraw = false;
+        head.visible = true;
+        // head.skipDraw = false;
+        // head2.skipDraw = false;
+        // head_armor.skipDraw = false;
 
         body.skipDraw = false;
         body2.skipDraw = false;

@@ -72,6 +72,8 @@ public class ModItems {
     public static Item MAX_STAND_DISC_BAD_COMPANY;
     public static Item STAND_DISC_PLANET_WAVES;
     public static Item MAX_STAND_DISC_PLANET_WAVES;
+    public static Item STAND_DISC_TWO_HUNDRED_BALLOONS;
+    public static Item MAX_STAND_DISC_TWO_HUNDRED_BALLOONS;
     public static Item STAND_DISC_CINDERELLA;
     public static Item STAND_DISC_CALIFORNIA_KING_BED;
     public static Item STAND_DISC_MANHATTAN_TRANSFER;
@@ -82,6 +84,7 @@ public class ModItems {
     public static Item STAND_DISC_MANDOM;
     public static Item STAND_DISC_SURVIVOR;
     public static Item STAND_DISC_ACHTUNG;
+    public static Item STAND_DISC_OZON_BABY;
     public static Item STAND_DISC_CENTURY_BOY;
     public static Item STAND_DISC_LYIN_EYES;
     public static Item STAND_DISC_DIVER_DOWN;
@@ -150,6 +153,7 @@ public class ModItems {
 
     public static Item IRON_BALL_CROSSBOW;
 
+    public static Item OZON_BABY;
     public static Item GINKGO_LOG;
     public static Item GINKGO_PLANKS;
     public static Item GINKGO_LEAVES;
@@ -350,6 +354,8 @@ public class ModItems {
     public static Item PAINTING_SPIRAL;
 
     public static Item ZOMBIE_HORSE_MURAL;
+
+    public static Item RIGHT_EYE;
 
     public static Item STEEL_BALL;
     public static Item WRECKING_BALL;

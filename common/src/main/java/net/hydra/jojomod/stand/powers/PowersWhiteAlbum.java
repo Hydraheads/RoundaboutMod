@@ -27,6 +27,7 @@ import net.hydra.jojomod.util.C2SPacketUtil;
 import net.hydra.jojomod.util.HeatUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
@@ -177,7 +178,8 @@ public class PowersWhiteAlbum extends NewDashPreset {
     }
 
     public boolean useSledgehammer(){
-        return ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
+        return false;
+        //return ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
     }
     @Override
     public void onChangedBlock(BlockPos blockPos){
@@ -1115,6 +1117,8 @@ public class PowersWhiteAlbum extends NewDashPreset {
                                 .relative(side, width)
                                 .above(height);
 
+                        if (!ClaimsCheck.canPlaceBlock(self, spawnPos)) { continue; }
+
                         Vector3f newVec = new Vector3f((float) (spawnPos.getX()+0.5),
                                 (float) (spawnPos.getY()),
                                 (float) (spawnPos.getZ() + 0.5)).add(0, -1, 0);
@@ -1393,6 +1397,10 @@ public class PowersWhiteAlbum extends NewDashPreset {
                             }
 
                             BlockPos pos = center.offset(x, y, z);
+
+                            if (self.level() instanceof ServerLevel SL && !ClaimsCheck.canBreakBlock(SL, self, pos)) {
+                                continue;
+                            }
 
                             BlockState state = self.level().getBlockState(pos);
 
@@ -1810,7 +1818,7 @@ public class PowersWhiteAlbum extends NewDashPreset {
                 } else if (!isHoldingSneak() && activePowerPhase == 0 &&
                 getActivePower() != PowerIndex.SNEAK_ATTACK_CHARGE) {
                     this.tryPower(PowerIndex.ATTACK);
-                } else if (!prevKey) {
+                } else if (!prevKey && isHoldingSneak()) {
                     if (canAttack3()) {
                         this.tryPower(PowerIndex.SNEAK_ATTACK_CHARGE);
                         this.tryPowerPacket(PowerIndex.SNEAK_ATTACK_CHARGE);

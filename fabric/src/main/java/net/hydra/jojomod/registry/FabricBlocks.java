@@ -30,6 +30,13 @@ import java.util.Set;
 import static net.hydra.jojomod.block.ModBlocks.*;
 
 public class FabricBlocks {
+    static {
+        for (String name : net.hydra.jojomod.devilspalm.DevilsPalmBlocks.IDS) {
+            registerBlockItemless(net.hydra.jojomod.devilspalm.DevilsPalmBlocks.id(name),
+                    net.hydra.jojomod.devilspalm.DevilsPalmBlocks.create(name));
+        }
+    }
+
     public static final Block ANCIENT_METEOR = registerBlock("ancient_meteor", ModBlocks.ANCIENT_METEOR_PROPERTIES
     );
     public static final Block IMPACT_MOUND = registerBlock("impact_mound", ModBlocks.IMPACT_MOUND_PROPERTIES
@@ -323,6 +330,18 @@ public class FabricBlocks {
             registerBE("fancy_lighter_block",BlockEntityType.Builder.of(FancyLighterBlockEntity::new, FANCY_LIGHTER_BLOCK) );
     /*public static final BlockEntityType<ChessBoardBlockEntity> CHESSBOARD_BLOCK_ENTITY =
             registerBE("chessboard_block",BlockEntityType.Builder.of(ChessBoardBlockEntity::new, CHESSBOARD_BLOCK) );*/
+    public static final Block OZON_BABY = registerOzonBaby(
+            "ozon_baby", ModBlocks.OZON_BABY_PROPERTIES
+    );
+    public static final BlockEntityType<OzonBabyBlockEntity>
+            OZON_BABY_BLOCK_ENTITY = Registry.register(
+            BuiltInRegistries.BLOCK_ENTITY_TYPE,
+            new ResourceLocation("roundabout", "ozon_baby"),
+            BlockEntityType.Builder.of(
+                    OzonBabyBlockEntity::new,
+                    OZON_BABY
+            ).build(null)
+    );
     public static final Block GINKGO_LOG = registerBlock("ginkgo_log",ModBlocks.GINKGO_LOG_PROPERTIES);
     public static final Block GINKGO_PLANKS = registerBlock("ginkgo_planks",ModBlocks.GINKGO_PLANKS_PROPERTIES);
     public static final Block GINKGO_LEAVES = registerBlock("ginkgo_leaves",ModBlocks.GINKGO_LEAVES_PROPERTIES);
@@ -427,7 +446,18 @@ public class FabricBlocks {
     private static Block registerHandBlock(String name, Block block){
         return Registry.register(BuiltInRegistries.BLOCK, new ResourceLocation(Roundabout.MOD_ID, name), block);
     }
-
+    private static Block registerOzonBaby(String name, Block block) {
+        Registry.register(
+                BuiltInRegistries.ITEM,
+                new ResourceLocation(Roundabout.MOD_ID, name),
+                new OzonBabyItem(block, new Item.Properties().stacksTo(1))
+        );
+        return Registry.register(
+                BuiltInRegistries.BLOCK,
+                new ResourceLocation(Roundabout.MOD_ID, name),
+                block
+        );
+    }
     /*private static Block registerChessBoardBlock(String name, Block block){
         return Registry.register(BuiltInRegistries.BLOCK, new ResourceLocation(Roundabout.MOD_ID, name), block);
     }*/
@@ -597,6 +627,8 @@ public class FabricBlocks {
         ModBlocks.KING_BED_BLOCK = KING_BED_BLOCK;
         ModBlocks.FANCY_LIGHTER_BLOCK = FANCY_LIGHTER_BLOCK;
         ModBlocks.FANCY_LIGHTER_BLOCK_ENTITY = FANCY_LIGHTER_BLOCK_ENTITY;
+        ModBlocks.OZON_BABY = OZON_BABY;
+        ModBlocks.OZON_BABY_BLOCK_ENTITY = OZON_BABY_BLOCK_ENTITY;
         ModBlocks.GINKGO_LOG = GINKGO_LOG;
         ModBlocks.GINKGO_PLANKS = GINKGO_PLANKS;
         ModBlocks.GINKGO_LEAVES = GINKGO_LEAVES;

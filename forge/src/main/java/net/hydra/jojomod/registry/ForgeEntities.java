@@ -41,6 +41,12 @@ public class ForgeEntities {
                             .sized(0.3f, 0.65f).clientTrackingRange(10).
                             build(new ResourceLocation(Roundabout.MOD_ID, "falcon").toString())
             );
+    public static final RegistryObject<EntityType<PlanktonColonyEntity>> PLANKTON_COLONY =
+            ENTITY_TYPES.register("plankton_colony", () ->
+                    EntityType.Builder.of(PlanktonColonyEntity::new, MobCategory.CREATURE)
+                            .sized(0.6f, 1.9f).clientTrackingRange(14).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "plankton_colony").toString())
+            );
     public static final RegistryObject<EntityType<Snake>> SNAKE =
             ENTITY_TYPES.register("snake", () ->
                     EntityType.Builder.of(Snake::new, MobCategory.CREATURE)
@@ -397,6 +403,24 @@ public class ForgeEntities {
                             clientTrackingRange(14).
                             build(new ResourceLocation(Roundabout.MOD_ID, "d4c").toString())
             );
+    public static final RegistryObject<EntityType<D4CEntity>> D4C_OLD =
+            ENTITY_TYPES.register("d4c_old", () ->
+                    EntityType.Builder.of(D4CEntity::new, MobCategory.MISC).sized(0.75F, 2.05f).
+                            clientTrackingRange(14).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "d4c_old").toString())
+            );
+    public static final RegistryObject<EntityType<D4CEntity>> D4C_OLDER =
+            ENTITY_TYPES.register("d4c_older", () ->
+                    EntityType.Builder.of(D4CEntity::new, MobCategory.MISC).sized(0.75F, 2.05f).
+                            clientTrackingRange(14).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "d4c_older").toString())
+            );
+    public static final RegistryObject<EntityType<D4CEntity>> D4C_ULTIMATE =
+            ENTITY_TYPES.register("d4c_ultimate", () ->
+                    EntityType.Builder.of(D4CEntity::new, MobCategory.MISC).sized(0.75F, 2.05f).
+                            clientTrackingRange(14).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "d4c_ultimate").toString())
+            );
     public static final RegistryObject<EntityType<ReaperKingCrimsonEntity>> KING_CRIMSON_REAPER =
             ENTITY_TYPES.register("king_crimson_reaper", () ->
                     EntityType.Builder.of(ReaperKingCrimsonEntity::new, MobCategory.MISC).sized(0.75F, 2.05f).
@@ -565,6 +589,12 @@ public class ForgeEntities {
                             clientTrackingRange(14).
                             build(new ResourceLocation(Roundabout.MOD_ID, "california_king_bed").toString())
             );
+    public static final RegistryObject<EntityType<OzonBabyEntity>> OZON_BABY =
+            ENTITY_TYPES.register("ozon_baby", () ->
+                    EntityType.Builder.of(OzonBabyEntity::new, MobCategory.MISC).sized(0.75F, 2.05f).
+                            clientTrackingRange(14).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "ozon_baby").toString())
+            );
     public static final RegistryObject<EntityType<PlanetWavesEntity>> PLANET_WAVES =
             ENTITY_TYPES.register("planet_waves", () ->
                     EntityType.Builder.of(PlanetWavesEntity::new, MobCategory.MISC).sized(0.75F, 2.05f).
@@ -624,6 +654,13 @@ public class ForgeEntities {
                     EntityType.Builder.<VirusSpitEntity>of(VirusSpitEntity::new, MobCategory.MISC).sized(15.0F, 15.0F).
                             clientTrackingRange(15).
                             build(new ResourceLocation(Roundabout.MOD_ID, "virus_spit").toString())
+            );
+
+    public static final RegistryObject<EntityType<TwoHundredBalloonsEntity>> TWO_HUNDRED_BALLOONS =
+            ENTITY_TYPES.register("two_hundred_balloons", () ->
+                    EntityType.Builder.of(TwoHundredBalloonsEntity::new, MobCategory.MISC).sized(0.85F, 2.05f).
+                            clientTrackingRange(14).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "two_hundred_balloons").toString())
             );
 
     public static final RegistryObject<EntityType<ManhattanTransferEntity>> MANHATTAN_TRANSFER =
@@ -985,9 +1022,9 @@ public class ForgeEntities {
                             clientTrackingRange(10).
                             build(new ResourceLocation(Roundabout.MOD_ID, "ratt_dart").toString())
             );
-    public static final RegistryObject<EntityType<BadCompanyTankMisselEntity>> BAD_COMPANY_TANK_MISSEL_ENTITY =
+    public static final RegistryObject<EntityType<BCMissileEntity>> BAD_COMPANY_TANK_MISSEL_ENTITY =
             ENTITY_TYPES.register("bad_company_tank_missel", () ->
-                    EntityType.Builder.<BadCompanyTankMisselEntity>of(BadCompanyTankMisselEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).
+                    EntityType.Builder.<BCMissileEntity>of(BCMissileEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).
                             clientTrackingRange(10).
                             build(new ResourceLocation(Roundabout.MOD_ID, "bad_company_tank_missel").toString())
             );
@@ -1057,9 +1094,9 @@ public class ForgeEntities {
                             clientTrackingRange(16).
                             build(new ResourceLocation(Roundabout.MOD_ID, "roundabout_bullet_entity").toString())
             );
-    public static final RegistryObject<EntityType<BadCompanyBulletEntity>> BAD_COMPANY_BULLET_ENTITY =
+    public static final RegistryObject<EntityType<BCBulletEntity>> BAD_COMPANY_BULLET_ENTITY =
             ENTITY_TYPES.register("bad_company_bullet_entity", () ->
-                    EntityType.Builder.<BadCompanyBulletEntity>of(BadCompanyBulletEntity::new, MobCategory.MISC).sized(0.25f, 0.25f).
+                    EntityType.Builder.<BCBulletEntity>of(BCBulletEntity::new, MobCategory.MISC).sized(0.25f, 0.25f).
                             clientTrackingRange(16).
                             build(new ResourceLocation(Roundabout.MOD_ID, "bad_company_bullet_entity").toString())
             );

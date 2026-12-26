@@ -891,6 +891,8 @@ public class PowersKillerQueen extends NewPunchingStand {
     
     @Override
     public boolean isAttackIneptVisually(byte activeP, int slot) {
+        if (super.isAttackIneptVisually(activeP, slot)) { return true; }
+
         if (getStandEntity(self) != null && !getStandEntity(self).getHeldItem().isEmpty()) {
             return slot == 4;
         }
@@ -1654,6 +1656,11 @@ public class PowersKillerQueen extends NewPunchingStand {
             if (entity != null) {
                 if (entity instanceof LivingEntity LE) {
                     addEXP(1, LE);
+
+                    if (((StandUser)LE).roundabout$hasAStand() && !hasHandsOut() && LE instanceof Mob M) {
+                        M.setLastHurtByMob(self);
+                        if (self instanceof Player P) { M.setLastHurtByPlayer(P); }
+                    }
                 }
 
                 this.bombEntity = entity;
@@ -1664,9 +1671,7 @@ public class PowersKillerQueen extends NewPunchingStand {
 
                 if (this.self instanceof Player pl) {
                     S2CPacketUtil.sendIntPowerDataPacket(pl, PowersKillerQueen.ENTITY_BOMB, entID);
-
                     S2CPacketUtil.sendPlaySoundPacket(pl, this.self.getId(), MOB_PLANT);
-
                 }
             }
             if (this.getSelf() instanceof Player) {
@@ -4791,12 +4796,9 @@ public class PowersKillerQueen extends NewPunchingStand {
             Vec3 vPos = Vec3.ZERO;
             Level level = this.getSelf().level();
 
-            boolean stopBecauseOfClaims = ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims
-                    && !ClientNetworking.getAppropriateConfig().killerQueenSettings.experimentalAntiClaimBypassingSystem;
 
             boolean canDestroyBlocks = isBlockDestructionEnabled() &&
                     ClientNetworking.getAppropriateConfig().killerQueenSettings.blocksDestruction &&
-                    !stopBecauseOfClaims &&
                     level.getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING) &&
                     this.getSelf() instanceof Player && MainUtil.getIsGamemodeApproriateForGrief(self);
 

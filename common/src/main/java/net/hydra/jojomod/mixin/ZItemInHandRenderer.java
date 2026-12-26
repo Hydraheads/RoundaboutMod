@@ -7,6 +7,7 @@ import com.mojang.math.Axis;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.AccessLoweringRenderer;
 import net.hydra.jojomod.access.IPlayerEntity;
+import net.hydra.jojomod.access.IPowersPlayer;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.ModStrayModels;
 import net.hydra.jojomod.client.models.layers.anubis.AnubisLayer;
@@ -19,6 +20,7 @@ import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.*;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.client.Minecraft;
@@ -105,6 +107,10 @@ public abstract class ZItemInHandRenderer {
                     ci.cancel();
                     return;
                 }
+            }
+            if (((IPowersPlayer) localPlayer).rdbt$getPowers() instanceof SpinGeneralPowers spin && spin.isPilotingBall()) {
+                ci.cancel();
+                return;
             }
 
            // if (user.roundabout$getStandPowers() instanceof PowersGreenDay PGD ) {
@@ -457,7 +463,8 @@ public abstract class ZItemInHandRenderer {
                 int q = bl2 ? 1 : -1;
                 if ((itemStack.getUseAnimation() == UseAnim.SPEAR &&
                         (itemStack.is(ModItems.KNIFE) || itemStack.is(ModItems.KNIFE_BUNDLE)
-                                || itemStack.is(ModItems.MATCH) || itemStack.is(ModItems.MATCH_BUNDLE))) || itemStack.getItem() instanceof GlaiveItem) {
+                                || itemStack.is(ModItems.MATCH) || itemStack.is(ModItems.MATCH_BUNDLE)))
+                        || itemStack.getItem() instanceof GlaiveItem || itemStack.is(ModItems.BANANA_PEEL)) {
 
                     float knifeTime = 10f;
                     if (itemStack.is(ModItems.KNIFE) || itemStack.is(ModItems.MATCH)) {

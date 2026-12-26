@@ -2,6 +2,7 @@ package net.hydra.jojomod.stand.powers;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
@@ -32,11 +33,14 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityDimensions;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Pose;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.monster.AbstractIllager;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -62,6 +66,20 @@ public class PowersBadCompany extends NewDashPreset {
     public boolean canSummonStandAsEntity(){
         return false;
     }
+
+    @Override
+    public void onStandSummon(boolean desummon) {
+        if (desummon) {
+            clearAvailableTargets();
+
+            int cooldown = totalTroopsOut * getUnsummonTickPerTroop();
+            setCooldown(PowerIndex.SKILL_4, cooldown);
+        }
+
+
+    }
+
+    private int getUnsummonTickPerTroop() { return 10; }
 
     public Component getPosName(byte posID){ return Component.empty(); }
     public List<Byte> getPosList(){
@@ -95,6 +113,7 @@ public class PowersBadCompany extends NewDashPreset {
         list.add(SAND_SKIN);
         return list;
     }
+
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
@@ -170,7 +189,7 @@ public class PowersBadCompany extends NewDashPreset {
     public int getAvailableTanks() {return getMaxTanks() - (getCreative() ? 0 : killedTanks); }
     public int getAvailableHelicopter() { return getMaxHelicopter() - (getCreative() ? 0 : killedPlanes); }
 
-    public static int getMaximunTroopLimit() {return 25;} // possible config
+    public static int getMaximunTroopLimit() {return 25;} // possible config, note: make sure it is at least 11 cause leveling
 
     public static int getInfantryMenBundleLevel() {return 2;}
     public static int getShrankTrapLevel() {return 2;}
@@ -183,9 +202,6 @@ public class PowersBadCompany extends NewDashPreset {
     }
     public boolean TankIsLocked() { return !canExecuteMoveWithLevel(getTankLevel()); }
     public boolean PlaneIsLocked() { return !canExecuteMoveWithLevel(getPlaneLevel()); }
-    public boolean canUsePlane() {
-        return canExecuteMoveWithLevel(getPlaneLevel());
-    }
 
     public int getTroopLimit() {
         if (!ClientNetworking.getAppropriateConfig().standLevelingSettings.enableStandLeveling) {
@@ -311,10 +327,10 @@ public class PowersBadCompany extends NewDashPreset {
         }
 
         if (!isHoldingSneak()) {
-            setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.NO_CD);
+            setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
         }
 
-        setSkillIcon(context, x, y, 4, StandIcons.BAD_COMPANY_FORMATION_MAKER, PowerIndex.NO_CD);
+        setSkillIcon(context, x, y, 4, StandIcons.BAD_COMPANY_FORMATION_MAKER, PowerIndex.SKILL_4);
 
         super.renderIcons(context, x, y);
     }
@@ -453,7 +469,9 @@ public class PowersBadCompany extends NewDashPreset {
         }
     }
 
-    HashSet<BCTroop> lastWalkedForwardsTroops = new HashSet<>();
+    private HashSet<BCTroop> lastWalkedForwardsTroops = new HashSet<>();
+    private double lastMarchRot = 0;
+    private int lastTroopMarch = 0;
 
     public void walkForwards(){
 
@@ -482,11 +500,14 @@ public class PowersBadCompany extends NewDashPreset {
                 targets.add(troop);
             }else if (isTank() && troop instanceof BCTank) {
                 targets.add(troop);
+            }else if (isHelicopter() && troop instanceof BCPlane) {
+                targets.add(troop);
             }
         }
         if (!targets.isEmpty()) {
-            double rot = (this.getSelf().getYHeadRot() % 360);
-            targets.forEach((t) ->  t.setMarchForwards(rot));
+            lastTroopMarch = currentMode;
+            lastMarchRot = (this.getSelf().getYHeadRot() % 360);
+            targets.forEach((t) ->  t.setMarchForwards(lastMarchRot));
             lastWalkedForwardsTroops = targets;
         }
 
@@ -525,6 +546,21 @@ public class PowersBadCompany extends NewDashPreset {
         activeFormationPositions.clear();
     }
 
+    private String getFormationFromMob() {
+
+        // TODO: make formations for each mob :D
+
+        if (self instanceof Zombie) {
+            return "";
+        }
+
+        return "";
+    }
+
+    private void mobAIFormationActivate() {
+
+    }
+
     public void formationActivateClient(String formation) {
         C2SPacketUtil.badCompanyFormation(formation);
     }
@@ -543,9 +579,15 @@ public class PowersBadCompany extends NewDashPreset {
             activeFormationPositions.put(values[0], value);
         }
 
+        sendTroopsIntoFormation();
+    }
+
+    public void sendTroopsIntoFormation() {
+
         List<BCSoldier> infantrymen = Lists.newArrayList();
         List<BCSoldier> infantry_bundle = Lists.newArrayList();
         List<BCTank> tank = Lists.newArrayList();
+        List<BCPlane> plane = Lists.newArrayList();
 
         initActiveTroops();
 
@@ -555,6 +597,8 @@ public class PowersBadCompany extends NewDashPreset {
                 else { infantrymen.add(BCS); }
             }else if (troop instanceof BCTank T) {
                 tank.add(T);
+            }else if (troop instanceof BCPlane P) {
+                plane.add(P);
             }
         }
 
@@ -599,6 +643,17 @@ public class PowersBadCompany extends NewDashPreset {
                 troop = soldier;
 
                 if (soldier != null) { soldier.setIsMining(false); }
+            }else if (id == 4) {
+                BCPlane soldier;
+                if (!plane.isEmpty()) {
+                    soldier = plane.get(0);
+                    plane.remove(0);
+                }else {
+                    soldier = spawnPlane(false);
+                }
+                troop = soldier;
+
+                targetPosition.add(0, self.getEyeHeight()+0.55, 0);
             }
 
             if (troop != null) { troop.setTargetPos(targetPosition); }
@@ -607,6 +662,7 @@ public class PowersBadCompany extends NewDashPreset {
         infantrymen.forEach(Entity::discard);
         infantry_bundle.forEach(Entity::discard);
         tank.forEach(Entity::discard);
+        plane.forEach(Entity::discard);
 
         syncTotalTroopsOut();
     }
@@ -732,6 +788,18 @@ public class PowersBadCompany extends NewDashPreset {
         }
 
         if (troop != null) {
+            if (lastWalkedForwardsTroops == null) { lastWalkedForwardsTroops = new HashSet<>(); }
+            if (!lastWalkedForwardsTroops.isEmpty()) {
+                boolean isTroopCheck = (lastTroopMarch == id || (lastTroopMarch == INFANTRYMEN && id == BUNDLE));
+
+                if (isTroopCheck) {
+                    troop.setMarchForwards(lastMarchRot);
+                    lastWalkedForwardsTroops.add(troop);
+                    syncTotalTroopsOut();
+                    return;
+                }
+            }
+
             float range = 6;
 
             Vec3 vec3d = this.getSelf().getEyePosition(0);
@@ -744,14 +812,26 @@ public class PowersBadCompany extends NewDashPreset {
                 BlockPos pos = blockHit.getBlockPos();
                 BlockState state = self.level().getBlockState(pos.above());
                 if (state.isAir()) {
-                    troop.setTargetPos(blockHit.getLocation());
+                    if (troop instanceof BCPlane) {
+                        troop.setTargetPos(blockHit.getLocation().add(0, 1.3, 0));
+                    }else {
+                        troop.setTargetPos(blockHit.getLocation());
+                    }
+                }else {
+                    if (troop instanceof BCPlane) {
+                        troop.setTargetPos(blockHit.getLocation().add(0, 1.3, 0));
+                    }else {
+                        double rot = (this.getSelf().getYHeadRot() % 360);
+                        troop.setDirection(rot);
+                    }
+                }
+            } else {
+                if (troop instanceof BCPlane) {
+                    troop.setTargetPos(vec3d3);
                 }else {
                     double rot = (this.getSelf().getYHeadRot() % 360);
                     troop.setDirection(rot);
                 }
-            } else {
-                double rot = (this.getSelf().getYHeadRot() % 360);
-                troop.setDirection(rot);
             }
         }
         syncTotalTroopsOut();
@@ -814,6 +894,7 @@ public class PowersBadCompany extends NewDashPreset {
             BlockHitResult blockHit = this.self.level().clip(new ClipContext(vec3d, vec3d3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.self));
 
             tryPosPowerPacket(PowerIndex.POWER_2_EXTRA, blockHit.getLocation());
+            selectedTank = null;
         }
     }
 
@@ -831,10 +912,15 @@ public class PowersBadCompany extends NewDashPreset {
 
     private void addTroop(BCTroop troop) {
         troop.setUser(self);
+        Vec3 targetPos = self.getPosition(1);
+
+        if (troop instanceof BCPlane) {
+            targetPos = self.getEyePosition();
+        }
         troop.absMoveTo(
-                self.getPosition(1).x,
-                self.getPosition(1).y,
-                self.getPosition(1).z
+                targetPos.x,
+                targetPos.y,
+                targetPos.z
         );
         troop.setYRot(self.getYRot());
         self.level().addFreshEntity(troop);
@@ -899,6 +985,7 @@ public class PowersBadCompany extends NewDashPreset {
     public void troopRemoved(BCTroop soldier) {
         initActiveTroops();
         activeTroops.remove(soldier);
+        lastWalkedForwardsTroops.remove(soldier);
         syncTotalTroopsOut();
     }
 
@@ -918,8 +1005,6 @@ public class PowersBadCompany extends NewDashPreset {
         saveDiscAndSync();
     }
 
-
-
     private int regenInfantryMenTicks = -1;
     private int regenTanksTicks = -1;
     private int regenPlanesTicks = -1;
@@ -934,6 +1019,8 @@ public class PowersBadCompany extends NewDashPreset {
                 killedInfantryMen += S.getBundle() ? 6 : 1;
             } else if (soldier instanceof BCTank) {
                 killedTanks += 1;
+            } else if (soldier instanceof BCPlane) {
+                killedPlanes += 1;
             }
         }
 
@@ -988,12 +1075,7 @@ public class PowersBadCompany extends NewDashPreset {
     }
 
     @Override
-    public boolean returnFakeStandForHud(){
-        if(this.self != null) {
-            return true;
-        }
-        return false;
-    }
+    public boolean returnFakeStandForHud(){ return this.self != null; }
 
     @Override
     public StandEntity getStandForHUDIfFake(){
@@ -1040,6 +1122,38 @@ public class PowersBadCompany extends NewDashPreset {
         StandHudRender.renderBadCompanyHud(context, Minecraft.getInstance(), screenWidth, screenHeight, x,
                 totalTroopsOut, getTroopLimit(), StandIcons.JOJO_ICONS_3, 0, 20, 0x7fd355, this);
 
+    }
+
+    // hightlights entity things :0
+    public boolean highlightsEntity(Entity ent,Player player) {
+        if (MainUtil.getEntityIsTrulyInvisible(ent) || (ent instanceof LivingEntity LE
+                && LE.getEffect(MobEffects.INVISIBILITY) != null) || !player.hasLineOfSight(ent)) {
+            return false;
+        }
+
+        if (isHoldingSneak() && isTank()) {
+            if (ent instanceof BCTank T) { return T.getUser() == self; }
+        }
+
+        return super.highlightsEntity(ent, player);
+    }
+
+
+    @Override
+    public int highlightsEntityColor(Entity ent, Player player){
+        if (ent == selectedTank) {
+            return 0xffffff;
+        }else if (ent instanceof BCTank T) {
+            if (T == MainUtil.getTargetEntity(self,8)) {
+                if (T.getIsMining()) { return 0x8dfb5c; }
+                else { return 0x5c9fae; }
+            }
+
+            if (T.getIsMining()) { return 0x1db945; }
+            else { return 0x335668; }
+        }
+
+        return super.highlightsEntityColor(ent, player);
     }
 
     private HashMap<String, Vec3> positions = new HashMap<>();
@@ -1116,6 +1230,7 @@ public class PowersBadCompany extends NewDashPreset {
     public void tickPower() {
         super.tickPower();
 
+        updateAvailableTargets();
         tickTroopsRegen();
 
         /*if (isClient() && self.isCrouching()) {
@@ -1193,9 +1308,106 @@ public class PowersBadCompany extends NewDashPreset {
             regenPlanesTicks = -1;
         }
 
-        if (!isClient() && syncClient) {
-            saveDiscAndSync();
+        if (!isClient() && syncClient) { saveDiscAndSync();}
+    }
+
+    private HashSet<LivingEntity> availableTargets = new HashSet<>();
+
+    private void initAvailableTargets() {
+        if (availableTargets == null) { availableTargets = new HashSet<>(); }
+    }
+
+    private void clearAvailableTargets() {
+        initAvailableTargets();
+        availableTargets.clear();
+    }
+
+    private LivingEntity lastTargetCheck = null;
+
+
+    private void updateAvailableTargets() {
+        if (isClient() || self == null || !((StandUser)self).roundabout$getActive()) { return; }
+
+        initAvailableTargets();
+        LivingEntity lastHurt = self.getLastHurtMob();
+
+        if (lastHurt != null && lastHurt != lastTargetCheck
+                && !lastHurt.isDeadOrDying()
+                && !lastHurt.isRemoved()) {
+            if (wantsToAttack(lastHurt)) {
+                availableTargets.add(lastHurt);
+            } else {
+                availableTargets.remove(lastHurt);
+            }
         }
+        lastTargetCheck = lastHurt;
+
+        List<LivingEntity> toRemove = Lists.newArrayList();
+
+        for (LivingEntity entity : availableTargets) {
+            if (entity == null || !wantsToAttack(entity)) {
+                toRemove.add(entity);
+            }else if (entity.isRemoved() || entity.isDeadOrDying()) {
+                toRemove.add(entity);
+            }
+        }
+        for (LivingEntity ent : toRemove) { availableTargets.remove(ent); }
+    }
+
+    public LivingEntity getAvailableTarget(BCTroop troop) {
+        if (troop == null || troop.isRemoved() || troop.isDeadOrDying()
+                || self == null || self.isDeadOrDying() || self.isRemoved()) {
+            return null;
+        }
+        initAvailableTargets();
+
+        float rangeSqr = troop.getMaxShootDistance() * troop.getMaxShootDistance();
+        float nearestRecord = rangeSqr+1.0f;
+
+        LivingEntity currentTarget = null;
+
+        for (LivingEntity target : availableTargets) {
+            float distant = (float)troop.distanceToSqr(target);
+            if (distant > rangeSqr || distant > nearestRecord) {
+
+                continue; }
+
+            currentTarget = target;
+            nearestRecord = distant;
+        }
+
+        return currentTarget;
+    }
+
+    public boolean wantsToAttack(LivingEntity target) {
+        if (self == null || self == target) return false;
+
+        if (target instanceof StandEntity SE && SE.getUser() == self) {
+            return false;
+        }
+
+        if (self.isAlliedTo(target)) { return false; }
+
+        if (self instanceof Mob M) { if (M.getTarget() == target) { return true; } }
+
+        if (self instanceof Raider && target instanceof Raider) { return false; }
+
+        if ((self instanceof AbstractVillager || self instanceof IronGolem) && (target instanceof AbstractVillager || target instanceof IronGolem)) {
+            return false;
+        }
+
+        if ((self instanceof AbstractVillager || self instanceof IronGolem) && (target instanceof Raider)) {
+            return true;
+        }
+        if ((target instanceof AbstractVillager || target instanceof IronGolem) && (self instanceof Raider)) {
+            return true;
+        }
+
+        if ((target instanceof TamableAnimal TA && TA.isOwnedBy(self)) || (self instanceof TamableAnimal TA1 && TA1.isOwnedBy(target))) {
+            return false;
+        }
+
+        return true;
     }
 
 

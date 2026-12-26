@@ -32,12 +32,16 @@ public class ModEntityRendererClient {
 
     public static final ModelLayerLocation STRAY_CAT_ENTITY_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "stray_cat_entity"), "main");
     public static final ModelLayerLocation FALCON_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "falcon"), "main");
+    public static final ModelLayerLocation PLANKTON_COLONY_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "plankton_colony"), "main");
     public static final ModelLayerLocation ANUBIS_GUARDIAN_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "anubis_guardian"), "main");
     public static final ModelLayerLocation THE_WORLD_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "the_world"), "main");
     public static final ModelLayerLocation JUMPIN_JACK_FLASH_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "jumpin_jack_flash"), "main");
     public static final ModelLayerLocation KING_CRIMSON_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "king_crimson"), "main");
     public static final ModelLayerLocation WHITESNAKE_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "whitesnake"), "main");
     public static final ModelLayerLocation D4C_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "d4c"), "main");
+    public static final ModelLayerLocation D4C_OLD_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "old_d4c"), "main");
+    public static final ModelLayerLocation D4C_OLDER_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "older_d4c"), "main");
+    public static final ModelLayerLocation D4C_ULTIMATE_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "ultimate_d4c"), "main");
     public static final ModelLayerLocation KING_CRIMSON_REAPER_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "king_crimson_reaper"), "main");
     public static final ModelLayerLocation THE_WORLD_ULTIMATE_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "the_world_ultimate"), "main");
     public static final ModelLayerLocation STAR_PLATINUM_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "star_platinum"), "main");
@@ -61,11 +65,13 @@ public class ModEntityRendererClient {
     public static final ModelLayerLocation SOFT_AND_WET_KILLER_QUEEN_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "killer_queen"), "main");
     public static final ModelLayerLocation CINDERELLA_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "cinderella"), "main");
     public static final ModelLayerLocation CALIFORNIA_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "california_king_bed"), "main");
+    public static final ModelLayerLocation OZON_BABY_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "ozon_baby"), "main");
     public static final ModelLayerLocation PLANET_WAVES_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "planet_waves"), "main");
     public static final ModelLayerLocation PLANET_WAVES_SPARTA_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "planet_waves_sparta"), "main");
     public static final ModelLayerLocation PLANET_WAVES_COSMIC_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "planet_waves_cosmic"), "main");
     public static final ModelLayerLocation PLANET_WAVES_COCONUT_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "planet_waves_coconut"), "main");
     public static final ModelLayerLocation PLANET_WAVES_EXILED_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "planet_waves_exiled"), "main");
+    public static final ModelLayerLocation TWO_HUNDRED_BALLOONS_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "two_hundred_balloons"), "main");
     public static final ModelLayerLocation MANHATTAN_TRANSFER_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "manhattan_transfer"), "main");
     public static final ModelLayerLocation POLLINATION_TRANSFER_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "pollination_transfer"), "main");
     public static final ModelLayerLocation BLAZE_TRANSFER_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "blaze_transfer"), "main");

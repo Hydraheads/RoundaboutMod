@@ -35,6 +35,7 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewPunchingStand;
 import net.hydra.jojomod.util.C2SPacketUtil;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.hydra.jojomod.util.gravity.GravityAPI;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.hydra.jojomod.util.MainUtil;
@@ -213,7 +214,7 @@ public class PowersDiverDown extends NewPunchingStand {
     public Entity submergedTarget = null;
     public int submergedTargetId = -1; //for client/server desynchronization fix
     public static final int DIVE_WINDUP_MAX = 30; // 1.5 seconds uncancellable windup
-    public static final float DIVE_REACH = 3.0f; // how far it goes
+    public static final float DIVE_REACH = 5.0f; // how far it goes
     public boolean isTransferringDamage = false; // recursion guard, prevents things like 2 DDs repeatedly protecting each other
     public boolean damageRedirectionEnabled = true;
     public boolean hasDiverLegs = false;
@@ -2782,9 +2783,6 @@ public class PowersDiverDown extends NewPunchingStand {
             if (isInDiveHitbox(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5)) {
                 BlockState state = stand.level().getBlockState(pos);
                 if (state.getBlock() instanceof ChestBlock || state.getBlock() instanceof BarrelBlock) {
-                    if (this.self instanceof Player player && !MainUtil.canInteractWithBlock(player, pos)) {
-                        continue;
-                    }
                     // distanceToSqr calculates 3D distance squared to stand's position
                     double distSq = stand.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
                     if (distSq < closestDistSq) {
@@ -2821,15 +2819,17 @@ public class PowersDiverDown extends NewPunchingStand {
         if (chestPos == null) {
             return false;
         }
+        if (!ClaimsCheck.canInteractBlock((ServerLevel) serverPlayer.level(), self, chestPos)) {
+            return false;
+        }
 
         // this is like my third attempt to fix claims with chests. bruh
         StandEntity stand = getStandEntity(this.self);
         BlockPos standPos = stand != null ? stand.blockPosition() : serverPlayer.blockPosition();
-        if (!MainUtil.canInteractWithBlock(serverPlayer, chestPos) ||
+        /*if (!MainUtil.canInteractWithBlock(serverPlayer, chestPos) ||
                 (ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims)) {
             return false;
-        }
-
+        }*/
         if (stand != null) {
             if (!isPiloting()) {
                 setPiloting(stand.getId());
@@ -2887,7 +2887,8 @@ public class PowersDiverDown extends NewPunchingStand {
                 // method to copy as that drags in ALL items, not just one
                 // unlike phase grab
                 boolean collected = false;
-                if (target instanceof ItemEntity itemEntity) {
+                if (target instanceof ItemEntity itemEntity
+                        && ClaimsCheck.canPickUpItem((ServerLevel) self.level(), self, itemEntity)) {
                     // fix is here in case, for some reason, you decide to drop an item only to immediately grab it with X
                     itemEntity.setPickUpDelay(0);
                     itemEntity.playerTouch(player);
@@ -3560,6 +3561,7 @@ public class PowersDiverDown extends NewPunchingStand {
     }
 
     private void tryToggleTrapMode() {
+        if (!canExecuteMoveWithLevel(getKickStorageLevel())) return;
         this.isAutoRelease = !this.isAutoRelease;
         this.tryPower(TOGGLE_TRAP_MODE, true);
         tryPowerPacket(TOGGLE_TRAP_MODE);
@@ -4771,7 +4773,7 @@ public class PowersDiverDown extends NewPunchingStand {
             if (!level.getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)) return false;
             if (PE.blockActionRestricted(PE.serverLevel(), pos, PE.gameMode.getGameModeForPlayer())) return false;
             if (!level.mayInteract(PE, pos)) return false;
-            if (ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims) return false;
+            if (PE.level() instanceof ServerLevel SL && !ClaimsCheck.canBreakBlock(SL, PE, pos)) { return false; }
         }
 
         // must have an associated Item

@@ -20,6 +20,7 @@ public class FabricParticles {
     public static final SimpleParticleType PUNCH_IMPACT_C = FabricParticleTypes.simple();
     public static final SimpleParticleType DISC_STEAL_HIT = FabricParticleTypes.simple();
     public static final SimpleParticleType GOLD_PUNCH_IMPACT_A = FabricParticleTypes.simple();
+    public static final SimpleParticleType SEX_PISTOL_KICK = FabricParticleTypes.simple();
     public static final SimpleParticleType GOLD_PUNCH_IMPACT_B = FabricParticleTypes.simple();
     public static final SimpleParticleType GOLD_PUNCH_IMPACT_C = FabricParticleTypes.simple();
     public static final SimpleParticleType REQUIEM_PUNCH_IMPACT_A = FabricParticleTypes.simple();
@@ -110,9 +111,8 @@ public class FabricParticles {
     public static final ParticleType<ColorParticleOptions> PW_FIREBALL_EXPLOSION = createColorParticleType(true);
     public static final ParticleType<ColorParticleOptions> PW_BLASTWAVE_EXPLOSION = createColorParticleType(true);
     public static final ParticleType<ColorParticleOptions> PW_MUSHROOM_EXPLOSION = createColorParticleType(true);
-    public static final SimpleParticleType PW_BLUE_FIREBALL_EXPLOSION = FabricParticleTypes.simple();
-    public static final SimpleParticleType PW_BLUE_BLASTWAVE_EXPLOSION = FabricParticleTypes.simple();
-    public static final SimpleParticleType PW_BLUE_MUSHROOM_EXPLOSION = FabricParticleTypes.simple();
+    public static final ParticleType<ColorParticleOptions> PW_METEOR_WARNING = createColorParticleType(true);
+    public static final ParticleType<ColorParticleOptions> PW_METEOR_WARNING_FAST = createColorParticleType(true);
     public static final SimpleParticleType BLACK_SABBATH_MOVING_RIPPLE = FabricParticleTypes.simple();
     public static final SimpleParticleType BLACK_SABBATH_IDLE_RIPPLE = FabricParticleTypes.simple();
 
@@ -167,6 +167,7 @@ public class FabricParticles {
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("punch_impact_c"), PUNCH_IMPACT_C);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("disc_steal_hit"), DISC_STEAL_HIT);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("gold_punch_impact_a"), GOLD_PUNCH_IMPACT_A);
+        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("sex_pistol_kick"), SEX_PISTOL_KICK);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("gold_punch_impact_b"), GOLD_PUNCH_IMPACT_B);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("gold_punch_impact_c"), GOLD_PUNCH_IMPACT_C);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("requiem_punch_impact_a"), REQUIEM_PUNCH_IMPACT_A);
@@ -256,6 +257,8 @@ public class FabricParticles {
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("pw_fireball_explosion"), PW_FIREBALL_EXPLOSION);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("pw_blastwave_explosion"), PW_BLASTWAVE_EXPLOSION);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("pw_mushroom_explosion"), PW_MUSHROOM_EXPLOSION);
+        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("pw_meteor_warning"), PW_METEOR_WARNING);
+        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("pw_meteor_warning_fast"), PW_METEOR_WARNING_FAST);
 
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("purple_haze_smoke"), PURPLE_HAZE_SMOKE);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("distortion_smoke"), DISTORTION_SMOKE);
@@ -314,6 +317,7 @@ public class FabricParticles {
         ModParticles.PUNCH_IMPACT_B = PUNCH_IMPACT_B;
         ModParticles.PUNCH_IMPACT_C = PUNCH_IMPACT_C;
         ModParticles.DISC_STEAL_HIT = DISC_STEAL_HIT;
+        ModParticles.SEX_PISTOL_KICK = SEX_PISTOL_KICK;
         ModParticles.GOLD_PUNCH_IMPACT_A = GOLD_PUNCH_IMPACT_A;
         ModParticles.GOLD_PUNCH_IMPACT_B = GOLD_PUNCH_IMPACT_B;
         ModParticles.GOLD_PUNCH_IMPACT_C = GOLD_PUNCH_IMPACT_C;
@@ -392,6 +396,8 @@ public class FabricParticles {
         ModParticles.PW_FIREBALL_EXPLOSION = PW_FIREBALL_EXPLOSION;
         ModParticles.PW_BLASTWAVE_EXPLOSION = PW_BLASTWAVE_EXPLOSION;
         ModParticles.PW_MUSHROOM_EXPLOSION = PW_MUSHROOM_EXPLOSION;
+        ModParticles.PW_METEOR_WARNING = PW_METEOR_WARNING;
+        ModParticles.PW_METEOR_WARNING_FAST = PW_METEOR_WARNING_FAST;
         ModParticles.BLACK_SABBATH_MOVING_RIPPLE = BLACK_SABBATH_MOVING_RIPPLE;
         ModParticles.BLACK_SABBATH_IDLE_RIPPLE = BLACK_SABBATH_IDLE_RIPPLE;
 

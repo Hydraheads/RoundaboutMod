@@ -1321,6 +1321,11 @@ public class PowersPurpleHaze extends NewPunchingStand {
         }
     }
     public void attemptDistortion() {
+
+        if (isStrangling() || isStranglePinning() || activePower == PowerIndex.POWER_2) {
+            return;
+        }
+
         if (canExecuteMoveWithLevel(getDistortionAndPodBiteLevel()) && !(activePower == PowerIndex.BARRAGE || activePower == PowerIndex.BARRAGE_2
                 || activePower == PowerIndex.BARRAGE_CHARGE || activePower == PowerIndex.BARRAGE_CHARGE_2) && getPods()>0 ) {
             Distortion();
@@ -1765,7 +1770,7 @@ public class PowersPurpleHaze extends NewPunchingStand {
         }
         ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.NONE, true);
     }
-    private static final float SALIMO_RANGE = 3.5F;
+    private static final float SALIMO_RANGE = 4F;
     private static final float SALIMO_KNOCKBACK = 2.5F;      // KQ impale is 1.3 so maybe this is ok idk
     private static final byte IMPALE_CHARGE_NOISE = 105;
     public int salimoTicks = 0;
@@ -2119,6 +2124,9 @@ public class PowersPurpleHaze extends NewPunchingStand {
                 if (entity instanceof LivingEntity LE) {
                     if (chargedFinal >= getMaxSneakAttackCharge()) {
                         addEXP(5, LE);
+                        if (!LE.level().isClientSide()) {
+                            LE.addEffect(new MobEffectInstance(ModEffects.HAZE_VIRUS, 60));
+                        }
                     } else {
                         addEXP(1, LE);
                     }

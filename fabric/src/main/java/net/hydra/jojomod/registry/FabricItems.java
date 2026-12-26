@@ -12,6 +12,7 @@ import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.powers.visagedata.*;
 import net.hydra.jojomod.event.powers.visagedata.aesthetician.*;
 import net.hydra.jojomod.item.*;
+import net.hydra.jojomod.item.corpse_parts.RightEyeCorpsePart;
 import net.hydra.jojomod.item.paintings.*;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.*;
@@ -200,6 +201,10 @@ public class FabricItems {
             new StandDiscItem(new Item.Properties().stacksTo(1), new PowersPlanetWaves(null)));
     public static Item MAX_STAND_DISC_PLANET_WAVES= registerItem("max_planet_waves_disc",
             new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersPlanetWaves(null)));
+    public static Item STAND_DISC_TWO_HUNDRED_BALLOONS = registerItem("two_hundred_balloons_disc",
+            new StandDiscItem(new Item.Properties().stacksTo(1), new Powers200Balloons(null)));
+    public static Item MAX_STAND_DISC_TWO_HUNDRED_BALLOONS= registerItem("max_two_hundred_balloons_disc",
+            new MaxStandDiscItem(new Item.Properties().stacksTo(1), new Powers200Balloons(null)));
     public static Item STAND_DISC_MANHATTAN_TRANSFER = registerItem("manhattan_transfer_disc",
             new StandDiscItem(new Item.Properties().stacksTo(1), new PowersManhattanTransfer(null)));
     public static Item STAND_DISC_BLACK_SABBATH = registerItem("black_sabbath_disc",
@@ -218,7 +223,8 @@ public class FabricItems {
             new StandDiscItem(new Item.Properties().stacksTo(1), new PowersCalifornia(null)));
     public static Item STAND_DISC_ACHTUNG = registerItem("achtung_baby_disc",
             new StandDiscItem(new Item.Properties().stacksTo(1), new PowersAchtungBaby(null)));
-
+    public static Item STAND_DISC_OZON_BABY = registerItem("ozon_baby_disc",
+            new StandDiscItem(new Item.Properties().stacksTo(1), new PowersOzonBaby(null)));
    public static Item STAND_DISC_DIVER_DOWN = registerItem("diver_down_disc",
             new StandDiscItem(new Item.Properties().stacksTo(1), new PowersDiverDown(null)));
     public static Item MAX_STAND_DISC_DIVER_DOWN = registerItem("max_diver_down_disc",
@@ -314,6 +320,7 @@ public class FabricItems {
     public static Item STAND_DISC = registerItem("stand_disc", new EmptyStandDiscItem(new Item.Properties().stacksTo(1)));
     public static Item COFFEE_GUM = registerItem("coffee_gum", new Item(new Item.Properties().food(ModFoodComponents.COFFEE_GUM)));
 
+    public static Item OZON_BABY = ModBlocks.OZON_BABY.asItem();
     public static Item GINKGO_LOG = ModBlocks.GINKGO_LOG.asItem();
     public static Item GINKGO_PLANKS = ModBlocks.GINKGO_PLANKS.asItem();
     public static Item GINKGO_LEAVES = ModBlocks.GINKGO_LEAVES.asItem();
@@ -532,6 +539,8 @@ public class FabricItems {
 
     public static Item ZOMBIE_HORSE_MURAL = registerItem("zombie_horse_mural_item", new ZombieHorseMuralItem(new Item.Properties().stacksTo(1)));
     public static Item ZOMBIE_HORSE_THREAD = registerItem("zombie_horse_thread", new ZombieHorseThreadItem(new Item.Properties().stacksTo(1).durability(16)));
+
+    public static Item RIGHT_EYE = registerItem("right_eye", new RightEyeCorpsePart(new Item.Properties().stacksTo(1)));
 
     public static Item STEEL_BALL = registerItem("steel_ball", new SteelBallItem(new Item.Properties().stacksTo(1)));
     public static Item WRECKING_BALL = registerItem("wrecking_ball", new WreckingBallItem(new Item.Properties().stacksTo(1)));
@@ -924,6 +933,8 @@ public class FabricItems {
                         entries.accept(KOSAKU_MASK);
                         entries.accept(KIRASAKU_MASK);
                         entries.accept(HAYATO_KAWAJIRI_MASK);
+                        entries.accept(GIORNO_MASK);
+                        entries.accept(GIORNO_BOSS_MASK);
                         entries.accept(POLPO_MASK);
                         entries.accept(MISTA_MASK);
                         entries.accept(ABBACCHIO_MASK);
@@ -981,11 +992,11 @@ public class FabricItems {
                         entries.accept(FALCON_SPAWN_EGG);
                         entries.accept(STAND_DISC_D4C);
                         entries.accept(MAX_STAND_DISC_D4C);
-                        entries.accept(GIORNO_MASK);
-                        entries.accept(GIORNO_BOSS_MASK);
+                        entries.accept(STAND_DISC_OZON_BABY);
                         entries.accept(STEEL_BALL);
                         entries.accept(WRECKING_BALL);
                         entries.accept(PAINTING_SPIRAL);
+                        entries.accept(RIGHT_EYE);
                         entries.accept(STAND_DISC_TUSK);
                         entries.accept(MAX_STAND_DISC_TUSK);
                         entries.accept(CHAMOMILE_SEEDS);
@@ -1001,6 +1012,8 @@ public class FabricItems {
                         entries.accept(MAX_STAND_DISC_EMPEROR);
                         entries.accept(STAND_DISC_PLANET_WAVES);
                         entries.accept(MAX_STAND_DISC_PLANET_WAVES);
+                        entries.accept(STAND_DISC_TWO_HUNDRED_BALLOONS);
+                        entries.accept(MAX_STAND_DISC_TWO_HUNDRED_BALLOONS);
                         entries.accept(STAND_DISC_OASIS);
                         entries.accept(MAX_STAND_DISC_OASIS);
                         entries.accept(STAND_DISC_PEARL_JAM);
@@ -1134,6 +1147,9 @@ public class FabricItems {
         ModItems.STAND_DISC_PLANET_WAVES = STAND_DISC_PLANET_WAVES;
         ModItems.MAX_STAND_DISC_PLANET_WAVES = MAX_STAND_DISC_PLANET_WAVES;
         ((MaxStandDiscItem)MAX_STAND_DISC_PLANET_WAVES).baseDisc = ((StandDiscItem)STAND_DISC_PLANET_WAVES);
+        ModItems.STAND_DISC_TWO_HUNDRED_BALLOONS = STAND_DISC_TWO_HUNDRED_BALLOONS;
+        ModItems.MAX_STAND_DISC_TWO_HUNDRED_BALLOONS = MAX_STAND_DISC_TWO_HUNDRED_BALLOONS;
+        ((MaxStandDiscItem)MAX_STAND_DISC_TWO_HUNDRED_BALLOONS).baseDisc = ((StandDiscItem)STAND_DISC_TWO_HUNDRED_BALLOONS);
         ModItems.STAND_DISC_EMPEROR = STAND_DISC_EMPEROR;
         ModItems.MAX_STAND_DISC_EMPEROR = MAX_STAND_DISC_EMPEROR;
         ((MaxStandDiscItem)MAX_STAND_DISC_EMPEROR).baseDisc = ((StandDiscItem)STAND_DISC_EMPEROR);
@@ -1152,6 +1168,7 @@ public class FabricItems {
         ModItems.STAND_DISC_SURVIVOR = STAND_DISC_SURVIVOR;
         ModItems.STAND_DISC_CALIFORNIA_KING_BED = STAND_DISC_CALIFORNIA_KING_BED;
         ModItems.STAND_DISC_ACHTUNG = STAND_DISC_ACHTUNG;
+        ModItems.STAND_DISC_OZON_BABY = STAND_DISC_OZON_BABY;
         ModItems.STAND_DISC_CENTURY_BOY = STAND_DISC_20_CENTURY_BOY;
         ModItems.STAND_DISC_LYIN_EYES = STAND_DISC_LYIN_EYES;
         ModItems.STAND_DISC_METALLICA = STAND_DISC_METALLICA;
@@ -1222,6 +1239,7 @@ public class FabricItems {
         ModItems.MINT_SEEDS = MINT_SEEDS;
         ModItems.CHAMOMILE = CHAMOMILE;
         ModItems.MINT = MINT;
+        ModItems.OZON_BABY = OZON_BABY;
         ModItems.GINKGO_LOG = GINKGO_LOG;
         ModItems.GINKGO_PLANKS = GINKGO_PLANKS;
         ModItems.GINKGO_LEAVES = GINKGO_LEAVES;
@@ -1421,6 +1439,8 @@ public class FabricItems {
 
         ModItems.STEEL_BALL = STEEL_BALL;
         ModItems.WRECKING_BALL = WRECKING_BALL;
+
+        ModItems.RIGHT_EYE = RIGHT_EYE;
 
         ModItems.ZOMBIE_HORSE_MURAL = ZOMBIE_HORSE_MURAL;
         ModItems.ZOMBIE_HORSE_THREAD = ZOMBIE_HORSE_THREAD;

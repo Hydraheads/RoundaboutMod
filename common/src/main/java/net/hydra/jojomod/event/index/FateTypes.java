@@ -14,9 +14,7 @@ import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.fates.FatePowers;
-import net.hydra.jojomod.fates.powers.VampireFate;
-import net.hydra.jojomod.fates.powers.VampiricFate;
-import net.hydra.jojomod.fates.powers.ZombieFate;
+import net.hydra.jojomod.fates.powers.*;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.powers.power_types.VampireGeneralPowers;
 import net.hydra.jojomod.stand.powers.PowersWhiteAlbum;
@@ -49,7 +47,8 @@ public enum FateTypes {
     DOG(new FatePowers()),
     RAT(new FatePowers()),
     FALCON(new FatePowers()),
-    PLANKTON_COLONY(new FatePowers());
+    PLANKTON_COLONY(new PlanktonColonyFate()),
+    HALLOWED(new HallowedFate());
 
     public final FatePowers fatePowers;
 
@@ -79,6 +78,8 @@ public enum FateTypes {
             return FALCON;
         if (bt == PLANKTON_COLONY.ordinal())
             return PLANKTON_COLONY;
+        if (bt == HALLOWED.ordinal())
+            return HALLOWED;
         return HUMAN;
     }
     public static boolean isHuman(LivingEntity entity){
@@ -103,6 +104,23 @@ public enum FateTypes {
         }
         return false;
     }
+    public static boolean isPlanktonColony(LivingEntity entity){
+        if (entity instanceof Player PE){
+            return ((IPlayerEntity)PE).roundabout$getFate() == PLANKTON_COLONY.ordinal();
+        } else if (entity instanceof Mob){
+            return false;
+        }
+        return false;
+    }
+    public static boolean isHallowed(LivingEntity entity){
+        if (entity instanceof Player PE){
+            return ((IPlayerEntity)PE).roundabout$getFate() == HALLOWED.ordinal();
+        } else if (entity instanceof Mob mb){
+            return ((IMob)mb).roundabout$getFate() == HALLOWED.ordinal();
+        }
+        return false;
+    }
+    /** To give a fate a weakness, make the return value of getDamageReduction be negative */
     public static float getDamageResist(LivingEntity entity, DamageSource source, float amt){
         if (entity instanceof Player PE){
             return ((IFatePlayer)PE).rdbt$getFatePowers().getDamageReduction(source,amt);
@@ -173,6 +191,14 @@ public enum FateTypes {
         }
         if (entity instanceof Mob mb && ((IMob)mb).roundabout$isVampire())
             return true;
+        return false;
+    }
+    public static boolean hasHydrationBar(LivingEntity entity){
+        if (entity instanceof Player PE){
+            return ((IPlayerEntity)PE).roundabout$getFate() == PLANKTON_COLONY.ordinal();
+        }
+        if (entity instanceof Mob)
+            return false;
         return false;
     }
     public static boolean hasBloodHunger(LivingEntity entity){
@@ -272,6 +298,11 @@ public enum FateTypes {
     public static void setZombie(LivingEntity entity){
         if (entity instanceof Player PE){
             ((IPlayerEntity)PE).roundabout$setFate((byte) ZOMBIE.ordinal());
+        }
+    }
+    public static void setPlanktonColony(LivingEntity entity){
+        if (entity instanceof Player PE){
+            ((IPlayerEntity)PE).roundabout$setFate((byte) PLANKTON_COLONY.ordinal());
         }
     }
     public static void setHuman(LivingEntity entity){

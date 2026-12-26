@@ -32,6 +32,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -712,6 +713,9 @@ public class PowersCatchTheRainbow extends NewDashPreset {
                     self.setHealth(1);
                     self.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 1), this.self);
                     self.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 60, 10), this.self);
+                    if (this.self instanceof Player pl) {
+                        pl.getFoodData().setFoodLevel(pl.getFoodData().getFoodLevel() / 2);
+                    }
                     getStandUserSelf().roundabout$setDazed((byte) 0);
                     OffHandReturnServer();
                     playSoundIfPossible(self.level(), null, self.blockPosition(), ModSounds.VAMPIRE_AWAKEN_EVENT,
@@ -830,8 +834,8 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
     @Override
     public void onActuallyHurt(DamageSource $$0, float $$1){
-        if ($$1 >= 3.0f) {
-            stunTicks = 40;
+        if ($$1 >= 3f) {
+            stunTicks = (int) $$1 * 10;
         }
     }
 
@@ -1144,6 +1148,14 @@ public class PowersCatchTheRainbow extends NewDashPreset {
     }
 
     //rain dodge
+    @Override
+    protected SimpleParticleType dodgeParticle() {
+        if (isInRain() && !this.self.onGround()) {
+            return ParticleTypes.SPLASH;
+        } else {
+            return super.dodgeParticle();
+        }
+    }
     private void rainDash(){
         Options options = Minecraft.getInstance().options;
 

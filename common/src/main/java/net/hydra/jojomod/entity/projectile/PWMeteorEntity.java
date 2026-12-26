@@ -91,6 +91,8 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
         }
     }
 
+    public boolean isTracked = false;
+
     @Override
     public boolean isInWater() {
         return false;
@@ -197,7 +199,7 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
     public void tickWater() {
         inWaterTicks++;
 
-        if (inWaterTicks >= 5 && !slowing) {
+        if (inWaterTicks >= 5 && !slowing && prepTime >= 40) {
             slowing = true;
             disintegrationSoundPlayed = false;
             stopParticles = true;
@@ -263,7 +265,7 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
                 }
             } else {
                 if (getPrepTime() <= 1) {
-                    setDeltaMovement(this.getDeltaMovement().scale(0.1));
+                    setDeltaMovement(this.getDeltaMovement().scale(0.025));
                 }
             }
         }
@@ -405,6 +407,14 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
 
             if (childrenSpawnedCount >= CHAIN_CHILD_COUNT) {
                 spawnedChildren = true;
+            }
+        }
+
+        if(this.getUser() != null && ((StandUser)this.getUser()).roundabout$getStandPowers() instanceof PowersPlanetWaves PW){
+            if(this.tickCount % 10 == 0){
+                if(this.isChainStarter && this.isTracked) {
+                    PW.pingRepeatson(this);
+                }
             }
         }
 
@@ -708,6 +718,10 @@ public class PWMeteorEntity extends AbstractHurtingProjectile implements Unburna
         if (trackingUser) {
             this.wasEverTracked = true;
         }
+    }
+
+    public boolean getTrackingUser(){
+        return trackingUser;
     }
 
     public float getFireballDamage(Entity entity){

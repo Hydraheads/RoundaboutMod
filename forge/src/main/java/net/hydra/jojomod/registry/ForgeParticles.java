@@ -146,6 +146,10 @@ public class ForgeParticles {
             "punch_impact_c",
             () -> new SimpleParticleType(true)
     );
+    public static final RegistryObject<SimpleParticleType> SEX_PISTOL_KICK = PARTICLES.register(
+            "sex_pistol_kick",
+            () -> new SimpleParticleType(true)
+    );
     public static final RegistryObject<SimpleParticleType> GOLD_PUNCH_IMPACT_A = PARTICLES.register(
             "gold_punch_impact_a",
             () -> new SimpleParticleType(true)
@@ -357,6 +361,12 @@ public class ForgeParticles {
             () -> createColorParticleType(true));
     public static final RegistryObject<ParticleType<ColorParticleOptions>> PW_MUSHROOM_EXPLOSION = PARTICLES.register(
             "pw_mushroom_explosion",
+            () -> createColorParticleType(true));
+    public static final RegistryObject<ParticleType<ColorParticleOptions>> PW_METEOR_WARNING = PARTICLES.register(
+            "pw_meteor_warning",
+            () -> createColorParticleType(true));
+    public static final RegistryObject<ParticleType<ColorParticleOptions>> PW_METEOR_WARNING_FAST = PARTICLES.register(
+            "pw_meteor_warning_fast",
             () -> createColorParticleType(true));
 
     public static final RegistryObject<ParticleType<ColorParticleOptions>> PURPLE_HAZE_SMOKE =

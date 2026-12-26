@@ -1,5 +1,6 @@
 package net.hydra.jojomod.access;
 
+import net.hydra.jojomod.event.HallowedData;
 import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.VampireData;
 import net.hydra.jojomod.event.powers.StandPowers;
@@ -86,6 +87,8 @@ public interface IPlayerEntity {
     VampireData rdbt$getVampireData();
     SpinData rdbt$getSpinData();
     void rdbt$setSpinData(SpinData sdata);
+    HallowedData rdbt$getHallowedData();
+    void rdbt$setHallowedData(HallowedData hdata);
     void roundabout$setShapeShiftExtraData(byte level);
     byte roundabout$getShapeShift();
     byte roundabout$getShapeShiftExtraData();

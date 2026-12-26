@@ -41,6 +41,8 @@ public class ModParticles {
     public static SimpleParticleType REQUIEM_PUNCH_IMPACT_B;
     public static SimpleParticleType REQUIEM_PUNCH_IMPACT_C;
 
+    public static SimpleParticleType SEX_PISTOL_KICK;
+
     public static SimpleParticleType DISC_STEAL_HIT;
 
     public static SimpleParticleType PUNCH_MISS;
@@ -134,6 +136,8 @@ public class ModParticles {
     public static ParticleType<ColorParticleOptions> PW_FIREBALL_EXPLOSION;
     public static ParticleType<ColorParticleOptions> PW_BLASTWAVE_EXPLOSION;
     public static ParticleType<ColorParticleOptions> PW_MUSHROOM_EXPLOSION;
+    public static ParticleType<ColorParticleOptions> PW_METEOR_WARNING;
+    public static ParticleType<ColorParticleOptions> PW_METEOR_WARNING_FAST;
 
     public static ParticleType<ColorParticleOptions> PURPLE_HAZE_SMOKE;
     public static SimpleParticleType DISTORTION_SMOKE;

@@ -8,28 +8,18 @@ import net.hydra.jojomod.entity.stand.FollowingStandEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.ModGamerules;
 import net.hydra.jojomod.event.index.OffsetIndex;
-import net.hydra.jojomod.event.powers.ModDamageTypes;
-import net.minecraft.core.Direction;
-import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ThrownEnderpearl;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.phys.BlockHitResult;
 import org.joml.Vector3f;
-
-//import net.hydra.jojomod.client.ClientNetworking;
-//import net.hydra.jojomod.event.ModParticles;
-//import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -41,6 +31,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 
 import javax.annotation.Nullable;
 
@@ -195,10 +187,6 @@ public class ExplosionUtil {
 	}
 	public static void explodeBlocksBase(BlockPos location, Level level, Float range, boolean ignoreOres, Entity causer, boolean useTool) {
 
-		if (ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims) {
-			return;
-		}
-
 		Vec3 center = new Vec3(location.getX(), location.getY(), location.getZ());
 
 		int intSize = Math.round(range) + 1;
@@ -237,23 +225,11 @@ public class ExplosionUtil {
 
 	public static void destroyBlockHandled(Level level, BlockPos $$0, boolean $$1, @Nullable Entity $$2, BlockPos origin) {
 		if ($$2 instanceof Player p) {
-			if (
-					!level.mayInteract(p, $$0)
-			) {
-				return;
-			}
-
-			if (ClientNetworking.getAppropriateConfig().killerQueenSettings.experimentalAntiClaimBypassingSystem) {
-				Vec3 target = $$0.getCenter();
-				Vec3 start = target.add(0, -0.25, 0);
-
-				BlockHitResult result = level.clip(new ClipContext(start, target, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-
-				if (!MainUtil.canPlaceOnClaim(p, result)){ return; }
-			}
+			if (!level.mayInteract(p, $$0)) { return; }
 		}
-
-
+		if (level instanceof ServerLevel SL) {
+			if (!ClaimsCheck.canBreakBlock(SL, $$2, $$0)) { return; }
+		}
 
 		BlockState $$4 = level.getBlockState($$0);
 		if (!$$4.isAir()) {

@@ -3,6 +3,7 @@ package net.hydra.jojomod.client.models.stand.renderers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.client.models.stand.StandModel;
+import net.hydra.jojomod.entity.stand.CaliforniaKingBedEntity;
 import net.hydra.jojomod.entity.stand.D4CEntity;
 import net.hydra.jojomod.entity.stand.KingCrimsonEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
@@ -48,6 +49,7 @@ public class D4CBaseRenderer<M extends StandEntity> extends StandRenderer<D4CEnt
     @Nullable
     @Override
     protected RenderType getRenderType(D4CEntity entity, boolean showBody, boolean translucent, boolean showOutline) {
-        return super.getRenderType(entity, showBody, true, showOutline);
+        ResourceLocation $$4 = this.getTextureLocation(entity);
+        return RenderType.entityTranslucent($$4);
     }
 }

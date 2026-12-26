@@ -1,21 +1,22 @@
 package net.hydra.jojomod.entity.projectile;
 
-import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -25,13 +26,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class BananaPeelEntity extends ThrowableItemProjectile {
+    private static final EntityDataAccessor<Boolean> IS_THROWN = SynchedEntityData.defineId(
+            BananaPeelEntity.class, EntityDataSerializers.BOOLEAN
+    );
+
     // will make a config option at some point
     public static final int MAXIMUM_TICKS_BEFORE_SLIPPABLE = 10;
 
@@ -39,6 +43,16 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
 
     public BananaPeelEntity(EntityType<? extends ThrowableItemProjectile> $$0, Level $$1) {
         super($$0, $$1);
+    }
+
+    public BananaPeelEntity(LivingEntity thrower, Level $$1) {
+        super(ModEntities.BANANA_PEEL, thrower, $$1);
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.getEntityData().define(IS_THROWN, false);
     }
 
     @Override
@@ -105,14 +119,19 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
         if (!isGrounded) {
             ticksUntilSlippable = MAXIMUM_TICKS_BEFORE_SLIPPABLE;
         }
-        else if (ticksUntilSlippable > 0) {
-            ticksUntilSlippable--;
-        }
         else {
-            List<Entity> toSlip = level().getEntities(this, getBoundingBox(), this::canSlipEntity);
-            toSlip.forEach(this::slipEntity);
-            if (!toSlip.isEmpty()) {
-                discard();
+            if (entityData.get(IS_THROWN)) {
+                entityData.set(IS_THROWN, false);
+            }
+            if (ticksUntilSlippable > 0) {
+                ticksUntilSlippable--;
+            }
+            else {
+                List<Entity> toSlip = level().getEntities(this, getBoundingBox(), this::canSlipEntity);
+                toSlip.forEach(this::slipEntity);
+                if (!toSlip.isEmpty()) {
+                    discard();
+                }
             }
         }
     }
@@ -122,14 +141,16 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
     }
 
     public void slipEntity(Entity ent) {
-        List<Entity> slipped = new ArrayList<>();
-        ent.getPassengersAndSelf().forEach(slipped::add);
+        List<Entity> toSlip = new ArrayList<>();
+        ent.getPassengersAndSelf().forEach(toSlip::add);
+        toSlip.removeIf(entity -> !canSlipEntity(entity));
         ent.unRide();
         Vec3 deltaMovement = ent.getDeltaMovement();
-        for (Entity slipEnt : slipped) {
+        for (Entity slippee : toSlip) {
             Vec3 slipMovement = new Vec3(deltaMovement.x * -4, 0.25, deltaMovement.z * -4);
-            slipEnt.setDeltaMovement(slipMovement);
-            slipEnt.fallDistance += 1;
+            slippee.setDeltaMovement(slipMovement);
+            ((StandUser) slippee).roundabout$setBananaSlipCooldown(10);
+            slippee.fallDistance += 1;
         }
     }
 
@@ -139,6 +160,15 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
                 && ent.onGround()
                 && onGround()
                 && getDeltaMovement().equals(Vec3.ZERO)
+                && !((StandUser) ent).roundabout$isOnBananaSlipCooldown()
                 && !MainUtil.isBossMob(ent);
+    }
+
+    public boolean isThrown() {
+        return entityData.get(IS_THROWN);
+    }
+
+    public void setThrown(boolean thrown) {
+        entityData.set(IS_THROWN, thrown);
     }
 }

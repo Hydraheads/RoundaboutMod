@@ -7,10 +7,7 @@ import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import net.hydra.jojomod.access.IEntityAndData;
 import net.hydra.jojomod.access.ILevelRenderer;
-import net.hydra.jojomod.client.ClientEffectUtil;
-import net.hydra.jojomod.client.ClientUtil;
-import net.hydra.jojomod.client.GERNetherIllusionHelper;
-import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.client.*;
 import net.hydra.jojomod.entity.KingCrimsonCloneEntity;
 import net.hydra.jojomod.entity.TimeSkipSnapshot;
 import net.hydra.jojomod.entity.objects.GrabbedMobSoul;
@@ -1048,6 +1045,11 @@ public abstract class ZLevelRenderer implements ILevelRenderer {
             this.roundabout$renderStringOnPlayer(player, $$10, $$11, $$12, partialTick, $$0, (MultiBufferSource) $$20);
         }
         ClientEffectUtil.renderLingeringTrails($$0, this.renderBuffers.bufferSource(), $$4, partialTick);
+        OzonBabyPhantom.render(
+                $$0,
+                this.renderBuffers.bufferSource(),
+                partialTick
+        );
     }
 
     @Inject(method = "renderLevel(Lcom/mojang/blaze3d/vertex/PoseStack;FJZLnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/renderer/LightTexture;Lorg/joml/Matrix4f;)V",
@@ -1112,5 +1114,20 @@ public abstract class ZLevelRenderer implements ILevelRenderer {
         } else if (GERNetherIllusionHelper.active) {
             ci.cancel();
         }
+    }
+
+    @Inject(method = "renderLevel", at = @At("TAIL"))
+    private void roundabout$renderGoldenRatio(
+            PoseStack poseStack,
+            float partialTick,
+            long finishNanoTime,
+            boolean renderBlockOutline,
+            Camera camera,
+            GameRenderer gameRenderer,
+            LightTexture lightTexture,
+            Matrix4f projectionMatrix,
+            CallbackInfo ci
+    ) {
+        GoldenRatioClient.render(poseStack, camera, partialTick);
     }
 }

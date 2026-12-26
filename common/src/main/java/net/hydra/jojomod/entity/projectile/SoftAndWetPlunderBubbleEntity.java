@@ -19,6 +19,7 @@ import net.hydra.jojomod.stand.powers.PowersSoftAndWet;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -653,7 +654,7 @@ public class SoftAndWetPlunderBubbleEntity extends SoftAndWetBubbleEntity {
         if (!this.level().isClientSide()) {
 
             if ($$0.getEntity() instanceof Sheep S && !S.isSheared() && this.getPlunderType() == PlunderTypes.ITEM.id) {
-                if (!ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims){
+                if (ClaimsCheck.canInteractEntity((ServerLevel) level(), getOwner(), S)/*!ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims*/){
                     this.level().playSound(null, this, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);
                     S.setSheared(true);
                     this.setHeldItem(new ItemStack(MainUtil.SHEEP_DYE.get(S.getColor()), 1 + this.random.nextInt(3)));
@@ -669,7 +670,7 @@ public class SoftAndWetPlunderBubbleEntity extends SoftAndWetBubbleEntity {
                 this.level().playSound(null, this, SoundEvents.COW_MILK, SoundSource.NEUTRAL, 1.0F, 1.0F);
                 return;
             } else if ($$0.getEntity() instanceof AbstractArrow ac && this.getPlunderType() == PlunderTypes.ITEM.id) {
-                if (!ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims) {
+                if (ClaimsCheck.canInteractEntity((ServerLevel) level(), getOwner(), ac)/*!ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims*/) {
                     this.setHeldItem(((IAbstractArrowAccess) ac).roundabout$GetPickupItem().copyAndClear());
                     startReturning();
                     ac.discard();
@@ -1176,9 +1177,9 @@ public class SoftAndWetPlunderBubbleEntity extends SoftAndWetBubbleEntity {
                     if ($$5 instanceof ItemEntity IE) {
                         if (!(IE.getItem().getItem() instanceof BlockItem BI && BI.getBlock() instanceof ShulkerBoxBlock && BI.getBlock() instanceof FancyLighterBlock)) {
 
-                            if (ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims){
+                            if (!ClaimsCheck.canPickUpItem((ServerLevel)this.level(), getOwner(), IE)/*ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims*/){
                                 if (getOwner() != null){
-                                    IE.setPos(getOwner().position());
+                                    //IE.setPos(getOwner().position()); I dont think this is needed now?
                                     popBubble();
                                 }
                             } else {

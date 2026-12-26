@@ -1,5 +1,5 @@
 plugins {
-    id 'fabric-loom' version '1.6-SNAPSHOT' apply(false)
+    id 'fabric-loom' version '1.8-SNAPSHOT' apply(false)
     id 'net.minecraftforge.gradle' version '[6.0,6.2)' apply(false)
     id 'org.spongepowered.gradle.vanilla' version '0.2.1-SNAPSHOT' apply(false)
     id("org.spongepowered.mixin") version "0.7-SNAPSHOT" apply(false)
@@ -48,6 +48,14 @@ subprojects {
             name = 'BlameJared Maven (JEI / CraftTweaker / Bookshelf)'
             url = 'https://maven.blamejared.com'
         }
+        maven {
+            name = "Fuzs Mod Resources"
+            url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/"
+        }
+        maven {
+            name = "Xaero's Maven"
+            url = "https://chocolateminecraft.com/maven"
+        }
     }
 
     tasks.withType(JavaCompile).configureEach {
@@ -78,5 +86,9 @@ subprojects {
             expand expandProps
         }
         inputs.properties(expandProps)
+    }
+
+    dependencies {
+        compileOnly "xaero.pac:open-parties-and-claims-common-${minecraft_version}:${opac_version}"
     }
 }

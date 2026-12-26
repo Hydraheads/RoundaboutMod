@@ -26,7 +26,7 @@ public class JackalRifleItem extends FirearmItem implements Vanishable {
     @Override
     public Item getAmmoItem() { return ModItems.SNIPER_AMMO; }
     @Override
-    public int getReloadCooldown(Player player) {
+    public int getReloadCooldown(LivingEntity player) {
             return 20;
     }
 

@@ -284,6 +284,11 @@ public abstract class InputEvents implements IInputEvents {
                 }
             }
 
+            if(powers instanceof Powers200Balloons PTB){
+                C2SPacketUtil.trySingleBytePacket(PacketDataIndex.RESET_PASSIVE_200BALLOONS_BAR);
+                PTB.resetAttackPassiveBar();
+            }
+
             // Silver Chariot's arm should render over the player and functions as a sword.
             /*
             if (powers instanceof PowersSilverChariot PSC) {
@@ -297,6 +302,11 @@ public abstract class InputEvents implements IInputEvents {
             if (powers.isPiloting()){
                 ci.setReturnValue(false);
                 powers.pilotInputAttack();
+                return;
+            }
+            if (((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spin && spin.isPilotingBall()) {
+                ci.setReturnValue(false);
+                spin.launchPilotedBallClient();
                 return;
             }
             if (PowerTypes.isBrawling(player)) {
@@ -524,7 +534,7 @@ public abstract class InputEvents implements IInputEvents {
         public void roundaboutBlockBreak(boolean $$0, CallbackInfo ci) {
             if (player != null) {
                 if (((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spinPowers
-                        && spinPowers.interceptAttack()) {
+                        && (spinPowers.interceptAttack() || spinPowers.isPilotingBall())) {
                     if (this.gameMode != null) {
                         this.gameMode.stopDestroyBlock();
                     }
@@ -1655,7 +1665,7 @@ public abstract class InputEvents implements IInputEvents {
             }
 
             // for spin boomerang throw
-            if (generalPowers instanceof SpinGeneralPowers spinPowers) {
+            if (generalPowers instanceof SpinGeneralPowers spinPowers && !spinPowers.isPilotingBall()) {
                 boolean holdingAttack = this.options.keyAttack.isDown() || KeyInputRegistry.fire_firearms.isDown();
                 spinPowers.syncBoomerangHoldClient(holdingAttack);
             }

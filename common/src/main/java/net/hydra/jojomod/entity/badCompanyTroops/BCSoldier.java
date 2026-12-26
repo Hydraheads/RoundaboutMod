@@ -1,10 +1,5 @@
 package net.hydra.jojomod.entity.badCompanyTroops;
 
-import net.hydra.jojomod.Roundabout;
-import net.hydra.jojomod.client.ClientUtil;
-import net.hydra.jojomod.entity.goals.badCompanyGoals.*;
-import net.hydra.jojomod.entity.projectile.BadCompanyBulletEntity;
-import net.hydra.jojomod.event.index.BadCompanyTactics;
 import net.hydra.jojomod.sound.ModSounds;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -13,17 +8,11 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.*;
-import net.hydra.jojomod.event.powers.StandUser;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
-import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.Random;
 
 public class BCSoldier extends BCTroop {
     public BCSoldier(EntityType<? extends BCTroop> entityType, Level world) {
@@ -82,6 +71,7 @@ public class BCSoldier extends BCTroop {
 
     private boolean hasParachuteOff = false;
     private boolean wasParachuteOff = false;
+    private int fallingTicks = 0;
 
     public int formationSummonTicks = 0;
 
@@ -126,9 +116,11 @@ public class BCSoldier extends BCTroop {
         }
     }
 
+    private int bundleShootingTicks = -1;
+
     public void tick() {
         super.tick();
-        hasParachuteOff = !onGround() && !(isInWater() || isInLava()) && !isDisplay;
+        hasParachuteOff = !onGround() && fallingTicks > 8 && !isDisplay;
 
         if (hasParachuteOff && !wasParachuteOff && formationSummonTicks <= 0) {
             level().playSound(null, blockPosition(), ModSounds.BC_PARACHUTE_OPEN_EVENT, SoundSource.AMBIENT, 0.5f, 1.0f);
@@ -144,7 +136,7 @@ public class BCSoldier extends BCTroop {
             }else if (getNavigation().isInProgress()|| marchForwards) {
                 setAnim(WALK_GUN);
             } else {
-                if (shootingTicks > 0) {
+                if (shootingTicks > 0 || bundleShootingTicks > -1) {
                     setAnim(SHOOT_GUN);
                 }else {
                     setAnim(IDLE_GUN);
@@ -152,6 +144,26 @@ public class BCSoldier extends BCTroop {
             }
         }
         shootingTicks--;
+        if (getTarget() == null) { bundleShootingTicks = -1; }
+
+        if (bundleShootingTicks > -1) {
+            Vec3 target = getTarget().getEyePosition(1);
+
+            if (bundleShootingTicks == 10) {
+                shootSingleBulletAtPosition(getEyePosition(1).add(0.3f, -0.1f, 0.65f * 0.3f), target);
+            }else if (bundleShootingTicks == 8) {
+                shootSingleBulletAtPosition(getEyePosition(1).add(0f, -0.1f, 1.15f * 0.3f), target);
+            }else if (bundleShootingTicks == 6) {
+                shootSingleBulletAtPosition(getEyePosition(1).add(-0.3f, -0.1f, 0.65f * 0.3f), target);
+            }else if (bundleShootingTicks == 4) {
+                shootSingleBulletAtPosition(getEyePosition(1).add(0.3f, -0.1f, -0.65f * 0.3f), target);
+            }else if (bundleShootingTicks == 2) {
+                shootSingleBulletAtPosition(getEyePosition(1).add(0f, -0.1f, -1.15f * 0.3f), target);
+            }else if (bundleShootingTicks == 0) {
+                shootSingleBulletAtPosition(getEyePosition(1).add(-0.3f, -0.1f, -0.65 * 0.3f), target);
+            }
+            bundleShootingTicks--;
+        }
 
     }
 
@@ -160,7 +172,14 @@ public class BCSoldier extends BCTroop {
         super.aiStep();
         Vec3 $$0 = this.getDeltaMovement();
         if (!this.onGround() && $$0.y < 0.0F) {
-            this.setDeltaMovement($$0.multiply(1.0F, 0.3, 1.0F));
+            fallingTicks++;
+            if (hasParachuteOff) {
+                this.setDeltaMovement($$0.multiply(0.8F, 0.3, 0.8F));
+            }else {
+                this.setDeltaMovement($$0.multiply(1F, 0.7, 1F));
+            }
+        }else {
+            fallingTicks = 0;
         }
         $$0 = this.getDeltaMovement();
         if (shootingTicks > 0) {
@@ -205,41 +224,38 @@ public class BCSoldier extends BCTroop {
         if (bulletsLeft <= 0 || fireCooldown > 0) { return false; }
 
         if (getBundle()) {
-            shootSingleBulletAtPosition(getEyePosition(1).add(0.3f, -0.1f, 0.65f * 0.3f), target);
-            shootSingleBulletAtPosition(getEyePosition(1).add(0f, -0.1f, 1.15f * 0.3f), target);
-            shootSingleBulletAtPosition(getEyePosition(1).add(-0.3f, -0.1f, 0.65f * 0.3f), target);
-
-            shootSingleBulletAtPosition(getEyePosition(1).add(0.3f, -0.1f, -0.65f * 0.3f), target);
-            shootSingleBulletAtPosition(getEyePosition(1).add(0f, -0.1f, -1.15f * 0.3f), target);
-            shootSingleBulletAtPosition(getEyePosition(1).add(-0.3f, -0.1f, -0.65 * 0.3f), target);
-
+            bundleShootingTicks = 11;
         }else {
             shootSingleBulletAtPosition(getEyePosition(1).add(0, -0.2f, 0), target);
         }
 
-        rechargeCheck();
         return true;
     }
 
-    public void shootSingleBulletAt(Vec3 positionShoot, LivingEntity target) {
-        shootSingleBulletAtPosition(positionShoot, target.getEyePosition(1));
+    public void shootSingleBulletAtPosition(Vec3 positionShoot, Vec3 targetPosition) {
+        super.shootSingleBulletAtPosition(positionShoot, targetPosition);
+        rechargeCheck();
+    }
+
+    public int getBulletsAmount() {
+        if (getBundle()) {
+            return 72;
+        }
+        return 12;
     }
 
     public SoundEvent getFireSound() {
-        if (getBundle()) { return ModSounds.BC_BUNDLE_SHOT_EVENT; }
         return ModSounds.BC_SOLDIER_SHOT_EVENT;
     }
 
     public float getFireSoundVolume() {
-        if (getBundle()) {
-            return 0.2F;
-        }
+
         return 4.5F + (getRandom().nextFloat()*0.5F);
     }
 
     public int getFireCooldownMax() {
         if (getBundle()) {
-            return 4;
+            return 15;
         }else {
             return 2;
         }
@@ -247,17 +263,11 @@ public class BCSoldier extends BCTroop {
 
     public float getFireSoundPitch() {
         return 1f;
-        //Random random = new Random();
-        //return random.nextFloat(1.7F - 1.5F) + 1.5F;
     }
 
     protected int getRechargeTime() {
         return 50 + (getBundle() ? 50 : 0);
     }
 
-
     public int shootingTicks = 0;
-
-
-
 }

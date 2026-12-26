@@ -15,6 +15,7 @@ import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.particles.ColorParticleOptions;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersGER;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -235,8 +236,8 @@ public class PurpleSmokeEntity extends StandEntity {
         LivingEntity user = this.getUser();
 
         boolean canGrief =
-                !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims
-                        && sl.getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)
+                /*!ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims
+                        && */sl.getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING)
                         && user instanceof Player
                         && MainUtil.getIsGamemodeApproriateForGrief(user);
 
@@ -257,6 +258,8 @@ public class PurpleSmokeEntity extends StandEntity {
 
             double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
             if (dist > range * 0.95) continue;
+
+            if (!MainUtil.canBreakOnClaim(getUser(), pos)) { continue; }
 
             BlockState state = sl.getBlockState(pos);
             BlockState decayed = getDecayedState(state);
@@ -396,6 +399,10 @@ public class PurpleSmokeEntity extends StandEntity {
 
         for (Entity entity : damages) {
             if (!(entity instanceof LivingEntity living)) continue;
+
+            if (!ClaimsCheck.canAttackEntity((ServerLevel) level(), getUser(), entity)) {
+                continue;
+            }
 
             if (!((StandUser) living).roundabout$isBubbleEncased() && !(living instanceof StrayCatEntity c && c.getBubbleShield())
                     && PowerTypes.isExistentiallyElsewhereTogether(this, living)

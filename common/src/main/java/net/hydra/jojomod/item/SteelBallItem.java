@@ -20,6 +20,7 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.Item;
@@ -34,6 +35,7 @@ import java.util.*;
 public class SteelBallItem extends Item implements DyeableLeatherItem {
     public static final int DEFAULT_COLOR = 0x52B748;
     private static final Map<UUID, Set<UUID>> CONTACT_HIT_TARGETS = new HashMap<>();
+    public static final String TAG_GOLDEN_RATIO = "GoldenRatio";
 
     public SteelBallItem(Properties properties) {
         super(properties);
@@ -75,6 +77,9 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
             player.stopUsingItem();
             return;
         }
+        boolean goldenRatio = ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers sp
+                && sp.isGoldenRatioActive();
+        setGoldenRatioTag(stack, goldenRatio);
         applySpinContact(level, player);
     }
 
@@ -116,7 +121,7 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
                 target.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 0));
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 0));
             }
-            else {
+            else if (!(target instanceof OwnableEntity TA && TA.getOwner() != null && TA.getOwner().is(player))){
                 target.addEffect(new MobEffectInstance(ModEffects.CRIPPLED, 100, 0));
                 float strength = 1.3f + level.random.nextFloat() * 0.15f;
                 MainUtil.takeDeterminedKnockbackWithY(player, target, strength);
@@ -160,6 +165,7 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
         player.getCooldowns().addCooldown(this, 10);
 
         if (!level.isClientSide) {
+            boolean goldenRatio = spinPowers != null && spinPowers.isGoldenRatioActive();
             SteelBallEntity steelBall = this.createProjectile(level, player, itemStack);
             steelBall.isThrown = true;
             steelBall.setThrowType(throwType);
@@ -169,20 +175,26 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
 
             if (steelBall instanceof WreckingBallEntity) {
                 throwType = SpinGeneralPowers.THROW_STRAIGHT;
+                // most likely not needed since wrecking balls can't even obtain the golden ratio, but it's good to have redundancy
+                goldenRatio = false;
             }
+
+            steelBall.setGoldenRatio(goldenRatio);
+
+            float speedMult = goldenRatio ? 1.35F : 1.0F;
 
             switch (throwType) {
                 case SpinGeneralPowers.THROW_BOOMERANG -> {
-                    steelBall.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.55F, 0.15F);
+                    steelBall.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.55F * speedMult, 0.15F);
                     if (spinPowers != null) {
                         spinPowers.setActiveBoomerang(steelBall);
                     }
                 }
                 case SpinGeneralPowers.THROW_SPIRAL -> {
-                    steelBall.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.15F, 0.2F);
+                    steelBall.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.15F * speedMult, 0.2F);
                 }
                 default -> { // THROW_STRAIGHT
-                    steelBall.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.2F, 0.5F);
+                    steelBall.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.2F * speedMult, 0.5F);
                 }
             }
 
@@ -190,6 +202,10 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
             level.playSound(null, player.blockPosition(), ModSounds.HARPOON_THROW_EVENT, SoundSource.PLAYERS, 1.0F, 1.0F);
             player.swing(InteractionHand.MAIN_HAND, true);
 
+            setGoldenRatioTag(itemStack, false);
+            if (spinPowers != null) {
+                spinPowers.setGoldenRatioActive(false);
+            }
             itemStack.shrink(1);
             player.stopUsingItem();
             CONTACT_HIT_TARGETS.remove(player.getUUID());
@@ -203,9 +219,26 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
     @Override
     public void releaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int timeLeft) {
         if (!level.isClientSide && livingEntity instanceof Player player) {
+            setGoldenRatioTag(stack, false);
+            if (((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers sp) {
+                sp.setGoldenRatioActive(false);
+            }
             CONTACT_HIT_TARGETS.remove(player.getUUID());
             if (player.getUseItem() != player.getMainHandItem()) {
                 player.stopUsingItem();
+            }
+        }
+    }
+
+    private static void setGoldenRatioTag(ItemStack stack, boolean active) {
+        if (active) {
+            if (!stack.hasTag() || !stack.getTag().getBoolean(TAG_GOLDEN_RATIO)) {
+                stack.getOrCreateTag().putBoolean(TAG_GOLDEN_RATIO, true);
+            }
+        } else if (stack.hasTag() && stack.getTag().contains(TAG_GOLDEN_RATIO)) {
+            stack.getTag().remove(TAG_GOLDEN_RATIO);
+            if (stack.getTag().isEmpty()) {
+                stack.setTag(null);
             }
         }
     }

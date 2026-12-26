@@ -38,7 +38,9 @@ import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.BlockGrabPreset;
 import net.hydra.jojomod.util.C2SPacketUtil;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.PermissionsUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.hydra.jojomod.util.config.ClientConfig;
 import net.hydra.jojomod.util.config.Config;
 import net.hydra.jojomod.util.config.ConfigManager;
@@ -87,6 +89,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.DirectionalPlaceContext;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -115,8 +118,8 @@ public class PowersGoldExperience extends BlockGrabPreset {
             ITEM_THROW = 60,
             TREE = 61,
             LIFE_SENSOR = 63,
-            HEAL_CHARGE = 64,
-            REQUIEM = 90;
+            HEAL_CHARGE = 64;
+    public static final byte REQUIEM = 90;
 
     // move bytes found in other moves
     public static final byte ITEM_IMBUE = 62;
@@ -688,10 +691,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                     BushSpawnData data = it.next();
                     if (data.distSq() <= currentRadiusSq) {
                         BlockPos pos = data.pos();
-                        if (serverLevel.getBlockState(pos).canBeReplaced()
-                                && !serverLevel.getBlockState(pos).is(ModBlocks.GE_BUSH)
-                                && bushState.canSurvive(serverLevel, pos)
-                                && MainUtil.canGriefBlockAt((Player) this.self, pos)) {
+                        if (canPlaceBushAt(serverLevel, pos, bushState)) {
                             serverLevel.setBlock(pos, bushState, 3);
                             if (serverLevel.getBlockEntity(pos) instanceof GEBushBlockEntity bushBE) {
                                 bushBE.setOwner(this.getSelf().getUUID());
@@ -1078,11 +1078,13 @@ public class PowersGoldExperience extends BlockGrabPreset {
                 return;
             }
             if (keyIsDown) {
-                if (!isHoldingSneak()) {
+                if (!isHoldingSneak() || hasBlock() || hasEntity()) {
                     super.buttonInputAttack(keyIsDown, options);
                 } else if (this.canAttack() && this.getActivePower() != PowerIndex.SNEAK_ATTACK) {
                     this.tryPower(PowerIndex.SNEAK_ATTACK, true);
                     tryPowerPacket(PowerIndex.SNEAK_ATTACK);
+                } else {
+                    super.buttonInputAttack(keyIsDown, options);
                 }
             }
         }
@@ -1623,6 +1625,14 @@ public class PowersGoldExperience extends BlockGrabPreset {
             }
         }
         clearImbue(sourceStack);
+        if (projectile instanceof ThrowableItemProjectile tip) {
+            ItemStack projStack = tip.getItem();
+            if (getImbueData(projStack) != null) {
+                ItemStack cleaned = projStack.copy();
+                clearImbue(cleaned);
+                tip.setItem(cleaned);
+            }
+        }
     }
 
     public static void applyTreeImbueOnProjectileHit(Projectile projectile, Entity target) {
@@ -2971,7 +2981,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
             }
         }
 
-        if (!isSafe) {
+        if (!isSafe || !ClaimsCheck.canPlaceBlock(self, centerPos)) {
             return false;
         }
 
@@ -3750,12 +3760,13 @@ public class PowersGoldExperience extends BlockGrabPreset {
     }
 
     private boolean canPlaceVineOnFace(BlockPos wallPos, Direction facing, BlockPos airPos) {
-        if (this.self instanceof Player player) {
-            if (!MainUtil.canInteractWithBlock(player, airPos)) {
+        /*if (this.self instanceof Player player) {
+            //if (!MainUtil.canInteractWithBlock(player, airPos)) {
                 return false;
-            }
-        }
-        return true;
+            //}
+        }*/
+        //return true;
+        return PermissionsUtil.canPlaceBlockStand(self, airPos);
     }
 
     // wall vines end
@@ -3820,11 +3831,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                 if (current.getY() >= origin.getY() - 1
                         && current.getY() <= origin.getY() + 1
                         && level.random.nextFloat() <= 0.70F) {
-                    BlockState checkState = level.getBlockState(current);
-                    if (checkState.canBeReplaced()
-                            && !checkState.is(ModBlocks.GE_BUSH)
-                            && bushState.canSurvive(level, current)
-                            && MainUtil.canGriefBlockAt((Player) this.self, current)) {
+                    if (canPlaceBushAt(level, current, bushState)) {
                         this.pendingBushes.add(new BushSpawnData(current.immutable(), distSq));
                     }
                 }
@@ -3865,6 +3872,20 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     protected int getBushRadius() {
         return 4;
+    }
+
+    // adventure should still be able to place blocks i guess
+    private boolean canPlaceBushAt(Level level, BlockPos pos, BlockState bushState) {
+        if (this.self instanceof ServerPlayer sp && sp.gameMode.getGameModeForPlayer() == GameType.SPECTATOR) {
+            return false;
+        }
+        if (PowerTypes.isExistentiallyElsewhere(this.self) && !PowerTypes.canInteractInExistence(this.self)) {
+            return false;
+        }
+        if (this.self instanceof Player player && !MainUtil.canPlaceOnClaim(player, pos)) {
+            return false;
+        }
+        return level.getBlockState(pos).isAir() && bushState.canSurvive(level, pos);
     }
 
     // bramble bush end
@@ -4059,7 +4080,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                     ItemStack boneMeal = new ItemStack(Items.BONE_MEAL);
 
                     if (!this.self.level().isClientSide) {
-                        if (centerState.is(BlockTags.LOGS) && MainUtil.canGriefBlockAt((Player) this.self, centerPos)) {
+                        if (centerState.is(BlockTags.LOGS) && PermissionsUtil.canBreakBlockStand(self, centerPos)) {
                             Set<BlockPos> logsFound = new HashSet<>();
                             Set<BlockPos> leavesFound = new HashSet<>();
                             Queue<BlockPos> queue = new LinkedList<>();
@@ -4095,7 +4116,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                                                 } else {
                                                     foundNaturalLeaves = true;
                                                 }
-                                            } else if (checkState.is(BlockTags.LOGS) && !logsFound.contains(checkPos) && MainUtil.canGriefBlockAt((Player) this.self, checkPos)) {
+                                            } else if (checkState.is(BlockTags.LOGS) && !logsFound.contains(checkPos) && PermissionsUtil.canBreakBlockStand(this.self, checkPos)) {
                                                 logsFound.add(checkPos);
                                                 queue.add(checkPos);
                                             }
@@ -4116,7 +4137,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                                             for (int z = -2; z <= 2; z++) {
                                                 BlockPos checkPos = logPos.offset(x, y, z);
                                                 BlockState checkState = this.self.level().getBlockState(checkPos);
-                                                if (checkState.is(BlockTags.LEAVES) && !clearedLeaves.contains(checkPos) && MainUtil.canGriefBlockAt((Player) this.self, checkPos)) {
+                                                if (checkState.is(BlockTags.LEAVES) && !clearedLeaves.contains(checkPos) && PermissionsUtil.canBreakBlockStand(this.self, checkPos)) {
                                                     this.self.level().destroyBlock(checkPos, false);
                                                     clearedLeaves.add(checkPos);
                                                 }
@@ -4127,7 +4148,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
                                 // launch the logs with respect to where the player is looking
                                 for (BlockPos pos : logsFound) {
-                                    if (this.self instanceof Player player && !MainUtil.canGriefBlockAt(player, pos)) continue;
+                                    if (!PermissionsUtil.canBreakBlockStand(self, pos)) continue;
                                     BlockState logState = this.self.level().getBlockState(pos);
                                     ItemStack logItem = new ItemStack(logState.getBlock().asItem());
                                     ThrownObjectEntity projectile = new ThrownObjectEntity(this.self, this.self.level(), logItem, false);
@@ -4146,7 +4167,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                             }
                         }
                         // special logic for saplings that way they insta grow
-                        else if (centerState.is(BlockTags.SAPLINGS) && MainUtil.canGriefBlockAt((Player) this.self, centerPos)) {
+                        else if (centerState.is(BlockTags.SAPLINGS) && PermissionsUtil.canInteractBlockStand( this.self, centerPos)) {
                             // bonemeal spalings up to 10 times, breaking the loop early if the block is no longer a sapling
                             for (int i = 0; i < 10; i++) {
                                 BoneMealItem.growCrop(boneMeal, this.self.level(), centerPos);
@@ -4157,18 +4178,18 @@ public class PowersGoldExperience extends BlockGrabPreset {
                             this.self.level().levelEvent(1505, centerPos, 0);
                         }
                         // if the punch was on grass, it should only apply once because vanilla bonemeal is already super big
-                        else if (centerState.is(Blocks.GRASS_BLOCK) && MainUtil.canGriefBlockAt((Player) this.self, centerPos)) {
+                        else if (centerState.is(Blocks.GRASS_BLOCK) && PermissionsUtil.canInteractBlockStand( this.self, centerPos)) {
                             if (BoneMealItem.growCrop(boneMeal, this.self.level(), centerPos)) {
                                 this.self.level().levelEvent(1505, centerPos, 0);
                             }
-                        } else if (MainUtil.getIsGamemodeApproriateForGrief(this.self)){
+                        } else if (PermissionsUtil.getIsGamemodeApproriateForGriefStands(this.self)){
                             // anything else gets the radius, outside of grass blocks
                             int radius = 3;
                             for (int x = -radius; x <= radius; x++) {
                                 for (int y = -2; y <= 2; y++) {
                                     for (int z = -radius; z <= radius; z++) {
                                         BlockPos targetPos = centerPos.offset(x, y, z);
-                                        if (this.self instanceof Player player && !MainUtil.canGriefBlockAt(player, targetPos)) continue;
+                                        if (!PermissionsUtil.canInteractBlockStand(self, targetPos)) continue;
                                         BlockState targetState = this.self.level().getBlockState(targetPos);
 
                                         //ignore grass because it spawns a LOT of grass if it goes on them lol
@@ -4675,9 +4696,12 @@ public class PowersGoldExperience extends BlockGrabPreset {
             case GoldExperienceEntity.CATERPILLAR -> {
                 return Component.translatable("skins.roundabout.gold_experience.caterpillar");
             }
-            /*case GoldExperienceEntity.YELLOW_EVENT -> {
-                return Component.translatable("skins.roundabout.gold_experience.yellow_event");
-            }*/
+            case GoldExperienceEntity.COPPER -> {
+                return Component.translatable("skins.roundabout.gold_experience.copper");
+            }
+            case GoldExperienceEntity.DAHLIA -> {
+                return Component.translatable("skins.roundabout.gold_experience.dahlia");
+            }
             default -> {
                 return Component.translatable("skins.roundabout.gold_experience.base");
             }
@@ -4695,11 +4719,13 @@ public class PowersGoldExperience extends BlockGrabPreset {
             boolean bypass = PE.isCreative() || (!goldDisc.isEmpty() && goldDisc.getItem() instanceof MaxStandDiscItem);
             if (Level > 1 || bypass) {
                 l.add(GoldExperienceEntity.AGOGO);
+                l.add(GoldExperienceEntity.DAHLIA);
             }
             if (Level > 2 || bypass) {
                 l.add(GoldExperienceEntity.JOJOVELLER);
             }
             if (Level > 3 || bypass) {
+                l.add(GoldExperienceEntity.COPPER);
                 l.add(GoldExperienceEntity.PS2);
             }
             if (Level > 4 || bypass) {

@@ -4,6 +4,7 @@ import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.event.powers.visagedata.*;
 import net.hydra.jojomod.event.powers.visagedata.aesthetician.*;
 import net.hydra.jojomod.item.*;
+import net.hydra.jojomod.item.corpse_parts.RightEyeCorpsePart;
 import net.hydra.jojomod.item.paintings.*;
 import net.hydra.jojomod.stand.powers.*;
 import net.minecraft.sounds.SoundEvents;
@@ -408,6 +409,12 @@ public class ForgeItems {
             () -> new BlockItem(ForgeBlocks.WOOL_STAIRS_BROWN.get(),
                     new Item.Properties()
             )));
+    public static final RegistryObject<Item> OZON_BABY =
+            ITEMS.register("ozon_baby",
+                    () -> new OzonBabyItem(
+                            ForgeBlocks.OZON_BABY.get(),
+                            new Item.Properties().stacksTo(1)
+                    ));
     public static final RegistryObject<BlockItem> GINKGO_LOG_ITEM =
             addToBuildingTab(ITEMS.register("ginkgo_log",
                     () -> new BlockItem(ForgeBlocks.GINKGO_LOG.get(),
@@ -919,6 +926,9 @@ public class ForgeItems {
     public static final RegistryObject<Item> MAX_STAND_DISC_PURPLE_HAZE = addToDiscTab(ITEMS.register("max_purple_haze_disc",
             () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersPurpleHaze(null))));
 
+    public static final RegistryObject<Item> STAND_DISC_OZON_BABY = addToWIPTab(ITEMS.register("ozon_baby_disc",
+            () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersOzonBaby(null))));
+
  	public static final RegistryObject<Item> STAND_DISC_BAD_COMPANY = addToWIPTab(ITEMS.register("bad_company_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersBadCompany(null))));
     public static final RegistryObject<Item> MAX_STAND_DISC_BAD_COMPANY = addToWIPTab(ITEMS.register("max_bad_company_disc",
@@ -1012,6 +1022,12 @@ public class ForgeItems {
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersPlanetWaves(null))));
     public static final RegistryObject<Item> MAX_STAND_DISC_PLANET_WAVES = addToWIPTab(ITEMS.register("max_planet_waves_disc",
             () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersPlanetWaves(null))))
+            ;
+
+    public static final RegistryObject<Item> STAND_DISC_TWO_HUNDRED_BALLOONS = addToWIPTab(ITEMS.register("two_hundred_balloons_disc",
+            () -> new StandDiscItem(new Item.Properties().stacksTo(1), new Powers200Balloons(null))));
+    public static final RegistryObject<Item> MAX_STAND_DISC_TWO_HUNDRED_BALLOONS = addToWIPTab(ITEMS.register("max_two_hundred_balloons_disc",
+            () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1), new Powers200Balloons(null))))
             ;
 
     public static final RegistryObject<Item> STAND_DISC_CINDERELLA = addToDiscTab(ITEMS.register("cinderella_disc",
@@ -1124,6 +1140,10 @@ public class ForgeItems {
             "kirasaku_mask", () -> new MaskItem(new Item.Properties().stacksTo(1), new KirasakuVisage(null))));
     public static final RegistryObject<Item> HAYATO_KAWAJIRI_MASK = addToVisageTab(ITEMS.register(
             "hayato_kawajiri_mask", () -> new MaskItem(new Item.Properties().stacksTo(1), new HayatoVisage(null))));
+    public static final RegistryObject<Item> GIORNO_MASK = addToVisageTab(ITEMS.register("giorno_mask",
+            () -> new MaskItem(new Item.Properties().stacksTo(1), new GiornoVisage(null))));
+    public static final RegistryObject<Item> GIORNO_BOSS_MASK = addToVisageTab(ITEMS.register("giorno_boss_mask",
+            () -> new MaskItem(new Item.Properties().stacksTo(1), new GiornoBossVisage(null))));
     public static final RegistryObject<Item> POLPO_MASK = addToVisageTab(ITEMS.register("polpo_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new PolpoVisage(null))));
     public static final RegistryObject<Item> NARANCIA_GHIRGA_MASK = addToVisageTab(ITEMS.register("narancia_ghirga_mask",
@@ -1140,10 +1160,6 @@ public class ForgeItems {
             () -> new MaskItem(new Item.Properties().stacksTo(1), new GhiaccioVisage(null))));
     public static final RegistryObject<Item> CIOCCOLATA_MASK = addToVisageTab(ITEMS.register("cioccolata_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new CioccolataVisage(null))));
-    public static final RegistryObject<Item> GIORNO_MASK = addToWIPTab(ITEMS.register("giorno_mask",
-            () -> new MaskItem(new Item.Properties().stacksTo(1), new GiornoVisage(null))));
-    public static final RegistryObject<Item> GIORNO_BOSS_MASK = addToWIPTab(ITEMS.register("giorno_boss_mask",
-            () -> new MaskItem(new Item.Properties().stacksTo(1), new GiornoBossVisage(null))));
     public static final RegistryObject<Item> BOSS_MASK = addToVisageTab(ITEMS.register("boss_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new BossVisage(null))));
     public static final RegistryObject<Item> DIAVOLO_MASK = addToVisageTab(ITEMS.register("diavolo_mask",
@@ -1294,6 +1310,9 @@ public class ForgeItems {
             () -> new SteelBallItem(new Item.Properties().stacksTo(1))));
     public static final RegistryObject<Item> WRECKING_BALL = addToWIPTab(ITEMS.register("wrecking_ball",
             () -> new WreckingBallItem(new Item.Properties().stacksTo(1))));
+
+    public static final RegistryObject<Item> RIGHT_EYE = addToWIPTab(ITEMS.register("right_eye",
+            () -> new RightEyeCorpsePart(new Item.Properties().stacksTo(1))));
 
     public static final RegistryObject<BlockItem> GAMBLING_TABLE_ITEM = addToWIPTab(ITEMS.register("gambling_table",
             () -> new BlockItem(ForgeBlocks.GAMBLING_TABLE.get(), new Item.Properties())));
