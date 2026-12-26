@@ -208,11 +208,11 @@ public class HallowedFate extends FatePowers {
     public void renderIcons(GuiGraphics context, int x, int y) {
         // Ability 1 (Z)
         if (hasPart(CorpseParts.EARS)) {
-            setSkillIcon(context, x, y, 1, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2_SNEAK);
+            setSkillIcon(context, x, y, 1, StandIcons.TOUCH, PowerIndex.SKILL_2_SNEAK);
         }
         // Ability 2 (X)
         if (hasAnEye()) {
-            setSkillIcon(context, x, y, 2, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2_SNEAK);
+            setSkillIcon(context, x, y, 2, StandIcons.SCAN, PowerIndex.SKILL_2_SNEAK);
         }
         // Ability 3 (C)
         if (hasPart(CorpseParts.LEGS)) {
@@ -220,7 +220,8 @@ public class HallowedFate extends FatePowers {
         }
         // Ability 4 (V)
         if (hasPart(CorpseParts.SPINE)) {
-            setSkillIcon(context, x, y, 4, StandIcons.SPIN_PLACEHOLDER, PowerIndex.SKILL_2_SNEAK);
+            // TODO: replace this with a simple move box that only tracks the cooldown and has no tied press move thing, like how mandom and purple haze have their draw move boxes
+            setSkillIcon(context, x, y, 4, StandIcons.TELEPORT, PowerIndex.SKILL_2_SNEAK);
         }
     }
 

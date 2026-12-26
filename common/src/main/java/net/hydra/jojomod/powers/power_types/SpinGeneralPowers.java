@@ -656,6 +656,16 @@ public class SpinGeneralPowers extends GeneralPowers {
         return super.inputSpeedModifiers(basis);
     }
 
+    // ball breaker start
+
+    //TODO: replace this with the spin technician path max level check eventually
+    @Override
+    public boolean ableToSpin() {
+        return true;
+    }
+
+    // ball breaker end
+
     // scan throw start
 
     // "pilot" is a thing that's only used for stands. it's in the stand class,

@@ -139,7 +139,10 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
     public int roundabout$getSexPistolAmount() { return this.isSexPistolAmount; }
 
     @Override
-    public void roundabout$setSexPistolsAmount(int value) { this.isSexPistolAmount = value; }
+    public void roundabout$setSexPistolsAmount(int value) {
+        this.sexBulletsStrenght = this.isSexPistolAmount;
+        this.isSexPistolAmount = value;
+    }
 
     @Unique
     private int sexBulletsStrenght = 0;
@@ -149,11 +152,8 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
         Entity entity = $$0.getEntity();
         AbstractArrow ABA = (AbstractArrow) (Object) this;
 
-        sexBulletsStrenght = roundabout$getSexPistolAmount();
+        //this.sexBulletsStrenght = roundabout$getSexPistolAmount();
 
-        if (ABA.getOwner() instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersSexPistols SP) {
-            SP.sexBulletsBack(roundabout$getSexPistolAmount());
-        }
         roundabout$setSexPistolsAmount(0);
 
         if (redirectionTicks >= 0) {
@@ -223,8 +223,8 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
             }
         }
 
-
-        if (sexBulletsStrenght > 0) {
+        if (sexBulletsStrenght > 0 || isSexPistol) {
+            Roundabout.LOGGER.info("what " + sexBulletsStrenght);
             entity.invulnerableTime = 0;
             if (entity.isAlive()) {
                 doBonusDamageSexPistol(entity);
@@ -237,9 +237,7 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
     //@Inject(method = "onHitBlock", at = @At(value = "HEAD"),cancellable = true)
     private void roundabout$onHitBlock(BlockHitResult $$0, CallbackInfo ci) {
         AbstractArrow ABA = (AbstractArrow) (Object) this;
-        if (ABA.getOwner() instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersSexPistols SP) {
-            SP.sexBulletsBack(roundabout$getSexPistolAmount());
-        }
+
         roundabout$setSexPistolsAmount(0);
         if (redirectionTicks >= 0) {
             redirectionTicks = -1;
@@ -274,14 +272,11 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
         float balanceDamage = entity instanceof Player || MainUtil.isBossMob(entity) ? 5 / 2F : 5 / 1.5F;
 
         if (!this.roundabout$getGotRedirected()) {
-            Roundabout.LOGGER.info("NOT REDIRECTED!");
             if (PowersSexPistols.hitFromTheBack(entity, ABA)) {
                 balanceDamage *= 4;
-                Roundabout.LOGGER.info("MISTAAAA");
                 ABA.getOwner().playSound(ModSounds.HARPOON_CRIT_EVENT, 1F, 1.0F);
             }
         }
-        Roundabout.LOGGER.info("HMM?");
 
         if (entity instanceof Player || MainUtil.isBossMob(entity)) {
             entity.hurt(damageSource, balanceDamage);
@@ -305,9 +300,6 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
         AbstractArrow ABA = (AbstractArrow) (Object) this;
 
         if (roundabout$GetInGround()) {
-            if (ABA.getOwner() instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersSexPistols SP) {
-                SP.sexBulletsBack(roundabout$getSexPistolAmount());
-            }
             roundabout$setSexPistolsAmount(0);
         }
 
@@ -356,7 +348,7 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
     }
     @Inject(method = "setOwner(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "TAIl"))
     private void roundabout$init(@Nullable Entity ent, CallbackInfo ci) {
-        if (ent instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersSexPistols SP && SP.getSexBulletsCharged() > 0) {
+        if (ent instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersSexPistols SP && SP.hasBullet()) {
             this.roundabout$setSexPistolsAmount(SP.getSexBulletsCharged());
             SP.usedBullets();
             this.isSexPistol = true;
