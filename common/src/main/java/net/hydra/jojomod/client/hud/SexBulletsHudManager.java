@@ -16,7 +16,7 @@ public class SexBulletsHudManager {
     }
 
 
-    private static final float barrLength = 182 / 6F;
+    private static final float barrLength = 180 / 6F;
 
     public static void renderExpBarr(GuiGraphics context, Player playerEntity,
                                          int scaledWidth, int scaledHeight, int x, PowersSexPistols powers) {
@@ -27,13 +27,13 @@ public class SexBulletsHudManager {
             context.blit(StandIcons.JOJO_ICONS_2, x, l, 0, 169, blt2, 5);
         }*/
 
-        int deltaX = x;
+        int deltaX = (x + 182) - (int)barrLength;
 
         for (CooldownInstance cd : powers.bulletCooldowns) {
             context.blit(StandIcons.JOJO_ICONS_2,deltaX,l,0,164,(int)barrLength,5);
             int size = (int) (barrLength*cd.time/cd.maxTime);
-            context.blit(StandIcons.JOJO_ICONS_2,deltaX,l,0,169,size,5);
-            deltaX += (int)barrLength;
+            context.blit(StandIcons.JOJO_ICONS_2,deltaX,l,0,169,((int)barrLength)-size,5);
+            deltaX -= (int)barrLength;
         }
 
 

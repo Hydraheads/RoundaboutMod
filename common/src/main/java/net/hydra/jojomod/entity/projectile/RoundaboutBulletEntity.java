@@ -31,6 +31,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -287,7 +288,7 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
                 }
             }
 
-            if (!isHattan) {
+            if (!isHattan && !((IAbstractArrowAccess)this).roundabout$getSexPistolShoot()) {
                 boolean didDamage = livingEntity.hurt(ModDamageTypes.of(level(), getDamageType(), this, this.getOwner()), damage);
 
                 if (didDamage) {
@@ -312,6 +313,15 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
             } else {
                 boolean didDamage = livingEntity.hurt(ModDamageTypes.of(level(), getDamageType(), this, this.getOwner()), damageManhattan);
                 if (didDamage) {
+                    if (getOwner() instanceof Player PL) {
+                        if (getAmmoType() == SNIPER ) {
+                            if (sniperGood) {
+                                S2CPacketUtil.bulletLandingSound(PL, getAmmoType());
+                            }
+                        }else {
+                            S2CPacketUtil.bulletLandingSound(PL, getAmmoType());
+                        }
+                    }
                     applyEffect(livingEntity);
                     PowersGoldExperience.applyTreeImbueOnProjectileHit(this, livingEntity);
                 }
@@ -368,11 +378,29 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
     }
 
     protected void doPostHurtXtraDamage(LivingEntity target) {
-        /*Bonus stand damage for Manhattan Transfer*/
-        float balanceDamage = target instanceof Player || MainUtil.isBossMob(target) || this.getAmmoType() == TOMMY_GUN ? manhattanStandDamage / 1.75f : manhattanStandDamage / 1.5f;
-        float mult = this.getAmmoType() == TOMMY_GUN ? 0.25F : 1F;
+        if (isHattan) {
+            /*Bonus stand damage for Manhattan Transfer*/
+            float balanceDamage = target instanceof Player || MainUtil.isBossMob(target) || this.getAmmoType() == TOMMY_GUN ? manhattanStandDamage / 1.75f : manhattanStandDamage / 1.5f;
+            float mult = this.getAmmoType() == TOMMY_GUN ? 0.25F : 1F;
 
-        target.hurt(ModDamageTypes.of(level(), ModDamageTypes.STAND, this, this.getOwner()), Math.min(balanceDamage, 8) * mult);
+            target.hurt(ModDamageTypes.of(level(), ModDamageTypes.STAND, this, this.getOwner()), Math.min(balanceDamage, 8) * mult);
+        }else if (((IAbstractArrowAccess)this).roundabout$getSexPistolShoot()) {
+            /* Bonus stand damage for Sex Pistols*/
+            float balanceDamage = 4f;
+            if (MainUtil.getReducedDamage(target)) { balanceDamage = 1.5F; }
+
+            balanceDamage += (0.5F * ((IAbstractArrowAccess)this).roundabout$getSexPistolAmount());
+
+            if (!((IAbstractArrowAccess)this).roundabout$getGotRedirected() && this.getOwner() != null) {
+                if (PowersSexPistols.hitFromTheBack(target, this)) {
+                    balanceDamage *= 4;
+                    this.getOwner().playSound(ModSounds.HARPOON_CRIT_EVENT, 1F, 1.0F);
+                }
+            }
+
+            target.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.STAND, this, this.getOwner()), balanceDamage);
+
+        }
     }
 
     @Override
@@ -427,8 +455,9 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
 //        }
 
         super.tick();
-
-        travelTicks++;
+        if (!((IAbstractArrowAccess)this).roundabout$isBeingRedirected()) {
+            travelTicks++;
+        }
 
         if (this.getSuperThrown()) {
             this.setDeltaMovement(delta);
