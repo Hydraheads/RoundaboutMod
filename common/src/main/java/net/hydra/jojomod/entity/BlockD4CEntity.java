@@ -169,7 +169,7 @@ public class BlockD4CEntity extends Entity {
 
                     Vec3 direction = target.subtract(start).normalize();
 
-                    double speed = 0.9D;
+                    double speed = 1.0D;
 
                     MainUtil.sendParticlesIfPossible(
                             this,
