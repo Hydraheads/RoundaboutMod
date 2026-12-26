@@ -32,6 +32,8 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.allay.Allay;
+import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.item.ItemStack;
@@ -162,7 +164,6 @@ public class Powers200Balloons extends NewDashPreset {
 
     @Override
     public boolean tryIntPower(int move, boolean forced, int chargeTime) {
-        //if (!self.level().isClientSide()) {
             if (move == GRAB_INFLATE_INCIPIT) {
                 Entity e = self.level().getEntity(chargeTime);
                 if(e instanceof LivingEntity le) {
@@ -170,7 +171,6 @@ public class Powers200Balloons extends NewDashPreset {
                    setActivePower(PowerIndex.POWER_1_BLOCK);
                 }
             }
-       // }
         return super.tryIntPower(move,forced,chargeTime);
     }
 
@@ -339,7 +339,7 @@ public class Powers200Balloons extends NewDashPreset {
             ((StandUser)grabbedVictim).roundabout$setRestrainedTicks(10);
             setDazedTrue(grabbedVictim, (byte)10);
             grabbedVictim.setDeltaMovement(0, grabbedVictim.getDeltaMovement().y, 0);
-            if(chokeTicks % 15 == 0){
+            if(chokeTicks % 20 == 0){
               //  if(!isClient()) {
                     InflationUtil.addBalloon(grabbedVictim, 11);
                // }
@@ -349,7 +349,6 @@ public class Powers200Balloons extends NewDashPreset {
             if(grabbedVictim.isDeadOrDying() || distanceToVictim > 2 || grabbedVictim.isRemoved() || !grabbedVictim.isAlive() || chokeTicks <= 0){
                 grabbedVictim = null;
             }
-
             chokeTicks--;
         } else {
             chokeTicks = 60;
@@ -381,6 +380,31 @@ public class Powers200Balloons extends NewDashPreset {
                     grabbedVictim.setYRot(self.getYRot() + 180);
                     positionUpdater.accept(grabbedVictim, pn.x(), self.getY(), pn.z());
                 }
+        }
+    }
+
+    public void travelAheadSGrabbedRender(float render, Player se, Entity allayVex){
+        if (allayVex != null){
+            allayVex.setDeltaMovement(0, 0, 0);
+            Vec3 lvec =  this.getLookAngleChest(se.getYRot(), se);
+            Position pn = se.getEyePosition().add(lvec.scale(0.5F));
+            if (self.level().isClientSide()) {
+                allayVex.absMoveTo(pn.x(), self.getY(), pn.z());
+            } else {
+                allayVex.setPos(pn.x(), self.getY(), pn.z());
+            }
+
+            if (self.level().isClientSide()) {
+                allayVex.setYRot(se.getYHeadRot() % 360 - 180);
+                allayVex.setXRot(se.getXRot());
+                allayVex.setYBodyRot(se.getYHeadRot() % 360 - 180);
+                allayVex.setYHeadRot(se.getYHeadRot() % 360 - 180);
+            } else {
+                allayVex.setYRot(se.getYHeadRot() % 360 - 180);
+                allayVex.setXRot(se.getXRot());
+                allayVex.setYBodyRot(se.getYHeadRot() % 360 - 180);
+                allayVex.setYHeadRot(se.getYHeadRot() % 360 - 180);
+            }
         }
     }
 

@@ -63,6 +63,8 @@ public interface StandUser {
 
     int roundabout$getBalloonLevel();
     void roundabout$setBalloonLevel(int level);
+    float roundabout$getBalloonLerp();
+    void roundabout$setBalloonLerp(float level);
 
     boolean roundabout$getBalloonFloating();
     void roundabout$setBalloonFloating(boolean bool);
