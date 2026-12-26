@@ -10,9 +10,8 @@ import net.hydra.jojomod.entity.stand.CinderellaEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.entity.stand.TwoHundredBalloonsEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
-import net.hydra.jojomod.event.index.PowerIndex;
-import net.hydra.jojomod.event.index.PowerTypes;
-import net.hydra.jojomod.event.index.SoundIndex;
+import net.hydra.jojomod.event.ModParticles;
+import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
@@ -20,13 +19,19 @@ import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
 import net.hydra.jojomod.util.InflationUtil;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ThrownPotion;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.HitResult;
 
 import java.util.HashSet;
 import java.util.List;
@@ -48,30 +53,59 @@ public class Powers200Balloons extends NewDashPreset {
     public void onStandSummon(boolean desummon) {
         super.onStandSummon(desummon);
     }
-
     @Override
     public List<Byte> getPosList(){
         return humanoidPosList();
     }
 
+    public static final byte
+            GRAB_INFLATE_INCIPIT = 90;
+
+    @Override
+    public boolean isBrawling(){
+        return getActivePower() == PowerIndex.POWER_3_SNEAK || getActivePower() == PowerIndex.POWER_1_SNEAK || getActivePower() == PowerIndex.POWER_1_BLOCK || grabbedVictim != null;
+    }
+
+    private LivingEntity grabbedVictim = null;
+    public LivingEntity getGrabbedVictim(){
+        return grabbedVictim;
+    }
+
+    //INPUT AND S2C/C2S STUFF
     @Override
     public void powerActivate(PowerContext context) {
         switch (context)
         {
+            case SKILL_1_NORMAL -> {
+                if(!onCooldown(PowerIndex.SKILL_1)) {
+                    this.tryPowerPacket(PowerIndex.POWER_1);
+                    this.setCooldown(PowerIndex.SKILL_1, 10);
+                }
+            }
+
+            case SKILL_1_CROUCH -> {
+                if(!onCooldown(PowerIndex.SKILL_1_SNEAK)) {
+                    this.tryPowerPacket(PowerIndex.POWER_1_SNEAK);
+                    this.setCooldown(PowerIndex.SKILL_1_SNEAK, 200);
+                }
+            }
+
             case SKILL_3_NORMAL-> {
                 dash();
             }
 
-            case SKILL_1_NORMAL -> {
-                if(!onCooldown(PowerIndex.SKILL_1))
-                    this.tryPowerPacket(PowerIndex.POWER_1);
-                this.setCooldown(PowerIndex.SKILL_1, 10);
+            case SKILL_3_CROUCH-> {
+                if(!onCooldown(PowerIndex.SKILL_3)) {
+                    this.tryPowerPacket(PowerIndex.POWER_3_SNEAK);
+                    this.setCooldown(PowerIndex.SKILL_3, 200);
+                }
             }
 
             case SKILL_4_NORMAL -> {
-                if(!onCooldown(PowerIndex.SKILL_4))
-                this.tryPowerPacket(PowerIndex.POWER_4);
-                this.setCooldown(PowerIndex.SKILL_4, 10);
+                if(!onCooldown(PowerIndex.SKILL_4)) {
+                    this.tryPowerPacket(PowerIndex.POWER_4);
+                    this.setCooldown(PowerIndex.SKILL_4, 10);
+                }
             }
 
             case SKILL_4_CROUCH -> {
@@ -90,6 +124,12 @@ public class Powers200Balloons extends NewDashPreset {
             case PowerIndex.POWER_1 -> {
                 entitiesFloatUp();
             }
+            case PowerIndex.POWER_1_SNEAK -> {
+                grabWindUp();
+            }
+            case PowerIndex.POWER_3_SNEAK -> {
+                standPunchWindUp();
+            }
             case PowerIndex.POWER_4 -> {
                 violentPopScan();
             }
@@ -99,6 +139,106 @@ public class Powers200Balloons extends NewDashPreset {
 
         }
         return super.setPowerOther(move,lastMove);
+    }
+
+    @Override
+    public void updateUniqueMoves() {
+        if (this.getActivePower() == PowerIndex.POWER_1_SNEAK) {
+            updateBalloonGrab();
+        }
+        if (this.getActivePower() == PowerIndex.POWER_3_SNEAK) {
+            updateBalloonPunch();
+        }
+        if (this.getActivePower() == PowerIndex.POWER_3_BLOCK) {
+            updateBalloonPunchFast();
+        }
+    }
+
+    @Override
+    public boolean tryIntPower(int move, boolean forced, int chargeTime) {
+        //if (!self.level().isClientSide()) {
+            if (move == GRAB_INFLATE_INCIPIT) {
+                Entity e = self.level().getEntity(chargeTime);
+                if(e instanceof LivingEntity le) {
+                   grabbedVictim = le;
+                   setActivePower(PowerIndex.POWER_1_BLOCK);
+                }
+            }
+       // }
+        return super.tryIntPower(move,forced,chargeTime);
+    }
+
+    @Override
+    public void updatePowerInt(byte move, int chargeTime) {
+        if (move == GRAB_INFLATE_INCIPIT) {
+            Entity e = self.level().getEntity(chargeTime);
+            if(e instanceof LivingEntity le) {
+                grabbedVictim = le;
+                setActivePower(PowerIndex.POWER_1_BLOCK);
+            }
+        }
+    }
+
+    //SKILL METHODS
+    void grabWindUp(){
+        this.setAttackTimeDuring(0);
+        setActivePower(PowerIndex.POWER_1_SNEAK);
+        playSoundIfPossible(self.level(),null,self.getOnPos(), ModSounds.STAND_BARRAGE_WINDUP_EVENT, SoundSource.PLAYERS, 1.0F, 1.5F);
+        sendParticlesIfPossible(self.level(), ModParticles.MENACING,this.self.getX(),this.self.getY() + 1,this.self.getZ(),5,0.25,0.5,0.25,0);
+    }
+    void standPunchWindUp(){
+        this.setAttackTimeDuring(0);
+        setActivePower(PowerIndex.POWER_3_SNEAK);
+        playSoundIfPossible(self.level(),null,self.getOnPos(), ModSounds.STAND_BARRAGE_WINDUP_EVENT, SoundSource.PLAYERS, 1.0F, 1.5F);
+        sendParticlesIfPossible(self.level(),ModParticles.MENACING,this.self.getX(),this.self.getY() + 1,this.self.getZ(),5,0.25,0.5,0.25,0);
+    }
+
+    void updateBalloonGrab(){
+        if (!this.self.level().isClientSide()) {
+            if (getAttackTimeDuring() == 40) {
+                Entity TE2 = getTargetEntity(self, 1.85F, 5);
+                if (TE2 != null && TE2 instanceof LivingEntity LE2) {
+                    grabbedVictim = LE2;
+                    if (getPlayerPos2() != PlayerPosIndex.CLUTCH_DASH_BALLOONS) {
+                        setPlayerPos2(PlayerPosIndex.CLUTCH_DASH_BALLOONS);
+                    }
+                    tryIntPower(GRAB_INFLATE_INCIPIT, true, LE2.getId());
+                    tryIntPowerPacket(GRAB_INFLATE_INCIPIT, LE2.getId());
+                    if(this.getSelf() instanceof Player P){
+                        S2CPacketUtil.sendIntPowerDataPacket(P, Powers200Balloons.GRAB_INFLATE_INCIPIT, LE2.getId());
+                    }
+                } else {
+                    setActivePower(PowerIndex.NONE);
+                }
+                this.setAttackTimeDuring(-3);
+            } else if (getAttackTimeDuring() < 40){
+                if (getPlayerPos2() != PlayerPosIndex.GUARD) {
+                    setPlayerPos2(PlayerPosIndex.GUARD);
+                }
+            }
+        }
+    }
+    private void updateBalloonPunch(){
+        if (!this.self.level().isClientSide()) {
+            if (getAttackTimeDuring() == 30) {
+                Entity TE2 = getTargetEntity(self, 3F, 5);
+                if (TE2 != null) {
+                  //  TE2.kill();
+                }
+                setActivePower(PowerIndex.NONE);
+                this.setAttackTimeDuring(-3);
+            }
+        }
+    }
+    private void updateBalloonPunchFast(){
+        if (!this.self.level().isClientSide()) {
+            Entity TE2 = getTargetEntity(self, 3F, 5);
+            if (TE2 != null) {
+               // TE2.kill();
+            }
+            setActivePower(PowerIndex.NONE);
+            this.setAttackTimeDuring(-3);
+        }
     }
 
     private void entitiesFloatUp(){
@@ -154,6 +294,17 @@ public class Powers200Balloons extends NewDashPreset {
         }
     }
 
+    //INTERCEPT PROJECTILES WHILE PROTECTED
+    @Override
+    public boolean dealWithProjectile(Entity ent, HitResult res) {
+        if (!ent.level().isClientSide()) {
+            if(this.self instanceof ServerPlayer PE) {
+                return getActivePower() == PowerIndex.POWER_1_SNEAK;
+            }
+        }
+        return false;
+    }
+
     //TICK FUNCTIONS, LEAVE ONLY THOSE BELOW, PUT THE SINGULAR METHODS ABOVE
     @Override
     public void tickMobAI(LivingEntity attackTarget){
@@ -164,18 +315,69 @@ public class Powers200Balloons extends NewDashPreset {
         }
     }
 
+    int chokeTicks = 60;
     public void tickPower() {
         super.tickPower();
         if(attackPassiveProgress < 10 && ((StandUser)self).roundabout$getActive()){
             attackPassiveProgress++;
-        } else if (!((StandUser)self).roundabout$getActive()) {
+        } else if (!((StandUser)self).roundabout$getActive() && PowerTypes.hasStandActive(self)) {
             attackPassiveProgress = 0;
+        }
+
+        if(grabbedVictim != null){
+            if(getPlayerPos2() != PlayerPosIndex.CLUTCH_DASH_BALLOONS){
+                setPlayerPos2(PlayerPosIndex.CLUTCH_DASH_BALLOONS);
+            }
+
+            setDazedTrue(grabbedVictim, (byte)10);
+            if(chokeTicks > 50){
+                grabbedVictim.setDeltaMovement(grabbedVictim.getDeltaMovement().x / 10, grabbedVictim.getDeltaMovement().y, grabbedVictim.getDeltaMovement().z / 10);
+            }
+            if(chokeTicks % 15 == 0){
+                if(!isClient()) {
+                    InflationUtil.addBalloon(grabbedVictim, 11);
+                }
+            }
+
+            float distanceToVictim = self.distanceTo(grabbedVictim);
+            if(grabbedVictim.isDeadOrDying() || distanceToVictim > 2 || grabbedVictim.isRemoved() || !grabbedVictim.isAlive() || chokeTicks <= 0){
+                grabbedVictim = null;
+            }
+
+            chokeTicks--;
+        } else {
+            chokeTicks = 60;
+            if(getPlayerPos2() == PlayerPosIndex.CLUTCH_DASH_BALLOONS){
+                setPlayerPos2(PlayerPosIndex.NONE);
+                this.setAttackTimeDuring(-3);
+            }
         }
     }
 
     public int attackPassiveProgress = 0;
     public void resetAttackPassiveBar(){
         attackPassiveProgress = 0;
+    }
+
+    //SOME MODIFIERS
+    @Override
+    public float inputSpeedModifiers(float basis){
+        if(getActivePower() == PowerIndex.POWER_3_SNEAK || getActivePower() == PowerIndex.POWER_1_SNEAK){
+            basis *= 0.45f;
+            return super.inputSpeedModifiers(basis);
+        } else if (grabbedVictim != null){
+            basis *= 0.0f;
+            return super.inputSpeedModifiers(basis);
+        }
+        return super.inputSpeedModifiers(basis);
+    }
+    @Override
+    public boolean cancelJump(){
+        if(getActivePower() == PowerIndex.POWER_3_SNEAK || getActivePower() == PowerIndex.POWER_1_SNEAK
+                || (grabbedVictim != null)){
+            return true;
+        }
+        return super.cancelJump();
     }
 
     //ATTACK HUD
@@ -189,30 +391,44 @@ public class Powers200Balloons extends NewDashPreset {
         byte active = this.getActivePower();
         int rangeJ = j + 3;
 
-        if(((StandUser)playerEntity).roundabout$isSealed() || !(((StandUser)playerEntity).roundabout$getActive())){
-            return;
-        }
+        boolean standOnAndBarUsable = PowerTypes.hasStandActive(playerEntity) &&
+                !(((StandUser)playerEntity).roundabout$isSealed()
+                        || !(((StandUser)playerEntity).roundabout$getActive()) || isBrawling());
 
-        if(attackPassiveProgress < 10) {
+        if(attackPassiveProgress < 10 && standOnAndBarUsable) {
             context.blit(StandIcons.JOJO_ICONS_3, k + 3, rangeJ + 22, 185, 21, 10, 4);
             context.blit(StandIcons.JOJO_ICONS_3, k + 3, rangeJ + 22, 185, 26, attackPassiveProgress, 4);
         }
+
+        if(getActivePower() == PowerIndex.POWER_1_SNEAK){
+            float attackTimeFinal =  (float) this.getAttackTimeDuring() / 40;
+            Entity TE = getTargetEntity(playerEntity, 1.85f, 5);
+            int progress = Math.round(attackTimeFinal * 15);
+
+            int barTexture = TE != null ? 68 : 30;
+            context.blit(StandIcons.JOJO_ICONS, k, j, 193, 0, 15, 6);
+            context.blit(StandIcons.JOJO_ICONS, k, j, 193, barTexture, progress, 6);
+        }
+
         super.renderAttackHud(context, playerEntity, scaledWidth, scaledHeight, ticks, vehicleHeartCount, flashAlpha, otherFlashAlpha);
     }
 
     //ICONS, SKINS AND SUMMON SOUND BETTER REMAIN DOWN HERE
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
-
         if(isHoldingSneak()){
+            setSkillIcon(context, x, y, 1, StandIcons.OASIS_BRAWL_MODE_ON, PowerIndex.SKILL_1_SNEAK);
+
+            setSkillIcon(context, x, y, 3, StandIcons.WHITE_PUNCH, PowerIndex.SKILL_3);
+
             setSkillIcon(context, x, y, 4, StandIcons.KILLER_QUEEN_BOMB_DEFUSE, PowerIndex.SKILL_4_SNEAK);
         } else {
             setSkillIcon(context, x, y, 1, StandIcons.GREEN_DAY_MOLD_LEAP, PowerIndex.SKILL_1);
 
+            setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
+
             setSkillIcon(context, x, y, 4, StandIcons.KILLER_QUEEN_BOMB_DETONATE, PowerIndex.SKILL_4);
         }
-
-        setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
     }
     public List<AbilityIconInstance> drawGUIIcons(GuiGraphics context, float delta, int mouseX, int mouseY, int leftPos, int topPos, byte level, boolean bypass) {
         List<AbilityIconInstance> $$1 = Lists.newArrayList();
