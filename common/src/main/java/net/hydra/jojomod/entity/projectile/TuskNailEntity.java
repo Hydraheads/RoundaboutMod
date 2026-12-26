@@ -315,7 +315,7 @@ public class TuskNailEntity extends AbstractArrow {
 
                         float str = PT.getNailDamage(this,ent,this.getAct());
                         if (ent.hurt(ModDamageTypes.of(ent.level(), ModDamageTypes.EXPLOSIVE_STAND, this.getOwner()), str)) {;
-                            float knockbackStrength = this.getAct() == 1 ? 0.5F : 0.6F;
+                            float knockbackStrength = this.getAct() == 1 ? 0.4F : 0.6F;
                             if (this.getExtra() == GOLDEN) {knockbackStrength *= 1.6F;}
                             if (this.isWeaker()) {knockbackStrength *= 0.5F;}
                             PowersTusk.takeDeterminedKnockbackWithY2(LE, ent, knockbackStrength);
@@ -334,10 +334,6 @@ public class TuskNailEntity extends AbstractArrow {
                             if (ent instanceof LivingEntity LIVE) {
                                 if (this.getAct() == 2) {
                                     LIVE.addEffect(new MobEffectInstance(ModEffects.UNBALANCED, 140));
-                                } else if (this.getAct() == 1) {
-                                    if (MainUtil.getMobBleed(LIVE)) {
-                                        MainUtil.makeBleed(LIVE,0,10,this.getOwner());
-                                    }
                                 }
                                 LE.setLastHurtMob(LIVE);
                                 if (Math.random() > 0.5F) {
