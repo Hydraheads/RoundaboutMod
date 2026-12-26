@@ -169,7 +169,7 @@ public class BlockD4CEntity extends Entity {
 
                     Vec3 direction = target.subtract(start).normalize();
 
-                    double speed = 0.7D;
+                    double speed = 1.0D;
 
                     MainUtil.sendParticlesIfPossible(
                             this,
@@ -241,7 +241,7 @@ public class BlockD4CEntity extends Entity {
 
                         Vec3 center2 = position();
 
-                        float radius = 1.5F;
+                        float radius = 2.5F;
 
                         AABB area = new AABB(
                                 center2.x - radius,

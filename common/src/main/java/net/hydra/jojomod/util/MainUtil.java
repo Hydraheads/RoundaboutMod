@@ -681,6 +681,8 @@ public class MainUtil {
                 return true;
             } else if (SU.roundabout$getStandPowers() instanceof PowersDiverDown PDD && PDD.inZipMode()) {
                 return true;
+            } else if (SU.roundabout$getStandPowers() instanceof Powers200Balloons PBS && PBS.getActivePower() == PowerIndex.POWER_1_SNEAK){
+                return true;
             }
         }
         return false;
@@ -3119,6 +3121,8 @@ public class MainUtil {
             return true;
         }
         if (((StandUser) LE).roundabout$getStandPowers() instanceof PowersDiverDown PDD && PDD.inZipMode()) {
+            return true;
+        } else if (((StandUser) LE).roundabout$getStandPowers() instanceof Powers200Balloons PBS && PBS.getActivePower() == PowerIndex.POWER_1_SNEAK){
             return true;
         }
         return false;

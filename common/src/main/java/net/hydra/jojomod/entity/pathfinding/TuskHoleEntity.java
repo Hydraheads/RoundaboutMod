@@ -132,7 +132,7 @@ public class TuskHoleEntity extends GroundPathfindingStandAttackEntity {
     public static void bleedTarget(Entity target) {
         if (target instanceof LivingEntity LE) {
             if (MainUtil.getMobBleed(LE)) {
-                MainUtil.makeBleed(LE,1,100,null);
+                MainUtil.makeBleed(LE,1,60,null);
             }
         }
     }

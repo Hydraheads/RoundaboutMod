@@ -1504,6 +1504,21 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     }
 
     @Unique
+    public float roundabout$explosionInflationBalloon = 0;
+
+    @Unique
+    @Override
+    public void roundabout$setBalloonLerp(float e) {
+        roundabout$explosionInflationBalloon = e;
+    }
+
+    @Unique
+    @Override
+    public float roundabout$getBalloonLerp() {
+        return roundabout$explosionInflationBalloon;
+    }
+
+    @Unique
     @Override
     public void roundabout$setExplosionInflation(int e) {
         roundabout$explosionInflatTimer = PowersKillerQueen.getDetonateWindup() + 4;
@@ -7916,6 +7931,16 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                     }
                 }
             }
+        }
+    }
+
+    /**Doesn't get pushed while grabbin your target*/
+    @Inject(method = "doPush(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "HEAD"), cancellable = true)
+    protected void roundabout$doPush(Entity $$0, CallbackInfo ci) {
+        if(((StandUser)$$0).roundabout$getStandPowers() instanceof Powers200Balloons ball && ball.getGrabbedVictim() != null && ball.getGrabbedVictim().is(rdbt$this())){
+            //super.push($$0);
+            ci.cancel();
+            return;
         }
     }
 }

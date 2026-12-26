@@ -220,6 +220,7 @@ public class HallowedFate extends FatePowers {
         }
         // Ability 4 (V)
         if (hasPart(CorpseParts.SPINE)) {
+            // TODO: replace this with a simple move box that only tracks the cooldown and has no tied press move thing, like how mandom and purple haze have their draw move boxes
             setSkillIcon(context, x, y, 4, StandIcons.TELEPORT, PowerIndex.SKILL_2_SNEAK);
         }
     }
