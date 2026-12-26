@@ -18,6 +18,7 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersDiverDown;
 import net.hydra.jojomod.util.config.ClientConfig;
 import net.hydra.jojomod.util.config.ConfigManager;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -420,13 +421,19 @@ public class SpinThrowSelectScreen extends Screen implements NoCancelInputScreen
         return output.toString().split("\n");
     }
 
-    // used for scan shot and ball breaker
+    // used for scan shot and ball breaker checks and also level locks
     private boolean isOptionUnlocked(SpinOption option) {
         if (option == SpinOption.SCAN_SHOT) {
             Player player = Minecraft.getInstance().player;
             return player != null
                     && ((IFatePlayer) player).rdbt$getFatePowers() instanceof HallowedFate powers
                     && powers.hasAnEye();
+        }
+        if (option == SpinOption.BALL_BREAKER) {
+            Player player = Minecraft.getInstance().player;
+            return player != null
+                    && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers powers
+                    && powers.canExecuteBallBreaker();
         }
         return true;
     }
