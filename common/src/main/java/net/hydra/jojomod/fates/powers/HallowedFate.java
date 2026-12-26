@@ -9,7 +9,6 @@ import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.HallowedData;
-import net.hydra.jojomod.event.VampireData;
 import net.hydra.jojomod.event.index.CorpseParts;
 import net.hydra.jojomod.event.index.LocacacaCurseIndex;
 import net.hydra.jojomod.event.index.PowerIndex;
@@ -237,35 +236,35 @@ public class HallowedFate extends FatePowers {
                         "ability.roundabout.hallowed_passive", "instruction.roundabout.passive",
                         StandIcons.HALLOWED, 1, level, bypass));
                 case 1 -> $$1.add(drawSingleGUIIconHallowed(context, 18, leftPos + leftOffset, topPos + topOffset, hasPart(i-1),
-                        "ability.roundabout.spin_placeholder", "instruction.roundabout.passive",
-                        StandIcons.SPIN_PLACEHOLDER, i - 1, level, bypass));
+                        "ability.roundabout.hallowed_heart", "instruction.roundabout.passive",
+                        StandIcons.HEART, i - 1, level, bypass));
                 case 2 -> $$1.add(drawSingleGUIIconHallowed(context, 18, leftPos + leftOffset, topPos + topOffset, hasPart(i-1),
-                        "ability.roundabout.spin_placeholder", "instruction.roundabout.passive",
-                        StandIcons.SPIN_PLACEHOLDER, i - 1, level, bypass));
+                        "ability.roundabout.hallowed_left_arm", "instruction.roundabout.passive",
+                        StandIcons.LEFT_ARM, i - 1, level, bypass));
                 case 3 -> $$1.add(drawSingleGUIIconHallowed(context, 18, leftPos + leftOffset, topPos + topOffset, hasPart(i-1),
-                        "ability.roundabout.spin_placeholder", "instruction.roundabout.passive",
-                        StandIcons.SPIN_PLACEHOLDER, i - 1, level, bypass));
+                        "ability.roundabout.hallowed_right_arm", "instruction.roundabout.passive",
+                        StandIcons.RIGHT_ARM, i - 1, level, bypass));
                 case 4 -> $$1.add(drawSingleGUIIconHallowed(context, 18, leftPos + leftOffset, topPos + topOffset, hasPart(i-1),
-                        "ability.roundabout.spin_placeholder", "instruction.roundabout.passive",
-                        StandIcons.SPIN_PLACEHOLDER, i - 1, level, bypass));
+                        "ability.roundabout.hallowed_left_eye", "instruction.roundabout.press_skill",
+                        StandIcons.LEFT_EYE, 2, level, bypass));
                 case 5 -> $$1.add(drawSingleGUIIconHallowed(context, 18, leftPos + leftOffset, topPos + topOffset, hasPart(i-1),
-                        "ability.roundabout.spin_placeholder", "instruction.roundabout.passive",
-                        StandIcons.SPIN_PLACEHOLDER, i - 1, level, bypass));
+                        "ability.roundabout.hallowed_right_eye", "instruction.roundabout.passive",
+                        StandIcons.RIGHT_EYE, i - 1, level, bypass));
                 case 6 -> $$1.add(drawSingleGUIIconHallowed(context, 18, leftPos + leftOffset, topPos + topOffset, hasPart(i-1),
-                        "ability.roundabout.spin_placeholder", "instruction.roundabout.passive",
-                        StandIcons.SPIN_PLACEHOLDER, i - 1, level, bypass));
+                        "ability.roundabout.hallowed_legs", "instruction.roundabout.press_skill",
+                        StandIcons.LEGS, 3, level, bypass));
                 case 7 -> $$1.add(drawSingleGUIIconHallowed(context, 18, leftPos + leftOffset, topPos + topOffset, hasPart(i-1),
-                        "ability.roundabout.spin_placeholder", "instruction.roundabout.passive",
-                        StandIcons.SPIN_PLACEHOLDER, i - 1, level, bypass));
+                        "ability.roundabout.hallowed_torso", "instruction.roundabout.passive",
+                        StandIcons.TORSO, i - 1, level, bypass));
                 case 8 -> $$1.add(drawSingleGUIIconHallowed(context, 18, leftPos + leftOffset, topPos + topOffset, hasPart(i-1),
-                        "ability.roundabout.spin_placeholder", "instruction.roundabout.passive",
-                        StandIcons.SPIN_PLACEHOLDER, i - 1, level, bypass));
+                        "ability.roundabout.hallowed_spine", "instruction.roundabout.passive",
+                        StandIcons.SPINE, i - 1, level, bypass));
                 case 9 -> $$1.add(drawSingleGUIIconHallowed(context, 18, leftPos + leftOffset, topPos + topOffset, hasPart(i-1),
-                        "ability.roundabout.spin_placeholder", "instruction.roundabout.passive",
-                        StandIcons.SPIN_PLACEHOLDER, i - 1, level, bypass));
+                        "ability.roundabout.hallowed_ears", "instruction.roundabout.press_skill",
+                        StandIcons.EARS, 1, level, bypass));
                 case 10 -> $$1.add(drawSingleGUIIconHallowed(context, 18, leftPos + leftOffset, topPos + topOffset, hasPart(i-1),
-                        "ability.roundabout.spin_placeholder", "instruction.roundabout.passive",
-                        StandIcons.SPIN_PLACEHOLDER, i - 1, level, bypass));
+                        "ability.roundabout.hallowed_head", "instruction.roundabout.press_skill",
+                        StandIcons.HEAD, 1, level, bypass));
                 default -> canContinue = false;
             }
         }
