@@ -3381,7 +3381,7 @@ public class PowersD4C extends NewPunchingStand {
     }
     public float getMergeHitStrength(Entity entity){
         if (this.getReducedDamage(entity)){
-            return levelupDamageMod(multiplyPowerByStandConfigPlayers(3F ));
+            return levelupDamageMod(multiplyPowerByStandConfigPlayers(4F ));
         } else {
             return levelupDamageMod(multiplyPowerByStandConfigMobs(12.0F ));
         }
