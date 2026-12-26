@@ -443,7 +443,7 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
             float tween = 0.14f * (lerpRenderBalloon * lerpRenderBalloon * lerpRenderBalloon);
             additionalInflate += Math.max(0, tween);
 
-            matrices.scale(1.0f + additionalInflate, 1.0f + additionalInflate, 1.0f + additionalInflate);
+            matrices.scale(1.0f + (additionalInflate * 1.15f), 1.0f + (additionalInflate * 0.95f), 1.0f + additionalInflate);
     }
 
 

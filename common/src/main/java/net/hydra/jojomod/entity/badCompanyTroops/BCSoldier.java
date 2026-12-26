@@ -1,10 +1,5 @@
 package net.hydra.jojomod.entity.badCompanyTroops;
 
-import net.hydra.jojomod.Roundabout;
-import net.hydra.jojomod.client.ClientUtil;
-import net.hydra.jojomod.entity.goals.badCompanyGoals.*;
-import net.hydra.jojomod.entity.projectile.BadCompanyBulletEntity;
-import net.hydra.jojomod.event.index.BadCompanyTactics;
 import net.hydra.jojomod.sound.ModSounds;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -13,17 +8,11 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.*;
-import net.hydra.jojomod.event.powers.StandUser;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
-import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.Random;
 
 public class BCSoldier extends BCTroop {
     public BCSoldier(EntityType<? extends BCTroop> entityType, Level world) {
@@ -82,6 +71,7 @@ public class BCSoldier extends BCTroop {
 
     private boolean hasParachuteOff = false;
     private boolean wasParachuteOff = false;
+    private int fallingTicks = 0;
 
     public int formationSummonTicks = 0;
 
@@ -130,7 +120,7 @@ public class BCSoldier extends BCTroop {
 
     public void tick() {
         super.tick();
-        hasParachuteOff = !onGround() && !(isInWater() || isInLava() || wasTouchingWater) && !isDisplay;
+        hasParachuteOff = !onGround() && fallingTicks > 8 && !isDisplay;
 
         if (hasParachuteOff && !wasParachuteOff && formationSummonTicks <= 0) {
             level().playSound(null, blockPosition(), ModSounds.BC_PARACHUTE_OPEN_EVENT, SoundSource.AMBIENT, 0.5f, 1.0f);
@@ -182,7 +172,14 @@ public class BCSoldier extends BCTroop {
         super.aiStep();
         Vec3 $$0 = this.getDeltaMovement();
         if (!this.onGround() && $$0.y < 0.0F) {
-            this.setDeltaMovement($$0.multiply(1.0F, 0.3, 1.0F));
+            fallingTicks++;
+            if (hasParachuteOff) {
+                this.setDeltaMovement($$0.multiply(0.8F, 0.3, 0.8F));
+            }else {
+                this.setDeltaMovement($$0.multiply(1F, 0.7, 1F));
+            }
+        }else {
+            fallingTicks = 0;
         }
         $$0 = this.getDeltaMovement();
         if (shootingTicks > 0) {

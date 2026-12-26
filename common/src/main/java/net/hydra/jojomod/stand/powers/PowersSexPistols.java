@@ -17,10 +17,13 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
@@ -35,9 +38,7 @@ public class PowersSexPistols extends NewDashPreset {
     public void addTargetEntity(LivingEntity LE){
         sexPistolsTarget = LE;
     }
-    public void removeTargetEntities() {
-        sexPistolsTarget = null;
-    }
+
     public LivingEntity sexPistolsTarget = null;
 
 
@@ -67,10 +68,37 @@ public class PowersSexPistols extends NewDashPreset {
         }
     }
 
+    // prevents running out of bullets in case the projectiles gets destroyed
+    // or fail to give the bullet back
+    public int bulletsRegenTicks = -1;
+
+    public int getMaxRegenTicks() {
+        return 160;
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        tag.putInt("sexBulletsLeft", bulletsLeft);
+        tag.putInt("bulletRegenTicks", bulletsRegenTicks);
+
+        super.addAdditionalSaveData(tag);
+    }
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        if (tag.contains("sexBulletsLeft")) {
+            bulletsLeft = tag.getInt("sexBulletsLeft");
+        }
+        if (tag.contains("bulletRegenTicks")) {
+            bulletsRegenTicks = tag.getInt("bulletRegenTicks");
+        }
+
+        super.readAdditionalSaveData(tag);
+    }
 
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
-        if (sexPistolsTarget == null){
+
+        if (getTarget() != null && sexPistolsTarget != getTarget() || sexPistolsTarget == null){
             setSkillIcon(context, x, y, 2, StandIcons.SEX_PISTOLS_TARGETING, PowerIndex.SKILL_2);
         }else {
             setSkillIcon(context, x, y, 2, StandIcons.SEX_PISTOLS_TARGET, PowerIndex.SKILL_2);
@@ -78,6 +106,14 @@ public class PowersSexPistols extends NewDashPreset {
 
         setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
     }
+
+    public boolean isAttackIneptVisually(byte activeP, int slot){
+        if (slot == 2 && sexPistolsTarget == null && getTarget() == null) {
+            return true;
+        }
+        return super.isAttackIneptVisually(activeP, slot);
+    }
+
     @Override
     public void powerActivate(PowerContext context) {
         switch (context)
@@ -92,26 +128,30 @@ public class PowersSexPistols extends NewDashPreset {
     }
 
 
+    public boolean tryPower(int move, boolean forced) {
+        if (move == CLIENT_SYNC_REMOVE_TARGET) { sexPistolsTarget = null; }
+
+        return super.tryPower(move, forced);
+    }
+
     @Override
     public boolean tryIntPower(int move, boolean forced, int chargeTime){
         if (move == CLIENT_SYNC_ADD_TARGET) {
             Entity target = self.level().getEntity(chargeTime);
             if (target instanceof LivingEntity LE) {
-                this.addTargetEntity(LE);
+                sexPistolsTarget = LE;
             }
-        }else if (move == CLIENT_SYNC_REMOVE_TARGET) {
-            this.removeTargetEntities();
         }
 
         return super.tryIntPower(move,forced,chargeTime);
     }
 
     public void targetSelect(){
-        if (sexPistolsTarget == null){
+        //if (sexPistolsTarget == null){
             selectTargetClient();
-        }else{
-            unselectClient();
-        }
+        //}else{
+        //    unselectClient();
+        //}
     }
 
 
@@ -121,14 +161,21 @@ public class PowersSexPistols extends NewDashPreset {
         Entity TE = getTarget();
         if (TE != null) {
             if(TE instanceof LivingEntity LE) {
-                this.addTargetEntity(LE);
-                int id = LE.getId();
-                tryIntPower(CLIENT_SYNC_ADD_TARGET, true, id);
-                tryIntPowerPacket(CLIENT_SYNC_ADD_TARGET, id);
-                if(this.isClient()) {
-                    this.self.playSound(ModSounds.SEX_PISTOLS_SELECT_EVENT, 1F, 0.8F);
+                if (LE.equals(sexPistolsTarget)) {
+                    unselectClient();
+                }else {
+                    sexPistolsTarget = LE;
+                    int id = LE.getId();
+                    tryIntPower(CLIENT_SYNC_ADD_TARGET, true, id);
+                    tryIntPowerPacket(CLIENT_SYNC_ADD_TARGET, id);
+                    if (this.isClient()) {
+                        //this.self.playSound(ModSounds.SEX_PISTOLS_SELECT_EVENT, 0.6F, 0.8F);
+                        this.self.playSound(ModSounds.JUSTICE_SELECT_ATTACK_EVENT, 0.6F, 0.8F);
+                    }
                 }
             }
+        }else {
+            unselectClient();
         }
     }
     private Entity getTarget() {
@@ -180,24 +227,80 @@ public class PowersSexPistols extends NewDashPreset {
             return 16776960;
     }
     public void unselectClient(){
-        Entity TE = sexPistolsTarget;
-        if (TE != null) {
-            if (TE instanceof LivingEntity LE) {
-                    this.removeTargetEntities();
-                    tryIntPower(CLIENT_SYNC_REMOVE_TARGET, true, LE.getId());
-                    tryIntPowerPacket(CLIENT_SYNC_REMOVE_TARGET, LE.getId());
-                    if(this.isClient()) {
-                        this.self.playSound(ModSounds.SEX_PISTOLS_DESELECT_EVENT, 1F, 0.8F);
-                    }
-            }
+        sexPistolsTarget = null;
+        tryPower(CLIENT_SYNC_REMOVE_TARGET, true);
+        tryPowerPacket(CLIENT_SYNC_REMOVE_TARGET);
+        if(this.isClient()) {
+            //this.self.playSound(ModSounds.SEX_PISTOLS_DESELECT_EVENT, 0.6F, 0.8F);
+            this.self.playSound(ModSounds.JUSTICE_SELECT_EVENT, 0.6F, 0.8F);
         }
+
+    }
+
+    // detection of a shot in the back of a entity
+    public static boolean hitFromTheBack(Entity livingEntity, Projectile projectile) {
+        float bodyYrot = livingEntity.getYRot() % 360;
+
+        Vec3 lookingDir = new Vec3(
+                Mth.sin(bodyYrot * ((float) Math.PI / 180)),
+                0,
+                -Mth.cos(bodyYrot * ((float) Math.PI / 180))
+        ).normalize().scale(-1); // took from purple strangle
+
+        Vec3 bulletPositioning = livingEntity.getPosition(1).subtract(projectile.getPosition(1)).normalize();
+
+        return (lookingDir.distanceTo(bulletPositioning) < 0.6);
+    }
+
+
+    public int bulletsLeft = 6;
+
+    // se bullet piloting system:
+    public int getSexBulletsCharged() {
+        return bulletsLeft == 0 ? 0 : 1;
+    }
+    // called when a shot is made, TODO: make a system of when a sex bullet is out, since you only have 6
+    public void usedBullets() {
+        bulletsLeft--;
+        saveDiscAndSync();
+    }
+
+    // when a projectile hit a wall or entity
+    public void sexBulletsBack(int amount) {
+        bulletsLeft = 6;
+        saveDiscAndSync();
     }
 
     public void tickPower() {
         super.tickPower();
 
+        if (sexPistolsTarget != null && (sexPistolsTarget.isRemoved() || sexPistolsTarget.isDeadOrDying())) {
+            sexPistolsTarget = null;
+        }
+
         if (bullets != null) {
             for (SexBulletCharacter bullet : bullets) { bullet.tick(); }
+        }
+
+        if (bulletsLeft < 6) {
+            if (bulletsRegenTicks == -1) {
+                bulletsRegenTicks = getMaxRegenTicks();
+            }else {
+                bulletsRegenTicks--;
+                if (bulletsRegenTicks == 0) {
+                    bulletsLeft++;
+
+                    if (bulletsLeft >= 6) {
+                        bulletsRegenTicks = -1;
+                    }else {
+                        bulletsRegenTicks = getMaxRegenTicks();
+                    }
+
+                    if (!self.level().isClientSide) {
+                        saveDiscAndSync();
+                    }
+                }
+            }
         }
     }
 

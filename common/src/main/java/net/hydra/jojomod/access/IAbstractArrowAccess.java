@@ -33,6 +33,13 @@ public interface IAbstractArrowAccess {
     void roundabout$setHattanDamage(float manhattanDmg);
     void roundabout$isMobAiArrow(boolean mobAIForManhattan);
 
+    /** sex pistol **/
+    void roundabout$setSexPistolsAmount(int value);
+    void roundabout$setGotRedirected();
+    boolean roundabout$getGotRedirected();
+    boolean roundabout$getSexPistolShoot();
+    int roundabout$getSexPistolAmount();
+
     @Nullable
     EntityHitResult roundabout$FindHitEntity(Vec3 $$0, Vec3 $$1);
 

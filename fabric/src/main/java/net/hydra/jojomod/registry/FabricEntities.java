@@ -1116,18 +1116,18 @@ public class FabricEntities {
                         EntityType.Builder.<RoundaboutBulletEntity>of(RoundaboutBulletEntity::new, MobCategory.MISC).
                                 sized(0.25f, 0.25f).clientTrackingRange(16).build(Roundabout.MOD_ID+":roundabout_bullet_entity")
                 );
-        public static final EntityType<BadCompanyBulletEntity> BAD_COMPANY_BULLET_ENTITY =
+        public static final EntityType<BCBulletEntity> BAD_COMPANY_BULLET_ENTITY =
                 Registry.register(
                         BuiltInRegistries.ENTITY_TYPE,
                         new ResourceLocation(Roundabout.MOD_ID, "bad_company_bullet_entity"),
-                        EntityType.Builder.<BadCompanyBulletEntity>of(BadCompanyBulletEntity::new, MobCategory.MISC).
+                        EntityType.Builder.<BCBulletEntity>of(BCBulletEntity::new, MobCategory.MISC).
                                 sized(0.25f, 0.25f).clientTrackingRange(16).build(Roundabout.MOD_ID+":bad_company_bullet_entity")
                 );
-    public static final EntityType<BadCompanyTankMisselEntity> BAD_COMPANY_TANK_MISSEL_ENTITY =
+    public static final EntityType<BCMissileEntity> BAD_COMPANY_TANK_MISSEL_ENTITY =
             Registry.register(
                     BuiltInRegistries.ENTITY_TYPE,
                     new ResourceLocation(Roundabout.MOD_ID, "bad_company_tank_missel"),
-                    EntityType.Builder.<BadCompanyTankMisselEntity>of(BadCompanyTankMisselEntity::new, MobCategory.MISC).
+                    EntityType.Builder.<BCMissileEntity>of(BCMissileEntity::new, MobCategory.MISC).
                             sized(0.5f, 0.5f).clientTrackingRange(10).build(Roundabout.MOD_ID+":bad_company_tank_missel")
             );
 

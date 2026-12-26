@@ -91,6 +91,7 @@ public class PacketDataIndex {
     public static final byte CANCEL_SUMMON_PUNCH = 58;
     public static final byte ARE_WE_CLASHIIIING_ARE_WE_THERE_YET = 59;
     public static final byte QUERY_HALLOWED_UPDATE = 60;
+    public static final byte RESET_PASSIVE_200BALLOONS_BAR = 61;
 
     /**Byte packets*/
     public static final byte BYTE_CHANGE_MORPH = 6;

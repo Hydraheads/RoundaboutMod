@@ -3,12 +3,9 @@ package net.hydra.jojomod.entity.projectile;
 import net.hydra.jojomod.access.IAbstractArrowAccess;
 import net.hydra.jojomod.access.IEnderMan;
 import net.hydra.jojomod.access.ITrailedEntity;
-import net.hydra.jojomod.client.ClientNetworking;
-import net.hydra.jojomod.entity.KingCrimsonCloneEntity;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.badCompanyTroops.BCTroop;
 import net.hydra.jojomod.entity.stand.RattEntity;
-import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
@@ -16,11 +13,8 @@ import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersBadCompany;
 import net.hydra.jojomod.stand.powers.PowersRatt;
-import net.hydra.jojomod.stand.powers.presets.NewPunchingStand;
 import net.hydra.jojomod.util.MainUtil;
-import net.hydra.jojomod.util.S2CPacketUtil;
 import net.hydra.jojomod.util.TrailData;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -28,29 +22,21 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.boss.EnderDragonPart;
-import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.Illusioner;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 
-import java.util.ArrayList;
-import java.util.List;
-
-public class BadCompanyTankMisselEntity extends AbstractArrow  implements ITrailedEntity {
+public class BCMissileEntity extends AbstractArrow  implements ITrailedEntity {
 
     private final TrailData trailData = new TrailData(10, 10);
 
@@ -64,7 +50,7 @@ public class BadCompanyTankMisselEntity extends AbstractArrow  implements ITrail
     public void setInitialPos(Vec3 pos) { initialPos = pos; }
     public void setMaxDistance(float value) { maxDistance = value; }
 
-    private static final EntityDataAccessor<Integer> ROUNDABOUT$SUPER_THROWN = SynchedEntityData.defineId(BadCompanyTankMisselEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> ROUNDABOUT$SUPER_THROWN = SynchedEntityData.defineId(BCMissileEntity.class, EntityDataSerializers.INT);
 
      int getSuperthrowTicks() {
         if (this.getEntityData().hasItem(ROUNDABOUT$SUPER_THROWN)) {
@@ -103,31 +89,21 @@ public class BadCompanyTankMisselEntity extends AbstractArrow  implements ITrail
         }
     }
 
-    double ding() {
-        double ding = 0.2;
-        return Math.random()*ding-ding/2;
-    }
-
-    public void alignDart(LivingEntity player) {
-        if ( ((StandUser) player).roundabout$getStandPowers() instanceof PowersRatt PR) {
-            if (PR.getStandEntity(player) != null ) {
-                if (PR.getStandEntity(player) instanceof RattEntity RE) {
-                    Vec3 rots = PR.getRotations(PR.getShootTarget());
-                    Vec2 v = new Vec2((float) (-1 * Math.cos(rots.y)),
-                            (float) (-1 * Math.sin(rots.y)));
-                    this.setPos(RE.getEyeP(0).add(new Vec3(ding(), Mth.clamp(ding(), 0, 3), ding())));
-                }
-            }
-        }
-    }
 
     private int life = 0;
-    public BadCompanyTankMisselEntity(Level world, LivingEntity player) {
+    public BCMissileEntity(Level world, LivingEntity player) {
         super(ModEntities.BAD_COMPANY_TANK_MISSEL_ENTITY, player, world);
         //alignDart(player);
     }
 
-    public BadCompanyTankMisselEntity(EntityType<? extends BadCompanyTankMisselEntity> entity, Level world) {
+    public BCMissileEntity(Level $$0, LivingEntity $$1, double p_36862_, double p_36863_, double p_36864_) {
+        super(ModEntities.BAD_COMPANY_TANK_MISSEL_ENTITY, p_36862_, p_36863_, p_36864_, $$0);
+        setOwner($$1);
+    }
+
+
+
+    public BCMissileEntity(EntityType<? extends BCMissileEntity> entity, Level world) {
         super(entity, world);
     }
 
@@ -135,7 +111,7 @@ public class BadCompanyTankMisselEntity extends AbstractArrow  implements ITrail
     @Override
     protected void onHitBlock(BlockHitResult $$0) {
         if (!this.level().isClientSide()) {
-            Vec3 pos = getPosition(1);
+            Vec3 pos = $$0.getLocation();
 
             if (level() instanceof ServerLevel sl) {
                 for (ServerPlayer playerInList :
@@ -239,7 +215,7 @@ public class BadCompanyTankMisselEntity extends AbstractArrow  implements ITrail
 
 
         if (level() instanceof ServerLevel sl) {
-            Vec3 pos = getPosition(1);
+            Vec3 pos = $$0.getLocation();
             for (ServerPlayer playerInList :
                     sl.getServer().getPlayerList().getPlayers()) {
 
@@ -411,6 +387,6 @@ public class BadCompanyTankMisselEntity extends AbstractArrow  implements ITrail
 
     @Override
     public boolean roundabout$shouldStopTrail() {
-        return this.inGround;
+        return isRemoved();
     }
 }

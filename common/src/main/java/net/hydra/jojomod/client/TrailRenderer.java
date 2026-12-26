@@ -51,6 +51,11 @@ public class TrailRenderer {
                 new Vector3f(1, 173/255f, 13/255f), new Vector3f(255/255f, 210/255f, 17 / 255f),
                 0.4f, 0.7f
         );
+        public static final Settings BC_MISSILE = new Settings(
+                16.0f, 0.02f, 0.12f,
+                new Vector3f(209/255, 83/255f, 88/255f), new Vector3f(61/255f, 190/255f, 255 / 255f),
+                0.7f, 0.9f
+        );
         public static final Settings RATT = new Settings(
                 16.0F, 0.03f, 0.12f,
                 new Vector3f(0.86F, 0.28F, 0.48F), new Vector3f(0.88F, 0.3F, 0.5F),
@@ -60,6 +65,8 @@ public class TrailRenderer {
 
     public static void init() {
         registerEntityTrail(ModEntities.ROUNDABOUT_BULLET_ENTITY, Settings.BULLETS);
+        registerEntityTrail(ModEntities.BAD_COMPANY_BULLET_ENTITY, Settings.BC_BULLETS);
+        registerEntityTrail(ModEntities.BAD_COMPANY_TANK_MISSEL_ENTITY, Settings.BC_MISSILE);
         registerEntityTrail(ModEntities.RATT_DART, Settings.RATT);
         registerEntityTrail(ModEntities.THROWN_OBJECT, Settings.BULLETS);
     }

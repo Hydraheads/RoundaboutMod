@@ -399,6 +399,7 @@ public class BlockD4CEntity extends Entity {
                                 ModDamageTypes.of(this.level(), ModDamageTypes.EXPLOSIVE_STAND, user),
                                 dmg
                         );
+                        pd4.addEXP(20,living);
                     }
                 }
                 alreadyHitEntities.add($$0.getEntity());

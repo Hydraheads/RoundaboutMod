@@ -1676,6 +1676,9 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     @Unique
     public int roundabout$zappedTicks = -1;
 
+    @Unique
+    private float floatingStartY = 0;
+
     @Inject(method = "tick", at = @At(value = "HEAD"))
     public void roundabout$tick(CallbackInfo ci) {
 
@@ -1764,6 +1767,26 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                     this.roundabout$setGrabberSabbath(0);
                     roundabout$setDazed((byte)0);
                 }
+            }
+        }
+        if(!this.roundabout$getBalloonFloating()){
+            floatingStartY = (float) rdbt$this().getY();
+        }
+
+        float maxFloatingHeight = floatingStartY + 8;
+        if(this.roundabout$getBalloonFloating()){
+            if(InflationUtil.getBalloonsLevel(rdbt$this()) > 0) {
+                if (this.getY() < maxFloatingHeight) {
+                    if (InflationUtil.getBalloonsLevel(rdbt$this()) < 4) {
+                        setDeltaMovement(rdbt$this().getDeltaMovement().x, rdbt$this().getDeltaMovement().y + 0.02F, rdbt$this().getDeltaMovement().z);
+                    } else if (InflationUtil.getBalloonsLevel(rdbt$this()) >= 4 && InflationUtil.getBalloonsLevel(rdbt$this()) != 0) {
+                        setDeltaMovement(rdbt$this().getDeltaMovement().x, 0.015F * ((float) InflationUtil.getBalloonsLevel(rdbt$this()) / 2.5f), rdbt$this().getDeltaMovement().z);
+                    }
+                } else {
+                    setDeltaMovement(rdbt$this().getDeltaMovement().x, 0, rdbt$this().getDeltaMovement().z);
+                }
+            } else {
+                setDeltaMovement(rdbt$this().getDeltaMovement().x, -0.09, rdbt$this().getDeltaMovement().z);
             }
         }
         // if (StandID > -1) {
@@ -5477,6 +5500,16 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 }
             }
 
+            /**Balloon inflation if you have 99 Luftballons*/
+            if($$0.getEntity() != null && $$0.is(DamageTypes.PLAYER_ATTACK) || $$0.is(DamageTypes.MOB_ATTACK)) {
+                StandUser su = (StandUser) $$0.getEntity();
+                if(!su.roundabout$isSealed() && su.roundabout$getActive() && su.roundabout$getStandPowers() instanceof Powers200Balloons TB){
+                    if(TB.attackPassiveProgress >= 10 || $$0.is(DamageTypes.MOB_ATTACK)) {
+                        InflationUtil.addBalloon(rdbt$this(), 11);
+                    }
+                }
+            }
+
             if (($$0.getEntity() != null || $$0.is(DamageTypes.THROWN)) && !$$0.is(DamageTypes.THORNS)) {
                 if (((IEntityAndData) this).roundabout$getTrueInvisibility() > -1 &&
                         ClientNetworking.getAppropriateConfig().achtungSettings.revealLocationWhenHurt) {
@@ -5509,6 +5542,19 @@ public abstract class StandUserEntity extends Entity implements StandUser {
         }
         return false;
     }
+
+
+    //ONLY FOR MOB AI
+    @Inject(method = "swing(Lnet/minecraft/world/InteractionHand;Z)V", at = @At(value = "TAIL"), cancellable = true, require = 0)
+    protected void roundabout$swingBalloon(InteractionHand $$0, boolean $$1, CallbackInfo ci) {
+            StandUser su = ((StandUser) rdbt$this());
+            if(su.roundabout$getStandPowers() instanceof Powers200Balloons PTB && rdbt$this() instanceof Mob){
+                if(PTB.attackPassiveProgress >= 10) {
+                    PTB.resetAttackPassiveBar();
+                }
+            }
+    }
+
 
     /** swing sharp item to pop bubble */
     @Inject(method = "swing(Lnet/minecraft/world/InteractionHand;Z)V", at = @At(value = "HEAD"), cancellable = true, require = 0)
@@ -5574,7 +5620,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             return;
         }
 
-        if (this.roundabout$leapTicks > -1 || roundabout$isBubbleEncased()) {
+        if (this.roundabout$leapTicks > -1 || roundabout$isBubbleEncased() || roundabout$getBalloonFloating()) {
             cir.setReturnValue(0);
             return;
         }
@@ -7385,7 +7431,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             }
         } catch (Exception e) {
             // I very much doubt this will error
-            Roundabout.LOGGER.info("???");
+            Roundabout.LOGGER.info("??? " + e);
         }
     }
 

@@ -25,7 +25,7 @@ public class BerettaPistolItem extends FirearmItem implements Vanishable {
     public Item getAmmoItem() { return ModItems.PISTOL_AMMO; }
 
     @Override
-    public int getReloadCooldown(Player player) {
+    public int getReloadCooldown(LivingEntity player) {
         if (player instanceof StandUser user && user.roundabout$getStandPowers() instanceof PowersSexPistols) {
             return 35;
         } else  {

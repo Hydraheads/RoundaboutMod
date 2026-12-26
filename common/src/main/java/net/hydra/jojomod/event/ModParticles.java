@@ -41,6 +41,8 @@ public class ModParticles {
     public static SimpleParticleType REQUIEM_PUNCH_IMPACT_B;
     public static SimpleParticleType REQUIEM_PUNCH_IMPACT_C;
 
+    public static SimpleParticleType SEX_PISTOL_KICK;
+
     public static SimpleParticleType DISC_STEAL_HIT;
 
     public static SimpleParticleType PUNCH_MISS;

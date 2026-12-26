@@ -15,6 +15,7 @@ import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersGoldExperience;
 import net.hydra.jojomod.stand.powers.PowersKillerQueen;
+import net.hydra.jojomod.stand.powers.PowersSexPistols;
 import net.hydra.jojomod.util.DebugParticles;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
@@ -189,8 +190,6 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
 
     public boolean isHattan = false;
     public boolean isKillerQueen = false;
-    public boolean isSexBulletShoot = true;
-    public boolean isSexBulletRedirected = false;
     public float manhattanDamage = 0.0F;
     public float manhattanStandDamage = 0.0F;
 
@@ -240,23 +239,6 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
             }
 
             float damage = getBulletDamage();
-
-            if (!isSexBulletRedirected && isSexBulletShoot) {
-                float bodyYrot = livingEntity.getYRot() % 360;
-
-                Vec3 lookingDir = new Vec3(
-                        Mth.sin(bodyYrot * ((float) Math.PI / 180)),
-                        0,
-                        -Mth.cos(bodyYrot * ((float) Math.PI / 180))
-                ).normalize().scale(-1); // took from purple strangle
-
-                Vec3 bulletPositioning = livingEntity.getPosition(1).subtract(getPosition(1)).normalize();
-
-                if (lookingDir.distanceTo(bulletPositioning) < 0.6) {
-                    damage *= 4;
-                    this.playSound(ModSounds.HARPOON_CRIT_EVENT, 1F, 1.0F);
-                }
-            }
 
             float damageManhattan = this.manhattanDamage;
 
