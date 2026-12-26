@@ -18,6 +18,7 @@ import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.FirearmItem;
 import net.hydra.jojomod.item.IronBallCrossbowItem;
 import net.hydra.jojomod.item.ModItems;
+import net.hydra.jojomod.item.TommyGunItem;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersD4C;
 import net.hydra.jojomod.util.MainUtil;
@@ -2320,7 +2321,11 @@ RangedAttackMob, CrossbowAttackMob, ShootingEntity{
                     if (ammoCount <= 0 && !(this.onBulletCooldown())) {
                         if (!this.isReloading()) {
                             fi.setReloading($$6, true);
-                            setReloadCD(fi.getReloadCooldown(this)+20);
+                            if ($$6.getItem() instanceof TommyGunItem) {
+                                setReloadCD(fi.getReloadCooldown(this)+40);
+                            } else {
+                                setReloadCD(fi.getReloadCooldown(this)+20);
+                            }
                             ((StandUser) this).roundabout$getStandPowers().playSoundsIfNearby(fi.getReloadSound(), 10, false);
                         } else {
                             fi.inventoryTick($$6,level(),this,0,true);

@@ -281,7 +281,7 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
             if (isKillerQueen) { damage *= 0.4f; }
             if (getOwner() instanceof D4CCloneEntity){
                 if (livingEntity.hurtTime >0){
-                    damage*=0.3F;
+                    damage*=0.2F;
                 } else {
                     damage*=0.8F;
                 }
