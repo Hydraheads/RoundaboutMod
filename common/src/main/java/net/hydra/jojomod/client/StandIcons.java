@@ -230,6 +230,12 @@ public class StandIcons {
             "textures/gui/icons/fates/hallowed/spine.png");
     public static final ResourceLocation HEAD = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/fates/hallowed/head.png");
+    public static final ResourceLocation SCAN = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/scan.png");
+    public static final ResourceLocation TELEPORT = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/teleport.png");
+    public static final ResourceLocation TOUCH = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/touch.png");
 
     public static final ResourceLocation SURVIVOR_ANGER = new ResourceLocation(Roundabout.MOD_ID,
             "textures/misc/survivor_anger.png");
