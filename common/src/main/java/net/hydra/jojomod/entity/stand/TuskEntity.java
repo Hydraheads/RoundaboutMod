@@ -43,9 +43,6 @@ public class TuskEntity extends FollowingStandEntity {
     @Override
     public void setupAnimationStates() {
         super.setupAnimationStates();
-
-        Roundabout.LOGGER.info(""+getOffsetType());
-
         this.hideFists.animateWhen(this.getAnimation() != BARRAGE,this.tickCount);
         this.barrageAnimationState.animateWhen(this.getAnimation() == BARRAGE,this.tickCount);
         this.barrageChargeAnimationState.animateWhen(this.getAnimation() == BARRAGE_CHARGE,this.tickCount);
