@@ -1108,8 +1108,8 @@ public class VampireGeneralPowers extends PunchingGeneralPowers {
         if (self.level().isClientSide()) {
             return !this.getSelf().onGround()
                     && !self.isInWater()
-                    && (this.fallTime > 7)
-                    && (this.airTime > 6);
+                    && (this.fallTime > 0)
+                    && (this.airTime > 7);
         }
         return false;
     }
