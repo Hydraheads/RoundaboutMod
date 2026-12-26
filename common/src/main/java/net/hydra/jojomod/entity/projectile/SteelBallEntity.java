@@ -9,6 +9,7 @@ import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.block.WoodBridgeBlock;
 import net.hydra.jojomod.block.WoodBridgeBlockEntity;
 import net.hydra.jojomod.entity.ModEntities;
+import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModGamerules;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.index.PowerTypes;
@@ -192,6 +193,8 @@ public class SteelBallEntity extends AbstractArrow {
     private boolean pilotRotAligned = false;
     private boolean clientPilotReleased = false;
 
+    // for ball breaker
+    private boolean wasRedirected = false;
 
     public SteelBallEntity(EntityType<? extends SteelBallEntity> type, Level level) {
         super(type, level);
@@ -320,13 +323,15 @@ public class SteelBallEntity extends AbstractArrow {
                     this.dealtDamage = true;
                 }
             } else {
-                if (isScanShotEnabled() && getScanPhase() == SCAN_NONE
+                if ((isScanShotEnabled() || isBallBreakerEnabled()) && getScanPhase() == SCAN_NONE
                         && !this.dealtDamage && !this.isNoPhysics() && !this.inGround
                         && this.tickCount >= SCAN_TRIGGER_TICKS) {
                     enterScanPause(owner);
-                    return;
+                    if (getScanPhase() == SCAN_PAUSED) {
+                        return;
+                    }
                 }
-                if (this.tickCount >= maxFlightTicks && !this.dealtDamage) {
+                if (getScanPhase() != SCAN_LAUNCHED && this.tickCount >= maxFlightTicks && !this.dealtDamage) {
                     this.dealtDamage = true;
                 }
                 if (this.inGroundTime > 0.1F) {
@@ -625,6 +630,13 @@ public class SteelBallEntity extends AbstractArrow {
         if (this.goldenRatio) {
             damage += 1;
         }
+        if (this.isBallBreakerEnabled()) {
+            if (wasRedirected) {
+                damage += 1;
+            } else {
+                damage += 1.5;
+            }
+        }
 
         if (isTransferStrikeEnabled()) {
             for (LivingEntity nearby : findTransferTargets(target, owner)) {
@@ -673,6 +685,19 @@ public class SteelBallEntity extends AbstractArrow {
             }
             if (this.goldenRatio) {
                 MainUtil.makeBleed(target, 0, 100, owner);
+            }
+            if (this.isBallBreakerEnabled()) {
+                if (wasRedirected) {
+                    if (target instanceof LivingEntity livingTarget) {
+                        livingTarget.addEffect(new MobEffectInstance(ModEffects.CRIPPLED, 100, 0));
+                    }
+                    MainUtil.makeBleed(target, 1, 100, owner);
+                } else {
+                    if (target instanceof LivingEntity livingTarget) {
+                        livingTarget.addEffect(new MobEffectInstance(ModEffects.CRIPPLED, 200, 1));
+                    }
+                    MainUtil.makeBleed(target, 1, 200, owner);
+                }
             }
             if (target instanceof LivingEntity livingTarget) {
                 this.doPostHurtEffects(livingTarget);
@@ -2276,15 +2301,23 @@ public class SteelBallEntity extends AbstractArrow {
     // for scan shot start
 
     private void enterScanPause(@Nullable Entity owner) {
-        Vec3 fallbackVel = this.getDeltaMovement();
-        this.setScanPhase(SCAN_PAUSED);
-        this.setScanPiloted(false);
-        this.scanPauseTicks = 0;
-        this.setDeltaMovement(Vec3.ZERO);
-        this.setNoGravity(true);
-        this.inGround = false;
-
+        boolean instantRedirect = this.isBallBreakerEnabled();
         LivingEntity target = findNearestScanTarget(owner);
+
+        if (instantRedirect && target == null) {
+            return;
+        }
+
+        Vec3 fallbackVel = this.getDeltaMovement();
+        if (!instantRedirect) {
+            this.setScanPhase(SCAN_PAUSED);
+            this.setScanPiloted(false);
+            this.scanPauseTicks = 0;
+            this.setDeltaMovement(Vec3.ZERO);
+            this.setNoGravity(true);
+            this.inGround = false;
+        }
+
         if (target != null) {
             Vec3 targetCenter = target.getBoundingBox().getCenter();
             Vec3 toTarget = targetCenter.subtract(this.position());
@@ -2302,6 +2335,13 @@ public class SteelBallEntity extends AbstractArrow {
                     : Vec3.directionFromRotation(this.getXRot(), this.getYRot()).normalize();
             this.scanTargetDist = 10.0D;
             this.entityData.set(DATA_SCAN_TARGET_ID, -1);
+        }
+
+        if (instantRedirect) {
+            this.wasRedirected = true;
+            spawnScanAimLine(this.scanAimDir, this.scanTargetDist);
+            launchFromScan(this.scanAimDir);
+            return;
         }
 
         if (owner instanceof Player player
@@ -2678,6 +2718,9 @@ public class SteelBallEntity extends AbstractArrow {
     }
     public boolean isTransferStrikeEnabled() {
         return SpinThrowOptions.TRANSFER_STRIKE.isEnabled(getThrowConfigMask());
+    }
+    public boolean isBallBreakerEnabled() {
+        return SpinThrowOptions.BALL_BREAKER.isEnabled(getThrowConfigMask());
     }
 
     protected byte getFlightThrowType() {

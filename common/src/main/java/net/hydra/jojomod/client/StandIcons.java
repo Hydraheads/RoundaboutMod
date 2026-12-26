@@ -210,6 +210,32 @@ public class StandIcons {
 
     public static final ResourceLocation HALLOWED = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/fates/hallowed/passive.png");
+    public static final ResourceLocation EARS = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/ears.png");
+    public static final ResourceLocation HEART = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/heart.png");
+    public static final ResourceLocation LEFT_ARM = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/left_arm.png");
+    public static final ResourceLocation RIGHT_ARM = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/right_arm.png");
+    public static final ResourceLocation LEFT_EYE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/left_eye.png");
+    public static final ResourceLocation RIGHT_EYE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/right_eye.png");
+    public static final ResourceLocation LEGS = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/legs.png");
+    public static final ResourceLocation TORSO = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/ribcage.png");
+    public static final ResourceLocation SPINE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/spine.png");
+    public static final ResourceLocation HEAD = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/head.png");
+    public static final ResourceLocation SCAN = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/scan.png");
+    public static final ResourceLocation TELEPORT = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/teleport.png");
+    public static final ResourceLocation TOUCH = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/touch.png");
 
     public static final ResourceLocation SURVIVOR_ANGER = new ResourceLocation(Roundabout.MOD_ID,
             "textures/misc/survivor_anger.png");
@@ -728,6 +754,8 @@ public class StandIcons {
             "textures/gui/icons/the_world/hands_active.png");
     public static final ResourceLocation MINING = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/star_platinum/mining.png");
+    public static final ResourceLocation D4C_MINING = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/d4c/mining.png");
     public static final ResourceLocation KING_CRIMSON_MINING = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/king_crimson/mining.png");
     public static final ResourceLocation THE_WORLD_MINING = new ResourceLocation(Roundabout.MOD_ID,
@@ -1004,12 +1032,18 @@ public class StandIcons {
     public static final ResourceLocation D4C_BLOCK_COPY = Roundabout.location("textures/gui/icons/d4c/block_copy.png");
     public static final ResourceLocation D4C_BLOCK_MERGE = Roundabout.location("textures/gui/icons/d4c/block_merge.png");
     public static final ResourceLocation D4C_BLOCK_RELEASE = Roundabout.location("textures/gui/icons/d4c/block_release.png");
-    public static final ResourceLocation D4C_DIMENSION_HOP = Roundabout.location("textures/gui/icons/d4c/dimension_hop.png");
+
+    public static final ResourceLocation D4C_PUNCH = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/d4c/punch.png");
+    public static final ResourceLocation D4C_CROSS_PUNCH = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/d4c/cross_punch.png");
+    public static final ResourceLocation D4C_GUARD = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/d4c/guard.png");
+    public static final ResourceLocation D4C_BARRAGE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/d4c/barrage.png");
+    public static final ResourceLocation D4C_BETWEEN_SPACES = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/d4c/dimension_hop_key.png");
     public static final ResourceLocation D4C_DIMENSION_HOP_2 = Roundabout.location("textures/gui/icons/d4c/dimension_hop_2.png");
-    public static final ResourceLocation D4C_DIMENSION_RETURN = Roundabout.location("textures/gui/icons/d4c/dimension_hop_return.png");
-    public static final ResourceLocation D4C_CLONE_MINING = Roundabout.location("textures/gui/icons/d4c/clone_mining.png");
-    public static final ResourceLocation D4C_DIMENSION_HOP_KEY = Roundabout.location("textures/gui/icons/d4c/dimension_hop_key.png");
-    public static final ResourceLocation D4C_GENERATE_KEY = Roundabout.location("textures/gui/icons/d4c/key_generation.png");
     public static final ResourceLocation D4C_PARALLEL_RUNNING = Roundabout.location("textures/gui/icons/d4c/parallel_running.png");
     public static final ResourceLocation MERGING_RETURN = Roundabout.location("textures/gui/icons/d4c/merging_return.png");
     public static final ResourceLocation D4C_PARALLEL_GRAB = Roundabout.location("textures/gui/icons/d4c/parallel_grab.png");

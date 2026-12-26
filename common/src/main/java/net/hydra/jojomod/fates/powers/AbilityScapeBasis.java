@@ -3812,6 +3812,8 @@ public class AbilityScapeBasis {
 
     private int infinite_spin = 0;
     private boolean infinite_spinning = false;
+    private int lastHorseId = -1;
+    private float lastHorseMoveDist;
     public int getInfiniteSpin() {return infinite_spin;}
     public void setInfiniteSpin(int value) {
         infinite_spin = Mth.clamp(value,0,getMaxInfiniteSpin());
@@ -3853,13 +3855,16 @@ public class AbilityScapeBasis {
             }
 
             if (this.getSelf().isPassenger() && this.getSelf().getVehicle() instanceof AbstractHorse AH) {
+                boolean moving = isHorseMoving(AH);
                 if (AH.hurtTime == 0) {
-                    if (AH.isTamed() && AH.isSaddled() && (true /* is moving around */)) {
+                    if (AH.isTamed() && AH.isSaddled() && moving) {
                         delta = (this.getSelf() instanceof Player P && P.isCreative()) ? 20 : 4;
                     }
                 } else {
                     delta = -4;
                 }
+            } else {
+                this.lastHorseId = -1;
             }
             this.setInfiniteSpin(infinite_spin + delta);
             if (this.getInfiniteSpin() == 0) {
@@ -3868,5 +3873,27 @@ public class AbilityScapeBasis {
                 tryInfiniteSpin(false);
             }
         }
+    }
+
+    private boolean isHorseMoving(AbstractHorse horse) {
+        if (!(this.getSelf() instanceof Player player) || horse.getControllingPassenger() != player) {
+            this.lastHorseId = -1;
+            return false;
+        }
+
+        int id = horse.getId();
+        float moveDist = horse.moveDist;
+        if (this.lastHorseId != id) {
+            this.lastHorseId = id;
+            this.lastHorseMoveDist = moveDist;
+            return false;
+        }
+
+        float deltaMoveDist = moveDist - this.lastHorseMoveDist;
+        this.lastHorseMoveDist = moveDist;
+
+        boolean hasInput = Math.abs(player.xxa) > 0.01F || Math.abs(player.zza) > 0.01F;
+        // large greater than movement check so that ramming your head into a wall won't count as moving
+        return hasInput && deltaMoveDist > 0.2F;
     }
 }

@@ -6,6 +6,7 @@ import net.hydra.jojomod.access.IEnderMan;
 import net.hydra.jojomod.access.IProjectileAccess;
 import net.hydra.jojomod.access.ITrailedEntity;
 import net.hydra.jojomod.client.ClientNetworking;
+import net.hydra.jojomod.entity.D4CCloneEntity;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.objects.GentlyWeepsEntity;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
@@ -240,13 +241,6 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
 
             float damage = getBulletDamage();
 
-            if (!((IAbstractArrowAccess)this).roundabout$getGotRedirected() && ((IAbstractArrowAccess)this).roundabout$getSexPistolShoot()) {
-                if (PowersSexPistols.hitFromTheBack(livingEntity, this)) {
-                    damage *= 4;
-                    this.playSound(ModSounds.HARPOON_CRIT_EVENT, 1F, 1.0F);
-                }
-            }
-
             float damageManhattan = this.manhattanDamage;
 
             boolean sniperGood = false;
@@ -285,6 +279,13 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
             }
 
             if (isKillerQueen) { damage *= 0.4f; }
+            if (getOwner() instanceof D4CCloneEntity){
+                if (livingEntity.hurtTime >0){
+                    damage*=0.2F;
+                } else {
+                    damage*=0.8F;
+                }
+            }
 
             if (!isHattan) {
                 boolean didDamage = livingEntity.hurt(ModDamageTypes.of(level(), getDamageType(), this, this.getOwner()), damage);

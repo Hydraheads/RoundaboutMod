@@ -774,6 +774,10 @@
   "entity.roundabout.killer_queen": "Killer Queen",
   "entity.roundabout.walking_heart": "Walking Heart",
   "entity.roundabout.diver_down": "Diver Down",
+  "entity.roundabout.d4c": "D4C",
+  "entity.roundabout.d4c_old": "D4C",
+  "entity.roundabout.d4c_older": "D4C",
+  "entity.roundabout.d4c_ultimate": "D4C Ultimate",
   "entity.roundabout.gold_experience": "Gold Experience",
   "entity.roundabout.gold_experience_beta": "Gold Experience",
   "entity.roundabout.gold_experience_requiem": "Gold Experience Requiem",
@@ -2212,8 +2216,11 @@
   "instruction.roundabout.shooting_barrage": "Trigger Barrage While In Shooting Mode",
   "instruction.roundabout.forward_barrage": "Press Skill %1$s While Barraging",
   "instruction.roundabout.press_skill": "Press Skill %1$s",
+  "instruction.roundabout.press_skill_between": "Press Skill %1$s (Between)",
   "instruction.roundabout.press_skill_crouch": "Press Skill %1$s While Crouching",
+  "instruction.roundabout.press_skill_crouch_between": "Press Skill %1$s While Crouching (Between)",
   "instruction.roundabout.press_skill_block": "Hold Interact, Press Skill %1$s",
+  "instruction.roundabout.press_skill_block_between": "Hold Interact, Press Skill %1$s (Between)",
   "instruction.roundabout.press_skill_falling": "While Falling, Press Skill %1$s",
   "instruction.roundabout.press_skill_near_mob": "Press Skill %1$s Near Mob",
   "instruction.roundabout.press_skill_rebound": "Press Skill %1$s During Leap",
@@ -2394,6 +2401,8 @@
   "ability.roundabout.final_punch.desc": "Hold and release to throw a super powerful punch! The longer you hold it down, the stronger it is.",
   "ability.roundabout.final_kick": "Final Kick",
   "ability.roundabout.final_kick.desc": "Hold and release to throw a super powerful kick! The longer you hold it down, the stronger it is.",
+  "ability.roundabout.cross_punch": "Cross Punch",
+  "ability.roundabout.cross_punch.desc": "Hold and release to throw a super powerful double punch! The longer you hold it down, the stronger it is. Starting at the halfway mark, the knockback is greatly increased.",
 
   "ability.roundabout.assault": "Assault",
   "ability.roundabout.assault.desc": "The World floats forwards in front of you, attacking whatever it touches and inflicting bleed! Pressing grab while this moves is active allows it to pick up blocks instead. For the attack, it becomes more powerful the longer it charges, so spinning it around like a flail lets it reach maximum power.",
@@ -2455,6 +2464,56 @@
 
   "ability.roundabout.hologram": "Hologram",
   "ability.roundabout.hologram.desc": "Epitaph is like a projector. Instead of using it on your hands, hair, etc, you use it to show a glimpse of the future to those around you. This hologram appears to every player as themselves. Mobs will attack it like a decoy if it is closer to them than you. As a result, you can manipulate their positions with time skip.",
+
+
+  "ability.roundabout.between_spaces": "Between Spaces",
+  "ability.roundabout.between_spaces.desc": "If you stand between two blocks, you are in between 2 objects and can use most of your abilities. Alternatively, you can substitute between spaces with a banner, but the banner has a cooldown.",
+
+  "ability.roundabout.world_merging": "World Merging",
+  "ability.roundabout.world_merging.desc": "Causes neighboring worlds to exist within the same space. As a result, you are instantly sent to a neighboring world through a portal which others can follow you through. In this world, you will find copies of yourself, mobs, and even occasional treasure chests. They may contain some loot or an ammo restock. If a mob from the original world meets with their counterpart, they will be pulled together and obliterated. As a result of worlds merging together, some particles and sounds may leak through.",
+
+  "ability.roundabout.entity_merge": "Entity Merge",
+  "ability.roundabout.entity_merge.desc": "While in a neighboring world, fuses the entity you are looking at back into the base world. Thus, you can introduce parallel copies of existing mobs. There is a chance they may run into their base world counterparts and be obliterated. However, if used carefully, this can be used to get new animals and villagers.",
+
+  "ability.roundabout.block_merge": "Block Merge",
+  "ability.roundabout.block_merge.desc": "Samples a block from the neighboring world you are in. Pressing the key again while in the base world releases the parallel block, and it flies over to its original position as a deadly projectile until the two blocks meet and explode.",
+
+  "ability.roundabout.parallel_grab": "Dimension Kidnap",
+  "ability.roundabout.parallel_grab.desc": "A variation of world merging. By aiming at a mob or player, you can kidnap them into a neighboring world. Eventually, they will be ejected back to the base world. However, kidnapped players may meet with their counterpart within that world obliterating them. If used on your parallel selves, sends them back home peacefully.",
+
+
+  "ability.roundabout.dimension_hop": "World Travel (Not Made Yet)",
+  "ability.roundabout.dimension_hop.desc": "Allows you to visit a parallel world. These worlds are smaller in size and have random seeds. The portal to these worlds can be placed in your base for a little personal pocket dimension.",
+
+  "ability.roundabout.between_vision": "Between Vision",
+  "ability.roundabout.between_vision.desc": "Lets you see in between spaces so that you can run up to them to perform your abilities.",
+
+  "ability.roundabout.clone_summon": "Parallel Ally",
+  "ability.roundabout.clone_summon.desc": "D4C retrieves a parallel version of yourself in the blink of an eye. Your parallel selves are an exception to the obliteration rule. They will carry the weapon you hold when you bring them in, and are capable of fighting with a few weapons like bows/crossbows/firearms. They fight alongside you.",
+
+  "ability.roundabout.body_swap": "Body Swap",
+  "ability.roundabout.body_swap.desc": "Switches your body out for a new one from another world. Your health and status are fully restored. However, you are weakened and temporarily lose max health. While D4C is passing along your memories, you briefly cannot act and must rely on your parallel alies to fight.",
+
+  "ability.roundabout.ally_swap": "Ally Body Swap",
+  "ability.roundabout.ally_swap.desc": "While guarding, a parallel ally is highlighted. This ability transmits d4c, switching consciousness with that ally. You take control of them. While ally swapping lets you travel a good distance towards or away from the action, it does not fully restore your health, and the same penalties apply as body swapping.",
+
+  "ability.roundabout.chop": "Chop",
+  "ability.roundabout.chop.desc": "After a brief windup, uses a close-ranged chop attack that inflicts bleed. This is a good gap-filling ability to finish off mobs.",
+
+  "ability.roundabout.melt_dodge": "Menger Dodge",
+  "ability.roundabout.melt_dodge.desc": "Your body melts into menger particles allowing many types of projectiles to pass through you during the held duration.",
+
+  "ability.roundabout.selection_mode": "Selection Mode",
+  "ability.roundabout.selection_mode.desc": "Switches to ally selection. Attacking now selects mobs or highlights areas. Your moveset shifts into task management.",
+
+  "ability.roundabout.clone_command": "Command Allies",
+  "ability.roundabout.clone_command.desc": "Opens a menu that makes all selected allies do the selected tasks. There are many tasks, and the menu explains them all. Note that you can't make allies do certain tasks like mining or farming without also selecting an area for them to work in.",
+
+  "ability.roundabout.block_selection": "Block/Ally Selection",
+  "ability.roundabout.block_selection.desc": "Changes the highlight mode from block area to ally. If you want to make allies mine out an area, for instance, you must select both the allies you want to go mining and the area you want them to mine in.",
+
+  "ability.roundabout.select_all": "Select/Deselect All",
+  "ability.roundabout.select_all.desc": "Makes you select or deselect all nearby allies so you don't have to manually select them individually.",
 
 
   "ability.roundabout.fog_clones": "Illusion Clones",
@@ -2747,7 +2806,7 @@
   "ability.roundabout.tusk_charge_4": "Charge",
   "ability.roundabout.tusk_charge_4.desc": "Shoot a slow-firing nail that contains Tusk Act 4. On contact, Act 4 pops out to punch the target.",
   "ability.roundabout.tusk_change_modes": "Change Modes",
-  "ability.roundabout.tusk_change_modes.desc": "Swap between Melee and Ranged modes. Your right click is unaffected by the stand.",
+  "ability.roundabout.tusk_change_modes.desc": "Swap between Melee and Ranged modes. Sneaking inverts your current mode. Your right click is unaffected by the stand.",
   "ability.roundabout.tusk_act_change": "Act Change",
   "ability.roundabout.tusk_act_change.desc": "Swap between acts.",
   "ability.roundabout.tusk_destruction": "Block Destruction",
@@ -2861,6 +2920,26 @@
 
   "ability.roundabout.hallowed_passive": "Ordained",
   "ability.roundabout.hallowed_passive.desc": "Various Corpse Parts grant various abilities. It is your duty to seek them and out collect the entire set. You can click on an ability icon to extract the Corpse Part",
+  "ability.roundabout.hallowed_heart": "Heart",
+  "ability.roundabout.hallowed_heart.desc": "Wither and poison now only last for half the time. You also start healing slowly if you haven’t taken damage for 20 seconds.",
+  "ability.roundabout.hallowed_left_arm": "Left Arm",
+  "ability.roundabout.hallowed_left_arm.desc": "Increases your mining speed. Stacks with the right arm.",
+  "ability.roundabout.hallowed_right_arm": "Right Arm",
+  "ability.roundabout.hallowed_right_arm.desc": "Increases your mining speed. Stacks with the left arm.",
+  "ability.roundabout.hallowed_right_eye": "Right Eye / Scan",
+  "ability.roundabout.hallowed_right_eye.desc": "Gives you scan. It highlights entities for you, and shows you their health and hunger. With the left eye, it's range is increased and you now start seeing weak points.",
+  "ability.roundabout.hallowed_left_eye": "Left Eye / Scan",
+  "ability.roundabout.hallowed_left_eye.desc": "Gives you scan. It highlights entities for you, and shows you their health and hunger. With the right eye, it's range is increased and you now start seeing weak points.",
+  "ability.roundabout.hallowed_legs": "Legs / Dash",
+  "ability.roundabout.hallowed_legs.desc": "A quick burst of speed, useful for dodging. If you time it with a jump, it travels further, but takes longer to recharge. You also gain fall damage resistance.",
+  "ability.roundabout.hallowed_torso": "Torso",
+  "ability.roundabout.hallowed_torso.desc": "You have blast damage resistance.",
+  "ability.roundabout.hallowed_spine": "Spine / Teleportation Safety",
+  "ability.roundabout.hallowed_spine.desc": "When dying to lava or the void, this corpse part's power will activate and teleport you to a safe location.",
+  "ability.roundabout.hallowed_ears": "Ears / Saint's Touch",
+  "ability.roundabout.hallowed_ears.desc": "After a brief windup, you grant regen to another entity.",
+  "ability.roundabout.hallowed_head": "Head / Saint's Touch",
+  "ability.roundabout.hallowed_head.desc": "After a brief windup, you grant regen to another entity. This version purifies zombie villagers, vampirized and zombified mobs, and pops flesh buds.",
 
 
   "ability.roundabout.gd_punch_left": "Main Arm Launch",
@@ -3540,6 +3619,9 @@
   "skins.roundabout.d4c.portal": "Portal",
   "skins.roundabout.d4c.dripstone": "Dripstone",
   "skins.roundabout.d4c.freezing": "Deep Freeze",
+  "skins.roundabout.d4c.old": "Aged",
+  "skins.roundabout.d4c.older": "Aged II",
+  "skins.roundabout.d4c.ultimate": "Ultimate",
 
   "skins.roundabout.walking_heart.base": "Manga",
   "skins.roundabout.walking_heart.model": "Model",

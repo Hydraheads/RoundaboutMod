@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import net.hydra.jojomod.access.IGEProjectile;
 import net.hydra.jojomod.client.ClientNetworking;
-import net.hydra.jojomod.client.ClientUtil;
+import net.hydra.jojomod.entity.ShootingEntity;
 import net.hydra.jojomod.entity.projectile.RoundaboutBulletEntity;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.index.SoundIndex;
@@ -14,7 +14,6 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.event.powers.whitesnake.WhitesnakeControlInventory;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -201,55 +200,69 @@ public abstract class FirearmItem extends Item {
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         super.inventoryTick(stack, level, entity, slot, selected);
-        if (!(entity instanceof Player player) || level.isClientSide) return;
+        if (!(entity instanceof LivingEntity livent) || level.isClientSide) return;
 
         if (isReloading(stack)) {
-            if (player.hurtTime == player.hurtDuration - 1) {
-                DamageSource last = player.getLastDamageSource();
+            if (livent.hurtTime == livent.hurtDuration - 1) {
+                DamageSource last = livent.getLastDamageSource();
                 if (last != null && last.getEntity() != null && !(last.getDirectEntity() instanceof Projectile)) {
-                    cancelReload(stack, player);
+                    cancelReload(stack, livent);
                     return;
                 }
             }
         }
 
-        if (isReloading(stack) && player.getMainHandItem() != stack && player.getOffhandItem() != stack) {
-            cancelReload(stack, player);
+        if (isReloading(stack) && livent.getMainHandItem() != stack && livent.getOffhandItem() != stack) {
+            cancelReload(stack, livent);
             return;
         }
 
-        if (isReloading(stack) && !player.getCooldowns().isOnCooldown(this) && (player.getMainHandItem() == stack || player.getOffhandItem() == stack)) {
+        if (isReloading(stack) && !(livent instanceof ShootingEntity se && se.isOnReloadingCD())
+                && !(livent instanceof Player pl && pl.getCooldowns().isOnCooldown(this)) && (livent.getMainHandItem() == stack || livent.getOffhandItem() == stack)) {
             int ammoNeeded = getMaxAmmo() - getAmmo(stack);
-            int ammoLoaded = consumeAmmoFromInventory(player, stack, ammoNeeded);
+            int ammoLoaded = ammoNeeded;
+            if (livent instanceof Player player){
+                consumeAmmoFromInventory(player, stack, ammoNeeded);
+            }
 
             if (ammoLoaded > 0) {
-                setAmmo(stack, player.isCreative() ? getMaxAmmo() : getAmmo(stack) + ammoLoaded);
+                setAmmo(stack, (livent instanceof Player pl && pl.isCreative()) ? getMaxAmmo() : getAmmo(stack) + ammoLoaded);
             }
             setReloading(stack, false);
         }
     }
 
     // firing logic
-    public void fireBullet(Level level, Player player, InteractionHand hand) {
-        if (!level.isClientSide && player.getCooldowns().isOnCooldown(this)) return;
+    public void fireBullet(Level level, LivingEntity shooter, InteractionHand hand) {
+        if (shooter instanceof Player pl){
+            if (!level.isClientSide && pl.getCooldowns().isOnCooldown(this)) return;
+        } else if (shooter instanceof ShootingEntity shootingEntity){
+            if (shootingEntity.onBulletCooldown()){
+                return;
+            }
+        }
         if (ClientNetworking.getAppropriateConfig().timeStopSettings.timestopCancelsGuns &&
-                ((TimeStop) player.level()).inTimeStopRange(player)
+                ((TimeStop) shooter.level()).inTimeStopRange(shooter)
         ){
             return;
         }
 
-        ItemStack itemStack = player.getItemInHand(hand);
+        ItemStack itemStack = shooter.getItemInHand(hand);
         if (getAmmo(itemStack) > 0) {
-            player.getCooldowns().addCooldown(this, getFireCooldown());
-            itemStack.hurtAndBreak(1, player, p -> {});
-            if (!player.isCreative()) setAmmo(itemStack, getAmmo(itemStack) - 1);
+            if (shooter instanceof Player pl) {
+                pl.getCooldowns().addCooldown(this, getFireCooldown());
+            } else if (shooter instanceof ShootingEntity se){
+                se.setBulletCooldown(getFireCooldown());
+            }
+            itemStack.hurtAndBreak(1, shooter, p -> {});
+            if (!(shooter instanceof Player pl && pl.isCreative())) setAmmo(itemStack, getAmmo(itemStack) - 1);
 
-            LivingEntity shotSource = player;
+            LivingEntity shotSource = shooter;
             RoundaboutBulletEntity bullet = new RoundaboutBulletEntity(level, shotSource);
 
             // for whitesnake
-            if (canWhitesnakeUse() && WhitesnakeControlInventory.isActive(player)
-                    && ((StandUser) player).roundabout$getStandPowers() instanceof PowersWhitesnake powers
+            if (canWhitesnakeUse() && (shooter instanceof Player pl && WhitesnakeControlInventory.isActive(pl))
+                    && ((StandUser) shooter).roundabout$getStandPowers() instanceof PowersWhitesnake powers
                     && powers.getPilotingStand() != null) {
                 shotSource = powers.getPilotingStand();
                 bullet.setPos(shotSource.getX(), shotSource.getEyeY() - 0.15D, shotSource.getZ());
@@ -269,43 +282,47 @@ public abstract class FirearmItem extends Item {
                 }
             }
             level.addFreshEntity(bullet);
-            applyRecoil(player);
+            if (shooter instanceof Player pl) {
+                applyRecoil(pl);
+            }
 
-            level.playSound(null, player.blockPosition(), getFireSound(), SoundSource.PLAYERS, getFireSoundVolume(), getFireSoundPitch());
+            level.playSound(null, shooter.blockPosition(), getFireSound(), SoundSource.PLAYERS, getFireSoundVolume(), getFireSoundPitch());
 
             if (level instanceof ServerLevel serverLevel) {
-                Vec3 look = player.getLookAngle().normalize();
+                Vec3 look = shooter.getLookAngle().normalize();
                 Vec3 offsets = getMuzzleOffset();
                 double sideOffset = offsets.y;
 
-                if ((player.getMainArm() == HumanoidArm.LEFT && player.getMainHandItem().getItem() == this) || (player.getMainArm() == HumanoidArm.RIGHT && player.getOffhandItem().getItem() == this)) {
+                if ((shooter.getMainArm() == HumanoidArm.LEFT && shooter.getMainHandItem().getItem() == this) || (shooter.getMainArm() == HumanoidArm.RIGHT && shooter.getOffhandItem().getItem() == this)) {
                     sideOffset -= sideOffset * 2;
                 }
-                Vec3 pos = player.getEyePosition().add(look.scale(offsets.x)).add(0, offsets.z, 0); // x=forward, z=vertical
+                Vec3 pos = shooter.getEyePosition().add(look.scale(offsets.x)).add(0, offsets.z, 0); // x=forward, z=vertical
                 spawnMuzzleFlash(serverLevel, pos);
             }
 
-            if (((StandUser) player).roundabout$isBubbleEncased()) {
+            if (((StandUser) shooter).roundabout$isBubbleEncased()) {
                 if (!level.isClientSide()) {
-                    ((StandUser) player).roundabout$setBubbleEncased((byte) 0);
-                    level.playSound(null, player.blockPosition(), ModSounds.BUBBLE_POP_EVENT, SoundSource.PLAYERS, 2F, (float) (0.98 + (Math.random() * 0.04)));
-                    ((ServerLevel) level).sendParticles(ModParticles.BUBBLE_POP, player.getX(), player.getY() + player.getBbHeight() * 0.5, player.getZ(), 5, 0.25, 0.25, 0.25, 0.025);
+                    ((StandUser) shooter).roundabout$setBubbleEncased((byte) 0);
+                    level.playSound(null, shooter.blockPosition(), ModSounds.BUBBLE_POP_EVENT, SoundSource.PLAYERS, 2F, (float) (0.98 + (Math.random() * 0.04)));
+                    ((ServerLevel) level).sendParticles(ModParticles.BUBBLE_POP, shooter.getX(), shooter.getY() + shooter.getBbHeight() * 0.5, shooter.getZ(), 5, 0.25, 0.25, 0.25, 0.025);
                 }
             }
         } else {
-            level.playSound(null, player, ModSounds.SNUBNOSE_DRY_FIRE_EVENT, SoundSource.PLAYERS, 1.0F, 1.0F);
-            if (player instanceof ServerPlayer SP) SP.displayClientMessage(Component.translatable("text.roundabout.out_of_bullets").withStyle(ChatFormatting.LIGHT_PURPLE), true);
+            level.playSound(null, shooter, ModSounds.SNUBNOSE_DRY_FIRE_EVENT, SoundSource.PLAYERS, 1.0F, 1.0F);
+            if (shooter instanceof ServerPlayer SP) SP.displayClientMessage(Component.translatable("text.roundabout.out_of_bullets").withStyle(ChatFormatting.LIGHT_PURPLE), true);
         }
     }
 
     // cancels reloads
-    public void cancelReload(ItemStack stack, Player player) {
+    public void cancelReload(ItemStack stack, LivingEntity livent) {
         if (isReloading(stack)) {
             setReloading(stack, false);
-            if (player != null) {
-                ((StandUser) player).roundabout$getStandPowers().stopSoundsIfNearby(SoundIndex.ITEM_GROUP, 10, false);
-                player.getCooldowns().removeCooldown(stack.getItem());
-                player.level().playSound(null, player.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 1.0F, 1.0F);
+            if (livent != null) {
+                ((StandUser) livent).roundabout$getStandPowers().stopSoundsIfNearby(SoundIndex.ITEM_GROUP, 10, false);
+                if (livent instanceof Player player){
+                    player.getCooldowns().removeCooldown(stack.getItem());
+                }
+                livent.level().playSound(null, livent.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 1.0F, 1.0F);
             }
         }
     }
@@ -369,7 +386,7 @@ public abstract class FirearmItem extends Item {
     // you NEED to override these, even if you don't need to use them
     public abstract int getMaxAmmo();
     public abstract Item getAmmoItem();
-    public abstract int getReloadCooldown(Player player);
+    public abstract int getReloadCooldown(LivingEntity player);
     public abstract byte getReloadSound();
 
     public abstract int getFireCooldown();
@@ -385,6 +402,7 @@ public abstract class FirearmItem extends Item {
 
     // getters and setters
     public int getAmmo(ItemStack stack) { return stack.getOrCreateTag().getInt(AMMO_COUNT_TAG); }
+    public static int getAmmo2(ItemStack stack) { return stack.getOrCreateTag().getInt(AMMO_COUNT_TAG); }
     public void setAmmo(ItemStack stack, int count) { stack.getOrCreateTag().putInt(AMMO_COUNT_TAG, count); }
     public boolean getReloading(ItemStack stack) { return stack.getOrCreateTag().getBoolean(RELOADING_TAG); }
     public void setReloading(ItemStack stack, boolean value) { stack.getOrCreateTag().putBoolean(RELOADING_TAG, value); }

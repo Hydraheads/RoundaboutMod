@@ -403,6 +403,24 @@ public class ForgeEntities {
                             clientTrackingRange(14).
                             build(new ResourceLocation(Roundabout.MOD_ID, "d4c").toString())
             );
+    public static final RegistryObject<EntityType<D4CEntity>> D4C_OLD =
+            ENTITY_TYPES.register("d4c_old", () ->
+                    EntityType.Builder.of(D4CEntity::new, MobCategory.MISC).sized(0.75F, 2.05f).
+                            clientTrackingRange(14).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "d4c_old").toString())
+            );
+    public static final RegistryObject<EntityType<D4CEntity>> D4C_OLDER =
+            ENTITY_TYPES.register("d4c_older", () ->
+                    EntityType.Builder.of(D4CEntity::new, MobCategory.MISC).sized(0.75F, 2.05f).
+                            clientTrackingRange(14).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "d4c_older").toString())
+            );
+    public static final RegistryObject<EntityType<D4CEntity>> D4C_ULTIMATE =
+            ENTITY_TYPES.register("d4c_ultimate", () ->
+                    EntityType.Builder.of(D4CEntity::new, MobCategory.MISC).sized(0.75F, 2.05f).
+                            clientTrackingRange(14).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "d4c_ultimate").toString())
+            );
     public static final RegistryObject<EntityType<ReaperKingCrimsonEntity>> KING_CRIMSON_REAPER =
             ENTITY_TYPES.register("king_crimson_reaper", () ->
                     EntityType.Builder.of(ReaperKingCrimsonEntity::new, MobCategory.MISC).sized(0.75F, 2.05f).
