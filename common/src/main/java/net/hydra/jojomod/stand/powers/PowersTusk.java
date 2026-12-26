@@ -1623,7 +1623,7 @@ public class PowersTusk extends NewDashPreset {
 
     private byte mode = RANGED;
     public byte getMode() {
-        if (this.isHoldingSneak() && !isCharging()) {
+        if (this.isHoldingSneak() && !isCharging() && this.getAct() != 4) {
             if (mode == RANGED) {
                 return MELEE;
             } else if (mode == MELEE) {
