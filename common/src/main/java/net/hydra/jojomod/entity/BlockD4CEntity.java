@@ -241,7 +241,7 @@ public class BlockD4CEntity extends Entity {
 
                         Vec3 center2 = position();
 
-                        float radius = 2F;
+                        float radius = 2.5F;
 
                         AABB area = new AABB(
                                 center2.x - radius,
