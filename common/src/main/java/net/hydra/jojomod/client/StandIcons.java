@@ -210,6 +210,26 @@ public class StandIcons {
 
     public static final ResourceLocation HALLOWED = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/fates/hallowed/passive.png");
+    public static final ResourceLocation EARS = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/ears.png");
+    public static final ResourceLocation HEART = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/heart.png");
+    public static final ResourceLocation LEFT_ARM = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/left_arm.png");
+    public static final ResourceLocation RIGHT_ARM = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/right_arm.png");
+    public static final ResourceLocation LEFT_EYE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/left_eye.png");
+    public static final ResourceLocation RIGHT_EYE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/right_eye.png");
+    public static final ResourceLocation LEGS = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/legs.png");
+    public static final ResourceLocation TORSO = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/ribcage.png");
+    public static final ResourceLocation SPINE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/spine.png");
+    public static final ResourceLocation HEAD = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/head.png");
 
     public static final ResourceLocation SURVIVOR_ANGER = new ResourceLocation(Roundabout.MOD_ID,
             "textures/misc/survivor_anger.png");
