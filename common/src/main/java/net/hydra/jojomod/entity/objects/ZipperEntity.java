@@ -1828,8 +1828,11 @@ public class ZipperEntity extends Entity {
                         .scale(0.02D)));
         if (anchor.equals(latchTrailLastAnchor) && surface.face() == latchTrailLastFace) return;
         if (!canZipOnFace(serverLevel, anchor, surface.face())) return;
+        // The moving zipper already covers its starting block. Do not spawn a
+        // trail tile there, and never stack one over another existing zipper.
+        if (anchor.equals(getAnchor())) return;
         boolean alreadyThere = !serverLevel.getEntitiesOfClass(ZipperEntity.class,
-                new AABB(anchor).inflate(0.15D), zipper -> zipper != this && zipper.isMini()
+                new AABB(anchor).inflate(0.15D), zipper -> zipper != this
                         && zipper.getAnchor().equals(anchor) && zipper.getFace() == surface.face()).isEmpty();
         if (!alreadyThere) {
             ZipperEntity trail = createMini(serverLevel, rider, anchor, surface.face(), anchor.getY());

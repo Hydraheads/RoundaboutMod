@@ -29,8 +29,7 @@ import java.util.Set;
 
 public class ZipperRenderer extends EntityRenderer<ZipperEntity> {
 
-    private static final ResourceLocation TEXTURE = new ResourceLocation(Roundabout.MOD_ID,
-            "textures/entity/zipper_animated.png");
+    private static final ResourceLocation TEXTURE = ZipperSpriteAtlas.UNZIP_SMALL_OPEN.texture();
 
     private static final int SEGMENTS = 16;
     private static final int DIMENSION_FRAME_COUNT = 29;
@@ -168,43 +167,8 @@ public class ZipperRenderer extends EntityRenderer<ZipperEntity> {
             return;
         }
 
-        VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
-        PoseStack.Pose pose = poseStack.last();
-        Matrix4f matrix = pose.pose();
-        Matrix3f normal = pose.normal();
-
-        float dimensionZ = 0.005F;
-        float teethZ = 0.02F;
-        float sliderZ = 0.03F;
-        float maxHalf = baseMaxHalf * widthScale;
-        float toothWidth = TOOTH_WIDTH * widthScale;
-        float segment = length / SEGMENTS;
-        for (int i = 0; i < SEGMENTS; i++) {
-            float y0 = i * segment;
-            float y1 = y0 + segment;
-            float lens = (float) Math.pow(Math.sin(Math.PI * (i + 0.5D) / SEGMENTS), 0.8D);
-            float segmentOpen = state == ZipperEntity.STATE_CLOSING
-                    ? closingSegmentOpen(age, SEGMENTS - 1 - i, SEGMENTS) : open;
-            float gap = maxHalf * segmentOpen * lens;
-
-            if (gap > 0.001F) {
-                quad(consumer, matrix, normal, -gap, y0, gap, y1, dimensionZ,
-                        0, dimensionFrame, light);
-            }
-            quad(consumer, matrix, normal, -gap - toothWidth, y0, -gap, y1, teethZ, 2, dimensionFrame, light);
-            quad(consumer, matrix, normal, gap, y0, gap + toothWidth, y1, teethZ, 2, dimensionFrame, light);
-        }
-        float closeProgress = state == ZipperEntity.STATE_CLOSING
-                ? Mth.clamp(age / ZipperEntity.CLOSE_ANIM_TICKS, 0.0F, 1.0F) : 0.0F;
-        float sliderY = length - 0.22F * lengthScale
-                - (length - 0.44F * lengthScale) * closeProgress;
-        quad(consumer, matrix, normal, -0.07F * widthScale, sliderY, 0.07F * widthScale,
-                sliderY + 0.14F * lengthScale,
-                sliderZ, 3, dimensionFrame, light);
-        quad(consumer, matrix, normal, -0.04F * widthScale, sliderY - 0.12F * lengthScale,
-                0.04F * widthScale, sliderY,
-                sliderZ, 3, dimensionFrame, light);
-
+        // All live zippers use the new sprite atlas; do not draw the legacy
+        // zipper texture fallback underneath the new surface artwork.
         poseStack.popPose();
         super.render(entity, yaw, partialTicks, poseStack, buffer, light);
     }
@@ -250,7 +214,7 @@ public class ZipperRenderer extends EntityRenderer<ZipperEntity> {
             }
             return new SpriteFrame(ZipperSpriteAtlas.STORAGE_IDLE, 0);
         }
-        return null;
+        return new SpriteFrame(ZipperSpriteAtlas.UNZIP_SMALL_OPEN, 0);
     }
 
     private static void renderSurfaceAutoTile(ZipperEntity entity, PoseStack poseStack,
