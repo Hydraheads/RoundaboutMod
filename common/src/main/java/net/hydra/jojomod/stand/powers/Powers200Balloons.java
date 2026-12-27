@@ -589,6 +589,7 @@ public class Powers200Balloons extends NewDashPreset {
         $$1.add(TwoHundredBalloonsEntity.TOMATO);
         $$1.add(TwoHundredBalloonsEntity.WATERMENLON);
         $$1.add(TwoHundredBalloonsEntity.NOON);
+        $$1.add(TwoHundredBalloonsEntity.LUFTBALLONS);
         return $$1;
     }
     @Override
@@ -608,6 +609,8 @@ public class Powers200Balloons extends NewDashPreset {
             return Component.translatable("skins.roundabout.two_hundred_balloons.watermelon");
         } if (skinId == TwoHundredBalloonsEntity.NOON) {
             return Component.translatable("skins.roundabout.two_hundred_balloons.noon");
+        } if (skinId == TwoHundredBalloonsEntity.LUFTBALLONS) {
+            return Component.translatable("skins.roundabout.two_hundred_balloons.luftballons");
         }
         return Component.translatable("skins.roundabout.two_hundred_balloons.manga");
     }
