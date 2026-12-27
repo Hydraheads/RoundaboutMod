@@ -3016,6 +3016,9 @@
   "ability.roundabout.mining.desc":"Your stand has the capability to mine when holding attack. It is fast and clears out blocks. While sneaking, it does not destroy ore.",
 
 
+  "ability.roundabout.minionsKeepArmor":"Minions Keep Armor",
+  "ability.roundabout.minionsKeepArmor.desc":"Off by default so your minions aren't unstoppable when you have enchanted netherite gear.",
+
   "ability.roundabout.minion_follow":"Snap Order",
   "ability.roundabout.minion_follow.desc":"Alternates your hovered over minion between following and wandering, in case you want to go somewhere alone or your minion stops following you.",
 

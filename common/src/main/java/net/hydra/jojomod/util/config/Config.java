@@ -1343,6 +1343,8 @@ public class Config implements Cloneable {
         public Boolean whiteListModdedMobs;
         @BooleanOption(group = "inherit", value = true)
         public Boolean blacklistHighHealthMobs;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean minionsKeepArmor;
         @FloatOption(group = "inherit", value = 0.015F, min = 0.0F, max = 1.0F)
         public Float chanceToEncounterPlayer;
         @FloatOption(group = "inherit", value = 0.035F, min = 0.0F, max = 1.0F)
