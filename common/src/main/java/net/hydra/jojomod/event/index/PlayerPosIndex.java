@@ -31,6 +31,7 @@ public class PlayerPosIndex {
     public static final byte OASIS_KICK = 17;
     public static final byte SILVER_CHARIOT_GUARD_RIGHT = 18;
     public static final byte SILVER_CHARIOT_GUARD_LEFT = 19;
+    public static final byte CLUTCH_DASH_BALLOONS = 20;
     //Tragically vanilla desyncs your sprinting with client/server every time you hit a mob while sprinting
     //So this is visually necessary for other players to see you skating
 

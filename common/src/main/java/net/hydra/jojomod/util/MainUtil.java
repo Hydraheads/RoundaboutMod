@@ -681,6 +681,8 @@ public class MainUtil {
                 return true;
             } else if (SU.roundabout$getStandPowers() instanceof PowersDiverDown PDD && PDD.inZipMode()) {
                 return true;
+            } else if (SU.roundabout$getStandPowers() instanceof Powers200Balloons PBS && PBS.getActivePower() == PowerIndex.POWER_1_SNEAK){
+                return true;
             }
         }
         return false;
@@ -2635,7 +2637,7 @@ public class MainUtil {
                         float np = power;
                         if (value instanceof LivingEntity) {
                             ((StandUser) value).roundabout$setGasolineTime(-1);
-                            if (value instanceof Player) {
+                            if (value instanceof Player || value instanceof CloneEntity) {
                                 np *= 0.31F;
                             }
                             int f = EnchantmentHelper.getEnchantmentLevel(Enchantments.FIRE_PROTECTION,
@@ -3119,6 +3121,8 @@ public class MainUtil {
             return true;
         }
         if (((StandUser) LE).roundabout$getStandPowers() instanceof PowersDiverDown PDD && PDD.inZipMode()) {
+            return true;
+        } else if (((StandUser) LE).roundabout$getStandPowers() instanceof Powers200Balloons PBS && PBS.getActivePower() == PowerIndex.POWER_1_SNEAK){
             return true;
         }
         return false;

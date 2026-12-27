@@ -534,6 +534,19 @@ public class ClientUtil {
             }
     }
 
+    public static void preRender200BalloonGrabbedMob(Player ent, Entity allayVex , double $$1, double $$2, double $$3, float $$4, PoseStack pose, MultiBufferSource $$6) {
+        float lerpYRot = (float) ((ILivingEntityAccess)ent).roundabout$getLerpYRot();
+        allayVex.yRotO = lerpYRot;
+        allayVex.setYRot(lerpYRot);
+        allayVex.setYBodyRot(lerpYRot);
+        allayVex.setYHeadRot(lerpYRot);
+        if(allayVex != null && ent != null) {
+            if (((StandUser) ent).roundabout$getStandPowers() instanceof Powers200Balloons PBS && PBS.getGrabbedVictim() != null && PBS.getGrabbedVictim().is(allayVex)) {
+                PBS.travelAheadSGrabbedRender($$4, ent, allayVex);
+            }
+        }
+    }
+
     public static void preRenderCrossfire(CrossfireHurricaneEntity ent, double $$1, double $$2, double $$3, float $$4, PoseStack pose, MultiBufferSource $$6){
             if (((TimeStop)ent.level()).inTimeStopRange(ent)){
                 $$4 = 0;

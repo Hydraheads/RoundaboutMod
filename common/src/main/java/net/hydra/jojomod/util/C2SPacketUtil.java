@@ -421,6 +421,19 @@ public class C2SPacketUtil {
         );
     }
 
+    public static void gunShotBalloon(){
+        Player player = Minecraft.getInstance().player;
+        if(player == null || player.getAttackStrengthScale(1) < 1F || (player.level().isClientSide && ClientUtil.hasAttributeSwapped(Minecraft.getInstance())) ) {
+            return;
+        }
+        if (isBlocking(player) || ((StandUser)player).roundabout$isGuarding()){
+            return;
+        }
+        ModMessageEvents.sendToServer(
+                ClientToServerPackets.StandPowerPackets.MESSAGES.GunShotBalloon.value
+        );
+    }
+
     public static void whitesnakeDisguise(String name) {
         ModMessageEvents.sendToServer(
                 ClientToServerPackets.StandPowerPackets.MESSAGES.WhitesnakeDisguise.value,

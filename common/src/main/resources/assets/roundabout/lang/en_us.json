@@ -774,6 +774,10 @@
   "entity.roundabout.killer_queen": "Killer Queen",
   "entity.roundabout.walking_heart": "Walking Heart",
   "entity.roundabout.diver_down": "Diver Down",
+  "entity.roundabout.d4c": "D4C",
+  "entity.roundabout.d4c_old": "D4C",
+  "entity.roundabout.d4c_older": "D4C",
+  "entity.roundabout.d4c_ultimate": "D4C Ultimate",
   "entity.roundabout.gold_experience": "Gold Experience",
   "entity.roundabout.gold_experience_beta": "Gold Experience",
   "entity.roundabout.gold_experience_requiem": "Gold Experience Requiem",
@@ -2212,6 +2216,7 @@
   "instruction.roundabout.shooting_barrage": "Trigger Barrage While In Shooting Mode",
   "instruction.roundabout.forward_barrage": "Press Skill %1$s While Barraging",
   "instruction.roundabout.press_skill": "Press Skill %1$s",
+  "instruction.roundabout.press_skill_select": "Press Skill %1$s (Selection Mode)",
   "instruction.roundabout.press_skill_between": "Press Skill %1$s (Between)",
   "instruction.roundabout.press_skill_crouch": "Press Skill %1$s While Crouching",
   "instruction.roundabout.press_skill_crouch_between": "Press Skill %1$s While Crouching (Between)",
@@ -2485,7 +2490,7 @@
   "ability.roundabout.between_vision.desc": "Lets you see in between spaces so that you can run up to them to perform your abilities.",
 
   "ability.roundabout.clone_summon": "Parallel Ally",
-  "ability.roundabout.clone_summon.desc": "D4C retrieves a parallel version of yourself in the blink of an eye. Your parallel selves are an exception to the obliteration rule. They will carry the weapon you hold when you bring them in, and are capable of fighting with a few weapons like bows/crossbows/firearms. They fight alongside you.",
+  "ability.roundabout.clone_summon.desc": "D4C retrieves a parallel version of yourself in the blink of an eye. Your parallel selves are an exception to the obliteration rule. They will carry the weapon you hold when you bring them in, and are capable of fighting with a few weapons like bows/crossbows/firearms. They fight alongside you. Only works if you have enough command points which build up both outside of combat and from landing hits.",
 
   "ability.roundabout.body_swap": "Body Swap",
   "ability.roundabout.body_swap.desc": "Switches your body out for a new one from another world. Your health and status are fully restored. However, you are weakened and temporarily lose max health. While D4C is passing along your memories, you briefly cannot act and must rely on your parallel alies to fight.",
@@ -2802,7 +2807,7 @@
   "ability.roundabout.tusk_charge_4": "Charge",
   "ability.roundabout.tusk_charge_4.desc": "Shoot a slow-firing nail that contains Tusk Act 4. On contact, Act 4 pops out to punch the target.",
   "ability.roundabout.tusk_change_modes": "Change Modes",
-  "ability.roundabout.tusk_change_modes.desc": "Swap between Melee and Ranged modes. Your right click is unaffected by the stand.",
+  "ability.roundabout.tusk_change_modes.desc": "Swap between Melee and Ranged modes. Sneaking inverts your current mode. Your right click is unaffected by the stand.",
   "ability.roundabout.tusk_act_change": "Act Change",
   "ability.roundabout.tusk_act_change.desc": "Swap between acts.",
   "ability.roundabout.tusk_destruction": "Block Destruction",
@@ -3010,6 +3015,12 @@
   "ability.roundabout.mining":"Stand Mining",
   "ability.roundabout.mining.desc":"Your stand has the capability to mine when holding attack. It is fast and clears out blocks. While sneaking, it does not destroy ore.",
 
+
+  "ability.roundabout.minionsKeepArmor":"Minions Keep Armor",
+  "ability.roundabout.minionsKeepArmor.desc":"Off by default so your minions aren't unstoppable when you have enchanted netherite gear.",
+
+  "ability.roundabout.minion_follow":"Snap Order",
+  "ability.roundabout.minion_follow.desc":"Alternates your hovered over minion between following and wandering, in case you want to go somewhere alone or your minion stops following you. Your minion will also lose its aggro target so you can use it to make them stand down.",
 
   "ability.roundabout.meteor_shower":"Meteor Shower",
   "ability.roundabout.meteor_shower.desc":"Draws meteors from the sky towards you. They are small and cause no terrain damage but pass through blocks and hit anything in between. They inflict bleed and good damage. If shifting they will go towards your feet.",
@@ -3615,6 +3626,9 @@
   "skins.roundabout.d4c.portal": "Portal",
   "skins.roundabout.d4c.dripstone": "Dripstone",
   "skins.roundabout.d4c.freezing": "Deep Freeze",
+  "skins.roundabout.d4c.old": "Aged",
+  "skins.roundabout.d4c.older": "Aged II",
+  "skins.roundabout.d4c.ultimate": "Ultimate",
 
   "skins.roundabout.walking_heart.base": "Manga",
   "skins.roundabout.walking_heart.model": "Model",
@@ -4544,6 +4558,13 @@
 
   "config.roundabout.standGrabRequiresTool.name": "Grab Requires Tool",
   "config.roundabout.standGrabRequiresTool.desc": "If stand grab requires pickaxe tiers to use.",
+
+  "config.roundabout.maxCommandPoints.name": "Max Command Points",
+  "config.roundabout.maxCommandPoints.desc": "The energy d4c clones run on. Set to 0 to make clones free.",
+
+  "config.roundabout.summonCost.name": "Summon Cost Points",
+  "config.roundabout.summonCost.desc": "The energy d4c clones take to be summoned. Don't make it larger than max command points.",
+
 
 
   "config.roundabout.cloneLimit.name": "Clone Limit",

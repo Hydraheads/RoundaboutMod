@@ -150,7 +150,7 @@ public class D4CFirearmAttackGoal<T extends D4CCloneEntity & RangedAttackMob & C
                                     pd4.addEXP(1, $$0);
                                 }
                             }
-                            fi.fireBullet(this.mob.level(),this.mob,InteractionHand.MAIN_HAND);
+                            fi.fireBullet(this.mob.level(),this.mob,InteractionHand.MAIN_HAND, false);
                         }
                     } else {
                         if (!(this.mob.onBulletCooldown()) && !$$1) {

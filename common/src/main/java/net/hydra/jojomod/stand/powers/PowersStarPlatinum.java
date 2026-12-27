@@ -7,7 +7,6 @@ import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.projectile.RattDartEntity;
 import net.hydra.jojomod.entity.projectile.RoundaboutBulletEntity;
-import net.hydra.jojomod.entity.projectile.ThrownAnubisEntity;
 import net.hydra.jojomod.entity.projectile.ThrownObjectEntity;
 import net.hydra.jojomod.entity.stand.*;
 import net.hydra.jojomod.entity.visages.mobs.JotaroNPC;
@@ -51,7 +50,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.Rabbit;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
-import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.monster.*;
@@ -1516,7 +1514,7 @@ public class PowersStarPlatinum extends TWAndSPSharedPowers {
             }
 
             if (this.isGuarding()){
-                 LockedOrNot(context, x, y, 3, StandIcons.STAR_PLATINUM_HANDS_ACTIVE, PowerIndex.SKILL_EXTRA,getArmsLevel());
+                 setSkillIcon(context, x, y, 3, StandIcons.STAR_PLATINUM_HANDS_ACTIVE, PowerIndex.SKILL_EXTRA,getArmsLevel());
             } else {
                 boolean done = false;
                 if (((StandUser) this.getSelf()).roundabout$getLeapTicks() > -1) {
@@ -1570,7 +1568,7 @@ public class PowersStarPlatinum extends TWAndSPSharedPowers {
             }
 
             if (this.isGuarding()){
-                LockedOrNot(context, x, y, 3, StandIcons.STAR_PLATINUM_HANDS_ACTIVE, PowerIndex.SKILL_EXTRA,getArmsLevel());
+                setSkillIcon(context, x, y, 3, StandIcons.STAR_PLATINUM_HANDS_ACTIVE, PowerIndex.SKILL_EXTRA,getArmsLevel());
             } else {
                if (((StandUser) this.getSelf()).roundabout$getLeapTicks() > -1 && !this.getSelf().onGround() && canStandRebound()) {
 
@@ -1589,7 +1587,7 @@ public class PowersStarPlatinum extends TWAndSPSharedPowers {
         boolean exTS = canExecuteMoveWithLevel(getTSLevel());
         boolean exImpTS = canExecuteMoveWithLevel(getImpulseTSLevel());
         if (isGuarding()){
-            LockedOrNot(context, x, y, 4, StandIcons.STAR_PLATINUM_INHALE, PowerIndex.NO_CD,getInhaleLevel());
+            setSkillIcon(context, x, y, 4, StandIcons.STAR_PLATINUM_INHALE, PowerIndex.NO_CD,getInhaleLevel());
         } else if (((TimeStop)this.getSelf().level()).isTimeStoppingEntity(this.getSelf())) {
             setSkillIcon(context, x, y, 4, StandIcons.STAR_PLATINUM_TIME_STOP_RESUME, PowerIndex.NO_CD);
         } else if (isHoldingSneak()){

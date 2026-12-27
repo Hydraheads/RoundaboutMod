@@ -32,7 +32,10 @@ public class D4CEntity extends FollowingStandEntity {
             REVERSE = 20,
             INVERSE = 21,
             DRIPSTONE = 22,
-            FREEZING = 23;
+            FREEZING = 23,
+            OLD = 24,
+            OLDER = 25,
+            ULTIMATE = 26;
 
     public final AnimationState finalPunch = new AnimationState();
     public final AnimationState finalPunch2 = new AnimationState();
