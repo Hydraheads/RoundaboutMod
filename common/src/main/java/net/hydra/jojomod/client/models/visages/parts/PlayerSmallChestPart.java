@@ -6,13 +6,17 @@ import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.models.PsuedoHierarchicalModel;
+import net.hydra.jojomod.client.models.substand.renderers.CloneRenderer;
+import net.hydra.jojomod.entity.visages.CloneEntity;
 import net.hydra.jojomod.event.powers.TimeStop;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
@@ -73,6 +77,25 @@ public class PlayerSmallChestPart extends PsuedoHierarchicalModel {
             }
             //The number at the end is inversely proportional so 2 is half speed
             root().render(poseStack, consumer, light, OverlayTexture.NO_OVERLAY, r, g, b, alpha);
+        } else if (context instanceof CloneEntity LE) {
+            this.root().getAllParts().forEach(ModelPart::resetPose);
+            if (((TimeStop)context.level()).CanTimeStopEntity(context) || ClientUtil.checkIfGamePaused()){
+                partialTicks = 0;
+            }
+            EntityRenderer<?> renderer =
+                    Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(context);
+
+            if (renderer instanceof CloneRenderer playerRenderer) {
+                ResourceLocation texture = playerRenderer.getTextureLocation(LE);
+                VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityTranslucent(texture));
+                if (ClientUtil.hasChangedBody(context)){
+                    consumer = bufferSource.getBuffer(RenderType.entityTranslucent(ClientUtil.getChangedBodyTexture(context)));
+                }
+                //The number at the end is inversely proportional so 2 is half speed
+                root().render(poseStack, consumer, light, OverlayTexture.NO_OVERLAY, r, g, b, alpha);
+            }
+
+
         }
     }
 

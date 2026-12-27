@@ -22,6 +22,7 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.util.C2SPacketUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.client.Minecraft;
@@ -260,16 +261,18 @@ public class TWAndSPSharedPowers extends BlockGrabPreset{
                                 BlockHitResult blockHit = stand.level().clip(new ClipContext(vec3dST, vec3d3ST,
                                         ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, stand));
                                 BlockPos bpos = blockHit.getBlockPos();
-                                BlockState state = stand.level().getBlockState(bpos);
-                                if (!state.isAir()) {
-                                    Block blk = state.getBlock();
-                                    if (((blk instanceof LeverBlock) || (blk instanceof ButtonBlock)
-                                            || (blk instanceof DoorBlock) || (blk instanceof TrapDoorBlock)
-                                            || (blk instanceof FenceGateBlock))
-                                            && this.getSelf() instanceof Player PE) {
-                                        blk.use(state, this.getSelf().level(), bpos, PE, PE.getUsedItemHand(), blockHit);
-                                        ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.NONE, true);
-                                        return;
+                                if (ClaimsCheck.canInteractBlock((ServerLevel)getSelf().level(), self, bpos)) {
+                                    BlockState state = stand.level().getBlockState(bpos);
+                                    if (!state.isAir()) {
+                                        Block blk = state.getBlock();
+                                        if (((blk instanceof LeverBlock) || (blk instanceof ButtonBlock)
+                                                || (blk instanceof DoorBlock) || (blk instanceof TrapDoorBlock)
+                                                || (blk instanceof FenceGateBlock))
+                                                && this.getSelf() instanceof Player PE) {
+                                            blk.use(state, this.getSelf().level(), bpos, PE, PE.getUsedItemHand(), blockHit);
+                                            ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.NONE, true);
+                                            return;
+                                        }
                                     }
                                 }
                             }
@@ -365,7 +368,8 @@ public class TWAndSPSharedPowers extends BlockGrabPreset{
                 Entity $$5 = $$3.get($$4);
                 if ($$5 instanceof ItemEntity IE && stand.getSensing().hasLineOfSight($$5)){
                     if (!(IE.getItem().getItem() instanceof BlockItem BI &&
-                            (BI.getBlock() instanceof ShulkerBoxBlock || BI.getBlock() instanceof FancyLighterBlock))){
+                            (BI.getBlock() instanceof ShulkerBoxBlock || BI.getBlock() instanceof FancyLighterBlock))
+                            && ClaimsCheck.canPickUpItem((ServerLevel)getSelf().level(), self, IE)){
                         stand.canAcquireHeldItem = true;
                         stand.setHeldItem(IE.getItem().copyWithCount(1));
                         playSoundIfPossible(self.level(),null, this.getSelf().blockPosition(), ModSounds.BLOCK_GRAB_EVENT, SoundSource.PLAYERS, 1.7F, 1.3F);

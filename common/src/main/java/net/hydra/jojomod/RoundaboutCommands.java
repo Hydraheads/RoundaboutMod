@@ -83,7 +83,10 @@ public class RoundaboutCommands {
     }
     public static int roundaboutSetBalloon(CommandSourceStack source, Collection<? extends Entity> targets, int level) {
         for (Entity entity : targets) {
-            InflationUtil.setBalloon(entity,level);
+            if(entity instanceof Player P && (P.isSpectator() || P.isCreative()) || !MainUtil.isActuallyALivingEntityNoCap(entity)) {
+                continue;
+            }
+            InflationUtil.setBalloon(entity, level);
         }
         return targets.size();
     }

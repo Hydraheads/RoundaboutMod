@@ -105,6 +105,9 @@ public class FalconEntity extends ShoulderRidingEntity implements VariantHolder<
         flyingpathnavigation.setCanFloat(true);
         return flyingpathnavigation;
     }
+    public int getUniqueAnimTickOffset() {
+        return this.getId() * 3; // prevent mobs from being synchonized
+    }
 
     protected @NotNull BodyRotationControl createBodyControl() {
         return new FalconFlyingRotationControl( this);
@@ -123,7 +126,7 @@ public class FalconEntity extends ShoulderRidingEntity implements VariantHolder<
 
         if (animation == FLYING) {
             flyingAnimation.startIfStopped(tickCount);
-            if (tickCount % 110 == 30) {
+            if ((tickCount+getUniqueAnimTickOffset()) % 110 == 30) {
                 flyingFlapAnimation.startIfStopped(tickCount);
             }
         }else {
@@ -132,7 +135,7 @@ public class FalconEntity extends ShoulderRidingEntity implements VariantHolder<
         }
 
         if (animation == SIT) {
-            sitAnimation.startIfStopped(tickCount);
+            sitAnimation.startIfStopped(tickCount + getUniqueAnimTickOffset());
         }else {
             sitAnimation.stop();
         }

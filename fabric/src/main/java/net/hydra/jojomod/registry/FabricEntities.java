@@ -431,6 +431,27 @@ public class FabricEntities {
                     EntityType.Builder.of(D4CEntity::new, MobCategory.MISC).
                             sized(0.75F, 2.05f).clientTrackingRange(14).build(Roundabout.MOD_ID+":d4c")
             );
+    public static final EntityType<D4CEntity> D4C_OLD =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "d4c_old"),
+                    EntityType.Builder.of(D4CEntity::new, MobCategory.MISC).
+                            sized(0.75F, 2.05f).clientTrackingRange(14).build(Roundabout.MOD_ID+":d4c_old")
+            );
+    public static final EntityType<D4CEntity> D4C_OLDER =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "d4c_older"),
+                    EntityType.Builder.of(D4CEntity::new, MobCategory.MISC).
+                            sized(0.75F, 2.05f).clientTrackingRange(14).build(Roundabout.MOD_ID+":d4c_older")
+            );
+    public static final EntityType<D4CEntity> D4C_ULTIMATE =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "d4c_ultimate"),
+                    EntityType.Builder.of(D4CEntity::new, MobCategory.MISC).
+                            sized(0.75F, 2.05f).clientTrackingRange(14).build(Roundabout.MOD_ID+":d4c_ultimate")
+            );
     public static final EntityType<ReaperKingCrimsonEntity> KING_CRIMSON_REAPER =
             Registry.register(
                     BuiltInRegistries.ENTITY_TYPE,
@@ -691,6 +712,14 @@ public class FabricEntities {
                         EntityType.Builder.of(PlanetWavesCosmicEntity::new, MobCategory.MISC).
                                sized(0.75F, 2.05f).clientTrackingRange(14).build(Roundabout.MOD_ID+":planet_waves_cosmic")
                 );
+
+    public static final EntityType<TwoHundredBalloonsEntity> TWO_HUNDRED_BALLOONS =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "two_hundred_balloons"),
+                    EntityType.Builder.of(TwoHundredBalloonsEntity::new, MobCategory.MISC).
+                            sized(0.85F, 2.05f).clientTrackingRange(14).build(Roundabout.MOD_ID+":two_hundred_balloons")
+            );
 
     public static final EntityType<ManhattanTransferEntity> MANHATTAN_TRANSFER =
             Registry.register(
@@ -1108,18 +1137,18 @@ public class FabricEntities {
                         EntityType.Builder.<RoundaboutBulletEntity>of(RoundaboutBulletEntity::new, MobCategory.MISC).
                                 sized(0.25f, 0.25f).clientTrackingRange(16).build(Roundabout.MOD_ID+":roundabout_bullet_entity")
                 );
-        public static final EntityType<BadCompanyBulletEntity> BAD_COMPANY_BULLET_ENTITY =
+        public static final EntityType<BCBulletEntity> BAD_COMPANY_BULLET_ENTITY =
                 Registry.register(
                         BuiltInRegistries.ENTITY_TYPE,
                         new ResourceLocation(Roundabout.MOD_ID, "bad_company_bullet_entity"),
-                        EntityType.Builder.<BadCompanyBulletEntity>of(BadCompanyBulletEntity::new, MobCategory.MISC).
+                        EntityType.Builder.<BCBulletEntity>of(BCBulletEntity::new, MobCategory.MISC).
                                 sized(0.25f, 0.25f).clientTrackingRange(16).build(Roundabout.MOD_ID+":bad_company_bullet_entity")
                 );
-    public static final EntityType<BadCompanyTankMisselEntity> BAD_COMPANY_TANK_MISSEL_ENTITY =
+    public static final EntityType<BCMissileEntity> BAD_COMPANY_TANK_MISSEL_ENTITY =
             Registry.register(
                     BuiltInRegistries.ENTITY_TYPE,
                     new ResourceLocation(Roundabout.MOD_ID, "bad_company_tank_missel"),
-                    EntityType.Builder.<BadCompanyTankMisselEntity>of(BadCompanyTankMisselEntity::new, MobCategory.MISC).
+                    EntityType.Builder.<BCMissileEntity>of(BCMissileEntity::new, MobCategory.MISC).
                             sized(0.5f, 0.5f).clientTrackingRange(10).build(Roundabout.MOD_ID+":bad_company_tank_missel")
             );
 
@@ -1723,6 +1752,9 @@ public class FabricEntities {
                 ModEntities.WHITESNAKE = WHITESNAKE;
                 ModEntities.HALLUCINATORY_ACID_PROJECTILE = HALLUCINATORY_ACID_PROJECTILE;
                 ModEntities.D4C = D4C;
+                ModEntities.D4C_OLD = D4C_OLD;
+                ModEntities.D4C_OLDER = D4C_OLDER;
+                ModEntities.D4C_ULTIMATE = D4C_ULTIMATE;
                 ModEntities.KING_CRIMSON_REAPER = KING_CRIMSON_REAPER;
                 ModEntities.THE_WORLD_ULTIMATE = THE_WORLD_ULTIMATE;
                 ModEntities.TERRIER_DOG = TERRIER_DOG;
@@ -1767,6 +1799,7 @@ public class FabricEntities {
                 ModEntities.PLANET_WAVES_COSMIC = PLANET_WAVES_COSMIC;
                 ModEntities.PLANET_WAVES_COCONUT = PLANET_WAVES_COCONUT;
                 ModEntities.PLANET_WAVES_EXILED = PLANET_WAVES_EXILED;
+                ModEntities.TWO_HUNDRED_BALLOONS = TWO_HUNDRED_BALLOONS;
                 ModEntities.MANHATTAN_TRANSFER = MANHATTAN_TRANSFER;
                 ModEntities.POLLINATION_TRANSFER = POLLINATION_TRANSFER;
                 ModEntities.BLAZE_TRANSFER = BLAZE_TRANSFER;
@@ -2029,6 +2062,9 @@ public class FabricEntities {
         FabricDefaultAttributeRegistry.register(KING_CRIMSON, StandEntity.createStandAttributes());
         FabricDefaultAttributeRegistry.register(WHITESNAKE, StandEntity.createStandAttributes());
         FabricDefaultAttributeRegistry.register(D4C, StandEntity.createStandAttributes());
+        FabricDefaultAttributeRegistry.register(D4C_OLD, StandEntity.createStandAttributes());
+        FabricDefaultAttributeRegistry.register(D4C_OLDER, StandEntity.createStandAttributes());
+        FabricDefaultAttributeRegistry.register(D4C_ULTIMATE, StandEntity.createStandAttributes());
         FabricDefaultAttributeRegistry.register(KING_CRIMSON_REAPER, StandEntity.createStandAttributes());
 
                 FabricDefaultAttributeRegistry.register(THE_WORLD_ULTIMATE, StandEntity.createStandAttributes());
@@ -2072,6 +2108,7 @@ public class FabricEntities {
                 FabricDefaultAttributeRegistry.register(PLANET_WAVES_COSMIC, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(PLANET_WAVES_COCONUT, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(PLANET_WAVES_EXILED, StandEntity.createStandAttributes());
+                FabricDefaultAttributeRegistry.register(TWO_HUNDRED_BALLOONS, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(MANHATTAN_TRANSFER, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(POLLINATION_TRANSFER, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(BLAZE_TRANSFER, StandEntity.createStandAttributes());

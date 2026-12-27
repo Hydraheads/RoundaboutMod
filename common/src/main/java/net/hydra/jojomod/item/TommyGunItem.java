@@ -27,7 +27,7 @@ public class TommyGunItem extends FirearmItem implements Vanishable {
     public Item getAmmoItem() { return ModItems.TOMMY_AMMO; }
 
     @Override
-    public int getReloadCooldown(Player player) {
+    public int getReloadCooldown(LivingEntity player) {
         return 70;
     }
 

@@ -1,10 +1,13 @@
 package net.hydra.jojomod.mixin.piloting;
 
+import net.hydra.jojomod.access.IPowersPlayer;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -21,7 +24,10 @@ public class PilotingGameRenderer {
         if (player != null) {
             StandUser sus = ((StandUser) player);
             StandPowers powers = sus.roundabout$getStandPowers();
-            if (powers.isPiloting()) {
+            if (powers.isPiloting()
+                    || (player instanceof Player pl
+                    && ((IPowersPlayer) pl).rdbt$getPowers() instanceof SpinGeneralPowers spin
+                    && spin.isPilotingBall())) {
                 cir.setReturnValue(false);
             }
         }

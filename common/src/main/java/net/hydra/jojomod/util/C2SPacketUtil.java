@@ -80,6 +80,12 @@ public class C2SPacketUtil {
                 taskNo
         );
     }
+    public static void d4cTaskDefine2(byte taskNo){
+        ModMessageEvents.sendToServer(
+                ClientToServerPackets.StandPowerPackets.MESSAGES.D4CTaskDefine2.value,
+                taskNo
+        );
+    }
 
     public static void tryTripleIntPacket(byte packet, int in1, int in2, int in3){
         ModMessageEvents.sendToServer(
@@ -412,6 +418,19 @@ public class C2SPacketUtil {
         }
         ModMessageEvents.sendToServer(
                 ClientToServerPackets.StandPowerPackets.MESSAGES.GunShot.value
+        );
+    }
+
+    public static void gunShotBalloon(){
+        Player player = Minecraft.getInstance().player;
+        if(player == null || player.getAttackStrengthScale(1) < 1F || (player.level().isClientSide && ClientUtil.hasAttributeSwapped(Minecraft.getInstance())) ) {
+            return;
+        }
+        if (isBlocking(player) || ((StandUser)player).roundabout$isGuarding()){
+            return;
+        }
+        ModMessageEvents.sendToServer(
+                ClientToServerPackets.StandPowerPackets.MESSAGES.GunShotBalloon.value
         );
     }
 

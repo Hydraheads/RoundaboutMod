@@ -1,5 +1,6 @@
 package net.hydra.jojomod.stand.powers;
 
+import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.hud.SexBulletsHudManager;
 import net.hydra.jojomod.client.hud.StandHudRender;
@@ -7,6 +8,7 @@ import net.hydra.jojomod.entity.corpses.FallenMob;
 import net.hydra.jojomod.entity.projectile.RoadRollerEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.index.PowerIndex;
+import net.hydra.jojomod.event.powers.CooldownInstance;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
@@ -17,10 +19,13 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
@@ -32,12 +37,7 @@ public class PowersSexPistols extends NewDashPreset {
     static final byte
             CLIENT_SYNC_REMOVE_TARGET = 100,
             CLIENT_SYNC_ADD_TARGET = 101;
-    public void addTargetEntity(LivingEntity LE){
-        sexPistolsTarget = LE;
-    }
-    public void removeTargetEntities() {
-        sexPistolsTarget = null;
-    }
+
     public LivingEntity sexPistolsTarget = null;
 
 
@@ -60,17 +60,71 @@ public class PowersSexPistols extends NewDashPreset {
     public void onStandSummon(boolean desummon) {
         super.onStandSummon(desummon);
 
-        if (desummon) {
-            bullets.clear();
-        }else {
-            initCharacters();
+        if (desummon) { bullets.clear(); }
+        else { initCharacters(); }
+    }
+
+    // cooldown system borrowed from tusk
+
+    private static final int BULLET_COOLDOWN = 120;
+
+    public ArrayList<CooldownInstance> bulletCooldowns = new ArrayList<>();
+    public int getUsedBullets() {return bulletCooldowns.size();}
+    public int getMaxActiveBullets() {return 6-getUsedBullets();}
+
+    private int[] convertCDToArray() {
+        int[] ret = new int[bulletCooldowns.size()];
+        for(int i=0;i<ret.length;i++) {
+            ret[i] = bulletCooldowns.get(i).time;
+        }
+        return ret;
+    }
+    private void convertArrayToCD(int[] array) {
+        ArrayList<CooldownInstance> ret = new ArrayList<>();
+        for(int i : array) {
+            ret.add(new CooldownInstance(i,BULLET_COOLDOWN));
+        }
+        this.bulletCooldowns = ret;
+    }
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+
+        tag.putIntArray("bulletCooldowns",this.convertCDToArray());
+        super.addAdditionalSaveData(tag);
+    }
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        if (tag.contains("bulletCooldowns")) {
+            this.convertArrayToCD(tag.getIntArray("bulletCooldowns"));
+        }
+
+        super.readAdditionalSaveData(tag);
+    }
+
+    public boolean hasBullet() {return getMaxActiveBullets() > 0;}
+
+    private void addBulletCooldown(int time) {
+        if (this.bulletCooldowns.size() < 6) {
+            this.bulletCooldowns.add(new CooldownInstance(time,time));
         }
     }
 
 
+    private void tickBullets() {
+        for (int i=0;i<this.bulletCooldowns.size();i++) {
+            CooldownInstance cd = this.bulletCooldowns.get(i);
+            if (cd.time <= 1) {
+                this.bulletCooldowns.remove(cd);
+            } else {
+                cd.time -= 1;
+            }
+        }
+    }
+
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
-        if (sexPistolsTarget == null){
+
+        if (getTarget() != null && sexPistolsTarget != getTarget() || sexPistolsTarget == null){
             setSkillIcon(context, x, y, 2, StandIcons.SEX_PISTOLS_TARGETING, PowerIndex.SKILL_2);
         }else {
             setSkillIcon(context, x, y, 2, StandIcons.SEX_PISTOLS_TARGET, PowerIndex.SKILL_2);
@@ -78,12 +132,20 @@ public class PowersSexPistols extends NewDashPreset {
 
         setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
     }
+
+    public boolean isAttackIneptVisually(byte activeP, int slot){
+        if (slot == 2 && sexPistolsTarget == null && getTarget() == null) {
+            return true;
+        }
+        return super.isAttackIneptVisually(activeP, slot);
+    }
+
     @Override
     public void powerActivate(PowerContext context) {
         switch (context)
         {
             case SKILL_2_NORMAL -> {
-                targetSelect();
+                selectTargetClient();
             }
             case SKILL_3_NORMAL-> {
                 dash();
@@ -92,26 +154,22 @@ public class PowersSexPistols extends NewDashPreset {
     }
 
 
+    public boolean tryPower(int move, boolean forced) {
+        if (move == CLIENT_SYNC_REMOVE_TARGET) { sexPistolsTarget = null; }
+
+        return super.tryPower(move, forced);
+    }
+
     @Override
     public boolean tryIntPower(int move, boolean forced, int chargeTime){
         if (move == CLIENT_SYNC_ADD_TARGET) {
             Entity target = self.level().getEntity(chargeTime);
             if (target instanceof LivingEntity LE) {
-                this.addTargetEntity(LE);
+                sexPistolsTarget = LE;
             }
-        }else if (move == CLIENT_SYNC_REMOVE_TARGET) {
-            this.removeTargetEntities();
         }
 
         return super.tryIntPower(move,forced,chargeTime);
-    }
-
-    public void targetSelect(){
-        if (sexPistolsTarget == null){
-            selectTargetClient();
-        }else{
-            unselectClient();
-        }
     }
 
 
@@ -121,14 +179,21 @@ public class PowersSexPistols extends NewDashPreset {
         Entity TE = getTarget();
         if (TE != null) {
             if(TE instanceof LivingEntity LE) {
-                this.addTargetEntity(LE);
-                int id = LE.getId();
-                tryIntPower(CLIENT_SYNC_ADD_TARGET, true, id);
-                tryIntPowerPacket(CLIENT_SYNC_ADD_TARGET, id);
-                if(this.isClient()) {
-                    this.self.playSound(ModSounds.SEX_PISTOLS_SELECT_EVENT, 1F, 0.8F);
+                if (LE.equals(sexPistolsTarget)) {
+                    unselectClient();
+                }else {
+                    sexPistolsTarget = LE;
+                    int id = LE.getId();
+                    tryIntPower(CLIENT_SYNC_ADD_TARGET, true, id);
+                    tryIntPowerPacket(CLIENT_SYNC_ADD_TARGET, id);
+                    if (this.isClient()) {
+                        //this.self.playSound(ModSounds.SEX_PISTOLS_SELECT_EVENT, 0.6F, 0.8F);
+                        this.self.playSound(ModSounds.JUSTICE_SELECT_ATTACK_EVENT, 0.6F, 0.8F);
+                    }
                 }
             }
+        }else {
+            unselectClient();
         }
     }
     private Entity getTarget() {
@@ -180,25 +245,69 @@ public class PowersSexPistols extends NewDashPreset {
             return 16776960;
     }
     public void unselectClient(){
-        Entity TE = sexPistolsTarget;
-        if (TE != null) {
-            if (TE instanceof LivingEntity LE) {
-                    this.removeTargetEntities();
-                    tryIntPower(CLIENT_SYNC_REMOVE_TARGET, true, LE.getId());
-                    tryIntPowerPacket(CLIENT_SYNC_REMOVE_TARGET, LE.getId());
-                    if(this.isClient()) {
-                        this.self.playSound(ModSounds.SEX_PISTOLS_DESELECT_EVENT, 1F, 0.8F);
-                    }
-            }
+        sexPistolsTarget = null;
+        tryPower(CLIENT_SYNC_REMOVE_TARGET, true);
+        tryPowerPacket(CLIENT_SYNC_REMOVE_TARGET);
+        if(this.isClient()) {
+            //this.self.playSound(ModSounds.SEX_PISTOLS_DESELECT_EVENT, 0.6F, 0.8F);
+            this.self.playSound(ModSounds.JUSTICE_SELECT_EVENT, 0.6F, 0.8F);
         }
+
+    }
+
+    // detection of a shot in the back of a entity
+    public static boolean hitFromTheBack(Entity livingEntity, Projectile projectile) {
+        /*float bodyYrot = livingEntity.getYRot() % 360;
+
+        Vec3 lookingDir = new Vec3(
+                Mth.sin(bodyYrot * ((float) Math.PI / 180)),
+                0,
+                -Mth.cos(bodyYrot * ((float) Math.PI / 180))
+        ).normalize().scale(-1); // took from purple strangle
+
+        Vec3 bulletPositioningUnhand = livingEntity.getPosition(1).subtract(projectile.getPosition(1));
+
+       //Vec3 bulletPositioningUnhand = projectile.getDeltaMovement();
+
+        Vec3 bulletPositioning = new Vec3(bulletPositioningUnhand.x, 0, bulletPositioningUnhand.y).normalize();
+
+        Roundabout.LOGGER.info("Back Stab check: " + (lookingDir.distanceTo(bulletPositioning)));
+
+        return (lookingDir.distanceTo(bulletPositioning) < 0.55);*/
+        // safety
+        if (livingEntity == null || projectile == null) { return false; }
+
+        Vec3 $$4 = projectile.getPosition(1);
+        Vec3 $$5 = livingEntity.getViewVector(1.0F);
+        Vec3 $$6 = $$4.vectorTo(livingEntity.position()).normalize();
+        $$6 = new Vec3(-$$6.x, 0.0F, -$$6.z);
+
+        return $$6.dot($$5) < (double) 0.0F;
+    }
+
+
+    // se bullet piloting system:
+    public int getSexBulletsCharged() {
+        return hasBullet() ? 1 : 0;
+    }
+    // called when a shot is made,
+    public void usedBullets() {
+        addBulletCooldown(BULLET_COOLDOWN);
+        saveDiscAndSync();
     }
 
     public void tickPower() {
         super.tickPower();
+        tickBullets();
+
+        if (sexPistolsTarget != null && (sexPistolsTarget.isRemoved() || sexPistolsTarget.isDeadOrDying())) {
+            sexPistolsTarget = null;
+        }
 
         if (bullets != null) {
             for (SexBulletCharacter bullet : bullets) { bullet.tick(); }
         }
+
     }
 
     /** "TAMAGOCHI" CODE DOWN BELLOW! please let only "tamagochi" code below here **/

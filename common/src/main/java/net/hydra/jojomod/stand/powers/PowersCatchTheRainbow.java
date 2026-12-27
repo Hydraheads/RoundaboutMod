@@ -32,6 +32,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -1147,6 +1148,14 @@ public class PowersCatchTheRainbow extends NewDashPreset {
     }
 
     //rain dodge
+    @Override
+    protected SimpleParticleType dodgeParticle() {
+        if (isInRain() && !this.self.onGround()) {
+            return ParticleTypes.SPLASH;
+        } else {
+            return super.dodgeParticle();
+        }
+    }
     private void rainDash(){
         Options options = Minecraft.getInstance().options;
 

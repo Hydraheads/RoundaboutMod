@@ -37,10 +37,28 @@ public class ClaimsCheck {
     }
 
     public static boolean canBreakBlock(
+             Entity ent, InteractionHand hand, ItemStack heldItem,
+            BlockPos pos, Direction direction
+    ) {
+        if (ent.level() instanceof ServerLevel SL) {
+            return canBreakBlock(SL, ent, hand, heldItem, pos, direction);
+        }
+
+        return true;
+    }
+
+    public static boolean canBreakBlock(
             @Nonnull ServerLevel level, Entity ent,
             BlockPos pos
     ) {
         return canBreakBlock(level, ent, null, ItemStack.EMPTY, pos, null);
+    }
+
+    public static boolean canBreakBlock(Entity ent,  BlockPos pos) {
+        if (ent.level() instanceof ServerLevel SL) {
+            return canBreakBlock(SL, ent, pos);
+        }
+        return true;
     }
 
     public static boolean canInteractBlock(
@@ -68,6 +86,14 @@ public class ClaimsCheck {
         return canInteractBlock(level, ent, null, ItemStack.EMPTY, pos, null);
     }
 
+    public static boolean canInteractBlock(Entity ent, BlockPos pos){
+        if (ent.level() instanceof ServerLevel SL) {
+            return canInteractBlock(SL, ent, pos);
+        }
+
+        return true;
+    }
+
     public static boolean canPlaceBlock(
             @Nonnull ServerLevel level, Entity ent, BlockPos pos, @Nullable BlockState state
     ) {
@@ -76,7 +102,18 @@ public class ClaimsCheck {
         }
 
         return true;
-        //return !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
+    }
+
+    public static boolean canPlaceBlock(Entity ent, BlockPos pos, @Nullable BlockState state){
+        if (ent.level() instanceof ServerLevel SL) {
+            return canPlaceBlock(SL, ent, pos, state);
+        }
+
+        return true;
+    }
+
+    public static boolean canPlaceBlock(Entity ent, BlockPos pos){
+        return canPlaceBlock(ent, pos, null);
     }
 
     /*
@@ -91,7 +128,7 @@ public class ClaimsCheck {
     public static boolean canAttackEntity(@Nonnull ServerLevel level, Entity attacker, Entity projectile, Entity target) {
         if (ModsAccess.isLoaded(MODS.OPAC)) {
             // Item and hand doesn't really matter for this.
-            return OPACServerAPI.canInteractWithEntity(level, attacker, projectile, target, null, ItemStack.EMPTY, true, true);
+            return OPACServerAPI.canInteractWithEntity(level, attacker, projectile, target, null, ItemStack.EMPTY, true, false);
         }
         return true;
         //return !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
@@ -109,7 +146,7 @@ public class ClaimsCheck {
 
         if (ModsAccess.isLoaded(MODS.OPAC)) {
             // Item and hand doesn't really matter for this.
-            return OPACServerAPI.canInteractWithEntity(level, attacker, projectile, target, hand, heldItem, false, true);
+            return OPACServerAPI.canInteractWithEntity(level, attacker, projectile, target, hand, heldItem, false, false);
         }
         return true;
         //return !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
@@ -119,6 +156,11 @@ public class ClaimsCheck {
             @Nonnull ServerLevel level, Entity attacker, Entity projectile, Entity target
     ){
         return canInteractEntity(level, attacker, projectile, target, null, ItemStack.EMPTY);
+    }
+    public static boolean canInteractEntity(
+            @Nonnull ServerLevel level, Entity attacker, Entity target
+    ){
+        return canInteractEntity(level, attacker, attacker, target, null, ItemStack.EMPTY);
     }
 
     public static boolean canPickUpItem(@Nonnull ServerLevel level, Entity ent, ItemEntity item) {

@@ -29,10 +29,8 @@ import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewPunchingStand;
-import net.hydra.jojomod.util.C2SPacketUtil;
-import net.hydra.jojomod.util.HeatUtil;
-import net.hydra.jojomod.util.MainUtil;
-import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.*;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -1748,6 +1746,10 @@ public class PowersMagiciansRed extends NewPunchingStand {
                 entity = null;
             }
 
+            if (entity != null && self.level() instanceof ServerLevel SL && !ClaimsCheck.canInteractEntity(SL, self, self, entity)) {
+                entity = null;
+            }
+
             if (entity != null) {
                 if (entity instanceof LivingEntity LE) {
                     if (!isClient()) {
@@ -2022,10 +2024,11 @@ public class PowersMagiciansRed extends NewPunchingStand {
             return true;
         }
 
-        boolean can = MainUtil.canPlaceOnClaim(p,new BlockHitResult(new Vec3(p.getX(),p.getY(),p.getZ()), Direction.UP,pos.relative(Direction.DOWN),false));
-        if(p.level().getBlockState(pos.relative(Direction.DOWN)).is(Blocks.BARRIER)){
+        boolean can = PermissionsUtil.canPlaceBlockStand(p, pos);
+        //boolean can = MainUtil.canPlaceOnClaim(p,new BlockHitResult(new Vec3(p.getX(),p.getY(),p.getZ()), Direction.UP,pos.relative(Direction.DOWN),false));
+        /*if(p.level().getBlockState(pos.relative(Direction.DOWN)).is(Blocks.BARRIER)){
             p.level().removeBlock(pos.relative(Direction.DOWN),false);
-        }
+        }*/
         return can;
     }
     public void updateCrossfireSpecial(){

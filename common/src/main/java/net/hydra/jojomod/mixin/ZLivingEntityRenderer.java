@@ -33,6 +33,7 @@ import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.stand.powers.*;
+import net.hydra.jojomod.util.InflationUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
@@ -414,6 +415,8 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
         } else if (entity instanceof JosukePartEightNPC jp && jp.isSleeping()){
             matrices.translate(0,-0.4,0);
         }
+        float additionalInflate = 0;
+
         if (((StandUser)entity).roundabout$getExplosionInflation() > 4) {
 
             float value = ((((StandUser)entity).roundabout$getExplosionInflation() - 4) /14.0f);
@@ -421,7 +424,26 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
             float tween = 0.14f * (value * value * value);
 
             matrices.scale(1.0f + tween, 1.0f + tween, 1.0f + tween);
+            additionalInflate += tween;
+        }
 
+        //Balloon Rendering
+        if(((StandUser) entity).roundabout$getBalloonLerp() > 0 || ((StandUser) entity).roundabout$getBalloonLevel() > 0) {
+            float value = ((((StandUser) entity).roundabout$getBalloonLevel()) / 100.0f);
+            float toLerp = ((((StandUser) entity).roundabout$getBalloonLerp()));
+            if (toLerp < value) {
+                ((StandUser) entity).roundabout$setBalloonLerp( Math.min(toLerp + 0.02f, value));
+            } else if (toLerp > value) {
+                ((StandUser) entity).roundabout$setBalloonLerp(toLerp - 0.02f);
+                ((StandUser) entity).roundabout$setBalloonLerp(Math.max(toLerp - 0.02f, value));
+            }
+
+            float lerpFinal = ((StandUser) entity).roundabout$getBalloonLerp();
+
+            float tween = 0.14f * (lerpFinal * lerpFinal * lerpFinal);
+            additionalInflate += Math.max(0, tween);
+
+            matrices.scale(1.05f + (additionalInflate * 2.05f), 1.0f + (additionalInflate * 1.05f), 1.0f + additionalInflate * 1.35f);
         }
     }
 

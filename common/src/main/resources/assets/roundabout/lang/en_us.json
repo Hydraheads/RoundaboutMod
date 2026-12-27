@@ -159,7 +159,16 @@
   "item.roundabout.wrecking_ball": "Wrecking Ball",
 
   "item.roundabout.corpse_part": "Corpse Part",
+  "item.roundabout.heart.desc": "Heart",
+  "item.roundabout.left_arm.desc": "Left Arm",
+  "item.roundabout.right_arm.desc": "Right Arm",
   "item.roundabout.right_eye.desc": "Right Eye",
+  "item.roundabout.left_eye.desc": "Left Eye",
+  "item.roundabout.legs.desc": "Legs",
+  "item.roundabout.torso.desc": "Torso",
+  "item.roundabout.spine.desc": "Spine",
+  "item.roundabout.ears.desc": "Ears",
+  "item.roundabout.head.desc": "Head",
 
   "item.roundabout.zombie_horse_thread": "Zombie Horse's Thread",
   "item.roundabout.zombie_horse_mural_item": "Zombie Horse Mural",
@@ -264,6 +273,9 @@
   "item.roundabout.max_planet_waves_disc": "Stand Disc+",
   "item.roundabout.planet_waves_disc.desc": "Planet Waves",
   "item.roundabout.max_planet_waves_disc.desc": "Planet Waves",
+  "item.roundabout.two_hundred_balloons_disc": "Stand Disc",
+  "item.roundabout.max_two_hundred_balloons_disc": "Stand Disc+",
+  "item.roundabout.two_hundred_balloons_disc.desc": "200 Balloons",
   "item.roundabout.soft_and_wet_disc.desc": "Soft And Wet",
   "item.roundabout.killer_queen_disc.desc": "Killer Queen",
   "item.roundabout.magicians_red_disc.desc": "Magician's Red",
@@ -762,6 +774,10 @@
   "entity.roundabout.killer_queen": "Killer Queen",
   "entity.roundabout.walking_heart": "Walking Heart",
   "entity.roundabout.diver_down": "Diver Down",
+  "entity.roundabout.d4c": "D4C",
+  "entity.roundabout.d4c_old": "D4C",
+  "entity.roundabout.d4c_older": "D4C",
+  "entity.roundabout.d4c_ultimate": "D4C Ultimate",
   "entity.roundabout.gold_experience": "Gold Experience",
   "entity.roundabout.gold_experience_beta": "Gold Experience",
   "entity.roundabout.gold_experience_requiem": "Gold Experience Requiem",
@@ -777,6 +793,7 @@
   "entity.roundabout.planet_waves_coconut": "Coconut Waves",
   "entity.roundabout.planet_waves_exiled": "Exiled Wave",
   "entity.roundabout.purple_haze": "Purple Haze",
+  "entity.roundabout.two_hundred_balloons": "200 Balloons",
   "entity.roundabout.manhattan_transfer": "Manhattan Transfer",
   "entity.roundabout.pollination_transfer": "Pollination Transfer",
   "entity.roundabout.blaze_transfer": "Blaze Transfer",
@@ -2199,8 +2216,12 @@
   "instruction.roundabout.shooting_barrage": "Trigger Barrage While In Shooting Mode",
   "instruction.roundabout.forward_barrage": "Press Skill %1$s While Barraging",
   "instruction.roundabout.press_skill": "Press Skill %1$s",
+  "instruction.roundabout.press_skill_select": "Press Skill %1$s (Selection Mode)",
+  "instruction.roundabout.press_skill_between": "Press Skill %1$s (Between)",
   "instruction.roundabout.press_skill_crouch": "Press Skill %1$s While Crouching",
+  "instruction.roundabout.press_skill_crouch_between": "Press Skill %1$s While Crouching (Between)",
   "instruction.roundabout.press_skill_block": "Hold Interact, Press Skill %1$s",
+  "instruction.roundabout.press_skill_block_between": "Hold Interact, Press Skill %1$s (Between)",
   "instruction.roundabout.press_skill_falling": "While Falling, Press Skill %1$s",
   "instruction.roundabout.press_skill_near_mob": "Press Skill %1$s Near Mob",
   "instruction.roundabout.press_skill_rebound": "Press Skill %1$s During Leap",
@@ -2243,7 +2264,7 @@
   "ability.roundabout.deflection.desc": "Enter a temporary state of deflecting most incoming projectiles.",
 
   "ability.roundabout.ripper_eyes": "Space Ripper Stingy Eyes",
-  "ability.roundabout.ripper_eyes.desc": "Charges up a continuous beam that does massive damage and bleed, traveling through even blocks. Can be interrupted. If you press it again, you can fire it off early as a weaker projectile.",
+  "ability.roundabout.ripper_eyes.desc": "Charges up a continuous beam that does massive damage and bleed, even traveling through blocks. Can be interrupted. If you press it again, you can fire it off early as a weaker projectile.",
 
   "instruction.roundabout.passive_manhattan": "Enter Control Mode or Activate Wind Vision",
 
@@ -2381,6 +2402,8 @@
   "ability.roundabout.final_punch.desc": "Hold and release to throw a super powerful punch! The longer you hold it down, the stronger it is.",
   "ability.roundabout.final_kick": "Final Kick",
   "ability.roundabout.final_kick.desc": "Hold and release to throw a super powerful kick! The longer you hold it down, the stronger it is.",
+  "ability.roundabout.cross_punch": "Cross Punch",
+  "ability.roundabout.cross_punch.desc": "Hold and release to throw a super powerful double punch! The longer you hold it down, the stronger it is. Starting at the halfway mark, the knockback is greatly increased.",
 
   "ability.roundabout.assault": "Assault",
   "ability.roundabout.assault.desc": "The World floats forwards in front of you, attacking whatever it touches and inflicting bleed! Pressing grab while this moves is active allows it to pick up blocks instead. For the attack, it becomes more powerful the longer it charges, so spinning it around like a flail lets it reach maximum power.",
@@ -2442,6 +2465,56 @@
 
   "ability.roundabout.hologram": "Hologram",
   "ability.roundabout.hologram.desc": "Epitaph is like a projector. Instead of using it on your hands, hair, etc, you use it to show a glimpse of the future to those around you. This hologram appears to every player as themselves. Mobs will attack it like a decoy if it is closer to them than you. As a result, you can manipulate their positions with time skip.",
+
+
+  "ability.roundabout.between_spaces": "Between Spaces",
+  "ability.roundabout.between_spaces.desc": "If you stand between two blocks, you are in between 2 objects and can use most of your abilities. Alternatively, you can substitute between spaces with a banner, but the banner has a cooldown.",
+
+  "ability.roundabout.world_merging": "World Merging",
+  "ability.roundabout.world_merging.desc": "Causes neighboring worlds to exist within the same space. As a result, you are instantly sent to a neighboring world through a portal which others can follow you through. In this world, you will find copies of yourself, mobs, and even occasional treasure chests. They may contain some loot or an ammo restock. If a mob from the original world meets with their counterpart, they will be pulled together and obliterated. As a result of worlds merging together, some particles and sounds may leak through.",
+
+  "ability.roundabout.entity_merge": "Entity Merge",
+  "ability.roundabout.entity_merge.desc": "While in a neighboring world, fuses the entity you are looking at back into the base world. Thus, you can introduce parallel copies of existing mobs. There is a chance they may run into their base world counterparts and be obliterated. However, if used carefully, this can be used to get new animals and villagers.",
+
+  "ability.roundabout.block_merge": "Block Merge",
+  "ability.roundabout.block_merge.desc": "Samples a block from the neighboring world you are in. Pressing the key again while in the base world releases the parallel block, and it flies over to its original position as a deadly projectile until the two blocks meet and explode.",
+
+  "ability.roundabout.parallel_grab": "Dimension Kidnap",
+  "ability.roundabout.parallel_grab.desc": "A variation of world merging. By aiming at a mob or player, you can kidnap them into a neighboring world. Eventually, they will be ejected back to the base world. However, kidnapped players may meet with their counterpart within that world obliterating them. If used on your parallel selves, sends them back home peacefully.",
+
+
+  "ability.roundabout.dimension_hop": "World Travel (Not Made Yet)",
+  "ability.roundabout.dimension_hop.desc": "Allows you to visit a parallel world. These worlds are smaller in size and have random seeds. The portal to these worlds can be placed in your base for a little personal pocket dimension.",
+
+  "ability.roundabout.between_vision": "Between Vision",
+  "ability.roundabout.between_vision.desc": "Lets you see in between spaces so that you can run up to them to perform your abilities.",
+
+  "ability.roundabout.clone_summon": "Parallel Ally",
+  "ability.roundabout.clone_summon.desc": "D4C retrieves a parallel version of yourself in the blink of an eye. Your parallel selves are an exception to the obliteration rule. They will carry the weapon you hold when you bring them in, and are capable of fighting with a few weapons like bows/crossbows/firearms. They fight alongside you.",
+
+  "ability.roundabout.body_swap": "Body Swap",
+  "ability.roundabout.body_swap.desc": "Switches your body out for a new one from another world. Your health and status are fully restored. However, you are weakened and temporarily lose max health. While D4C is passing along your memories, you briefly cannot act and must rely on your parallel alies to fight.",
+
+  "ability.roundabout.ally_swap": "Ally Body Swap",
+  "ability.roundabout.ally_swap.desc": "While guarding, a parallel ally is highlighted. This ability transmits d4c, switching consciousness with that ally. You take control of them. While ally swapping lets you travel a good distance towards or away from the action, it does not fully restore your health, and the same penalties apply as body swapping.",
+
+  "ability.roundabout.chop": "Chop",
+  "ability.roundabout.chop.desc": "After a brief windup, uses a close-ranged chop attack that inflicts bleed. This is a good gap-filling ability to finish off mobs.",
+
+  "ability.roundabout.melt_dodge": "Menger Dodge",
+  "ability.roundabout.melt_dodge.desc": "Your body melts into menger particles allowing many types of projectiles to pass through you during the held duration.",
+
+  "ability.roundabout.selection_mode": "Selection Mode",
+  "ability.roundabout.selection_mode.desc": "Switches to ally selection. Attacking now selects mobs or highlights areas. Your moveset shifts into task management.",
+
+  "ability.roundabout.clone_command": "Command Allies",
+  "ability.roundabout.clone_command.desc": "Opens a menu that makes all selected allies do the selected tasks. There are many tasks, and the menu explains them all. Note that you can't make allies do certain tasks like mining or farming without also selecting an area for them to work in.",
+
+  "ability.roundabout.block_selection": "Block/Ally Selection",
+  "ability.roundabout.block_selection.desc": "Changes the highlight mode from block area to ally. If you want to make allies mine out an area, for instance, you must select both the allies you want to go mining and the area you want them to mine in.",
+
+  "ability.roundabout.select_all": "Select/Deselect All",
+  "ability.roundabout.select_all.desc": "Makes you select or deselect all nearby allies so you don't have to manually select them individually.",
 
 
   "ability.roundabout.fog_clones": "Illusion Clones",
@@ -2734,7 +2807,7 @@
   "ability.roundabout.tusk_charge_4": "Charge",
   "ability.roundabout.tusk_charge_4.desc": "Shoot a slow-firing nail that contains Tusk Act 4. On contact, Act 4 pops out to punch the target.",
   "ability.roundabout.tusk_change_modes": "Change Modes",
-  "ability.roundabout.tusk_change_modes.desc": "Swap between Melee and Ranged modes. Your right click is unaffected by the stand.",
+  "ability.roundabout.tusk_change_modes.desc": "Swap between Melee and Ranged modes. Sneaking inverts your current mode. Your right click is unaffected by the stand.",
   "ability.roundabout.tusk_act_change": "Act Change",
   "ability.roundabout.tusk_act_change.desc": "Swap between acts.",
   "ability.roundabout.tusk_destruction": "Block Destruction",
@@ -2846,6 +2919,29 @@
   "ability.roundabout.eye_manipulation.locked": "???",
   "ability.roundabout.eye_manipulation.locked.desc": "As you practice your newfound body manipulation skills, you wonder what would happen if you manipulate your eye fluids. (powers moveset)",
 
+  "ability.roundabout.hallowed_passive": "Ordained",
+  "ability.roundabout.hallowed_passive.desc": "Various Corpse Parts grant various abilities. It is your duty to seek them and out collect the entire set. You can click on an ability icon to extract the Corpse Part",
+  "ability.roundabout.hallowed_heart": "Heart",
+  "ability.roundabout.hallowed_heart.desc": "Wither and poison now only last for half the time. You also start healing slowly if you haven’t taken damage for 20 seconds.",
+  "ability.roundabout.hallowed_left_arm": "Left Arm",
+  "ability.roundabout.hallowed_left_arm.desc": "Increases your mining speed. Stacks with the right arm.",
+  "ability.roundabout.hallowed_right_arm": "Right Arm",
+  "ability.roundabout.hallowed_right_arm.desc": "Increases your mining speed. Stacks with the left arm.",
+  "ability.roundabout.hallowed_right_eye": "Right Eye / Scan",
+  "ability.roundabout.hallowed_right_eye.desc": "Gives you scan. It highlights entities for you, and shows you their health and hunger. With the left eye, it's range is increased and you now start seeing weak points.",
+  "ability.roundabout.hallowed_left_eye": "Left Eye / Scan",
+  "ability.roundabout.hallowed_left_eye.desc": "Gives you scan. It highlights entities for you, and shows you their health and hunger. With the right eye, it's range is increased and you now start seeing weak points.",
+  "ability.roundabout.hallowed_legs": "Legs / Dash",
+  "ability.roundabout.hallowed_legs.desc": "A quick burst of speed, useful for dodging. If you time it with a jump, it travels further, but takes longer to recharge. You also gain fall damage resistance.",
+  "ability.roundabout.hallowed_torso": "Torso",
+  "ability.roundabout.hallowed_torso.desc": "You have blast damage resistance.",
+  "ability.roundabout.hallowed_spine": "Spine / Teleportation Safety",
+  "ability.roundabout.hallowed_spine.desc": "When dying to lava or the void, this corpse part's power will activate and teleport you to a safe location.",
+  "ability.roundabout.hallowed_ears": "Ears / Saint's Touch",
+  "ability.roundabout.hallowed_ears.desc": "After a brief windup, you grant regen to another entity.",
+  "ability.roundabout.hallowed_head": "Head / Saint's Touch",
+  "ability.roundabout.hallowed_head.desc": "After a brief windup, you grant regen to another entity. This version purifies zombie villagers, vampirized and zombified mobs, and pops flesh buds.",
+
 
   "ability.roundabout.gd_punch_left": "Main Arm Launch",
   "ability.roundabout.gd_punch_left.desc": "Separate your main hand from your body, throwing it out to attack or mine with the item in your main hand! Use again to control its movement.",
@@ -2919,6 +3015,12 @@
   "ability.roundabout.mining":"Stand Mining",
   "ability.roundabout.mining.desc":"Your stand has the capability to mine when holding attack. It is fast and clears out blocks. While sneaking, it does not destroy ore.",
 
+
+  "ability.roundabout.minionsKeepArmor":"Minions Keep Armor",
+  "ability.roundabout.minionsKeepArmor.desc":"Off by default so your minions aren't unstoppable when you have enchanted netherite gear.",
+
+  "ability.roundabout.minion_follow":"Snap Order",
+  "ability.roundabout.minion_follow.desc":"Alternates your hovered over minion between following and wandering, in case you want to go somewhere alone or your minion stops following you.",
 
   "ability.roundabout.meteor_shower":"Meteor Shower",
   "ability.roundabout.meteor_shower.desc":"Draws meteors from the sky towards you. They are small and cause no terrain damage but pass through blocks and hit anything in between. They inflict bleed and good damage. If shifting they will go towards your feet.",
@@ -3208,6 +3310,7 @@
   "ability.roundabout.locked": "???",
   "ability.roundabout.locked.ctrl": "Locked",
   "ability.roundabout.locked.desc": "Unlock at Development Stage %1$s",
+  "ability.roundabout.hallowed_locked.desc": "Unlock by obtaining the %s",
 
   "leveling.roundabout.fate_development_point": "1 Point!",
   "leveling.roundabout.fate_development_points": "%s Points!",
@@ -3523,6 +3626,9 @@
   "skins.roundabout.d4c.portal": "Portal",
   "skins.roundabout.d4c.dripstone": "Dripstone",
   "skins.roundabout.d4c.freezing": "Deep Freeze",
+  "skins.roundabout.d4c.old": "Aged",
+  "skins.roundabout.d4c.older": "Aged II",
+  "skins.roundabout.d4c.ultimate": "Ultimate",
 
   "skins.roundabout.walking_heart.base": "Manga",
   "skins.roundabout.walking_heart.model": "Model",
@@ -3795,6 +3901,12 @@
   "skins.roundabout.catch_the_rainbow.umvuthi_off": "Sun Bird",
   "skins.roundabout.catch_the_rainbow.knight": "Knight",
 
+  "skins.roundabout.two_hundred_balloons.manga": "Part 9",
+  "skins.roundabout.two_hundred_balloons.white": "White",
+  "skins.roundabout.two_hundred_balloons.cherry": "Cherry",
+  "skins.roundabout.two_hundred_balloons.tomato": "Tomato",
+  "skins.roundabout.two_hundred_balloons.noon": "Orange",
+
   "skins.roundabout.manhattan_transfer.manhattan_part_6": "Part 6",
   "skins.roundabout.manhattan_transfer.manhattan_manga_part_6": "Manga",
   "skins.roundabout.manhattan_transfer.manhattan_aerosmith": "Aerosmith",
@@ -3981,8 +4093,10 @@
   "stand.bad_company.not_enought_space.soldier": "You don't have enough soldiers left for that troop!",
   "stand.bad_company.total_troops.soldier": "%1$s/%2$s active Soldiers.",
   "stand.bad_company.total_troops.tank": "%1$s/%2$s active Tanks.",
+  "stand.bad_company.total_troops.plane": "%1$s/%2$s active Helicopters.",
   "stand.bad_company.soldier_limit": "You already have released all your Soldiers!",
   "stand.bad_company.tank_limit": "You already have released all your Tanks!",
+  "stand.bad_company.plane_limit": "You already have released all your Helicopters!",
   "stand.bad_company.troop_limit": "You have reached army maximum size!",
   "text.roundabout.bc_troop_select_0": "Infantrymen",
   "text.roundabout.bc_troop_select_1": "Helicopter",
@@ -4448,6 +4562,9 @@
 
   "config.roundabout.cloneLimit.name": "Clone Limit",
   "config.roundabout.cloneLimit.desc": "How many of your parallel selves can exist in a space before leaving home.",
+
+  "config.roundabout.d4cSelectionSize.name": "Box Selection Size",
+  "config.roundabout.d4cSelectionSize.desc": "How many blocks in every direction away can a selection for orders be?",
 
 
   "config.roundabout.chanceForFatClone.name": "Fat Chance",
@@ -5207,8 +5324,8 @@
   "config.roundabout.playerTrackingRange.desc": "The range that King Nothing can detect and track players in. Setting this value to -1 can allow King Nothing to track players from any range.",
   "config.roundabout.blockTrackingRangev2.name": "Block Tracking Range",
   "config.roundabout.blockTrackingRangev2.desc": "The range that King Nothing can detect and track blocks in. Higher values WILL cause lag.",
-  "config.roundabout.xRayRangeReductionPercentv3.name": "X-Ray Mode Range Percentage",
-  "config.roundabout.xRayRangeReductionPercentv3.desc": "The percent of your normal tracking range you will have while using X-Ray mode.",
+  "config.roundabout.xRayRangeReductionPercentv4.name": "X-Ray Mode Range Percentage",
+  "config.roundabout.xRayRangeReductionPercentv4.desc": "The percent of your normal tracking range you will have while using X-Ray mode.",
   "config.roundabout.trackingConfigFastToggle.name": "Tracking Config Fast Toggle",
   "config.roundabout.trackingConfigFastToggle.desc": "When enabled, exiting Tracking Config while hovering a button will toggle it.",
 
@@ -6111,6 +6228,10 @@
   "config.roundabout.drownSpeedModifier.desc": "When drowning, instead of taking damage, vampiric players are slowed down using this multiplier. Lower = slower.",
   "config.roundabout.sunDamagePercentPerDamageTick.name": "Sun Damage Per Dose",
   "config.roundabout.sunDamagePercentPerDamageTick.desc": "How much of your health is drained, percentage wise of max health, per hit under the sun as a vampiric player? If you set this to 0, you will be fully immune to sunlight. Be warned that removing this drawback just makes vampires objectively better, and not vampires.",
+  "config.roundabout.sunDamageSpeedMult.name": "Sun Slowdown Mult",
+  "config.roundabout.sunDamageSpeedMult.desc": "The multiplier of the sun slowing you down.",
+
+
   "config.roundabout.vampireUsesInternalSaturation.name": "Internal Saturation",
   "config.roundabout.vampireUsesInternalSaturation.desc": "Set to false to make forge appleskin render golden meat sticks over blood bar.",
 

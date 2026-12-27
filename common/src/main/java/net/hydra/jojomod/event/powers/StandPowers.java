@@ -34,6 +34,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
@@ -416,7 +417,8 @@ public class StandPowers extends AbilityScapeBasis {
     /**When you deal damage, intercept or run code based off of it, or potentially cancel it*/
     public boolean interceptDamageDealtEvent(DamageSource $$0, float $$1, LivingEntity target){
         return false;
-    }    public boolean interceptDamageDealtEventTrue(DamageSource $$0, float $$1, LivingEntity target){
+    }
+    public boolean interceptDamageDealtEventTrue(DamageSource $$0, float $$1, LivingEntity target){
         return false;
     }
     /**Same as above but happens later in the damage code after a hit is already confirmed*/
@@ -683,8 +685,15 @@ public class StandPowers extends AbilityScapeBasis {
 
 
     /// helper function for drawing locked skill icons, use it or not idc
-    public void LockedOrNot(GuiGraphics context,int x, int y,int slot, ResourceLocation icon, byte cooldown, int level) {
+    public void setSkillIcon(GuiGraphics context, int x, int y, int slot, ResourceLocation icon, byte cooldown, int level) {
         setSkillIcon(context, x, y, slot, canExecuteMoveWithLevel(level) ? icon : StandIcons.LOCKED, cooldown,!canExecuteMoveWithLevel(level));
+    }
+    /// helper function for drawing skill icons with charge amounts like the d4c clone summoning
+    public void setSkillIcon(GuiGraphics context, int x, int y, int slot, ResourceLocation icon, byte cooldown, int level, int chargePoints,
+                             int maxChargePoints) {
+        setSkillIconFinal(context, x, y, slot, canExecuteMoveWithLevel(level) ? icon : StandIcons.LOCKED, cooldown,!canExecuteMoveWithLevel(level),
+                chargePoints,maxChargePoints);
+
     }
 
 
