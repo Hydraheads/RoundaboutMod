@@ -266,6 +266,7 @@ public abstract class FirearmItem extends Item {
 
             LivingEntity shotSource = shooter;
             RoundaboutBulletEntity bullet = new RoundaboutBulletEntity(level, shotSource);
+            bullet.setBallooned(balloon);
 
             // for whitesnake
             if (canWhitesnakeUse() && (shooter instanceof Player pl && WhitesnakeControlInventory.isActive(pl))
@@ -288,7 +289,6 @@ public abstract class FirearmItem extends Item {
                     }
                 }
             }
-            bullet.setBallooned(balloon);
             level.addFreshEntity(bullet);
             if (shooter instanceof Player pl) {
                 applyRecoil(pl);
