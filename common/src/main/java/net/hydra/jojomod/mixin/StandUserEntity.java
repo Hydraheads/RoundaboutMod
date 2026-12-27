@@ -1766,7 +1766,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
         if(this.roundabout$getGrabberSabbath() != 0){
             Entity ent = this.level().getEntity(roundabout$getGrabberSabbath());
             if(!MainUtil.isBossMob(rdbt$this()) && rdbt$this() instanceof Mob mob){
-                if(!(mob instanceof AbstractHorse || mob instanceof Camel || mob instanceof Pig || mob instanceof Strider)){
+                if(!level().isClientSide()){
                     ((StandUser)mob).roundabout$setDazed((byte) 13);
                 }
                 setDeltaMovement(0,mob.getDeltaMovement().y-0.2F,0);

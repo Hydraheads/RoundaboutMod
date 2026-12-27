@@ -428,8 +428,10 @@ public class Powers200Balloons extends NewDashPreset {
                 setPlayerPos2(PlayerPosIndex.CLUTCH_DASH_BALLOONS);
             }
 
-            ((StandUser)grabbedVictim).roundabout$setRestrainedTicks(10);
-            setDazedTrue(grabbedVictim, (byte)10);
+            if(!self.level().isClientSide) {
+                ((StandUser) grabbedVictim).roundabout$setRestrainedTicks(10);
+                setDazedTrue(grabbedVictim, (byte) 10);
+            }
             grabbedVictim.setDeltaMovement(0, grabbedVictim.getDeltaMovement().y, 0);
             if(chokeTicks % 20 == 0){
                 InflationUtil.addBalloon(grabbedVictim, 11);
