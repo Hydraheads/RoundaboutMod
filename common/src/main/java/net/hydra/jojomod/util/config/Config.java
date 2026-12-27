@@ -1337,7 +1337,7 @@ public class Config implements Cloneable {
         public Integer cloneLimit;
         @IntOption(group = "inherit", value = 30, min = 0, max = 72000)
         public Integer d4cSelectionSize;
-        @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 75, min = 0, max = 72000)
         public Integer maxCommandPoints;
         @IntOption(group = "inherit", value = 25, min = 0, max = 72000)
         public Integer summonCost;
