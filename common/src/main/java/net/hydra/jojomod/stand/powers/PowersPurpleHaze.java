@@ -1340,7 +1340,7 @@ public class PowersPurpleHaze extends NewPunchingStand {
             if (data == 0) {
                 podRegenClient = -1;
             }else {
-                podRegenClient = 0;
+                podRegenClient = data - 1;
             }
         }else {
             super.updatePowerInt(activePower, data);
@@ -2350,6 +2350,12 @@ public class PowersPurpleHaze extends NewPunchingStand {
                     lastPodSyncDimension = currentDimension;
 
                     S2CPacketUtil.syncPurpleHazePods(sp, (byte) getPods());
+
+                    S2CPacketUtil.sendIntPowerDataPacket(
+                            sp,
+                            PowerIndex.POWER_4_BONUS,
+                            wasRecharging ? podRechargeTicks + 1 : 0
+                    );
                 }
             }
         }
