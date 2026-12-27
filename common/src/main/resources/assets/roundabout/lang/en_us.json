@@ -2490,7 +2490,7 @@
   "ability.roundabout.between_vision.desc": "Lets you see in between spaces so that you can run up to them to perform your abilities.",
 
   "ability.roundabout.clone_summon": "Parallel Ally",
-  "ability.roundabout.clone_summon.desc": "D4C retrieves a parallel version of yourself in the blink of an eye. Your parallel selves are an exception to the obliteration rule. They will carry the weapon you hold when you bring them in, and are capable of fighting with a few weapons like bows/crossbows/firearms. They fight alongside you.",
+  "ability.roundabout.clone_summon.desc": "D4C retrieves a parallel version of yourself in the blink of an eye. Your parallel selves are an exception to the obliteration rule. They will carry the weapon you hold when you bring them in, and are capable of fighting with a few weapons like bows/crossbows/firearms. They fight alongside you. Only works if you have enough command points which build up both outside of combat and from landing hits.",
 
   "ability.roundabout.body_swap": "Body Swap",
   "ability.roundabout.body_swap.desc": "Switches your body out for a new one from another world. Your health and status are fully restored. However, you are weakened and temporarily lose max health. While D4C is passing along your memories, you briefly cannot act and must rely on your parallel alies to fight.",
@@ -3020,7 +3020,7 @@
   "ability.roundabout.minionsKeepArmor.desc":"Off by default so your minions aren't unstoppable when you have enchanted netherite gear.",
 
   "ability.roundabout.minion_follow":"Snap Order",
-  "ability.roundabout.minion_follow.desc":"Alternates your hovered over minion between following and wandering, in case you want to go somewhere alone or your minion stops following you.",
+  "ability.roundabout.minion_follow.desc":"Alternates your hovered over minion between following and wandering, in case you want to go somewhere alone or your minion stops following you. Your minion will also lose its aggro target so you can use it to make them stand down.",
 
   "ability.roundabout.meteor_shower":"Meteor Shower",
   "ability.roundabout.meteor_shower.desc":"Draws meteors from the sky towards you. They are small and cause no terrain damage but pass through blocks and hit anything in between. They inflict bleed and good damage. If shifting they will go towards your feet.",
@@ -4558,6 +4558,13 @@
 
   "config.roundabout.standGrabRequiresTool.name": "Grab Requires Tool",
   "config.roundabout.standGrabRequiresTool.desc": "If stand grab requires pickaxe tiers to use.",
+
+  "config.roundabout.maxCommandPoints.name": "Max Command Points",
+  "config.roundabout.maxCommandPoints.desc": "The energy d4c clones run on. Set to 0 to make clones free.",
+
+  "config.roundabout.summonCost.name": "Summon Cost Points",
+  "config.roundabout.summonCost.desc": "The energy d4c clones take to be summoned. Don't make it larger than max command points.",
+
 
 
   "config.roundabout.cloneLimit.name": "Clone Limit",

@@ -1,6 +1,7 @@
 package net.hydra.jojomod.stand.powers;
 
 import com.google.common.collect.Lists;
+import com.mojang.datafixers.util.Either;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.*;
 import net.hydra.jojomod.block.*;
@@ -698,6 +699,15 @@ public class PowersD4C extends NewPunchingStand {
                 self.getEyePosition().y, self.getEyePosition().z,
                 20, 0.3, 0.3, 0.3, 0.3);
     }
+
+    public void resetCombatState(int resetTime){
+        canRegen = false;
+        if (combatTime < resetTime){
+            combatTime = resetTime;
+        }
+    }
+
+    public int combatTime = 0;
     @Override
     public void tickPower() {
         super.tickPower();
@@ -776,6 +786,32 @@ public class PowersD4C extends NewPunchingStand {
                 cloneInStore = null;
             }
         } else {
+            if (canRegen){
+                if (self.tickCount % 20 == 0){
+                    if (getCommandPoints() < getMaxCommandPoints()) {
+                        setCommandPointsAndUpdate(getCommandPoints() + 5);
+                    }
+                }
+            } else {
+                if (self instanceof Player pl) {
+                    if (combatTime > 0) {
+                        combatTime--;
+                    }
+                    if (combatTime <= 0) {
+                        if (self.tickCount % 20 == 0) {
+                            List<Monster> list = self.level().getEntitiesOfClass(Monster.class, new AABB(self.position().x() - 8.0D,
+                                    self.position().y() - 5.0D, self.position().z() - 8.0D, self.position().x() + 8.0D,
+                                    self.position().y() + 5.0D, self.position().z() + 8.0D), (p_9062_) -> {
+                                return p_9062_.isPreventingPlayerRest(pl);
+                            });
+                            if (list.isEmpty()) {
+                                canRegen = true;
+                            }
+                        }
+                    }
+                }
+            }
+
             if (disappear > 0){
                 disappear--;
                 if (disappear <= 0){
@@ -811,6 +847,7 @@ public class PowersD4C extends NewPunchingStand {
             }
         }
     }
+    public boolean canRegen = false;
 
     public boolean placeOne(BlockPos pos, int worldId){
         BlockState state = self.level().getBlockState(pos);
@@ -1799,6 +1836,7 @@ public class PowersD4C extends NewPunchingStand {
                         enactEligability();
                         if (!getCreative()) {
                             setCommandPointsAndUpdate(commandPoints - getSummonCost());
+                            resetCombatState(160);
                         }
                     }
                 }
@@ -2490,13 +2528,20 @@ public class PowersD4C extends NewPunchingStand {
         }
     }
     public int getSummonCost(){
-        return 25;
+        return ClientNetworking.getAppropriateConfig().d4cSettings.summonCost;
     }
 
     public void setCommandPointsAndUpdate(int cmd){
         commandPoints = Math.max(0,Math.min(cmd,getMaxCommandPoints()));
         saveDiscAndSync();
 
+    }
+
+    @Override
+    public void onActuallyHurt(DamageSource source, float $$1) {
+        if (source.getEntity() != null) {
+            resetCombatState(400);
+        }
     }
     @Override
     public boolean interceptDamageDealtEventTrue(DamageSource $$0, float $$1, LivingEntity target){
@@ -2518,8 +2563,10 @@ public class PowersD4C extends NewPunchingStand {
                 return false;
             }
 
+            resetCombatState(400);
+
             if ($$0.is(ModDamageTypes.STAND)) {
-                setCommandPointsAndUpdate(commandPoints + 5);
+                setCommandPointsAndUpdate(commandPoints + 4);
             } else if ($$0.is(ModDamageTypes.BULLET) && $$0.getDirectEntity() instanceof RoundaboutBulletEntity rbe &&
             rbe.getAmmoType() == RoundaboutBulletEntity.TOMMY_GUN){
                 setCommandPointsAndUpdate(commandPoints + 1);
@@ -2530,9 +2577,9 @@ public class PowersD4C extends NewPunchingStand {
                 return false;
             } else {
                 if ($$1 < 2){
-                    setCommandPointsAndUpdate(commandPoints+5);
+                    setCommandPointsAndUpdate(commandPoints+3);
                 } else {
-                    setCommandPointsAndUpdate(commandPoints+9);
+                    setCommandPointsAndUpdate(commandPoints+7);
                 }
             }
         }
@@ -3078,6 +3125,7 @@ public class PowersD4C extends NewPunchingStand {
                  } else {
                      cloneInReach.storedTask = WANDER;
                  }
+                ((StandUser)cloneInReach).roundabout$deeplyRemoveAttackTarget();
             }
         }
     }
@@ -3286,6 +3334,7 @@ public class PowersD4C extends NewPunchingStand {
                     if (!getCreative()) {
                         setCommandPointsAndUpdate(commandPoints - getSummonCost());
                     }
+                    resetCombatState(160);
                 }
             }
         }
@@ -3985,7 +4034,7 @@ public class PowersD4C extends NewPunchingStand {
     }
     public int getMaxCommandPoints(){
         if (canExecuteMoveWithLevel(getCloneSpawnLevel())){
-            return maxCommandPoints;
+            return ClientNetworking.getAppropriateConfig().d4cSettings.maxCommandPoints;
         }
         return 0;
     }

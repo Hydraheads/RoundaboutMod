@@ -2758,7 +2758,7 @@ public class PowersKingCrimson extends BlockGrabPreset {
 
     public float getBloodSplashStrength(Entity entity){
         if (this.getReducedDamage(entity)){
-            return levelupDamageMod(multiplyPowerByStandConfigPlayers((float) (3F)));
+            return levelupDamageMod(multiplyPowerByStandConfigPlayers((float) (3.5F)));
         } else {
             return levelupDamageMod(multiplyPowerByStandConfigMobs((float) (6F * (ClientNetworking.getAppropriateConfig().
                     generalStandSettings.generalImpaleAttackMultiplier *0.01))));
