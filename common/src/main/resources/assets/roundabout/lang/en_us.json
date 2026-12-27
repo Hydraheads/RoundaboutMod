@@ -4559,6 +4559,13 @@
   "config.roundabout.standGrabRequiresTool.name": "Grab Requires Tool",
   "config.roundabout.standGrabRequiresTool.desc": "If stand grab requires pickaxe tiers to use.",
 
+  "config.roundabout.maxCommandPoints.name": "Max Command Points",
+  "config.roundabout.maxCommandPoints.desc": "The energy d4c clones run on. Set to 0 to make clones free.",
+
+  "config.roundabout.summonCost.name": "Summon Cost Points",
+  "config.roundabout.summonCost.desc": "The energy d4c clones take to be summoned. Don't make it larger than max command points.",
+
+
 
   "config.roundabout.cloneLimit.name": "Clone Limit",
   "config.roundabout.cloneLimit.desc": "How many of your parallel selves can exist in a space before leaving home.",

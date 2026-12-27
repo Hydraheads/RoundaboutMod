@@ -698,6 +698,8 @@ public class PowersD4C extends NewPunchingStand {
                 self.getEyePosition().y, self.getEyePosition().z,
                 20, 0.3, 0.3, 0.3, 0.3);
     }
+
+    public int combatTime = 0;
     @Override
     public void tickPower() {
         super.tickPower();
@@ -776,6 +778,12 @@ public class PowersD4C extends NewPunchingStand {
                 cloneInStore = null;
             }
         } else {
+            if (combatTime > 0){
+                combatTime--;
+                if (combatTime <= 0){
+
+                }
+            }
             if (disappear > 0){
                 disappear--;
                 if (disappear <= 0){
@@ -2490,7 +2498,7 @@ public class PowersD4C extends NewPunchingStand {
         }
     }
     public int getSummonCost(){
-        return 25;
+        return ClientNetworking.getAppropriateConfig().d4cSettings.summonCost;
     }
 
     public void setCommandPointsAndUpdate(int cmd){
@@ -3985,7 +3993,7 @@ public class PowersD4C extends NewPunchingStand {
     }
     public int getMaxCommandPoints(){
         if (canExecuteMoveWithLevel(getCloneSpawnLevel())){
-            return maxCommandPoints;
+            return ClientNetworking.getAppropriateConfig().d4cSettings.maxCommandPoints;
         }
         return 0;
     }
