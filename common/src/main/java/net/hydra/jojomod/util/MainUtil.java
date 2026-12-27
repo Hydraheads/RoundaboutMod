@@ -2637,7 +2637,7 @@ public class MainUtil {
                         float np = power;
                         if (value instanceof LivingEntity) {
                             ((StandUser) value).roundabout$setGasolineTime(-1);
-                            if (value instanceof Player) {
+                            if (value instanceof Player || value instanceof CloneEntity) {
                                 np *= 0.31F;
                             }
                             int f = EnchantmentHelper.getEnchantmentLevel(Enchantments.FIRE_PROTECTION,
