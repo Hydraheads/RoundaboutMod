@@ -705,6 +705,21 @@ public class SteelBallEntity extends AbstractArrow {
                     }
                     MainUtil.makeBleed(target, 1, 100, owner);
                 } else {
+                    if (!this.level().isClientSide) {
+                        if (this.preSpawnedBallBreakerId != null) {
+                            cancelPreSpawnedBallBreaker(true);
+                        }
+                        Vec3 burstDir = this.getDeltaMovement().lengthSqr() > 1.0E-5D
+                                ? this.getDeltaMovement().normalize()
+                                : Vec3.directionFromRotation(-this.getXRot(), -this.getYRot()).normalize();
+
+                        BallBreakerEntity ballBreaker = new BallBreakerEntity(ModEntities.BALL_BREAKER, this.level());
+                        ballBreaker.setDyeColor(this.getColor());
+                        ballBreaker.moveTo(this.getX(), this.getY(), this.getZ(), 0.0F, 0.0F);
+                        orientBallBreaker(ballBreaker, burstDir, true);
+                        ballBreaker.triggerBurst();
+                        this.level().addFreshEntity(ballBreaker);
+                    }
                     if (target instanceof LivingEntity livingTarget) {
                         livingTarget.addEffect(new MobEffectInstance(ModEffects.CRIPPLED, 200, 1));
                     }

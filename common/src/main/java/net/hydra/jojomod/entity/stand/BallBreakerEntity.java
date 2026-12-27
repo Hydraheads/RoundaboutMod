@@ -25,20 +25,37 @@ public class BallBreakerEntity extends StandEntity {
     }
 
     public final AnimationState punt = new AnimationState();
+    public final AnimationState burst = new AnimationState();
 
     public static final byte
             PUNT_HOLD = 83,
-            PUNT = 84;
+            PUNT = 84,
+            BURST_HOLD = 85,
+            BURST = 86;
+
+    private int burstAtTick = -1;
     private int despawnAtTick = -1;
+    private byte lastClientAnim = -1;
 
     public void triggerPunt() {
         this.setAnimation(PUNT);
         this.despawnAtTick = this.tickCount + 12;
     }
 
+    public void triggerBurst() {
+        this.setAnimation(BURST_HOLD);
+        this.burstAtTick = this.tickCount + 3;
+        this.despawnAtTick = -1;
+    }
+
     @Override
     public void tick() {
         if (!this.level().isClientSide) {
+            if (this.burstAtTick >= 0 && this.tickCount >= this.burstAtTick) {
+                this.burstAtTick = -1;
+                this.setAnimation(BURST);
+                this.despawnAtTick = this.tickCount + 3;
+            }
             if ((this.despawnAtTick >= 0 && this.tickCount >= this.despawnAtTick)
                     || this.tickCount >= 40) {
                 this.forceDespawn(true);
@@ -56,6 +73,18 @@ public class BallBreakerEntity extends StandEntity {
         } else {
             this.punt.stop();
         }
+        if (anim == BURST_HOLD) {
+            this.burst.startIfStopped(this.tickCount);
+        } else if (anim == BURST) {
+            if (this.lastClientAnim != BURST) {
+                this.burst.start(this.tickCount);
+            } else {
+                this.burst.startIfStopped(this.tickCount);
+            }
+        } else {
+            this.burst.stop();
+        }
+        this.lastClientAnim = anim;
     }
 
     @Override

@@ -150,5 +150,7 @@ public class BallBreakerModel<T extends BallBreakerEntity> extends StandModel<T>
         super.setupAnim(pEntity, pLimbSwing, pLimbSwingAmount, pAgeInTicks, pNetHeadYaw, pHeadPitch);
         float puntSpeed = (pEntity.getAnimation() == BallBreakerEntity.PUNT) ? 1.0F : 0.0F;
         this.animate(pEntity.punt, BallBreakerAnimations.PUNT, pAgeInTicks, puntSpeed);
+        float burstSpeed = (pEntity.getAnimation() == BallBreakerEntity.BURST) ? 1.0F : 0.0F;
+        this.animate(pEntity.burst, BallBreakerAnimations.BURST, pAgeInTicks, burstSpeed);
     }
 }
