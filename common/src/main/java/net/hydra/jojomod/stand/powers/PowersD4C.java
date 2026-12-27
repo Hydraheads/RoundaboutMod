@@ -3334,6 +3334,7 @@ public class PowersD4C extends NewPunchingStand {
                     if (!getCreative()) {
                         setCommandPointsAndUpdate(commandPoints - getSummonCost());
                     }
+                    resetCombatState(160);
                 }
             }
         }
