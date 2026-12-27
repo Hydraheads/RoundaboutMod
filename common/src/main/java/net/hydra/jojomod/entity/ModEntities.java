@@ -150,6 +150,7 @@ public class ModEntities {
     public static EntityType<CarvedBallEntity> CARVED_BALL;
     public static EntityType<AirLensEntity> AIR_LENS;
     public static EntityType<SpinDashVibrationEntity> SPIN_DASH_VIBRATION;
+    public static EntityType<BallBreakerEntity> BALL_BREAKER;
     public static EntityType<RoundaboutBulletEntity> ROUNDABOUT_BULLET_ENTITY;
     public static EntityType<BCBulletEntity> BAD_COMPANY_BULLET_ENTITY;
     public static EntityType<BCMissileEntity> BAD_COMPANY_TANK_MISSEL_ENTITY;

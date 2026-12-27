@@ -1070,6 +1070,12 @@ public class ForgeEntities {
                             clientTrackingRange(16).
                             build(new ResourceLocation(Roundabout.MOD_ID, "spin_dash_vibration").toString())
             );
+    public static final RegistryObject<EntityType<BallBreakerEntity>> BALL_BREAKER =
+            ENTITY_TYPES.register("ball_breaker", () ->
+                    EntityType.Builder.of(BallBreakerEntity::new, MobCategory.MISC).sized(0.75f, 1.2f).
+                            clientTrackingRange(16).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "ball_breaker").toString())
+            );
     public static final RegistryObject<EntityType<RoundaboutBulletEntity>> ROUNDABOUT_BULLET_ENTITY =
             ENTITY_TYPES.register("roundabout_bullet_entity", () ->
                     EntityType.Builder.<RoundaboutBulletEntity>of(RoundaboutBulletEntity::new, MobCategory.MISC).sized(0.25f, 0.25f).

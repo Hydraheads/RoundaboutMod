@@ -593,7 +593,7 @@ public abstract class StandEntity extends Mob implements NoVibrationEntity {
         return this.entityData.get(SKIN);
     }
 
-    public final boolean getNeedsUser() {
+    public boolean getNeedsUser() {
         return true;
     }
 
