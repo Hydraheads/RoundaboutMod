@@ -338,8 +338,10 @@ public abstract class InputEvents implements IInputEvents {
             || (((IFatePlayer)player).rdbt$getFatePowers().interceptAttack())
             || (player.getUseItem().getItem() instanceof FirearmItem || player.getUseItem().getItem() instanceof SteelBallItem)) {
                 if (this.hitResult != null) {
+                    boolean interceptMiningToo = PowerTypes.hasStandActive(player) && standComp.roundabout$getStandPowers().interceptAttack() && standComp.roundabout$getStandPowers() instanceof Powers200Balloons;
+
                     boolean $$1 = false;
-                    if (isMining) {
+                    if (isMining && !interceptMiningToo) {
                         ci.setReturnValue(true);
                         return;
                     } else {
