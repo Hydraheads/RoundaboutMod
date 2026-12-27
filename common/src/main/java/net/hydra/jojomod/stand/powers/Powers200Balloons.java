@@ -12,17 +12,21 @@ import net.hydra.jojomod.entity.stand.TwoHundredBalloonsEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.index.*;
+import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.item.FirearmItem;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
+import net.hydra.jojomod.util.C2SPacketUtil;
 import net.hydra.jojomod.util.InflationUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
 import net.hydra.jojomod.util.gravity.GravityAPI;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
@@ -30,6 +34,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.allay.Allay;
@@ -43,6 +49,8 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.HashSet;
 import java.util.List;
+
+import static net.hydra.jojomod.event.index.PowerIndex.SKILL_2;
 
 public class Powers200Balloons extends NewDashPreset {
 
@@ -71,7 +79,7 @@ public class Powers200Balloons extends NewDashPreset {
 
     @Override
     public boolean isBrawling(){
-        return getActivePower() == PowerIndex.POWER_3_SNEAK || getActivePower() == PowerIndex.POWER_1_SNEAK || getActivePower() == PowerIndex.POWER_1_BLOCK || grabbedVictim != null;
+        return getActivePower() == PowerIndex.POWER_3_SNEAK || getActivePower() == PowerIndex.POWER_1_SNEAK || getActivePower() == PowerIndex.POWER_1_BLOCK || getActivePower() == PowerIndex.POWER_3_BLOCK || grabbedVictim != null;
     }
 
     private LivingEntity grabbedVictim = null;
@@ -95,6 +103,22 @@ public class Powers200Balloons extends NewDashPreset {
                 if(!onCooldown(PowerIndex.SKILL_1_SNEAK)) {
                     this.tryPowerPacket(PowerIndex.POWER_1_SNEAK);
                     this.setCooldown(PowerIndex.SKILL_1_SNEAK, 200);
+                }
+            }
+
+            case SKILL_2_NORMAL -> {
+                if(isClient()){
+                    if(getSelf() instanceof Player P){
+                        boolean aimingWithGun = P.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof FirearmItem FI && FI.isGunUsableFor200Balloons(P)
+                                || P.getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof FirearmItem FL && FL.isGunUsableFor200Balloons(P);
+
+                        if(aimingWithGun){
+                            if(!onCooldown(PowerIndex.SKILL_EXTRA_2)) {
+                                C2SPacketUtil.gunShotBalloon();
+                                this.setCooldown(PowerIndex.SKILL_EXTRA_2, 20);
+                            }
+                        }
+                    }
                 }
             }
 
@@ -137,6 +161,10 @@ public class Powers200Balloons extends NewDashPreset {
             }
             case PowerIndex.POWER_3_SNEAK -> {
                 standPunchWindUp();
+            }
+            case PowerIndex.POWER_3_BLOCK -> {
+                setAttackTimeDuring(0);
+                setActivePower(PowerIndex.POWER_3_BLOCK);
             }
             case PowerIndex.POWER_4 -> {
                 violentPopScan();
@@ -229,9 +257,14 @@ public class Powers200Balloons extends NewDashPreset {
         if (!this.self.level().isClientSide()) {
             if (getAttackTimeDuring() == 30) {
                 Entity TE2 = getTargetEntity(self, 2.5F, 5);
+                self.swing(InteractionHand.MAIN_HAND, true);
                 if (TE2 != null) {
-                  //  TE2.kill();
+                    InflationUtil.addBalloon(TE2, 11);
+                    DamageSource source = ModDamageTypes.of(self.level(), ModDamageTypes.STAND, self);
+                    int damage = TE2 instanceof Player || MainUtil.isBossMob(TE2) ? 3 : 5;
+                    TE2.hurt(source, damage);
                 }
+            } else if (getAttackTimeDuring() == 40){
                 setActivePower(PowerIndex.NONE);
                 this.setAttackTimeDuring(-3);
             }
@@ -239,12 +272,22 @@ public class Powers200Balloons extends NewDashPreset {
     }
     private void updateBalloonPunchFast(){
         if (!this.self.level().isClientSide()) {
-            Entity TE2 = getTargetEntity(self, 2.5F, 5);
-            if (TE2 != null) {
-               // TE2.kill();
+            if(getAttackTimeDuring() == 1) {
+                Entity TE2 = getTargetEntity(self, 2.5F, 5);
+                self.swing(InteractionHand.MAIN_HAND, true);
+                if (TE2 != null) {
+                    if(TE2 instanceof Player P && !P.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()) {
+                        System.out.println("NEIN");
+                    } else {
+                        InflationUtil.addBalloon(TE2, 11);
+                        DamageSource source = ModDamageTypes.of(self.level(), ModDamageTypes.STAND, self);
+                        TE2.hurt(source, 0);
+                    }
+                }
+            } else if (getAttackTimeDuring() >= 10) {
+                setActivePower(PowerIndex.NONE);
+                this.setAttackTimeDuring(-3);
             }
-            setActivePower(PowerIndex.NONE);
-            this.setAttackTimeDuring(-3);
         }
     }
 
@@ -312,6 +355,23 @@ public class Powers200Balloons extends NewDashPreset {
         return false;
     }
 
+    //LEFT CLICKING WHILE SNEAK+C ing
+    @Override
+    public boolean interceptAttack(){
+        return getActivePower() == PowerIndex.POWER_1_SNEAK || getActivePower() == PowerIndex.POWER_3_SNEAK || getActivePower() == PowerIndex.POWER_3_BLOCK;
+    }
+
+    @Override
+    public void buttonInputAttack(boolean keyIsDown, Options options) {
+        if (keyIsDown) {
+            if(getActivePower() == PowerIndex.POWER_3_SNEAK){
+                this.tryPowerPacket(PowerIndex.POWER_3_BLOCK);
+                setActivePower(PowerIndex.POWER_3_BLOCK);
+                setAttackTimeDuring(0);
+            }
+        }
+    }
+
     //TICK FUNCTIONS, LEAVE ONLY THOSE BELOW, PUT THE SINGULAR METHODS ABOVE
     @Override
     public void tickMobAI(LivingEntity attackTarget){
@@ -340,9 +400,7 @@ public class Powers200Balloons extends NewDashPreset {
             setDazedTrue(grabbedVictim, (byte)10);
             grabbedVictim.setDeltaMovement(0, grabbedVictim.getDeltaMovement().y, 0);
             if(chokeTicks % 20 == 0){
-              //  if(!isClient()) {
-                    InflationUtil.addBalloon(grabbedVictim, 11);
-               // }
+                InflationUtil.addBalloon(grabbedVictim, 11);
             }
 
             float distanceToVictim = self.distanceTo(grabbedVictim);
@@ -464,6 +522,16 @@ public class Powers200Balloons extends NewDashPreset {
             int barTexture = TE != null && gravityDirection == Direction.DOWN ? 68 : 30;
             context.blit(StandIcons.JOJO_ICONS, k, j, 193, 0, 15, 6);
             context.blit(StandIcons.JOJO_ICONS, k, j, 193, barTexture, progress, 6);
+        } else if (getActivePower() == PowerIndex.POWER_3_SNEAK){
+            Direction gravityDirection = GravityAPI.getGravityDirection(self);
+
+            float attackTimeFinal =  (float) this.getAttackTimeDuring() / 30;
+            Entity TE = getTargetEntity(playerEntity, 2.5f, 5);
+            int progress = Math.round(attackTimeFinal * 15);
+
+            int barTexture = TE != null && gravityDirection == Direction.DOWN ? 68 : 30;
+            context.blit(StandIcons.JOJO_ICONS, k, j, 193, 0, 15, 6);
+            context.blit(StandIcons.JOJO_ICONS, k, j, 193, barTexture, progress, 6);
         }
 
         super.renderAttackHud(context, playerEntity, scaledWidth, scaledHeight, ticks, vehicleHeartCount, flashAlpha, otherFlashAlpha);
@@ -491,6 +559,13 @@ public class Powers200Balloons extends NewDashPreset {
             setSkillIcon(context, x, y, 4, StandIcons.KILLER_QUEEN_BOMB_DEFUSE, PowerIndex.SKILL_4_SNEAK);
         } else {
             setSkillIcon(context, x, y, 1, StandIcons.GREEN_DAY_MOLD_LEAP, PowerIndex.SKILL_1);
+
+            if(getSelf() instanceof Player P){
+                if((P.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof FirearmItem FI && FI.isGunUsableFor200Balloons(P))
+                        || P.getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof FirearmItem FL && FL.isGunUsableFor200Balloons(P)){
+                    setSkillIcon(context, x, y, 2, StandIcons.MANHATTAN_DAMAGE_BOOST, PowerIndex.SKILL_EXTRA_2);
+                }
+            }
 
             setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
 

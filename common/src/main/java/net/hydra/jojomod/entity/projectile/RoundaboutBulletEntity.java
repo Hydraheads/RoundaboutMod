@@ -17,10 +17,7 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersGoldExperience;
 import net.hydra.jojomod.stand.powers.PowersKillerQueen;
 import net.hydra.jojomod.stand.powers.PowersSexPistols;
-import net.hydra.jojomod.util.DebugParticles;
-import net.hydra.jojomod.util.MainUtil;
-import net.hydra.jojomod.util.S2CPacketUtil;
-import net.hydra.jojomod.util.TrailData;
+import net.hydra.jojomod.util.*;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -95,14 +92,14 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
 
     private static final EntityDataAccessor<Boolean> ROUNDABOUT$SUPER_THROWN = SynchedEntityData.defineId(RoundaboutBulletEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Byte> AMMO_TYPE = SynchedEntityData.defineId(RoundaboutBulletEntity.class, EntityDataSerializers.BYTE);
-    private static final EntityDataAccessor<Boolean> DEFLECTED = SynchedEntityData.defineId(RoundaboutBulletEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> BALLOONED = SynchedEntityData.defineId(RoundaboutBulletEntity.class, EntityDataSerializers.BOOLEAN);
 
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(ROUNDABOUT$SUPER_THROWN, false);
         this.entityData.define(AMMO_TYPE, (byte) 0);
-        this.entityData.define(DEFLECTED, false);
+        this.entityData.define(BALLOONED, false);
     }
 
     public boolean getSuperThrown() {
@@ -114,12 +111,12 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
         setNoGravity(value);
     }
 
-    public boolean getDeflected() {
-        return this.entityData.get(DEFLECTED);
+    public boolean getBallooned() {
+        return this.entityData.get(BALLOONED);
     }
 
-    public void setDeflected(boolean value) {
-        this.entityData.set(DEFLECTED, value);
+    public void setBallooned(boolean value) {
+        this.entityData.set(BALLOONED, value);
     }
 
     public final void setAmmoType(byte ammoType) {
@@ -176,6 +173,7 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
 
     boolean timeStopShot = false;
     int outsideOfTimeStop = 0;
+    public boolean balloon = false;
 
     private int superThrownTimer = 0;
 
@@ -343,6 +341,7 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
                     doPostHurtXtraDamage(livingEntity);
                 }
             }
+            if(getBallooned()) InflationUtil.addBalloon(livingEntity, 11);
         }else if (entity instanceof GentlyWeepsEntity gwe){
                 GentlyWeepsEntity.dealWithProjectile(this,gwe);
                 return;

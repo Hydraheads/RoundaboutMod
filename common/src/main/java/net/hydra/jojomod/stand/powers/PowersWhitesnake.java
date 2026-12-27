@@ -474,6 +474,8 @@ public class PowersWhitesnake extends BlockGrabPreset {
         if (stand instanceof FollowingStandEntity following) following.setOffsetType(OffsetIndex.LOOSE);
         normalizeRemoteGravity(stand);
         restoreStandTransform(stand, position, yaw, pitch);
+
+        if (autoMode) { stand.setHeadRotationX(0); }
     }
 
     private static void normalizeRemoteGravity(StandEntity stand) {
