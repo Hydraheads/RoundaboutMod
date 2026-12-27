@@ -257,7 +257,7 @@ public class PowersSexPistols extends NewDashPreset {
 
     // detection of a shot in the back of a entity
     public static boolean hitFromTheBack(Entity livingEntity, Projectile projectile) {
-        float bodyYrot = livingEntity.getYRot() % 360;
+        /*float bodyYrot = livingEntity.getYRot() % 360;
 
         Vec3 lookingDir = new Vec3(
                 Mth.sin(bodyYrot * ((float) Math.PI / 180)),
@@ -273,7 +273,16 @@ public class PowersSexPistols extends NewDashPreset {
 
         Roundabout.LOGGER.info("Back Stab check: " + (lookingDir.distanceTo(bulletPositioning)));
 
-        return (lookingDir.distanceTo(bulletPositioning) < 0.55);
+        return (lookingDir.distanceTo(bulletPositioning) < 0.55);*/
+        // safety
+        if (livingEntity == null || projectile == null) { return false; }
+
+        Vec3 $$4 = projectile.getPosition(1);
+        Vec3 $$5 = livingEntity.getViewVector(1.0F);
+        Vec3 $$6 = $$4.vectorTo(livingEntity.position()).normalize();
+        $$6 = new Vec3(-$$6.x, 0.0F, -$$6.z);
+
+        return $$6.dot($$5) < (double) 0.0F;
     }
 
 
