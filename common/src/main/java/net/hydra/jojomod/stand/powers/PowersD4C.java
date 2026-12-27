@@ -702,6 +702,9 @@ public class PowersD4C extends NewPunchingStand {
     public void tickPower() {
         super.tickPower();
         if (self.level().isClientSide()){
+            if (gtimer > 0){
+                gtimer--;
+            }
             cycleThroughSelectedEntities();
             if (seesBetween){
                 tickBetween();
@@ -1860,6 +1863,26 @@ public class PowersD4C extends NewPunchingStand {
             case SKILL_4_CROUCH -> {
                 worldHop2Client();
             }
+            case SKILL_4_GUARD,SKILL_4_CROUCH_GUARD -> {
+                switchMinionActivate();
+            }
+        }
+    }
+
+    public int gtimer = 0;
+    public void switchMinionActivate(){
+        if (isInSelectionMode){
+            switchBlockMode();
+            return;
+        }
+        if (PowerTypes.isInD4CWorld(self)){
+            return;
+        }
+
+        if (cloneInReach != null && canExecuteMoveWithLevel(getCloneCommandLevel()) && gtimer <= 0){
+            tryIntPowerPacket(PowerIndex.POWER_4_BLOCK, cloneInReach.getId());
+            this.self.playSound(ModSounds.SNAP_EVENT, 200F, 1.1F);
+            gtimer = 3;
         }
     }
 
@@ -2449,6 +2472,8 @@ public class PowersD4C extends NewPunchingStand {
             setSkillIcon(context, x, y, 4, StandIcons.D4C_SELECTION_MODE_EXIT, PowerIndex.NO_CD);
         } else if (PowerTypes.isInD4CWorld(self)) {
             setSkillIcon(context, x, y, 4, StandIcons.D4C_BLOCK_COPY, PowerIndex.SKILL_4_SNEAK);
+        } else if (isGuarding()){
+            setSkillIcon(context, x, y, 4, StandIcons.D4C_CLONE_COMMAND_STOP, PowerIndex.NO_CD,getCloneCommandLevel());
         } else if (altBlockPos != null){
             if (!isHoldingSneak()) {
                 setSkillIcon(context, x, y, 4, StandIcons.D4C_BLOCK_MERGE, PowerIndex.SKILL_4_SNEAK);
@@ -2534,11 +2559,12 @@ public class PowersD4C extends NewPunchingStand {
 
         boolean dworld = PowerTypes.isInD4CWorld(self);
         if (!(slot == 2 && dworld)){
-            if (slot == 2 && isGuarding()){
+            if ((slot == 2 || slot == 4) && isGuarding()){
                 return cloneInReach == null || super.isAttackIneptVisually(activeP,slot);
             }
 
-            if ((slot == 1 && !isGuarding()) || slot == 2 || (slot == 4 && altBlockPos == null) || (slot == 3 && isGuarding())){
+            if ((slot == 1 && !isGuarding()) || slot == 2 || (slot == 4 && altBlockPos == null && !isInSelectionMode
+                    && !isGuarding()) || (slot == 3 && isGuarding())){
                 if (slot == 1 && !isGuarding() && dworld){
                     return !isEligableForExit() || super.isAttackIneptVisually(activeP,slot);
                 }
@@ -3026,7 +3052,7 @@ public class PowersD4C extends NewPunchingStand {
         if (move == PowerIndex.SNEAK_ATTACK) {
             this.dragTarget = chargeTime;
         }
-        if (move == PowerIndex.POWER_2_BLOCK) {
+        if (move == PowerIndex.POWER_2_BLOCK || move == PowerIndex.POWER_4_BLOCK) {
             Entity cloneInSight = self.level().getEntity(chargeTime);
             if (cloneInSight instanceof D4CCloneEntity d4c){
                 cloneInReach = d4c;
@@ -3039,6 +3065,19 @@ public class PowersD4C extends NewPunchingStand {
 
     public int ticksSinceSwitch = 0;
 
+    public void switchMinionMode() {
+        if (!self.isAlive() || (cloneInReach != null && !cloneInReach.isAlive()))
+            return;
+        if (cloneInReach != null && cloneInReach.isAlive()) {
+            if (self.level() instanceof ServerLevel sl) {
+                 if (cloneInReach.storedTask != FOLLOW){
+                     cloneInReach.storedTask = FOLLOW;
+                 } else {
+                     cloneInReach.storedTask = WANDER;
+                 }
+            }
+        }
+    }
     public void replaceBodySwap(){
         if (!self.isAlive() || (cloneInReach != null && !cloneInReach.isAlive()))
             return;
@@ -3301,6 +3340,9 @@ public class PowersD4C extends NewPunchingStand {
             return this.setPowerSuperHit();
         } else if (move == PowerIndex.POWER_2_BLOCK) {
             this.replaceBodySwap();
+            return false;
+        } else if (move == PowerIndex.POWER_4_BLOCK) {
+            this.switchMinionMode();
             return false;
         } else if (move == PowerIndex.POWER_2_BONUS) {
             this.grabMobIntoWorld();
@@ -4030,11 +4072,13 @@ public class PowersD4C extends NewPunchingStand {
         $$1.add(drawSingleGUIIcon(context,18,leftPos+134+startPos,topPos+99,0, "ability.roundabout.clone_command",
                 "instruction.roundabout.press_skill", StandIcons.D4C_CLONE_COMMAND,1,level,bypas));
         $$1.add(drawSingleGUIIcon(context,18,leftPos+134+startPos,topPos+118,0, "ability.roundabout.block_selection",
-                "instruction.roundabout.press_skill", StandIcons.D4C_BLOCK_SELECTION,2,level,bypas));
+                "instruction.roundabout.press_skill_select", StandIcons.D4C_BLOCK_SELECTION,2,level,bypas));
         $$1.add(drawSingleGUIIcon(context,18,leftPos+153+startPos,topPos+80,0, "ability.roundabout.select_all",
-                "instruction.roundabout.press_skill", StandIcons.D4C_SELECT_ALL,3,level,bypas));
+                "instruction.roundabout.press_skill_select", StandIcons.D4C_SELECT_ALL,3,level,bypas));
         $$1.add(drawSingleGUIIcon(context,18,leftPos+153+startPos,topPos+99,0, "ability.roundabout.mining",
-                "instruction.roundabout.hold_attack", StandIcons.D4C_MINING,0,level,bypas));
+                "instruction.roundabout.press_skill_select", StandIcons.D4C_MINING,0,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+153+startPos,topPos+118,getCloneCommandLevel(), "ability.roundabout.mining",
+                "instruction.roundabout.press_skill_block", StandIcons.D4C_CLONE_COMMAND_STOP,0,level,bypas));
 
 
         return $$1;

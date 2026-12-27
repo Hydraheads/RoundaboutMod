@@ -57,8 +57,10 @@ public class D4CMinionFollowCommanderGoal extends Goal {
     public boolean canUse() {
         LivingEntity $$0 = this.minion.getPlayer();
         if ($$0 == null) {
+            minion.storedTask = PowersD4C.WANDER;
             return false;
         } else if ($$0.isSpectator()) {
+            minion.storedTask = PowersD4C.WANDER;
             return false;
         } else if (this.unableToMove()) {
             return false;
@@ -104,6 +106,10 @@ public class D4CMinionFollowCommanderGoal extends Goal {
 
     @Override
     public void tick() {
+        if (PowerTypes.isInADifferentExistence(this.minion,owner)){
+            minion.storedTask = PowersD4C.WANDER;
+            return;
+        }
         if (--this.timeToRecalcPath <= 0) {
             this.timeToRecalcPath = this.adjustedTickDelay(10);
             if (minion.getTarget() == null && (this.minion.distanceToSqr(this.owner) >= (double)144.0F &&

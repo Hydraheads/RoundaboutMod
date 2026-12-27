@@ -2216,6 +2216,7 @@
   "instruction.roundabout.shooting_barrage": "Trigger Barrage While In Shooting Mode",
   "instruction.roundabout.forward_barrage": "Press Skill %1$s While Barraging",
   "instruction.roundabout.press_skill": "Press Skill %1$s",
+  "instruction.roundabout.press_skill_select": "Press Skill %1$s (Selection Mode)",
   "instruction.roundabout.press_skill_between": "Press Skill %1$s (Between)",
   "instruction.roundabout.press_skill_crouch": "Press Skill %1$s While Crouching",
   "instruction.roundabout.press_skill_crouch_between": "Press Skill %1$s While Crouching (Between)",
@@ -3014,6 +3015,9 @@
   "ability.roundabout.mining":"Stand Mining",
   "ability.roundabout.mining.desc":"Your stand has the capability to mine when holding attack. It is fast and clears out blocks. While sneaking, it does not destroy ore.",
 
+
+  "ability.roundabout.minion_follow":"Snap Order",
+  "ability.roundabout.minion_follow.desc":"Alternates your hovered over minion between following and wandering, in case you want to go somewhere alone or your minion stops following you.",
 
   "ability.roundabout.meteor_shower":"Meteor Shower",
   "ability.roundabout.meteor_shower.desc":"Draws meteors from the sky towards you. They are small and cause no terrain damage but pass through blocks and hit anything in between. They inflict bleed and good damage. If shifting they will go towards your feet.",
