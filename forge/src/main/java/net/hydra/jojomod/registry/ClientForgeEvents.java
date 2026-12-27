@@ -111,6 +111,9 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.WHITESNAKE.get(), WhitesnakeRenderer::new);
         event.registerEntityRenderer(ForgeEntities.HALLUCINATORY_ACID_PROJECTILE.get(), HallucinatoryAcidProjectileRenderer::new);
         event.registerEntityRenderer(ForgeEntities.D4C.get(), D4CRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.D4C_OLD.get(), D4COldRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.D4C_OLDER.get(), D4COlderRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.D4C_ULTIMATE.get(), D4CUltimateRenderer::new);
         event.registerEntityRenderer(ForgeEntities.KING_CRIMSON_REAPER.get(), KingCrimsonReaperRenderer::new);
         event.registerEntityRenderer(ForgeEntities.JUSTICE.get(), JusticeRenderer::new);
         event.registerEntityRenderer(ForgeEntities.MAGICIANS_RED.get(), MagiciansRedRenderer::new);
@@ -144,6 +147,7 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.PLANET_WAVES_COSMIC.get(), PlanetWavesCosmicRenderer::new);
         event.registerEntityRenderer(ForgeEntities.PLANET_WAVES_COCONUT.get(), PlanetWavesCoconutRenderer::new);
         event.registerEntityRenderer(ForgeEntities.PLANET_WAVES_EXILED.get(), PlanetWavesExiledRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.TWO_HUNDRED_BALLOONS.get(), TwoHundredBalloonsRenderer::new);
         event.registerEntityRenderer(ForgeEntities.MANHATTAN_TRANSFER.get(), ManhattanTransferRenderer::new);
         event.registerEntityRenderer(ForgeEntities.POLLINATION_TRANSFER.get(), PollinationTransferRenderer::new);
         event.registerEntityRenderer(ForgeEntities.BLAZE_TRANSFER.get(), BlazeTransferRenderer::new);
@@ -186,6 +190,7 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.GE_SNAKE.get(), GESnakeRenderer::new);
         event.registerEntityRenderer(ForgeEntities.GE_PIRANHA.get(), GEPiranhaRenderer::new);
         event.registerEntityRenderer(ForgeEntities.GE_BUTTERFLY.get(), GEButterflyRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.BALL_BREAKER.get(), BallBreakerRenderer::new);
         event.registerEntityRenderer(ForgeEntities.SILVER_CHARIOT.get(), SilverChariotRenderer::new);
         event.registerEntityRenderer(ForgeEntities.SILVER_CHARIOT_PHARAOH.get(), SilverChariotPharaohRenderer::new);
         event.registerEntityRenderer(ForgeEntities.SILVER_CHARIOT_ANUBIS.get(), SilverChariotAnubisRenderer::new);
@@ -202,7 +207,7 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.AIR_LENS.get(), AirLensRenderer::new);
         event.registerEntityRenderer(ForgeEntities.SPIN_DASH_VIBRATION.get(), SpinDashVibrationRenderer::new);
         event.registerEntityRenderer(ForgeEntities.ROUNDABOUT_BULLET_ENTITY.get(), RoundaboutBulletEntityRenderer::new);
-        event.registerEntityRenderer(ForgeEntities.BAD_COMPANY_BULLET_ENTITY.get(), BadCompanyBulletEntityRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.BAD_COMPANY_BULLET_ENTITY.get(), BCBulletRenderer::new);
         event.registerEntityRenderer(ForgeEntities.THROWN_KNIFE.get(), KnifeRenderer::new);
         event.registerEntityRenderer(ForgeEntities.BLOCK_WALL.get(), BlockWallEntityRenderer::new);
         event.registerEntityRenderer(ForgeEntities.PARALLEL_CHEST.get(), ParallelChestRenderer::new);
@@ -212,7 +217,7 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.STRAY_CAT.get(), StrayCatEntityRenderer::new);
         event.registerEntityRenderer(ForgeEntities.METALLICA_KNIFE.get(), MetallicaKnifeRenderer::new);
         event.registerEntityRenderer(ForgeEntities.RATT_DART.get(), RattDartRenderer::new);
-        event.registerEntityRenderer(ForgeEntities.BAD_COMPANY_TANK_MISSEL_ENTITY.get(), BadCompanyTankMisselRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.BAD_COMPANY_TANK_MISSEL_ENTITY.get(), BCMissileRenderer::new);
         event.registerEntityRenderer(ForgeEntities.POISON_LLAMA_SPIT.get(), PoisonLlamaSpitRenderer::new);
         event.registerEntityRenderer(ForgeEntities.THROWN_MATCH.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ForgeEntities.THROWN_WATER_BOTTLE.get(), ThrownItemRenderer::new);
@@ -356,6 +361,9 @@ public class ClientForgeEvents {
         event.registerLayerDefinition(ModEntityRendererClient.WHITESNAKE_LAYER, WhitesnakeModel::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.HALLUCINATORY_ACID_PROJECTILE_LAYER, HallucinatoryAcidProjectileModel::createBodyLayer);
         event.registerLayerDefinition(ModEntityRendererClient.D4C_LAYER, D4CModel::getTexturedModelData);
+        event.registerLayerDefinition(ModEntityRendererClient.D4C_OLD_LAYER, D4COldModel::getTexturedModelData);
+        event.registerLayerDefinition(ModEntityRendererClient.D4C_OLDER_LAYER, D4COlderModel::getTexturedModelData);
+        event.registerLayerDefinition(ModEntityRendererClient.D4C_ULTIMATE_LAYER, D4CUltimateModel::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.KING_CRIMSON_REAPER_LAYER, KingCrimsonReaperModel::getTexturedModelData);
 
         event.registerLayerDefinition(ModEntityRendererClient.VILLAGER_MINION_LAYER, VillagerMinionModel::createBodyLayer);
@@ -411,6 +419,7 @@ public class ClientForgeEvents {
         event.registerLayerDefinition(ModEntityRendererClient.PLANET_WAVES_COSMIC_LAYER, PlanetWavesCosmicModel::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.PLANET_WAVES_COCONUT_LAYER, PlanetWavesCoconutModel::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.PLANET_WAVES_EXILED_LAYER, PlanetWavesExiledModel::getTexturedModelData);
+        event.registerLayerDefinition(ModEntityRendererClient.TWO_HUNDRED_BALLOONS_LAYER, TwoHundredBalloonsModel::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.MANHATTAN_TRANSFER_LAYER, ManhattanTransferModel::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.POLLINATION_TRANSFER_LAYER, PollinationTransferModel::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.BLAZE_TRANSFER_LAYER, BlazeTransferModel::getTexturedModelData);
@@ -490,6 +499,7 @@ public class ClientForgeEvents {
         event.registerLayerDefinition(ModEntityRendererClient.ROAD_ROLLER_LAYER, RoadRollerModel::createBodyLayer);
         event.registerLayerDefinition(ModEntityRendererClient.BANANA_PEEL_LAYER, BananaPeelModel::createBodyLayer);
         event.registerLayerDefinition(ModEntityRendererClient.RATT_LAYER, RattModel::getTexturedModelData);
+        event.registerLayerDefinition(ModEntityRendererClient.BALL_BREAKER, BallBreakerModel::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.REDD_LAYER, ReddModel::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.CHAIR_RATT_LAYER, ChairRattModel::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.PURPLE_HAZE_LAYER, PurpleHazeModel::getTexturedModelData);
@@ -663,6 +673,7 @@ public class ClientForgeEvents {
         event.registerSpriteSet(ForgeParticles.PUNCH_IMPACT_B.get(), PunchImpactParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.PUNCH_IMPACT_C.get(), PunchImpactParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.DISC_STEAL_HIT.get(), DiscStealHitParticle.Provider::new);
+        event.registerSpriteSet(ForgeParticles.SEX_PISTOL_KICK.get(), SexPistolKickParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.GOLD_PUNCH_IMPACT_A.get(), GoldPunchImpactParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.GOLD_PUNCH_IMPACT_B.get(), GoldPunchImpactParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.GOLD_PUNCH_IMPACT_C.get(), GoldPunchImpactParticle.Provider::new);

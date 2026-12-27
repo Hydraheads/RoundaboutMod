@@ -6,20 +6,25 @@ import net.hydra.jojomod.access.IProjectileAccess;
 import net.hydra.jojomod.access.PenetratableWithProjectile;
 import net.hydra.jojomod.entity.objects.GentlyWeepsEntity;
 import net.hydra.jojomod.entity.stand.ManhattanTransferEntity;
+import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.sound.ModSounds;
+import net.hydra.jojomod.stand.powers.PowersSexPistols;
 import net.hydra.jojomod.util.MainUtil;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -117,10 +122,32 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
         this.isManhattanProjectileMobAI = isMobAIArrow;
     }
 
+    @Unique
+    public int isSexPistolAmount = 0;
+
+    @Unique
+    public boolean isSexPistol = false;
+
+    @Override
+    public boolean roundabout$getSexPistolShoot() { return isSexPistol; }
+    @Override
+    public int roundabout$getSexPistolAmount() { return this.isSexPistolAmount; }
+
+    @Override
+    public void roundabout$setSexPistolsAmount(int value) {
+        this.isSexPistolAmount = value;
+    }
+
     @Inject(method = "onHitEntity", at = @At(value = "HEAD"),cancellable = true)
     private void roundabout$onHitEntity(EntityHitResult $$0, CallbackInfo ci) {
         Entity entity = $$0.getEntity();
         AbstractArrow ABA = (AbstractArrow) (Object) this;
+        isSexPistol = false;
+
+        if (roundabout$redirectionTicks >= 0) {
+            roundabout$redirectionTicks = -1;
+            ABA.setNoGravity(wasNoGravity);
+        }
 
         if (ABA.getPierceLevel() > 0){
             return;
@@ -146,7 +173,6 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
             return;
         }
 
-
         if (entity instanceof PenetratableWithProjectile PP){
             if (PP.dealWithPenetration(this)){
                 ci.cancel();
@@ -159,11 +185,13 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
             ci.cancel();
         }
 
-        if(isManhattanProjectile && !isManhattanProjectileMobAI){
+        if(isManhattanProjectile && !isManhattanProjectileMobAI || roundabout$hadRedirected){
             ABA.setDeltaMovement(0.0001, 0.0001, 0.0001);
             entity.invulnerableTime = 0;
             /** It's important to keep it here, because it should slow the arrow when it lands and then apply the damage at the very end*/
         }
+
+
 
     }
 
@@ -181,6 +209,28 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
                     doBonusDamageHattan(entity);
                 }
             }
+        }
+
+        if (roundabout$getSexPistolAmount() > 0 || isSexPistol) {
+            entity.invulnerableTime = 0;
+            if (entity.isAlive()) {
+                roundabout$doBonusDamageSexPistol(entity);
+            }
+            isSexPistol = false;
+        }
+
+    }
+
+    //@Inject(method = "onHitBlock", at = @At(value = "HEAD"),cancellable = true)
+    private void roundabout$onHitBlock(BlockHitResult $$0, CallbackInfo ci) {
+        AbstractArrow ABA = (AbstractArrow) (Object) this;
+
+        roundabout$setSexPistolsAmount(0);
+        isSexPistol = false;
+
+        if (roundabout$redirectionTicks >= 0) {
+            roundabout$redirectionTicks = -1;
+            ABA.setNoGravity(wasNoGravity);
         }
     }
 
@@ -201,6 +251,141 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
             entity.hurt(damageSource, 1);
         }
 
+    }
+
+    protected void roundabout$doBonusDamageSexPistol(Entity entity){
+        DamageSource damageSource;
+        AbstractArrow ABA = (AbstractArrow) (Object) this;
+        Entity entity2 = ABA.getOwner();
+        damageSource = ModDamageTypes.of(this.level(), ModDamageTypes.STAND, this, entity2);
+        float balanceDamage = 4f;//entity instanceof Player || MainUtil.isBossMob(entity) ? 5 / 2F : 5 / 1.5F;
+        if (MainUtil.getReducedDamage(entity)) { balanceDamage = 1.5F; }
+
+        balanceDamage += (0.5F * roundabout$getSexPistolAmount());
+
+        if (!this.roundabout$getGotRedirected()) {
+            if (PowersSexPistols.hitFromTheBack(entity, ABA)) {
+                balanceDamage *= 4;
+                ABA.getOwner().playSound(ModSounds.HARPOON_CRIT_EVENT, 1F, 1.0F);
+            }
+        }
+
+        if (entity instanceof Player || MainUtil.isBossMob(entity)) {
+            entity.hurt(damageSource, balanceDamage);
+        } else {
+            entity.hurt(damageSource, balanceDamage);
+        }
+
+    }
+
+    @Unique
+    public int roundabout$redirectionTicks = -1;
+
+    @Override
+    public boolean roundabout$isBeingRedirected() {
+        return this.roundabout$redirectionTicks != -1;
+    }
+
+    @Unique
+    private int flyingTicks = 0;
+
+    @Unique
+    private boolean wasNoGravity = false;
+
+    @Inject(method = "tick", at = @At(value = "HEAD"))
+    public void roundabout$tick(CallbackInfo ci) {
+        AbstractArrow ABA = (AbstractArrow) (Object) this;
+
+        if (roundabout$GetInGround()) {
+            roundabout$setSexPistolsAmount(0);
+            isSexPistol = false;
+        }
+
+        if (!level().isClientSide /*&& tickCount % 3 == 0*/ && isSexPistol && !roundabout$hadRedirected && ABA.getOwner() instanceof StandUser SU) {
+            if (SU.roundabout$getStandPowers() instanceof PowersSexPistols SP && SP.sexPistolsTarget != null
+                    && !SP.sexPistolsTarget.isDeadOrDying() && !SP.sexPistolsTarget.isRemoved()) {
+                if (flyingTicks > 3 || ABA.distanceTo(ABA.getOwner()) > 3.5) {
+                    if (roundabout$redirectionTicks >= 0) {
+                        ABA.setDeltaMovement(new Vec3(0, 0, 0));
+                        ABA.setNoGravity(true);
+                        if (roundabout$redirectionTicks == 0) {
+                            roundabout$redirectToTarget(ABA, SP.sexPistolsTarget);
+                        }
+                        roundabout$redirectionTicks--;
+                    } else {
+                        double distance = ABA.distanceTo(SP.sexPistolsTarget);
+                        double distanceFromOwner = ABA.distanceTo(SP.self);
+                        double distanceTargetFromOwner = SP.sexPistolsTarget.distanceTo(SP.self);
+                        if (distance > 2 && distance < 6) {
+                            Vec3 $$8 = ABA.position();
+                            Vec3 $$9 = $$8.add(ABA.getDeltaMovement().scale(8));
+                            HitResult hit = ABA.level().clip(new ClipContext($$8, $$9, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, ABA));
+                            if (hit.getType() != HitResult.Type.ENTITY && SP.sexPistolsTarget.hasLineOfSight(ABA)) {
+                                roundabout$redirectionTicks = 8;
+                                wasNoGravity = ABA.isNoGravity();
+                                ABA.setDeltaMovement(new Vec3(0, 0, 0));
+                                ABA.setNoGravity(true);
+                            }
+                        } else if (distanceFromOwner - distanceTargetFromOwner > 3.5) {
+                            if (SP.sexPistolsTarget.hasLineOfSight(ABA)) {
+                                roundabout$redirectionTicks = 8;
+                                wasNoGravity = ABA.isNoGravity();
+                                ABA.setDeltaMovement(new Vec3(0, 0, 0));
+                                ABA.setNoGravity(true);
+                            }
+                        }
+                    }
+                }
+            } else if (roundabout$redirectionTicks >= 0) {
+                roundabout$redirectionTicks = -1;
+                ABA.setNoGravity(wasNoGravity);
+            }
+
+            flyingTicks++;
+        }
+    }
+
+
+    @Inject(method = "setOwner(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "TAIl"))
+    private void roundabout$init(@Nullable Entity ent, CallbackInfo ci) {
+        if (ent instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersSexPistols SP && SP.hasBullet()) {
+            this.roundabout$setSexPistolsAmount(SP.getSexBulletsCharged());
+            SP.usedBullets();
+            this.isSexPistol = true;
+        }
+    }
+
+    @Unique
+    public boolean roundabout$hadRedirected = false;
+
+    @Override
+    public void roundabout$setGotRedirected() {
+        this.roundabout$hadRedirected = true;
+    }
+    @Override
+    public boolean roundabout$getGotRedirected() {
+        return this.roundabout$hadRedirected;
+    }
+
+    public void roundabout$redirectToTarget(AbstractArrow arrow, Entity target) {
+        if (arrow.level() instanceof ServerLevel SL) {
+            SL.sendParticles(ModParticles.SEX_PISTOL_KICK,
+                    arrow.position().x,
+                    arrow.position().y,
+                    arrow.position().z,
+                    1,
+                    0, 0, 0,
+                    1);
+        }
+
+        arrow.setNoGravity(wasNoGravity);
+
+        Vec3 direction = target.getEyePosition(1).subtract(arrow.getPosition(1));
+        arrow.shoot(direction.x, direction.y, direction.z, 3F * isSexPistolAmount, 1); // config for power and precision?
+
+        roundabout$setGotRedirected();
+
+        isSexPistolAmount = 0;
     }
 
     @Unique

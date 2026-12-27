@@ -96,7 +96,7 @@ public class PowersPlanetWaves extends NewDashPreset {
     }
     @Override
     public Component ifWipListDevStatus(){
-        return Component.translatable(  "roundabout.dev_status.active").withStyle(ChatFormatting.GREEN);
+        return Component.translatable(  "roundabout.dev_status.paused").withStyle(ChatFormatting.GREEN);
     }
     @Override
     public Component ifWipListDev(){

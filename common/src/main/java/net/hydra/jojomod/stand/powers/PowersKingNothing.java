@@ -2667,7 +2667,7 @@ public class PowersKingNothing extends NewDashPreset {
             default -> throw new IllegalStateException("Unexpected value: " + getMemorizedScentType());
         };
         if (isxRayMode() || isOre) {
-            range *= ClientNetworking.getAppropriateConfig().kingNothingSettings.xRayRangeReductionPercentv3 / 100;
+            range *= ClientNetworking.getAppropriateConfig().kingNothingSettings.xRayRangeReductionPercentv4 / 100;
         }
         return range;
     }

@@ -26,7 +26,7 @@ public class JackalRifleItem extends FirearmItem implements Vanishable {
     @Override
     public Item getAmmoItem() { return ModItems.SNIPER_AMMO; }
     @Override
-    public int getReloadCooldown(Player player) {
+    public int getReloadCooldown(LivingEntity player) {
             return 20;
     }
 
@@ -60,7 +60,8 @@ public class JackalRifleItem extends FirearmItem implements Vanishable {
 
     @Override
     public void configureBulletTrajectory(RoundaboutBulletEntity bullet, LivingEntity shooter) {
-        bullet.shootFromRotation(shooter, shooter.getXRot(), shooter.getYRot(), 0.0F, 6.0F, 0.0F);
+        float IShootSpeed = bullet.getBallooned() ? 4.5f : 6f;
+        bullet.shootFromRotation(shooter, shooter.getXRot(), shooter.getYRot(), 0.0F, IShootSpeed, 0.0F);
     }
 
     @Override

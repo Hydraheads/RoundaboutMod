@@ -1018,9 +1018,9 @@ public class PowersPurpleHaze extends NewPunchingStand {
         else setSkillIcon(context, x, y, 1, StandIcons.POD_THROW, PowerIndex.SKILL_1);
 
         if (isHoldingSneak()){
-            LockedOrNot(context, x, y, 2, StandIcons.PH_HEAVY_KICK, PowerIndex.SKILL_2_SNEAK,getStrangleLevel());
+            setSkillIcon(context, x, y, 2, StandIcons.PH_HEAVY_KICK, PowerIndex.SKILL_2_SNEAK,getStrangleLevel());
         } else {
-            LockedOrNot(context, x, y, 2, StandIcons.PURPLE_HAZE_STRANGLE, PowerIndex.SKILL_2,getStrangleLevel());
+            setSkillIcon(context, x, y, 2, StandIcons.PURPLE_HAZE_STRANGLE, PowerIndex.SKILL_2,getStrangleLevel());
         }
 
         if (isHoldingSneak()) {

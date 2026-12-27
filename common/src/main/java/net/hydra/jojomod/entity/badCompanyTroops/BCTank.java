@@ -1,22 +1,22 @@
 package net.hydra.jojomod.entity.badCompanyTroops;
 
-import net.hydra.jojomod.entity.projectile.BadCompanyBulletEntity;
-import net.hydra.jojomod.entity.projectile.BadCompanyTankMisselEntity;
-import net.hydra.jojomod.entity.stand.MultipleTypeStand;
+import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.access.IGravityEntity;
+import net.hydra.jojomod.entity.projectile.BCMissileEntity;
 import net.hydra.jojomod.sound.ModSounds;
+import net.hydra.jojomod.util.gravity.RotationUtil;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.Direction;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class BCTank extends BCTroop{
@@ -94,17 +94,45 @@ public class BCTank extends BCTroop{
     }
 
     public float getMaxShootDistance() { return 5.25F; }
+    /*
+    public boolean shootAtPosition(Vec3 target, boolean look) {
+        if (look) lookAt(EntityAnchorArgument.Anchor.FEET, target);
+
+        getNavigation().stop();
+
+        if (bulletsLeft <= 0 || fireCooldown > 0) { return false; }
+
+        Vec3 start = new Vec3(
+            getX(),
+            getY(),
+            getZ()
+        );
+
+        Vec3 toAdd = new Vec3(0, height, 0);
+        Direction direction = ((IGravityEntity)this).roundabout$getGravityDirection();
+        if (direction != Direction.DOWN){
+            toAdd = RotationUtil.vecPlayerToWorld(toAdd,direction);
+        }
+
+        shootSingleBulletAtPosition(start.add(toAdd), target);
+
+        rechargeCheck();
+        return true;
+    }*/
+
 
     public void shootSingleBulletAtPosition(Vec3 positionShoot, Vec3 targetPosition) {
-        BadCompanyTankMisselEntity bullet = new BadCompanyTankMisselEntity(level(), getUser());
+        BCMissileEntity bullet = new BCMissileEntity(level(), getUser(), positionShoot.x, positionShoot.y, positionShoot.z);
         level().addFreshEntity(bullet);
-        bullet.absMoveTo(positionShoot.x, positionShoot.y, positionShoot.z);
         bullet.setInitialPos(positionShoot);
         bullet.setIsMiningBullet(getIsMining());
         bullet.setMaxDistance(getMaxShootDistance());
-        bullet.shoot(targetPosition.x - positionShoot.x, targetPosition.y - positionShoot.y, targetPosition.z - positionShoot.z, 3.5F, 1.25F);
+        Vec3 result = targetPosition.subtract(positionShoot);
+
+        bullet.shoot(result.x, result.y, result.z, 3.5F, 1.05F);
         level().playSound(null, this.blockPosition(), getFireSound(), SoundSource.PLAYERS, getFireSoundVolume(), getFireSoundPitch());
     }
+
 
 
     protected void tickWalk() {

@@ -25,6 +25,7 @@ import net.hydra.jojomod.event.index.AnubisMemory;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
+import net.hydra.jojomod.stand.powers.Powers200Balloons;
 import net.hydra.jojomod.stand.powers.PowersAnubis;
 import net.hydra.jojomod.stand.powers.PowersKingCrimson;
 import net.hydra.jojomod.util.MainUtil;
@@ -342,10 +343,20 @@ public abstract class ZLevelRenderer implements ILevelRenderer {
                                 ClientUtil.preRenderGrabbedSoul(bs, se,null, cameraX, cameraY, cameraZ, partialTick, stack, buffer);
                             }
                         }
-                    } else if(entity instanceof Allay || entity instanceof Vex){
-                        Entity e = this.level.getEntity(((StandUser)entity).roundabout$getGrabberSabbath());
-                        if(e instanceof BlackSabbathEntity bs) {
-                            ClientUtil.preRenderGrabbedSoul(bs, null,entity, cameraX, cameraY, cameraZ, partialTick, stack, buffer);
+                    } else if(entity instanceof LivingEntity LE) {
+                        //200 BALLOONS GRAB
+                        if(((StandUser)LE).roundabout$getStandPowers() instanceof Powers200Balloons PBS && PBS.getGrabbedVictim() != null){
+                            if(LE instanceof Player P){
+                                ClientUtil.preRender200BalloonGrabbedMob(P, PBS.getGrabbedVictim(), cameraX, cameraY, cameraZ, partialTick, stack, buffer);
+                            }
+                        }
+
+                        //ALLAY AND VEX CHECK FOR BS
+                        if (entity instanceof Allay || entity instanceof Vex) {
+                            Entity e = this.level.getEntity(((StandUser) entity).roundabout$getGrabberSabbath());
+                            if (e instanceof BlackSabbathEntity bs) {
+                                ClientUtil.preRenderGrabbedSoul(bs, null, entity, cameraX, cameraY, cameraZ, partialTick, stack, buffer);
+                            }
                         }
                     }
                 }

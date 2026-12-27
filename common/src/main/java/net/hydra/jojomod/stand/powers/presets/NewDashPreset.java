@@ -24,6 +24,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -178,6 +179,11 @@ public class NewDashPreset extends StandPowerRewrite {
         }
         return true;
     }
+
+    protected SimpleParticleType dodgeParticle() {
+        return ParticleTypes.CLOUD;
+    }
+
     @Override
     public boolean setPowerMovement(int lastMove) {
         if (this.getSelf() instanceof Player) {
@@ -229,7 +235,7 @@ public class NewDashPreset extends StandPowerRewrite {
                                 ClientNetworking.getAppropriateConfig().generalStandSettings.dashCooldown);
                     }
 
-                        sendParticlesIfPossible(self.level(),ParticleTypes.CLOUD,
+                        sendParticlesIfPossible(self.level(),dodgeParticle(),
                                 this.getSelf().getX() + cvec.x, this.getSelf().getY() + cvec.y, this.getSelf().getZ() + cvec.z,
                                 0,
                                 dvec.x,

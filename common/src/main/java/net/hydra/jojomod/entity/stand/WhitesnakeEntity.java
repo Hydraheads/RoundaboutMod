@@ -17,6 +17,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -25,6 +26,7 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BasePressurePlateBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -586,7 +588,7 @@ public class WhitesnakeEntity extends FollowingStandEntity {
         }
         LivingEntity user = getUser();
         if (isRemoteControlled() && user != null) {
-            Vec3 userVelocity = user.getDeltaMovement();
+            /*Vec3 userVelocity = user.getDeltaMovement();
             boolean damaged = user.hurt(withoutShieldBlocking(source), amount);
             user.setDeltaMovement(userVelocity);
             if (damaged) {
@@ -598,7 +600,27 @@ public class WhitesnakeEntity extends FollowingStandEntity {
                 }
                 hurtMarked = true;
             }
+            return damaged; */
+
+            if (amount > 0.0F && this.isDamageSourceBlocked(source)) {
+                ((StandUser)getUser()).roundabout$damageGuard(amount);
+
+                if (!source.is(DamageTypeTags.IS_PROJECTILE)) {
+                    Entity $$5 = source.getDirectEntity();
+                    if ($$5 instanceof LivingEntity $$6) {
+
+                        this.blockUsingShield($$6);
+                    }
+                }
+
+                return false;
+            }
+            Vec3 userVelocity = user.getDeltaMovement();
+            boolean damaged = user.hurt(withoutShieldBlocking(source), amount);
+            user.setDeltaMovement(userVelocity);
+
             return damaged;
+
         }
         return super.hurt(source, amount);
     }
@@ -611,6 +633,38 @@ public class WhitesnakeEntity extends FollowingStandEntity {
                 return null;
             }
         };
+    }
+
+    public boolean isDamageSourceBlocked(DamageSource $$0) {
+        if (getUser() == null
+                || !(((StandUser)getUser()).roundabout$getStandPowers() instanceof PowersWhitesnake)
+                || !((StandUser)getUser()).roundabout$getActive()
+                || ((StandUser)getUser()).roundabout$getGuardBroken()
+        ) {
+            return false;
+        }
+
+        Entity $$1 = $$0.getDirectEntity();
+        boolean $$2 = false;
+        if ($$1 instanceof AbstractArrow $$3) {
+            if ($$3.getPierceLevel() > 0) {
+                $$2 = true;
+            }
+        }
+
+        if (!$$0.is(DamageTypeTags.BYPASSES_SHIELD) && ((StandUser)getUser()).roundabout$getStandPowers().isGuarding() && !$$2) {
+            Vec3 $$4 = $$0.getSourcePosition();
+            if ($$4 != null) {
+                Vec3 $$5 = this.getViewVector(1.0F);
+                Vec3 $$6 = $$4.vectorTo(this.position()).normalize();
+                $$6 = new Vec3($$6.x, (double)0.0F, $$6.z);
+                if ($$6.dot($$5) < (double)0.0F) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     @Override

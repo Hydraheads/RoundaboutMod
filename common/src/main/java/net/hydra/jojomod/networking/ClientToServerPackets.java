@@ -94,10 +94,12 @@ public class ClientToServerPackets {
             NailColor("nail_color"),
             WarHammer("war_hammer"),
             D4CTaskDefine("d4c_task_define"),
+            D4CTaskDefine2("d4c_task_define_2"),
             FinishSucking("finish_sucking"),
             CancelSucking("cancel_sucking"),
             HandshakeCooldowns("handshake_cooldowns"),
             GunShot("gun_shot"),
+            GunShotBalloon("gun_shot_balloon"),
             WhitesnakeDisguise("whitesnake_disguise"),
             WhitesnakeGunReload("whitesnake_gun_reload"),
             WhitesnakeMemoryDiscConversion("whitesnake_memory_disc_conversion"),
@@ -305,6 +307,15 @@ public class ClientToServerPackets {
                         if (((StandUser) sender).roundabout$getStandPowers() instanceof
                                 PowersD4C pd4) {
                             pd4.receiveTaskFromServer(a,b,c);
+                        }
+                    });
+                }
+                if (message.equals(MESSAGES.D4CTaskDefine2.value)) {
+                    server.execute(() -> {
+                        byte c = (byte) vargs[0];
+                        if (((StandUser) sender).roundabout$getStandPowers() instanceof
+                                PowersD4C pd4) {
+                            pd4.receiveTaskFromServer2(c);
                         }
                     });
                 }
@@ -692,9 +703,17 @@ public class ClientToServerPackets {
                     Level level = sender.level();
                     InteractionHand hand = sender.getUsedItemHand();
                     if (itemStack.getItem() instanceof FirearmItem) {
-                        ((FirearmItem) itemStack.getItem()).fireBullet(level, sender, hand);
+                        ((FirearmItem) itemStack.getItem()).fireBullet(level, sender, hand, false);
                     } else if (itemStack.getItem() instanceof SteelBallItem steelBall) {
                         steelBall.throwSteelBall(level, sender, hand);
+                    }
+                }
+                if (message.equals(MESSAGES.GunShotBalloon.value)) {
+                    ItemStack itemStack = sender.getUseItem();
+                    Level level = sender.level();
+                    InteractionHand hand = sender.getUsedItemHand();
+                    if (itemStack.getItem() instanceof FirearmItem) {
+                        ((FirearmItem) itemStack.getItem()).fireBullet(level, sender, hand, true);
                     }
                 }
                 if (message.equals(MESSAGES.WhitesnakeDisguise.value)) {

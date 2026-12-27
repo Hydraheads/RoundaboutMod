@@ -12,11 +12,9 @@ import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.WhitesnakeControlClient;
 import net.hydra.jojomod.client.gui.WhitesnakeInventoryMenu;
 import net.hydra.jojomod.entity.ModEntities;
-import net.hydra.jojomod.entity.badCompanyTroops.BCSoldier;
 import net.hydra.jojomod.entity.projectile.HallucinatoryAcidProjectile;
 import net.hydra.jojomod.entity.projectile.ThrownObjectEntity;
 import net.hydra.jojomod.entity.stand.FollowingStandEntity;
-import net.hydra.jojomod.entity.stand.KillerQueenEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.entity.stand.WhitesnakeEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
@@ -44,7 +42,6 @@ import net.hydra.jojomod.item.FirearmItem;
 import net.hydra.jojomod.item.MemoryDiscItem;
 import net.hydra.jojomod.item.StandArrowItem;
 import net.hydra.jojomod.item.MaxStandDiscItem;
-import net.hydra.jojomod.item.MemoryDiscItem;
 import net.hydra.jojomod.item.StandDiscItem;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
@@ -477,6 +474,8 @@ public class PowersWhitesnake extends BlockGrabPreset {
         if (stand instanceof FollowingStandEntity following) following.setOffsetType(OffsetIndex.LOOSE);
         normalizeRemoteGravity(stand);
         restoreStandTransform(stand, position, yaw, pitch);
+
+        if (autoMode) { stand.setHeadRotationX(0); }
     }
 
     private static void normalizeRemoteGravity(StandEntity stand) {
@@ -3335,7 +3334,7 @@ public class PowersWhitesnake extends BlockGrabPreset {
             } else if (isThrowableDisc(self.getMainHandItem())) {
                 setSkillIcon(context, x, y, 2, StandIcons.WHITESNAKE_DISC_THROW, PowerIndex.SKILL_2);
             } else if (!meltingMode) {
-                LockedOrNot(context, x, y, 2, StandIcons.WHITESNAKE_FORCE_INSERT, FORCE_INSERT_COOLDOWN, getForceInsertLevel());
+                setSkillIcon(context, x, y, 2, StandIcons.WHITESNAKE_FORCE_INSERT, FORCE_INSERT_COOLDOWN, getForceInsertLevel());
             } else {
                 setSkillIcon(context, x, y, 2, StandIcons.LOCKED, PowerIndex.NO_CD, true);
             }

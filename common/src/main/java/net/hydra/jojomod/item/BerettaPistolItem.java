@@ -25,7 +25,7 @@ public class BerettaPistolItem extends FirearmItem implements Vanishable {
     public Item getAmmoItem() { return ModItems.PISTOL_AMMO; }
 
     @Override
-    public int getReloadCooldown(Player player) {
+    public int getReloadCooldown(LivingEntity player) {
         if (player instanceof StandUser user && user.roundabout$getStandPowers() instanceof PowersSexPistols) {
             return 35;
         } else  {
@@ -61,7 +61,8 @@ public class BerettaPistolItem extends FirearmItem implements Vanishable {
 
     @Override
     public void configureBulletTrajectory(RoundaboutBulletEntity bullet, LivingEntity shooter) {
-        bullet.shootFromRotation(shooter, shooter.getXRot(), shooter.getYRot(), 0.0F, 3.9F, 2F);
+        float IShootSpeed = bullet.getBallooned() ? 2.5f : 3.9f;
+        bullet.shootFromRotation(shooter, shooter.getXRot(), shooter.getYRot(), 0.0F, IShootSpeed, 2F);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package net.hydra.jojomod.entity.projectile;
 
+import net.hydra.jojomod.access.IFatePlayer;
 import net.hydra.jojomod.access.IMob;
 import net.hydra.jojomod.access.IPowersPlayer;
 import net.hydra.jojomod.access.ISuperThrownAbstractArrow;
@@ -8,6 +9,9 @@ import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.block.WoodBridgeBlock;
 import net.hydra.jojomod.block.WoodBridgeBlockEntity;
 import net.hydra.jojomod.entity.ModEntities;
+import net.hydra.jojomod.entity.stand.BallBreakerEntity;
+import net.hydra.jojomod.entity.stand.StandEntity;
+import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModGamerules;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.index.PowerTypes;
@@ -15,6 +19,7 @@ import net.hydra.jojomod.event.index.SpinThrowOptions;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.SpinUser;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.fates.powers.HallowedFate;
 import net.hydra.jojomod.item.SteelBallItem;
 import net.hydra.jojomod.particles.ColorParticleOptions;
 import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
@@ -73,6 +78,12 @@ public class SteelBallEntity extends AbstractArrow {
     private static final EntityDataAccessor<Byte> DATA_BOOMERANG_PHASE =
             SynchedEntityData.defineId(SteelBallEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Integer> DATA_THROW_CONFIG =
+            SynchedEntityData.defineId(SteelBallEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Byte> DATA_SCAN_PHASE =
+            SynchedEntityData.defineId(SteelBallEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Boolean> DATA_SCAN_PILOTED =
+            SynchedEntityData.defineId(SteelBallEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_SCAN_TARGET_ID =
             SynchedEntityData.defineId(SteelBallEntity.class, EntityDataSerializers.INT);
 
     private int bounceCount = 0;
@@ -152,7 +163,7 @@ public class SteelBallEntity extends AbstractArrow {
     private boolean goldenRatio = false;
 
     // for earth impact
-    // unfortunately rkinda required to be a ynced data type because of the cobweb on the ball effect
+    // unfortunately kinda required to be a synced data type because of the cobweb on the ball effect
     private static final EntityDataAccessor<Boolean> DATA_HAS_COBWEB =
             SynchedEntityData.defineId(SteelBallEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_EARTH_CARVING =
@@ -164,6 +175,30 @@ public class SteelBallEntity extends AbstractArrow {
     private boolean earthImpactRockUsed = false;
     private boolean wasInWater = false;
 
+    // for scan shot
+    public static final byte
+            SCAN_NONE = 0,
+            SCAN_PAUSED = 1,
+            SCAN_LAUNCHED = 2;
+
+    private static final int SCAN_TRIGGER_TICKS = 8;
+    private static final int SCAN_PAUSE_TICKS = 40; // 2 seconds
+    private static final int SCAN_MAX_PILOT_TICKS = 100;
+    private static final int SCAN_LAUNCH_MAX_TICKS = 25;
+    private static final double SCAN_HOMING_RANGE = 20.0D;
+    private static final double SCAN_LAUNCH_SPEED = 2.2D;
+    private static final DustParticleOptions SCAN_LOCK_PARTICLE = new DustParticleOptions(new Vector3f(0.63F, 0.89F, 0.41F), 1.2F);
+    private int scanPauseTicks = 0;
+    private int scanFlightTicks = 0;
+    private double scanTargetDist = 10.0D;
+    private Vec3 scanAimDir = Vec3.ZERO;
+    private boolean pilotRotAligned = false;
+    private boolean clientPilotReleased = false;
+
+    // for ball breaker
+    private boolean wasRedirected = false;
+    @Nullable private UUID preSpawnedBallBreakerId = null;
+    private boolean preSpawnTried = false;
 
     public SteelBallEntity(EntityType<? extends SteelBallEntity> type, Level level) {
         super(type, level);
@@ -201,6 +236,24 @@ public class SteelBallEntity extends AbstractArrow {
         this.entityData.define(DATA_THROW_CONFIG, 0);
         this.entityData.define(DATA_HAS_COBWEB, false);
         this.entityData.define(DATA_EARTH_CARVING, false);
+        this.entityData.define(DATA_SCAN_PHASE, SCAN_NONE);
+        this.entityData.define(DATA_SCAN_PILOTED, false);
+        this.entityData.define(DATA_SCAN_TARGET_ID, -1);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (!this.level().isClientSide) {
+            return;
+        }
+        if ((key == DATA_SCAN_PHASE && getScanPhase() != SCAN_PAUSED)
+                || (key == DATA_SCAN_PILOTED && !isScanPiloted())) {
+            if (this.getOwner() instanceof Player player && player.isLocalPlayer()
+                    && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spin) {
+                spin.releasePilotIfMatchingClient(this.getId());
+            }
+        }
     }
 
     // used for wrecking ball
@@ -220,6 +273,11 @@ public class SteelBallEntity extends AbstractArrow {
         }
         Entity owner = this.getOwner();
         double returnSpeed = 1.4D;
+
+        if (getScanPhase() == SCAN_PAUSED && !this.dealtDamage && !this.isNoPhysics()) {
+            tickScanPaused(owner);
+            return;
+        }
 
         boolean isSpiral = getFlightThrowType() == SpinGeneralPowers.THROW_SPIRAL;
         boolean isBoomerang = getFlightThrowType() == SpinGeneralPowers.THROW_BOOMERANG;
@@ -260,12 +318,32 @@ public class SteelBallEntity extends AbstractArrow {
         if (!this.level().isClientSide) {
             if (isBoomerang) {
                 tickBoomerangServer(owner);
-            } else {
-                if (this.tickCount >= maxFlightTicks && !this.dealtDamage) {
+            } else if (getScanPhase() == SCAN_LAUNCHED) {
+                this.scanFlightTicks++;
+                if (this.scanFlightTicks >= SCAN_LAUNCH_MAX_TICKS && !this.dealtDamage) {
                     this.dealtDamage = true;
                 }
                 if (this.inGroundTime > 0.1F) {
                     this.dealtDamage = true;
+                }
+            } else {
+                if (isBallBreakerEnabled() && getScanPhase() == SCAN_NONE && this.tickCount < SCAN_TRIGGER_TICKS) {
+                    if (!this.preSpawnTried && !this.dealtDamage && !this.isNoPhysics() && !this.inGround) {
+                        tryPreSpawnBallBreaker(owner);
+                    } else {
+                        updatePreSpawnedBallBreaker(owner);
+                    }
+                }
+                if ((isScanShotEnabled() || isBallBreakerEnabled()) && getScanPhase() == SCAN_NONE
+                        && !this.dealtDamage && !this.isNoPhysics() && !this.inGround
+                        && this.tickCount >= SCAN_TRIGGER_TICKS) {
+                    enterScanPause(owner);
+                    if (getScanPhase() == SCAN_PAUSED) {
+                        return;
+                    }
+                }
+                if (this.tickCount >= SCAN_TRIGGER_TICKS && this.preSpawnedBallBreakerId != null) {
+                    cancelPreSpawnedBallBreaker(false);
                 }
             }
 
@@ -285,7 +363,9 @@ public class SteelBallEntity extends AbstractArrow {
         }
 
         if (!(this.dealtDamage || this.isNoPhysics())) {
-            if (isSpiral) {
+            if (getScanPhase() == SCAN_LAUNCHED) {
+                tickScanLaunched();
+            } else if (isSpiral) {
                 tickSpiralFlight();
             } else if (isBoomerang) {
                 tickBoomerangFlight(owner);
@@ -445,6 +525,10 @@ public class SteelBallEntity extends AbstractArrow {
         if (hitResult.getDirection() != Direction.UP) {
             critBounceCount++;
         }
+        if (!this.level().isClientSide && this.preSpawnedBallBreakerId != null) {
+            cancelPreSpawnedBallBreaker(true);
+            this.preSpawnTried = false;
+        }
 
         if (!this.level().isClientSide) {
             Vec3 start = this.position();
@@ -558,6 +642,13 @@ public class SteelBallEntity extends AbstractArrow {
         if (this.goldenRatio) {
             damage += 1;
         }
+        if (this.isBallBreakerEnabled()) {
+            if (wasRedirected) {
+                damage += 1;
+            } else {
+                damage += 1.5;
+            }
+        }
 
         if (isTransferStrikeEnabled()) {
             for (LivingEntity nearby : findTransferTargets(target, owner)) {
@@ -607,6 +698,34 @@ public class SteelBallEntity extends AbstractArrow {
             if (this.goldenRatio) {
                 MainUtil.makeBleed(target, 0, 100, owner);
             }
+            if (this.isBallBreakerEnabled()) {
+                if (wasRedirected) {
+                    if (target instanceof LivingEntity livingTarget) {
+                        livingTarget.addEffect(new MobEffectInstance(ModEffects.CRIPPLED, 100, 0));
+                    }
+                    MainUtil.makeBleed(target, 1, 100, owner);
+                } else {
+                    if (!this.level().isClientSide) {
+                        if (this.preSpawnedBallBreakerId != null) {
+                            cancelPreSpawnedBallBreaker(true);
+                        }
+                        Vec3 burstDir = this.getDeltaMovement().lengthSqr() > 1.0E-5D
+                                ? this.getDeltaMovement().normalize()
+                                : Vec3.directionFromRotation(-this.getXRot(), -this.getYRot()).normalize();
+
+                        BallBreakerEntity ballBreaker = new BallBreakerEntity(ModEntities.BALL_BREAKER, this.level());
+                        ballBreaker.setDyeColor(this.getColor());
+                        ballBreaker.moveTo(this.getX(), this.getY(), this.getZ(), 0.0F, 0.0F);
+                        orientBallBreaker(ballBreaker, burstDir, true);
+                        ballBreaker.triggerBurst();
+                        this.level().addFreshEntity(ballBreaker);
+                    }
+                    if (target instanceof LivingEntity livingTarget) {
+                        livingTarget.addEffect(new MobEffectInstance(ModEffects.CRIPPLED, 200, 1));
+                    }
+                    MainUtil.makeBleed(target, 1, 200, owner);
+                }
+            }
             if (target instanceof LivingEntity livingTarget) {
                 this.doPostHurtEffects(livingTarget);
             }
@@ -626,6 +745,9 @@ public class SteelBallEntity extends AbstractArrow {
     @Override
     protected boolean canHitEntity(Entity entity) {
         byte throwType = getFlightThrowType();
+        if (entity instanceof StandEntity) {
+            return false;
+        }
         if (throwType == SpinGeneralPowers.THROW_SPIRAL && this.spiralHitEntityIds.contains(entity.getId())) {
             return false;
         }
@@ -1250,6 +1372,11 @@ public class SteelBallEntity extends AbstractArrow {
 
     @Override
     public void remove(RemovalReason reason) {
+        if (this.level().isClientSide
+                && this.getOwner() instanceof Player player && player.isLocalPlayer()
+                && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spin) {
+            spin.releasePilotIfMatchingClient(this.getId());
+        }
         clearBreakProgress();
         if (!this.level().isClientSide && !this.persistentLeafPositions.isEmpty()) {
             for (BlockPos leafPos : this.persistentLeafPositions) {
@@ -1259,6 +1386,9 @@ public class SteelBallEntity extends AbstractArrow {
                 }
             }
             this.persistentLeafPositions.clear();
+        }
+        if (!this.level().isClientSide && this.preSpawnedBallBreakerId != null) {
+            cancelPreSpawnedBallBreaker(false);
         }
         super.remove(reason);
     }
@@ -1411,6 +1541,8 @@ public class SteelBallEntity extends AbstractArrow {
             targetBall.inGroundTime = 0;
             targetBall.bounceCount = 0;
             targetBall.tickCount = 0;
+            targetBall.cancelPreSpawnedBallBreaker(true);
+            targetBall.preSpawnTried = false;
             targetBall.setNoPhysics(false);
             targetBall.setNoGravity(false);
             targetBall.billiardPowerStacks++;
@@ -2201,6 +2333,464 @@ public class SteelBallEntity extends AbstractArrow {
 
     // for earth impact end
 
+    // for scan shot start
+
+    private void enterScanPause(@Nullable Entity owner) {
+        boolean instantRedirect = this.isBallBreakerEnabled();
+        LivingEntity target = findNearestScanTarget(owner);
+
+        if (instantRedirect && target == null) {
+            cancelPreSpawnedBallBreaker(false);
+            return;
+        }
+
+        Vec3 fallbackVel = this.getDeltaMovement();
+        if (!instantRedirect) {
+            this.setScanPhase(SCAN_PAUSED);
+            this.setScanPiloted(false);
+            this.scanPauseTicks = 0;
+            this.setDeltaMovement(Vec3.ZERO);
+            this.setNoGravity(true);
+            this.inGround = false;
+        }
+
+        if (target != null) {
+            Vec3 targetCenter = target.getBoundingBox().getCenter();
+            Vec3 toTarget = targetCenter.subtract(this.position());
+            this.scanTargetDist = Math.max(1.0D, toTarget.length());
+            this.scanAimDir = toTarget.normalize();
+            if (this.level() instanceof ServerLevel) {
+                sendParticlesIfPossible(this, this.level(), SCAN_LOCK_PARTICLE,
+                        targetCenter.x, targetCenter.y, targetCenter.z,
+                        16, 0.35D, 0.45D, 0.35D, 0.05D);
+            }
+            this.entityData.set(DATA_SCAN_TARGET_ID, target.getId());
+        } else {
+            this.scanAimDir = fallbackVel.lengthSqr() > 1.0E-5D
+                    ? fallbackVel.normalize()
+                    : Vec3.directionFromRotation(this.getXRot(), this.getYRot()).normalize();
+            this.scanTargetDist = 10.0D;
+            this.entityData.set(DATA_SCAN_TARGET_ID, -1);
+        }
+
+        if (instantRedirect) {
+            this.wasRedirected = true;
+            BallBreakerEntity ballBreaker;
+            if (this.preSpawnedBallBreakerId != null && this.level() instanceof ServerLevel serverLevel
+                    && serverLevel.getEntity(this.preSpawnedBallBreakerId) instanceof BallBreakerEntity existing) {
+                ballBreaker = existing;
+                ballBreaker.setPos(this.getX(), this.getY(), this.getZ());
+            } else {
+                ballBreaker = new BallBreakerEntity(ModEntities.BALL_BREAKER, this.level());
+                ballBreaker.setDyeColor(this.getColor());
+                ballBreaker.moveTo(this.getX(), this.getY(), this.getZ(), 0.0F, 0.0F);
+                orientBallBreaker(ballBreaker, this.scanAimDir, true);
+                this.level().addFreshEntity(ballBreaker);
+            }
+            orientBallBreaker(ballBreaker, this.scanAimDir, false);
+            ballBreaker.triggerPunt();
+            this.preSpawnedBallBreakerId = null;
+
+            launchFromScan(this.scanAimDir);
+            return;
+        }
+
+        if (owner instanceof Player player
+                && ((IFatePlayer) player).rdbt$getFatePowers() instanceof HallowedFate fate
+                && fate.isScanning()) {
+            enterPilotMode();
+            if (((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spin) {
+                spin.tryStartBallPilotServer();
+            }
+            return;
+        }
+
+        spawnScanAimLine(this.scanAimDir, this.scanTargetDist);
+        this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
+                SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 1.35F);
+    }
+
+    public void enterPilotMode() {
+        this.setScanPhase(SCAN_PAUSED);
+        this.setScanPiloted(true);
+        this.scanPauseTicks = 0;
+        this.setDeltaMovement(Vec3.ZERO);
+        this.setNoGravity(true);
+        this.inGround = false;
+        this.entityData.set(DATA_SCAN_TARGET_ID, -1);
+        alignRotationForPilotOnce();
+        this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
+                SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9F, 1.15F);
+    }
+
+    public void alignRotationForPilotOnce() {
+        if (this.pilotRotAligned) {
+            return;
+        }
+        // updateProjectileRotation uses atan2(x, z) / atan2(y, horiz), opposite of Camera/getLookAngle
+        this.setYRot(-this.getYRot());
+        this.setXRot(Mth.clamp(-this.getXRot(), -90.0F, 90.0F));
+        this.yRotO = this.getYRot();
+        this.xRotO = this.getXRot();
+        this.pilotRotAligned = true;
+    }
+
+    public void resetPilotAlignment() {
+        this.pilotRotAligned = false;
+    }
+
+    private void tickScanPaused(@Nullable Entity owner) {
+        this.xo = this.getX();
+        this.yo = this.getY();
+        this.zo = this.getZ();
+        this.yRotO = this.getYRot();
+        this.xRotO = this.getXRot();
+        this.tickCount++;
+        this.setNoGravity(true);
+        this.setDeltaMovement(Vec3.ZERO);
+        this.scanPauseTicks++;
+
+        if (this.level().isClientSide) {
+            if (isScanPiloted() && !this.clientPilotReleased
+                    && owner instanceof Player player && player.isLocalPlayer()
+                    && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spin) {
+                spin.attachPilotCameraClient(this);
+            }
+            return;
+        }
+
+        if (owner == null || !owner.isAlive()) {
+            this.setScanPiloted(false);
+            this.setScanPhase(SCAN_LAUNCHED);
+            this.dealtDamage = true;
+            this.pilotRotAligned = false;
+            if (owner instanceof Player player
+                    && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spin) {
+                spin.clearPilotedBall(this);
+            }
+            return;
+        }
+
+        if (isScanPiloted()) {
+            boolean stillScanning = owner instanceof Player player
+                    && ((IFatePlayer) player).rdbt$getFatePowers() instanceof HallowedFate fate
+                    && fate.isScanning();
+            if (!stillScanning || this.scanPauseTicks >= SCAN_MAX_PILOT_TICKS) {
+                launchFromScan(this.getLookAngle());
+                return;
+            }
+            if (this.scanPauseTicks % 4 == 0 && this.level() instanceof ServerLevel serverLevel) {
+                for (ServerPlayer viewer : serverLevel.players()) {
+                    if (!owner.getUUID().equals(viewer.getUUID())
+                            && !PowerTypes.isInADifferentExistence(this, viewer)) {
+                        serverLevel.sendParticles(viewer, SCAN_LOCK_PARTICLE, false,
+                                this.getX(), this.getY(), this.getZ(),
+                                2, 0.12D, 0.12D, 0.12D, 0.01D);
+                    }
+                }
+            }
+        } else {
+            LivingEntity target = getValidScanTarget();
+            if (target != null) {
+                Vec3 targetCenter = target.getBoundingBox().getCenter();
+                Vec3 toTarget = targetCenter.subtract(this.position());
+                if (toTarget.lengthSqr() > 1.0E-4D) {
+                    this.scanTargetDist = Math.max(1.0D, toTarget.length());
+                    this.scanAimDir = toTarget.normalize();
+                }
+                if (this.scanPauseTicks % 4 == 0) {
+                    sendParticlesIfPossible(this, this.level(), SCAN_LOCK_PARTICLE,
+                            targetCenter.x, targetCenter.y, targetCenter.z,
+                            6, 0.25D, 0.35D, 0.25D, 0.02D);
+                }
+            } else if (this.entityData.get(DATA_SCAN_TARGET_ID) != -1) {
+                this.entityData.set(DATA_SCAN_TARGET_ID, -1);
+            }
+            if (this.scanPauseTicks % 4 == 0) {
+                spawnScanAimLine(this.scanAimDir, this.scanTargetDist);
+            }
+            if (this.scanPauseTicks >= SCAN_PAUSE_TICKS) {
+                launchFromScan(this.scanAimDir);
+            }
+        }
+    }
+
+    public void launchFromPilot(Vec3 lookDir) {
+        this.entityData.set(DATA_SCAN_TARGET_ID, -1);
+        if (getScanPhase() == SCAN_PAUSED && isScanPiloted()) {
+            launchFromScan(lookDir);
+        }
+    }
+
+    private void launchFromScan(Vec3 dir) {
+        Vec3 launchDir = dir.lengthSqr() > 1.0E-6D
+                ? dir.normalize()
+                : Vec3.directionFromRotation(this.getXRot(), this.getYRot()).normalize();
+        this.setScanPiloted(false);
+        this.setScanPhase(SCAN_LAUNCHED);
+        this.pilotRotAligned = false;
+        this.scanFlightTicks = 0;
+        this.dealtDamage = false;
+        this.inGround = false;
+        this.setNoPhysics(false);
+        this.setNoGravity(true);
+        this.setDeltaMovement(launchDir.scale(SCAN_LAUNCH_SPEED));
+        this.hasImpulse = true;
+        updateProjectileRotation(this, launchDir);
+
+        if (this.getOwner() instanceof Player player
+                && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spin) {
+            spin.clearPilotedBall(this);
+        }
+
+        this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
+                ModSounds.HARPOON_CRIT_EVENT, SoundSource.PLAYERS, 1.0F, 1.25F);
+        if (this.level() instanceof ServerLevel) {
+            sendParticlesIfPossible(this, this.level(), ModParticles.GOLDEN_SPIRAL,
+                    this.getX(), this.getY(), this.getZ(),
+                    8, 0.15D, 0.15D, 0.15D, 0.08D);
+        }
+    }
+
+    @Override
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int lerpSteps, boolean teleport) {
+        if (this.level().isClientSide
+                && this.getOwner() instanceof Player owner
+                && owner.isLocalPlayer()
+                && ((IPowersPlayer) owner).rdbt$getPowers() instanceof SpinGeneralPowers spin
+                && spin.isPilotingBall(this)) {
+            super.lerpTo(x, y, z, this.getYRot(), this.getXRot(), lerpSteps, teleport);
+            return;
+        }
+        super.lerpTo(x, y, z, yRot, xRot, lerpSteps, teleport);
+    }
+
+    @Nullable
+    private LivingEntity findNearestScanTarget(@Nullable Entity owner) {
+        return findNearestScanTarget(this.position(), owner);
+    }
+
+    @Nullable
+    private LivingEntity findNearestScanTarget(Vec3 from, @Nullable Entity owner) {
+        AABB searchBox = new AABB(from, from).inflate(SCAN_HOMING_RANGE);
+        return this.level().getEntitiesOfClass(LivingEntity.class, searchBox, entity -> {
+                    if (!entity.isAlive() || entity.isSpectator() || entity instanceof StandEntity) {
+                        return false;
+                    }
+                    if (owner != null && owner.getUUID().equals(entity.getUUID())) {
+                        return false;
+                    }
+                    if (PowerTypes.isInADifferentExistence(this, entity)) {
+                        return false;
+                    }
+                    BlockHitResult wallCheck = this.level().clip(new ClipContext(
+                            from, entity.getEyePosition(),
+                            ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+                    return wallCheck.getType() == HitResult.Type.MISS;
+                }).stream()
+                .min(Comparator.comparingDouble(entity -> entity.distanceToSqr(from)))
+                .orElse(null);
+    }
+
+    private void spawnScanAimLine(Vec3 dir, double distance) {
+        if (!(this.level() instanceof ServerLevel) || dir.lengthSqr() <= 1.0E-6D) {
+            return;
+        }
+        double clamped = Math.min(distance, SCAN_HOMING_RANGE);
+        for (double d = 0.8D; d <= clamped; d += 1.2D) {
+            Vec3 p = this.position().add(dir.scale(d));
+            sendParticlesIfPossible(this, this.level(), SCAN_LOCK_PARTICLE,
+                    p.x, p.y, p.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+        }
+    }
+
+    @Nullable
+    public static SteelBallEntity findPilotableScanBall(Player player) {
+        AABB area = player.getBoundingBox().inflate(64.0D);
+        return player.level().getEntitiesOfClass(SteelBallEntity.class, area, ball ->
+                        ball.isAlive()
+                                && ball.ownedBy(player)
+                                && ball.isScanShotEnabled()
+                                && !ball.isTechnicianMode()
+                                && !ball.isEarthCarving()
+                                && !ball.hasDealtDamage()
+                                && !ball.isNoPhysics()
+                                && ball.getScanPhase() != SCAN_LAUNCHED
+                ).stream()
+                .min(Comparator.comparingDouble(ball -> ball.distanceToSqr(player)))
+                .orElse(null);
+    }
+
+    @Nullable
+    private LivingEntity getValidScanTarget() {
+        int id = this.entityData.get(DATA_SCAN_TARGET_ID);
+        if (id == -1) {
+            return null;
+        }
+        Entity ent = this.level().getEntity(id);
+        if (ent instanceof LivingEntity target
+                && target.isAlive()
+                && !target.isSpectator()
+                && !PowerTypes.isInADifferentExistence(this, target)) {
+            return target;
+        }
+        return null;
+    }
+
+    private void tickScanLaunched() {
+        if (this.inGround) {
+            return;
+        }
+        LivingEntity target = getValidScanTarget();
+        if (target == null) {
+            return;
+        }
+        Vec3 toTarget = target.getBoundingBox().getCenter().subtract(this.position());
+        if (toTarget.lengthSqr() <= 1.0E-4D) {
+            return;
+        }
+        Vec3 dir = toTarget.normalize();
+        this.setDeltaMovement(dir.scale(SCAN_LAUNCH_SPEED));
+        this.hasImpulse = true;
+        updateProjectileRotation(this, dir);
+    }
+
+    // for scan shot end
+
+    // for ball breaker start
+    // basically a lot of prediction code to try to summon ball breaker early
+
+    @Nullable
+    private Vec3 predictScanTriggerPos() {
+        int steps = SCAN_TRIGGER_TICKS - this.tickCount;
+        if (steps <= 0) {
+            return null;
+        }
+
+        Vec3 pos = this.position();
+        if (getFlightThrowType() == SpinGeneralPowers.THROW_SPIRAL) {
+            Vec3 forward = this.spiralInitialized
+                    ? this.spiralForward
+                    : (this.getDeltaMovement().lengthSqr() > 1.0E-5D
+                    ? this.getDeltaMovement().normalize()
+                    : Vec3.directionFromRotation(this.getXRot(), this.getYRot()).normalize());
+            Vec3 worldUp = Math.abs(forward.y) > 0.98D ? new Vec3(1.0D, 0.0D, 0.0D) : new Vec3(0.0D, 1.0D, 0.0D);
+            Vec3 right = this.spiralInitialized ? this.spiralRight : forward.cross(worldUp).normalize();
+            Vec3 up = this.spiralInitialized ? this.spiralUp : right.cross(forward).normalize();
+            Vec3 origin = this.spiralInitialized ? this.spiralOrigin : pos;
+            double dist = this.spiralDistance;
+            double angle = this.spiralAngle;
+
+            for (int i = 0; i < steps; i++) {
+                int simTick = this.tickCount + i;
+                dist += 0.85D;
+                angle += 0.65D;
+                double radius = Math.min(1.35D, simTick * 0.14D);
+                Vec3 radial = right.scale(Math.cos(angle) * radius).add(up.scale(Math.sin(angle) * radius));
+                Vec3 nextPos = origin.add(forward.scale(dist)).add(radial);
+                BlockHitResult hit = this.level().clip(new ClipContext(
+                        pos, nextPos, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+                if (hit.getType() == HitResult.Type.BLOCK) {
+                    return null;
+                }
+                pos = nextPos;
+            }
+            return pos;
+        }
+
+        Vec3 vel = this.getDeltaMovement();
+        for (int i = 0; i < steps; i++) {
+            vel = vel.add(0.0D, 0.05D, 0.0D);
+            Vec3 nextPos = pos.add(vel);
+            BlockHitResult hit = this.level().clip(new ClipContext(
+                    pos, nextPos, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+            if (hit.getType() == HitResult.Type.BLOCK) {
+                return null;
+            }
+            pos = nextPos;
+            vel = vel.scale(0.99D).add(0.0D, -0.05D, 0.0D);
+        }
+        return pos;
+    }
+
+    private void tryPreSpawnBallBreaker(@Nullable Entity owner) {
+        this.preSpawnTried = true;
+        Vec3 predictedPos = predictScanTriggerPos();
+        if (predictedPos == null) {
+            return;
+        }
+        LivingEntity target = findNearestScanTarget(predictedPos, owner);
+        if (target == null) {
+            return;
+        }
+
+        Vec3 aimDir = target.getBoundingBox().getCenter().subtract(predictedPos).normalize();
+        BallBreakerEntity ballBreaker = new BallBreakerEntity(ModEntities.BALL_BREAKER, this.level());
+        ballBreaker.setDyeColor(this.getColor());
+        ballBreaker.setAnimation(BallBreakerEntity.PUNT_HOLD);
+        ballBreaker.moveTo(predictedPos.x, predictedPos.y, predictedPos.z, 0.0F, 0.0F);
+        orientBallBreaker(ballBreaker, aimDir, true);
+
+        this.level().addFreshEntity(ballBreaker);
+        this.preSpawnedBallBreakerId = ballBreaker.getUUID();
+    }
+
+    private void updatePreSpawnedBallBreaker(@Nullable Entity owner) {
+        if (this.preSpawnedBallBreakerId == null || !(this.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        if (this.dealtDamage || this.isNoPhysics() || this.inGround) {
+            cancelPreSpawnedBallBreaker(false);
+            return;
+        }
+        if (!(serverLevel.getEntity(this.preSpawnedBallBreakerId) instanceof BallBreakerEntity ballBreaker)) {
+            this.preSpawnedBallBreakerId = null;
+            return;
+        }
+        LivingEntity target = findNearestScanTarget(ballBreaker.position(), owner);
+        if (target != null) {
+            Vec3 aimDir = target.getBoundingBox().getCenter().subtract(ballBreaker.position()).normalize();
+            orientBallBreaker(ballBreaker, aimDir, false);
+        }
+    }
+
+    private void cancelPreSpawnedBallBreaker(boolean discardNow) {
+        if (this.preSpawnedBallBreakerId == null || !(this.level() instanceof ServerLevel serverLevel)) {
+            this.preSpawnedBallBreakerId = null;
+            return;
+        }
+        if (serverLevel.getEntity(this.preSpawnedBallBreakerId) instanceof BallBreakerEntity ballBreaker) {
+            if (discardNow) {
+                ballBreaker.discard();
+            } else {
+                ballBreaker.forceDespawn(true);
+            }
+        }
+        this.preSpawnedBallBreakerId = null;
+    }
+
+    private static void orientBallBreaker(BallBreakerEntity bb, Vec3 aimDir, boolean snapPrev) {
+        if (aimDir.lengthSqr() <= 1.0E-6D) {
+            return;
+        }
+        Vec3 norm = aimDir.normalize();
+        float yaw = (float) (Mth.atan2(-norm.x, norm.z) * (180.0D / Math.PI));
+        double horiz = Math.sqrt(norm.x * norm.x + norm.z * norm.z);
+        float pitch = (float) (-Mth.atan2(norm.y, horiz) * (180.0D / Math.PI));
+        bb.setYRot(yaw);
+        bb.setXRot(pitch);
+        bb.setYBodyRot(yaw);
+        bb.setYHeadRot(yaw);
+        if (snapPrev) {
+            bb.yRotO = yaw;
+            bb.xRotO = pitch;
+            bb.yBodyRotO = yaw;
+            bb.yHeadRotO = yaw;
+        }
+    }
+
+    // ball breaker end
+
     @Override
     protected ItemStack getPickupItem() {
         return this.steelBallItem.isEmpty() ? ItemStack.EMPTY : this.steelBallItem.copy();
@@ -2318,17 +2908,41 @@ public class SteelBallEntity extends AbstractArrow {
     public boolean isTransferStrikeEnabled() {
         return SpinThrowOptions.TRANSFER_STRIKE.isEnabled(getThrowConfigMask());
     }
+    public boolean isBallBreakerEnabled() {
+        return SpinThrowOptions.BALL_BREAKER.isEnabled(getThrowConfigMask());
+    }
 
     protected byte getFlightThrowType() {
         return this.getThrowType();
     }
 
-    protected boolean hasDealtDamage() {
+    public boolean hasDealtDamage() {
         return this.dealtDamage;
     }
 
     protected void setDealtDamage(boolean dealtDamage) {
         this.dealtDamage = dealtDamage;
+    }
+    public byte getScanPhase() {
+        return this.entityData.get(DATA_SCAN_PHASE);
+    }
+    public void setScanPhase(byte phase) {
+        this.entityData.set(DATA_SCAN_PHASE, phase);
+    }
+    public boolean isScanPiloted() {
+        return this.entityData.get(DATA_SCAN_PILOTED);
+    }
+    public void setScanPiloted(boolean piloted) {
+        this.entityData.set(DATA_SCAN_PILOTED, piloted);
+    }
+    public boolean isScanShotEnabled() {
+        return SpinThrowOptions.SCAN_SHOT.isEnabled(getThrowConfigMask());
+    }
+    public void markClientPilotReleased() {
+        this.clientPilotReleased = true;
+    }
+    public boolean isClientPilotReleased() {
+        return this.clientPilotReleased;
     }
 
     @Override
