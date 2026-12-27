@@ -59,7 +59,7 @@ public class TrailRenderer {
         );
         public static final Settings BC_MISSILE = new Settings(
                 16.0f, 0.02f, 0.12f,
-                new Vector3f(209/255, 83/255f, 88/255f), new Vector3f(61/255f, 190/255f, 255 / 255f),
+                new Vector3f(209/255f, 83/255f, 88/255f), new Vector3f(61/255f, 190/255f, 255 / 255f),
                 0.7f, 0.9f
         );
         public static final Settings RATT = new Settings(

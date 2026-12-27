@@ -15,7 +15,9 @@ public class TwoHundredBalloonsEntity extends FollowingStandEntity {
             WHITE = 2,
             CHERRY = 3,
             TOMATO = 4,
-            NOON = 5;
+            WATERMENLON = 5,
+            NOON = 6,
+            LUFTBALLONS = 7;
 
     @Override
     public void setPose(Pose $$0) {

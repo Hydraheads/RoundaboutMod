@@ -29,6 +29,8 @@ public class TwoHundredBalloonsBaseRenderer extends StandRenderer<TwoHundredBall
     private static final ResourceLocation WHITE = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/200_balloons/white.png");
     private static final ResourceLocation CHERRY = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/200_balloons/cherry.png");
     private static final ResourceLocation TOMATO = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/200_balloons/tomato.png");
+    private static final ResourceLocation WATERMELON = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/200_balloons/watermelon.png");
+    private static final ResourceLocation LUFTBALLONS = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/200_balloons/neun_und_neunzig_luftballons.png");
     private static final ResourceLocation NOON = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/200_balloons/noon.png");
 
     @Override
@@ -46,8 +48,14 @@ public class TwoHundredBalloonsBaseRenderer extends StandRenderer<TwoHundredBall
         if (BT == TwoHundredBalloonsEntity.TOMATO) {
             return TOMATO;
         }
+        if (BT == TwoHundredBalloonsEntity.WATERMENLON) {
+            return WATERMELON;
+        }
         if (BT == TwoHundredBalloonsEntity.NOON) {
             return NOON;
+        }
+        if (BT == TwoHundredBalloonsEntity.LUFTBALLONS) {
+            return LUFTBALLONS;
         }
         return MANGA_SKIN;
     }

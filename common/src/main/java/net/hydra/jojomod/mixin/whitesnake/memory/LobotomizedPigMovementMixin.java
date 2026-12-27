@@ -7,6 +7,7 @@ import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Pig.class)
@@ -24,5 +25,11 @@ public abstract class LobotomizedPigMovementMixin {
                                                          CallbackInfoReturnable<Float> cir) {
         Pig pig = (Pig) (Object) this;
         if (DiscItemData.isLobotomized(pig)) cir.setReturnValue(0.0F);
+    }
+
+    @Inject(method = "tickRidden", at = @At("HEAD"), cancellable = true)
+    private void roundaboutWhitesnake$preventRiddenRotation(CallbackInfo ci) {
+        Pig pig = (Pig) (Object) this;
+        if (DiscItemData.isLobotomized(pig)) ci.cancel();
     }
 }
