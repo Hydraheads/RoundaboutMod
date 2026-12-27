@@ -1793,7 +1793,9 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             if(InflationUtil.getBalloonsLevel(rdbt$this()) > 0) {
                 if (this.getY() < maxFloatingHeight) {
                     if (InflationUtil.getBalloonsLevel(rdbt$this()) < 4) {
-                        setDeltaMovement(rdbt$this().getDeltaMovement().x, rdbt$this().getDeltaMovement().y + 0.02F, rdbt$this().getDeltaMovement().z);
+                        if(!onGround() && rdbt$this().getDeltaMovement().y < 0f) {
+                            setDeltaMovement(rdbt$this().getDeltaMovement().x, rdbt$this().getDeltaMovement().y / 2, rdbt$this().getDeltaMovement().z);
+                        }
                     } else if (InflationUtil.getBalloonsLevel(rdbt$this()) >= 4 && InflationUtil.getBalloonsLevel(rdbt$this()) != 0) {
                         setDeltaMovement(rdbt$this().getDeltaMovement().x, 0.015F * ((float) InflationUtil.getBalloonsLevel(rdbt$this()) / 2.5f), rdbt$this().getDeltaMovement().z);
                     }
@@ -1802,6 +1804,10 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 }
             } else {
                 setDeltaMovement(rdbt$this().getDeltaMovement().x, -0.09, rdbt$this().getDeltaMovement().z);
+            }
+        } else if(InflationUtil.getBalloonsLevel(rdbt$this()) > 0){
+            if(!onGround() && rdbt$this().getDeltaMovement().y < 0f) {
+                setDeltaMovement(rdbt$this().getDeltaMovement().x, rdbt$this().getDeltaMovement().y / 1.75f, rdbt$this().getDeltaMovement().z);
             }
         }
         // if (StandID > -1) {
@@ -5635,7 +5641,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             return;
         }
 
-        if (this.roundabout$leapTicks > -1 || roundabout$isBubbleEncased() || roundabout$getBalloonFloating()) {
+        if (this.roundabout$leapTicks > -1 || roundabout$isBubbleEncased() || roundabout$getBalloonFloating() || roundabout$getBalloonLevel() > 2) {
             cir.setReturnValue(0);
             return;
         }
