@@ -1,10 +1,8 @@
 package net.hydra.jojomod.stand.powers;
 
 import com.google.common.collect.Lists;
-import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientNetworking;
-import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.hud.StandHudRender;
 import net.hydra.jojomod.entity.ModEntities;
@@ -269,20 +267,20 @@ public class PowersRatt extends NewDashPreset {
     public void renderIcons(GuiGraphics context, int x, int y) {
         if (isPlaced()) {
             if (!isHoldingSneak()) {
-                LockedOrNot(context,x,y,1,StandIcons.RATT_BURST,PowersRatt.PLACE_BURST,0);
+                setSkillIcon(context,x,y,1,StandIcons.RATT_BURST,PowersRatt.PLACE_BURST,0);
                 setSkillIcon(context,x,y,3,StandIcons.DODGE,PowerIndex.GLOBAL_DASH);
             } else {
                 if (isAuto()) {
-                    LockedOrNot(context,x,y,1,StandIcons.RATT_AUTO,PowersRatt.CHANGE_MODE,1);
+                    setSkillIcon(context,x,y,1,StandIcons.RATT_AUTO,PowersRatt.CHANGE_MODE,1);
                 } else {
-                    LockedOrNot(context,x,y,1,StandIcons.RATT_UNAUTO,PowersRatt.CHANGE_MODE,1);
+                    setSkillIcon(context,x,y,1,StandIcons.RATT_UNAUTO,PowersRatt.CHANGE_MODE,1);
                 }
 
                 if (canUseMelt()) {
                     if (isAutoMining()) {
-                        LockedOrNot(context, x, y, 3, StandIcons.RATT_MINING_ACTIVE, PowerIndex.GLOBAL_DASH, 2);
+                        setSkillIcon(context, x, y, 3, StandIcons.RATT_MINING_ACTIVE, PowerIndex.GLOBAL_DASH, 2);
                     } else {
-                        LockedOrNot(context, x, y, 3, StandIcons.RATT_MINING, PowerIndex.GLOBAL_DASH, 2);
+                        setSkillIcon(context, x, y, 3, StandIcons.RATT_MINING, PowerIndex.GLOBAL_DASH, 2);
                     }
                 } else {
                     setSkillIcon(context,x,y,3,StandIcons.DODGE,PowerIndex.GLOBAL_DASH);
@@ -296,20 +294,20 @@ public class PowersRatt extends NewDashPreset {
             if (scopeLevel > 0) {
                 ScopeIcon = StandIcons.RATT_SCOPE_OUT;
             }
-            LockedOrNot(context,x,y,1,ScopeIcon,PowersRatt.SCOPE,2);
+            setSkillIcon(context,x,y,1,ScopeIcon,PowersRatt.SCOPE,2);
             if (scopeLevel == 0) {
                 setSkillIcon(context, x, y, 2, StandIcons.RATT_PLACE, PowersRatt.SETPLACE);
             } else {
                 if (!isSingleFire()) {
-                    LockedOrNot(context,x,y,2,StandIcons.RATT_BURST,PowersRatt.CHANGE_MODE,3);
+                    setSkillIcon(context,x,y,2,StandIcons.RATT_BURST,PowersRatt.CHANGE_MODE,3);
                 } else {
-                    LockedOrNot(context,x,y,2,StandIcons.RATT_SINGLE,PowersRatt.CHANGE_MODE,3);
+                    setSkillIcon(context,x,y,2,StandIcons.RATT_SINGLE,PowersRatt.CHANGE_MODE,3);
                 }
             }
             setSkillIcon(context,x,y,3,StandIcons.DODGE,PowerIndex.GLOBAL_DASH);
         }
 
-        LockedOrNot(context,x,y,4,StandIcons.RATT_LEAP,PowersRatt.RATT_LEAP,4);
+        setSkillIcon(context,x,y,4,StandIcons.RATT_LEAP,PowersRatt.RATT_LEAP,4);
 
     }
 
