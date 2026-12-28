@@ -39,6 +39,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.*;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
@@ -1120,7 +1121,19 @@ RangedAttackMob, CrossbowAttackMob, ShootingEntity{
         }
         Direction[] placementFaces = {Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, Direction.DOWN};
 
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+        List<Integer> slots = new ArrayList<>();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            slots.add(i);
+        }
+
+        RandomSource random = level().getRandom();
+
+        for (int i = slots.size() - 1; i > 0; i--) {
+            int j = random.nextInt(i + 1);
+            Collections.swap(slots, i, j);
+        }
+
+        for (int slot : slots) {
             ItemStack stack = inventory.getItem(slot);
             if (stack.isEmpty() || !(stack.getItem() instanceof BlockItem blockItem)) {
                 continue;
