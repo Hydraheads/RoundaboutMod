@@ -1866,7 +1866,7 @@ public class SpinGeneralPowers extends GeneralPowers {
                         takeDeterminedKnockbackWithY(this.self, value, 1.1F);
                     }
                     if (value.distanceTo(this.self) <= 3.5F) {
-                        if (value.hurt(this.self.damageSources().generic(), 5.0F)) {
+                        if (value.hurt(ModDamageTypes.of(self.level(), ModDamageTypes.SPIN, this.self), 2.0F)) {
                             MainUtil.makeBleed(le, 0, 120, this.self);
                         }
                     }

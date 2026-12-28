@@ -628,7 +628,9 @@ public class SteelBallEntity extends AbstractArrow {
             damage *= 1.5F;
         }
 
-        DamageSource source = ModDamageTypes.of(this.level(), ModDamageTypes.BLADED_BOWLER_HAT, this, owner == null ? this : owner);
+        DamageSource source = isBallBreakerEnabled() ?
+                ModDamageTypes.of(this.level(), ModDamageTypes.BALL_BREAKER, this, owner == null ? this : owner) :
+                ModDamageTypes.of(this.level(), ModDamageTypes.SPIN, this, owner == null ? this : owner);
         if (!isSpiral && !isBoomerang) {
             this.dealtDamage = true;
         }
@@ -1295,7 +1297,7 @@ public class SteelBallEntity extends AbstractArrow {
                     e -> e.isAlive() && !e.isSpectator() && (owner == null || !e.getUUID().equals(owner.getUUID())));
 
             for (LivingEntity target : targets) {
-                target.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.BLADED_BOWLER_HAT, this, owner != null ? owner : this), 4.0F);
+                target.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.SPIN, this, owner != null ? owner : this), 4.0F);
                 Vec3 push = target.position().subtract(this.treeTrapCenter).multiply(1.0D, 0.0D, 1.0D);
                 if (push.lengthSqr() < 1.0E-4D) {
                     push = new Vec3(this.random.nextDouble() - 0.5D, 0.0D, this.random.nextDouble() - 0.5D);
