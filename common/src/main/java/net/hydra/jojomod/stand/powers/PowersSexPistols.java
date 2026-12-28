@@ -1,10 +1,15 @@
 package net.hydra.jojomod.stand.powers;
 
+import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.hud.SexBulletsHudManager;
 import net.hydra.jojomod.entity.corpses.FallenMob;
 import net.hydra.jojomod.entity.projectile.RoadRollerEntity;
+import net.hydra.jojomod.entity.projectile.SexPistolsItemGrabEntity;
+import net.hydra.jojomod.entity.projectile.SoftAndWetPlunderBubbleEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
+import net.hydra.jojomod.event.index.OffsetIndex;
+import net.hydra.jojomod.event.index.PlunderTypes;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.powers.CooldownInstance;
 import net.hydra.jojomod.event.powers.StandPowers;
@@ -17,6 +22,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -144,6 +150,9 @@ public class PowersSexPistols extends NewDashPreset {
             case SKILL_2_NORMAL -> {
                 selectTargetClient();
             }
+            case SKILL_2_CROUCH -> {
+             //   summonItemGrabEnt();
+            }
             case SKILL_3_NORMAL-> {
                 dash();
             }
@@ -250,6 +259,35 @@ public class PowersSexPistols extends NewDashPreset {
         }
 
     }
+    //will summon a sex pistol to grab a item
+    public void bubbleShot(){
+      /*  SoftAndWetPlunderBubbleEntity bubble = getPistolsItemGrab();
+
+        if (bubble != null){
+            this.setCooldown(PowerIndex.SKILL_2, ClientNetworking.getAppropriateConfig().softAndWetSettings.basicBubbleShotCooldown);
+
+            this.poseStand(OffsetIndex.FOLLOW);
+            this.setAttackTimeDuring(-10);
+            this.setActivePower(PowerIndex.POWER_2);
+            bubble.setPlunderType(bubbleType);
+            bubble.setSingular(true);
+            shootBubbleSpeed(bubble,getBubbleSpeed());
+            bubbleListInit();
+            this.bubbleList.add(bubble);
+            this.getSelf().level().addFreshEntity(bubble);
+
+            if (bubbleType != PlunderTypes.SOUND.id) {
+                playSoundIfPossible(self.level(),null, this.self.blockPosition(), ModSounds.BUBBLE_CREATE_EVENT, SoundSource.PLAYERS, 2F, (float) (0.98 + (Math.random() * 0.04)));
+            }
+        }*/
+    }
+ /*  public SexPistolsItemGrabEntity getPistolsItemGrab(){
+        SexPistolsItemGrabEntity bubble = new SexPistolsItemGrabEntity(this.self,this.self.level());
+        bubble.absMoveTo(this.getSelf().getX(), this.getSelf().getY(), this.getSelf().getZ());
+        bubble.setUser(this.self);
+        bubble.setOwner(this.self);
+        return bubble;
+    }*/
 
     // detection of a shot in the back of a entity
     public static boolean hitFromTheBack(Entity livingEntity, Projectile projectile) {
