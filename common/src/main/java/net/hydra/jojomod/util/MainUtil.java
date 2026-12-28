@@ -5206,6 +5206,22 @@ public class MainUtil {
 
     }
 
+    public static boolean canBalloonBlock(LivingEntity user, BlockPos blockPos) {
+        StandUser standUser = ((StandUser) user);
+        StandPowers standPower = standUser.roundabout$getStandPowers();
+        BlockState state = user.level().getBlockState(blockPos);
+
+        return !MainUtil.isBlockBlacklisted(state)
+                && state.getBlock().isCollisionShapeFullBlock(state, user.level(), blockPos)
+                && !state.is(Blocks.REINFORCED_DEEPSLATE)
+                && !(state.getBlock() instanceof InfestedBlock)
+                && !(state.getBlock() instanceof SlabBlock)
+                && !(state.getBlock() instanceof FrostedIceBlock)
+                //&& MainUtil.canMineWithAnyInventoryTool(user,state)
+                && !(state.getBlock() instanceof BuddingAmethystBlock);
+               // && state.getBlock().defaultDestroyTime() >= 0 && state.getBlock() != Blocks.NETHERITE_BLOCK;
+    }
+
     public static boolean isHoldingBanner(Entity entity) {
         if (entity instanceof Player pl) {
             // Only works for mainhand on purpose

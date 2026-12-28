@@ -5641,7 +5641,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             return;
         }
 
-        if (this.roundabout$leapTicks > -1 || roundabout$isBubbleEncased() || roundabout$getBalloonFloating() || roundabout$getBalloonLevel() > 2) {
+        if (this.roundabout$leapTicks > -1 || roundabout$isBubbleEncased() || roundabout$getBalloonFloating() || roundabout$getBalloonLevel() > 0) {
             cir.setReturnValue(0);
             return;
         }

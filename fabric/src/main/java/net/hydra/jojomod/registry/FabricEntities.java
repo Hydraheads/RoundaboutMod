@@ -1191,6 +1191,15 @@ public class FabricEntities {
                             .updateInterval(1).
                             clientTrackingRange(10).build(Roundabout.MOD_ID+":block_wall_entity")
             );
+    public static final EntityType<BalloonedBlockEntity> BALLOON_BLOCK =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "balloon_block_entity"),
+                    EntityType.Builder.<BalloonedBlockEntity>of(BalloonedBlockEntity::new, MobCategory.MISC).
+                            sized(BalloonedBlockEntity.dimensions, BalloonedBlockEntity.dimensions)
+                            .updateInterval(1).
+                            clientTrackingRange(10).build(Roundabout.MOD_ID+":balloon_block_entity")
+            );
     public static final EntityType<ParallelChestEntity> PARALLEL_CHEST =
             Registry.register(
                     BuiltInRegistries.ENTITY_TYPE,
@@ -1869,6 +1878,7 @@ public class FabricEntities {
                 ModEntities.CTR_BARRIER = CTR_BARRIER;
                 ModEntities.BONE_PROJECTILE = BONE_PROJECTILE;
                 ModEntities.BLOCK_WALL = BLOCK_WALL;
+                ModEntities.BALLOON_BLOCK = BALLOON_BLOCK;
                 ModEntities.PARALLEL_CHEST = PARALLEL_CHEST;
                 ModEntities.D4C_BLOCK = D4C_BLOCK;
                 ModEntities.STEP_RULE = STEP_RULE;

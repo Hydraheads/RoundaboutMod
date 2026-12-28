@@ -275,6 +275,7 @@ public class ModEntities {
 
     public static EntityType<ParallelChestEntity> PARALLEL_CHEST;
     public static EntityType<BlockWallEntity> BLOCK_WALL;
+    public static EntityType<BalloonedBlockEntity> BALLOON_BLOCK;
     public static EntityType<BlockD4CEntity> D4C_BLOCK;
     public static EntityType<StepRuleEntity> STEP_RULE;
     public static EntityType<FallingBannerEntity> FALLING_BANNER;
