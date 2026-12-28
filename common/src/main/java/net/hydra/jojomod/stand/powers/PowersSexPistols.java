@@ -172,7 +172,9 @@ public class PowersSexPistols extends NewDashPreset {
         return super.tryIntPower(move,forced,chargeTime);
     }
 
-
+    /**  for all the coders reading this, please put a simple explanation above the code you made,
+     we have fuggin 5 coders on this stand, it'll make everyone's life much easier if you explain
+     what your code does, thanks for your comprehension.*/
     @Override
     public Component ifWipListDev() {return Component.literal(  "Scary Chat, Igpp, Bungus, Dogael, and The Fem Duck ").withStyle(ChatFormatting.YELLOW);}
     public void selectTargetClient(){
