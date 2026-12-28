@@ -1766,7 +1766,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
         if(this.roundabout$getGrabberSabbath() != 0){
             Entity ent = this.level().getEntity(roundabout$getGrabberSabbath());
             if(!MainUtil.isBossMob(rdbt$this()) && rdbt$this() instanceof Mob mob){
-                if(!(mob instanceof AbstractHorse || mob instanceof Camel || mob instanceof Pig || mob instanceof Strider)){
+                if(!level().isClientSide()){
                     ((StandUser)mob).roundabout$setDazed((byte) 13);
                 }
                 setDeltaMovement(0,mob.getDeltaMovement().y-0.2F,0);
@@ -1788,12 +1788,14 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             floatingStartY = (float) rdbt$this().getY();
         }
 
-        float maxFloatingHeight = floatingStartY + 8;
+        float maxFloatingHeight = floatingStartY + Mth.clamp(InflationUtil.getBalloonsLevel(rdbt$this()) / 1.25f, 2, 8);
         if(this.roundabout$getBalloonFloating()){
             if(InflationUtil.getBalloonsLevel(rdbt$this()) > 0) {
                 if (this.getY() < maxFloatingHeight) {
                     if (InflationUtil.getBalloonsLevel(rdbt$this()) < 4) {
-                        setDeltaMovement(rdbt$this().getDeltaMovement().x, rdbt$this().getDeltaMovement().y + 0.02F, rdbt$this().getDeltaMovement().z);
+                        if(!onGround() && rdbt$this().getDeltaMovement().y < 0f) {
+                            setDeltaMovement(rdbt$this().getDeltaMovement().x, rdbt$this().getDeltaMovement().y / 2, rdbt$this().getDeltaMovement().z);
+                        }
                     } else if (InflationUtil.getBalloonsLevel(rdbt$this()) >= 4 && InflationUtil.getBalloonsLevel(rdbt$this()) != 0) {
                         setDeltaMovement(rdbt$this().getDeltaMovement().x, 0.015F * ((float) InflationUtil.getBalloonsLevel(rdbt$this()) / 2.5f), rdbt$this().getDeltaMovement().z);
                     }
@@ -1802,6 +1804,10 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 }
             } else {
                 setDeltaMovement(rdbt$this().getDeltaMovement().x, -0.09, rdbt$this().getDeltaMovement().z);
+            }
+        } else if(InflationUtil.getBalloonsLevel(rdbt$this()) > 0){
+            if(!onGround() && rdbt$this().getDeltaMovement().y < 0f) {
+                setDeltaMovement(rdbt$this().getDeltaMovement().x, rdbt$this().getDeltaMovement().y / 1.75f, rdbt$this().getDeltaMovement().z);
             }
         }
         // if (StandID > -1) {
@@ -5635,7 +5641,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             return;
         }
 
-        if (this.roundabout$leapTicks > -1 || roundabout$isBubbleEncased() || roundabout$getBalloonFloating()) {
+        if (this.roundabout$leapTicks > -1 || roundabout$isBubbleEncased() || roundabout$getBalloonFloating() || roundabout$getBalloonLevel() > 2) {
             cir.setReturnValue(0);
             return;
         }
@@ -7937,10 +7943,11 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     /**Doesn't get pushed while grabbin your target*/
     @Inject(method = "doPush(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "HEAD"), cancellable = true)
     protected void roundabout$doPush(Entity $$0, CallbackInfo ci) {
+        if(($$0 instanceof Mob || $$0 instanceof Player) && (rdbt$this() instanceof Mob || rdbt$this() instanceof Player)) {
         if(((StandUser)$$0).roundabout$getStandPowers() instanceof Powers200Balloons ball && ball.getGrabbedVictim() != null && ball.getGrabbedVictim().is(rdbt$this())){
-            //super.push($$0);
-            ci.cancel();
-            return;
+                ci.cancel();
+                return;
+            }
         }
     }
 }

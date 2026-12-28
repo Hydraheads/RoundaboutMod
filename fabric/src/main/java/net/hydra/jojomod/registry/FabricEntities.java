@@ -718,7 +718,7 @@ public class FabricEntities {
                     BuiltInRegistries.ENTITY_TYPE,
                     new ResourceLocation(Roundabout.MOD_ID, "two_hundred_balloons"),
                     EntityType.Builder.of(TwoHundredBalloonsEntity::new, MobCategory.MISC).
-                            sized(0.85F, 2.05f).clientTrackingRange(14).build(Roundabout.MOD_ID+":two_hundred_balloons")
+                            sized(0.85F, 1.8f).clientTrackingRange(14).build(Roundabout.MOD_ID+":two_hundred_balloons")
             );
 
     public static final EntityType<ManhattanTransferEntity> MANHATTAN_TRANSFER =

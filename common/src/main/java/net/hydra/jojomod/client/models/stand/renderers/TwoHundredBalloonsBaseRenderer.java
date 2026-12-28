@@ -30,6 +30,11 @@ public class TwoHundredBalloonsBaseRenderer extends StandRenderer<TwoHundredBall
     private static final ResourceLocation CHERRY = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/200_balloons/cherry.png");
     private static final ResourceLocation TOMATO = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/200_balloons/tomato.png");
     private static final ResourceLocation WATERMELON = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/200_balloons/watermelon.png");
+    private static final ResourceLocation LUFTBALLONS = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/200_balloons/neun_und_neunzig_luftballons.png");
+    private static final ResourceLocation NERD = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/200_balloons/nerd.png");
+    private static final ResourceLocation SAND = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/200_balloons/sand.png");
+    private static final ResourceLocation GREEN = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/200_balloons/green.png");
+    private static final ResourceLocation BLUE = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/200_balloons/blue.png");
     private static final ResourceLocation NOON = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/200_balloons/noon.png");
 
     @Override
@@ -52,6 +57,21 @@ public class TwoHundredBalloonsBaseRenderer extends StandRenderer<TwoHundredBall
         }
         if (BT == TwoHundredBalloonsEntity.NOON) {
             return NOON;
+        }
+        if (BT == TwoHundredBalloonsEntity.LUFTBALLONS) {
+            return LUFTBALLONS;
+        }
+        if (BT == TwoHundredBalloonsEntity.NERD) {
+            return NERD;
+        }
+        if (BT == TwoHundredBalloonsEntity.YELLOW) {
+            return SAND;
+        }
+        if (BT == TwoHundredBalloonsEntity.GREEN) {
+            return GREEN;
+        }
+        if (BT == TwoHundredBalloonsEntity.BLUE) {
+            return BLUE;
         }
         return MANGA_SKIN;
     }

@@ -658,7 +658,7 @@ public class ForgeEntities {
 
     public static final RegistryObject<EntityType<TwoHundredBalloonsEntity>> TWO_HUNDRED_BALLOONS =
             ENTITY_TYPES.register("two_hundred_balloons", () ->
-                    EntityType.Builder.of(TwoHundredBalloonsEntity::new, MobCategory.MISC).sized(0.85F, 2.05f).
+                    EntityType.Builder.of(TwoHundredBalloonsEntity::new, MobCategory.MISC).sized(0.85F, 1.8f).
                             clientTrackingRange(14).
                             build(new ResourceLocation(Roundabout.MOD_ID, "two_hundred_balloons").toString())
             );
