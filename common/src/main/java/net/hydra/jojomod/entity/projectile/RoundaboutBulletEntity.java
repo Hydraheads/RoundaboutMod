@@ -254,7 +254,7 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
                     damage = Math.min(damage, ClientNetworking.getAppropriateConfig().itemSettings.rifleDamage / 3F);
                 }
 
-                if(!onGround() && balloon && (getDeltaMovement().x == 0 && getDeltaMovement().y == 0 && getDeltaMovement().z == 0)){
+                if(!onGround() && balloon && (getDeltaMovement().x == 0.05 && getDeltaMovement().y == 0.05 && getDeltaMovement().z == 0.05)){
                     discard();
                 }
             }
