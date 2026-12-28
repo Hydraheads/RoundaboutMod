@@ -2666,8 +2666,11 @@ public class PowersKingNothing extends NewDashPreset {
             case TrackingCloudEntity.BLOCK -> ClientNetworking.getAppropriateConfig().kingNothingSettings.blockTrackingRangev2;
             default -> throw new IllegalStateException("Unexpected value: " + getMemorizedScentType());
         };
-        if (isxRayMode() || isOre) {
-            range *= ClientNetworking.getAppropriateConfig().kingNothingSettings.xRayRangeReductionPercentv4 / 100;
+        if (isOre) {
+            range *= ClientNetworking.getAppropriateConfig().kingNothingSettings.miningRangeReduction / 100;
+        }
+        else if (isxRayMode()) {
+            range *= ClientNetworking.getAppropriateConfig().kingNothingSettings.xRayRangeReduction / 100;
         }
         return range;
     }
