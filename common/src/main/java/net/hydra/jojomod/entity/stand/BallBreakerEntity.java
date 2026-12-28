@@ -96,7 +96,14 @@ public class BallBreakerEntity extends StandEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.level().isClientSide || !(this.level() instanceof ServerLevel serverLevel)) {
+        if (this.level().isClientSide) {
+            this.yBodyRot = this.getYRot();
+            this.yBodyRotO = this.yRotO;
+            this.yHeadRot = this.getYRot();
+            this.yHeadRotO = this.yRotO;
+            return;
+        }
+        if (!(this.level() instanceof ServerLevel serverLevel)) {
             return;
         }
 
@@ -226,18 +233,22 @@ public class BallBreakerEntity extends StandEntity {
             return;
         }
         Vec3 norm = dir.normalize();
-        float yaw = (float) (Mth.atan2(-norm.x, norm.z) * (180.0D / Math.PI));
         double horiz = Math.sqrt(norm.x * norm.x + norm.z * norm.z);
+        if (horiz > 0.05D) {
+            float yaw = (float) (Mth.atan2(-norm.x, norm.z) * (180.0D / Math.PI));
+            this.setYRot(yaw);
+            this.setYBodyRot(yaw);
+            this.setYHeadRot(yaw);
+            if (snapPrev) {
+                this.yRotO = yaw;
+                this.yBodyRotO = yaw;
+                this.yHeadRotO = yaw;
+            }
+        }
         float pitch = (float) (-Mth.atan2(norm.y, horiz) * (180.0D / Math.PI));
-        this.setYRot(yaw);
         this.setXRot(pitch);
-        this.setYBodyRot(yaw);
-        this.setYHeadRot(yaw);
         if (snapPrev) {
-            this.yRotO = yaw;
             this.xRotO = pitch;
-            this.yBodyRotO = yaw;
-            this.yHeadRotO = yaw;
         }
     }
 
