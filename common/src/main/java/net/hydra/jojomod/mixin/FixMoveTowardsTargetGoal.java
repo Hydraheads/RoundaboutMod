@@ -16,6 +16,7 @@ public class FixMoveTowardsTargetGoal {
     @Nullable
     private LivingEntity target;
 
+    //In vanilla, this lacks a proper null check leading it to crash with some modded interactions
     @Inject(
             method = "canContinueToUse",
             at = @At("HEAD"),
