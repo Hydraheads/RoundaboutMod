@@ -48,6 +48,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.monster.Vex;
@@ -85,7 +86,12 @@ public class Powers200Balloons extends NewDashPreset {
     }
     @Override
     public List<Byte> getPosList(){
-        return humanoidPosList();
+        List<Byte> $$1 = Lists.newArrayList();
+        $$1.add((byte) 0);
+        $$1.add((byte) 2);
+        $$1.add((byte) 3);
+
+        return $$1;
     }
     @Override
     /**Override to add disable config*/
@@ -224,7 +230,7 @@ public class Powers200Balloons extends NewDashPreset {
                         //TODO: REMOVE THIS LATER
                         ((ServerPlayer) this.self).displayClientMessage
                                 (Component.translatable("Dear fella, this move still isn't done. Please be patient :)")
-                                        .withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.ITALIC), true);
+                                        .withStyle(ChatFormatting.BLUE).withStyle(ChatFormatting.ITALIC), true);
                     }
                 }
             }
@@ -309,7 +315,7 @@ public class Powers200Balloons extends NewDashPreset {
         if (!this.self.level().isClientSide()) {
             if (getAttackTimeDuring() == 40) {
                 Direction gravityDirection = GravityAPI.getGravityDirection(self);
-                Entity TE2 = getTargetEntity(self, 1.45F, 5);
+                Entity TE2 = getTargetEntity(self, 1.5F, 5);
                 if (TE2 != null && TE2 instanceof LivingEntity LE2 && gravityDirection == Direction.DOWN) {
                     grabbedVictim = LE2;
                     tryIntPower(GRAB_INFLATE_INCIPIT, true, LE2.getId());
@@ -356,12 +362,12 @@ public class Powers200Balloons extends NewDashPreset {
                 Entity TE2 = getTargetEntity(self, 2.5F, 5);
                 self.swing(InteractionHand.MAIN_HAND, true);
                 if (TE2 != null) {
-                    if(TE2 instanceof Player P && !P.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()) {
+                    if((TE2 instanceof Player P && !P.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()) || TE2 instanceof Mob m && !m.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()) {
                         if (self instanceof ServerPlayer) {
                             //TODO: REMOVE THIS LATER
                             ((ServerPlayer) this.self).displayClientMessage
                                     (Component.translatable("Dear fella, this aspect of the quick punch move isn't done. Please be patient :)")
-                                            .withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.ITALIC), true);
+                                            .withStyle(ChatFormatting.DARK_PURPLE).withStyle(ChatFormatting.ITALIC), true);
                         }
                     } else {
                         InflationUtil.addBalloon(TE2, 11);
@@ -658,7 +664,7 @@ public class Powers200Balloons extends NewDashPreset {
             Direction gravityDirection = GravityAPI.getGravityDirection(self);
 
             float attackTimeFinal =  (float) this.getAttackTimeDuring() / 40;
-            Entity TE = getTargetEntity(playerEntity, 1.4f, 5);
+            Entity TE = getTargetEntity(playerEntity, 1.425f, 5);
             int progress = Math.round(attackTimeFinal * 15);
 
             int barTexture = TE != null && gravityDirection == Direction.DOWN ? 68 : 30;
