@@ -87,6 +87,11 @@ public class Powers200Balloons extends NewDashPreset {
     public List<Byte> getPosList(){
         return humanoidPosList();
     }
+    @Override
+    /**Override to add disable config*/
+    public boolean isStandEnabled(){
+        return ClientNetworking.getAppropriateConfig().twoHundredBalloonsSettings.enableTwoHundredBalloons;
+    }
 
     public static final byte
             GRAB_INFLATE_INCIPIT = 90;
@@ -152,6 +157,7 @@ public class Powers200Balloons extends NewDashPreset {
                         } else if (aimingEntity) {
                             if(!onCooldown(PowerIndex.SKILL_2_GUARD) && !isAttackIneptVisually(SKILL_2_GUARD, 2)) {
                             this.tryPowerPacket(PowerIndex.POWER_2);
+                                this.setCooldown(SKILL_2_GUARD, 20);
                             }
                         } else if (aimingBlock) {
 
@@ -172,7 +178,7 @@ public class Powers200Balloons extends NewDashPreset {
             case SKILL_3_CROUCH-> {
                 if(!onCooldown(PowerIndex.SKILL_3) && !isAttackIneptVisually(SKILL_3, 3)) {
                     this.tryPowerPacket(PowerIndex.POWER_3_SNEAK);
-                    this.setCooldown(PowerIndex.SKILL_3, 200);
+                    this.setCooldown(PowerIndex.SKILL_3, 150);
                 }
             }
 
@@ -655,6 +661,11 @@ public class Powers200Balloons extends NewDashPreset {
             if(grabbedVictim != null || isBrawling()){
                 return true;
             }
+            boolean temp = getSelf() instanceof Player P && ((P.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof FirearmItem FI && FI.isGunUsableFor200Balloons(P))
+                    || P.getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof FirearmItem FL && FL.isGunUsableFor200Balloons(P));
+            if(slot == 2 && !temp){
+                return true;
+            }
             return super.isAttackIneptVisually(activeP, slot);
         }
 
@@ -710,11 +721,11 @@ public class Powers200Balloons extends NewDashPreset {
         $$1.add(TwoHundredBalloonsEntity.YELLOW);
         $$1.add(TwoHundredBalloonsEntity.GREEN);
         $$1.add(TwoHundredBalloonsEntity.BLUE);
-        $$1.add(TwoHundredBalloonsEntity.WHITE);
+       // $$1.add(TwoHundredBalloonsEntity.WHITE);
         $$1.add(TwoHundredBalloonsEntity.CHERRY);
-        $$1.add(TwoHundredBalloonsEntity.TOMATO);
+       // $$1.add(TwoHundredBalloonsEntity.TOMATO);
         $$1.add(TwoHundredBalloonsEntity.WATERMENLON);
-        $$1.add(TwoHundredBalloonsEntity.NOON);
+       // $$1.add(TwoHundredBalloonsEntity.NOON);
         $$1.add(TwoHundredBalloonsEntity.LUFTBALLONS);
         $$1.add(TwoHundredBalloonsEntity.NERD);
         return $$1;

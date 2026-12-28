@@ -96,6 +96,8 @@ public class Config implements Cloneable {
     @NestedOption(group = "modded")
     public BlackSabbathSettings blackSabbathSettings;
     @NestedOption(group = "modded")
+    public TwoHundredBalloonsSettings twoHundredBalloonsSettings;
+    @NestedOption(group = "modded")
     public HeyYaSettings heyYaSettings;
     @NestedOption(group = "modded")
     public MandomSettings mandomSettings;
@@ -1074,6 +1076,10 @@ public class Config implements Cloneable {
         public Integer lighterWitnessRange;
         @BooleanOption(group = "inherit", value = false)
         public Boolean uvCanDamageStand;
+    }
+    public static class TwoHundredBalloonsSettings {
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean enableTwoHundredBalloons;
     }
     public static class CenturyBoySettings {
         @BooleanOption(group = "inherit", value = true)
