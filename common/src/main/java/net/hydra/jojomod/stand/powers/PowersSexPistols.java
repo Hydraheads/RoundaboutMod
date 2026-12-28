@@ -29,6 +29,7 @@ import java.util.HashSet;
 /**  for all the coders reading this, please put a simple explanation above the code you made,
  we have fuggin 5 coders on this stand, it'll make everyone's life much easier if you explain
  what your code does, thanks for your comprehension.*/
+// i too am in this comment - 88superguy
 public class PowersSexPistols extends NewDashPreset {
     static final byte
             CLIENT_SYNC_REMOVE_TARGET = 100,
