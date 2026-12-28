@@ -1,5 +1,6 @@
 package net.hydra.jojomod.entity;
 
+import net.hydra.jojomod.access.NoHitboxRendering;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -15,7 +16,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
-public class AirLensEntity extends Entity {
+public class AirLensEntity extends Entity implements NoHitboxRendering {
     private static final EntityDataAccessor<Float> DATA_RADIUS =
             SynchedEntityData.defineId(AirLensEntity.class, EntityDataSerializers.FLOAT);
 
