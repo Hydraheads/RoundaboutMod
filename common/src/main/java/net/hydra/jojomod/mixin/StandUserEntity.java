@@ -1693,6 +1693,10 @@ public abstract class StandUserEntity extends Entity implements StandUser {
 
     @Unique
     private float floatingStartY = 0;
+    @Unique
+    private float floatingStartYWHenLeashed = 0;
+    @Unique
+    private boolean isLeashedLastTick = false;
 
     @Inject(method = "tick", at = @At(value = "HEAD"))
     public void roundabout$tick(CallbackInfo ci) {
@@ -1787,11 +1791,32 @@ public abstract class StandUserEntity extends Entity implements StandUser {
         if(!this.roundabout$getBalloonFloating()){
             floatingStartY = (float) rdbt$this().getY();
         }
+        if(rdbt$this() instanceof Mob m && !m.isLeashed()){
+            if(isLeashedLastTick && roundabout$getBalloonFloating()){
+                floatingStartY = (float) this.getY() - Mth.clamp(InflationUtil.getBalloonsLevel(rdbt$this()) / 1.25f, 2, 8);
+                isLeashedLastTick = false;
+            }
+        }
+        if(rdbt$this() instanceof Mob m && m.isLeashed()){
+            if(m.getLeashHolder() != null) {
+                floatingStartYWHenLeashed = (float) m.getLeashHolder().getY();
+                isLeashedLastTick = true;
+            }
+        }
 
         float maxFloatingHeight = floatingStartY + Mth.clamp(InflationUtil.getBalloonsLevel(rdbt$this()) / 1.25f, 2, 8);
+        float maxFloatingHeightLeash = floatingStartYWHenLeashed + Mth.clamp(InflationUtil.getBalloonsLevel(rdbt$this()) / 1.25f, 2, 8);
+
+        float maxFinalFloatingHeight = rdbt$this() instanceof Mob m && m.isLeashed() ? maxFloatingHeightLeash : maxFloatingHeight;
+
+        if(!(rdbt$this() instanceof Player) && this.roundabout$getBalloonFloating()) {
+            System.out.println((rdbt$this() instanceof Mob m && m.isLeashed()) + "   " + level());
+            System.out.println(maxFinalFloatingHeight + "  " + level());
+        }
+
         if(this.roundabout$getBalloonFloating()){
             if(InflationUtil.getBalloonsLevel(rdbt$this()) > 0) {
-                if (this.getY() < maxFloatingHeight) {
+                if (this.getY() < maxFinalFloatingHeight) {
                     if (InflationUtil.getBalloonsLevel(rdbt$this()) < 4) {
                         if(!onGround() && rdbt$this().getDeltaMovement().y < 0f) {
                             setDeltaMovement(rdbt$this().getDeltaMovement().x, rdbt$this().getDeltaMovement().y / 2, rdbt$this().getDeltaMovement().z);
@@ -1800,7 +1825,11 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                         setDeltaMovement(rdbt$this().getDeltaMovement().x, 0.015F * ((float) InflationUtil.getBalloonsLevel(rdbt$this()) / 2.5f), rdbt$this().getDeltaMovement().z);
                     }
                 } else {
-                    setDeltaMovement(rdbt$this().getDeltaMovement().x, 0, rdbt$this().getDeltaMovement().z);
+                    if(this.getY() <= maxFinalFloatingHeight){
+                        setDeltaMovement(rdbt$this().getDeltaMovement().x, 0, rdbt$this().getDeltaMovement().z);
+                    } else {
+                        setDeltaMovement(rdbt$this().getDeltaMovement().x, rdbt$this().getDeltaMovement().y / 1.5, rdbt$this().getDeltaMovement().z);
+                    }
                 }
             } else {
                 setDeltaMovement(rdbt$this().getDeltaMovement().x, -0.09, rdbt$this().getDeltaMovement().z);

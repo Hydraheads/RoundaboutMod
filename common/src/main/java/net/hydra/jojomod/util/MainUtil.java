@@ -1891,7 +1891,7 @@ public class MainUtil {
         CompoundTag compoundtag = tag.getCompound("roundabout");
         compoundtag.putByte("bubbleEncased", mob.roundabout$getBubbleEncased());
         compoundtag.putInt("heat", mob.roundabout$getHeat());
-        compoundtag.putInt("balloonLevel", mob.roundabout$getHeat());
+        compoundtag.putInt("balloonLevel", mob.roundabout$getBalloonLevel());
         compoundtag.putInt("pressure", mob.roundabout$getPressure());
         compoundtag.putBoolean("expTaken", mob.rdbt$getExperienceTaken());
 
