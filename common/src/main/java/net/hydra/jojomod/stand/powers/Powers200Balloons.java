@@ -630,12 +630,16 @@ public class Powers200Balloons extends NewDashPreset {
     public List<Byte> getSkinList() {
         List<Byte> $$1 = Lists.newArrayList();
         $$1.add(TwoHundredBalloonsEntity.MANGA);
+        $$1.add(TwoHundredBalloonsEntity.YELLOW);
+        $$1.add(TwoHundredBalloonsEntity.GREEN);
+        $$1.add(TwoHundredBalloonsEntity.BLUE);
         $$1.add(TwoHundredBalloonsEntity.WHITE);
         $$1.add(TwoHundredBalloonsEntity.CHERRY);
         $$1.add(TwoHundredBalloonsEntity.TOMATO);
         $$1.add(TwoHundredBalloonsEntity.WATERMENLON);
         $$1.add(TwoHundredBalloonsEntity.NOON);
         $$1.add(TwoHundredBalloonsEntity.LUFTBALLONS);
+        $$1.add(TwoHundredBalloonsEntity.NERD);
         return $$1;
     }
     @Override
@@ -657,6 +661,14 @@ public class Powers200Balloons extends NewDashPreset {
             return Component.translatable("skins.roundabout.two_hundred_balloons.noon");
         } if (skinId == TwoHundredBalloonsEntity.LUFTBALLONS) {
             return Component.translatable("skins.roundabout.two_hundred_balloons.luftballons");
+        } if (skinId == TwoHundredBalloonsEntity.NERD) {
+            return Component.translatable("skins.roundabout.two_hundred_balloons.nerd");
+        } if (skinId == TwoHundredBalloonsEntity.BLUE) {
+            return Component.translatable("skins.roundabout.two_hundred_balloons.blue");
+        } if (skinId == TwoHundredBalloonsEntity.YELLOW) {
+            return Component.translatable("skins.roundabout.two_hundred_balloons.sand");
+        } if (skinId == TwoHundredBalloonsEntity.GREEN) {
+            return Component.translatable("skins.roundabout.two_hundred_balloons.green");
         }
         return Component.translatable("skins.roundabout.two_hundred_balloons.manga");
     }

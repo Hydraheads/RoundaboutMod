@@ -1788,7 +1788,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             floatingStartY = (float) rdbt$this().getY();
         }
 
-        float maxFloatingHeight = floatingStartY + 8;
+        float maxFloatingHeight = floatingStartY + Mth.clamp(InflationUtil.getBalloonsLevel(rdbt$this()) / 1.25f, 2, 8);
         if(this.roundabout$getBalloonFloating()){
             if(InflationUtil.getBalloonsLevel(rdbt$this()) > 0) {
                 if (this.getY() < maxFloatingHeight) {
@@ -7943,10 +7943,11 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     /**Doesn't get pushed while grabbin your target*/
     @Inject(method = "doPush(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "HEAD"), cancellable = true)
     protected void roundabout$doPush(Entity $$0, CallbackInfo ci) {
+        if(($$0 instanceof Mob || $$0 instanceof Player) && (rdbt$this() instanceof Mob || rdbt$this() instanceof Player)) {
         if(((StandUser)$$0).roundabout$getStandPowers() instanceof Powers200Balloons ball && ball.getGrabbedVictim() != null && ball.getGrabbedVictim().is(rdbt$this())){
-            //super.push($$0);
-            ci.cancel();
-            return;
+                ci.cancel();
+                return;
+            }
         }
     }
 }
