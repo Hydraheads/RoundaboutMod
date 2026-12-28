@@ -2347,7 +2347,7 @@ RangedAttackMob, CrossbowAttackMob, ShootingEntity{
                 }
             }
             if (tickCount % 15 == 0){
-                AABB $$0 = this.getBoundingBox().inflate(40, 40, 40);
+                AABB $$0 = this.getBoundingBox().inflate(64, 64, 64);
                 List<? extends D4CCloneEntity> $$1 = this.level().getNearbyEntities(D4CCloneEntity.class, MainUtil.plsWorkTargetting2, this, $$0);
                 int iterator = 0;
                 for (D4CCloneEntity $$3 : $$1) {

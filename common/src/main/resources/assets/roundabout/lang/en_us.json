@@ -4584,6 +4584,8 @@
   "config.roundabout.d4cSelectionSize.name": "Box Selection Size",
   "config.roundabout.d4cSelectionSize.desc": "How many blocks in every direction away can a selection for orders be?",
 
+  "config.roundabout.d4cSelectionVolume.name": "Box Selection Volume",
+  "config.roundabout.d4cSelectionVolume.desc": "How many blocks (volume wise) can a selection for orders be?",
 
   "config.roundabout.chanceForFatClone.name": "Fat Chance",
   "config.roundabout.chanceForFatClone.desc": "Chance that a clone has more or less weight.",

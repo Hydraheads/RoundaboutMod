@@ -1343,8 +1343,10 @@ public class Config implements Cloneable {
         public Integer dropMode;
         @IntOption(group = "inherit", value = 7, min = 0, max = 72000)
         public Integer cloneLimit;
-        @IntOption(group = "inherit", value = 30, min = 0, max = 72000)
-        public Integer d4cSelectionSize;
+        @IntOption(group = "inherit", value = 20, min = 0, max = 72000)
+        public Integer d4cSelectionSizev2;
+        @IntOption(group = "inherit", value = 1000, min = 0, max = 72000)
+        public Integer d4cSelectionVolume;
         @IntOption(group = "inherit", value = 75, min = 0, max = 72000)
         public Integer maxCommandPoints;
         @IntOption(group = "inherit", value = 25, min = 0, max = 72000)
