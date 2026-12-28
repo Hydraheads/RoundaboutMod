@@ -131,4 +131,9 @@ public class AirLensEntity extends Entity {
     public Packet<ClientGamePacketListener> getAddEntityPacket() {
         return new ClientboundAddEntityPacket(this);
     }
+
+    @Override
+    public boolean fireImmune() {
+        return true;
+    }
 }
