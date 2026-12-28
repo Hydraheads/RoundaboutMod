@@ -61,7 +61,7 @@ public class BerettaPistolItem extends FirearmItem implements Vanishable {
 
     @Override
     public void configureBulletTrajectory(RoundaboutBulletEntity bullet, LivingEntity shooter) {
-        float IShootSpeed = bullet.getBallooned() ? 2.5f : 3.9f;
+        float IShootSpeed = bullet.getBallooned() ? 2f : 3.9f;
         bullet.shootFromRotation(shooter, shooter.getXRot(), shooter.getYRot(), 0.0F, IShootSpeed, 2F);
     }
 
