@@ -18,6 +18,7 @@ import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.FirearmItem;
 import net.hydra.jojomod.item.IronBallCrossbowItem;
 import net.hydra.jojomod.item.ModItems;
+import net.hydra.jojomod.item.TommyGunItem;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersD4C;
 import net.hydra.jojomod.util.MainUtil;
@@ -38,6 +39,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.*;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
@@ -1119,7 +1121,19 @@ RangedAttackMob, CrossbowAttackMob, ShootingEntity{
         }
         Direction[] placementFaces = {Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, Direction.DOWN};
 
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+        List<Integer> slots = new ArrayList<>();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            slots.add(i);
+        }
+
+        RandomSource random = level().getRandom();
+
+        for (int i = slots.size() - 1; i > 0; i--) {
+            int j = random.nextInt(i + 1);
+            Collections.swap(slots, i, j);
+        }
+
+        for (int slot : slots) {
             ItemStack stack = inventory.getItem(slot);
             if (stack.isEmpty() || !(stack.getItem() instanceof BlockItem blockItem)) {
                 continue;
@@ -2320,7 +2334,11 @@ RangedAttackMob, CrossbowAttackMob, ShootingEntity{
                     if (ammoCount <= 0 && !(this.onBulletCooldown())) {
                         if (!this.isReloading()) {
                             fi.setReloading($$6, true);
-                            setReloadCD(fi.getReloadCooldown(this));
+                            if ($$6.getItem() instanceof TommyGunItem) {
+                                setReloadCD(fi.getReloadCooldown(this)+40);
+                            } else {
+                                setReloadCD(fi.getReloadCooldown(this)+20);
+                            }
                             ((StandUser) this).roundabout$getStandPowers().playSoundsIfNearby(fi.getReloadSound(), 10, false);
                         } else {
                             fi.inventoryTick($$6,level(),this,0,true);

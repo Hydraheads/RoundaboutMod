@@ -285,8 +285,10 @@ public abstract class InputEvents implements IInputEvents {
             }
 
             if(powers instanceof Powers200Balloons PTB){
-                C2SPacketUtil.trySingleBytePacket(PacketDataIndex.RESET_PASSIVE_200BALLOONS_BAR);
-                PTB.resetAttackPassiveBar();
+                if(!player.isUsingItem()) {
+                    C2SPacketUtil.trySingleBytePacket(PacketDataIndex.RESET_PASSIVE_200BALLOONS_BAR);
+                    PTB.resetAttackPassiveBar();
+                }
             }
 
             // Silver Chariot's arm should render over the player and functions as a sword.
@@ -338,8 +340,10 @@ public abstract class InputEvents implements IInputEvents {
             || (((IFatePlayer)player).rdbt$getFatePowers().interceptAttack())
             || (player.getUseItem().getItem() instanceof FirearmItem || player.getUseItem().getItem() instanceof SteelBallItem)) {
                 if (this.hitResult != null) {
+                    boolean interceptMiningToo = PowerTypes.hasStandActive(player) && standComp.roundabout$getStandPowers().interceptAttack() && standComp.roundabout$getStandPowers() instanceof Powers200Balloons;
+
                     boolean $$1 = false;
-                    if (isMining) {
+                    if (isMining && !interceptMiningToo) {
                         ci.setReturnValue(true);
                         return;
                     } else {
@@ -813,6 +817,7 @@ public abstract class InputEvents implements IInputEvents {
                                 case BLOCK:
                                     BlockHitResult $$5 = (BlockHitResult)blockHitResult;
                                     int count = heldItem.getCount();
+                                    // I will guess that this doesnt need a check, since it probably is already handled by OPAC
                                     if(MainUtil.canPlaceOnClaim(this.player,$$5)) {
                                         InteractionResult result = this.gameMode.useItemOn(this.player, hand, $$5);
                                         if (result.consumesAction()) {

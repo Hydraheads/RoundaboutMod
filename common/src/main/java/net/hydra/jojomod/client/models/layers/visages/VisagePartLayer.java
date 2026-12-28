@@ -92,8 +92,7 @@ public class VisagePartLayer<T extends LivingEntity, A extends HumanoidModel<T>>
                     } else if (shift == ShapeShifts.EERIE) {
                         visage = null;
                     }
-                } else if (entity instanceof CloneEntity jnpc && !(entity instanceof FogCloneEntity) &&
-                jnpc.getPlayer() != null) {
+                } else if (entity instanceof CloneEntity jnpc && !(entity instanceof FogCloneEntity)) {
                     visage = jnpc.getVisage();
                 } else if (entity instanceof JojoNPC jnpc) {
                     visage = jnpc.getBasis();

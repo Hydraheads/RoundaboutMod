@@ -681,6 +681,8 @@ public class MainUtil {
                 return true;
             } else if (SU.roundabout$getStandPowers() instanceof PowersDiverDown PDD && PDD.inZipMode()) {
                 return true;
+            } else if (SU.roundabout$getStandPowers() instanceof Powers200Balloons PBS && PBS.getActivePower() == PowerIndex.POWER_1_SNEAK){
+                return true;
             }
         }
         return false;
@@ -1889,7 +1891,7 @@ public class MainUtil {
         CompoundTag compoundtag = tag.getCompound("roundabout");
         compoundtag.putByte("bubbleEncased", mob.roundabout$getBubbleEncased());
         compoundtag.putInt("heat", mob.roundabout$getHeat());
-        compoundtag.putInt("balloonLevel", mob.roundabout$getHeat());
+        compoundtag.putInt("balloonLevel", mob.roundabout$getBalloonLevel());
         compoundtag.putInt("pressure", mob.roundabout$getPressure());
         compoundtag.putBoolean("expTaken", mob.rdbt$getExperienceTaken());
 
@@ -2546,6 +2548,10 @@ public class MainUtil {
         return (ent.level() instanceof ServerLevel SL && ClaimsCheck.canBreakBlock(SL, ent, pos));
     }
 
+
+    // this method seens to work for some abiliteis
+    // and I cannot comphreend it enough to change to the ClaimsCheck variant
+
     // Couldn't find better wording but this tests if you're on claimed land that
     // isn't yours
     // It doesn't need the block hit to be on a claim
@@ -2635,7 +2641,7 @@ public class MainUtil {
                         float np = power;
                         if (value instanceof LivingEntity) {
                             ((StandUser) value).roundabout$setGasolineTime(-1);
-                            if (value instanceof Player) {
+                            if (value instanceof Player || value instanceof CloneEntity) {
                                 np *= 0.31F;
                             }
                             int f = EnchantmentHelper.getEnchantmentLevel(Enchantments.FIRE_PROTECTION,
@@ -2896,7 +2902,7 @@ public class MainUtil {
                 || sauce.is(ModDamageTypes.BITES_THE_DUST)
                 || sauce.is(ModDamageTypes.BRAMBLE)
                 || sauce.is(ModDamageTypes.TWO_HUNDRED_BALLOONS_POP)
-                || sauce.is(ModDamageTypes.GER_STAND)){
+                || sauce.is(ModDamageTypes.GER_STAND) || sauce.is(ModDamageTypes.BALL_BREAKER)){
             return true;
         }
         return false;
@@ -2928,7 +2934,7 @@ public class MainUtil {
                 sauce.is(ModDamageTypes.CORPSE_ARROW) || sauce.is(ModDamageTypes.STAND_RUSH)
                 || sauce.is(ModDamageTypes.CROSSFIRE) ||
                 sauce.is(ModDamageTypes.CORPSE_EXPLOSION) || sauce.is(ModDamageTypes.BRAMBLE)
-                || sauce.is(ModDamageTypes.GER_STAND)) {
+                || sauce.is(ModDamageTypes.GER_STAND) || sauce.is(ModDamageTypes.SPIN) || sauce.is(ModDamageTypes.BALL_BREAKER)) {
             return true;
         }
         return false;
@@ -3119,6 +3125,8 @@ public class MainUtil {
             return true;
         }
         if (((StandUser) LE).roundabout$getStandPowers() instanceof PowersDiverDown PDD && PDD.inZipMode()) {
+            return true;
+        } else if (((StandUser) LE).roundabout$getStandPowers() instanceof Powers200Balloons PBS && PBS.getActivePower() == PowerIndex.POWER_1_SNEAK){
             return true;
         }
         return false;
@@ -5196,6 +5204,22 @@ public class MainUtil {
                 && !(state.getBlock() instanceof BuddingAmethystBlock)
                 && state.getBlock().defaultDestroyTime() >= 0 && state.getBlock() != Blocks.NETHERITE_BLOCK;
 
+    }
+
+    public static boolean canBalloonBlock(LivingEntity user, BlockPos blockPos) {
+        StandUser standUser = ((StandUser) user);
+        StandPowers standPower = standUser.roundabout$getStandPowers();
+        BlockState state = user.level().getBlockState(blockPos);
+
+        return !MainUtil.isBlockBlacklisted(state)
+                && state.getBlock().isCollisionShapeFullBlock(state, user.level(), blockPos)
+                && !state.is(Blocks.REINFORCED_DEEPSLATE)
+                && !(state.getBlock() instanceof InfestedBlock)
+                && !(state.getBlock() instanceof SlabBlock)
+                && !(state.getBlock() instanceof FrostedIceBlock)
+                //&& MainUtil.canMineWithAnyInventoryTool(user,state)
+                && !(state.getBlock() instanceof BuddingAmethystBlock);
+               // && state.getBlock().defaultDestroyTime() >= 0 && state.getBlock() != Blocks.NETHERITE_BLOCK;
     }
 
     public static boolean isHoldingBanner(Entity entity) {

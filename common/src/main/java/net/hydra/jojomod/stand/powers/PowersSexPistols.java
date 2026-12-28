@@ -2,7 +2,6 @@ package net.hydra.jojomod.stand.powers;
 
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.hud.SexBulletsHudManager;
-import net.hydra.jojomod.client.hud.StandHudRender;
 import net.hydra.jojomod.entity.corpses.FallenMob;
 import net.hydra.jojomod.entity.projectile.RoadRollerEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
@@ -15,23 +14,22 @@ import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 
+/**  for all the coders reading this, please put a simple explanation above the code you made,
+ we have fuggin 5 coders on this stand, it'll make everyone's life much easier if you explain
+ what your code does, thanks for your comprehension.*/
+// i too am in this comment - 88superguy
 public class PowersSexPistols extends NewDashPreset {
     static final byte
             CLIENT_SYNC_REMOVE_TARGET = 100,
@@ -171,7 +169,6 @@ public class PowersSexPistols extends NewDashPreset {
         return super.tryIntPower(move,forced,chargeTime);
     }
 
-
     @Override
     public Component ifWipListDev() {return Component.literal(  "Scary Chat, Igpp, Bungus, Dogael, and The Fem Duck ").withStyle(ChatFormatting.YELLOW);}
     public void selectTargetClient(){
@@ -256,7 +253,7 @@ public class PowersSexPistols extends NewDashPreset {
 
     // detection of a shot in the back of a entity
     public static boolean hitFromTheBack(Entity livingEntity, Projectile projectile) {
-        float bodyYrot = livingEntity.getYRot() % 360;
+        /*float bodyYrot = livingEntity.getYRot() % 360;
 
         Vec3 lookingDir = new Vec3(
                 Mth.sin(bodyYrot * ((float) Math.PI / 180)),
@@ -264,9 +261,24 @@ public class PowersSexPistols extends NewDashPreset {
                 -Mth.cos(bodyYrot * ((float) Math.PI / 180))
         ).normalize().scale(-1); // took from purple strangle
 
-        Vec3 bulletPositioning = livingEntity.getPosition(1).subtract(projectile.getPosition(1)).normalize();
+        Vec3 bulletPositioningUnhand = livingEntity.getPosition(1).subtract(projectile.getPosition(1));
 
-        return (lookingDir.distanceTo(bulletPositioning) < 0.8);
+       //Vec3 bulletPositioningUnhand = projectile.getDeltaMovement();
+
+        Vec3 bulletPositioning = new Vec3(bulletPositioningUnhand.x, 0, bulletPositioningUnhand.y).normalize();
+
+        Roundabout.LOGGER.info("Back Stab check: " + (lookingDir.distanceTo(bulletPositioning)));
+
+        return (lookingDir.distanceTo(bulletPositioning) < 0.55);*/
+        // safety
+        if (livingEntity == null || projectile == null) { return false; }
+
+        Vec3 $$4 = projectile.getPosition(1);
+        Vec3 $$5 = livingEntity.getViewVector(1.0F);
+        Vec3 $$6 = $$4.vectorTo(livingEntity.position()).normalize();
+        $$6 = new Vec3(-$$6.x, 0.0F, -$$6.z);
+
+        return $$6.dot($$5) < (double) 0.0F;
     }
 
 

@@ -629,7 +629,8 @@ public abstract class ZPlayerModel<T extends LivingEntity> extends HumanoidModel
                         this.rightArm.xRot = -0F + curve;
                         this.leftArm.yRot = -0.6F;
                         this.leftArm.xRot = -0F + curve;
-                    } else if (((IPlayerEntity) $$0).roundabout$GetPos2() == PlayerPosIndex.CLUTCH_DASH) {
+                    } else if (((IPlayerEntity) $$0).roundabout$GetPos2() == PlayerPosIndex.CLUTCH_DASH
+                            || ((IPlayerEntity) $$0).roundabout$GetPos2() == PlayerPosIndex.CLUTCH_DASH_BALLOONS) {
                         float curve = ((float) (-Math.PI / 2) + this.head.xRot) / 3;
                         this.rightArm.yRot = -0.2F;
                         this.rightArm.xRot = -1.1F + curve;

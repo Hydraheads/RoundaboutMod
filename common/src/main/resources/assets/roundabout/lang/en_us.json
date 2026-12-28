@@ -1432,6 +1432,10 @@
   "death.attack.sniper_bullet.player.item": "%1$s was sniped by %2$s",
   "death.attack.vampire": "%1$s was pulverized by %2$s",
   "death.attack.vampire.item": "%1$s was pulverized by %2$s",
+  "death.attack.spin": "%1$s died to a mysterious technique whilst fighting %2$s",
+  "death.attack.spin.item": "%1$s died to a mysterious technique whilst fighting %2$s",
+  "death.attack.ball_breaker": "%1$s experienced the fearsome power of %2$s",
+  "death.attack.ball_breaker.item": "%1$s experienced the fearsome power of %2$s",
   "death.attack.hamon": "%1$s saw the light while fighting %2$s",
   "death.attack.hamon.item": "%1$s saw the light while fighting %2$s",
   "death.attack.martial_arts": "%1$s was shown no mercy by %2$s",
@@ -2216,6 +2220,7 @@
   "instruction.roundabout.shooting_barrage": "Trigger Barrage While In Shooting Mode",
   "instruction.roundabout.forward_barrage": "Press Skill %1$s While Barraging",
   "instruction.roundabout.press_skill": "Press Skill %1$s",
+  "instruction.roundabout.press_skill_select": "Press Skill %1$s (Selection Mode)",
   "instruction.roundabout.press_skill_between": "Press Skill %1$s (Between)",
   "instruction.roundabout.press_skill_crouch": "Press Skill %1$s While Crouching",
   "instruction.roundabout.press_skill_crouch_between": "Press Skill %1$s While Crouching (Between)",
@@ -2489,7 +2494,7 @@
   "ability.roundabout.between_vision.desc": "Lets you see in between spaces so that you can run up to them to perform your abilities.",
 
   "ability.roundabout.clone_summon": "Parallel Ally",
-  "ability.roundabout.clone_summon.desc": "D4C retrieves a parallel version of yourself in the blink of an eye. Your parallel selves are an exception to the obliteration rule. They will carry the weapon you hold when you bring them in, and are capable of fighting with a few weapons like bows/crossbows/firearms. They fight alongside you.",
+  "ability.roundabout.clone_summon.desc": "D4C retrieves a parallel version of yourself in the blink of an eye. Your parallel selves are an exception to the obliteration rule. They will carry the weapon you hold when you bring them in, and are capable of fighting with a few weapons like bows/crossbows/firearms. They fight alongside you. Only works if you have enough command points which build up both outside of combat and from landing hits.",
 
   "ability.roundabout.body_swap": "Body Swap",
   "ability.roundabout.body_swap.desc": "Switches your body out for a new one from another world. Your health and status are fully restored. However, you are weakened and temporarily lose max health. While D4C is passing along your memories, you briefly cannot act and must rely on your parallel alies to fight.",
@@ -3015,6 +3020,12 @@
   "ability.roundabout.mining.desc":"Your stand has the capability to mine when holding attack. It is fast and clears out blocks. While sneaking, it does not destroy ore.",
 
 
+  "ability.roundabout.minionsKeepArmor":"Minions Keep Armor",
+  "ability.roundabout.minionsKeepArmor.desc":"Off by default so your minions aren't unstoppable when you have enchanted netherite gear.",
+
+  "ability.roundabout.minion_follow":"Snap Order",
+  "ability.roundabout.minion_follow.desc":"Alternates your hovered over minion between following and wandering, in case you want to go somewhere alone or your minion stops following you. Your minion will also lose its aggro target so you can use it to make them stand down.",
+
   "ability.roundabout.meteor_shower":"Meteor Shower",
   "ability.roundabout.meteor_shower.desc":"Draws meteors from the sky towards you. They are small and cause no terrain damage but pass through blocks and hit anything in between. They inflict bleed and good damage. If shifting they will go towards your feet.",
   "ability.roundabout.big_meteor":"Big Meteor",
@@ -3304,6 +3315,7 @@
   "ability.roundabout.locked.ctrl": "Locked",
   "ability.roundabout.locked.desc": "Unlock at Development Stage %1$s",
   "ability.roundabout.hallowed_locked.desc": "Unlock by obtaining the %s",
+  "ability.roundabout.spin_locked.desc": "Unlock at %1$s level %2$s",
 
   "leveling.roundabout.fate_development_point": "1 Point!",
   "leveling.roundabout.fate_development_points": "%s Points!",
@@ -3898,7 +3910,13 @@
   "skins.roundabout.two_hundred_balloons.white": "White",
   "skins.roundabout.two_hundred_balloons.cherry": "Cherry",
   "skins.roundabout.two_hundred_balloons.tomato": "Tomato",
+  "skins.roundabout.two_hundred_balloons.watermelon": "Watermelon",
   "skins.roundabout.two_hundred_balloons.noon": "Orange",
+  "skins.roundabout.two_hundred_balloons.luftballons": "99 Ballons",
+  "skins.roundabout.two_hundred_balloons.nerd": "Actually...",
+  "skins.roundabout.two_hundred_balloons.sand": "Sand",
+  "skins.roundabout.two_hundred_balloons.green": "Green",
+  "skins.roundabout.two_hundred_balloons.blue": "Blue",
 
   "skins.roundabout.manhattan_transfer.manhattan_part_6": "Part 6",
   "skins.roundabout.manhattan_transfer.manhattan_manga_part_6": "Manga",
@@ -4552,6 +4570,13 @@
   "config.roundabout.standGrabRequiresTool.name": "Grab Requires Tool",
   "config.roundabout.standGrabRequiresTool.desc": "If stand grab requires pickaxe tiers to use.",
 
+  "config.roundabout.maxCommandPoints.name": "Max Command Points",
+  "config.roundabout.maxCommandPoints.desc": "The energy d4c clones run on. Set to 0 to make clones free.",
+
+  "config.roundabout.summonCost.name": "Summon Cost Points",
+  "config.roundabout.summonCost.desc": "The energy d4c clones take to be summoned. Don't make it larger than max command points.",
+
+
 
   "config.roundabout.cloneLimit.name": "Clone Limit",
   "config.roundabout.cloneLimit.desc": "How many of your parallel selves can exist in a space before leaving home.",
@@ -4646,6 +4671,8 @@
   "config.roundabout.enableGoldExperience.desc": "Turn the stand on or off. If off, the stand disc will not work or be in arrow/mob pools no matter what.",
   "config.roundabout.enableBadCompany.name": "Enable Stand",
   "config.roundabout.enableBadCompany.desc": "Turn the stand on or off. If off, the stand disc will not work or be in arrow/mob pools no matter what.",
+  "config.roundabout.enableTwoHundredBalloons.name": "Enable Stand",
+  "config.roundabout.enableTwoHundredBalloons.desc": "Turn the stand on or off. If off, the stand disc will not work or be in arrow/mob pools no matter what.",
 
   "config.roundabout.enableSkippingCooldowns.name": "Item CD Skip",
   "config.roundabout.enableSkippingCooldowns.desc": "Enable skipping item cooldowns. It's cool, but oppressive in pvp.",

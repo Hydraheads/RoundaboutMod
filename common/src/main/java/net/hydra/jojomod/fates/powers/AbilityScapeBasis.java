@@ -1020,6 +1020,10 @@ public class AbilityScapeBasis {
     protected static final int keyBindsSheetCanvas = 256;
 
     public void setSkillIcon(GuiGraphics context, int x, int y, int slot, ResourceLocation rl, byte CDI, boolean locked){
+        setSkillIconFinal(context,x,y,slot,rl,CDI,locked,0,0);
+    }
+    public void setSkillIconFinal(GuiGraphics context, int x, int y, int slot, ResourceLocation rl, byte CDI, boolean locked,
+                             int charge, int maxCharge){
         RenderSystem.enableBlend();
         context.setColor(1f, 1f, 1f, 1f);
         CooldownInstance cd = null;
@@ -1129,6 +1133,7 @@ public class AbilityScapeBasis {
 
             }
             context.setColor(1f, 1f, 1f, 0.9f);
+            drawBeforeButtons(context,x,y,slot,rl,CDI,locked,charge,maxCharge);
             if (!ConfigManager.getClientConfig().useOldKeybindIndicatorv2 && buttonType != -1) {
                 int extra = buttonType % 16;
                 int offsetX = ((buttonType - extra) / 16) * 46;
@@ -1138,6 +1143,7 @@ public class AbilityScapeBasis {
         } else {
             RenderSystem.enableBlend();
             context.blit(rl, x, y, 0, 0, 18, 18, 18, 18);
+            drawBeforeButtons(context,x,y,slot,rl,CDI,locked,charge,maxCharge);
             if (!ConfigManager.getClientConfig().useOldKeybindIndicatorv2 && buttonType != -1) {
                 int extra = buttonType % 16;
                 int offsetX = ((buttonType - extra) / 16) * 46;
@@ -1145,6 +1151,34 @@ public class AbilityScapeBasis {
                 context.blit(StandIcons.KEY_BUTTON, x+ConfigManager.getClientConfig().abilityKeybindIconHudX, y + ConfigManager.getClientConfig().abilityKeybindIconHudY, offsetX, 16*extra, 23, 16, keyBindsSheetCanvas, keyBindsSheetCanvas);
             }
         }
+    }
+
+    public void drawBeforeButtons(GuiGraphics context, int x, int y, int slot, ResourceLocation rl, byte CDI, boolean locked,
+                                  int chargePoints, int maxChargePoints){
+        if (maxChargePoints > 0) {
+
+            float progress = Mth.clamp((float) chargePoints / maxChargePoints, 0.0F, 1.0F);
+
+            int usableHeight = squareHeight - 2;
+            int renderHeight = (int) (usableHeight * progress);
+            int sourceY = squareHeight - 1 - renderHeight;
+
+            context.blit(
+                    getChargedIcon(chargePoints,maxChargePoints),
+                    x - 3,
+                    y - 3 + sourceY,
+                    0,
+                    sourceY,
+                    squareWidth,
+                    renderHeight,
+                    squareWidth,
+                    squareHeight
+            );
+        }
+    }
+
+    public ResourceLocation getChargedIcon(int chargePoints, int maxChargePoints){
+        return StandIcons.MOVE_SQUARE_CHARGED;
     }
 
 

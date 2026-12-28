@@ -63,7 +63,8 @@ public class SnubnoseRevolverItem extends FirearmItem implements Vanishable {
 
     @Override
     public void configureBulletTrajectory(RoundaboutBulletEntity bullet, LivingEntity shooter) {
-        bullet.shootFromRotation(shooter, shooter.getXRot(), shooter.getYRot(), 0.0F, 3.5F, 1.3F);
+        float IShootSpeed = bullet.getBallooned() ? 2 : 3.5f;
+        bullet.shootFromRotation(shooter, shooter.getXRot(), shooter.getYRot(), 0.0F, IShootSpeed, 1.3F);
     }
 
     @Override

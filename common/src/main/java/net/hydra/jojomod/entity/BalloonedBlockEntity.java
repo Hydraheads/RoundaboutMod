@@ -1,0 +1,286 @@
+package net.hydra.jojomod.entity;
+
+import com.mojang.logging.LogUtils;
+import net.hydra.jojomod.util.InflationUtil;
+import net.hydra.jojomod.util.MainUtil;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+import org.slf4j.Logger;
+
+import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
+
+public class BalloonedBlockEntity extends BlockWallEntity {
+    private static final Logger LOGGER = LogUtils.getLogger();
+    public int time;
+    public boolean dropItem;
+    public boolean tsmove;
+    public int timing = -1;
+    @Nullable
+    public LivingEntity creator;
+
+    protected static final EntityDataAccessor<BlockPos> DATA_START_POS;
+    protected static final EntityDataAccessor<BlockState> DATA_LOOK_AND_BLOCK;
+    protected static final EntityDataAccessor<Boolean> DATA_IS_FALLIN;
+
+    public BalloonedBlockEntity(EntityType<? extends BalloonedBlockEntity> $$0, Level $$1) {
+        super($$0, $$1);
+        this.dropItem = true;
+        this.blocksBuilding = true;
+    }
+
+    public static final float dimensions = 1F;
+
+    public BalloonedBlockEntity(Level $$0, double $$1, double $$2, double $$3, BlockState $$4) {
+        this(ModEntities.BALLOON_BLOCK, $$0);
+        this.setStartState($$4);
+        this.setFallin(false);
+        this.blocksBuilding = true;
+        this.setPos($$1, $$2, $$3);
+        this.setDeltaMovement(Vec3.ZERO);
+        this.xo = $$1;
+        this.yo = $$2;
+        this.zo = $$3;
+        this.setStartPos(this.blockPosition());
+    }
+
+    public void setStartState(BlockState $$0) {
+        this.entityData.set(DATA_LOOK_AND_BLOCK, $$0);
+    }
+    public BlockState getStartState() {
+        return (BlockState) this.entityData.get(DATA_LOOK_AND_BLOCK);
+    }
+
+    public void setFallin(Boolean $$0) {
+        this.entityData.set(DATA_IS_FALLIN, $$0);
+    }
+    public Boolean getisFallin() {
+        return this.entityData.get(DATA_IS_FALLIN);
+    }
+
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(DATA_LOOK_AND_BLOCK,  Blocks.AIR.defaultBlockState());
+        this.entityData.define(DATA_IS_FALLIN,  false);
+    }
+
+    @Override
+    public boolean hurt(DamageSource $$0, float damage) {
+        if($$0.getEntity() != null){
+            if($$0.is(DamageTypes.PLAYER_ATTACK) || $$0.is(DamageTypes.MOB_ATTACK)){
+                InflationUtil.addBalloon($$0.getEntity(), 11);
+            }
+            ItemEntity it = new ItemEntity(level(), this.position().x, this.position().y, this.position().z, this.getBlockState().getBlock().asItem().getDefaultInstance());
+            level().addFreshEntity(it);
+            discard();
+            //discardAndCreateBlock();
+        }
+        return true;
+    }
+
+
+
+    @Override
+    public void breakAndDiscard(){
+        level().levelEvent(
+                2001,
+                getOnPos().above(),
+                Block.getId(getBlockState())
+        );
+        discard();
+    }
+
+    @Override
+    public boolean isNoGravity() {
+        return true;
+    }
+
+
+    @Override
+    public boolean skipAttackInteraction(Entity $$0) {
+        return false;
+    }
+
+
+    public void discardAndCreateBlock(){
+        FallingBlockEntity falling = FallingBlockEntity.fall(level(), blockPosition(), getBlockState());
+        falling.setStartPos(this.blockPosition());
+        this.level().addFreshEntity(falling);
+        this.discard();
+    }
+
+    public int countdown = 41;
+
+    @Override
+    public void tick() {
+       //  System.out.println(getisFallin() + "  " + level());
+        super.tick();
+        if(!getisFallin()) {
+            AABB wallBox = this.getBoundingBox();
+            if(countdown > 0){
+                if(countdown > 1) {
+                    setDeltaMovement(this.getDeltaMovement().x, 0.1, this.getDeltaMovement().z);
+                } else {
+                    setDeltaMovement(this.getDeltaMovement().x, 0, this.getDeltaMovement().z);
+                }
+                countdown--;
+            } else {
+              //  setDeltaMovement(this.getDeltaMovement().x, this.getDeltaMovement().y, this.getDeltaMovement().z);
+            }
+
+            this.move(MoverType.SELF, this.getDeltaMovement());
+            for (LivingEntity mob : level().getEntitiesOfClass(
+                    LivingEntity.class,
+                    wallBox.inflate(0.15))) {
+
+                if (mob.getBoundingBox().intersects(wallBox)) {
+                    if (mob.isControlledByLocalInstance()) {
+                        mob.setDeltaMovement(mob.getDeltaMovement().x + this.getDeltaMovement().x, this.getDeltaMovement().y, mob.getDeltaMovement().z + this.getDeltaMovement().z);
+                    }
+                }
+            }
+
+            if(!level().isClientSide()) {
+                AABB abbaThis = this.getBoundingBox().inflate(1.25);
+                List<LivingEntity> lvent = this.level().getEntitiesOfClass(LivingEntity.class, abbaThis, (livingEntity) -> {
+                    return true;
+                });
+                if (lvent != null && !lvent.isEmpty() && creator != null) {
+                    List<LivingEntity> targent = new ArrayList<>(lvent);
+                    for (LivingEntity value : lvent) {
+                        if (!(value instanceof Mob || value instanceof Player || value.is(creator))) {
+                            targent.remove(value);
+                        }
+                    }
+                    lvent = targent;
+                }
+                LivingEntity lv = this.level().getNearestEntity(lvent,
+                        MainUtil.OFFER_TARGER_CONTEXT, null,
+                        this.getX(), this.getY(), this.getZ());
+
+                if (!lvent.isEmpty() && lv != null) {
+                    if (pushTicks == 11) {
+                        InflationUtil.addBalloon(lv, 11);
+                    }
+                    if (pushTicks > -1) {
+                        pushTicks--;
+                    } else {
+                        pushTicks = 11;
+                    }
+                } else {
+                    pushTicks = 10;
+                }
+            }
+        } else {
+            discardAndCreateBlock();
+        }
+    }
+
+    public boolean isWhiteAlbumWall = false;
+    public boolean isGoldExperienceTree = false;
+
+    public boolean isPickable() {
+        return !this.isRemoved();
+    }
+
+    @Override
+    public boolean canBeCollidedWith() {
+        return true;
+    }
+
+    int pushTicks = 11;
+
+    @Override
+    public boolean isPushable() {
+        return true;
+    }
+
+    @Override
+    public void push(Entity $$0) {
+        if(countdown < 1) {
+            super.push($$0);
+        }
+    }
+
+    public BlockState getBlockState() {
+        return this.getStartState();
+    }
+
+    private int lerpSteps;
+    private double lerpX;
+    private double lerpY;
+    private double lerpZ;
+    public boolean updated = false;
+
+    @Override
+    public void lerpTo(double $$0, double $$1, double $$2, float $$3, float $$4, int $$5, boolean $$6) {
+        this.lerpX = $$0;
+        this.lerpY = $$1;
+        this.lerpZ = $$2;
+        this.setRot($$3, $$4);
+        this.lerpSteps = $$5;
+        updated = true;
+    }
+
+    @Override
+    public boolean causeFallDamage(float $$0, float $$1, DamageSource $$2) {
+        return false;
+    }
+
+    public boolean canBeLeashed(Player $$0) { return true; }
+
+    protected void addAdditionalSaveData(CompoundTag $$0) {
+        $$0.put("BlockState", NbtUtils.writeBlockState(this.getBlockState()));
+        $$0.putBoolean("Falling", getisFallin());
+    }
+    protected void readAdditionalSaveData(CompoundTag $$0) {
+        this.setStartState(NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), $$0.getCompound("BlockState")));/*); = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), $$0.getCompound("BlockState"));*/
+        this.setFallin($$0.getBoolean("Falling"));
+    }
+
+    public void recreateFromPacket(ClientboundAddEntityPacket $$0) {
+        super.recreateFromPacket($$0);
+        this.setStartState(Block.stateById($$0.getData()));
+        this.blocksBuilding = true;
+        double $$1 = $$0.getX();
+        double $$2 = $$0.getY();
+        double $$3 = $$0.getZ();
+        this.setPos($$1, $$2, $$3);
+        this.setStartPos(this.blockPosition());
+    }
+
+    static {
+        DATA_START_POS = SynchedEntityData.defineId(BalloonedBlockEntity.class, EntityDataSerializers.BLOCK_POS);
+        DATA_LOOK_AND_BLOCK = SynchedEntityData.defineId(BalloonedBlockEntity.class, EntityDataSerializers.BLOCK_STATE);
+        DATA_IS_FALLIN = SynchedEntityData.defineId(BalloonedBlockEntity.class, EntityDataSerializers.BOOLEAN);
+    }
+
+    public boolean fireImmune() {
+        return true;
+    }
+    public boolean isOnFire() {
+        return false;
+    }
+}

@@ -28,6 +28,7 @@ import net.hydra.jojomod.stand.powers.PowersStarPlatinum;
 import net.hydra.jojomod.stand.powers.PowersWalkingHeart;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.client.Options;
@@ -930,7 +931,7 @@ public class BlockGrabPreset extends NewPunchingStand {
                             if (standEntity.getHeldItem().getItem() instanceof BlockItem blockItem) {
                                 if (getCanPlace()) {
                                     if(this.getSelf() instanceof Player plr) {
-                                        if(!MainUtil.canPlaceOnClaim(plr,$$0)){
+                                        if(!ClaimsCheck.canPlaceBlock(plr,pos, state)){
                                             ItemEntity itemDrop = new ItemEntity(this.getSelf().level(),this.getSelf().getX(),this.getSelf().getY(),this.getSelf().getZ(),standEntity.getHeldItem());
                                             standEntity.setHeldItem(ItemStack.EMPTY);
 

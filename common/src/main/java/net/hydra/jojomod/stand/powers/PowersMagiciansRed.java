@@ -2821,12 +2821,13 @@ public class PowersMagiciansRed extends NewPunchingStand {
     public boolean setFire(){
         if (grabBlock != null){
             BlockState state = this.self.level().getBlockState(grabBlock);
+            boolean canInteract = ClaimsCheck.canInteractBlock(self, grabBlock);
             if (state.getBlock() instanceof CampfireBlock) {
-                if (!state.getValue(CampfireBlock.LIT) && this.getSelf().level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING) && !(this.self instanceof ServerPlayer SP && SP.gameMode.getGameModeForPlayer() == GameType.ADVENTURE)) {
+                if (canInteract && !state.getValue(CampfireBlock.LIT) && this.getSelf().level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING) && !(this.self instanceof ServerPlayer SP && SP.gameMode.getGameModeForPlayer() == GameType.ADVENTURE)) {
                     this.getSelf().level().setBlockAndUpdate(grabBlock, state.setValue(CampfireBlock.LIT, true));
                 }
             } else if (state.getBlock() instanceof CandleBlock){
-                if (!state.getValue(CandleBlock.LIT) && this.getSelf().level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING) && !(this.self instanceof ServerPlayer SP && SP.gameMode.getGameModeForPlayer() == GameType.ADVENTURE)){
+                if (canInteract && !state.getValue(CandleBlock.LIT) && this.getSelf().level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING) && !(this.self instanceof ServerPlayer SP && SP.gameMode.getGameModeForPlayer() == GameType.ADVENTURE)){
                     this.getSelf().level().setBlockAndUpdate(grabBlock, state.setValue(CandleBlock.LIT,true));
                 }
             } else if (state.getBlock() instanceof WhiteAlbumCoatingBlock fb){
@@ -2859,7 +2860,7 @@ public class PowersMagiciansRed extends NewPunchingStand {
                                     BlockState targetState = self.level().getBlockState(targetPos);
 
                                     // Only convert your frozen blocks
-                                    if (targetState.getBlock() instanceof FrozenBlock frozenBlock) {
+                                    if (targetState.getBlock() instanceof FrozenBlock frozenBlock && ClaimsCheck.canBreakBlock(self, grabBlock)) {
 
                                         Block thawedBlock = frozenBlock.getThawedBlock();
 
@@ -2884,7 +2885,9 @@ public class PowersMagiciansRed extends NewPunchingStand {
                     }
                 }
             } else if (state.getBlock() instanceof TntBlock){
-                if (this.getSelf().level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING) && !(this.self instanceof ServerPlayer SP && SP.gameMode.getGameModeForPlayer() == GameType.ADVENTURE)){
+                if (this.getSelf().level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING) && !(this.self instanceof ServerPlayer SP && SP.gameMode.getGameModeForPlayer() == GameType.ADVENTURE
+                        && canInteract
+                )){
                     this.getSelf().level().setBlockAndUpdate(grabBlock, Blocks.AIR.defaultBlockState());
                     explode(this.self.level(),grabBlock,this.self);
                 }

@@ -718,7 +718,7 @@ public class FabricEntities {
                     BuiltInRegistries.ENTITY_TYPE,
                     new ResourceLocation(Roundabout.MOD_ID, "two_hundred_balloons"),
                     EntityType.Builder.of(TwoHundredBalloonsEntity::new, MobCategory.MISC).
-                            sized(0.85F, 2.05f).clientTrackingRange(14).build(Roundabout.MOD_ID+":two_hundred_balloons")
+                            sized(0.85F, 1.67f).clientTrackingRange(14).build(Roundabout.MOD_ID+":two_hundred_balloons")
             );
 
     public static final EntityType<ManhattanTransferEntity> MANHATTAN_TRANSFER =
@@ -1130,6 +1130,13 @@ public class FabricEntities {
                     EntityType.Builder.<SpinDashVibrationEntity>of(SpinDashVibrationEntity::new, MobCategory.MISC).
                             sized(0.75f, 0.25f).clientTrackingRange(16).build(Roundabout.MOD_ID+":spin_dash_vibration")
             );
+    public static final EntityType<BallBreakerEntity> BALL_BREAKER =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    Roundabout.location("ball_breaker"),
+                    EntityType.Builder.of(BallBreakerEntity::new, MobCategory.MISC).
+                            sized(0.75f, 1.2f).clientTrackingRange(16).build(Roundabout.MOD_ID+":ball_breaker")
+            );
         public static final EntityType<RoundaboutBulletEntity> ROUNDABOUT_BULLET_ENTITY =
                 Registry.register(
                         BuiltInRegistries.ENTITY_TYPE,
@@ -1183,6 +1190,15 @@ public class FabricEntities {
                             sized(BlockWallEntity.dimensions, BlockWallEntity.dimensions)
                             .updateInterval(1).
                             clientTrackingRange(10).build(Roundabout.MOD_ID+":block_wall_entity")
+            );
+    public static final EntityType<BalloonedBlockEntity> BALLOON_BLOCK =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "balloon_block_entity"),
+                    EntityType.Builder.<BalloonedBlockEntity>of(BalloonedBlockEntity::new, MobCategory.MISC).
+                            sized(BalloonedBlockEntity.dimensions, BalloonedBlockEntity.dimensions)
+                            .updateInterval(1).
+                            clientTrackingRange(10).build(Roundabout.MOD_ID+":balloon_block_entity")
             );
     public static final EntityType<ParallelChestEntity> PARALLEL_CHEST =
             Registry.register(
@@ -1853,6 +1869,7 @@ public class FabricEntities {
         ModEntities.CARVED_BALL = CARVED_BALL;
         ModEntities.AIR_LENS = AIR_LENS;
         ModEntities.SPIN_DASH_VIBRATION = SPIN_DASH_VIBRATION;
+        ModEntities.BALL_BREAKER = BALL_BREAKER;
                 ModEntities.ROUNDABOUT_BULLET_ENTITY = ROUNDABOUT_BULLET_ENTITY;
                 ModEntities.BAD_COMPANY_BULLET_ENTITY = BAD_COMPANY_BULLET_ENTITY;
                 ModEntities.BAD_COMPANY_TANK_MISSEL_ENTITY = BAD_COMPANY_TANK_MISSEL_ENTITY;
@@ -1861,6 +1878,7 @@ public class FabricEntities {
                 ModEntities.CTR_BARRIER = CTR_BARRIER;
                 ModEntities.BONE_PROJECTILE = BONE_PROJECTILE;
                 ModEntities.BLOCK_WALL = BLOCK_WALL;
+                ModEntities.BALLOON_BLOCK = BALLOON_BLOCK;
                 ModEntities.PARALLEL_CHEST = PARALLEL_CHEST;
                 ModEntities.D4C_BLOCK = D4C_BLOCK;
                 ModEntities.STEP_RULE = STEP_RULE;
@@ -2130,6 +2148,7 @@ public class FabricEntities {
                 FabricDefaultAttributeRegistry.register(GOLD_EXPERIENCE_REQUIEM, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(GOLD_EXPERIENCE_BETA, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(GOLD_EXPERIENCE_REQUIEM_DEIMOS, StandEntity.createStandAttributes());
+                FabricDefaultAttributeRegistry.register(BALL_BREAKER, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(SILVER_CHARIOT, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(SILVER_CHARIOT_PHARAOH, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(SILVER_CHARIOT_ANUBIS, StandEntity.createStandAttributes());

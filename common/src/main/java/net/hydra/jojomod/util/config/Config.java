@@ -96,6 +96,8 @@ public class Config implements Cloneable {
     @NestedOption(group = "modded")
     public BlackSabbathSettings blackSabbathSettings;
     @NestedOption(group = "modded")
+    public TwoHundredBalloonsSettings twoHundredBalloonsSettings;
+    @NestedOption(group = "modded")
     public HeyYaSettings heyYaSettings;
     @NestedOption(group = "modded")
     public MandomSettings mandomSettings;
@@ -1075,6 +1077,10 @@ public class Config implements Cloneable {
         @BooleanOption(group = "inherit", value = false)
         public Boolean uvCanDamageStand;
     }
+    public static class TwoHundredBalloonsSettings {
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean enableTwoHundredBalloons;
+    }
     public static class CenturyBoySettings {
         @BooleanOption(group = "inherit", value = true)
         public Boolean enableCenturyBoy;
@@ -1337,12 +1343,18 @@ public class Config implements Cloneable {
         public Integer cloneLimit;
         @IntOption(group = "inherit", value = 30, min = 0, max = 72000)
         public Integer d4cSelectionSize;
+        @IntOption(group = "inherit", value = 75, min = 0, max = 72000)
+        public Integer maxCommandPoints;
+        @IntOption(group = "inherit", value = 25, min = 0, max = 72000)
+        public Integer summonCost;
         @FloatOption(group = "inherit", value = 0.05F, min = 0.0F, max = 1.0F)
         public Float chanceForFatClone;
         @BooleanOption(group = "inherit", value = false)
         public Boolean whiteListModdedMobs;
         @BooleanOption(group = "inherit", value = true)
         public Boolean blacklistHighHealthMobs;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean minionsKeepArmor;
         @FloatOption(group = "inherit", value = 0.015F, min = 0.0F, max = 1.0F)
         public Float chanceToEncounterPlayer;
         @FloatOption(group = "inherit", value = 0.035F, min = 0.0F, max = 1.0F)

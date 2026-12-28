@@ -672,34 +672,34 @@ public class PowersWhiteAlbum extends NewDashPreset {
         }
 
         if (!isHoldingSneak()){
-            LockedOrNot(context, x, y, 2, StandIcons.TWISTER, PowerIndex.SKILL_2, getTwisterLevel());
+            setSkillIcon(context, x, y, 2, StandIcons.TWISTER, PowerIndex.SKILL_2, getTwisterLevel());
         } else {
             if (inGWRange > 0){
-                LockedOrNot(context, x, y, 2, StandIcons.GENTLY_WEEPS_ATTACH, PowerIndex.SKILL_2_SNEAK,getGentlyWeepsLevel());
+                setSkillIcon(context, x, y, 2, StandIcons.GENTLY_WEEPS_ATTACH, PowerIndex.SKILL_2_SNEAK,getGentlyWeepsLevel());
             } else {
-                LockedOrNot(context, x, y, 2, StandIcons.GENTLY_WEEPS, PowerIndex.SKILL_2_SNEAK,getGentlyWeepsLevel());
+                setSkillIcon(context, x, y, 2, StandIcons.GENTLY_WEEPS, PowerIndex.SKILL_2_SNEAK,getGentlyWeepsLevel());
             }
         }
 
 
         if (!isHoldingSneak()){
             if (hasSkatesActivated()){
-                LockedOrNot(context, x, y, 3, StandIcons.ICE_WALL_BEHIND, PowerIndex.SKILL_3, getIceWallLevel());
+                setSkillIcon(context, x, y, 3, StandIcons.ICE_WALL_BEHIND, PowerIndex.SKILL_3, getIceWallLevel());
             } else {
                 setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
             }
         } else {
-            LockedOrNot(context, x, y, 3, StandIcons.ICE_WALL, PowerIndex.SKILL_3,getIceWallLevel());
+            setSkillIcon(context, x, y, 3, StandIcons.ICE_WALL, PowerIndex.SKILL_3,getIceWallLevel());
         }
 
         if (!isHoldingSneak()){
             if (hasSkatesActivated()){
-                LockedOrNot(context, x, y, 4, StandIcons.SKATE_ACTIVE, PowerIndex.SKILL_1, getSkatesLevel());
+                setSkillIcon(context, x, y, 4, StandIcons.SKATE_ACTIVE, PowerIndex.SKILL_1, getSkatesLevel());
             } else {
-                LockedOrNot(context, x, y, 4, StandIcons.SKATE_INACTIVE, PowerIndex.SKILL_1, getSkatesLevel());
+                setSkillIcon(context, x, y, 4, StandIcons.SKATE_INACTIVE, PowerIndex.SKILL_1, getSkatesLevel());
             }
         } else {
-            LockedOrNot(context, x, y, 4, StandIcons.FREEZE_BLOCKS, PowerIndex.SKILL_4_SNEAK, getBlockFreezeLevel());
+            setSkillIcon(context, x, y, 4, StandIcons.FREEZE_BLOCKS, PowerIndex.SKILL_4_SNEAK, getBlockFreezeLevel());
         }
 
         super.renderIcons(context, x, y);
