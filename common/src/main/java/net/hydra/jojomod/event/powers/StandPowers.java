@@ -18,6 +18,7 @@ import net.hydra.jojomod.stand.powers.presets.NewPunchingStand;
 import net.hydra.jojomod.util.C2SPacketUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.hydra.jojomod.event.powers.whitesnake.disc.DiscItemData;
 import net.minecraft.client.Minecraft;
@@ -1577,15 +1578,12 @@ public class StandPowers extends AbilityScapeBasis {
                             (((Player) this.getSelf()).blockActionRestricted(this.getSelf().level(), pos, ((ServerPlayer)
                                     this.getSelf()).gameMode.getGameModeForPlayer()))) ||
                             (this.getSelf() instanceof Player && !this.getSelf().level().mayInteract(((Player) this.getSelf()), pos))))) {
-                if(this.self instanceof Player p){
-                    if(MainUtil.canPlaceOnClaim(p, new BlockHitResult(new Vec3(pos.relative(Direction.DOWN).getX(),pos.relative(Direction.DOWN).getY(),pos.relative(Direction.DOWN).getZ()), Direction.UP,pos.relative(Direction.DOWN),false))){
-                        return true;
-                    }
-                    else{
-                        return false;
-                    }
+                /*if(this.self instanceof Player p){
+                    //if(MainUtil.canPlaceOnClaim(p, new BlockHitResult(new Vec3(pos.relative(Direction.DOWN).getX(),pos.relative(Direction.DOWN).getY(),pos.relative(Direction.DOWN).getZ()), Direction.UP,pos.relative(Direction.DOWN),false))){
+                    return ClaimsCheck.canPlaceBlock(p, pos);
                 }
-                return true;
+                return true;*/
+                return ClaimsCheck.canPlaceBlock(self, pos);
             }
         }
         return false;

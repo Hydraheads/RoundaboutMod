@@ -2548,6 +2548,10 @@ public class MainUtil {
         return (ent.level() instanceof ServerLevel SL && ClaimsCheck.canBreakBlock(SL, ent, pos));
     }
 
+
+    // this method seens to work for some abiliteis
+    // and I cannot comphreend it enough to change to the ClaimsCheck variant
+
     // Couldn't find better wording but this tests if you're on claimed land that
     // isn't yours
     // It doesn't need the block hit to be on a claim

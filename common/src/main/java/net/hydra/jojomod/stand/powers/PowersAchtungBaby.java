@@ -268,11 +268,8 @@ public class PowersAchtungBaby extends NewDashPreset {
                                     blockItem.getBlock().defaultBlockState(),this.self.level(),pos)){
                                 return false;
                             }
-                            if(this.getSelf() instanceof Player plr) {
-                                if(!MainUtil.canPlaceOnClaim(plr,$$0)){
-                                    return false;
-                                }
-                            }
+
+                            if(!ClaimsCheck.canPlaceBlock(self,pos)){ return false; }
 
                             if (tryHitBlockAndConvert($$0, pos, state, stack)) {
                                 this.setCooldown(PowerIndex.SKILL_3, 3);
@@ -321,6 +318,10 @@ public class PowersAchtungBaby extends NewDashPreset {
                     BlockState $$2 = this.getPlacementState(dpc, BI);
                     if ($$2 != null) {
                         BlockPlaceContext $$1 = this.updatePlacementContext(dpc);
+                        if ($$1 == null || !ClaimsCheck.canPlaceBlock(self, $$1.getClickedPos())) {
+                            return false;
+                        }
+
                         if (this.self.level().setBlock($$1.getClickedPos(), ModBlocks.INVISIBLOCK.defaultBlockState(), 11)) {
                             BlockEntity BE = this.self.level().getBlockEntity($$1.getClickedPos());
                             if (BE instanceof InvisiBlockEntity IBE) {
