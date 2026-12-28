@@ -239,6 +239,10 @@ public class BlockWallEntity extends Entity {
     @Override
     public void tick() {
 
+        if(this instanceof BalloonedBlockEntity){
+            super.tick();
+            return;
+        }
         if (!level().isClientSide()) {
             if (timing > -1 && !((TimeStop)level()).inTimeStopRange(this)){
                 timing--;

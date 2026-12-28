@@ -969,6 +969,14 @@ public class ForgeEntities {
                             .updateInterval(1).
                             build(new ResourceLocation(Roundabout.MOD_ID, "block_wall").toString())
             );
+    public static final RegistryObject<EntityType<BalloonedBlockEntity>> BALLOON_BLOCK =
+            ENTITY_TYPES.register("balloon_block_entity", () ->
+                    EntityType.Builder.<BalloonedBlockEntity>of(BalloonedBlockEntity::new, MobCategory.MISC)
+                            .sized(BalloonedBlockEntity.dimensions, BalloonedBlockEntity.dimensions).
+                            clientTrackingRange(10)
+                            .updateInterval(1).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "balloon_block_entity").toString())
+            );
     public static final RegistryObject<EntityType<ParallelChestEntity>> PARALLEL_CHEST =
             ENTITY_TYPES.register("parallel_chest", () ->
                     EntityType.Builder.<ParallelChestEntity>of(ParallelChestEntity::new, MobCategory.MISC)

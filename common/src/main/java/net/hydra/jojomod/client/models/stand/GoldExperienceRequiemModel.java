@@ -288,7 +288,7 @@ public class GoldExperienceRequiemModel<T extends GoldExperienceRequiemEntity> e
 
         this.animate(entity.blockAnimationState, StandAnimations.BLOCK, animationProgress, 1f);
         this.animate(entity.barrageChargeAnimationState, GoldExperienceAnimations.BARRAGECHARGE, animationProgress, windupLength);
-        this.animate(entity.barrageAnimationState, GoldExperienceAnimations.BARRAGE, animationProgress, 1f);
+        this.animate(entity.barrageAnimationState, StandAnimations.BARRAGE, animationProgress, 1.9f);
         this.animate(entity.miningBarrageAnimationState, StandAnimations.MINING_BARRAGE, animationProgress, 1.65f);
         this.animate(entity.barrageEndAnimationState, StandAnimations.COMBO3, animationProgress, 2.2f);
         this.animate(entity.barrageHurtAnimationState, StandAnimations.BARRAGEDAMAGE, animationProgress, 2.5f);

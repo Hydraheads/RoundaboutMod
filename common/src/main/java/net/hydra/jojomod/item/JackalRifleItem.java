@@ -60,7 +60,7 @@ public class JackalRifleItem extends FirearmItem implements Vanishable {
 
     @Override
     public void configureBulletTrajectory(RoundaboutBulletEntity bullet, LivingEntity shooter) {
-        float IShootSpeed = bullet.getBallooned() ? 4.5f : 6f;
+        float IShootSpeed = bullet.getBallooned() ? 3.5f : 6f;
         bullet.shootFromRotation(shooter, shooter.getXRot(), shooter.getYRot(), 0.0F, IShootSpeed, 0.0F);
     }
 
