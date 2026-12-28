@@ -359,8 +359,6 @@ public class PowersTusk extends NewDashPreset {
                 case 2 -> {
                     if (isCharging()) {
                         return !canBridge();
-                    } else if (!isBrushable()) {
-                        return getHoleTarget() == null;
                     }
                 }
                 case 3 -> {
@@ -1208,7 +1206,6 @@ public class PowersTusk extends NewDashPreset {
                 switch (this.getAct()) {
                     case 1 -> {
                         this.clientShockwave();
-
                      /*   if (this.isHoldingSneak()) {
                             clientSpinLaunch();
                         } else {
@@ -1479,6 +1476,8 @@ public class PowersTusk extends NewDashPreset {
             int id = target.getId();
             tryIntPower(PowersTusk.TARGET,true,id);
             tryIntPowerPacket(PowersTusk.TARGET,id);
+        } else {
+            tryBlockPosPowerPacket(PowersTusk.TARGET,this.getRayBlockHit(this.getSelf(),20).getBlockPos());
         }
     }
 
@@ -1739,6 +1738,20 @@ public class PowersTusk extends NewDashPreset {
                         }
                     }
 
+                }
+            }
+            case PowersTusk.TARGET -> {
+                TuskHoleEntity target = this.lastHole;
+
+                if (target != null) {
+                    target.setTarget(null);
+                    target.setLastHurtByMob(null);
+                    target.setLastHurtByPlayer(null);
+                    target.setAggressive(false);
+
+                    target.getNavigation().stop();
+                    target.setTargetPos(pos);
+                    target.getNavigation().moveTo(target.getNavigation().createPath(pos, 0), 1);
                 }
             }
         }
