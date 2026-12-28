@@ -3315,6 +3315,7 @@
   "ability.roundabout.locked.ctrl": "Locked",
   "ability.roundabout.locked.desc": "Unlock at Development Stage %1$s",
   "ability.roundabout.hallowed_locked.desc": "Unlock by obtaining the %s",
+  "ability.roundabout.spin_locked.desc": "Unlock at %1$s level %2$s",
 
   "leveling.roundabout.fate_development_point": "1 Point!",
   "leveling.roundabout.fate_development_points": "%s Points!",

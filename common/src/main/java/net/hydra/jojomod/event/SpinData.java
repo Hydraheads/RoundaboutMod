@@ -49,12 +49,6 @@ public class SpinData {
         }
     }
 
-    public SpinData(byte doctorLevel, byte technicianLevel, byte knightLevel){
-        this.doctorLevel = doctorLevel;
-        this.technicianLevel = technicianLevel;
-        this.knightLevel = knightLevel;
-    }
-
     public boolean isItemTrialStage() {
         return spinLearningStage == 0;
     }
@@ -79,6 +73,15 @@ public class SpinData {
 
     public byte getActivePathLevel() {
         return switch (activePath) {
+            case PATH_DOCTOR -> doctorLevel;
+            case PATH_TECHNICIAN -> technicianLevel;
+            case PATH_KNIGHT -> knightLevel;
+            default -> 0;
+        };
+    }
+
+    public byte getPathLevel(byte path) {
+        return switch (path) {
             case PATH_DOCTOR -> doctorLevel;
             case PATH_TECHNICIAN -> technicianLevel;
             case PATH_KNIGHT -> knightLevel;
@@ -165,15 +168,13 @@ public class SpinData {
         return true;
     }
 
-    public boolean addUniqueItemThrown() {
+    public void addUniqueItemThrown() {
         if (spinLearningStage != 0) {
-            return false;
+            return;
         }
         uniqueItemsThrown = Mth.clamp(uniqueItemsThrown + 1, 0, uniqueItemsNeeded);
         if (uniqueItemsThrown >= uniqueItemsNeeded) {
             spinLearningStage = 1;
-            return true;
         }
-        return false;
     }
 }
