@@ -91,7 +91,7 @@ public class TwoHundredBalloonsBaseRenderer extends StandRenderer<TwoHundredBall
         } else {
             matrixStack.scale(0.87f * factor, 0.87f * factor, 0.87f * factor);
         }
-
+        matrixStack.translate(0, 0.1, 0);
         super.render(mobEntity, f, g, matrixStack, vertexConsumerProvider, i);
     }
 
