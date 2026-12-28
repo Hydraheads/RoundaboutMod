@@ -2548,6 +2548,10 @@ public class MainUtil {
         return (ent.level() instanceof ServerLevel SL && ClaimsCheck.canBreakBlock(SL, ent, pos));
     }
 
+
+    // this method seens to work for some abiliteis
+    // and I cannot comphreend it enough to change to the ClaimsCheck variant
+
     // Couldn't find better wording but this tests if you're on claimed land that
     // isn't yours
     // It doesn't need the block hit to be on a claim
@@ -2898,7 +2902,7 @@ public class MainUtil {
                 || sauce.is(ModDamageTypes.BITES_THE_DUST)
                 || sauce.is(ModDamageTypes.BRAMBLE)
                 || sauce.is(ModDamageTypes.TWO_HUNDRED_BALLOONS_POP)
-                || sauce.is(ModDamageTypes.GER_STAND)){
+                || sauce.is(ModDamageTypes.GER_STAND) || sauce.is(ModDamageTypes.BALL_BREAKER)){
             return true;
         }
         return false;
@@ -2930,7 +2934,7 @@ public class MainUtil {
                 sauce.is(ModDamageTypes.CORPSE_ARROW) || sauce.is(ModDamageTypes.STAND_RUSH)
                 || sauce.is(ModDamageTypes.CROSSFIRE) ||
                 sauce.is(ModDamageTypes.CORPSE_EXPLOSION) || sauce.is(ModDamageTypes.BRAMBLE)
-                || sauce.is(ModDamageTypes.GER_STAND)) {
+                || sauce.is(ModDamageTypes.GER_STAND) || sauce.is(ModDamageTypes.SPIN) || sauce.is(ModDamageTypes.BALL_BREAKER)) {
             return true;
         }
         return false;

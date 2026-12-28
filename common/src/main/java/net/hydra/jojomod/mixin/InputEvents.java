@@ -817,6 +817,7 @@ public abstract class InputEvents implements IInputEvents {
                                 case BLOCK:
                                     BlockHitResult $$5 = (BlockHitResult)blockHitResult;
                                     int count = heldItem.getCount();
+                                    // I will guess that this doesnt need a check, since it probably is already handled by OPAC
                                     if(MainUtil.canPlaceOnClaim(this.player,$$5)) {
                                         InteractionResult result = this.gameMode.useItemOn(this.player, hand, $$5);
                                         if (result.consumesAction()) {

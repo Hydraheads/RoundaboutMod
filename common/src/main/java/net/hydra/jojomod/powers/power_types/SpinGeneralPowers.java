@@ -1866,7 +1866,7 @@ public class SpinGeneralPowers extends GeneralPowers {
                         takeDeterminedKnockbackWithY(this.self, value, 1.1F);
                     }
                     if (value.distanceTo(this.self) <= 3.5F) {
-                        if (value.hurt(this.self.damageSources().generic(), 5.0F)) {
+                        if (value.hurt(ModDamageTypes.of(self.level(), ModDamageTypes.SPIN, this.self), 2.0F)) {
                             MainUtil.makeBleed(le, 0, 120, this.self);
                         }
                     }
@@ -2399,8 +2399,8 @@ public class SpinGeneralPowers extends GeneralPowers {
             int leftOffset = 20 + (19 * (i / 3));
             int topOffset = 80 + (19 * (i % 3));
             switch (i) {
-                case 0 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
-                        "ability.roundabout.spin_drill_throw", "instruction.roundabout.press_skill",
+                case 0 -> $$1.add(drawSingleGUIIconSpin(context, 18, leftPos + leftOffset, topPos + topOffset, 1,
+                        SpinData.PATH_TECHNICIAN,"ability.roundabout.spin_drill_throw", "instruction.roundabout.press_skill",
                         StandIcons.SPIN_DRILL_THROW, 1, level, bypass));
                 case 1 -> $$1.add(drawSingleGUIIcon(context, 18, leftPos + leftOffset, topPos + topOffset, 0,
                         "ability.roundabout.spin_placeholder", "instruction.roundabout.passive",
@@ -2543,6 +2543,52 @@ public class SpinGeneralPowers extends GeneralPowers {
                         offsetX, 16 * extra, 23, 16, keyBindsSheetCanvas, keyBindsSheetCanvas);
             }
         }
+    }
+
+    // the same as drawSingleGUIIcon, but levelToUnlock is replaced with a boolean check for the corpse parts
+    public AbilityIconInstance drawSingleGUIIconSpin(GuiGraphics context, int size, int startingLeft, int startingTop, int levelToUnlock, byte path,
+                                                         String nameSTR, String instructionStr, ResourceLocation draw, int extra, byte level, boolean bypass){
+        Component name;
+        if (getSpinData().getPathLevel(path) < levelToUnlock && !bypass) {
+            context.blit(StandIcons.LOCKED_SQUARE_ICON, startingLeft, startingTop, 0, 0,size, size, size, size);
+            context.blit(StandIcons.LOCKED, startingLeft+2, startingTop+2, 0, 0,size-4, size-4, size-4, size-4);
+            name = Component.translatable("ability.roundabout.locked").withStyle(ChatFormatting.BOLD).
+                    withStyle(ChatFormatting.DARK_GRAY);
+        } else {
+            context.blit(StandIcons.SQUARE_ICON, startingLeft, startingTop, 0, 0,size, size, size, size);
+            context.blit(draw, startingLeft+2, startingTop+2, 0, 0,size-4, size-4, size-4, size-4);
+            name = Component.translatable(nameSTR).withStyle(ChatFormatting.BOLD).
+                    withStyle(ChatFormatting.DARK_PURPLE);
+        }
+        Component instruction;
+        if (getSpinData().getPathLevel(path) < levelToUnlock && !bypass){
+            instruction = Component.translatable("ability.roundabout.locked.ctrl").
+                    withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.RED);
+        } else {
+            if (extra <= 0) {
+                instruction = Component.translatable(instructionStr).withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.BLUE);
+            } else {
+                instruction = Component.translatable(instructionStr, "" + extra).withStyle(ChatFormatting.ITALIC).
+                        withStyle(ChatFormatting.BLUE);
+
+            }
+        }
+        Component description;
+        if (getSpinData().getPathLevel(path) < levelToUnlock && !bypass){
+            String pathKey = switch (path) {
+                case SpinData.PATH_DOCTOR -> "text.roundabout.spin.path.doctor";
+                case SpinData.PATH_TECHNICIAN -> "text.roundabout.spin.path.technician";
+                case SpinData.PATH_KNIGHT -> "text.roundabout.spin.path.knight";
+                default -> "";
+            };
+            Component pathName = Component.translatable(pathKey);
+            description = Component.translatable("ability.roundabout.spin_locked.desc", pathName, levelToUnlock).
+                    withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.RED);
+        } else {
+            description = Component.translatable(nameSTR+".desc");
+        }
+        return new AbilityIconInstance(size,startingLeft,startingTop, levelToUnlock,
+                name,instruction,description,extra);
     }
 
     // icons end

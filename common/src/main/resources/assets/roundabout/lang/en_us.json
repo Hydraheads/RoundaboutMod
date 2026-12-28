@@ -1432,6 +1432,10 @@
   "death.attack.sniper_bullet.player.item": "%1$s was sniped by %2$s",
   "death.attack.vampire": "%1$s was pulverized by %2$s",
   "death.attack.vampire.item": "%1$s was pulverized by %2$s",
+  "death.attack.spin": "%1$s died to a mysterious technique whilst fighting %2$s",
+  "death.attack.spin.item": "%1$s died to a mysterious technique whilst fighting %2$s",
+  "death.attack.ball_breaker": "%1$s experienced the fearsome power of %2$s",
+  "death.attack.ball_breaker.item": "%1$s experienced the fearsome power of %2$s",
   "death.attack.hamon": "%1$s saw the light while fighting %2$s",
   "death.attack.hamon.item": "%1$s saw the light while fighting %2$s",
   "death.attack.martial_arts": "%1$s was shown no mercy by %2$s",
@@ -3311,6 +3315,7 @@
   "ability.roundabout.locked.ctrl": "Locked",
   "ability.roundabout.locked.desc": "Unlock at Development Stage %1$s",
   "ability.roundabout.hallowed_locked.desc": "Unlock by obtaining the %s",
+  "ability.roundabout.spin_locked.desc": "Unlock at %1$s level %2$s",
 
   "leveling.roundabout.fate_development_point": "1 Point!",
   "leveling.roundabout.fate_development_points": "%s Points!",
