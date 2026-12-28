@@ -1734,9 +1734,9 @@ public class Config implements Cloneable {
         // Rapier slash
         @IntOption(group = "inherit", value = 120, min = 0, max = 72000)
         public Integer cooldownRapierSlashSC;
-        @FloatOption(group = "inherit", value = 1.5F, min = 0F, max = 1000F)
+        @FloatOption(group = "inherit", value = 1F, min = 0F, max = 1000F)
         public Float rapierSlashBaseDamagePlayersSC;
-        @FloatOption(group = "inherit", value = 5F, min = 0F, max = 1000F)
+        @FloatOption(group = "inherit", value = 4F, min = 0F, max = 1000F)
         public Float rapierSlashBaseDamageMobsSC;
         @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
         public Integer rapierSlashDamageMultiplierPlayersSC;

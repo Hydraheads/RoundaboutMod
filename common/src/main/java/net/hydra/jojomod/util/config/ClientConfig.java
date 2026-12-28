@@ -323,6 +323,8 @@ public class ClientConfig implements Cloneable {
         public Integer silverChariotAfterimageSpeedMultiplier;
         // @BooleanOption(group = "inherit", value = true)
         // public Boolean forceLeftMainArmPart5SkinArmSummonModeSC;
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean enableUnarmouredOscillations;
         @FloatOption(group = "inherit", value = 0.2F, min = 0F, max = 10F)
         public Float silverChariotUnarmouredBaseOscillationSpeed;
         @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
@@ -335,6 +337,13 @@ public class ClientConfig implements Cloneable {
         public Boolean shouldAlwaysRenderItemInOffhandSC;
 
         // Debugging, please do not remove it yet, I will remove it later
+
+        @FloatOption(group = "inherit", value = 1.0F, min = -360F, max = 360F)
+        public Float swordScaleX;
+        @FloatOption(group = "inherit", value = 1.0F, min = -360F, max = 360F)
+        public Float swordScaleY;
+        @FloatOption(group = "inherit", value = 1.0F, min = -360F, max = 360F)
+        public Float swordScaleZ;
 
         @FloatOption(group = "inherit", value = 180.0F, min = -360F, max = 360F)
         public Float swordRotateX;
