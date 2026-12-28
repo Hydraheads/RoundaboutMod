@@ -1316,7 +1316,7 @@ public class Config implements Cloneable {
         public Float mobTrackingRange;
         @FloatOption(group = "inherit", value = 32F)
         public Float blockTrackingRangev2;
-        @FloatOption(group = "inherit", value = 18.75F)
+        @FloatOption(group = "inherit", value = 20.35F)
         public Float miningRangeReduction;
         @FloatOption(group = "inherit", value = 37.5F)
         public Float xRayRangeReduction;
