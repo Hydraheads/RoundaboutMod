@@ -22,6 +22,7 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
@@ -267,11 +268,8 @@ public class PowersAchtungBaby extends NewDashPreset {
                                     blockItem.getBlock().defaultBlockState(),this.self.level(),pos)){
                                 return false;
                             }
-                            if(this.getSelf() instanceof Player plr) {
-                                if(!MainUtil.canPlaceOnClaim(plr,$$0)){
-                                    return false;
-                                }
-                            }
+
+                            if(!ClaimsCheck.canPlaceBlock(self,pos)){ return false; }
 
                             if (tryHitBlockAndConvert($$0, pos, state, stack)) {
                                 this.setCooldown(PowerIndex.SKILL_3, 3);
@@ -320,6 +318,10 @@ public class PowersAchtungBaby extends NewDashPreset {
                     BlockState $$2 = this.getPlacementState(dpc, BI);
                     if ($$2 != null) {
                         BlockPlaceContext $$1 = this.updatePlacementContext(dpc);
+                        if ($$1 == null || !ClaimsCheck.canPlaceBlock(self, $$1.getClickedPos())) {
+                            return false;
+                        }
+
                         if (this.self.level().setBlock($$1.getClickedPos(), ModBlocks.INVISIBLOCK.defaultBlockState(), 11)) {
                             BlockEntity BE = this.self.level().getBlockEntity($$1.getClickedPos());
                             if (BE instanceof InvisiBlockEntity IBE) {
@@ -379,6 +381,11 @@ public class PowersAchtungBaby extends NewDashPreset {
                         for (int z = -radius; z <= radius; z++) {
                             if (x * x + y * y + z * z <= radius * radius) {
                                 BlockPos targetPos = baseCenter.offset(x, y, z);
+
+                                if (!ClaimsCheck.canInteractBlock((ServerLevel) self.level(), self, targetPos)) {
+                                    continue;
+                                }
+
                                 BlockState oldState = this.self.level().getBlockState(targetPos);
 
                                 // Example: Replace dirt with glowstone
@@ -465,6 +472,9 @@ public class PowersAchtungBaby extends NewDashPreset {
         if (!mobsInRange.isEmpty()) {
             for (Entity ent : mobsInRange) {
                 if (ent.distanceTo(this.self) <= range){
+                    if (!ClaimsCheck.canInteractEntity((ServerLevel) self.level(), self, self, ent)) {
+                        continue;
+                    }
                     IEntityAndData entityAndData = ((IEntityAndData) ent);
                     entityAndData.roundabout$setTrueInvisibility(ClientNetworking.getAppropriateConfig().achtungSettings.invisiBurstDuration);
                 }
@@ -481,6 +491,9 @@ public class PowersAchtungBaby extends NewDashPreset {
                 for (Entity ent : mobsInRange) {
                     if (ent instanceof Mob mb && mb.getTarget() != null && mb.getTarget().is(this.self)) {
                         if (mb.distanceTo(this.self) >= range2) {
+                            if (!ClaimsCheck.canInteractEntity((ServerLevel) self.level(), self, self, ent)) {
+                                continue;
+                            }
                             ((StandUser)mb).roundabout$aggressivelyEnforceAggro(null);
                         }
                     }

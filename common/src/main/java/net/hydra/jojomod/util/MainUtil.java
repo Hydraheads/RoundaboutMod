@@ -33,16 +33,14 @@ import net.hydra.jojomod.entity.stand.*;
 import net.hydra.jojomod.entity.substand.EncasementBubbleEntity;
 import net.hydra.jojomod.entity.visages.CloneEntity;
 import net.hydra.jojomod.entity.visages.JojoNPC;
-import net.hydra.jojomod.event.ModEffects;
-import net.hydra.jojomod.event.ModGamerules;
-import net.hydra.jojomod.event.ModParticles;
-import net.hydra.jojomod.event.VampireData;
+import net.hydra.jojomod.event.*;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.*;
 import net.hydra.jojomod.fates.FatePowers;
 import net.hydra.jojomod.fates.powers.VampiricFate;
 import net.hydra.jojomod.powers.GeneralPowers;
 import net.hydra.jojomod.powers.power_types.PunchingGeneralPowers;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.networking.ModPacketHandler;
@@ -682,6 +680,8 @@ public class MainUtil {
                     || (PowerTypes.hasStandActive(ent) && ent instanceof Mob mb && mb.onGround()))) {
                 return true;
             } else if (SU.roundabout$getStandPowers() instanceof PowersDiverDown PDD && PDD.inZipMode()) {
+                return true;
+            } else if (SU.roundabout$getStandPowers() instanceof Powers200Balloons PBS && PBS.getActivePower() == PowerIndex.POWER_1_SNEAK){
                 return true;
             }
         }
@@ -1398,8 +1398,14 @@ public class MainUtil {
 
     public static void onDeath(Entity entity, DamageSource source) {
         StandPowers powers = ((StandUser) entity).roundabout$getStandPowers();
-        if (powers != null && powers.isClashing()) {
-            powers.endClash();
+        if (powers != null){
+            powers.onDeath(entity,source);
+            if (powers.isClashing()) {
+                powers.endClash();
+            }
+        }
+        if (entity instanceof Player pl) {
+            ((IFatePlayer)pl).rdbt$getFatePowers().onDeath(entity,source);
         }
 
         if (entity instanceof ServerPlayer pl) {
@@ -1467,6 +1473,18 @@ public class MainUtil {
                     return ItemStack.EMPTY;
                 }
             }
+
+            if (su.roundabout$getStandPowers() instanceof PowersCatchTheRainbow PCR && ES == EquipmentSlot.OFFHAND) {
+                if (!PCR.HasOffHand && (PCR.self.getMainArm() == HumanoidArm.RIGHT)) {
+                    return ItemStack.EMPTY;
+                }
+            }
+            if (su.roundabout$getStandPowers() instanceof PowersCatchTheRainbow PCR && ES == EquipmentSlot.OFFHAND) {
+                if (!PCR.HasOffHand && (PCR.self.getMainArm() == HumanoidArm.LEFT)) {
+                    return ItemStack.EMPTY;
+                }
+            }
+
             if (su.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.hasStandActive(pl) && (PowerTypes.hasHandsActive(pl) || PSC.getArmSummonActive())) {
                 if (ES == EquipmentSlot.MAINHAND) {
                     if (PSC.self.getMainArm() == HumanoidArm.RIGHT) {
@@ -1873,7 +1891,7 @@ public class MainUtil {
         CompoundTag compoundtag = tag.getCompound("roundabout");
         compoundtag.putByte("bubbleEncased", mob.roundabout$getBubbleEncased());
         compoundtag.putInt("heat", mob.roundabout$getHeat());
-        compoundtag.putInt("balloonLevel", mob.roundabout$getHeat());
+        compoundtag.putInt("balloonLevel", mob.roundabout$getBalloonLevel());
         compoundtag.putInt("pressure", mob.roundabout$getPressure());
         compoundtag.putBoolean("expTaken", mob.rdbt$getExperienceTaken());
 
@@ -2530,6 +2548,10 @@ public class MainUtil {
         return (ent.level() instanceof ServerLevel SL && ClaimsCheck.canBreakBlock(SL, ent, pos));
     }
 
+
+    // this method seens to work for some abiliteis
+    // and I cannot comphreend it enough to change to the ClaimsCheck variant
+
     // Couldn't find better wording but this tests if you're on claimed land that
     // isn't yours
     // It doesn't need the block hit to be on a claim
@@ -2619,7 +2641,7 @@ public class MainUtil {
                         float np = power;
                         if (value instanceof LivingEntity) {
                             ((StandUser) value).roundabout$setGasolineTime(-1);
-                            if (value instanceof Player) {
+                            if (value instanceof Player || value instanceof CloneEntity) {
                                 np *= 0.31F;
                             }
                             int f = EnchantmentHelper.getEnchantmentLevel(Enchantments.FIRE_PROTECTION,
@@ -2880,7 +2902,7 @@ public class MainUtil {
                 || sauce.is(ModDamageTypes.BITES_THE_DUST)
                 || sauce.is(ModDamageTypes.BRAMBLE)
                 || sauce.is(ModDamageTypes.TWO_HUNDRED_BALLOONS_POP)
-                || sauce.is(ModDamageTypes.GER_STAND)){
+                || sauce.is(ModDamageTypes.GER_STAND) || sauce.is(ModDamageTypes.BALL_BREAKER)){
             return true;
         }
         return false;
@@ -2912,8 +2934,7 @@ public class MainUtil {
                 sauce.is(ModDamageTypes.CORPSE_ARROW) || sauce.is(ModDamageTypes.STAND_RUSH)
                 || sauce.is(ModDamageTypes.CROSSFIRE) ||
                 sauce.is(ModDamageTypes.CORPSE_EXPLOSION) || sauce.is(ModDamageTypes.BRAMBLE)
-                || sauce.is(ModDamageTypes.GER_STAND)
-                || sauce.is(ModDamageTypes.TWO_HUNDRED_BALLOONS_POP)) {
+                || sauce.is(ModDamageTypes.GER_STAND) || sauce.is(ModDamageTypes.SPIN) || sauce.is(ModDamageTypes.BALL_BREAKER)) {
             return true;
         }
         return false;
@@ -3104,6 +3125,8 @@ public class MainUtil {
             return true;
         }
         if (((StandUser) LE).roundabout$getStandPowers() instanceof PowersDiverDown PDD && PDD.inZipMode()) {
+            return true;
+        } else if (((StandUser) LE).roundabout$getStandPowers() instanceof Powers200Balloons PBS && PBS.getActivePower() == PowerIndex.POWER_1_SNEAK){
             return true;
         }
         return false;
@@ -3727,6 +3750,34 @@ public class MainUtil {
         return null;
     }
 
+
+    public static EntityHitResult rayCastEntityMovementHitResult(Entity entityX, float reach) {
+        float tickDelta = 0;
+        if (entityX.level().isClientSide()) {
+            tickDelta = ClientUtil.getDelta();
+        }
+        Vec3 vec3d = entityX.getEyePosition(tickDelta);
+
+        Vec3 vec3d2 = entityX.getDeltaMovement().normalize();
+        Vec3 vec3d3 = vec3d.add(vec3d2.x * reach, vec3d2.y * reach, vec3d2.z * reach);
+        float f = 1.0f;
+        AABB box = new AABB(vec3d.x + reach, vec3d.y + reach, vec3d.z + reach, vec3d.x - reach, vec3d.y - reach,
+                vec3d.z - reach);
+
+        EntityHitResult entityHitResult = ProjectileUtil
+                .getEntityHitResult(
+                        entityX, vec3d, vec3d3, box, entity -> !entity.isSpectator() && entity.isPickable()
+                                && !entity.isInvulnerable() && !(entityX instanceof SoftAndWetBubbleEntity),
+                        reach * reach);
+        if (entityHitResult != null) {
+            Entity hitResult = entityHitResult.getEntity();
+            if (hitResult.isAlive() && !hitResult.isRemoved()) {
+                return entityHitResult;
+            }
+        }
+        return null;
+    }
+
     /** Guard breaking */
     public static StandUser getUserData(LivingEntity User) {
         return ((StandUser) User);
@@ -4089,6 +4140,10 @@ public class MainUtil {
             if (player != null) {
                 S2CPacketUtil.beamVampireData(player);
             }
+        } else if (context == PacketDataIndex.QUERY_HALLOWED_UPDATE) {
+            if (player != null) {
+                S2CPacketUtil.beamHallowedData(player);
+            }
         } else if (context == PacketDataIndex.SINGLE_BYTE_LEFT_POWERS) {
             List<PowerTypes> powerTypes = PowerTypes.getAvailablePowers(player);
             int queryNumber = 0;
@@ -4109,6 +4164,11 @@ public class MainUtil {
             boolean inTSRange = ((TimeStop) player.level()).CanTimeStopEntity(player);
             if (!inTSRange) {
                 MemoryChessPieceItem.attackThePerson(player);
+            }
+        }else if (context == PacketDataIndex.RESET_PASSIVE_200BALLOONS_BAR) {
+            StandUser su = ((StandUser) player);
+            if(su.roundabout$getStandPowers() instanceof Powers200Balloons PTB){
+                PTB.resetAttackPassiveBar();
             }
         } else if (context == PacketDataIndex.CALIFORNIA_BISHOP_USE) {
             boolean inTSRange = ((TimeStop) player.level()).CanTimeStopEntity(player);
@@ -4584,6 +4644,72 @@ public class MainUtil {
             if (((StandUser) player).roundabout$getStandPowers() instanceof
                     PowersDiverDown ps){
                 ps.completeDive2(player.level().getEntity(data));
+            }
+        } else if (context == PacketDataIndex.INT_HALLOWED_PARTS_EXTRACT) {
+            IPlayerEntity playerData = (IPlayerEntity) player;
+            HallowedData hdata = playerData.rdbt$getHallowedData();
+            boolean removed = false;
+
+            if (data == 1) {
+                if (hdata.removePart(CorpseParts.HEART)) {
+                    player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.RIGHT_EYE));
+                    removed = true;
+                }
+            } else if (data == 2) {
+                if (hdata.removePart(CorpseParts.LEFT_ARM)) {
+                    player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.RIGHT_EYE));
+                    removed = true;
+                }
+            } else if (data == 3) {
+                if (hdata.removePart(CorpseParts.RIGHT_ARM)) {
+                    player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.RIGHT_EYE));
+                    removed = true;
+                }
+            } else if (data == 4) {
+                if (hdata.removePart(CorpseParts.RIGHT_EYE)) {
+                    player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.RIGHT_EYE));
+                    removed = true;
+                }
+            } else if (data == 5) {
+                if (hdata.removePart(CorpseParts.LEFT_EYE)) {
+                    player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.RIGHT_EYE));
+                    removed = true;
+                }
+            } else if (data == 6) {
+                if (hdata.removePart(CorpseParts.LEGS)) {
+                    player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.RIGHT_EYE));
+                    removed = true;
+                }
+            } else if (data == 7) {
+                if (hdata.removePart(CorpseParts.TORSO)) {
+                    player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.RIGHT_EYE));
+                    removed = true;
+                }
+            } else if (data == 8) {
+                if (hdata.removePart(CorpseParts.SPINE)) {
+                    player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.RIGHT_EYE));
+                    removed = true;
+                }
+            } else if (data == 9) {
+                if (hdata.removePart(CorpseParts.EARS)) {
+                    player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.RIGHT_EYE));
+                    removed = true;
+                }
+            } else if (data == 10) {
+                if (hdata.removePart(CorpseParts.HEAD)) {
+                    player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.RIGHT_EYE));
+                    removed = true;
+                }
+            }
+
+            if (removed) {
+                if (hdata.getObtainedCount() == 0) {
+                    if (((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spin) {
+                        spin.stopBallPilotServer();
+                    }
+                    playerData.roundabout$setFate((byte) FateTypes.HUMAN.ordinal());
+                }
+                S2CPacketUtil.beamHallowedData(player);
             }
         }
     }
@@ -5078,6 +5204,22 @@ public class MainUtil {
                 && !(state.getBlock() instanceof BuddingAmethystBlock)
                 && state.getBlock().defaultDestroyTime() >= 0 && state.getBlock() != Blocks.NETHERITE_BLOCK;
 
+    }
+
+    public static boolean canBalloonBlock(LivingEntity user, BlockPos blockPos) {
+        StandUser standUser = ((StandUser) user);
+        StandPowers standPower = standUser.roundabout$getStandPowers();
+        BlockState state = user.level().getBlockState(blockPos);
+
+        return !MainUtil.isBlockBlacklisted(state)
+                && state.getBlock().isCollisionShapeFullBlock(state, user.level(), blockPos)
+                && !state.is(Blocks.REINFORCED_DEEPSLATE)
+                && !(state.getBlock() instanceof InfestedBlock)
+                && !(state.getBlock() instanceof SlabBlock)
+                && !(state.getBlock() instanceof FrostedIceBlock)
+                //&& MainUtil.canMineWithAnyInventoryTool(user,state)
+                && !(state.getBlock() instanceof BuddingAmethystBlock);
+               // && state.getBlock().defaultDestroyTime() >= 0 && state.getBlock() != Blocks.NETHERITE_BLOCK;
     }
 
     public static boolean isHoldingBanner(Entity entity) {

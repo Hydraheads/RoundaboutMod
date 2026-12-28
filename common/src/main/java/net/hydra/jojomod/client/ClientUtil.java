@@ -30,10 +30,7 @@ import net.hydra.jojomod.entity.substand.MoldSporesEntity;
 import net.hydra.jojomod.entity.substand.SeperatedArmEntity;
 import net.hydra.jojomod.entity.substand.SeperatedLegsEntity;
 import net.hydra.jojomod.entity.visages.CloneEntity;
-import net.hydra.jojomod.event.ModEffects;
-import net.hydra.jojomod.event.ModParticles;
-import net.hydra.jojomod.event.SpinData;
-import net.hydra.jojomod.event.VampireData;
+import net.hydra.jojomod.event.*;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.visagedata.VisageData;
 import net.hydra.jojomod.fates.FatePowers;
@@ -537,6 +534,19 @@ public class ClientUtil {
             }
     }
 
+    public static void preRender200BalloonGrabbedMob(Player ent, Entity allayVex , double $$1, double $$2, double $$3, float $$4, PoseStack pose, MultiBufferSource $$6) {
+        float lerpYRot = (float) ((ILivingEntityAccess)ent).roundabout$getLerpYRot();
+        allayVex.yRotO = lerpYRot;
+        allayVex.setYRot(lerpYRot);
+        allayVex.setYBodyRot(lerpYRot);
+        allayVex.setYHeadRot(lerpYRot);
+        if(allayVex != null && ent != null) {
+            if (((StandUser) ent).roundabout$getStandPowers() instanceof Powers200Balloons PBS && PBS.getGrabbedVictim() != null && PBS.getGrabbedVictim().is(allayVex)) {
+                PBS.travelAheadSGrabbedRender($$4, ent, allayVex);
+            }
+        }
+    }
+
     public static void preRenderCrossfire(CrossfireHurricaneEntity ent, double $$1, double $$2, double $$3, float $$4, PoseStack pose, MultiBufferSource $$6){
             if (((TimeStop)ent.level()).inTimeStopRange(ent)){
                 $$4 = 0;
@@ -687,6 +697,11 @@ public class ClientUtil {
 
     public static void clickVampireSlot(int slot){
         C2SPacketUtil.intToServerPacket(PacketDataIndex.INT_VAMPIRE_SKILL_BUY,slot);
+        SoundManager soundmanager = Minecraft.getInstance().getSoundManager();
+        soundmanager.play(SimpleSoundInstance.forUI(ModSounds.VAMPIRE_DRAIN_EVENT, 1.0F));
+    }
+    public static void clickHallowedSlot(int slot){
+        C2SPacketUtil.intToServerPacket(PacketDataIndex.INT_HALLOWED_PARTS_EXTRACT,slot);
         SoundManager soundmanager = Minecraft.getInstance().getSoundManager();
         soundmanager.play(SimpleSoundInstance.forUI(ModSounds.VAMPIRE_DRAIN_EVENT, 1.0F));
     }
@@ -1258,6 +1273,10 @@ public class ClientUtil {
                         }
                     }
                     sdata.activePath = (byte) vargs[10];
+                }
+                else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.UpdateHallowedData.value)) {
+                    HallowedData hdata = ((IPlayerEntity) player).rdbt$getHallowedData();
+                    hdata.corpsePartsMask = (int) vargs[0];
                 }
                 // theoretical deregister dynamic worlds packet
                 // String name = buf.readUtf();

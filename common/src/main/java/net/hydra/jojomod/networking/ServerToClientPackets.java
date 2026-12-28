@@ -74,7 +74,8 @@ public class ServerToClientPackets {
             KnRemoveItemContainer("kn_remove_item_container"),
             StartRTZ("start_rtz"),
             UpdateSpinData("update_spin_data"),
-            OzonBabyPhantom("ozon_baby_phantom");
+            OzonBabyPhantom("ozon_baby_phantom"),
+            UpdateHallowedData("update_hallowed_data");
 
 
 

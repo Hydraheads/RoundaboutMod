@@ -27,7 +27,7 @@ public class TommyGunItem extends FirearmItem implements Vanishable {
     public Item getAmmoItem() { return ModItems.TOMMY_AMMO; }
 
     @Override
-    public int getReloadCooldown(Player player) {
+    public int getReloadCooldown(LivingEntity player) {
         return 70;
     }
 
@@ -64,7 +64,8 @@ public class TommyGunItem extends FirearmItem implements Vanishable {
 
     @Override
     public void configureBulletTrajectory(RoundaboutBulletEntity bullet, LivingEntity shooter) {
-        bullet.shootFromRotation(shooter, shooter.getXRot(), shooter.getYRot(), 0.0F, 3.0F, 5.0F);
+        float IShootSpeed = bullet.getBallooned() ? 2f : 3f;
+        bullet.shootFromRotation(shooter, shooter.getXRot(), shooter.getYRot(), 0.0F, IShootSpeed, 5.0F);
     }
 
     @Override

@@ -146,6 +146,10 @@ public class ForgeParticles {
             "punch_impact_c",
             () -> new SimpleParticleType(true)
     );
+    public static final RegistryObject<SimpleParticleType> SEX_PISTOL_KICK = PARTICLES.register(
+            "sex_pistol_kick",
+            () -> new SimpleParticleType(true)
+    );
     public static final RegistryObject<SimpleParticleType> GOLD_PUNCH_IMPACT_A = PARTICLES.register(
             "gold_punch_impact_a",
             () -> new SimpleParticleType(true)

@@ -1018,9 +1018,9 @@ public class PowersPurpleHaze extends NewPunchingStand {
         else setSkillIcon(context, x, y, 1, StandIcons.POD_THROW, PowerIndex.SKILL_1);
 
         if (isHoldingSneak()){
-            LockedOrNot(context, x, y, 2, StandIcons.PH_HEAVY_KICK, PowerIndex.SKILL_2_SNEAK,getStrangleLevel());
+            setSkillIcon(context, x, y, 2, StandIcons.PH_HEAVY_KICK, PowerIndex.SKILL_2_SNEAK,getStrangleLevel());
         } else {
-            LockedOrNot(context, x, y, 2, StandIcons.PURPLE_HAZE_STRANGLE, PowerIndex.SKILL_2,getStrangleLevel());
+            setSkillIcon(context, x, y, 2, StandIcons.PURPLE_HAZE_STRANGLE, PowerIndex.SKILL_2,getStrangleLevel());
         }
 
         if (isHoldingSneak()) {
@@ -1340,7 +1340,7 @@ public class PowersPurpleHaze extends NewPunchingStand {
             if (data == 0) {
                 podRegenClient = -1;
             }else {
-                podRegenClient = 0;
+                podRegenClient = data - 1;
             }
         }else {
             super.updatePowerInt(activePower, data);
@@ -1770,7 +1770,7 @@ public class PowersPurpleHaze extends NewPunchingStand {
         }
         ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.NONE, true);
     }
-    private static final float SALIMO_RANGE = 3.5F;
+    private static final float SALIMO_RANGE = 4F;
     private static final float SALIMO_KNOCKBACK = 2.5F;      // KQ impale is 1.3 so maybe this is ok idk
     private static final byte IMPALE_CHARGE_NOISE = 105;
     public int salimoTicks = 0;
@@ -2350,6 +2350,12 @@ public class PowersPurpleHaze extends NewPunchingStand {
                     lastPodSyncDimension = currentDimension;
 
                     S2CPacketUtil.syncPurpleHazePods(sp, (byte) getPods());
+
+                    S2CPacketUtil.sendIntPowerDataPacket(
+                            sp,
+                            PowerIndex.POWER_4_BONUS,
+                            wasRecharging ? podRechargeTicks + 1 : 0
+                    );
                 }
             }
         }

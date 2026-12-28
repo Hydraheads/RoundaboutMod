@@ -18,6 +18,7 @@ import net.hydra.jojomod.stand.powers.presets.NewPunchingStand;
 import net.hydra.jojomod.util.C2SPacketUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.hydra.jojomod.event.powers.whitesnake.disc.DiscItemData;
 import net.minecraft.client.Minecraft;
@@ -34,6 +35,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
@@ -416,7 +418,8 @@ public class StandPowers extends AbilityScapeBasis {
     /**When you deal damage, intercept or run code based off of it, or potentially cancel it*/
     public boolean interceptDamageDealtEvent(DamageSource $$0, float $$1, LivingEntity target){
         return false;
-    }    public boolean interceptDamageDealtEventTrue(DamageSource $$0, float $$1, LivingEntity target){
+    }
+    public boolean interceptDamageDealtEventTrue(DamageSource $$0, float $$1, LivingEntity target){
         return false;
     }
     /**Same as above but happens later in the damage code after a hit is already confirmed*/
@@ -683,8 +686,15 @@ public class StandPowers extends AbilityScapeBasis {
 
 
     /// helper function for drawing locked skill icons, use it or not idc
-    public void LockedOrNot(GuiGraphics context,int x, int y,int slot, ResourceLocation icon, byte cooldown, int level) {
+    public void setSkillIcon(GuiGraphics context, int x, int y, int slot, ResourceLocation icon, byte cooldown, int level) {
         setSkillIcon(context, x, y, slot, canExecuteMoveWithLevel(level) ? icon : StandIcons.LOCKED, cooldown,!canExecuteMoveWithLevel(level));
+    }
+    /// helper function for drawing skill icons with charge amounts like the d4c clone summoning
+    public void setSkillIcon(GuiGraphics context, int x, int y, int slot, ResourceLocation icon, byte cooldown, int level, int chargePoints,
+                             int maxChargePoints) {
+        setSkillIconFinal(context, x, y, slot, canExecuteMoveWithLevel(level) ? icon : StandIcons.LOCKED, cooldown,!canExecuteMoveWithLevel(level),
+                chargePoints,maxChargePoints);
+
     }
 
 
@@ -1577,15 +1587,12 @@ public class StandPowers extends AbilityScapeBasis {
                             (((Player) this.getSelf()).blockActionRestricted(this.getSelf().level(), pos, ((ServerPlayer)
                                     this.getSelf()).gameMode.getGameModeForPlayer()))) ||
                             (this.getSelf() instanceof Player && !this.getSelf().level().mayInteract(((Player) this.getSelf()), pos))))) {
-                if(this.self instanceof Player p){
-                    if(MainUtil.canPlaceOnClaim(p, new BlockHitResult(new Vec3(pos.relative(Direction.DOWN).getX(),pos.relative(Direction.DOWN).getY(),pos.relative(Direction.DOWN).getZ()), Direction.UP,pos.relative(Direction.DOWN),false))){
-                        return true;
-                    }
-                    else{
-                        return false;
-                    }
+                /*if(this.self instanceof Player p){
+                    //if(MainUtil.canPlaceOnClaim(p, new BlockHitResult(new Vec3(pos.relative(Direction.DOWN).getX(),pos.relative(Direction.DOWN).getY(),pos.relative(Direction.DOWN).getZ()), Direction.UP,pos.relative(Direction.DOWN),false))){
+                    return ClaimsCheck.canPlaceBlock(p, pos);
                 }
-                return true;
+                return true;*/
+                return ClaimsCheck.canPlaceBlock(self, pos);
             }
         }
         return false;

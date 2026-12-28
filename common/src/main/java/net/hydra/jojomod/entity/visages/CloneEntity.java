@@ -2,15 +2,10 @@ package net.hydra.jojomod.entity.visages;
 
 import com.mojang.authlib.GameProfile;
 import net.hydra.jojomod.Roundabout;
-import net.hydra.jojomod.access.ILivingEntityAccess;
 import net.hydra.jojomod.access.IMob;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.entity.navigation.ActiveCloneManager;
-import net.hydra.jojomod.entity.stand.FollowingStandEntity;
-import net.hydra.jojomod.entity.stand.StandEntity;
-import net.hydra.jojomod.entity.stand.StarPlatinumEntity;
-import net.hydra.jojomod.entity.stand.WhitesnakeEntity;
 import net.hydra.jojomod.event.index.FateTypes;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
@@ -18,27 +13,24 @@ import net.hydra.jojomod.event.powers.visagedata.VisageData;
 import net.hydra.jojomod.item.MaskItem;
 import net.hydra.jojomod.stand.powers.PowersDiverDown;
 import net.hydra.jojomod.util.HeatUtil;
+import net.hydra.jojomod.util.InflationUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.FleeSunGoal;
 import net.minecraft.world.entity.ai.goal.RestrictSunGoal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Unique;
 
-import java.util.Comparator;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -112,6 +104,21 @@ public class CloneEntity extends PathfinderMob {
 
         return super.getDisplayName();
     }
+    public void resetGoals(){
+
+    }
+    public void setFate(byte fate){
+        ((IMob)this).roundabout$setFate(fate);
+        if (FateTypes.takesSunlightDamage(this)) {
+            this.goalSelector.removeAllGoals(goal -> true);
+            resetGoals();
+            this.goalSelector.addGoal(2, new RestrictSunGoal(this));
+            this.goalSelector.addGoal(3, new FleeSunGoal(this, (double) 1.0F));
+        } else {
+            this.goalSelector.removeAllGoals(goal -> true);
+            resetGoals();
+        }
+    }
 
     public boolean turned = false;
     public Player player;
@@ -157,9 +164,7 @@ public class CloneEntity extends PathfinderMob {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
 
-        Roundabout.LOGGER.info("vs "+getVisage().getItem());
         if (!getVisage().isEmpty() || tag.contains("roundabout.Mask", 10)) {
-            Roundabout.LOGGER.info("1");
             CompoundTag compoundtag = new CompoundTag();
             tag.put("roundabout.Mask",getVisage().save(compoundtag));
         }
@@ -170,13 +175,10 @@ public class CloneEntity extends PathfinderMob {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        Roundabout.LOGGER.info("1");
         if (tag.contains("roundabout.Mask", 10)) {
-            Roundabout.LOGGER.info("2");
             CompoundTag compoundtag = tag.getCompound("roundabout.Mask");
             ItemStack itemstack = ItemStack.of(compoundtag);
             if (!itemstack.isEmpty() && itemstack.getItem() instanceof MaskItem SD) {
-                Roundabout.LOGGER.info("3");
                 setVisage(itemstack);
             }
         }
@@ -359,6 +361,7 @@ public class CloneEntity extends PathfinderMob {
                 thisUser.roundabout$getRemainingFireTicks());
         activeCloneUser.roundabout$setBubbleEncased(thisUser.roundabout$getBubbleEncased());
         HeatUtil.setHeat(this,HeatUtil.getHeat(self));
+        InflationUtil.setBalloon(this, InflationUtil.getBalloonsLevelScale(self));
         activeCloneUser.roundabout$setLocacacaCurse(thisUser.roundabout$getLocacacaCurse());
         activeCloneUser.roundabout$setGasolineTime(thisUser.roundabout$getGasolineTime());
         activeCloneUser.roundabout$setLeapTicks(thisUser.roundabout$getLeapTicks());

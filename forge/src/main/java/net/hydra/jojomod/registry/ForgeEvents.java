@@ -75,6 +75,9 @@ public class ForgeEvents {
         event.put(ForgeEntities.KING_CRIMSON.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.WHITESNAKE.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.D4C.get(), StandEntity.createStandAttributes().build());
+        event.put(ForgeEntities.D4C_OLD.get(), StandEntity.createStandAttributes().build());
+        event.put(ForgeEntities.D4C_OLDER.get(), StandEntity.createStandAttributes().build());
+        event.put(ForgeEntities.D4C_ULTIMATE.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.KING_CRIMSON_REAPER.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.STAR_PLATINUM.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.STAR_PLATINUM_BASEBALL.get(), StandEntity.createStandAttributes().build());
@@ -103,6 +106,7 @@ public class ForgeEvents {
         event.put(ForgeEntities.PLANET_WAVES_COSMIC.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.PLANET_WAVES_COCONUT.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.PLANET_WAVES_EXILED.get(), StandEntity.createStandAttributes().build());
+        event.put(ForgeEntities.TWO_HUNDRED_BALLOONS.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.MANHATTAN_TRANSFER.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.POLLINATION_TRANSFER.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.BLAZE_TRANSFER.get(), StandEntity.createStandAttributes().build());
@@ -338,6 +342,7 @@ public class ForgeEvents {
         ModBlocks.WHITE_ALBUM_ICE_BLOCK = ForgeBlocks.WHITE_ALBUM_ICE.get();
         ModBlocks.WHITE_ALBUM_ICE_WALL_BLOCK = ForgeBlocks.WHITE_ALBUM_ICE_WALL.get();
         ModBlocks.WHITE_ALBUM_ICE_SLAB = ForgeBlocks.WHITE_ALBUM_ICE_SLAB.get();
+        ModBlocks.SLIME_PUDDLE_BLOCK = ForgeBlocks.SLIME_PUDDLE_BLOCK.get();
         ModBlocks.STICKY_ICE = ForgeBlocks.STICKY_ICE_BLOCK.get();
         ModBlocks.ICE_SPIKE = ForgeBlocks.ICE_SPIKE.get();
         ModBlocks.SHINY_QUARTZ_TILES = ForgeBlocks.SHINY_QUARTZ_TILES.get();
@@ -585,6 +590,10 @@ public class ForgeEvents {
         ModItems.STAND_DISC_PLANET_WAVES = ForgeItems.STAND_DISC_PLANET_WAVES.get();
         ((MaxStandDiscItem)ForgeItems.MAX_STAND_DISC_PLANET_WAVES.get()).baseDisc = ((StandDiscItem)ForgeItems.STAND_DISC_PLANET_WAVES.get());
         ModItems.MAX_STAND_DISC_PLANET_WAVES = ForgeItems.MAX_STAND_DISC_PLANET_WAVES.get();
+
+        ModItems.STAND_DISC_TWO_HUNDRED_BALLOONS = ForgeItems.STAND_DISC_TWO_HUNDRED_BALLOONS.get();
+        ((MaxStandDiscItem)ForgeItems.MAX_STAND_DISC_TWO_HUNDRED_BALLOONS.get()).baseDisc = ((StandDiscItem)ForgeItems.STAND_DISC_TWO_HUNDRED_BALLOONS.get());
+        ModItems.MAX_STAND_DISC_TWO_HUNDRED_BALLOONS = ForgeItems.MAX_STAND_DISC_TWO_HUNDRED_BALLOONS.get();
 
         ModItems.STAND_DISC_PEARL_JAM = ForgeItems.STAND_DISC_PEARL_JAM.get();
 
@@ -860,6 +869,7 @@ public class ForgeEvents {
         ModItems.PAINTING_SPIRAL = ForgeItems.PAINTING_SPIRAL.get();
         ModItems.STEEL_BALL = ForgeItems.STEEL_BALL.get();
         ModItems.WRECKING_BALL = ForgeItems.WRECKING_BALL.get();
+        ModItems.RIGHT_EYE = ForgeItems.RIGHT_EYE.get();
         ModItems.FOG_BLOCK_ITEMS = ForgeCreativeTab.FOG_GROUP.get();
 
      //   ModItems.INTERDIMENSIONAL_KEY = ForgeItems.INTERDIMENSIONAL_KEY.get();
@@ -906,6 +916,7 @@ public class ForgeEvents {
         ModParticles.PUNCH_IMPACT_A = ForgeParticles.PUNCH_IMPACT_A.get();
         ModParticles.PUNCH_IMPACT_B = ForgeParticles.PUNCH_IMPACT_B.get();
         ModParticles.PUNCH_IMPACT_C = ForgeParticles.PUNCH_IMPACT_C.get();
+        ModParticles.SEX_PISTOL_KICK = ForgeParticles.SEX_PISTOL_KICK.get();
         ModParticles.GOLD_PUNCH_IMPACT_A = ForgeParticles.GOLD_PUNCH_IMPACT_A.get();
         ModParticles.GOLD_PUNCH_IMPACT_B = ForgeParticles.GOLD_PUNCH_IMPACT_B.get();
         ModParticles.GOLD_PUNCH_IMPACT_C = ForgeParticles.GOLD_PUNCH_IMPACT_C.get();
@@ -1056,6 +1067,9 @@ public class ForgeEvents {
         ModEntities.WHITESNAKE = ForgeEntities.WHITESNAKE.get();
         ModEntities.HALLUCINATORY_ACID_PROJECTILE = ForgeEntities.HALLUCINATORY_ACID_PROJECTILE.get();
         ModEntities.D4C = ForgeEntities.D4C.get();
+        ModEntities.D4C_OLD = ForgeEntities.D4C_OLD.get();
+        ModEntities.D4C_OLDER = ForgeEntities.D4C_OLDER.get();
+        ModEntities.D4C_ULTIMATE = ForgeEntities.D4C_ULTIMATE.get();
         ModEntities.KING_CRIMSON_REAPER = ForgeEntities.KING_CRIMSON_REAPER.get();
         ModEntities.TERRIER_DOG = ForgeEntities.TERRIER_DOG.get();
         ModEntities.FALCON = ForgeEntities.FALCON.get();
@@ -1099,6 +1113,7 @@ public class ForgeEvents {
         ModEntities.PLANET_WAVES_COSMIC = ForgeEntities.PLANET_WAVES_COSMIC.get();
         ModEntities.PLANET_WAVES_EXILED = ForgeEntities.PLANET_WAVES_EXILED.get();
         ModEntities.PLANET_WAVES_COCONUT = ForgeEntities.PLANET_WAVES_COCONUT.get();
+        ModEntities.TWO_HUNDRED_BALLOONS = ForgeEntities.TWO_HUNDRED_BALLOONS.get();
         ModEntities.MANHATTAN_TRANSFER = ForgeEntities.MANHATTAN_TRANSFER.get();
         ModEntities.POLLINATION_TRANSFER = ForgeEntities.POLLINATION_TRANSFER.get();
         ModEntities.BLAZE_TRANSFER = ForgeEntities.BLAZE_TRANSFER.get();
@@ -1157,10 +1172,12 @@ public class ForgeEvents {
         ModEntities.CARVED_BALL = ForgeEntities.CARVED_BALL.get();
         ModEntities.AIR_LENS = ForgeEntities.AIR_LENS.get();
         ModEntities.SPIN_DASH_VIBRATION = ForgeEntities.SPIN_DASH_VIBRATION.get();
+        ModEntities.BALL_BREAKER = ForgeEntities.BALL_BREAKER.get();
         ModEntities.ROUNDABOUT_BULLET_ENTITY = ForgeEntities.ROUNDABOUT_BULLET_ENTITY.get();
         ModEntities.BAD_COMPANY_BULLET_ENTITY = ForgeEntities.BAD_COMPANY_BULLET_ENTITY.get();
         ModEntities.THROWN_KNIFE = ForgeEntities.THROWN_KNIFE.get();
         ModEntities.BLOCK_WALL = ForgeEntities.BLOCK_WALL.get();
+        ModEntities.BALLOON_BLOCK = ForgeEntities.BALLOON_BLOCK.get();
         ModEntities.PARALLEL_CHEST = ForgeEntities.PARALLEL_CHEST.get();
         ModEntities.D4C_BLOCK = ForgeEntities.D4C_BLOCK.get();
         ModEntities.FALLING_BANNER = ForgeEntities.FALLING_BANNER.get();

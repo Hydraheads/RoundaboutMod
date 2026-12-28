@@ -96,6 +96,8 @@ public class Config implements Cloneable {
     @NestedOption(group = "modded")
     public BlackSabbathSettings blackSabbathSettings;
     @NestedOption(group = "modded")
+    public TwoHundredBalloonsSettings twoHundredBalloonsSettings;
+    @NestedOption(group = "modded")
     public HeyYaSettings heyYaSettings;
     @NestedOption(group = "modded")
     public MandomSettings mandomSettings;
@@ -346,6 +348,8 @@ public class Config implements Cloneable {
         public Integer getMiningTierVampire;
         @FloatOption(group = "inherit", value = 0.4F, min = 0, max = 100F)
         public Float sunDamagePercentPerDamageTick;
+        @FloatOption(group = "inherit", value = 0.15F, min = 0, max = 100F)
+        public Float sunDamageSpeedMult;
         @BooleanOption(group = "inherit", value = false)
         public Boolean canSurviveInRain;
         @BooleanOption(group = "inherit", value = false)
@@ -918,7 +922,7 @@ public class Config implements Cloneable {
         public Integer StrangleCooldown;
         @IntOption(group = "inherit", value = 80, min = 0, max = 72000)
         public Integer PodThrowCooldown;
-        @IntOption(group = "inherit", value = 200, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 60, min = 0, max = 72000)
         public Integer SalimoCooldown;
         @BooleanOption(group = "inherit", value = false)
         public Boolean ThirdPunchCapsuleBreak;
@@ -1072,6 +1076,10 @@ public class Config implements Cloneable {
         public Integer lighterWitnessRange;
         @BooleanOption(group = "inherit", value = false)
         public Boolean uvCanDamageStand;
+    }
+    public static class TwoHundredBalloonsSettings {
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean enableTwoHundredBalloons;
     }
     public static class CenturyBoySettings {
         @BooleanOption(group = "inherit", value = true)
@@ -1308,8 +1316,8 @@ public class Config implements Cloneable {
         public Float mobTrackingRange;
         @FloatOption(group = "inherit", value = 32F)
         public Float blockTrackingRangev2;
-        @FloatOption(group = "inherit", value = 25.0F)
-        public Float xRayRangeReductionPercentv3;
+        @FloatOption(group = "inherit", value = 18.75F)
+        public Float xRayRangeReductionPercentv4;
         @FloatOption(group = "inherit", value = 64F, min = -1F)
         public Float playerTrackingRange;
         @IntOption(group = "inherit", value = 2, min = 1)
@@ -1331,14 +1339,22 @@ public class Config implements Cloneable {
         public Boolean enableD4c;
         @IntOption(group = "inherit", value = 1, min = 0, max = 3)
         public Integer dropMode;
-        @IntOption(group = "inherit", value = 10, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 7, min = 0, max = 72000)
         public Integer cloneLimit;
+        @IntOption(group = "inherit", value = 30, min = 0, max = 72000)
+        public Integer d4cSelectionSize;
+        @IntOption(group = "inherit", value = 75, min = 0, max = 72000)
+        public Integer maxCommandPoints;
+        @IntOption(group = "inherit", value = 25, min = 0, max = 72000)
+        public Integer summonCost;
         @FloatOption(group = "inherit", value = 0.05F, min = 0.0F, max = 1.0F)
         public Float chanceForFatClone;
         @BooleanOption(group = "inherit", value = false)
         public Boolean whiteListModdedMobs;
         @BooleanOption(group = "inherit", value = true)
         public Boolean blacklistHighHealthMobs;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean minionsKeepArmor;
         @FloatOption(group = "inherit", value = 0.015F, min = 0.0F, max = 1.0F)
         public Float chanceToEncounterPlayer;
         @FloatOption(group = "inherit", value = 0.035F, min = 0.0F, max = 1.0F)

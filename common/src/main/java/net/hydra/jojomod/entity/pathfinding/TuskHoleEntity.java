@@ -1,6 +1,5 @@
 package net.hydra.jojomod.entity.pathfinding;
 
-import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IGravityEntity;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.stand.StandEntity;
@@ -25,6 +24,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
@@ -59,6 +59,8 @@ public class TuskHoleEntity extends GroundPathfindingStandAttackEntity {
     private static final EntityDataAccessor<Boolean> VORTEX = SynchedEntityData.defineId(TuskHoleEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Direction> CLINGING = SynchedEntityData.defineId(TuskHoleEntity.class, EntityDataSerializers.DIRECTION);
     private static final EntityDataAccessor<Boolean> DEATH_PUNCH = SynchedEntityData.defineId(TuskHoleEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<BlockPos> BLOCK_POS = SynchedEntityData.defineId(TuskHoleEntity.class, EntityDataSerializers.BLOCK_POS);
+
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
@@ -66,10 +68,15 @@ public class TuskHoleEntity extends GroundPathfindingStandAttackEntity {
             this.entityData.define(VORTEX, false);
             this.entityData.define(DEATH_PUNCH, false);
             this.entityData.define(CLINGING, Direction.DOWN);
+            this.entityData.define(BLOCK_POS, BlockPos.ZERO);
         }
     }
 
     public boolean isVortex() {return entityData.get(VORTEX);}
+
+    public BlockPos getTargetPos() {return entityData.get(BLOCK_POS);}
+    public void setTargetPos(BlockPos bp) {entityData.set(BLOCK_POS,bp);}
+
 
     public boolean isClinging() {return entityData.get(CLINGING) != Direction.DOWN;}
     public Direction getClingDirection() {return entityData.get(CLINGING);}
@@ -94,8 +101,9 @@ public class TuskHoleEntity extends GroundPathfindingStandAttackEntity {
 
     @Override
     protected void addBehaviourGoals() {
-        this.goalSelector.addGoal(1,new TuskDeathPunchGoal(this,0.85F,false));
-        this.goalSelector.addGoal(2,new TuskHoleAttackGoal(this,1.0F,false));
+        this.goalSelector.addGoal(1,new TuskBlockTargetGoal(this));
+        this.goalSelector.addGoal(2,new TuskDeathPunchGoal(this,0.85F,false));
+        this.goalSelector.addGoal(3,new TuskHoleAttackGoal(this,1.0F,false));
     }
 
 
@@ -132,7 +140,7 @@ public class TuskHoleEntity extends GroundPathfindingStandAttackEntity {
     public static void bleedTarget(Entity target) {
         if (target instanceof LivingEntity LE) {
             if (MainUtil.getMobBleed(LE)) {
-                MainUtil.makeBleed(LE,1,100,null);
+                MainUtil.makeBleed(LE,1,60,null);
             }
         }
     }
@@ -539,5 +547,30 @@ class TuskDeathPunchGoal extends MeleeAttackGoal {
     public boolean canContinueToUse() {
         if (isAct3() || !(this.mob instanceof TuskHoleEntity THE && THE.isDeathPunch()) ) {return false;}
         return super.canContinueToUse();
+    }
+}
+
+class TuskBlockTargetGoal extends Goal {
+    private TuskHoleEntity mob;
+    public TuskBlockTargetGoal(TuskHoleEntity $$0) {
+        mob = $$0;
+    }
+
+    @Override
+    public boolean canUse() {
+        return mob.getTargetPos() != null;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (mob.getTargetPos() != null) {
+            if (mob.getTargetPos().getCenter().distanceTo(mob.position()) < 1.5F) {
+                if (MainUtil.canBreakOnClaim(mob.getUser(),mob.getTargetPos()) ) {
+                    mob.level().destroyBlock(mob.getTargetPos(),true,mob);
+                    mob.discard();
+                }
+            }
+        }
     }
 }

@@ -8,6 +8,7 @@ import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.entity.KingCrimsonCloneEntity;
 import net.hydra.jojomod.entity.SilverChariotMountEntity;
 import net.hydra.jojomod.entity.projectile.SoftAndWetPlunderBubbleEntity;
+import net.hydra.jojomod.entity.projectile.SteelBallEntity;
 import net.hydra.jojomod.entity.stand.*;
 import net.hydra.jojomod.event.SavedSecond;
 import net.hydra.jojomod.event.index.PacketDataIndex;
@@ -20,6 +21,7 @@ import net.hydra.jojomod.event.powers.visagedata.VisageData;
 import net.hydra.jojomod.item.MaskItem;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.networking.ServerToClientPackets;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.util.MainUtil;
@@ -572,6 +574,12 @@ public abstract class EntityAndData implements IEntityAndData {
                 Entity pilot = powers.getPilotingStand();
                 if (pilot != null){
                     pilot.turn($$0,$$1);
+                    ci.cancel();
+                }
+            } else if (((IPowersPlayer) PE).rdbt$getPowers() instanceof SpinGeneralPowers spin && spin.isPilotingBall()) {
+                SteelBallEntity ball = spin.getPilotedBall();
+                if (ball != null) {
+                    ball.turn($$0, $$1);
                     ci.cancel();
                 }
             }

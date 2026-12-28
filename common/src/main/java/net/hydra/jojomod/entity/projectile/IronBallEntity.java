@@ -6,6 +6,7 @@ import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IAbstractArrowAccess;
 import net.hydra.jojomod.access.IProjectileAccess;
 import net.hydra.jojomod.entity.ModEntities;
+import net.hydra.jojomod.entity.visages.CloneEntity;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.util.MainUtil;
@@ -200,6 +201,9 @@ public class IronBallEntity extends AbstractArrow {
                 } else {
                     knockbackStrength = 0.5F;
                 }
+            }
+            if (getOwner() instanceof CloneEntity){
+                knockbackStrength = 0.2F;
             }
 
             MainUtil.takeKnockback(entity, knockbackStrength,

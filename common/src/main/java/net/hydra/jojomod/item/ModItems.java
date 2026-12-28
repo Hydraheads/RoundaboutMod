@@ -21,9 +21,9 @@ import java.util.List;
 public class ModItems {
 
     // 'refreshed' effect durations for foods.
-    public static final int CHAMOMILE_DURATION = 150;
-    public static final int MINT_DURATION = 150;
-    public static final int TEA_DURATION = 900;
+    public static final int CHAMOMILE_DURATION = 62;
+    public static final int MINT_DURATION = 62;
+    public static final int TEA_DURATION = 375;
 
     public static Item STAND_ARROW;
     public static Item STAND_BEETLE_ARROW;
@@ -72,6 +72,8 @@ public class ModItems {
     public static Item MAX_STAND_DISC_BAD_COMPANY;
     public static Item STAND_DISC_PLANET_WAVES;
     public static Item MAX_STAND_DISC_PLANET_WAVES;
+    public static Item STAND_DISC_TWO_HUNDRED_BALLOONS;
+    public static Item MAX_STAND_DISC_TWO_HUNDRED_BALLOONS;
     public static Item STAND_DISC_CINDERELLA;
     public static Item STAND_DISC_CALIFORNIA_KING_BED;
     public static Item STAND_DISC_MANHATTAN_TRANSFER;
@@ -352,6 +354,8 @@ public class ModItems {
     public static Item PAINTING_SPIRAL;
 
     public static Item ZOMBIE_HORSE_MURAL;
+
+    public static Item RIGHT_EYE;
 
     public static Item STEEL_BALL;
     public static Item WRECKING_BALL;

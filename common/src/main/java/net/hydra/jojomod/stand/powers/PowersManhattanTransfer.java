@@ -346,7 +346,7 @@ public class PowersManhattanTransfer extends NewDashPreset {
     public void switchVisionClient(){
         if (!onCooldown(PowerIndex.SKILL_4) && !isAttackIneptVisually(PowerIndex.SKILL_4,3)) {
             tryPowerPacket(PowerIndex.POWER_4);
-            if (isClient() && visionModeClient) {
+            if (isClient() && !visionModeClient) {
                 this.self.playSound(ModSounds.MANHATTAN_VISION_EVENT, 150F, 0.9F);
             }
             this.setCooldown(PowerIndex.SKILL_4, 15);

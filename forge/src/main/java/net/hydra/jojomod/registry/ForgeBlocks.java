@@ -32,6 +32,13 @@ import static net.hydra.jojomod.registry.ForgeCreativeTab.FOG_TAB_ITEMS;
 public class ForgeBlocks {
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, Roundabout.MOD_ID);
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, Roundabout.MOD_ID);
+    static {
+        for (String name : net.hydra.jojomod.devilspalm.DevilsPalmBlocks.IDS) {
+            BLOCKS.register(net.hydra.jojomod.devilspalm.DevilsPalmBlocks.id(name),
+                    () -> net.hydra.jojomod.devilspalm.DevilsPalmBlocks.create(name));
+        }
+    }
+
     public static final RegistryObject<HallucinatoryAcidBlock> HALLUCINATORY_ACID = BLOCKS.register(
             "hallucinatory_acid", () -> new HallucinatoryAcidBlock(BlockBehaviour.Properties.of()
                     .noCollission().noOcclusion().strength(1.0F, 6.0F).noLootTable().randomTicks()
@@ -154,6 +161,9 @@ public class ForgeBlocks {
     );
     public static final RegistryObject<Block> WHITE_ALBUM_ICE_SLAB = BLOCKS.register("white_album_coating",
             () -> WHITE_ALBUM_COATING_PROPERTIES
+    );
+    public static final RegistryObject<Block> SLIME_PUDDLE_BLOCK = BLOCKS.register("slime_puddle",
+            () -> SLIME_PUDDLE_PROPERTIES
     );
     public static final RegistryObject<Block> STICKY_ICE_BLOCK = BLOCKS.register("sticky_ice",
             () -> STICKY_ICE_PROPERTIES

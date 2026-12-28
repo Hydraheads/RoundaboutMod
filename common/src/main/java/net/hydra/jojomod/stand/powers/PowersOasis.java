@@ -7,6 +7,7 @@ import net.hydra.jojomod.block.OasisMudBlock;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.entity.stand.StandEntity;
+import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.DamageHandler;
@@ -79,7 +80,6 @@ public class PowersOasis extends NewDashPreset {
 
 
 
-
     @Override
     public boolean isStandEnabled(){
         return ClientNetworking.getAppropriateConfig().oasisSettings.enableOasis;
@@ -108,25 +108,32 @@ public class PowersOasis extends NewDashPreset {
     public boolean interceptGuard(){
         return fistsOut;
     }
-
-    public boolean isEntityInBrawlRange() {
-        return fistsOut && getTargetEntityThroughWalls(this.self, 3, getBrawlPunchAngle()) != null;
+    @Override public boolean isWip() {
+        return true;
+    }
+    @Override public Component ifWipListDevStatus(){
+        return Component.translatable(  "roundabout.dev_status.dropped").withStyle(ChatFormatting.WHITE);
+    }
+    @Override public Component ifWipListDev(){
+        return Component.literal(  "kepich").withStyle(ChatFormatting.WHITE);
     }
 
-    public boolean fistsOut = false;
+
+    public static final byte
+        // sounds
+        KICK_IMPACT = 100,
+        BLOCK_LIQUEFY = 101,
+
+        // moves
+        MUD_HIT_WINDUP = PowerIndex.POWER_1_SNEAK;
+
+    public boolean
+        fistsOut = false,
+        isSubmerged = false,
+        isDiving = false;
 
 
-    public static final byte MUD_HIT_WINDUP = PowerIndex.POWER_1_SNEAK;
-    public static final byte KICK_IMPACT = 100;
-
-
-
-
-
-    public boolean renderSuit(){
-        return (self instanceof Player pl || MainUtil.isHumanoid2(self)) && PowerTypes.hasStandActive(self);
-    }
-
+    // for fading
     public static float getOasisAmt(Entity entity, float partialTicks){
         float heyFull = 0;
         if (entity instanceof LivingEntity LE) {
@@ -154,27 +161,22 @@ public class PowersOasis extends NewDashPreset {
         return heyFull;
     }
 
-    @Override
-    public void onStandSummon(boolean desummon){
+    @Override public void onStandSummon(boolean desummon){
         if (self instanceof Player pl && fistsOut){
             pl.resetAttackStrengthTicker();
         }
     }
 
-
-
-
-
-
-    public void toggleFistsClient() {
-        if (!onCooldown(PowerIndex.POWER_1)) {
-            if (self instanceof Player pl){
-                pl.resetAttackStrengthTicker();
-            }
-            this.setCooldown(PowerIndex.SKILL_1, 9);
-            tryPowerPacket(PowerIndex.POWER_1);
-        }
+    public boolean renderSuit() {
+        return (self instanceof Player pl || MainUtil.isHumanoid2(self)) && PowerTypes.hasStandActive(self);
     }
+
+    public boolean isEntityInBrawlRange() {
+        return fistsOut && getTargetEntityThroughWalls(this.self, 3, getBrawlPunchAngle()) != null;
+    }
+
+
+
 
     public void toggleFists() {
         this.setCooldown(PowerIndex.SKILL_4, 9);
@@ -207,10 +209,10 @@ public class PowersOasis extends NewDashPreset {
                 // eat item here
             }
             case SKILL_3_NORMAL -> {
-                dashClient();
+                tryToDashClient();
             }
             case SKILL_3_CROUCH -> {
-                blockLiquefyClient();
+                //blockLiquefyClient();
             }
 
         }
@@ -233,7 +235,7 @@ public class PowersOasis extends NewDashPreset {
                 mudHitBlockImpact();
             }
             case PowerIndex.POWER_3_SNEAK -> {
-                blockLiquefy();
+                //blockLiquefy();
             }
 
 
@@ -248,6 +250,9 @@ public class PowersOasis extends NewDashPreset {
     public void updateUniqueMoves() {
         if (this.activePower == PowerIndex.POWER_1_SNEAK) {
             updateMudHit();
+        }
+        if (this.activePower == PowerIndex.EXTRA) {
+            updateDive();
         }
 
         super.updateUniqueMoves();
@@ -293,6 +298,17 @@ public class PowersOasis extends NewDashPreset {
                     }
                 }
             }
+            /*
+            if (this.getActivePower() == PowerIndex.POWER_1_SNEAK) {
+                if (attackTimeDuring > 8) {
+                    if (getPlayerPos2() == PlayerPosIndex.CLUTCH_WINDUP) {
+                        setPlayerPos2(PlayerPosIndex.NONE);
+                    }
+                }
+            }
+
+             */
+
         } else {
             byte pos2 = getPlayerPos2();
             if (getActivePower() != PowerIndex.SNEAK_ATTACK && pos2 == PlayerPosIndex.OASIS_KICK) {
@@ -318,34 +334,66 @@ public class PowersOasis extends NewDashPreset {
         }
     }
 
+    /** client only methods ------------------------------------------------------------------------------- **/
 
-    public void dashClient() {
-        dash();
+    public void tryToDashClient(){
+        if (canFallBrace()) {
+            diveClient();
+        } else {
+            dash();
+        }
     }
 
+    public void diveClient() {
 
+    }
 
+    public void toggleFistsClient() {
+        if (!onCooldown(PowerIndex.POWER_1)) {
+            if (self instanceof Player pl){
+                pl.resetAttackStrengthTicker();
+            }
+            this.setCooldown(PowerIndex.SKILL_1, 9);
+            tryPowerPacket(PowerIndex.POWER_1);
+        }
+    }
 
+    public void mudHitClient() {
+        if (!onCooldown(PowerIndex.SKILL_1_SNEAK)) {
+            this.setCooldown(PowerIndex.SKILL_1_SNEAK, 160);
+
+            tryPower(MUD_HIT_WINDUP);
+            tryPowerPacket(MUD_HIT_WINDUP);
+        }
+    }
 
     public void blockLiquefyClient() {
-
+/*
         int blockReach = 7;
         //BlockHitResult hitBlock = (BlockHitResult) this.self.pick(blockReach, 0.0f, false);
         BlockHitResult hitBlock = this.getLookedBlock(blockReach);
 
 
         tryBlockPosPowerPacket(PowerIndex.POWER_3_SNEAK, hitBlock.getBlockPos());
+        */
     }
 
-    public void blockLiquefy() {
 
+    /** non client only ability methods ---------------------------------------------------------------------- **/
+    public void blockLiquefy() {
+/*
         this.setActivePower(PowerIndex.NONE);
 
         int radius = 3;
+        int depth = 1;
 
         for (int x = -radius; x <= radius; x++) {
             for (int y = -radius; y <= radius; y++) {
                 for (int z = -radius; z <= radius; z++) {
+
+                    if (y > (-radius + (depth-1))) {
+                        continue;
+                    }
 
                     BlockPos blockPos = packetBlockPos.offset(x, y, z);
                     BlockState blockState = this.self.level().getBlockState(blockPos);
@@ -361,39 +409,18 @@ public class PowersOasis extends NewDashPreset {
                 }
             }
         }
-
-
-/*
-        for (int i = -1; i <= 3; i++) {
-            for (int j = -1; j <= 3; j++) {
-
-                BlockPos newBlockPos = blockPos.offset(i, 0, j);
-                BlockState newBlockState = this.self.level().getBlockState(newBlockPos);
-
-                if (newBlockState.getBlock() == Blocks.AIR) {
-                    continue;
-                }
-
-                if (this.self.level() instanceof ServerLevel serverLevel) {
-                    OasisMudBlock.replaceBlock(serverLevel, blockPos.offset(i, 0, j), 100);
-                }
-            }
-        }
-
+        /*
  */
     }
 
+    /** other methods --------------------------------------------------------------------------------------------- **/
 
-
-
-    /** mud hit stuff */
-    public void mudHitClient() {
-        if (!onCooldown(PowerIndex.SKILL_1_SNEAK)) {
-            this.setCooldown(PowerIndex.SKILL_1_SNEAK, 160);
-
-            tryPower(MUD_HIT_WINDUP);
-            tryPowerPacket(MUD_HIT_WINDUP);
-        }
+    private BlockHitResult getLookedBlock(int reach) {
+        Vec3 vec3d = this.getSelf().getEyePosition(0);
+        Vec3 vec3d2 = this.getSelf().getViewVector(0);
+        Vec3 vec3d3 = vec3d.add(vec3d2.x * reach, vec3d2.y * reach, vec3d2.z * reach);
+        return this.getSelf().level().clip(new ClipContext(vec3d, vec3d3,
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.getSelf()));
     }
 
     public void mudHitCharge() {
@@ -408,23 +435,32 @@ public class PowersOasis extends NewDashPreset {
 
     public void updateMudHit() {
         if (this.attackTimeDuring > -1) {
-            if (this.attackTimeDuring > 18) {
+            if (this.attackTimeDuring > 8) {
                 if (this.self.level().isClientSide) {
                     doMudHit();
+                    setPlayerPos2(NONE);
                 }
             } else {
 
                 if (this.self.level().isClientSide) {
-                    // first person wind up anim?
+                    if (getPlayerPos2() != PlayerPosIndex.CLUTCH_WINDUP) {
+                        setPlayerPos2(PlayerPosIndex.CLUTCH_WINDUP);
+                    }
                 } else {
-                    // third person anim (maybe menacing particles)
+                    if (this.attackTimeDuring%4==0) {
+                        sendParticlesIfPossible(self.level(),ModParticles.MENACING,
+                                this.getSelf().getX(), this.getSelf().getY() + 0.3, this.getSelf().getZ(),
+                                1, 0.2, 0.2, 0.2, 0.05);
+                    }
                 }
 
             }
         }
     }
 
+    public void updateDive() {
 
+    }
 
     public void doMudHit() {
         int blockReach = 5;
@@ -432,6 +468,7 @@ public class PowersOasis extends NewDashPreset {
 
         if (this.self.level().isClientSide) {
             Roundabout.LOGGER.info("block hit fired on client");
+            //TODO fix looking at block through entity and block variant triggering
 
             BlockHitResult hitBlock = this.getLookedBlock(blockReach);
             if (hitBlock.getType() == HitResult.Type.BLOCK) {
@@ -447,7 +484,7 @@ public class PowersOasis extends NewDashPreset {
                     id = targetEntity.getId();
                 }
                 tryIntToServerPacket(PacketDataIndex.INT_STAND_ATTACK, id);
-                Roundabout.LOGGER.info(String.valueOf(id));
+                //Roundabout.LOGGER.info(String.valueOf(id));
 
             }
         }
@@ -460,9 +497,15 @@ public class PowersOasis extends NewDashPreset {
 
         if (entity != null) {
 
-            if (entity instanceof LivingEntity LE && LE.isBlocking()) {
-                knockShield(LE, 120);
-                takeDeterminedKnockbackWithY2(this.self, entity, .20f);
+            if (entity instanceof LivingEntity LE) {
+                if (LE.isBlocking()) {
+                    knockShield(LE, 120);
+                    takeDeterminedKnockbackWithY2(this.self, entity, .20f);
+                    this.self.level().playSound(null, packetBlockPos, ModSounds.OASIS_MUD_HIT_EVENT, SoundSource.PLAYERS, 0.9f, 1.0f);
+                } else {
+                    takeDeterminedKnockbackWithY2(this.self, entity, .50f);
+                    this.self.level().playSound(null, packetBlockPos, ModSounds.OASIS_MUD_HIT_EVENT, SoundSource.PLAYERS, 0.9f, 1.0f);
+                }
             }
 
 
@@ -471,9 +514,6 @@ public class PowersOasis extends NewDashPreset {
 
 
     List<FallingBlockEntity> fallingMudBlocks = new ArrayList<>();
-    List<BlockPos> fallingMudBlockHolder = new ArrayList<>();
-    List<BlockPos> fallingBlocksGrouped = new ArrayList<>();
-    HashSet<BlockPos> fallenBlocks = new HashSet<>();
 
     public void mudHitBlockImpact() {
 
@@ -502,8 +542,6 @@ public class PowersOasis extends NewDashPreset {
                             if (blockState.hasProperty(BlockStateProperties.SNOWY)) {
                                 blockState = blockState.setValue(BlockStateProperties.SNOWY, false);
                             }
-
-                            fallingMudBlockHolder.add(blockPos);
 
                             FallingBlockEntity fallingBlock = FallingBlockEntity.fall(this.self.level(), blockPos, blockState);
                             fallingMudBlocks.add(fallingBlock);
@@ -549,7 +587,7 @@ public class PowersOasis extends NewDashPreset {
 
          */
     }
-
+/*
     public void groupFallingBlocks() {
 
         fallingBlocksGrouped.sort((a, b) -> Integer.compare(b.getY(), a.getY()));
@@ -563,10 +601,7 @@ public class PowersOasis extends NewDashPreset {
         fallingBlocksGrouped.clear();
     }
 
-
-
-
-
+ */
 
 
     public void onFallingBlockLand(BlockPos blockPos, BlockState blockState) {
@@ -607,14 +642,6 @@ public class PowersOasis extends NewDashPreset {
         if ($$0.contains("fistsOut")) {
             fistsOut = $$0.getBoolean("fistsOut");
         }
-    }
-
-    private BlockHitResult getLookedBlock(int reach) {
-        Vec3 vec3d = this.getSelf().getEyePosition(0);
-        Vec3 vec3d2 = this.getSelf().getViewVector(0);
-        Vec3 vec3d3 = vec3d.add(vec3d2.x * reach, vec3d2.y * reach, vec3d2.z * reach);
-        return this.getSelf().level().clip(new ClipContext(vec3d, vec3d3,
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.getSelf()));
     }
 
 
@@ -805,24 +832,6 @@ public class PowersOasis extends NewDashPreset {
     }
 
 
-
-
-
-
-/*
-if (keyIsDown) {
-    if (this.getAttackTime() >= this.getAttackTimeMax() ||
-            (this.getActivePowerPhase() != this.getActivePowerPhaseMax())) {
-        if (isBrawling() && !isBarraging()) {
-            this.tryPower(PowerIndex.BARRAGE_CHARGE, true);
-            tryPowerPacket(PowerIndex.BARRAGE_CHARGE);
-        }
-    }
-}
-
- */
-
-
     @Override
     public void buttonInputBarrage(boolean keyIsDown, Options options) {
         if (keyIsDown) {
@@ -908,7 +917,7 @@ if (keyIsDown) {
 
 
 
-
+/** ---------------------------------------------------------------------------------------------------------- **/
     @Override
     public void renderAttackHud(GuiGraphics context, Player playerEntity,
                                 int scaledWidth, int scaledHeight, int ticks, int vehicleHeartCount,
@@ -965,18 +974,18 @@ if (keyIsDown) {
 
         if (!isHoldingSneak()) {
             if (fistsOut) {
-                setSkillIcon(context, x, y, 1, StandIcons.SUIT_COMBAT_2, PowerIndex.SKILL_1);
+                setSkillIcon(context, x, y, 1, StandIcons.OASIS_BRAWL_MODE_OFF, PowerIndex.SKILL_1);
             } else {
-                setSkillIcon(context, x, y, 1, StandIcons.SUIT_COMBAT, PowerIndex.SKILL_1);
+                setSkillIcon(context, x, y, 1, StandIcons.OASIS_BRAWL_MODE_ON, PowerIndex.SKILL_1);
             }
         } else {
-            setSkillIcon(context, x, y, 1, StandIcons.OASIS_MUD_HIT, PowerIndex.SKILL_1_SNEAK);
+            setSkillIcon(context, x, y, 1, StandIcons.OASIS_RAPID_LIQUEFY, PowerIndex.SKILL_1_SNEAK);
         }
 
         if (!isHoldingSneak()) {
             setSkillIcon(context, x, y, 2, StandIcons.OASIS_SUBMERGE, PowerIndex.SKILL_2);
         } else {
-            setSkillIcon(context, x, y, 2, StandIcons.OASIS_SPIT, PowerIndex.SKILL_2);
+            setSkillIcon(context, x, y, 2, StandIcons.OASIS_ITEM_EAT, PowerIndex.SKILL_2);
         }
 
         if (this.self.fallDistance > 3) {
@@ -985,16 +994,61 @@ if (keyIsDown) {
             if (!isHoldingSneak()) {
                 setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
             } else {
-                setSkillIcon(context, x, y, 3, StandIcons.OASIS_LIQUEFY, PowerIndex.SKILL_3_GUARD); // TODO where is skill 3 sneak?
+                setSkillIcon(context, x, y, 3, StandIcons.OASIS_BLOCK_LIQUEFY, PowerIndex.SKILL_3_GUARD); // TODO where is skill 3 sneak?
             }
         }
 
         if (!isHoldingSneak()) {
-            setSkillIcon(context, x, y, 4, StandIcons.OASIS_MOB_GRAB, PowerIndex.SKILL_4);
+            setSkillIcon(context, x, y, 4, StandIcons.OASIS_OVERHEAD_GRAB, PowerIndex.SKILL_4);
         } else {
-            setSkillIcon(context, x, y, 4, StandIcons.OASIS_SPIT_SPIKE, PowerIndex.SKILL_4_SNEAK);
+            setSkillIcon(context, x, y, 4, StandIcons.OASIS_BLOCK_SLURP, PowerIndex.SKILL_4_SNEAK);
         }
 
+    }
+
+    public List<AbilityIconInstance> drawGUIIcons(GuiGraphics context, float delta, int mouseX, int mouseY, int leftPos, int topPos, byte level, boolean bypass) {
+        List<AbilityIconInstance> $$1 = Lists.newArrayList();
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+20,topPos+80,0, "ability.roundabout.toggle_brawl",
+                "instruction.roundabout.passive", StandIcons.OASIS_BRAWL_MODE_ON,0,level,bypass));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+20,topPos+99,0, "ability.roundabout.oasis_wall_passive",
+                "instruction.roundabout.passive", StandIcons.OASIS_RAPID_LIQUEFY,0,level,bypass));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+20,topPos+118,0, "ability.roundabout.mold_immunity_passive",
+                "instruction.roundabout.hold_block", StandIcons.OASIS_MOLD_IMMUNITY_PASSIVE,0,level,bypass));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+39,topPos+80,0, "ability.roundabout.rising_kick",
+                "instruction.roundabout.passive", StandIcons.OASIS_SHIELD,0,level,bypass));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+39,topPos+99,0, "ability.roundabout.rapid_liquefy",
+                "instruction.roundabout.press_skill_crouch", StandIcons.OASIS_RAPID_LIQUEFY,1,level,bypass));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+39,topPos+118,0, "ability.roundabout.submerge",
+                "instruction.roundabout.press_skill", StandIcons.OASIS_SUBMERGE,2,level,bypass));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+58,topPos+80,0, "ability.roundabout.oasis_item_eat",
+                "instruction.roundabout.press_skill_crouch", StandIcons.OASIS_ITEM_EAT,2,level,bypass));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+58,topPos+99,0, "ability.roundabout.dodge",
+                "instruction.roundabout.press_skill", StandIcons.DODGE,3,level,bypass));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+58,topPos+118,0, "ability.roundabout.oasis_dive",
+                "instruction.roundabout.press_skill_crouch", StandIcons.OASIS_DIVE,3,level,bypass));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+77,topPos+80,0, "ability.roundabout.area_liquefy",
+                "instruction.roundabout.press_skill", StandIcons.OASIS_BLOCK_LIQUEFY,3,level,bypass));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+77,topPos+99,0, "ability.roundabout.hole_liquefy",
+                "instruction.roundabout.press_skill", StandIcons.OASIS_BLOCK_LIQUEFY,4,level,bypass));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+77,topPos+118,0, "ability.roundabout.oasis_overhead_grab",
+                "instruction.roundabout.press_skill_crouch", StandIcons.OASIS_OVERHEAD_GRAB,4,level,bypass));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+96,topPos+80,0, "ability.roundabout.block_slurp",
+                "instruction.roundabout.passive", StandIcons.OASIS_BLOCK_SLURP,0,level,bypass));
+
+        return $$1;
+    }
+
+    public byte getAbilityLevel(String ability) {
+        switch (ability) {
+            case "mud_hit" -> {
+                return 2;
+            }
+            case "liquefy" -> {
+                return 3;
+            }
+        }
+
+        return 0;
     }
 
     public static final byte
@@ -1059,20 +1113,10 @@ if (keyIsDown) {
             case KICK_IMPACT -> {
                 return ModSounds.IMPALE_HIT_EVENT;
             }
+            case BLOCK_LIQUEFY -> {
+                return ModSounds.ACHTUNG_BURST_EVENT;
+            }
         }
         return super.getSoundFromByte(soundChoice);
-    }
-
-    @Override
-    public boolean isWip() {
-        return true;
-    }
-    @Override
-    public Component ifWipListDevStatus(){
-        return Component.translatable(  "roundabout.dev_status.active").withStyle(ChatFormatting.WHITE);
-    }
-    @Override
-    public Component ifWipListDev(){
-        return Component.literal(  "kepich").withStyle(ChatFormatting.WHITE);
     }
 }

@@ -261,6 +261,7 @@ public abstract class PlayerEntityServer extends Player implements IPlayerEntity
             }
 
             ipe.rdbt$setVampireData(((IPlayerEntity) $$0).rdbt$getVampireData());
+            ipe.rdbt$setHallowedData(((IPlayerEntity) $$0).rdbt$getHallowedData());
             ipe.rdbt$setSpinData(((IPlayerEntity) $$0).rdbt$getSpinData());
             ((SpinUser)this).roundabout$setHasSpin(((SpinUser) $$0).roundabout$hasSpin());
             S2CPacketUtil.beamSpinData((ServerPlayer) (Object) this);
