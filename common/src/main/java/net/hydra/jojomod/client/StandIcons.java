@@ -111,6 +111,10 @@ public class StandIcons {
             "textures/gui/move_square_orange.png");
     public static final ResourceLocation LOCKED_SQUARE_ICON = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/move_square3.png");
+    public static final ResourceLocation MOVE_SQUARE_CHARGED = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/move_square_charged.png");
+    public static final ResourceLocation MOVE_SQUARE_CHARGED_D4C = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/move_square_d4c.png");
     public static final ResourceLocation UNLOCK_SQUARE_ICON = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/move_square5.png");
     public static final ResourceLocation SQUARE_REQUIEM = new ResourceLocation(Roundabout.MOD_ID,

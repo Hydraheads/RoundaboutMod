@@ -658,7 +658,7 @@ public class ForgeEntities {
 
     public static final RegistryObject<EntityType<TwoHundredBalloonsEntity>> TWO_HUNDRED_BALLOONS =
             ENTITY_TYPES.register("two_hundred_balloons", () ->
-                    EntityType.Builder.of(TwoHundredBalloonsEntity::new, MobCategory.MISC).sized(0.85F, 2.05f).
+                    EntityType.Builder.of(TwoHundredBalloonsEntity::new, MobCategory.MISC).sized(0.85F, 1.8f).
                             clientTrackingRange(14).
                             build(new ResourceLocation(Roundabout.MOD_ID, "two_hundred_balloons").toString())
             );
@@ -1087,6 +1087,12 @@ public class ForgeEntities {
                     EntityType.Builder.<SpinDashVibrationEntity>of(SpinDashVibrationEntity::new, MobCategory.MISC).sized(0.75f, 0.25f).
                             clientTrackingRange(16).
                             build(new ResourceLocation(Roundabout.MOD_ID, "spin_dash_vibration").toString())
+            );
+    public static final RegistryObject<EntityType<BallBreakerEntity>> BALL_BREAKER =
+            ENTITY_TYPES.register("ball_breaker", () ->
+                    EntityType.Builder.of(BallBreakerEntity::new, MobCategory.MISC).sized(0.75f, 1.2f).
+                            clientTrackingRange(16).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "ball_breaker").toString())
             );
     public static final RegistryObject<EntityType<RoundaboutBulletEntity>> ROUNDABOUT_BULLET_ENTITY =
             ENTITY_TYPES.register("roundabout_bullet_entity", () ->

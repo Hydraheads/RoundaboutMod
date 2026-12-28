@@ -1,8 +1,10 @@
 package net.hydra.jojomod.stand.powers;
 
 import com.google.common.collect.Lists;
+import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.hud.SexBulletsHudManager;
+import net.hydra.jojomod.entity.BlockD4CEntity;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.corpses.FallenMob;
 import net.hydra.jojomod.entity.projectile.RoadRollerEntity;
@@ -10,6 +12,7 @@ import net.hydra.jojomod.entity.stand.CinderellaEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.entity.stand.TwoHundredBalloonsEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
+import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
@@ -28,8 +31,10 @@ import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -38,11 +43,14 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
@@ -50,7 +58,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.HashSet;
 import java.util.List;
 
-import static net.hydra.jojomod.event.index.PowerIndex.SKILL_2;
+import static net.hydra.jojomod.event.index.PowerIndex.*;
 
 public class Powers200Balloons extends NewDashPreset {
 
@@ -93,14 +101,14 @@ public class Powers200Balloons extends NewDashPreset {
         switch (context)
         {
             case SKILL_1_NORMAL -> {
-                if(!onCooldown(PowerIndex.SKILL_1)) {
+                if(!onCooldown(PowerIndex.SKILL_1) && !isAttackIneptVisually(PowerIndex.SKILL_1, 1)) {
                     this.tryPowerPacket(PowerIndex.POWER_1);
                     this.setCooldown(PowerIndex.SKILL_1, 10);
                 }
             }
 
             case SKILL_1_CROUCH -> {
-                if(!onCooldown(PowerIndex.SKILL_1_SNEAK)) {
+                if(!(onCooldown(PowerIndex.SKILL_1_SNEAK) || isAttackIneptVisually(PowerIndex.SKILL_1_SNEAK, 1))) {
                     this.tryPowerPacket(PowerIndex.POWER_1_SNEAK);
                     this.setCooldown(PowerIndex.SKILL_1_SNEAK, 200);
                 }
@@ -112,11 +120,23 @@ public class Powers200Balloons extends NewDashPreset {
                         boolean aimingWithGun = P.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof FirearmItem FI && FI.isGunUsableFor200Balloons(P)
                                 || P.getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof FirearmItem FL && FL.isGunUsableFor200Balloons(P);
 
+                        Entity TE2 = getTargetEntity(self, 2F, 5);
+                        boolean aimingEntity =  TE2 != null && TE2 instanceof LivingEntity LE && InflationUtil.getBalloonsLevel(LE) > 0;
+                        boolean aimingBlock =  TE2 != null && TE2 instanceof BlockD4CEntity;
+
                         if(aimingWithGun){
-                            if(!onCooldown(PowerIndex.SKILL_EXTRA_2)) {
+                            if(!onCooldown(PowerIndex.SKILL_EXTRA_2) && !isAttackIneptVisually(SKILL_EXTRA_2, 2)) {
                                 C2SPacketUtil.gunShotBalloon();
                                 this.setCooldown(PowerIndex.SKILL_EXTRA_2, 20);
                             }
+                        } else if (aimingEntity) {
+                            if(!onCooldown(PowerIndex.SKILL_2_GUARD) && !isAttackIneptVisually(SKILL_2_GUARD, 2)) {
+                            this.tryPowerPacket(PowerIndex.POWER_2);
+                            }
+                        } else if (aimingBlock) {
+
+                        } else {
+
                         }
                     }
                 }
@@ -127,21 +147,21 @@ public class Powers200Balloons extends NewDashPreset {
             }
 
             case SKILL_3_CROUCH-> {
-                if(!onCooldown(PowerIndex.SKILL_3)) {
+                if(!onCooldown(PowerIndex.SKILL_3) && !isAttackIneptVisually(SKILL_3, 3)) {
                     this.tryPowerPacket(PowerIndex.POWER_3_SNEAK);
                     this.setCooldown(PowerIndex.SKILL_3, 200);
                 }
             }
 
             case SKILL_4_NORMAL -> {
-                if(!onCooldown(PowerIndex.SKILL_4)) {
+                if(!onCooldown(PowerIndex.SKILL_4) && !isAttackIneptVisually(SKILL_4, 4)) {
                     this.tryPowerPacket(PowerIndex.POWER_4);
                     this.setCooldown(PowerIndex.SKILL_4, 10);
                 }
             }
 
             case SKILL_4_CROUCH -> {
-                if(!onCooldown(PowerIndex.SKILL_4_SNEAK)) {
+                if(!onCooldown(PowerIndex.SKILL_4_SNEAK) && !isAttackIneptVisually(SKILL_4, 4)) {
                     this.tryPowerPacket(PowerIndex.POWER_4_SNEAK);
                     this.setCooldown(PowerIndex.SKILL_4_SNEAK, 10);
                 }
@@ -158,6 +178,9 @@ public class Powers200Balloons extends NewDashPreset {
             }
             case PowerIndex.POWER_1_SNEAK -> {
                 grabWindUp();
+            }
+            case PowerIndex.POWER_2 -> {
+                pushBalloonEntities();
             }
             case PowerIndex.POWER_3_SNEAK -> {
                 standPunchWindUp();
@@ -291,6 +314,15 @@ public class Powers200Balloons extends NewDashPreset {
         }
     }
 
+    private void pushBalloonEntities(){
+        Entity TE2 = getTargetEntity(self, 2F, 5);
+        if(TE2 != null) {
+            playSoundIfPossible(self.level(),null, this.self.blockPosition(), ModSounds.LASSO_EVENT, SoundSource.PLAYERS, 1F, (float) (1.5f + Math.random() * 0.05f));
+            Vec3 vec3 = self.getEyePosition().subtract(TE2.position()).normalize().scale(-1.25);
+            TE2.setDeltaMovement(vec3.x / 1.2f, vec3.y - 0.5, vec3.z / 1.2f);
+        }
+    }
+
     private void entitiesFloatUp(){
         List<LivingEntity> lvent = self.level().getEntitiesOfClass(LivingEntity.class, self.getBoundingBox().inflate(20), (livingEntity) -> {
             return true;
@@ -396,8 +428,10 @@ public class Powers200Balloons extends NewDashPreset {
                 setPlayerPos2(PlayerPosIndex.CLUTCH_DASH_BALLOONS);
             }
 
-            ((StandUser)grabbedVictim).roundabout$setRestrainedTicks(10);
-            setDazedTrue(grabbedVictim, (byte)10);
+            if(!self.level().isClientSide) {
+                ((StandUser) grabbedVictim).roundabout$setRestrainedTicks(10);
+                setDazedTrue(grabbedVictim, (byte) 10);
+            }
             grabbedVictim.setDeltaMovement(0, grabbedVictim.getDeltaMovement().y, 0);
             if(chokeTicks % 20 == 0){
                 InflationUtil.addBalloon(grabbedVictim, 11);
@@ -516,22 +550,23 @@ public class Powers200Balloons extends NewDashPreset {
             Direction gravityDirection = GravityAPI.getGravityDirection(self);
 
             float attackTimeFinal =  (float) this.getAttackTimeDuring() / 40;
-            Entity TE = getTargetEntity(playerEntity, 1.45f, 5);
+            Entity TE = getTargetEntity(playerEntity, 1.4f, 5);
             int progress = Math.round(attackTimeFinal * 15);
 
             int barTexture = TE != null && gravityDirection == Direction.DOWN ? 68 : 30;
             context.blit(StandIcons.JOJO_ICONS, k, j, 193, 0, 15, 6);
             context.blit(StandIcons.JOJO_ICONS, k, j, 193, barTexture, progress, 6);
         } else if (getActivePower() == PowerIndex.POWER_3_SNEAK){
-            Direction gravityDirection = GravityAPI.getGravityDirection(self);
+            if(getAttackTimeDuring() < 30) {
+                Direction gravityDirection = GravityAPI.getGravityDirection(self);
+                float attackTimeFinal = (float) this.getAttackTimeDuring() / 30;
+                Entity TE = getTargetEntity(playerEntity, 2.5f, 5);
+                int progress = Math.round(attackTimeFinal * 15);
 
-            float attackTimeFinal =  (float) this.getAttackTimeDuring() / 30;
-            Entity TE = getTargetEntity(playerEntity, 2.5f, 5);
-            int progress = Math.round(attackTimeFinal * 15);
-
-            int barTexture = TE != null && gravityDirection == Direction.DOWN ? 68 : 30;
-            context.blit(StandIcons.JOJO_ICONS, k, j, 193, 0, 15, 6);
-            context.blit(StandIcons.JOJO_ICONS, k, j, 193, barTexture, progress, 6);
+                int barTexture = TE != null && gravityDirection == Direction.DOWN ? 68 : 30;
+                context.blit(StandIcons.JOJO_ICONS, k, j, 193, 0, 15, 6);
+                context.blit(StandIcons.JOJO_ICONS, k, j, 193, barTexture, progress, 6);
+            }
         }
 
         super.renderAttackHud(context, playerEntity, scaledWidth, scaledHeight, ticks, vehicleHeartCount, flashAlpha, otherFlashAlpha);
@@ -540,11 +575,9 @@ public class Powers200Balloons extends NewDashPreset {
         @Override
         public boolean isAttackIneptVisually(byte activeP, int slot) {
             Direction gravityDirection = GravityAPI.getGravityDirection(self);
-           /* if(gravityDirection != Direction.DOWN) {
-                if(slot == 2 && isHoldingSneak()){
-                    return true;
-                }
-            }*/
+            if(grabbedVictim != null || isBrawling()){
+                return true;
+            }
             return super.isAttackIneptVisually(activeP, slot);
         }
 
@@ -553,6 +586,8 @@ public class Powers200Balloons extends NewDashPreset {
     public void renderIcons(GuiGraphics context, int x, int y) {
         if(isHoldingSneak()){
             setSkillIcon(context, x, y, 1, StandIcons.OASIS_BRAWL_MODE_ON, PowerIndex.SKILL_1_SNEAK);
+
+            setSkillIcon(context, x, y, 2, StandIcons.KING_CRIMSON_ITEM_GRAB, PowerIndex.SKILL_2_SNEAK);
 
             setSkillIcon(context, x, y, 3, StandIcons.WHITE_PUNCH, PowerIndex.SKILL_3);
 
@@ -564,6 +599,17 @@ public class Powers200Balloons extends NewDashPreset {
                 if((P.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof FirearmItem FI && FI.isGunUsableFor200Balloons(P))
                         || P.getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof FirearmItem FL && FL.isGunUsableFor200Balloons(P)){
                     setSkillIcon(context, x, y, 2, StandIcons.MANHATTAN_DAMAGE_BOOST, PowerIndex.SKILL_EXTRA_2);
+                } else {
+                    Entity TE2 = getTargetEntity(self, 1.95F, 5);
+                    if(TE2 != null) {
+                        if (TE2 instanceof LivingEntity LE) {
+                            setSkillIcon(context, x, y, 2, StandIcons.JUSTICE_FOG_CHAIN, PowerIndex.SKILL_2_GUARD);
+                        } else if (TE2 instanceof Pig) {
+                           // setSkillIcon(context, x, y, 2, StandIcons.D4C_BLOCK_MERGE, PowerIndex.SKILL_2_CROUCH_GUARD);
+                        }
+                    } else {
+                        setSkillIcon(context, x, y, 2, StandIcons.SPIN_AIR_DISTORTION, PowerIndex.SKILL_2);
+                    }
                 }
             }
 
@@ -584,10 +630,16 @@ public class Powers200Balloons extends NewDashPreset {
     public List<Byte> getSkinList() {
         List<Byte> $$1 = Lists.newArrayList();
         $$1.add(TwoHundredBalloonsEntity.MANGA);
+        $$1.add(TwoHundredBalloonsEntity.YELLOW);
+        $$1.add(TwoHundredBalloonsEntity.GREEN);
+        $$1.add(TwoHundredBalloonsEntity.BLUE);
         $$1.add(TwoHundredBalloonsEntity.WHITE);
         $$1.add(TwoHundredBalloonsEntity.CHERRY);
         $$1.add(TwoHundredBalloonsEntity.TOMATO);
+        $$1.add(TwoHundredBalloonsEntity.WATERMENLON);
         $$1.add(TwoHundredBalloonsEntity.NOON);
+        $$1.add(TwoHundredBalloonsEntity.LUFTBALLONS);
+        $$1.add(TwoHundredBalloonsEntity.NERD);
         return $$1;
     }
     @Override
@@ -603,8 +655,20 @@ public class Powers200Balloons extends NewDashPreset {
             return Component.translatable("skins.roundabout.two_hundred_balloons.cherry");
         } if (skinId == TwoHundredBalloonsEntity.TOMATO) {
             return Component.translatable("skins.roundabout.two_hundred_balloons.tomato");
+        } if (skinId == TwoHundredBalloonsEntity.WATERMENLON) {
+            return Component.translatable("skins.roundabout.two_hundred_balloons.watermelon");
         } if (skinId == TwoHundredBalloonsEntity.NOON) {
             return Component.translatable("skins.roundabout.two_hundred_balloons.noon");
+        } if (skinId == TwoHundredBalloonsEntity.LUFTBALLONS) {
+            return Component.translatable("skins.roundabout.two_hundred_balloons.luftballons");
+        } if (skinId == TwoHundredBalloonsEntity.NERD) {
+            return Component.translatable("skins.roundabout.two_hundred_balloons.nerd");
+        } if (skinId == TwoHundredBalloonsEntity.BLUE) {
+            return Component.translatable("skins.roundabout.two_hundred_balloons.blue");
+        } if (skinId == TwoHundredBalloonsEntity.YELLOW) {
+            return Component.translatable("skins.roundabout.two_hundred_balloons.sand");
+        } if (skinId == TwoHundredBalloonsEntity.GREEN) {
+            return Component.translatable("skins.roundabout.two_hundred_balloons.green");
         }
         return Component.translatable("skins.roundabout.two_hundred_balloons.manga");
     }

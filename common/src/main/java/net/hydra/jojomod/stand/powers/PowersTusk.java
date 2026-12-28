@@ -1195,7 +1195,7 @@ public class PowersTusk extends NewDashPreset {
             setSkillIcon(context,x,y,3,StandIcons.DODGE,PowerIndex.GLOBAL_DASH);
         }
 
-        LockedOrNot(context,x,y,4,StandIcons.TUSK_ICONS[this.getAct()],PowerIndex.SKILL_4,6);
+        setSkillIcon(context,x,y,4,StandIcons.TUSK_ICONS[this.getAct()],PowerIndex.SKILL_4,6);
 
         super.renderIcons(context, x, y);
     }

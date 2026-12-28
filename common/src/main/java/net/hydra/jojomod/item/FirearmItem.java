@@ -266,6 +266,7 @@ public abstract class FirearmItem extends Item {
 
             LivingEntity shotSource = shooter;
             RoundaboutBulletEntity bullet = new RoundaboutBulletEntity(level, shotSource);
+            bullet.setBallooned(balloon);
 
             // for whitesnake
             if (canWhitesnakeUse() && (shooter instanceof Player pl && WhitesnakeControlInventory.isActive(pl))
@@ -288,7 +289,6 @@ public abstract class FirearmItem extends Item {
                     }
                 }
             }
-            bullet.setBallooned(balloon);
             level.addFreshEntity(bullet);
             if (shooter instanceof Player pl) {
                 applyRecoil(pl);
@@ -305,7 +305,11 @@ public abstract class FirearmItem extends Item {
                     sideOffset -= sideOffset * 2;
                 }
                 Vec3 pos = shooter.getEyePosition().add(look.scale(offsets.x)).add(0, offsets.z, 0); // x=forward, z=vertical
-                spawnMuzzleFlash(serverLevel, pos);
+                if(balloon){
+                    spawnMuzzleFlashBalloon(serverLevel, pos);
+                } else {
+                    spawnMuzzleFlash(serverLevel, pos);
+                }
             }
 
             if (((StandUser) shooter).roundabout$isBubbleEncased()) {
@@ -358,6 +362,8 @@ public abstract class FirearmItem extends Item {
 
     // muzzle flash for all guns
     protected void spawnMuzzleFlash(ServerLevel level, Vec3 position) { level.sendParticles(ModParticles.FLASH, position.x, position.y, position.z, 0, 255, 210, 17, 1.0); }
+
+    protected void spawnMuzzleFlashBalloon(ServerLevel level, Vec3 position) { level.sendParticles(ModParticles.FLASH, position.x, position.y, position.z, 0, 192, 30, 137, 1.0); }
 
     // for GE tree imbue
     public int getTreeImbuedShots(ItemStack stack) {
