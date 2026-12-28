@@ -148,9 +148,9 @@ public class BallBreakerModel<T extends BallBreakerEntity> extends StandModel<T>
     @Override
     public void setupAnim(T pEntity, float pLimbSwing, float pLimbSwingAmount, float pAgeInTicks, float pNetHeadYaw, float pHeadPitch) {
         super.setupAnim(pEntity, pLimbSwing, pLimbSwingAmount, pAgeInTicks, pNetHeadYaw, pHeadPitch);
-        float puntSpeed = (pEntity.getAnimation() == BallBreakerEntity.PUNT) ? 1.0F : 0.0F;
-        this.animate(pEntity.punt, BallBreakerAnimations.PUNT, pAgeInTicks, puntSpeed);
+        float emergeSpeed = (pEntity.getAnimation() == BallBreakerEntity.EMERGE) ? 1.0F : 0.0F;
         float burstSpeed = (pEntity.getAnimation() == BallBreakerEntity.BURST) ? 1.0F : 0.0F;
+        this.animate(pEntity.emerge, BallBreakerAnimations.EMERGE, pAgeInTicks, emergeSpeed);
         this.animate(pEntity.burst, BallBreakerAnimations.BURST, pAgeInTicks, burstSpeed);
     }
 }
