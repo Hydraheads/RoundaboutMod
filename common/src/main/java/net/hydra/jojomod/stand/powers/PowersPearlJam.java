@@ -97,7 +97,7 @@ public class PowersPearlJam extends NewDashPreset {
     public void powerActivate(PowerContext context) {
         switch (context){
             case SKILL_1_NORMAL, SKILL_1_CROUCH -> {
-                doFoodEnergize();
+                doFoodEnergizeClient();
             }
             case SKILL_2_NORMAL, SKILL_2_CROUCH -> {
                 doPalmReadClient();
@@ -113,6 +113,17 @@ public class PowersPearlJam extends NewDashPreset {
         setSkillIcon(context, x, y, 1, StandIcons.PEARL_JAM_FOOD_ENERGIZE, PowerIndex.POWER_1);
         setSkillIcon(context, x, y, 2, StandIcons.PEARL_JAM_PALM_READ, PowerIndex.POWER_2);
         setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
+    }
+
+    @Override
+    public boolean isAttackIneptVisually(byte activeP, int slot) {
+        if (slot == 1){
+            return !canEnergize(user.getItemInHand(InteractionHand.MAIN_HAND));
+        }
+        if (slot == 2){
+            return MainUtil.getTargetEntity(this.getSelf(), 3) == null;
+        }
+        return super.isAttackIneptVisually(activeP, slot);
     }
 
     @Override
@@ -142,13 +153,8 @@ public class PowersPearlJam extends NewDashPreset {
 
     public void doPalmReadClient(){
         if(!this.onCooldown(PowerIndex.POWER_2)){
-            if(this.activePower == PowerIndex.POWER_2){
-                ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.NONE, true);
-                tryPowerPacket(PowerIndex.NONE);
-            } else {
-                ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.POWER_2, true);
-                tryPowerPacket(PowerIndex.POWER_2);
-            }
+            ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.POWER_2, true);
+            tryPowerPacket(PowerIndex.POWER_2);
         }
     }
 
@@ -158,15 +164,6 @@ public class PowersPearlJam extends NewDashPreset {
         playStandUserOnlySoundsIfNearby(PALM_READ_SOUND, 27, false,false);
         LivingEntity target = (LivingEntity) MainUtil.getTargetEntity(this.getSelf(), 3);
         if (target != null){
-            /*
-            if (palmReadEffects.isEmpty()){
-                palmReadTimeDuring = 0;
-            } else if (palmReadOrder.contains(target)){
-                if (palmReadOrder.size() == 1) { palmReadTimeDuring = 0;}
-                palmReadOrder.remove(target);
-            }
-            palmReadOrder.add(target);
-             */
 
             palmReadTimeDuring = 0;
             palmReadTime.put(target, 0);
@@ -240,7 +237,7 @@ public class PowersPearlJam extends NewDashPreset {
             Minecraft mc = Minecraft.getInstance();
             if (palmReadEffects.containsKey(LE) && this.palmReadEffects.get(LE) != null){
                 matrixStack.pushPose();
-                float height = LE.getNameTagOffsetY() + 0.275F;
+                float height = LE.getNameTagOffsetY();
                 matrixStack.translate(0, height, 0);
                 matrixStack.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
                 matrixStack.scale(-0.025F, -0.025F, 0.025F);
@@ -311,22 +308,22 @@ public class PowersPearlJam extends NewDashPreset {
         palmReadTimeDuring = palmReadTime.isEmpty() ? -1 : palmReadTimeDuring + 1;
     }
 
-    public void doFoodEnergize(){
+    public void doFoodEnergizeClient(){
         if(!this.onCooldown(PowerIndex.POWER_1) && foodEntity == null){
-            if(this.activePower == PowerIndex.POWER_1){
-                ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.NONE, true);
-                tryPowerPacket(PowerIndex.NONE);
-            } else {
-                ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.POWER_1, true);
-                tryPowerPacket(PowerIndex.POWER_1);
-            }
+            ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.POWER_1, true);
+            tryPowerPacket(PowerIndex.POWER_1);
         }
     }
 
+    public boolean canEnergize(ItemStack stack){
+        if ((stack.isEdible() || stack.getItem().getName(stack).getString().equals("Water Bottle")) && !(stack.hasTag() && stack.getOrCreateTag().contains("pearljamfood"))){
+            return true;
+        } else {return false;}
+    }
 
     public boolean foodEnergize(){
         ItemStack itemStack = user.getItemInHand(InteractionHand.MAIN_HAND);
-        if ((itemStack.isEdible() || itemStack.getItem().getName(itemStack).getString().equals("Water Bottle")) && !(itemStack.hasTag() && itemStack.getOrCreateTag().contains("pearljamfood"))){
+        if (canEnergize(itemStack)){
             this.setActivePower(PowerIndex.POWER_1);
             this.setCooldown(PowerIndex.POWER_1, ClientNetworking.getAppropriateConfig().pearlJamSettings.foodEnergizeCooldown);
             foodEntity = user.drop(itemStack, false, true);
@@ -394,10 +391,10 @@ public class PowersPearlJam extends NewDashPreset {
 
     @Override
     public boolean setPowerOther(int move, int lastMove) {
-        if(move == PowerIndex.POWER_2){
-            return this.palmRead();
-        } else if (move == PowerIndex.POWER_1) {
+        if(move == PowerIndex.POWER_1){
             return this.foodEnergize();
+        } else if (move == PowerIndex.POWER_2) {
+            return this.palmRead();
         }
         return super.setPowerOther(move, lastMove);
     }
@@ -436,7 +433,7 @@ public class PowersPearlJam extends NewDashPreset {
     public boolean isWip() {return true;}
 
     @Override
-    public Component ifWipListDevStatus() {return Component.translatable(  "roundabout.dev_status.paused").withStyle(ChatFormatting.RED);}
+    public Component ifWipListDevStatus() {return Component.translatable(  "roundabout.dev_status.active").withStyle(ChatFormatting.RED);}
 
     @Override
     public Component ifWipListDev() {return Component.literal(  "Victor Bryan").withStyle(ChatFormatting.DARK_RED);}
