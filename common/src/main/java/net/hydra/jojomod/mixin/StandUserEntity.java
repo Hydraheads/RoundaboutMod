@@ -7763,13 +7763,13 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     @Inject(method = "tickEffects",at = @At("HEAD"))
     private void roundabout$tickInfiniteSpin(CallbackInfo ci) {
         MobEffectInstance instance = this.getEffect(ModEffects.INFINITE_SPIN);
-        if (instance != null) {
+        if (instance != null && !this.level().isClientSide()) {
             Vec3 pos = this.position().add(0,this.getEyeHeight()*0.6F,0);
-            this.level().addParticle(ModParticles.INFINITE_SPIN,
+            MainUtil.sendParticlesIfPossible(this, level(), ModParticles.INFINITE_SPIN,
                     pos.x+(Math.random()-0.5F),
                     pos.y+(Math.random()-0.5F)*2,
                     pos.z+(Math.random()-0.5F),
-                    (Math.random()-0.5F), (Math.random()-0.35F), (Math.random()-0.5F));
+                    3, (Math.random()-0.5F), (Math.random()-0.35F), (Math.random()-0.5F), 0.8F);
 
             if (this.tickCount % 10 == 0 && !this.roundabout$isDazed() && this.isAlive() && this.isAttackable() && !MainUtil.isBossMob(rdbt$this()) ) {
                 if (this.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.INFINITE_SPIN), (float)Math.min(Math.pow(1.4F, 1+instance.getAmplifier()*0.4F),20))) {
@@ -7777,10 +7777,9 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                     this.addEffect(new MobEffectInstance(ModEffects.INFINITE_SPIN, instance.getDuration(), instance.getAmplifier() + 1));
 
                     if (!rdbt$this().isAlive()) {
-                        if (!this.level().isClientSide()) {
-                            /// this unrenders the body
-                            S2CPacketUtil.shatterIce(this.getId());
-                        }
+                        /// this unrenders the body
+                        S2CPacketUtil.shatterIce(this.getId());
+
                         Vec3 position = this.getPosition(1);
                         Vec3 position2 = this.getEyePosition();
                         Vec3 position3 = this.getEyePosition().subtract(this.getPosition(1)).multiply(new Vec3(0.5F,
