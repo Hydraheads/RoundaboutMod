@@ -7023,6 +7023,11 @@
   "heaven_plan.roundabout.ascent.title_lead": "The time for heaven.",
   "heaven_plan.roundabout.ascent.title_end": "It has finally arrived...",
   "heaven_plan.roundabout.ascent.evolve": "Ascend and complete the Heaven Plan (evolve into Made in Heaven)",
-  "heaven_plan.roundabout.ascent.remain": "Decline the evolution (keep C-Moon)"
+  "heaven_plan.roundabout.ascent.remain": "Decline the evolution (keep C-Moon)",
+  "command.dynamicdimensions.create.error": "Cannot create a dimension with this id!",
+  "command.dynamicdimensions.delete.error": "Cannot destroy this dimension!",
+  "command.dynamicdimensions.delete.removed": "Dimension %s was removed.",
+  "dynamicdimensions.dimension_disconnect": "The dimension you were in was deleted."
+
 
 }
