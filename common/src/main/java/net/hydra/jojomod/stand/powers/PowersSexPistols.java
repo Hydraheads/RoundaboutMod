@@ -183,6 +183,10 @@ public class PowersSexPistols extends NewDashPreset {
         return super.tryIntPower(move,forced,chargeTime);
     }
 
+    @Override
+    public boolean interceptAttack(){
+        return isTargeting;
+    }
     boolean holdAttack = false;
     public void buttonInputAttack(boolean keyIsDown, Options options) {
         if (keyIsDown) {

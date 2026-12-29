@@ -1811,8 +1811,8 @@ public abstract class StandUserEntity extends Entity implements StandUser {
         float maxFinalFloatingHeight = rdbt$this() instanceof Mob m && m.isLeashed() ? maxFloatingHeightLeash : maxFloatingHeight;
 
         if(!(rdbt$this() instanceof Player) && this.roundabout$getBalloonFloating()) {
-            System.out.println((rdbt$this() instanceof Mob m && m.isLeashed()) + "   " + level());
-            System.out.println(maxFinalFloatingHeight + "  " + level());
+          //  System.out.println((rdbt$this() instanceof Mob m && m.isLeashed()) + "   " + level());
+           // System.out.println(maxFinalFloatingHeight + "  " + level());
         }
 
         if(this.roundabout$getBalloonFloating()){
