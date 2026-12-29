@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.zetalasis.hjson.JsonValue;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
@@ -1000,6 +1001,47 @@ public abstract class ConfigManager {
 
     public static String serializeAdvancedConfig() {
         return NETWORK_GSON.toJson(AdvancedConfig.getLocalInstance());
+    }
+
+    public static String getCommonPath(Field field) {
+        if (field.getDeclaringClass() == Config.class) {
+            return field.getName();
+        }
+        for (Field group : Config.class.getFields()) {
+            if (group.getType() == field.getDeclaringClass()) {
+                return group.getName() + "." + field.getName();
+            }
+        }
+        return null;
+    }
+
+    public static boolean applyCommonValue(String path, String value) {
+        try {
+            String[] split = path.split("\\.");
+            if (split.length < 1 || split.length > 2) return false;
+
+            Object target = Config.getLocalInstance();
+            if (split.length == 2) {
+                target = Config.class.getField(split[0]).get(target);
+            }
+            if (target == null) return false;
+
+            Field field = target.getClass().getField(split[split.length - 1]);
+            Class<?> type = field.getType();
+            if (type != boolean.class && type != Boolean.class && type != int.class && type != Integer.class
+                    && type != float.class && type != Float.class && type != String.class) {
+                return false;
+            }
+
+            Object parsed = GSON.fromJson(value, type);
+            if (parsed == null) return false;
+
+            field.set(target, parsed);
+            return true;
+        } catch (Exception e) {
+            Roundabout.LOGGER.error("Failed to apply config value '{}'", path, e);
+            return false;
+        }
     }
 
     public static void deserializeConfig(String serialized, String advancedSerialized) {

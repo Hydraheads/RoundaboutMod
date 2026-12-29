@@ -189,12 +189,13 @@ public class S2CPacketUtil {
             String advancedJson = ConfigManager.serializeAdvancedConfig();
             int chunkSize = 30000;
             int advChunks = (advancedJson.length() + chunkSize - 1) / chunkSize;
-            Object[] args = new Object[1 + advChunks];
+            Object[] args = new Object[2 + advChunks];
             args[0] = configJson;
+            args[1] = MainUtil.canEditCommonConfig(SP);
             for (int i = 0; i < advChunks; i++) {
                 int start = i * chunkSize;
                 int end = Math.min(start + chunkSize, advancedJson.length());
-                args[1 + i] = advancedJson.substring(start, end);
+                args[2 + i] = advancedJson.substring(start, end);
             }
             ModMessageEvents.sendToPlayer(SP,
                     ServerToClientPackets.S2CPackets.MESSAGES.SendConfig.value,
@@ -517,6 +518,15 @@ public class S2CPacketUtil {
             ModMessageEvents.sendToPlayer(SP,
                     ServerToClientPackets.S2CPackets.MESSAGES.SyncAllies.value,
                     allies
+            );
+        }
+    }
+
+    public static void sync_palm_read(Player player, String data){
+        if (player instanceof ServerPlayer SP){
+            ModMessageEvents.sendToPlayer(SP,
+                    ServerToClientPackets.S2CPackets.MESSAGES.SyncPalmRead.value,
+                    data
             );
         }
     }

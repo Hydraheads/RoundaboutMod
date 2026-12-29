@@ -623,6 +623,14 @@ public class PowersCatchTheRainbow extends NewDashPreset {
                                     0);
                             ent.hurt(ModDamageTypes.of(this.self.level(), ModDamageTypes.SHARP_RAINDROP, self, self), 7);
                             dropTimer = 0;
+
+                            Vec3 pos = this.getSelf().getPosition(1);
+
+                            sendParticlesIfPossible(self.level(),ModParticles.SIMPLE_RAINDROP,
+                                    pos.x,
+                                    pos.y + this.getSelf().getEyeHeight(),
+                                    pos.z,
+                                    10, 0, 0, 0, 0.25);
                         }
                     }
                 }
@@ -919,6 +927,14 @@ public class PowersCatchTheRainbow extends NewDashPreset {
                     0);
             dropTimer = 60;
         }
+
+        Vec3 pos = this.getSelf().getPosition(1);
+
+        sendParticlesIfPossible(self.level(),ModParticles.SIMPLE_RAINDROP,
+                pos.x,
+                pos.y,
+                pos.z,
+                20, 0, 0, 0, 0.25);
     }
 
     //choke
@@ -962,16 +978,13 @@ public class PowersCatchTheRainbow extends NewDashPreset {
                     Off_hand_entity.discard();
                 }
 
-                for(int i = 0; i < 23; i = i + 1) {
-                    double randX = Roundabout.RANDOM.nextDouble(-1.5, 1.5);
-                    double randY = Roundabout.RANDOM.nextDouble(0, 1.5);
-                    double randZ = Roundabout.RANDOM.nextDouble(-1.5, 1.5);
-                    sendParticlesIfPossible(self.level(),ParticleTypes.SPLASH,
-                            this.getSelf().getX() + randX,
-                            this.getSelf().getY() + randY,
-                            this.getSelf().getZ() + randZ,
-                            0,0,0.2,0,0);
-                }
+                Vec3 pos = this.getSelf().getPosition(1);
+
+                sendParticlesIfPossible(self.level(),ModParticles.SIMPLE_RAINDROP,
+                        pos.x,
+                        pos.y + this.getSelf().getEyeHeight(),
+                        pos.z,
+                        15, 0, 0, 0, 0.25);
 
                 Off_hand_entity = SAE;
                 SAE.setUser(this.self);
@@ -1100,6 +1113,14 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
         playSoundIfPossible(self.level(), null, self.blockPosition(), ModSounds.CTR_FULL_BODY_DODGE_EVENT,
                 SoundSource.PLAYERS, 1F, 1F);
+
+        Vec3 pos = this.getSelf().getPosition(1);
+
+        sendParticlesIfPossible(self.level(),ModParticles.SIMPLE_RAINDROP,
+                pos.x,
+                pos.y + this.getSelf().getEyeHeight(),
+                pos.z,
+                25, 0, 0, 0, 0.25);
     }
 
     public void setFullDodgeAnimation(){

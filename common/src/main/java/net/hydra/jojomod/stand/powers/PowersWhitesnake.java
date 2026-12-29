@@ -31,6 +31,7 @@ import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
+import net.hydra.jojomod.event.powers.heaven.HeavenPlan;
 import net.hydra.jojomod.event.powers.whitesnake.OldEffect;
 import net.hydra.jojomod.event.powers.whitesnake.WhitesnakeControlInventory;
 import net.hydra.jojomod.event.powers.whitesnake.disc.MusicDiscController;
@@ -60,6 +61,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -69,6 +71,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -94,6 +97,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -103,21 +107,22 @@ public class PowersWhitesnake extends BlockGrabPreset {
     public static final byte DISC_SELECTION = 91;
     private static final byte WHITESNAKE_INVENTORY = 93;
     private static final byte ACID_TOSS = 94;
-    private static final byte CONTROL_DASH = 95;
+    public static final byte CONTROL_DASH = 95;
     private static final byte MELTING_MODE = 97;
     private static final byte MELTING_HOVER = 98;
     private static final byte MELTING_GRAVITY = 99;
-    private static final byte AUTO_MODE = 100;
+    protected static final byte AUTO_MODE = 100;
     private static final byte TIME_SPARK = 101;
-    private static final byte ENTER_CONTROL_MODE = 102;
-    private static final byte CONTROL_INTERACT = 104;
-    private static final byte AUTO_MODE_MOVE = 105;
-    private static final byte AUTO_MODE_ATTACK = 106;
-    private static final byte CONTROL_MODE_FROM_AUTO = 107;
+    protected static final byte ENTER_CONTROL_MODE = 102;
+    protected static final byte CONTROL_INTERACT = 104;
+    protected static final byte AUTO_MODE_MOVE = 105;
+    protected static final byte AUTO_MODE_ATTACK = 106;
+    protected static final byte CONTROL_MODE_FROM_AUTO = 107;
     private static final byte RETREAT_MODE = 108;
-    private static final byte AUTO_MODE_FOLLOW = 109;
-    private static final byte AUTO_MODE_ATTACK_TOGGLE = 110;
+    protected static final byte AUTO_MODE_FOLLOW = 109;
+    protected static final byte AUTO_MODE_ATTACK_TOGGLE = 110;
     private static final byte FORCE_INSERT = 111;
+    private static final byte HEAVEN_EVOLUTION = 112;
     private static final byte FORCE_INSERT_COOLDOWN = PowerIndex.SKILL_2_SNEAK;
     private static final int FORCE_INSERT_WINDUP_TICKS = 22;
     private static final int FORCE_INSERT_GRAB_TICKS = 5;
@@ -163,7 +168,7 @@ public class PowersWhitesnake extends BlockGrabPreset {
     private byte selectedDisc = WhitesnakeDiscUtil.STAND;
     private BlockPos timeSparkCropPos;
     private int timeSparkCropTicks;
-    private boolean holdDownClick;
+    protected boolean holdDownClick;
     private int chargedFinal;
 
     public PowersWhitesnake(LivingEntity self) {
@@ -182,7 +187,7 @@ public class PowersWhitesnake extends BlockGrabPreset {
 
     @Override
     public Component ifWipListDev() {
-        return Component.literal("Olive").withStyle(ChatFormatting.BLUE);
+        return Component.literal("Olive & DOGael").withStyle(ChatFormatting.BLUE);
     }
 
     @Override
@@ -308,6 +313,10 @@ public class PowersWhitesnake extends BlockGrabPreset {
 
     @Override
     public void playSummonSound() {
+        if (!usesWhitesnakeAbilities()) {
+            super.playSummonSound();
+            return;
+        }
         if (self.isCrouching()) return;
         if (self instanceof Player player
                 && ((IPlayerEntity) player).roundabout$getVoiceData() instanceof PucciVoice voice) {
@@ -348,7 +357,7 @@ public class PowersWhitesnake extends BlockGrabPreset {
                 && verticalDistance <= getMaxPilotVerticalRange();
     }
 
-    private void toggleControlModeClient() {
+    protected void toggleControlModeClient() {
         if (!(self instanceof Player)) return;
         isRetreating = false;
         if (autoMode) {
@@ -367,7 +376,7 @@ public class PowersWhitesnake extends BlockGrabPreset {
         }
     }
 
-    private void enterControlFromAutoClient() {
+    protected void enterControlFromAutoClient() {
         if (!(self instanceof Player) || !autoMode) return;
         StandEntity stand = getStandEntity(self);
         if (!isUsableStand(stand)) return;
@@ -824,7 +833,15 @@ public class PowersWhitesnake extends BlockGrabPreset {
         return autoMode;
     }
 
-    private void toggleAutoModeClient() {
+    protected boolean isAutoFollowing() {
+        return autoFollow;
+    }
+
+    protected boolean isAutoAttacking() {
+        return autoAttack;
+    }
+
+    protected void toggleAutoModeClient() {
         if (!(self instanceof Player)) return;
         isRetreating = false;
         if (autoMode) {
@@ -840,7 +857,7 @@ public class PowersWhitesnake extends BlockGrabPreset {
         if (wasPiloting) exitControlModeClient();
     }
 
-    private void setAutoMode(boolean enabled) {
+    protected void setAutoMode(boolean enabled) {
         StandEntity stand = getStandEntity(self);
         boolean wasAutoMode = autoMode;
         boolean nextAutoMode = enabled && isUsableStand(stand);
@@ -951,7 +968,7 @@ public class PowersWhitesnake extends BlockGrabPreset {
     }
 
     // Auto Mode AI
-    private void tickAutoMode() {
+    protected void tickAutoMode() {
         if (!(getStandEntity(self) instanceof WhitesnakeEntity stand)
                 || !stand.isAlive() || stand.isRemoved()
                 || !((StandUser) self).roundabout$getActive()) {
@@ -1361,6 +1378,9 @@ public class PowersWhitesnake extends BlockGrabPreset {
     // Ability Input
     @Override
     public void powerActivate(PowerContext context) {
+        if (heavenInputLocked()) {
+            return;
+        }
         if (isRetreating) {
             switch (context) {
                 case SKILL_3_NORMAL -> tryToDashClient();
@@ -1467,6 +1487,9 @@ public class PowersWhitesnake extends BlockGrabPreset {
 
     @Override
     public boolean tryIntPower(int move, boolean forced, int value) {
+        if (heavenInputLocked()) {
+            return false;
+        }
         if (move == PowerIndex.SNEAK_ATTACK) chargedFinal = value;
         if (meltingMode && (move == TIME_SPARK || move == DISC_SELECTION)) return false;
         if (move == TIME_SPARK) return useTimeSpark(value);
@@ -1573,6 +1596,13 @@ public class PowersWhitesnake extends BlockGrabPreset {
 
     @Override
     public boolean tryPower(int move, boolean forced) {
+        if (move != PowerIndex.NONE && heavenInputLocked()) {
+            return false;
+        }
+        if (move == HEAVEN_EVOLUTION) {
+            return !meltingMode && !isRetreating && canAttack() && self instanceof ServerPlayer player
+                    && HeavenPlan.evolve(player);
+        }
         StandEntity stand = getStandEntity(self);
         if (move != PowerIndex.POWER_2_BLOCK && stand != null) stand.setFadePercent(100);
         if (moveStarted) moveStarted = false;
@@ -1582,9 +1612,20 @@ public class PowersWhitesnake extends BlockGrabPreset {
         return super.tryPower(move, forced);
     }
 
+    @Override
+    public void levelUp() {
+        super.levelUp();
+        if (usesWhitesnakeAbilities() && self instanceof ServerPlayer player) {
+            HeavenPlan.updateProgress(player);
+        }
+    }
+
     // Tick Hooks
     @Override
     public void tickPower() {
+        if (usesWhitesnakeAbilities() && self instanceof ServerPlayer player) {
+            HeavenPlan.updateProgress(player);
+        }
         if (self instanceof Player player && self.level().isClientSide() && isPacketPlayer()) {
             int controlledId = ((IPlayerEntity) player).roundabout$getControlling();
             Entity controlled = self.level().getEntity(controlledId);
@@ -1624,6 +1665,9 @@ public class PowersWhitesnake extends BlockGrabPreset {
 
     @Override
     public boolean tryBlockPosPower(int move, boolean forced, BlockPos blockPos) {
+        if (heavenInputLocked()) {
+            return false;
+        }
         if (meltingMode && move == TIME_SPARK) return false;
         if (move == AUTO_MODE_MOVE) {
             double range = getMaxPilotRange() + 2.0D;
@@ -1642,6 +1686,9 @@ public class PowersWhitesnake extends BlockGrabPreset {
 
     @Override
     public boolean tryBlockPosPower(int move, boolean forced, BlockPos blockPos, BlockHitResult blockHit) {
+        if (heavenInputLocked()) {
+            return false;
+        }
         if (move != CONTROL_INTERACT) return super.tryBlockPosPower(move, forced, blockPos, blockHit);
         if (!isPiloting() || !(self instanceof Player player) || blockHit == null
                 || !blockPos.equals(blockHit.getBlockPos()) || !isControlInteractable(blockPos)) return false;
@@ -1845,6 +1892,7 @@ public class PowersWhitesnake extends BlockGrabPreset {
     }
 
     private boolean startDiscSteal() {
+        if (!usesWhitesnakeAbilities()) return false;
         if (meltingMode || getSelectedDisc() < 0 || !canExecuteMoveWithLevel(getDiscStealLevel())) return false;
         StandEntity stand = getStandEntity(this.self);
         if (stand == null) return false;
@@ -1940,6 +1988,7 @@ public class PowersWhitesnake extends BlockGrabPreset {
     }
 
     private boolean canApplyDiscSteal(Entity entity) {
+        if (!usesWhitesnakeAbilities()) return false;
         if (!(entity instanceof LivingEntity living) || !living.isAlive()) return false;
         DamageSource source = ModDamageTypes.of(entity.level(), ModDamageTypes.STAND, self);
         return !living.isInvulnerableTo(source) && !living.isDamageSourceBlocked(source);
@@ -1956,13 +2005,17 @@ public class PowersWhitesnake extends BlockGrabPreset {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putByte("WhitesnakeSelectedDisc", selectedDisc);
+        if (usesWhitesnakeAbilities()) {
+            tag.putByte("WhitesnakeSelectedDisc", selectedDisc);
+        }
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        if (tag.contains("WhitesnakeSelectedDisc")) setSelectedDisc(tag.getByte("WhitesnakeSelectedDisc"));
+        if (usesWhitesnakeAbilities() && tag.contains("WhitesnakeSelectedDisc")) {
+            setSelectedDisc(tag.getByte("WhitesnakeSelectedDisc"));
+        }
     }
 
     // Disc Toss
@@ -1974,7 +2027,17 @@ public class PowersWhitesnake extends BlockGrabPreset {
 
     @Override
     public boolean canImplantMusicDisc() {
+        return usesWhitesnakeAbilities();
+    }
+
+    public boolean usesWhitesnakeAbilities() {
         return true;
+    }
+
+    @Nullable
+    public static PowersWhitesnake getWhitesnakePowers(Player player) {
+        return player != null && ((StandUser) player).roundabout$getStandPowers() instanceof PowersWhitesnake powers
+                && powers.usesWhitesnakeAbilities() ? powers : null;
     }
 
     @Override
@@ -2311,8 +2374,16 @@ public class PowersWhitesnake extends BlockGrabPreset {
 
     // Time Spark
     private void timeSparkClient() {
-        if (!canExecuteMoveWithLevel(getTimeSparkLevel()) || !canAttack()
-                || onCooldown(TIME_SPARK_COOLDOWN)) return;
+        if (self instanceof Player player && HeavenPlan.canEvolve(player)) {
+            if (canAttack() && !isPiloting()) {
+                tryPowerPacket(HEAVEN_EVOLUTION);
+            }
+            return;
+        }
+        if (!canUseTimeSpark() || !canAttack()
+                || onCooldown(TIME_SPARK_COOLDOWN)) {
+            return;
+        }
         Entity target = rayCastEntity(actionOrigin(), 1.0F);
         if (target instanceof LivingEntity) {
             tryIntPower(TIME_SPARK, true, target.getId());
@@ -2332,7 +2403,9 @@ public class PowersWhitesnake extends BlockGrabPreset {
     }
 
     private boolean useTimeSpark(int targetId) {
-        if (!canExecuteMoveWithLevel(getTimeSparkLevel())) return false;
+        if (!canUseTimeSpark() || self instanceof Player player && HeavenPlan.canEvolve(player)) {
+            return false;
+        }
         LivingEntity origin = actionOrigin();
         Entity target = self.level().getEntity(targetId);
         if (!(target instanceof LivingEntity living) || target.is(self) || target.is(origin)
@@ -2347,7 +2420,9 @@ public class PowersWhitesnake extends BlockGrabPreset {
     }
 
     private boolean useTimeSparkCrop(BlockPos pos) {
-        if (!canExecuteMoveWithLevel(getTimeSparkLevel())) return false;
+        if (!canUseTimeSpark() || self instanceof Player player && HeavenPlan.canEvolve(player)) {
+            return false;
+        }
         LivingEntity origin = actionOrigin();
         if (origin.distanceToSqr(Vec3.atCenterOf(pos)) > 4.0D) return false;
         BlockState state = self.level().getBlockState(pos);
@@ -2468,7 +2543,36 @@ public class PowersWhitesnake extends BlockGrabPreset {
     }
 
     @Override
+    public boolean cancelJump() {
+        return fusionLocked() || super.cancelJump();
+    }
+
+    @Override
+    public boolean canDesummonStand() {
+        return !heavenInputLocked() && super.canDesummonStand();
+    }
+
+    protected final boolean heavenInputLocked() {
+        return self instanceof Player player && HeavenPlan.locksInput(player);
+    }
+
+    private boolean fusionLocked() {
+        return self instanceof Player player && HeavenPlan.isFusing(player);
+    }
+
+    @Override
+    public boolean interceptIncomingHarm(DamageSource source, float amount) {
+        if (fusionLocked()) {
+            return !source.is(DamageTypes.GENERIC_KILL);
+        }
+        return super.interceptIncomingHarm(source, amount);
+    }
+
+    @Override
     public float inputSpeedModifiers(float basis) {
+        if (fusionLocked()) {
+            return 0;
+        }
         if (activePower == PowerIndex.SNEAK_ATTACK_CHARGE) {
             if (!autoMode && self.isCrouching()) {
                 float sneakSpeed = Mth.clamp(0.3F + EnchantmentHelper.getSneakingSpeedBonus(self), 0.0F, 1.0F);
@@ -2520,6 +2624,9 @@ public class PowersWhitesnake extends BlockGrabPreset {
 
     @Override
     public void punchImpact(Entity entity) {
+        if (heavenInputLocked()) {
+            return;
+        }
         if (!isPiloting() && !autoMode) {
             super.punchImpact(entity);
             return;
@@ -2685,14 +2792,7 @@ public class PowersWhitesnake extends BlockGrabPreset {
         if (!isPiloting() && !autoMode) {
             StandEntity stand = getStandEntity(self);
             if (forwardBarrage && stand != null) {
-                if (self instanceof Player && isPacketPlayer()) {
-                    C2SPacketUtil.standBarrageHitPacket(
-                            getTargetEntityId2(2.7F, stand, 50), attackTimeDuring);
-                    if (isBarraging() && attackTimeDuring == getBarrageLength()) attackTimeDuring = -10;
-                } else if (!(self instanceof Player)) {
-                    barrageImpact(getTargetEntity(stand, 2.7F, 50), attackTimeDuring);
-                }
-                findDeflectables();
+                barrageHitFrom(stand, 2.7F, 50);
                 return;
             }
             super.standBarrageHit();
@@ -2724,6 +2824,9 @@ public class PowersWhitesnake extends BlockGrabPreset {
 
     @Override
     public void barrageImpact(Entity entity, int hitNumber) {
+        if (heavenInputLocked()) {
+            return;
+        }
         if (entity != null && moveStarted) {
             moveStarted = false;
             StandEntity stand = getStandEntity(self);
@@ -2958,8 +3061,7 @@ public class PowersWhitesnake extends BlockGrabPreset {
     }
 
     @Override
-    public float getBarrageHitStrength(Entity entity) {
-        float str = super.getBarrageHitStrength(entity);
+    protected float scaleBarrageHitDamage(Entity entity, float str) {
         if (str > 0.005F) {
             if (getReducedDamage(entity)) {
                 str *= levelupDamageMod((float) (ClientNetworking.getAppropriateConfig().
@@ -2970,11 +3072,6 @@ public class PowersWhitesnake extends BlockGrabPreset {
             }
         }
 
-        if (entity instanceof LivingEntity livingEntity
-                && str >= livingEntity.getHealth()
-                && ClientNetworking.getAppropriateConfig().generalStandSettings.barragesOnlyKillOnLastHit) {
-            str = entity instanceof Player ? 0.00001F : 0F;
-        }
         return str;
     }
 
@@ -3122,12 +3219,24 @@ public class PowersWhitesnake extends BlockGrabPreset {
     }
 
     private int getTimeSparkLevel() {
-        return 7;
+        if (!HeavenPlan.firstPartEnabled()) return HeavenPlan.MAX_LEVEL;
+        return HeavenPlan.fused(getStandUserSelf().roundabout$getStandDisc())
+                ? HeavenPlan.FUSION_LEVEL : HeavenPlan.MAX_LEVEL;
+    }
+
+    private boolean canUseTimeSpark() {
+        int unlockLevel = getTimeSparkLevel();
+        return (!HeavenPlan.firstPartEnabled() || !(self instanceof Player)
+                || unlockLevel == HeavenPlan.FUSION_LEVEL) && canExecuteMoveWithLevel(unlockLevel);
     }
 
     @Override
     public byte getMaxLevel() {
-        return 7;
+        if (!HeavenPlan.firstPartEnabled()) return HeavenPlan.MAX_LEVEL;
+        if (self instanceof Player && !HeavenPlan.fused(getStandUserSelf().roundabout$getStandDisc())) {
+            return HeavenPlan.FUSION_LEVEL;
+        }
+        return HeavenPlan.MAX_LEVEL;
     }
 
     @Override
@@ -3137,6 +3246,17 @@ public class PowersWhitesnake extends BlockGrabPreset {
     }
 
     // HUD
+    @Override
+    public ResourceLocation getIconYes(int slot) {
+        return slot == 3 && showsHeavenEvolution()
+                ? StandIcons.SQUARE_HEAVEN_EVOLUTION : super.getIconYes(slot);
+    }
+
+    private boolean showsHeavenEvolution() {
+        return isHoldingSneak() && !isGuarding() && !isPiloting() && !isAutoMode() && !meltingMode
+                && self instanceof Player player && HeavenPlan.canEvolve(player);
+    }
+
     @Override
     public boolean shouldRenderPilotingHud() {
         return !isMeltingMode();
@@ -3253,10 +3373,10 @@ public class PowersWhitesnake extends BlockGrabPreset {
                 "ability.roundabout.whitesnake_time_spark", "instruction.roundabout.press_skill_crouch",
                 StandIcons.WHITESNAKE_TIME_SPARK, 3, level, bypass));
         icons.add(drawSingleGUIIcon(context, 18, leftPos + 134, topPos + 80, 0,
-                "ability.roundabout.whitesnake_auto_mode_move", "instruction.roundabout.whitesnake_auto_mode_move",
+                "ability.roundabout.whitesnake_auto_mode_move", "instruction.roundabout.press_skill_auto_mode",
                 StandIcons.WHITESNAKE_AUTO_MODE_MOVE, 1, level, bypass));
         icons.add(drawSingleGUIIcon(context, 18, leftPos + 134, topPos + 99, 0,
-                "ability.roundabout.whitesnake_auto_mode_attack", "instruction.roundabout.whitesnake_auto_mode_attack",
+                "ability.roundabout.whitesnake_auto_mode_attack", "instruction.roundabout.press_skill_auto_mode",
                 StandIcons.WHITESNAKE_AUTO_MODE_ATTACK, 2, level, bypass));
         icons.add(drawSingleGUIIcon(context, 18, leftPos + 134, topPos + 118, 0,
                 "ability.roundabout.whitesnake_auto_mode_follow", "instruction.roundabout.press_skill_crouch",
@@ -3323,7 +3443,9 @@ public class PowersWhitesnake extends BlockGrabPreset {
             } else {
                 setSkillIcon(context, x, y, 2, StandIcons.LOCKED, PowerIndex.NO_CD, true);
             }
-            if (!meltingMode && canExecuteMoveWithLevel(getTimeSparkLevel())) {
+            if (showsHeavenEvolution()) {
+                setSkillIcon(context, x, y, 3, StandIcons.C_MOON_HEAVEN_TIME, PowerIndex.NO_CD);
+            } else if (!meltingMode && canUseTimeSpark()) {
                 setSkillIcon(context, x, y, 3, StandIcons.WHITESNAKE_TIME_SPARK, TIME_SPARK_COOLDOWN);
             } else {
                 setSkillIcon(context, x, y, 3, StandIcons.LOCKED, PowerIndex.NO_CD, true);

@@ -1,6 +1,5 @@
 package net.hydra.jojomod.event.powers.whitesnake.disc;
 
-import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersWhitesnake;
@@ -16,8 +15,7 @@ public final class MemoryDiscConversionService {
     }
 
     public static boolean canConvert(Player player) {
-        return player != null && player.isAlive()
-                && ((StandUser) player).roundabout$getStandPowers() instanceof PowersWhitesnake;
+        return player != null && player.isAlive() && PowersWhitesnake.getWhitesnakePowers(player) != null;
     }
 
     public static void convert(ServerPlayer player, InteractionHand hand) {

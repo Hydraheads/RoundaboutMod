@@ -240,12 +240,9 @@ public class StandArrowItem extends RoundaboutArrowItem {
                                     }
                                     if (de.standPowers.isSecondaryStand() || PE.experienceLevel >= get || PE.isCreative()) {
                                         if (grantStand(itemstack, $$2)) {
-                                            $$1.playSound(null, $$2.blockPosition(), ModSounds.STAND_ARROW_USE_EVENT, SoundSource.PLAYERS, 1.5F, 1F);
+                                            playAcquisitionEffects((ServerPlayer) PE);
                                             PE.displayClientMessage(Component.translatable("item.roundabout.stand_arrow.acquireStand").withStyle(ChatFormatting.WHITE), true);
                                             ((IPlayerEntity)PE).roundabout$qmessage(1);
-                                            ((ServerLevel) $$1).sendParticles(ParticleTypes.FIREWORK, $$2.getX(),
-                                                    $$2.getY() + $$2.getEyeHeight(), $$2.getZ(),
-                                                    20, 0, 0, 0, 0.4);
                                             if (!PE.isCreative() && get > 0) {
                                                 PE.giveExperienceLevels(-get);
                                             }
@@ -273,42 +270,20 @@ public class StandArrowItem extends RoundaboutArrowItem {
         }
     }
 
-    public static @Nullable ItemStack rerollStand(ItemStack $$0,boolean primary){
-        if (ModItems.STAND_ARROW_POOL.isEmpty())
+    public static @Nullable ItemStack rerollStand(ItemStack arrow, boolean primary) {
+        List<StandDiscItem> pool = primary ? ModItems.getStandArrowPool() : ModItems.STAND_ARROW_SECONDARY_STAND_POOL;
+        if (pool.isEmpty()) {
             return null;
-
-        CompoundTag tag = $$0.getOrCreateTagElement("StandDisc");
-        int index = (int) (Math.floor(Math.random()* ModItems.STAND_ARROW_POOL.size()));
-        Item item = ModItems.STAND_ARROW_POOL.get(index);
-        if (!primary){
-            index = (int) (Math.floor(Math.random()* ModItems.STAND_ARROW_SECONDARY_STAND_POOL.size()));
-            item = ModItems.STAND_ARROW_SECONDARY_STAND_POOL.get(index);
         }
-        if (tag.get("DiscItem") != null) {
-            CompoundTag tag2 = tag != null ? tag.getCompound("DiscItem") : null;
-            if (tag2 != null) {
-                ItemStack stack2 = ItemStack.of(tag2);
-                if (!stack2.isEmpty()) {
-                    if (stack2.is(item)){
-                        index += 1;
-                        if (primary) {
-                            if (index >= ModItems.STAND_ARROW_POOL.size()) {
-                                index = 0;
-                            }
-                            item = ModItems.STAND_ARROW_POOL.get(index);
-                        } else {
-                            if (index >= ModItems.STAND_ARROW_SECONDARY_STAND_POOL.size()) {
-                                index = 0;
-                            }
-                            item = ModItems.STAND_ARROW_SECONDARY_STAND_POOL.get(index);
-                        }
-                    }
-                }
-            }
-        }
-        ItemStack itemStack = item.getDefaultInstance();
 
-        $$0.getOrCreateTagElement("StandDisc").put("DiscItem", itemStack.save(new CompoundTag()));
+        CompoundTag tag = arrow.getOrCreateTagElement("StandDisc");
+        int index = (int) (Math.random() * pool.size());
+        ItemStack previous = ItemStack.of(tag.getCompound("DiscItem"));
+        if (previous.is(pool.get(index))) {
+            index = (index + 1) % pool.size();
+        }
+        ItemStack itemStack = pool.get(index).getDefaultInstance();
+        tag.put("DiscItem", itemStack.save(new CompoundTag()));
         return itemStack;
     }
 
@@ -318,10 +293,22 @@ public class StandArrowItem extends RoundaboutArrowItem {
     }
 
 
+    public static void playAcquisitionEffects(ServerPlayer player) {
+        playAcquisitionSound(player);
+        player.serverLevel().sendParticles(ParticleTypes.FIREWORK,
+                player.getX(), player.getEyeY(), player.getZ(), 20, 0, 0, 0, 0.4);
+    }
+
+    public static void playAcquisitionSound(ServerPlayer player) {
+        player.serverLevel().playSound(null, player.blockPosition(), ModSounds.STAND_ARROW_USE_EVENT,
+                SoundSource.PLAYERS, 1.5F, 1);
+    }
+
     public static boolean grantStand(ItemStack discStack, LivingEntity target){
         if (MainUtil.isDiscEntityBlacklisted(target)) return false;
         if (discStack.getItem() instanceof StandDiscItem de){
-            if (!target.level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_LEVELING)){
+            if (!discStack.is(ModItems.STAND_DISC_C_MOON) && !discStack.is(ModItems.MAX_STAND_DISC_C_MOON)
+                    && !target.level().getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_LEVELING)){
                 discStack.getOrCreateTagElement("Memory").putByte("Level",de.standPowers.getMaxLevel());
             }
 

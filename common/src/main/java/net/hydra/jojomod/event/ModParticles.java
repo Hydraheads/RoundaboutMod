@@ -162,4 +162,5 @@ public class ModParticles {
     public static SimpleParticleType RAIN_SHARD_1;
     public static SimpleParticleType RAIN_SHARD_2;
     public static SimpleParticleType RAIN_SHARD_3;
+    public static SimpleParticleType SIMPLE_RAINDROP;
 }

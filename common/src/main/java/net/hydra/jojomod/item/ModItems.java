@@ -19,6 +19,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ModItems {
+    public static Item CURSED_BONE;
+    public static Item GREEN_BABY;
+    public static Item STAND_DISC_C_MOON;
+    public static Item MAX_STAND_DISC_C_MOON;
+
 
     // 'refreshed' effect durations for foods.
     public static final int CHAMOMILE_DURATION = 62;
@@ -326,6 +331,7 @@ public class ModItems {
     public static Item LAEM_MASK;
     public static Item YASUHO_HIROSE_MASK;
     public static Item CIOCCOLATA_MASK;
+    public static Item TONIO_MASK;
     public static Item INTERDIMENSIONAL_KEY;
 
     public static Item ANUBIS_ITEM;
@@ -379,6 +385,19 @@ public class ModItems {
     public static ArrayList<StandDiscItem> STAND_ARROW_POOL_FOR_HUMANOID_MOBS = Lists.newArrayList();
     public static ArrayList<VisageStoreEntry> VISAGE_STORE_ENTRIES = Lists.newArrayList();
 
+    public static List<StandDiscItem> getStandArrowPool() {
+        List<StandDiscItem> pool = new ArrayList<>(STAND_ARROW_POOL);
+        var settings = ClientNetworking.getAppropriateConfig().cMoonSettings;
+        if (Boolean.TRUE.equals(settings.whitesnakeArrowMainPool)) addArrowDisc(pool, STAND_DISC_WHITESNAKE);
+        if (settings.cMoonArrowMainPool) addArrowDisc(pool, STAND_DISC_C_MOON);
+        return pool;
+    }
+
+    private static void addArrowDisc(List<StandDiscItem> pool, Item item) {
+        if (item instanceof StandDiscItem disc && disc.standPowers.isStandEnabled() && !pool.contains(disc)) {
+            pool.add(disc);
+        }
+    }
 
     public static ArrayList<StandDiscItem> getPoolForMob(LivingEntity LE){
         if (MainUtil.isHumanoid(LE))
@@ -467,6 +486,7 @@ public class ModItems {
         addToVisageStore(DOT_HAN_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(AVDUL_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(BLACKMORE_MASK,page, characterCostExp, characterCostEmerald);
+//        addToVisageStore(TONIO_MASK,page, characterCostExp, characterCostEmerald);
 
         page++; // 8 / 25
         addToVisageStore(JOSUKE_PART_EIGHT_MASK,page, characterCostExp, characterCostEmerald);

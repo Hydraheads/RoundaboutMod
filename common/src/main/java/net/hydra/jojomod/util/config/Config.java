@@ -132,6 +132,10 @@ public class Config implements Cloneable {
     @NestedOption(group = "modded")
     public WhitesnakeSettings whitesnakeSettings;
     @NestedOption(group = "modded")
+    public CMoonSettings cMoonSettings;
+    @NestedOption(group = "modded")
+    public HeavenPlanSettings heavenPlanSettings;
+    @NestedOption(group = "modded")
     public SilverChariotSettings silverChariotSettings;
     @NestedOption(group = "modded")
     public GoldExperienceSettings goldExperienceSettings;
@@ -1401,8 +1405,8 @@ public class Config implements Cloneable {
         public Integer goldExperienceCooldownAnimal;
         @IntOption(group = "inherit", value = 400, min = 0, max = 72000)
         public Integer goldExperienceCooldownHeal;
-        @IntOption(group = "inherit", value = 60, min = 0, max = 72000)
-        public Integer goldExperienceCooldownLifeSensor;
+        @IntOption(group = "inherit", value = 18, min = 0, max = 72000)
+        public Integer goldExperienceCooldownLifeSensorv2;
         @IntOption(group = "inherit", value = 600, min = 0, max = 72000)
         public Integer goldExperienceCooldownItemImbue;
         @IntOption(group = "inherit", value = 600, min = 0, max = 72000)
@@ -1583,6 +1587,103 @@ public class Config implements Cloneable {
         @IntOption(group = "inherit", value = 200, min = 0, max = 72000)
         public Integer diveCooldown;
     }
+
+    public static class HeavenPlanSettings {
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean disableCursedBoneCraft;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean disableFirstPart;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean disableSecondPart;
+        @IntOption(group = "inherit", value = 1750, min = 0, max = 30000)
+        public Integer evolutionPointMinDistance;
+        @IntOption(group = "inherit", value = 2000, min = 0, max = 30000)
+        public Integer evolutionPointMaxDistance;
+        @IntOption(group = "inherit", value = 36, min = 2, max = 100000)
+        public Integer cursedBoneSoulsRequired;
+    }
+
+    public static class CMoonSettings {
+        @IntOption(group = "inherit", value = 20, min = 0, max = 72000)
+        public Integer cMoonVehicleFlightCooldown;
+        @IntOption(group = "inherit", value = 30, min = 0, max = 72000)
+        public Integer cMoonVehicleFlightExhaustedCooldown;
+        @FloatOption(group = "inherit", value = 3.0F, min = 0.01F, max = 600.0F)
+        public Float cMoonGravityFieldRechargeRate;
+        @FloatOption(group = "inherit", value = 1.0F, min = 0.01F, max = 100.0F)
+        public Float cMoonVehicleFlightDrainMultiplier;
+        @FloatOption(group = "inherit", value = 0.29F, min = 0.01F, max = 2.0F)
+        public Float cMoonVehicleFlightSpeed;
+        @IntOption(group = "inherit", value = 600, min = 1, max = 12000)
+        public Integer cMoonGravityFieldDurationTicks;
+        @FloatOption(group = "inherit", value = 30.0F, min = 1.0F, max = 64.0F)
+        public Float cMoonGravityFieldRadius;
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean cMoonGravityFieldAffectsItems;
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean cMoonGravityFieldAffectsFallingBlocks;
+        @IntOption(group = "inherit", value = 3, min = 1, max = 20)
+        public Integer cMoonGravityFieldCooldownMultiplier;
+        @IntOption(group = "inherit", value = 300, min = 1, max = 24000)
+        public Integer cMoonGravityFieldBurstCooldownTicks;
+        @IntOption(group = "inherit", value = 300, min = 1, max = 2400)
+        public Integer cMoonGravityFieldInterruptedCooldownTicks;
+        @FloatOption(group = "inherit", value = 0.0F, min = 0.0F, max = 1.0F)
+        public Float cMoonGravityMovementPlayerSlowdown;
+        @FloatOption(group = "inherit", value = 0.0F, min = 0.0F, max = 1.0F)
+        public Float cMoonGravityMovementPilotSlowdown;
+        @IntOption(group = "inherit", value = 100, min = 0, max = 1000)
+        public Integer cMoonAttackMultOnPlayers;
+        @IntOption(group = "inherit", value = 100, min = 0, max = 1000)
+        public Integer cMoonAttackMultOnMobs;
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean enableCMoon;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean cMoonArrowMainPool;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean whitesnakeArrowMainPool;
+        @IntOption(group = "inherit", value = 20, min = 0, max = 1000)
+        public Integer cMoonGuardPoints;
+        @IntOption(group = "inherit", value = 100, min = 0, max = 1000)
+        public Integer cMoonMiningSpeedPercent;
+        @IntOption(group = "inherit", value = 0, min = 0, max = 4)
+        public Integer cMoonMiningTier;
+        @IntOption(group = "inherit", value = 30, min = 1, max = 128)
+        public Integer cMoonPilotRange;
+        @IntOption(group = "inherit", value = 60, min = 0, max = 72000)
+        public Integer cMoonCooldownsSurfaceTicks;
+        @IntOption(group = "inherit", value = 200, min = 0, max = 72000)
+        public Integer cMoonCooldownsTrapTicks;
+        @IntOption(group = "inherit", value = 140, min = 0, max = 72000)
+        public Integer cMoonCooldownsLaunchTicks;
+        @IntOption(group = "inherit", value = 120, min = 0, max = 72000)
+        public Integer cMoonCooldownsPilotLaunchTicks;
+        @IntOption(group = "inherit", value = 140, min = 0, max = 72000)
+        public Integer cMoonCooldownsDodgeTicks;
+        @IntOption(group = "inherit", value = 200, min = 0, max = 72000)
+        public Integer cMoonCooldownsLeapTicks;
+        @IntOption(group = "inherit", value = 60, min = 0, max = 72000)
+        public Integer cMoonCooldownsGravityFlipTicks;
+        @IntOption(group = "inherit", value = 120, min = 0, max = 72000)
+        public Integer cMoonCooldownsDashTicks;
+        @IntOption(group = "inherit", value = 160, min = 0, max = 72000)
+        public Integer cMoonCooldownsJumpDashTicks;
+        @IntOption(group = "inherit", value = 20, min = 0, max = 72000)
+        public Integer cMoonCooldownsInversionRecoveryTicks;
+        @IntOption(group = "inherit", value = 35, min = 1, max = 72000)
+        public Integer cMoonCooldownsBarrageRecoveryTicks;
+        @IntOption(group = "inherit", value = 27, min = 0, max = 72000)
+        public Integer cMoonCooldownsPunchTicks;
+        @IntOption(group = "inherit", value = 37, min = 0, max = 72000)
+        public Integer cMoonCooldownsComboFinisherTicks;
+        @StringOption(group = "inherit", value = "")
+        public String cMoonAdditionalDistortionBlocks;
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean cMoonDistortionIncludesOres;
+        @BooleanOption(group = "inherit", value = false)
+        public Boolean cMoonDistortionRequiresPickaxe;
+    }
+
     public static class WhitesnakeSettings {
         @BooleanOption(group = "inherit", value = true)
         public Boolean enableWhitesnake;

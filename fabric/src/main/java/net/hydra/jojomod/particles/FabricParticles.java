@@ -158,6 +158,7 @@ public class FabricParticles {
     public static final SimpleParticleType RAIN_SHARD_1 = FabricParticleTypes.simple();
     public static final SimpleParticleType RAIN_SHARD_2 = FabricParticleTypes.simple();
     public static final SimpleParticleType RAIN_SHARD_3 = FabricParticleTypes.simple();
+    public static final SimpleParticleType SIMPLE_RAINDROP = FabricParticleTypes.simple();
 
     public static void registerParticles(){
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("hit_impact"), HIT_IMPACT);
@@ -301,6 +302,7 @@ public class FabricParticles {
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("rain_shard_1"), RAIN_SHARD_1);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("rain_shard_2"), RAIN_SHARD_2);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("rain_shard_3"), RAIN_SHARD_3);
+        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Roundabout.location("simple_raindrop"), SIMPLE_RAINDROP);
 
         ModParticles.MELTING = MELTING;
         ModParticles.HALLUCINATORY_ACID_DRIP = HALLUCINATORY_ACID_DRIP;
@@ -443,6 +445,7 @@ public class FabricParticles {
         ModParticles.RAIN_SHARD_1 = RAIN_SHARD_1;
         ModParticles.RAIN_SHARD_2 = RAIN_SHARD_2;
         ModParticles.RAIN_SHARD_3 = RAIN_SHARD_3;
+        ModParticles.SIMPLE_RAINDROP = SIMPLE_RAINDROP;
     }
 
     public static @NotNull ParticleType<ColorParticleOptions> createColorParticleType(boolean alwaysSpawn) {

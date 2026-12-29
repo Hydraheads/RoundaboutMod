@@ -241,9 +241,9 @@ public class WhitesnakeModel extends StandModel<WhitesnakeEntity> {
         this.animate(entity.standLeapAnimationState, StandAnimations.STAND_LEAP, animationProgress, 1.0F);
         this.animate(entity.standLeapEndAnimationState, StandAnimations.STAND_LEAP_END, animationProgress, 3.0F);
         this.animate(entity.discStealWindup, WhitesnakeAnimations.DISC_STEAL_WINDUP, animationProgress, 1.0F);
-        this.animate(entity.forceInsertWindup, PurpleHazeAnimations.STRANGLE_WINDUP, animationProgress, 3.0F);
-        this.animate(entity.forceInsertRun, PurpleHazeAnimations.FLYLOOP, animationProgress, 1.0F);
-        this.animate(entity.forceInsertGrab, PurpleHazeAnimations.STRANGLE_GRAB, animationProgress, 1.0F);
+        this.animate(entity.forceInsertWindup, WhitesnakeAnimations.Disc_Insert_Windup, animationProgress, 3.0F);
+        this.animate(entity.forceInsertRun, WhitesnakeAnimations.Disc_Insert_Loop, animationProgress, 1.0F);
+        this.animate(entity.forceInsertGrab, WhitesnakeAnimations.Disc_Insert_Hit, animationProgress, 1.0F);
         this.animate(entity.forceInsertHold, PurpleHazeAnimations.STRANGLE_HOLD, animationProgress, 1.0F);
         this.animate(entity.discStealRelease, WhitesnakeAnimations.DISC_STEAL_RELEASE, animationProgress, 1.0F);
         if (entity.isMeltingModeActive()) {

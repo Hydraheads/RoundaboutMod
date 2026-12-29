@@ -1,5 +1,6 @@
 package net.hydra.jojomod.registry;
 
+import net.hydra.jojomod.stand.powers.PowersCMoon;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.registry.FabricBrewingRecipeRegistry;
 import net.fabricmc.fabric.api.registry.FuelRegistry;
@@ -35,6 +36,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 
 public class FabricItems {
+    public static final Item TALL_GREEN_BABY_SAPLING = Registry.register(BuiltInRegistries.ITEM,
+            Roundabout.location("tall_green_baby_sapling"), new DoubleHighBlockItem(FabricBlocks.TALL_GREEN_BABY_SAPLING,
+                    new Item.Properties()));
+
     public static Item STAND_ARROW = registerItem("stand_arrow", new StandArrowItem(new Item.Properties().stacksTo(1).durability(5)));
     public static Item STAND_BEETLE_ARROW = registerItem("stand_beetle_arrow", new StandArrowItem(new Item.Properties().stacksTo(1).durability(5)));
     public static Item WORTHY_ARROW = registerItem("worthy_arrow", new WorthyArrowItem(new Item.Properties().stacksTo(1)));
@@ -92,6 +97,14 @@ public class FabricItems {
             new StandDiscItem(new Item.Properties().stacksTo(1), new PowersJumpinJackFlash(null)));
     public static final Item MAX_STAND_DISC_JJF = registerItem("max_jumpin_jack_flash_disc",
             new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersJumpinJackFlash(null)));
+
+    public static final Item CURSED_BONE = registerItem("cursed_bone",
+            new ItemNameBlockItem(FabricBlocks.CURSED_SAPLING, new Item.Properties()));
+    public static final Item GREEN_BABY = registerItem("green_baby", new GreenBabyItem(new Item.Properties().stacksTo(1)));
+    public static final Item STAND_DISC_C_MOON = registerItem("c_moon_disc",
+            new StandDiscItem(new Item.Properties().stacksTo(1), new PowersCMoon(null)));
+    public static final Item MAX_STAND_DISC_C_MOON = registerItem("max_c_moon_disc",
+            new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersCMoon(null), (StandDiscItem) STAND_DISC_C_MOON));
 
     public static final Item STAND_DISC_WHITESNAKE = registerItem("whitesnake_disc",
             new StandDiscItem(new Item.Properties().stacksTo(1), new PowersWhitesnake(null)));
@@ -487,6 +500,7 @@ public class FabricItems {
     public static Item RINGO_MASK = registerItem("ringo_mask", new MaskItem(new Item.Properties().stacksTo(1), new RingoVisage(null)));
     public static Item POCOLOCO_MASK = registerItem("pocoloco_mask", new MaskItem(new Item.Properties().stacksTo(1), new PocolocoVisage(null)));
     public static Item POLNAREFF_MASK = registerItem("polnareff_mask", new MaskItem(new Item.Properties().stacksTo(1), new PolnareffVisage(null)));
+    public static Item TONIO_MASK = registerItem("tonio_mask", new MaskItem(new Item.Properties().stacksTo(1), new TonioVisage(null)));
     public static Item BLACK_POLNAREFF_MASK = registerItem("black_polnareff_mask", new MaskItem(new Item.Properties().stacksTo(1), new BlackPolnareffVisage(null)));
     public static Item CIOCCOLATA_MASK = registerItem("cioccolata_mask", new MaskItem(new Item.Properties().stacksTo(1), new CioccolataVisage(null)));
 
@@ -1026,6 +1040,14 @@ public class FabricItems {
                         entries.accept(STAND_DISC_WHITESNAKE);
                         entries.accept(MAX_STAND_DISC_WHITESNAKE);
                         entries.accept(STAND_DISC_SEX_PISTOLS);
+                        entries.accept(CURSED_BONE);
+                        entries.accept(FabricBlocks.GREEN_BABY_SAPLING.asItem());
+                        entries.accept(TALL_GREEN_BABY_SAPLING);
+        entries.accept(FabricBlocks.SMALL_GREEN_BABY_SAPLING.asItem());
+                        entries.accept(FabricBlocks.MEDIUM_GREEN_BABY_SAPLING.asItem());
+                        entries.accept(GREEN_BABY);
+                        entries.accept(STAND_DISC_C_MOON);
+                        entries.accept(MAX_STAND_DISC_C_MOON);
                         if (ClientNetworking.getAppropriateConfig().whitesnakeSettings.sightDiscStealEnabled) {
                             entries.accept(SIGHT_DISC);
                         }
@@ -1053,6 +1075,8 @@ public class FabricItems {
 
                         entries.accept(BANANA);
                         entries.accept(BANANA_PEEL);
+
+                        entries.accept(TONIO_MASK);
                     }).build());
     public static final CreativeModeTab FOG_BLOCK_ITEMS = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB,
             new ResourceLocation(Roundabout.MOD_ID, "justice_fog_items"),
@@ -1108,6 +1132,10 @@ public class FabricItems {
         ModItems.STAND_DISC_JJF = STAND_DISC_JJF;
         ((MaxStandDiscItem)MAX_STAND_DISC_JJF).baseDisc = ((StandDiscItem)STAND_DISC_JJF);
         ModItems.MAX_STAND_DISC_JJF = MAX_STAND_DISC_JJF;
+        ModItems.CURSED_BONE = CURSED_BONE;
+        ModItems.GREEN_BABY = GREEN_BABY;
+        ModItems.STAND_DISC_C_MOON = STAND_DISC_C_MOON;
+        ModItems.MAX_STAND_DISC_C_MOON = MAX_STAND_DISC_C_MOON;
         ModItems.STAND_DISC_WHITESNAKE = STAND_DISC_WHITESNAKE;
         ((MaxStandDiscItem) MAX_STAND_DISC_WHITESNAKE).baseDisc = (StandDiscItem) STAND_DISC_WHITESNAKE;
         ModItems.MAX_STAND_DISC_WHITESNAKE = MAX_STAND_DISC_WHITESNAKE;
@@ -1353,6 +1381,7 @@ public class FabricItems {
         ModItems.DIEGO_2_MASK = DIEGO_2_MASK;
         ModItems.POCOLOCO_MASK = POCOLOCO_MASK;
         ModItems.POLNAREFF_MASK = POLNAREFF_MASK;
+        ModItems.TONIO_MASK = TONIO_MASK;
         ModItems.BLACK_POLNAREFF_MASK = BLACK_POLNAREFF_MASK;
         ModItems.RINGO_MASK = RINGO_MASK;
         ModItems.VALENTINE_MASK = VALENTINE_MASK;

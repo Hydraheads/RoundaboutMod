@@ -5,9 +5,12 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.hydra.jojomod.access.IBlockEntityWithoutLevelRenderer;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.ModItemModels;
+import net.hydra.jojomod.client.models.heaven.GreenBabyMesh;
+import net.hydra.jojomod.client.models.heaven.GreenBabyModel;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.stand.powers.PowersGoldExperience;
+import net.minecraft.Util;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ItemRenderer;
@@ -28,6 +31,15 @@ public class RegisterBlockEntityWithoutLevelRenderer implements IBlockEntityWith
     @Inject(method = "renderByItem", at = @At(value = "TAIL"), cancellable = true)
     public void roundabout$render2(ItemStack $$0, ItemDisplayContext $$1, PoseStack $$2, MultiBufferSource $$3, int $$4, int $$5, CallbackInfo ci){
         if (!PowersGoldExperience.getDisguisedDisplayStack($$0).isEmpty()) {
+            return;
+        }
+
+        if ($$0.is(ModItems.GREEN_BABY)) {
+            $$2.pushPose();
+            $$2.translate(0.5, 0, 0.5);
+            $$2.scale(1, -1, -1);
+            GreenBabyModel.INSTANCE.render($$2, $$3, $$4, $$5, GreenBabyMesh.CARRY, Util.getMillis());
+            $$2.popPose();
             return;
         }
 

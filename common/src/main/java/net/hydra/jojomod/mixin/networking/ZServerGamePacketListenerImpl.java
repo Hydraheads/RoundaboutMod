@@ -64,9 +64,8 @@ public class ZServerGamePacketListenerImpl implements IClientNetworking {
     @Inject(method = "handleCustomPayload", at = @At("HEAD"))
     private void roundabout$handlePayload(ServerboundCustomPayloadPacket packet, CallbackInfo ci)
     {
-        boolean rdbt = packet.getIdentifier().getNamespace().equals("roundabout");
-
-        if (!rdbt)
+        AbstractBaseC2SPacket p = ModNetworking.getC2S(packet.getIdentifier());
+        if (p == null)
             return;
 
         Object[] threadTest = ModNetworking.decodeBufferToVArgs(new FriendlyByteBuf(packet.getData().duplicate()));
@@ -79,18 +78,12 @@ public class ZServerGamePacketListenerImpl implements IClientNetworking {
             PacketUtils.ensureRunningOnSameThread(packet, rdbt$thisX(), this.player.serverLevel());
         }
 
-        AbstractBaseC2SPacket p = ModNetworking.getC2S(packet.getIdentifier());
+        ServerGamePacketListenerImpl handler = (ServerGamePacketListenerImpl) (Object) this;
+        ServerPlayer sender = handler.player;
+        MinecraftServer server = sender.server;
 
-        if (p != null)
-        {
-
-            ServerGamePacketListenerImpl handler = (ServerGamePacketListenerImpl) (Object) this;
-            ServerPlayer sender = handler.player;
-            MinecraftServer server = sender.server;
-
-            PacketArgsC2S args = new PacketArgsC2S(server, sender, handler, ModNetworking.decodeBufferToVArgs(packet.getData()));
-            p.handle(args, packet.getData());
-        }
+        PacketArgsC2S args = new PacketArgsC2S(server, sender, handler, ModNetworking.decodeBufferToVArgs(packet.getData()));
+        p.handle(args, packet.getData());
     }
 
     @Override

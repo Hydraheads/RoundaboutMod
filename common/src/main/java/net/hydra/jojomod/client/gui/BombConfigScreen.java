@@ -31,6 +31,16 @@ public class BombConfigScreen extends Screen implements NoCancelInputScreen {
     //Check out GamemodeSwitcherScreen
     static final ResourceLocation KILLER_QUEEN_BOMB_LOCATION = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/killer_queen_bomb.png");
+    static final int PANEL_WIDTH = 125;
+    static final int SLOT_SIZE = 26;
+
+    static void drawPanel(GuiGraphics graphics, int x, int y) {
+        graphics.blit(KILLER_QUEEN_BOMB_LOCATION, x, y, 0, 88, PANEL_WIDTH, 37, 192, 192);
+    }
+
+    static void drawSlotFrame(GuiGraphics graphics, int x, int y, int status) {
+        graphics.blit(KILLER_QUEEN_BOMB_LOCATION, x, y - 7, status * SLOT_SIZE, 0, SLOT_SIZE, SLOT_SIZE + 7, 192, 192);
+    }
     
     private static final int
     	DISABLED=0,
@@ -92,7 +102,7 @@ public class BombConfigScreen extends Screen implements NoCancelInputScreen {
         final Component name;
 
         public SwitchSelect(int context, int xoff, int yoff, Component name) {
-            super(xoff, yoff, 26, 26, name);
+            super(xoff, yoff, SLOT_SIZE, SLOT_SIZE, name);
             this.context = context;
             this.xoff = xoff;
             this.yoff = yoff;
@@ -143,7 +153,7 @@ public class BombConfigScreen extends Screen implements NoCancelInputScreen {
         final Component name;
         
         public ToggableIcon(byte context, int xoff, int yoff, Component name) {
-        	super(xoff, yoff, 26, 26, name);
+            super(xoff, yoff, SLOT_SIZE, SLOT_SIZE, name);
             this.context = context;
             this.xoff = xoff;
             this.yoff = yoff;
@@ -207,7 +217,7 @@ public class BombConfigScreen extends Screen implements NoCancelInputScreen {
 		}
 		
 		private void drawSlot(GuiGraphics guiGraphics, int i) {
-		    guiGraphics.blit(KILLER_QUEEN_BOMB_LOCATION, this.getX(), this.getY()-7, i*26, 0, 26, 26+7, 192, 192);
+		    drawSlotFrame(guiGraphics, this.getX(), this.getY(), i);
 		}
 		
 		private void drawIcon(GuiGraphics guiGraphics) {
@@ -273,7 +283,7 @@ public class BombConfigScreen extends Screen implements NoCancelInputScreen {
         RenderSystem.enableBlend();
         int k = this.width / 2 - 62;
         int l = this.height / 2 - 31 - 39 - 10;
-        guiGraphics.blit(KILLER_QUEEN_BOMB_LOCATION, k, l, 0.0f, 88.0f, 125, 37, 192, 192);
+        drawPanel(guiGraphics, k, l);
         guiGraphics.pose().popPose();
         super.render(guiGraphics, i, j, f);
 

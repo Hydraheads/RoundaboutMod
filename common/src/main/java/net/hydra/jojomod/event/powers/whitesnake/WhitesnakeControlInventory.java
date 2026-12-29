@@ -12,6 +12,7 @@ import net.hydra.jojomod.item.CommandDiscItem;
 import net.hydra.jojomod.item.AbstractBodyDiscItem;
 import net.hydra.jojomod.item.StandDiscItem;
 import net.hydra.jojomod.entity.stand.WhitesnakeEntity;
+import net.hydra.jojomod.stand.powers.PowersWhitesnake;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
@@ -39,6 +40,7 @@ public final class WhitesnakeControlInventory {
     }
 
     public static WhitesnakeEntity controlledStand(Player player) {
+        if (PowersWhitesnake.getWhitesnakePowers(player) == null) return null;
         StandEntity stand = ((StandUser) player).roundabout$getStand();
         if (!(stand instanceof WhitesnakeEntity whitesnake)
                 || ((IPlayerEntity) player).roundabout$getControlling() != stand.getId()

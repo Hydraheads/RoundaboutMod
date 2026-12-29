@@ -140,6 +140,7 @@ public class ForgeEvents {
         event.put(ForgeEntities.GOLD_EXPERIENCE_REQUIEM.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.GOLD_EXPERIENCE_BETA.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.GOLD_EXPERIENCE_REQUIEM_DEIMOS.get(), StandEntity.createStandAttributes().build());
+        event.put(ForgeEntities.BALL_BREAKER.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.SILVER_CHARIOT.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.SILVER_CHARIOT_ANUBIS.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.SILVER_CHARIOT_PHARAOH.get(), StandEntity.createStandAttributes().build());
@@ -392,6 +393,11 @@ public class ForgeEvents {
         ModBlocks.DIVER_LIMB = ForgeBlocks.DIVER_LIMB.get();
         ModBlocks.SC_RAPIER_PLATFORM = ForgeBlocks.SC_RAPIER_PLATFORM.get();
         ModBlocks.GE_BUSH = ForgeBlocks.GE_BUSH.get();
+        ModBlocks.CURSED_SAPLING = ForgeBlocks.CURSED_SAPLING.get();
+        ModBlocks.GREEN_BABY_SAPLING = ForgeBlocks.GREEN_BABY_SAPLING.get();
+        ModBlocks.TALL_GREEN_BABY_SAPLING = ForgeBlocks.TALL_GREEN_BABY_SAPLING.get();
+        ModBlocks.SMALL_GREEN_BABY_SAPLING = ForgeBlocks.SMALL_GREEN_BABY_SAPLING.get();
+        ModBlocks.MEDIUM_GREEN_BABY_SAPLING = ForgeBlocks.MEDIUM_GREEN_BABY_SAPLING.get();
         ModBlocks.GE_VINE = ForgeBlocks.GE_VINE.get();
         ModBlocks.OASIS_MUD_BLOCK = ForgeBlocks.OASIS_MUD_BLOCK.get();
         ModBlocks.HALLUCINATORY_ACID = ForgeBlocks.HALLUCINATORY_ACID.get();
@@ -458,6 +464,7 @@ public class ForgeEvents {
         ModBlocks.DIVER_LIMB_BLOCK_ENTITY = ForgeBlocks.DIVER_LIMB_BLOCK_ENTITY.get();
         ModBlocks.SC_RAPIER_PLATFORM_BLOCK_ENTITY = ForgeBlocks.SC_RAPIER_PLATFORM_BLOCK_ENTITY.get();
         ModBlocks.GE_BUSH_BLOCK_ENTITY = ForgeBlocks.GE_BUSH_BLOCK_ENTITY.get();
+        ModBlocks.CURSED_SAPLING_BLOCK_ENTITY = ForgeBlocks.CURSED_SAPLING_BLOCK_ENTITY.get();
         ModBlocks.OASIS_MUD_BLOCK_ENTITY = ForgeBlocks.OASIS_MUD_BLOCK_ENTITY.get();
         ModBlocks.HALLUCINATORY_ACID_BLOCK_ENTITY = ForgeBlocks.HALLUCINATORY_ACID_BLOCK_ENTITY.get();
         ModBlocks.INVISIBLE_BLOCK_ENTITY = ForgeBlocks.INVISIBLE_BLOCK_ENTITY.get();
@@ -535,6 +542,10 @@ public class ForgeEvents {
         ((MaxStandDiscItem)ForgeItems.MAX_STAND_DISC_JJF.get()).baseDisc = ((StandDiscItem)ForgeItems.STAND_DISC_JJF.get());
         ModItems.MAX_STAND_DISC_JJF = ForgeItems.MAX_STAND_DISC_JJF.get();
 
+        ModItems.CURSED_BONE = ForgeItems.CURSED_BONE.get();
+        ModItems.GREEN_BABY = ForgeItems.GREEN_BABY.get();
+        ModItems.STAND_DISC_C_MOON = ForgeItems.STAND_DISC_C_MOON.get();
+        ModItems.MAX_STAND_DISC_C_MOON = ForgeItems.MAX_STAND_DISC_C_MOON.get();
         ModItems.STAND_DISC_WHITESNAKE = ForgeItems.STAND_DISC_WHITESNAKE.get();
         ((MaxStandDiscItem) ForgeItems.MAX_STAND_DISC_WHITESNAKE.get()).baseDisc =
                 (StandDiscItem) ForgeItems.STAND_DISC_WHITESNAKE.get();
@@ -849,6 +860,8 @@ public class ForgeEvents {
         ModItems.PAINTING_BIRTH_OF_VENUS = ForgeItems.PAINTING_BIRTH_OF_VENUS.get();
         ModItems.POCOLOCO_MASK = ForgeItems.POCOLOCO_MASK.get();
         ModItems.POLNAREFF_MASK = ForgeItems.POLNAREFF_MASK.get();
+        ModItems.TONIO_MASK = ForgeItems.TONIO_MASK.get();
+        ModItems.TONIO_MASK = ForgeItems.TONIO_MASK.get();
         ModItems.BLACK_POLNAREFF_MASK = ForgeItems.BLACK_POLNAREFF_MASK.get();
         ModItems.TERRIER_SPAWN_EGG = ForgeItems.TERRIER_SPAWN_EGG.get();
         ModItems.FALCON_SPAWN_EGG = ForgeItems.FALCON_SPAWN_EGG.get();
@@ -1015,11 +1028,16 @@ public class ForgeEvents {
         ModParticles.RAIN_SHARD_1 = ForgeParticles.RAIN_SHARD_1.get();
         ModParticles.RAIN_SHARD_2 = ForgeParticles.RAIN_SHARD_2.get();
         ModParticles.RAIN_SHARD_3 = ForgeParticles.RAIN_SHARD_3.get();
+        ModParticles.SIMPLE_RAINDROP = ForgeParticles.SIMPLE_RAINDROP.get();
 
         FireBlock fire = (FireBlock) Blocks.FIRE;
         ((IFireBlock) fire).roundabout$bootstrap();
 
         ModEffects.BLEED = ForgeEffects.BLEED.get();
+        ModEffects.C_MOON_DAZE = ForgeEffects.C_MOON_DAZE.get();
+        ModEffects.C_MOON_REPULSION = ForgeEffects.C_MOON_REPULSION.get();
+        ModEffects.C_MOON_DISTORTION = ForgeEffects.C_MOON_DISTORTION.get();
+
         ModEffects.STITCHED = ForgeEffects.STITCHED.get();
         ModEffects.HEX = ForgeEffects.HEX.get();
         ModEffects.BANISH = ForgeEffects.BANISH.get();
@@ -1065,6 +1083,10 @@ public class ForgeEvents {
         ModEntities.THE_WORLD_ULTIMATE = ForgeEntities.THE_WORLD_ULTIMATE.get();
         ModEntities.KING_CRIMSON = ForgeEntities.KING_CRIMSON.get();
         ModEntities.WHITESNAKE = ForgeEntities.WHITESNAKE.get();
+        ModEntities.C_MOON = ForgeEntities.C_MOON.get();
+        ModEntities.C_MOON_INVERTED_BLOCK = ForgeEntities.C_MOON_INVERTED_BLOCK.get();
+        ModEntities.C_MOON_GRAVITY_GLYPH = ForgeEntities.C_MOON_GRAVITY_GLYPH.get();
+
         ModEntities.HALLUCINATORY_ACID_PROJECTILE = ForgeEntities.HALLUCINATORY_ACID_PROJECTILE.get();
         ModEntities.D4C = ForgeEntities.D4C.get();
         ModEntities.D4C_OLD = ForgeEntities.D4C_OLD.get();

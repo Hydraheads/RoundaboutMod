@@ -267,7 +267,7 @@ public class PowersOasis extends NewDashPreset {
             setPlayerPos2(PlayerPosIndex.NONE);
         }
 
-        return tryPower(move, forced);
+        return super.tryPower(move, forced);
     }
 
 
