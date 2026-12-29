@@ -11,6 +11,7 @@ import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.client.gui.GamblingTableScreen;
 import net.hydra.jojomod.client.gui.LyinEyesInventoryScreen;
 import net.hydra.jojomod.client.gui.SpinSteelBallMakerScreen;
+import net.hydra.jojomod.dynamic_dimensions.impl.DynamicDimensionsS2CPacketReceivers;
 import net.hydra.jojomod.item.FancyLighterItem;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.item.StrayCatItem;
@@ -116,6 +117,7 @@ public class RoundaboutFabricClient implements ClientModInitializer {
         BuiltinItemRendererRegistry.INSTANCE.register(ModBlocks.COFFIN_BLOCK, DynamicItemRendering.INSTANCE);
 
         ClientClass.init();
+        DynamicDimensionsS2CPacketReceivers.registerReceivers();
     }
 
     private static void registerWhitesnakeClient() {
