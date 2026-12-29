@@ -1604,6 +1604,11 @@ RangedAttackMob, CrossbowAttackMob, ShootingEntity{
             getNavigation().stop();
         }
     }
+
+    @Override
+    public boolean isPersistenceRequired() {
+        return true;
+    }
     public void tickMiningZoneLimit() {
         if (altStartBlockPos == null
                 || altEndBlockPos == null) {
