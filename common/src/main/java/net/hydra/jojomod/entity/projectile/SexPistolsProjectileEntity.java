@@ -12,13 +12,20 @@ import net.minecraft.world.phys.EntityHitResult;
 
 import java.util.UUID;
 
-public class SexPistolsItemGrabEntity extends AbstractHurtingProjectile {
+public class SexPistolsProjectileEntity extends AbstractHurtingProjectile {
     public LivingEntity standUser;
     public UUID standUserUUID;
 
-    public SexPistolsItemGrabEntity(EntityType<? extends SoftAndWetBubbleEntity> $$0, Level $$1) {
+    public SexPistolsProjectileEntity(EntityType<? extends SexPistolsProjectileEntity> $$0, Level $$1) {
         super($$0, $$1);
     }
+
+    protected SexPistolsProjectileEntity(EntityType<? extends SexPistolsProjectileEntity> $$0, double $$1, double $$2, double $$3, Level $$4) {
+        this($$0, $$4);
+        this.setPos($$1, $$2, $$3);
+    }
+
+
 
 
     @Override
@@ -26,7 +33,7 @@ public class SexPistolsItemGrabEntity extends AbstractHurtingProjectile {
         super.defineSynchedData();
         this.entityData.define(USER_ID, -1);
     }
-    private static final EntityDataAccessor<Integer> USER_ID = SynchedEntityData.defineId(SexPistolsItemGrabEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> USER_ID = SynchedEntityData.defineId(SexPistolsProjectileEntity.class, EntityDataSerializers.INT);
     public int getUserID() {
         return this.getEntityData().get(USER_ID);
     }
@@ -46,9 +53,4 @@ public class SexPistolsItemGrabEntity extends AbstractHurtingProjectile {
             standUserUUID = User.getUUID();
         }
     }
-    @Override
-    protected void onHitEntity(EntityHitResult $$0) {
-        tryItemGrab();
-    }
-    public void tryItemGrab(){}
 }
