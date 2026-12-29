@@ -450,20 +450,21 @@ public class FirstPersonArmsModel<T extends Entity> extends PsuedoHierarchicalMo
                         poseStack.popPose();
 
                     } else if (oasisAmt > 0) {
+                        if (!(user.roundabout$getStandPowers() instanceof PowersOasis OS && OS.getPlayerPos2() == PlayerPosIndex.OASIS_KICK)) {
+                            poseStack.pushPose();
 
-                        poseStack.pushPose();
+                            this.transform.translateAndRotate(poseStack);
+                            this.rform.translateAndRotate(poseStack);
+                            this.right_arm.translateAndRotate(poseStack);
 
-                        this.transform.translateAndRotate(poseStack);
-                        this.rform.translateAndRotate(poseStack);
-                        this.right_arm.translateAndRotate(poseStack);
+                            byte skin = ((StandUser) player).roundabout$getStandSkin();
+                            String path = PowersOasis.getSkinString(skin);
 
-                        byte skin = ((StandUser) player).roundabout$getStandSkin();
-                        String path = PowersOasis.getSkinString(skin);
-
-                        ModStrayModels.OasisRightArm.render(
-                                context, partialTicks, poseStack, bufferSource, light,
-                                r, g, b, oasisAmt, path);
-                        poseStack.popPose();
+                            ModStrayModels.OasisRightArm.render(
+                                    context, partialTicks, poseStack, bufferSource, light,
+                                    r, g, b, oasisAmt, path);
+                            poseStack.popPose();
+                        }
 
                     } else if (bt == LocacacaCurseIndex.RIGHT_HAND) {
                         poseStack.pushPose();
@@ -582,20 +583,21 @@ public class FirstPersonArmsModel<T extends Entity> extends PsuedoHierarchicalMo
                         poseStack.popPose();
 
                     } else if (oasisAmt > 0) {
+                        if (!(user.roundabout$getStandPowers() instanceof PowersOasis OS && OS.getPlayerPos2() == PlayerPosIndex.OASIS_KICK)) {
+                            poseStack.pushPose();
 
-                        poseStack.pushPose();
+                            this.transform.translateAndRotate(poseStack);
+                            this.lform.translateAndRotate(poseStack);
+                            this.left_arm.translateAndRotate(poseStack);
 
-                        this.transform.translateAndRotate(poseStack);
-                        this.lform.translateAndRotate(poseStack);
-                        this.left_arm.translateAndRotate(poseStack);
+                            byte skin = ((StandUser) player).roundabout$getStandSkin();
+                            String path = PowersOasis.getSkinString(skin);
 
-                        byte skin = ((StandUser) player).roundabout$getStandSkin();
-                        String path = PowersOasis.getSkinString(skin);
-
-                        ModStrayModels.OasisLeftArm.render(
-                                context, partialTicks, poseStack, bufferSource, light,
-                                r, g, b, oasisAmt, path);
-                        poseStack.popPose();
+                            ModStrayModels.OasisLeftArm.render(
+                                    context, partialTicks, poseStack, bufferSource, light,
+                                    r, g, b, oasisAmt, path);
+                            poseStack.popPose();
+                        }
 
                     } else if (bt == LocacacaCurseIndex.LEFT_HAND) {
                         poseStack.pushPose();

@@ -33,6 +33,7 @@ public class ErrorFixUtil {
                 || $$1.contains("divination_table")
                 || $$1.contains("superfly_block")
                 || $$1.contains("ge_bush")
+                || $$1.contains("cursed_sapling")
                 || $$1.contains("wood_bridge")){
             cir.setReturnValue(null);
         }
