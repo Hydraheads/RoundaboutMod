@@ -2787,7 +2787,7 @@
   "ability.roundabout.tusk_drill": "Drill Nails",
   "ability.roundabout.tusk_drill.desc": "Your nails now spin along an axis, allowing you to drill opponents with left click, and mine akin to pickaxes and shovels if you hold sneak.",
   "ability.roundabout.tusk_target": "Target",
-  "ability.roundabout.tusk_target.desc": "Direct your holes to attack specific mobs, [NYI, work on blocks?].",
+  "ability.roundabout.tusk_target.desc": "Direct your holes to attack specific mobs or blocks.",
   "ability.roundabout.tusk_brush": "Brush",
   "ability.roundabout.tusk_brush.desc": "Use your drill nails to brush away at blocks.",
   "ability.roundabout.tusk_ball_bridge": "Ball Bridge",
