@@ -2489,9 +2489,9 @@ public class PowersD4C extends NewPunchingStand {
 
         if (isInSelectionMode){
             if (isInBlockMode) {
-                setSkillIcon(context, x, y, 2, StandIcons.D4C_BLOCK_SELECTION_EXIT, PowerIndex.NO_CD);
-            }else {
                 setSkillIcon(context, x, y, 2, StandIcons.D4C_BLOCK_SELECTION, PowerIndex.NO_CD);
+            }else {
+                setSkillIcon(context, x, y, 2, StandIcons.D4C_BLOCK_SELECTION_EXIT, PowerIndex.NO_CD);
             }
         } else if (PowerTypes.isInD4CWorld(self)) {
             setSkillIcon(context, x, y, 2, StandIcons.D4C_PARALLEL_GRAB_2, PowerIndex.SKILL_EXTRA_2, 0);
