@@ -63,6 +63,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
@@ -1981,12 +1982,14 @@ public class SpinGeneralPowers extends GeneralPowers {
             activeTechBallUUID = null;
         }
 
-        ItemStack ballStack = takeSteelBallFromInventory();
+        TakenSteelBall taken = takeSteelBallFromInventory();
+        ItemStack ballStack = taken.stack();
         if (!ballStack.isEmpty()) {
             SteelBallEntity steelBall = ballStack.getItem() instanceof WreckingBallItem
                     ? new WreckingBallEntity(this.self.level(), this.self, ballStack)
                     : new SteelBallEntity(this.self.level(), this.self, ballStack);
             steelBall.setTechnicianMode(true);
+            steelBall.setReturnSlot(taken.slot());
             steelBall.isThrown = true;
             steelBall.shootFromRotation(this.self, this.self.getXRot(), this.self.getYRot(), 0.0F, 1.35F, 0.25F);
 
@@ -2003,18 +2006,42 @@ public class SpinGeneralPowers extends GeneralPowers {
         return false;
     }
 
-    private ItemStack takeSteelBallFromInventory() {
-        if (this.getSelf() instanceof Player player) {
-            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-                ItemStack invStack = player.getInventory().getItem(i);
-                if (invStack.is(ModItems.STEEL_BALL) || invStack.is(ModItems.WRECKING_BALL)) {
-                    ItemStack single = invStack.copyWithCount(1);
-                    invStack.shrink(1);
-                    return single;
+    private TakenSteelBall takeSteelBallFromInventory() {
+        if (!(this.self instanceof Player player)) {
+            return TakenSteelBall.EMPTY;
+        }
+
+        Inventory inv = player.getInventory();
+        int foundSlot = -1;
+
+        if (inv.getItem(inv.selected).getItem() instanceof SteelBallItem) {
+            foundSlot = inv.selected;
+        } else if (inv.getItem(40).getItem() instanceof SteelBallItem) {
+            foundSlot = 40;
+        } else {
+            for (int i = 0; i < inv.items.size(); i++) {
+                if (inv.items.get(i).getItem() instanceof SteelBallItem) {
+                    foundSlot = i;
+                    break;
                 }
             }
         }
-        return ItemStack.EMPTY;
+
+        if (foundSlot == -1) {
+            return TakenSteelBall.EMPTY;
+        }
+
+        ItemStack slotStack = inv.getItem(foundSlot);
+        ItemStack taken = slotStack.copyWithCount(1);
+        if (!player.getAbilities().instabuild) {
+            slotStack.shrink(1);
+            inv.setChanged();
+        }
+        return new TakenSteelBall(taken, foundSlot);
+    }
+
+    private record TakenSteelBall(ItemStack stack, int slot) {
+        static final TakenSteelBall EMPTY = new TakenSteelBall(ItemStack.EMPTY, -1);
     }
 
     // checks inventory for a steel ball
