@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "roundabout:block/medium_green_baby_sapling"
+  }
+}

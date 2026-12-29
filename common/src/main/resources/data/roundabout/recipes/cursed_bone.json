@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:bone"
+    },
+    {
+      "item": "minecraft:totem_of_undying"
+    },
+    [
+      {
+        "item": "roundabout:the_world_disc"
+      },
+      {
+        "item": "roundabout:max_the_world_disc"
+      }
+    ]
+  ],
+  "result": {
+    "item": "roundabout:cursed_bone"
+  }
+}

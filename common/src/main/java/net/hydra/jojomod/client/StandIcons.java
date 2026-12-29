@@ -6,6 +6,42 @@ import net.minecraft.client.resources.model.Material;
 import net.minecraft.resources.ResourceLocation;
 
 public class StandIcons {
+    private static ResourceLocation cMoonIcon(String path) {
+        return Roundabout.location("textures/gui/icons/cmoon/" + path + ".png");
+    }
+
+    public static final ResourceLocation C_MOON_PUNCH = cMoonIcon("punch");
+    public static final ResourceLocation C_MOON_GUARD = cMoonIcon("guard");
+    public static final ResourceLocation C_MOON_BARRAGE = cMoonIcon("barrage");
+    public static final ResourceLocation C_MOON_FORWARD_BARRAGE = cMoonIcon("forward_barrage");
+    public static final ResourceLocation C_MOON_INVERSION_STRIKE = cMoonIcon("inversion_strike");
+    public static final ResourceLocation C_MOON_GRAVITY_LAUNCH = cMoonIcon("gravity_launch");
+    public static final ResourceLocation C_MOON_FLOAT_LEAP = cMoonIcon("float_leap");
+    public static final ResourceLocation C_MOON_GRAVITY_FLIP = cMoonIcon("gravity_flip");
+    public static final ResourceLocation C_MOON_TERRAIN_INVERSION = cMoonIcon("terrain_inversion");
+    public static final ResourceLocation C_MOON_TERRAIN_TRAP = cMoonIcon("terrain_trap");
+    public static final ResourceLocation C_MOON_INVERSION_DODGE = cMoonIcon("inversion_dodge");
+    public static final ResourceLocation C_MOON_HEAVEN_TIME = cMoonIcon("heaven_time");
+    public static final ResourceLocation C_MOON_GRAVITY_FIELD = cMoonIcon("gravity_field");
+    public static final ResourceLocation C_MOON_VEHICLE_FLIGHT = cMoonIcon("vehicle_flight");
+    public static final ResourceLocation C_MOON_GRAVITY_SIGHT = cMoonIcon("gravity_sight");
+    public static final ResourceLocation C_MOON_CONTROL = cMoonIcon("control");
+    public static final ResourceLocation C_MOON_AUTO_MODE = cMoonIcon("auto_mode");
+    public static final ResourceLocation C_MOON_CONTROL_EXIT = cMoonIcon("control_exit");
+    public static final ResourceLocation C_MOON_AUTO_MOVE = cMoonIcon("auto_move");
+    public static final ResourceLocation C_MOON_AUTO_ATTACK = cMoonIcon("auto_attack");
+    public static final ResourceLocation C_MOON_FOLLOW_ON = cMoonIcon("follow_on");
+    public static final ResourceLocation C_MOON_FOLLOW_OFF = cMoonIcon("follow_off");
+    public static final ResourceLocation C_MOON_AUTOATTACK_ON = cMoonIcon("autoattack_on");
+    public static final ResourceLocation C_MOON_AUTOATTACK_OFF = cMoonIcon("autoattack_off");
+    public static final ResourceLocation C_MOON_GRAVITY_ICONS = cMoonIcon("gravity_icons");
+    public static final ResourceLocation C_MOON_FIELD_ICONS = cMoonIcon("field_icons");
+    public static final ResourceLocation C_MOON_PILOT_ICONS = cMoonIcon("pilot_icons");
+    public static final ResourceLocation C_MOON_CHARGE_BACKGROUND = cMoonIcon("charge_background");
+    public static final ResourceLocation C_MOON_CHARGE_FILL = cMoonIcon("charge_fill");
+    public static final ResourceLocation C_MOON_CHARGE_CENTER_EMPTY = cMoonIcon("charge_center_empty");
+    public static final ResourceLocation C_MOON_CHARGE_CENTER_FULL = cMoonIcon("charge_center_full");
+
     private static ResourceLocation whitesnakeIcon(String path) {
         return new ResourceLocation(Roundabout.MOD_ID, "textures/gui/icons/whitesnake/" + path + ".png");
     }
@@ -119,6 +155,10 @@ public class StandIcons {
             "textures/gui/move_square5.png");
     public static final ResourceLocation SQUARE_REQUIEM = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/move_square_requiem.png");
+    public static final ResourceLocation SQUARE_HEAVEN_EVOLUTION =
+            Roundabout.location("textures/gui/move_square_heaven_evolution.png");
+    public static final ResourceLocation SQUARE_HEAVEN_ASCENT =
+            Roundabout.location("textures/gui/move_square_heaven_ascent.png");
     public static final ResourceLocation COOLDOWN_ICON = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/move_cooldown.png");
     public static final ResourceLocation FROZEN_COOLDOWN_ICON = new ResourceLocation(Roundabout.MOD_ID,

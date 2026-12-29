@@ -1,5 +1,8 @@
 package net.hydra.jojomod.registry;
 
+import net.hydra.jojomod.entity.cmoon.GravityGlyph;
+import net.hydra.jojomod.entity.cmoon.InvertedBlock;
+import net.hydra.jojomod.entity.cmoon.CMoonEntity;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -38,6 +41,22 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 public class FabricEntities {
+    public static final EntityType<CMoonEntity> C_MOON = Registry.register(
+            BuiltInRegistries.ENTITY_TYPE, Roundabout.location("c_moon"),
+            EntityType.Builder.of(CMoonEntity::new, MobCategory.MISC).sized(.75f, 2.05f).clientTrackingRange(14).updateInterval(1)
+                    .build(Roundabout.MOD_ID + ":c_moon"));
+
+    public static final EntityType<InvertedBlock> C_MOON_INVERTED_BLOCK = Registry.register(
+            BuiltInRegistries.ENTITY_TYPE, Roundabout.location("inverted_block"),
+            EntityType.Builder.<InvertedBlock>of(InvertedBlock::new, MobCategory.MISC).sized(.96f, .96f).clientTrackingRange(12).updateInterval(1)
+                    .build(Roundabout.MOD_ID + ":inverted_block"));
+
+    public static final EntityType<GravityGlyph> C_MOON_GRAVITY_GLYPH = Registry.register(
+            BuiltInRegistries.ENTITY_TYPE, Roundabout.location("gravity_glyph"),
+            EntityType.Builder.<GravityGlyph>of(GravityGlyph::new, MobCategory.MISC).sized(.1f, .1f).clientTrackingRange(16).updateInterval(1).noSave().noSummon()
+                    .build(Roundabout.MOD_ID + ":gravity_glyph"));
+
+
 
         public static final EntityType<TerrierEntity> TERRIER_DOG =
                 Registry.register(
@@ -1766,6 +1785,10 @@ public class FabricEntities {
                 ModEntities.THE_WORLD = THE_WORLD;
                 ModEntities.KING_CRIMSON = KING_CRIMSON;
                 ModEntities.WHITESNAKE = WHITESNAKE;
+                ModEntities.C_MOON = C_MOON;
+                ModEntities.C_MOON_INVERTED_BLOCK = C_MOON_INVERTED_BLOCK;
+                ModEntities.C_MOON_GRAVITY_GLYPH = C_MOON_GRAVITY_GLYPH;
+
                 ModEntities.HALLUCINATORY_ACID_PROJECTILE = HALLUCINATORY_ACID_PROJECTILE;
                 ModEntities.D4C = D4C;
                 ModEntities.D4C_OLD = D4C_OLD;
@@ -2079,6 +2102,7 @@ public class FabricEntities {
                 FabricDefaultAttributeRegistry.register(THE_WORLD, StandEntity.createStandAttributes());
         FabricDefaultAttributeRegistry.register(KING_CRIMSON, StandEntity.createStandAttributes());
         FabricDefaultAttributeRegistry.register(WHITESNAKE, StandEntity.createStandAttributes());
+        FabricDefaultAttributeRegistry.register(C_MOON, StandEntity.createStandAttributes());
         FabricDefaultAttributeRegistry.register(D4C, StandEntity.createStandAttributes());
         FabricDefaultAttributeRegistry.register(D4C_OLD, StandEntity.createStandAttributes());
         FabricDefaultAttributeRegistry.register(D4C_OLDER, StandEntity.createStandAttributes());

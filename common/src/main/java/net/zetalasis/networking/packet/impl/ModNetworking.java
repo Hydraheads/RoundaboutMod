@@ -15,7 +15,9 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ServerboundCustomPayloadPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.zetalasis.networking.packet.impl.packet.MessageC2S;
 import net.zetalasis.networking.packet.impl.packet.MessageS2C;
@@ -125,11 +127,18 @@ public class ModNetworking {
             if (con == null)
                 return;
 
-            con.send(new ClientboundCustomPayloadPacket(
-                    buildFromClassName(packetType.getClass()),
-                    createBufferFromVArgs(args)
-            ));
+            con.send(buildClientPacket(packetType, args));
         }
+    }
+
+    public static void sendToTracking(AbstractBaseS2CPacket packetType, Entity entity, Object... args) {
+        if (entity.level() instanceof ServerLevel level) {
+            level.getChunkSource().broadcastAndSend(entity, buildClientPacket(packetType, args));
+        }
+    }
+
+    private static ClientboundCustomPayloadPacket buildClientPacket(AbstractBaseS2CPacket packetType, Object[] args) {
+        return new ClientboundCustomPayloadPacket(buildFromClassName(packetType.getClass()), createBufferFromVArgs(args));
     }
 
     public static void encodeValue(FriendlyByteBuf buf, Object value) {

@@ -37,6 +37,19 @@ public class FabricBlocks {
         }
     }
 
+    public static final Block CURSED_SAPLING = registerBlockItemless("cursed_sapling", new CursedSaplingBlock());
+    public static final Block GREEN_BABY_SAPLING = registerBlock("green_baby_sapling", new GreenBabySaplingBlock());
+    public static final Block SMALL_GREEN_BABY_SAPLING = registerBlock("small_green_baby_sapling", new GreenBabySaplingBlock());
+    public static final Block MEDIUM_GREEN_BABY_SAPLING = registerBlock("medium_green_baby_sapling", new GreenBabySaplingBlock());
+    public static final Block TALL_GREEN_BABY_SAPLING = registerBlockItemless("tall_green_baby_sapling", GreenBabySaplingBlock.tall());
+    public static final Block POTTED_SMALL_GREEN_BABY_SAPLING = registerBlockItemless("potted_small_green_baby_sapling",
+            new FlowerPotBlock(SMALL_GREEN_BABY_SAPLING, BlockBehaviour.Properties.copy(Blocks.FLOWER_POT)));
+    public static final Block POTTED_MEDIUM_GREEN_BABY_SAPLING = registerBlockItemless("potted_medium_green_baby_sapling",
+            new FlowerPotBlock(MEDIUM_GREEN_BABY_SAPLING, BlockBehaviour.Properties.copy(Blocks.FLOWER_POT)));
+    public static final Block POTTED_GREEN_BABY_SAPLING = registerBlockItemless("potted_green_baby_sapling",
+            new FlowerPotBlock(GREEN_BABY_SAPLING, BlockBehaviour.Properties.copy(Blocks.FLOWER_POT)));
+    public static final BlockEntityType<CursedSaplingBlockEntity> CURSED_SAPLING_BLOCK_ENTITY =
+            registerBE("cursed_sapling", BlockEntityType.Builder.of(CursedSaplingBlockEntity::new, CURSED_SAPLING));
     public static final Block ANCIENT_METEOR = registerBlock("ancient_meteor", ModBlocks.ANCIENT_METEOR_PROPERTIES
     );
     public static final Block IMPACT_MOUND = registerBlock("impact_mound", ModBlocks.IMPACT_MOUND_PROPERTIES
@@ -574,6 +587,12 @@ public class FabricBlocks {
         ModBlocks.DIVER_LIMB = DIVER_LIMB;
         ModBlocks.SC_RAPIER_PLATFORM = SC_RAPIER_PLATFORM;
         ModBlocks.GE_BUSH = GE_BUSH;
+        ModBlocks.CURSED_SAPLING = CURSED_SAPLING;
+        ModBlocks.GREEN_BABY_SAPLING = GREEN_BABY_SAPLING;
+        ModBlocks.TALL_GREEN_BABY_SAPLING = TALL_GREEN_BABY_SAPLING;
+        ModBlocks.SMALL_GREEN_BABY_SAPLING = SMALL_GREEN_BABY_SAPLING;
+        ModBlocks.MEDIUM_GREEN_BABY_SAPLING = MEDIUM_GREEN_BABY_SAPLING;
+        ModBlocks.CURSED_SAPLING_BLOCK_ENTITY = CURSED_SAPLING_BLOCK_ENTITY;
         ModBlocks.GE_VINE = GE_VINE;
         ModBlocks.FLESH_BLOCK = FLESH_BLOCK;
         ModBlocks.CULTIVATION_POT = CULTIVATION_POT;

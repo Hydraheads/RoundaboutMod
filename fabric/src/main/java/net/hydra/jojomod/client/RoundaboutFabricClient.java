@@ -17,6 +17,7 @@ import net.hydra.jojomod.item.StrayCatItem;
 import net.hydra.jojomod.item.WreckingBallItem;
 import net.hydra.jojomod.particles.FabricParticlesClient;
 import net.hydra.jojomod.registry.FabricEntityClient;
+import net.hydra.jojomod.registry.FabricBlocks;
 import net.hydra.jojomod.registry.FabricItems;
 import net.hydra.jojomod.registry.FabricKeyInputs;
 import net.hydra.jojomod.registry.FabricMenus;
@@ -34,6 +35,7 @@ public class RoundaboutFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         MainUtil.setClient();
+        new net.hydra.jojomod.client.cmoon.CMoonFabricClient().onInitializeClient();
         FabricKeyInputs.register();
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), ModBlocks.GASOLINE_SPLATTER,
                 ModBlocks.BARBED_WIRE, ModBlocks.WIRE_TRAP, ModBlocks.BARBED_WIRE_BUNDLE,
@@ -90,7 +92,13 @@ public class RoundaboutFabricClient implements ClientModInitializer {
                 ModBlocks.COLD_AIR,ModBlocks.D4C_PORTAL, ModBlocks.FREEZING_AIR, ModBlocks.STICKY_ICE,
                 ModBlocks.WHITE_ALBUM_ICE_SLAB, ModBlocks.HALLUCINATORY_ACID,ModBlocks.OZON_BABY,
                 ModBlocks.HALLUCINATORY_ACID_WALL);
-        BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), ModBlocks.WALL_LANTERN);
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.translucent(), ModBlocks.CURSED_SAPLING);
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), ModBlocks.WALL_LANTERN, ModBlocks.GREEN_BABY_SAPLING,
+                ModBlocks.SMALL_GREEN_BABY_SAPLING, ModBlocks.MEDIUM_GREEN_BABY_SAPLING,
+                FabricBlocks.TALL_GREEN_BABY_SAPLING,
+                FabricBlocks.POTTED_SMALL_GREEN_BABY_SAPLING,
+                FabricBlocks.POTTED_MEDIUM_GREEN_BABY_SAPLING,
+                FabricBlocks.POTTED_GREEN_BABY_SAPLING);
         FabricParticlesClient.registerClientParticles();
         FabricEntityClient.register();
         net.hydra.jojomod.networking.FabricJJFClientPackets.register();

@@ -92,6 +92,7 @@ public class RoundaboutFabric implements ModInitializer {
             ));
         });
         Roundabout.init(false);
+        new net.hydra.jojomod.registry.cmoon.CMoonFabric().onInitialize();
         ModSounds.registerSoundEvents();
         ConfigManager.loadBlacklists2();
         ConfigManager.loadFoodClear();
