@@ -227,6 +227,8 @@ public class SilverChariotAnubisSwordModel extends PsuedoHierarchicalModel {
         poseStack.rotateAround(new Quaternionf().fromAxisAngleDeg(0,0,1,getRotateZ()),0,0,0); // around Y axis
         poseStack.scale(1F, 1F, 1F);
 
+        boolean isRightHanded = entity.getMainArm() == HumanoidArm.RIGHT;
+
         // if (user.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.isUsingStand(entity) && (PowerTypes.hasHandsActive(entity) || PSC.getArmSummonActive())) {
         // skin = MainUtil.getWornStandSkinSafe(user, PowersSilverChariot.class);
         skin = user.roundabout$getStandSkin();
@@ -236,6 +238,12 @@ public class SilverChariotAnubisSwordModel extends PsuedoHierarchicalModel {
         if (animDefi != null) {
             user.roundabout$getWornStandAnimation().startIfStopped(entity.tickCount);
             this.animate(user.roundabout$getWornStandAnimation(), animDefi, partialTicks, 1F);
+        }
+
+        if (isRightHanded) {
+
+        } else {
+
         }
 
         /*

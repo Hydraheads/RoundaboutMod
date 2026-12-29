@@ -11,6 +11,7 @@
     "ContainerOpenersPilotMixin",
     "ContainerPilotMixin",
     "EntityAndData",
+    "FixMoveTowardsTargetGoal",
     "PlayerEntity",
     "PlayerEntityServer",
     "SpinUserEntity",

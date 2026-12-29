@@ -1382,6 +1382,13 @@ public class StandPowers extends AbilityScapeBasis {
         return false;
     }
 
+    /** If your stand is activility rendering on the user, when true it starts increasing the
+     * roundabout$currentStandVanishTicks, used by worn stand
+     * this exist purely just for stands like RATT which can alternate between worn and entity*/
+    public boolean isActivilyRenderingOnUser() { return true; }
+    /** also for stands like ratt, where fading away wouldnt make sense*/
+    public boolean fadeAway() {return true;}
+
     /**Not meant to be overidden necessarily. use the above functions to make a different stand appear*/
     public StandEntity getStandForHUD(){
         if (returnFakeStandForHud())

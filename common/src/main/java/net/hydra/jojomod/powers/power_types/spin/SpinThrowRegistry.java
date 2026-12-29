@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.SlimeBlock;
 import net.minecraft.world.level.block.SoulSandBlock;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -77,23 +78,37 @@ public class SpinThrowRegistry {
             public void onHitEntity(SpinThrownItemEntity projectile, EntityHitResult result) {
                 if (result.getEntity() instanceof LivingEntity target) {
                     target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+                    placeGoo(projectile, target.getOnPos());
                 }
+
             }
 
-            @SuppressWarnings("deprecation")
+
             @Override
             public void onHitBlock(SpinThrownItemEntity projectile, BlockHitResult result) {
                 if (!projectile.level().isClientSide) {
                     BlockPos blockpos = result.getBlockPos().relative(result.getDirection());
-                    for (BlockPos pos : BlockPos.betweenClosed(blockpos.offset(1, 0, 1), blockpos.offset(-1, 0, -1))) {
-                        if (projectile.level().isEmptyBlock(pos) && ClaimsCheck.canPlaceBlock(projectile.getOwner(), pos)
-                                && ModBlocks.SLIME_PUDDLE_BLOCK.canSurvive(ModBlocks.SLIME_PUDDLE_BLOCK.defaultBlockState(), projectile.level(), pos)
-                        ) {
-                            projectile.level().setBlockAndUpdate(pos, SlimeBallPuddleBlock.getState(projectile.level(), pos));
-                        }
-                    }
+                    placeGoo(projectile, blockpos);
                 }
 
+            }
+            @SuppressWarnings("deprecation")
+            private void placeGoo(SpinThrownItemEntity projectile, BlockPos blockpos) {
+                Vec3 center = blockpos.getCenter();
+                double range = 1.6;
+                for (BlockPos pos : BlockPos.betweenClosed(blockpos.offset(1, 0, 1), blockpos.offset(-1, 0, -1))) {
+                    double dist2 = center.distanceToSqr(pos.getCenter());
+
+                    if (dist2 > (range -(0.25f * projectile.level().getRandom().nextFloat()))) {
+                        continue;
+                    }
+
+                    if (projectile.level().isEmptyBlock(pos) && ClaimsCheck.canPlaceBlock(projectile.getOwner(), pos)
+                            && ModBlocks.SLIME_PUDDLE_BLOCK.canSurvive(ModBlocks.SLIME_PUDDLE_BLOCK.defaultBlockState(), projectile.level(), pos)
+                    ) {
+                        projectile.level().setBlockAndUpdate(pos, SlimeBallPuddleBlock.getState(projectile.level(), pos));
+                    }
+                }
             }
         });
     }

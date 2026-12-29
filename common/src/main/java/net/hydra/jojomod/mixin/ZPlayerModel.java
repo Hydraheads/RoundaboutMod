@@ -602,6 +602,11 @@ public abstract class ZPlayerModel<T extends LivingEntity> extends HumanoidModel
                         this.leftArm.yRot = -0.4F;
                         this.leftArm.xRot = -0F + curve;
                     } else if (((IPlayerEntity) $$0).roundabout$GetPos2() == PlayerPosIndex.OASIS_KICK) {
+                        float curve = ((float) (-Math.PI / 2) + this.head.xRot) / 3;
+                        this.rightArm.yRot = -0.4F;
+                        this.rightArm.xRot = -0F + curve;
+                        this.leftArm.yRot = 0.4F;
+                        this.leftArm.xRot = -0F + curve;
                         this.rightLeg.yRot = -0.1F + this.head.yRot;
                         this.rightLeg.xRot = (float) (-Math.PI / 2) + this.head.xRot;
 
