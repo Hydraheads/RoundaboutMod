@@ -1015,6 +1015,8 @@ public class ForgeItems {
             "pucci_mask", () -> new MaskItem(new Item.Properties().stacksTo(1), new PucciVisage(null))));
     public static final RegistryObject<Item> PUCCI_MANGA_MASK = addToWIPTab(ITEMS.register(
             "pucci_manga_mask", () -> new MaskItem(new Item.Properties().stacksTo(1), new PucciMangaVisage(null))));
+    public static final RegistryObject<Item> TONIO_MASK = addToWIPTab(ITEMS.register(
+            "tonio_mask", () -> new MaskItem(new Item.Properties().stacksTo(1), new TonioVisage(null))));
 
 
     public static final RegistryObject<Item> STAND_DISC_DIVER_DOWN = addToDiscTab(ITEMS.register("diver_down_disc",
@@ -1145,6 +1147,8 @@ public class ForgeItems {
             () -> new MaskItem(new Item.Properties().stacksTo(1), new KakyoinVisage(null))));
     public static final RegistryObject<Item> POLNAREFF_MASK = addToVisageTab(ITEMS.register("polnareff_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new PolnareffVisage(null))));
+//    public static final RegistryObject<Item> TONIO_MASK = addToVisageTab(ITEMS.register("tonio_mask",
+//            () -> new MaskItem(new Item.Properties().stacksTo(1), new TonioVisage(null))));
     public static final RegistryObject<Item> KHAN_MASK = addToVisageTab(ITEMS.register("khan_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new KhanVisage(null))));
     public static final RegistryObject<Item> BLACK_POLNAREFF_MASK = addToVisageTab(ITEMS.register("black_polnareff_mask",

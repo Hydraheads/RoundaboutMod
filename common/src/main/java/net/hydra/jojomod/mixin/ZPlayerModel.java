@@ -193,7 +193,7 @@ public abstract class ZPlayerModel<T extends LivingEntity> extends HumanoidModel
                     this.rightLeg.copyFrom(one);
                     this.rightPants.copyFrom(one);
                     ps.pushPose();
-                    ps.translate(0.05,0,-0.1);
+                    ps.translate(0.05,-0.4,-0.1);
 
                     ps.mulPose(Axis.XP.rotationDegrees(90-(36*amt)-(ClientUtil.getFrameTime()*36)));
 
@@ -207,6 +207,19 @@ public abstract class ZPlayerModel<T extends LivingEntity> extends HumanoidModel
                         tl = RenderType.entityTranslucent(ClientUtil.getChangedLegTexture($$0));
                     }
                     rightPants.render(ps, mb.getBuffer(tl), packedLight, OverlayTexture.NO_OVERLAY);
+
+                    ps.pushPose();
+                    float oasisAmt = PowersOasis.getOasisAmt($$0, 0);
+                    this.rightLeg.translateAndRotate(ps);
+                    this.rightPants.translateAndRotate(ps);
+
+                    byte skin = ((StandUser) $$0).roundabout$getStandSkin();
+                    String path = PowersOasis.getSkinString(skin);
+
+                    ModStrayModels.OasisRightLeg.render(
+                            $$0, 0, ps, mb, packedLight,
+                            1, 1, 1, oasisAmt, path);
+                    ps.popPose();
 
 
                     byte bt = ((StandUser) $$0).roundabout$getLocacacaCurse();
@@ -606,11 +619,6 @@ public abstract class ZPlayerModel<T extends LivingEntity> extends HumanoidModel
                         this.leftArm.yRot = -0.4F;
                         this.leftArm.xRot = -0F + curve;
                     } else if (((IPlayerEntity) $$0).roundabout$GetPos2() == PlayerPosIndex.OASIS_KICK) {
-                        float curve = ((float) (-Math.PI / 2) + this.head.xRot) / 3;
-                        this.rightArm.yRot = -0.4F;
-                        this.rightArm.xRot = -0F + curve;
-                        this.leftArm.yRot = 0.4F;
-                        this.leftArm.xRot = -0F + curve;
                         this.rightLeg.yRot = -0.1F + this.head.yRot;
                         this.rightLeg.xRot = (float) (-Math.PI / 2) + this.head.xRot;
 

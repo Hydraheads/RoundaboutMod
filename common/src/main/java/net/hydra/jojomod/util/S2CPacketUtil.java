@@ -522,6 +522,15 @@ public class S2CPacketUtil {
         }
     }
 
+    public static void sync_palm_read(Player player, String data){
+        if (player instanceof ServerPlayer SP){
+            ModMessageEvents.sendToPlayer(SP,
+                    ServerToClientPackets.S2CPackets.MESSAGES.SyncPalmRead.value,
+                    data
+            );
+        }
+    }
+
     public static void sync_mold_range( float range, int entity) {
         ModMessageEvents.sendToAll(
                 ServerToClientPackets.S2CPackets.MESSAGES.SyncMoldRange.value,

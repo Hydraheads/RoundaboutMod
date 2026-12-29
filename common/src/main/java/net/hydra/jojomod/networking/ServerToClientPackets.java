@@ -58,6 +58,7 @@ public class ServerToClientPackets {
             BulletLandingSound("bullet_landing_sound"),
             SyncPossessor("sync_possessor"),
             ShatterIce("shatter_ice"),
+            SyncPalmRead("sync_palm_read"),
             SyncAllies("sync_allies"),
             SyncMoldRange("sync_mold_range"),
             SyncMoldDuration("sync_mold_duration"),
