@@ -1353,7 +1353,7 @@ public class Config implements Cloneable {
         public Integer maxCommandPoints;
         @IntOption(group = "inherit", value = 25, min = 0, max = 72000)
         public Integer summonCost;
-        @FloatOption(group = "inherit", value = 0.05F, min = 0.0F, max = 1.0F)
+        @FloatOption(group = "inherit", value = 0.02F, min = 0.0F, max = 1.0F)
         public Float chanceForFatClone;
         @BooleanOption(group = "inherit", value = false)
         public Boolean whiteListModdedMobs;

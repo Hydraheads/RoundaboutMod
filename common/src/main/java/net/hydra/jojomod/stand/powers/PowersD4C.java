@@ -1392,7 +1392,7 @@ public class PowersD4C extends NewPunchingStand {
         copy.setVisage(visage.copy());
         copy.setPlayer(original);
         if (Math.random() < ClientNetworking.getAppropriateConfig().d4cSettings.chanceForFatClone){
-           copy.roundabout$setWidthFactor((byte) (Math.random() * 10 + 1));
+           copy.roundabout$setWidthFactor((byte) (Math.random() * 5 + 1));
         }
         copy.setFate(((IPlayerEntity)original).roundabout$getFate());
 
