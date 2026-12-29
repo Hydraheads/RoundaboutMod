@@ -11,6 +11,8 @@ import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.GERNetherIllusionHelper;
 import net.hydra.jojomod.entity.SilverChariotMountEntity;
+import net.hydra.jojomod.entity.cmoon.InvertedBlock;
+import net.hydra.jojomod.event.powers.heaven.HeavenPlan;
 import net.hydra.jojomod.entity.pathfinding.AnubisPossessorEntity;
 import net.hydra.jojomod.entity.stand.BlackSabbathEntity;
 import net.hydra.jojomod.entity.stand.FollowingStandEntity;
@@ -1248,6 +1250,11 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
     /**Break free from stand grab*/
     @Inject(method = "wantsToStopRiding", at = @At(value = "HEAD"), cancellable = true)
     public void roundabout$wantsToStopRiding(CallbackInfoReturnable<Boolean> cir) {
+        if (HeavenPlan.isAscending((Player) (Object) this)
+                || this.getVehicle() instanceof InvertedBlock block && block.isHeavenPlatform()) {
+            cir.setReturnValue(false);
+            return;
+        }
         if (this.getVehicle() != null && this.getVehicle() instanceof StandEntity SE && SE.canRestrainWhileMounted()){
             int rticks = ((StandUser)this).roundabout$getRestrainedTicks();
             if (rticks < 50){

@@ -1,7 +1,6 @@
 package net.hydra.jojomod.stand.powers;
 
 import com.google.common.collect.Lists;
-import com.mojang.datafixers.util.Either;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.*;
 import net.hydra.jojomod.block.*;
@@ -65,12 +64,9 @@ import net.minecraft.world.entity.animal.*;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
 import net.minecraft.world.entity.animal.frog.Frog;
 import net.minecraft.world.entity.animal.horse.Horse;
-import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.monster.*;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.raid.Raider;
-import net.minecraft.world.entity.vehicle.MinecartTNT;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -757,12 +753,27 @@ public class PowersD4C extends NewPunchingStand {
                         if (altBlockPhase == 0){
                             altStartBlockPos = pos;
                         } else {
-                            int maxSize = ClientNetworking.getAppropriateConfig().d4cSettings.d4cSelectionSize;
+                            int maxSize = ClientNetworking.getAppropriateConfig().d4cSettings.d4cSelectionSizev2;
                             if (altStartBlockPos != null &&
                                     (Math.abs(altStartBlockPos.getCenter().x-pos.getX()) <= maxSize) &&
                                     (Math.abs(altStartBlockPos.getCenter().y-pos.getY()) <= maxSize) &&
-                                    (Math.abs(altStartBlockPos.getCenter().z-pos.getZ()) <= maxSize))
-                            altEndBlockPos = pos;
+                                    (Math.abs(altStartBlockPos.getCenter().z-pos.getZ()) <= maxSize)) {
+
+                                int maxVolume = ClientNetworking.getAppropriateConfig()
+                                        .d4cSettings.d4cSelectionVolume;
+
+                                if (altStartBlockPos != null) {
+                                    long sizeX = Math.abs((long) altStartBlockPos.getX() - pos.getX()) + 1;
+                                    long sizeY = Math.abs((long) altStartBlockPos.getY() - pos.getY()) + 1;
+                                    long sizeZ = Math.abs((long) altStartBlockPos.getZ() - pos.getZ()) + 1;
+
+                                    long volume = sizeX * sizeY * sizeZ;
+
+                                    if (volume <= maxVolume) {
+                                        altEndBlockPos = pos;
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -1381,7 +1392,7 @@ public class PowersD4C extends NewPunchingStand {
         copy.setVisage(visage.copy());
         copy.setPlayer(original);
         if (Math.random() < ClientNetworking.getAppropriateConfig().d4cSettings.chanceForFatClone){
-           copy.roundabout$setWidthFactor((byte) (Math.random() * 10 + 1));
+           copy.roundabout$setWidthFactor((byte) (Math.random() * 7 + 1));
         }
         copy.setFate(((IPlayerEntity)original).roundabout$getFate());
 
@@ -2113,6 +2124,9 @@ public class PowersD4C extends NewPunchingStand {
             d4CCloneEntity.altStartBlockPos = altStartBlockPos;
             d4CCloneEntity.altEndBlockPos = altEndBlockPos;
             d4CCloneEntity.storedTask = storedTask;
+            if (storedTask == MINING) {
+                d4CCloneEntity.tickMiningZoneLimit();
+            }
         }
     }
 
@@ -2478,9 +2492,9 @@ public class PowersD4C extends NewPunchingStand {
 
         if (isInSelectionMode){
             if (isInBlockMode) {
-                setSkillIcon(context, x, y, 2, StandIcons.D4C_BLOCK_SELECTION_EXIT, PowerIndex.NO_CD);
-            }else {
                 setSkillIcon(context, x, y, 2, StandIcons.D4C_BLOCK_SELECTION, PowerIndex.NO_CD);
+            }else {
+                setSkillIcon(context, x, y, 2, StandIcons.D4C_BLOCK_SELECTION_EXIT, PowerIndex.NO_CD);
             }
         } else if (PowerTypes.isInD4CWorld(self)) {
             setSkillIcon(context, x, y, 2, StandIcons.D4C_PARALLEL_GRAB_2, PowerIndex.SKILL_EXTRA_2, 0);

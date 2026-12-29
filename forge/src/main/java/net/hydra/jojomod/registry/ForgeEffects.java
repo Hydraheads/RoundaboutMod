@@ -1,5 +1,7 @@
 package net.hydra.jojomod.registry;
 
+
+
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.event.powers.ReconstructionEffect;
 import net.hydra.jojomod.event.powers.whitesnake.HallucinationEffect;
@@ -16,6 +18,16 @@ public class ForgeEffects{
 
     public static final DeferredRegister<MobEffect> POTION_EFFECTS =
             DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, Roundabout.MOD_ID);
+    public static final RegistryObject<MobEffect> C_MOON_DAZE =
+            POTION_EFFECTS.register("inversion_daze", () ->
+                    new Effect(MobEffectCategory.HARMFUL, 0xB6DD81));
+    public static final RegistryObject<MobEffect> C_MOON_REPULSION =
+            POTION_EFFECTS.register("gravity_repulsion", () ->
+                    new Effect(MobEffectCategory.NEUTRAL, 0x9BC481));
+    public static final RegistryObject<MobEffect> C_MOON_DISTORTION =
+            POTION_EFFECTS.register("inversion_distortion", () ->
+                    new Effect(MobEffectCategory.HARMFUL, 0x89C36C));
+
     public static final RegistryObject<MobEffect> BLEED =
             POTION_EFFECTS.register("bleed", () ->
                     new Effect(MobEffectCategory.HARMFUL, 11994666)

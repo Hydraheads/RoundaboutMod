@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "roundabout:block/cursed_bone"
+    },
+    "stage=1": {
+      "model": "roundabout:block/green_egg"
+    },
+    "stage=2": {
+      "model": "roundabout:block/green_egg"
+    },
+    "stage=3": {
+      "model": "roundabout:block/green_egg"
+    }
+  }
+}

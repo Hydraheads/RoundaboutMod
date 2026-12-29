@@ -12,6 +12,7 @@ import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.index.Tactics;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.event.powers.heaven.HeavenPlan;
 import net.hydra.jojomod.fates.powers.VampiricFate;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.menu.GamblingGame;
@@ -98,6 +99,8 @@ public class ClientToServerPackets {
             FinishSucking("finish_sucking"),
             CancelSucking("cancel_sucking"),
             HandshakeCooldowns("handshake_cooldowns"),
+            UpdateConfig("update_config"),
+            ResetConfig("reset_config"),
             GunShot("gun_shot"),
             GunShotBalloon("gun_shot_balloon"),
             WhitesnakeDisguise("whitesnake_disguise"),
@@ -127,6 +130,11 @@ public class ClientToServerPackets {
         public void INVOKE(String message, @Nullable ServerPlayer sender, Object... vargs) {
             /**Try Power Packet*/
             if (sender != null) {
+                if (message.equals(MESSAGES.HandshakeCooldowns.value)) {
+                    MainUtil.handShakeCooldowns(sender);
+                    return;
+                }
+                if (HeavenPlan.locksInput(sender)) return;
                 MinecraftServer server = sender.server;
 
                 if (message.equals(MESSAGES.TryPower.value)) {
@@ -633,9 +641,15 @@ public class ClientToServerPackets {
                 if (message.equals(MESSAGES.Handshake.value)) {
                     MainUtil.handShake(sender);
                 }
-                /**Handshake Cooldown packet*/
-                if (message.equals(MESSAGES.HandshakeCooldowns.value)) {
-                    MainUtil.handShakeCooldowns(sender);
+                /**Update common config on the server*/
+                if (message.equals(MESSAGES.UpdateConfig.value)) {
+                    String path = (String)vargs[0];
+                    String value = (String)vargs[1];
+                    MainUtil.handleConfigUpdate(sender, path, value);
+                }
+                /**Reset common config on the server*/
+                if (message.equals(MESSAGES.ResetConfig.value)) {
+                    MainUtil.handleConfigReset(sender);
                 }
                 /**Sending anything in the inventory to the server*/
                 if (message.equals(MESSAGES.Inventory.value)) {

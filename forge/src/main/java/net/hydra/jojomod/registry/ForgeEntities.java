@@ -1,5 +1,8 @@
 package net.hydra.jojomod.registry;
 
+import net.hydra.jojomod.entity.cmoon.GravityGlyph;
+import net.hydra.jojomod.entity.cmoon.InvertedBlock;
+import net.hydra.jojomod.entity.cmoon.CMoonEntity;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.entity.*;
 import net.hydra.jojomod.entity.badCompanyTroops.*;
@@ -24,11 +27,25 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
-
 public class ForgeEntities {
 
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
             DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, Roundabout.MOD_ID);
+    public static final RegistryObject<EntityType<CMoonEntity>> C_MOON =
+            ENTITY_TYPES.register("c_moon", () ->
+                    EntityType.Builder.of(CMoonEntity::new, MobCategory.MISC).sized(.75f, 2.05f).clientTrackingRange(14).updateInterval(1)
+                            .build(Roundabout.MOD_ID + ":c_moon"));
+
+    public static final RegistryObject<EntityType<InvertedBlock>> C_MOON_INVERTED_BLOCK =
+            ENTITY_TYPES.register("inverted_block", () ->
+                    EntityType.Builder.<InvertedBlock>of(InvertedBlock::new, MobCategory.MISC).sized(.96f, .96f).clientTrackingRange(12).updateInterval(1)
+                            .build(Roundabout.MOD_ID + ":inverted_block"));
+
+    public static final RegistryObject<EntityType<GravityGlyph>> C_MOON_GRAVITY_GLYPH =
+            ENTITY_TYPES.register("gravity_glyph", () ->
+                    EntityType.Builder.<GravityGlyph>of(GravityGlyph::new, MobCategory.MISC).sized(.1f, .1f).clientTrackingRange(16).updateInterval(1).noSave().noSummon()
+                            .build(Roundabout.MOD_ID + ":gravity_glyph"));
+
     public static final RegistryObject<EntityType<TerrierEntity>> TERRIER_DOG =
             ENTITY_TYPES.register("terrier", () ->
                     EntityType.Builder.of(TerrierEntity::new, MobCategory.CREATURE).sized(0.6f, 0.55f).
@@ -658,7 +675,7 @@ public class ForgeEntities {
 
     public static final RegistryObject<EntityType<TwoHundredBalloonsEntity>> TWO_HUNDRED_BALLOONS =
             ENTITY_TYPES.register("two_hundred_balloons", () ->
-                    EntityType.Builder.of(TwoHundredBalloonsEntity::new, MobCategory.MISC).sized(0.85F, 1.8f).
+                    EntityType.Builder.of(TwoHundredBalloonsEntity::new, MobCategory.MISC).sized(0.85F, 1.67f).
                             clientTrackingRange(14).
                             build(new ResourceLocation(Roundabout.MOD_ID, "two_hundred_balloons").toString())
             );
@@ -968,6 +985,14 @@ public class ForgeEntities {
                             clientTrackingRange(10)
                             .updateInterval(1).
                             build(new ResourceLocation(Roundabout.MOD_ID, "block_wall").toString())
+            );
+    public static final RegistryObject<EntityType<BalloonedBlockEntity>> BALLOON_BLOCK =
+            ENTITY_TYPES.register("balloon_block_entity", () ->
+                    EntityType.Builder.<BalloonedBlockEntity>of(BalloonedBlockEntity::new, MobCategory.MISC)
+                            .sized(BalloonedBlockEntity.dimensions, BalloonedBlockEntity.dimensions).
+                            clientTrackingRange(10)
+                            .updateInterval(1).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "balloon_block_entity").toString())
             );
     public static final RegistryObject<EntityType<ParallelChestEntity>> PARALLEL_CHEST =
             ENTITY_TYPES.register("parallel_chest", () ->

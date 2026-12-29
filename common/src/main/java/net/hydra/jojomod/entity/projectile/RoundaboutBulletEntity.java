@@ -253,6 +253,10 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
                 if (MainUtil.isBossMob(livingEntity)) {
                     damage = Math.min(damage, ClientNetworking.getAppropriateConfig().itemSettings.rifleDamage / 3F);
                 }
+
+                if(!onGround() && balloon && (getDeltaMovement().x == 0.05 && getDeltaMovement().y == 0.05 && getDeltaMovement().z == 0.05)){
+                    discard();
+                }
             }
 
             if (getAmmoType() == BERETTA && this.spawnPos != null) {
@@ -357,6 +361,7 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
         this.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), ModSounds.BULLET_PENTRATION_EVENT, this.getSoundSource(), 1.0F, 1.0F);
         this.discard();
         //PowersKillerQueen.handleProjectileFail(this);
+
     }
 
     ResourceKey<DamageType> getDamageType(){
