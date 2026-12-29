@@ -656,7 +656,7 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
     }
     @Override
     public boolean canBeHitByProjectile() {
-        return getHunting() && !getRiding() && !getUnrender();
+        return false;
     }
     @Override
     public boolean isAttackable() {
@@ -664,7 +664,7 @@ public class BlackSabbathEntity extends StandEntity implements HasCustomInventor
     }
     @Override
     public boolean isPickable() {
-        return getHunting() && !getRiding() && !getUnrender();
+        return false;
     }
     @Override
     public boolean skipAttackInteraction(Entity $$0) {
