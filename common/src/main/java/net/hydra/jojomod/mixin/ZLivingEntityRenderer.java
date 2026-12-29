@@ -67,6 +67,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import javax.annotation.Nullable;
 
+import static net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords;
+
 @Mixin(LivingEntityRenderer.class)
 public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends EntityModel<T>> extends EntityRenderer<T> implements RenderLayerParent<T, M>, ILivingEntityRenderer {
 
@@ -443,7 +445,7 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
             float tween = 0.14f * (lerpFinal * lerpFinal * lerpFinal);
             additionalInflate += Math.max(0, tween);
 
-            matrices.scale(1.05f + (additionalInflate * 2.05f), 1.0f + (additionalInflate * 1.05f), 1.0f + additionalInflate * 1.35f);
+            matrices.scale(1.05f + (additionalInflate * 3.2f), 1.0f + (additionalInflate * 1.1f), 1.0f + additionalInflate * 1.45f);
         }
     }
 
@@ -534,5 +536,11 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
             float scale = lifeform.getGrowthScale(entity, partialTicks);
             poseStack.scale(scale, scale, scale);
         }
+    }
+
+    /** Shadows, ignore */
+    @Shadow
+    protected boolean isBodyVisible(T p_115341_) {
+        return !p_115341_.isInvisible();
     }
 }

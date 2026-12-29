@@ -564,10 +564,17 @@ class TuskBlockTargetGoal extends Goal {
     @Override
     public void tick() {
         super.tick();
-        if (mob.getTargetPos() != null) {
-            if (mob.getTargetPos().getCenter().distanceTo(mob.position()) < 1.5F) {
-                if (MainUtil.canBreakOnClaim(mob.getUser(),mob.getTargetPos()) ) {
-                    mob.level().destroyBlock(mob.getTargetPos(),true,mob);
+        BlockPos targetPos = mob.getTargetPos();
+        LivingEntity user = mob.getUser();
+        if (targetPos != null) {
+            BlockState state = mob.level().getBlockState(targetPos);
+            if (targetPos.getCenter().distanceTo(mob.position()) <= 1.1F) {
+                if (
+                        MainUtil.canBreakOnClaim(user,targetPos)
+                        && MainUtil.canMineWithAnyInventoryTool(user,mob.level().getBlockState(targetPos))
+                        && MainUtil.isDestructible2(user.level(),targetPos,state)) {
+
+                    mob.level().destroyBlock(targetPos,true,mob);
                     mob.discard();
                 }
             }

@@ -340,7 +340,7 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
                 roundabout$redirectionTicks = -1;
                 ABA.setNoGravity(wasNoGravity);
             }
-
+            
             flyingTicks++;
         }
     }

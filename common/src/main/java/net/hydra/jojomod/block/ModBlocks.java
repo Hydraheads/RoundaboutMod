@@ -25,6 +25,12 @@ import java.util.List;
 import java.util.function.ToIntFunction;
 
 public class ModBlocks {
+    public static Block CURSED_SAPLING;
+    public static Block GREEN_BABY_SAPLING;
+    public static Block TALL_GREEN_BABY_SAPLING;
+    public static Block SMALL_GREEN_BABY_SAPLING;
+    public static Block MEDIUM_GREEN_BABY_SAPLING;
+    public static BlockEntityType<CursedSaplingBlockEntity> CURSED_SAPLING_BLOCK_ENTITY;
     /**
      * This is where blocks are listed and called upon.
      * Forge and fabric files must define these variables so they are not empty.

@@ -361,6 +361,18 @@ public class NewPunchingStand extends NewDashPreset {
         }
     }
 
+    protected final void barrageHitFrom(LivingEntity origin, float reach, float angle) {
+        if (self instanceof Player) {
+            if (isPacketPlayer()) {
+                C2SPacketUtil.standBarrageHitPacket(getTargetEntityId2(reach, origin, angle), attackTimeDuring);
+                if (isBarraging() && attackTimeDuring == getBarrageLength()) attackTimeDuring = -10;
+            }
+        } else {
+            barrageImpact(getTargetEntity(origin, reach, angle), attackTimeDuring);
+        }
+        findDeflectables();
+    }
+
     @Override
     public int getBarrageRecoilTime(){
         return ClientNetworking.getAppropriateConfig().
@@ -370,6 +382,10 @@ public class NewPunchingStand extends NewDashPreset {
      * otherwise.*/
     @Override
     public void tickMobAI(LivingEntity attackTarget){
+        tickMobPunching(attackTarget);
+    }
+
+    protected void tickMobPunching(LivingEntity attackTarget){
         if (attackTarget != null && attackTarget.isAlive()){
             if ((this.getActivePower() == PowerIndex.ATTACK || this.getActivePower() == PowerIndex.BARRAGE)
                     || attackTarget.distanceTo(this.getSelf()) <= 5){
@@ -379,16 +395,26 @@ public class NewPunchingStand extends NewDashPreset {
             Entity targetEntity = getTargetEntity(this.self, -1);
             if (targetEntity != null && targetEntity.is(attackTarget)) {
                 if (this.attackTimeDuring <= -1) {
-                    double RNG = Math.random();
-                    if (RNG < 0.35 && targetEntity instanceof Player && this.activePowerPhase <= 0 && !wentForCharge){
-                        wentForCharge = true;
-                        ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.BARRAGE_CHARGE, true);
-                    } else if (this.activePowerPhase < this.activePowerPhaseMax || this.attackTime >= this.attackTimeMax) {
-                        wentForCharge = false;
-                        ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.ATTACK, true);
-                    }
+                    chooseMobPunchingMove(attackTarget);
                 }
             }
+        }
+    }
+
+    protected void chooseMobPunchingMove(LivingEntity target){
+        double RNG = Math.random();
+        if (RNG < 0.35 && target instanceof Player && this.activePowerPhase <= 0 && !wentForCharge){
+            wentForCharge = true;
+            ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.BARRAGE_CHARGE, true);
+        } else {
+            tryMobPunch();
+        }
+    }
+
+    protected void tryMobPunch(){
+        if (this.activePowerPhase < this.activePowerPhaseMax || this.attackTime >= this.attackTimeMax) {
+            wentForCharge = false;
+            ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.ATTACK, true);
         }
     }
 

@@ -3494,7 +3494,16 @@ public class AbilityScapeBasis {
         } else {
             power = getBarrageDamageMob()/barrageLength;
         }
-        /*Barrage hits are incapable of killing their target until the last hit.*/
+        power = capBarrageHitDamage(entity, power);
+        return capBarrageHitDamage(entity, scaleBarrageHitDamage(entity, power));
+    }
+
+    protected float scaleBarrageHitDamage(Entity entity, float power) {
+        return power;
+    }
+
+    /*Barrage hits are incapable of killing their target until the last hit*/
+    private float capBarrageHitDamage(Entity entity, float power) {
         if (entity instanceof LivingEntity){
             if (power >= ((LivingEntity) entity).getHealth() && ClientNetworking.getAppropriateConfig().generalStandSettings.barragesOnlyKillOnLastHit){
                 if (entity instanceof Player) {

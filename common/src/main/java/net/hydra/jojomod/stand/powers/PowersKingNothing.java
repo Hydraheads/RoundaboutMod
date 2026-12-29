@@ -2054,8 +2054,12 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public void doPhaseAttack(ItemStack weapon, StandEntity stand, LivingEntity self, Entity target) {
-        target.hurt(ModDamageTypes.of(stand.level(), DamageTypes.PLAYER_ATTACK, stand, self),
-                getDamage(weapon, target, stand));
+        if (target.hurt(ModDamageTypes.of(stand.level(), DamageTypes.PLAYER_ATTACK, stand, self),
+                getDamage(weapon, target, stand))) {
+            EnchantmentHelper.doPostDamageEffects(stand, target);
+            int ench = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FIRE_ASPECT, weapon);
+            target.setSecondsOnFire(ench * 4);
+        }
         playSoundIfPossible(self.level(), null, self.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG,
                 SoundSource.PLAYERS, 1.7F, 1.3F);
         damageHeld(weapon, stand, self);
@@ -2084,37 +2088,6 @@ public class PowersKingNothing extends NewDashPreset {
         }
         return damage;
     }
-
-    // public void doHitEffects(ItemStack weapon, Entity target, StandEntity stand, LivingEntity self) {
-    //     int bleedTicks = 0;
-    //     int bleedLevel = 0;
-    //     if (weapon.is(ModItems.SCISSORS) || weapon.is(ModItems.SACRIFICIAL_DAGGER)) {
-    //         bleedTicks = 400;
-    //     }
-    //     else if (weapon.getItem() instanceof SignBlockItem) {
-    //         bleedTicks = 100;
-    //         bleedLevel = 1;
-    //         CompoundTag ct = weapon.getOrCreateTagElement("BlockStateTag");
-    //         int ctd = ct.getInt("damaged");
-    //         ctd++;
-    //         if (ctd > 2) {
-    //             self.level().playSound(null, self.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 1F, 1);
-    //             weapon.shrink(1);
-    //         }
-    //         else {
-    //             self.level().playSound(null, self.blockPosition(), ModSounds.SIGN_HIT_EVENT, SoundSource.PLAYERS, 1F,
-    //                     1);
-    //             ct.putInt("damaged", ctd);
-    //         }
-    //     }
-    //     if (bleedTicks > 0) {
-    //         MainUtil.makeBleed(target, bleedLevel, bleedTicks, stand);
-    //     }
-    //     int ench = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FIRE_ASPECT, weapon);
-    //     if (ench >= 1) {
-    //         target.setSecondsOnFire(ench * 4);
-    //     }
-    // }
 
     public void addItem(StandEntity standEntity) {
         if (!this.isClient()) {

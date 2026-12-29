@@ -344,9 +344,9 @@ public class Powers200Balloons extends NewDashPreset {
                 Entity TE2 = getTargetEntity(self, 2.5F, 5);
                 self.swing(InteractionHand.MAIN_HAND, true);
                 if (TE2 != null) {
-                    InflationUtil.addBalloon(TE2, 11);
+                    InflationUtil.addBalloon(TE2, 19);
                     DamageSource source = ModDamageTypes.of(self.level(), ModDamageTypes.STAND, self);
-                    int damage = TE2 instanceof Player || MainUtil.isBossMob(TE2) ? 3 : 5;
+                    int damage = TE2 instanceof Player || MainUtil.isBossMob(TE2) ? 2 : 4;
                     TE2.hurt(source, damage);
                     playSoundIfPossible(self.level(),null, this.self.blockPosition(), getBrawlPunchSound(), SoundSource.PLAYERS, 1F, (float) (0.95f + Math.random() * 0.1f));
                 }
@@ -545,7 +545,7 @@ public class Powers200Balloons extends NewDashPreset {
             }
             grabbedVictim.setDeltaMovement(0, grabbedVictim.getDeltaMovement().y, 0);
             if(chokeTicks % 20 == 0){
-                InflationUtil.addBalloon(grabbedVictim, 11);
+                InflationUtil.addBalloon(grabbedVictim, 19);
             }
 
             float distanceToVictim = self.distanceTo(grabbedVictim);

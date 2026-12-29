@@ -26,6 +26,7 @@ import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.RotationAnimation;
 import net.hydra.jojomod.util.RotationParameters;
 import net.hydra.jojomod.util.gravity.GravityAPI;
+import net.hydra.jojomod.util.gravity.GravityPlacement;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -237,6 +238,11 @@ public abstract class GravityEntityMixin implements IGravityEntity {
     @Unique
     @Override
     public Direction roundabout$getGravityDirection() {
+        return roundabout$waitingForGravitySpace ? roundabout$prevGravityDirection : roundabout$getTrackedGravity();
+    }
+
+    @Unique
+    private Direction roundabout$getTrackedGravity() {
         if (this.entityData.hasItem(ROUNDABOUT$GRAVITY_DIRECTION)) {
             return this.getEntityData().get(ROUNDABOUT$GRAVITY_DIRECTION);
         }
@@ -293,6 +299,8 @@ public abstract class GravityEntityMixin implements IGravityEntity {
     // not synchronized
     @Unique
     private Direction roundabout$prevGravityDirection = Direction.DOWN;
+    @Unique
+    private boolean roundabout$waitingForGravitySpace;
     @Unique
     private double roundabout$prevGravityStrength = 1.0;
 
@@ -382,11 +390,17 @@ public abstract class GravityEntityMixin implements IGravityEntity {
             roundabout$currentRotationParameters = RotationParameters.getDefault();
         }
 
-        if (roundabout$prevGravityDirection != roundabout$getGravityDirection()) {
-            roundabout$applyGravityDirectionChange(
-                    roundabout$prevGravityDirection, roundabout$getGravityDirection(),
-                    roundabout$currentRotationParameters, false);
-            roundabout$prevGravityDirection = roundabout$getGravityDirection();
+        Direction newGravity = roundabout$getTrackedGravity();
+        roundabout$waitingForGravitySpace = false;
+        if (roundabout$prevGravityDirection != newGravity) {
+            if (roundabout$applyGravityDirectionChange(roundabout$prevGravityDirection, newGravity,
+                    roundabout$currentRotationParameters)) {
+                roundabout$prevGravityDirection = newGravity;
+            } else if (level().isClientSide()) {
+                roundabout$waitingForGravitySpace = true;
+            } else {
+                roundabout$setGravityDirection(roundabout$prevGravityDirection);
+            }
         }
 
         if (Math.abs(roundabout$currGravityStrength - roundabout$prevGravityStrength) > 0.0001) {
@@ -401,34 +415,25 @@ public abstract class GravityEntityMixin implements IGravityEntity {
     }
 
     @Unique
-    public void roundabout$applyGravityDirectionChange(
-            Direction oldGravity, Direction newGravity,
-            RotationParameters rotationParameters, boolean isInitialization) {
-
-        // update bounding box
-        setBoundingBox(makeBoundingBox());
-
-        // A weird thing is that,
-        // using `entity.setPos(entity.position())` to a painting on client side
-        // make the painting move wrongly, because Painting overrides
-        // `trackingPosition()`.
-        // No entity other than Painting overrides that method.
-        // It seems to be legacy code from early versions of Minecraft.
-
-        if (isInitialization) {
-            return;
-        }
-
-        fallDistance = 0;
-
+    private boolean roundabout$applyGravityDirectionChange(Direction oldGravity, Direction newGravity,
+            RotationParameters rotationParameters) {
         long timeMs = level().getGameTime() * 50;
-
-        Vec3 relativeRotationCenter = roundabout$getLocalRotationCenter(
-                ((Entity) (Object) this), oldGravity, newGravity, rotationParameters);
+        Entity entity = rdbt$this();
+        Vec3 relativeRotationCenter = roundabout$getLocalRotationCenter(entity, oldGravity, newGravity, rotationParameters);
         Vec3 oldPos = position();
         Vec3 oldLastTickPos = new Vec3(xOld, yOld, zOld);
         Vec3 rotationCenter = oldPos.add(RotationUtil.vecPlayerToWorld(relativeRotationCenter, oldGravity));
         Vec3 newPos = rotationCenter.subtract(RotationUtil.vecPlayerToWorld(relativeRotationCenter, newGravity));
+        boolean checkPlayerSpace = newGravity == Direction.DOWN && entity instanceof Player && !entity.noPhysics;
+        if (checkPlayerSpace) {
+            // Find room for the whole upright hitbox before moving the player
+            newPos = GravityPlacement.findUprightPosition(entity, newPos);
+            if (newPos == null) {
+                return false;
+            }
+        }
+        fallDistance = 0;
+        setBoundingBox(makeBoundingBox());
         Vec3 posTranslation = newPos.subtract(oldPos);
         Vec3 newLastTickPos = oldLastTickPos.add(posTranslation);
 
@@ -440,7 +445,9 @@ public abstract class GravityEntityMixin implements IGravityEntity {
         this.yOld = newLastTickPos.y;
         this.zOld = newLastTickPos.z;
 
-        roundabout$adjustEntityPosition(oldGravity, newGravity, getBoundingBox());
+        if (!checkPlayerSpace) {
+            roundabout$adjustEntityPosition(oldGravity, newGravity, getBoundingBox());
+        }
 
         // Roundabout.LOGGER.info("1");
         if (level().isClientSide()) {
@@ -454,6 +461,11 @@ public abstract class GravityEntityMixin implements IGravityEntity {
                     rotationTimeMS,
                     ((Entity) (Object) this), timeMs, rotationParameters.rotateView(),
                     relativeRotationCenter);
+        }
+        if (checkPlayerSpace) {
+            setDeltaMovement(Vec3.ZERO);
+            rdbt$noSuffocateTicks = 20;
+            return true;
         }
         /// here???
 
@@ -484,6 +496,7 @@ public abstract class GravityEntityMixin implements IGravityEntity {
             this.setPos(yes);
         }
         // }
+        return true;
     }
 
     public int rdbt$noSuffocateTicks = 0;
@@ -640,21 +653,7 @@ public abstract class GravityEntityMixin implements IGravityEntity {
                     } else if (rdbt$this() instanceof LivingEntity LE && LE.hasEffect(ModEffects.GRAVITY_FLIP)) {
                         MobEffectInstance mi = LE.getEffect(ModEffects.GRAVITY_FLIP);
                         if (mi != null) {
-                            if (mi.getAmplifier() == 0) {
-                                dr = Direction.NORTH;
-                            }
-                            if (mi.getAmplifier() == 1) {
-                                dr = Direction.SOUTH;
-                            }
-                            if (mi.getAmplifier() == 2) {
-                                dr = Direction.EAST;
-                            }
-                            if (mi.getAmplifier() == 3) {
-                                dr = Direction.WEST;
-                            }
-                            if (mi.getAmplifier() == 4) {
-                                dr = Direction.UP;
-                            }
+                            dr = GravityAPI.directionFromFlipAmplifier(mi.getAmplifier(), dr);
                         }
                         if (((StandUser) LE).roundabout$isPossessed()) {
                             dr = Direction.DOWN;
@@ -909,8 +908,8 @@ public abstract class GravityEntityMixin implements IGravityEntity {
             return;
 
         AABB $$1 = this.getBoundingBox();
-        $$0 = RotationUtil.vecWorldToPlayer($$0, gravityDirection);
         List<VoxelShape> $$2 = this.level().getEntityCollisions(rdbt$this(), $$1.expandTowards($$0));
+        $$0 = RotationUtil.vecWorldToPlayer($$0, gravityDirection);
         Vec3 $$3 = $$0.lengthSqr() == 0.0 ? $$0 : collideBoundingBox(rdbt$this(), $$0, $$1, this.level(), $$2);
         boolean $$4 = $$0.x != $$3.x;
         boolean $$5 = $$0.y != $$3.y;
