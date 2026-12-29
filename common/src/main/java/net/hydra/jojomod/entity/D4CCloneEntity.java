@@ -1817,11 +1817,11 @@ RangedAttackMob, CrossbowAttackMob, ShootingEntity{
 
                     // This is to prevent them from getting stuck, they will constantly brute force recalculating
                     Path wanderPath = findRandomWanderPath();
-                    double seedX = (Math.random()-0.5F)*0.5F;
-                    double seedZ = (Math.random()-0.5F)*0.5F;
+                    double seedX = (Math.random()-0.5F)*0.7F;
+                    double seedZ = (Math.random()-0.5F)*0.7F;
                     if (nudgeCooldown <= 0) {
                         setDeltaMovement(seedX, 0, seedZ);
-                        nudgeCooldown = 120;
+                        nudgeCooldown = 80;
                     }
 
                     if (wanderPath != null && wanderPath.canReach()) {
