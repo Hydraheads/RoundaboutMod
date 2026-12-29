@@ -1,5 +1,8 @@
 package net.hydra.jojomod.util;
 
+import net.hydra.jojomod.networking.cmoon.Network;
+import net.hydra.jojomod.entity.cmoon.CMoonEntity;
+import net.hydra.jojomod.stand.powers.PowersCMoon;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
@@ -36,6 +39,7 @@ import net.hydra.jojomod.entity.visages.JojoNPC;
 import net.hydra.jojomod.event.*;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.*;
+import net.hydra.jojomod.event.powers.heaven.HeavenPlan;
 import net.hydra.jojomod.fates.FatePowers;
 import net.hydra.jojomod.fates.powers.VampiricFate;
 import net.hydra.jojomod.powers.GeneralPowers;
@@ -48,6 +52,7 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.presets.BlockGrabPreset;
 import net.hydra.jojomod.stand.powers.presets.NewPunchingStand;
 import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
+import net.hydra.jojomod.util.config.ConfigManager;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -63,6 +68,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -882,7 +888,7 @@ public class MainUtil {
     public static final TargetingConditions followTargetting = TargetingConditions.forCombat().range(50.0);
     public static final TargetingConditions plsWorkTargetting = TargetingConditions.forCombat().range(20.0)
             .ignoreInvisibilityTesting();
-    public static final TargetingConditions plsWorkTargetting2 = TargetingConditions.forNonCombat().range(40.0)
+    public static final TargetingConditions plsWorkTargetting2 = TargetingConditions.forNonCombat().range(64.0)
             .ignoreInvisibilityTesting().ignoreLineOfSight();
 
     public static double getWorthyOdds(Mob mob) {
@@ -983,10 +989,12 @@ public class MainUtil {
         if (ent instanceof Player PE && !(stack.getItem() instanceof MaxStandDiscItem)) {
             IPlayerEntity IPE = ((IPlayerEntity) PE);
             if (stack.getItem() instanceof StandDiscItem SD && !SD.standPowers.isSecondaryStand()) {
-                stack.getOrCreateTagElement("Memory").putByte("Level",
-                        (byte) Math.max(IPE.roundabout$getStandLevel() - 1, 0));
-                stack.getOrCreateTagElement("Memory").putInt("Experience", IPE.roundabout$getStandExp());
-                stack.getOrCreateTagElement("Memory").putBoolean("BonusSkin", IPE.roundabout$getUnlockedBonusSkin());
+                CompoundTag memory = stack.getOrCreateTagElement("Memory");
+                if (!stack.is(ModItems.STAND_DISC_C_MOON)) {
+                    memory.putByte("Level", (byte) Math.max(IPE.roundabout$getStandLevel() - 1, 0));
+                    memory.putInt("Experience", IPE.roundabout$getStandExp());
+                }
+                memory.putBoolean("BonusSkin", IPE.roundabout$getUnlockedBonusSkin());
             }
         }
         if (stack.getItem() instanceof StandDiscItem SD) {
@@ -1294,20 +1302,26 @@ public class MainUtil {
 
     public static void extractDiscData(LivingEntity ent, StandDiscItem SD, ItemStack stack) {
         StandUser user = ((StandUser) ent);
+        byte maxLevel = HeavenPlan.isWhitesnake(stack)
+                ? user.roundabout$getStandPowers().getMaxLevel() : SD.standPowers.getMaxLevel();
         CompoundTag $$4 = stack.getOrCreateTagElement("Memory");
         if ($$4 != null) {
             ((StandUser) ent).roundabout$getStandPowers().readAdditionalSaveData($$4);
-            if (SD instanceof MaxStandDiscItem) {
+            if (SD instanceof MaxStandDiscItem || stack.is(ModItems.STAND_DISC_C_MOON)) {
                 if (ent instanceof Player PE) {
                     IPlayerEntity IPE = ((IPlayerEntity) PE);
-                    IPE.roundabout$setStandLevel(SD.standPowers.getMaxLevel());
+                    IPE.roundabout$setStandLevel(maxLevel);
+                    if (stack.is(ModItems.STAND_DISC_C_MOON) || stack.is(ModItems.MAX_STAND_DISC_C_MOON)) {
+                        IPE.roundabout$setStandExp(0);
+                        IPE.roundabout$setUnlockedBonusSkin(stack.is(ModItems.STAND_DISC_C_MOON) && $$4.getBoolean("BonusSkin"));
+                    }
                 }
             } else {
                 if (ent instanceof Player PE) {
                     IPlayerEntity IPE = ((IPlayerEntity) PE);
                     if ($$4.contains("Level")) {
                         byte lvl = (byte) ($$4.getByte("Level") + 1);
-                        lvl = (byte) Mth.clamp(lvl, 1, SD.standPowers.getMaxLevel());
+                        lvl = (byte) Mth.clamp(lvl, 1, maxLevel);
                         IPE.roundabout$setStandLevel(lvl);
 
                         if ($$4.contains("Experience")) {
@@ -1397,6 +1411,9 @@ public class MainUtil {
     }
 
     public static void onDeath(Entity entity, DamageSource source) {
+        if (entity instanceof LivingEntity victim) {
+            CursedSaplingBlockEntity.collectSoul(victim, source);
+        }
         StandPowers powers = ((StandUser) entity).roundabout$getStandPowers();
         if (powers != null){
             powers.onDeath(entity,source);
@@ -1943,7 +1960,16 @@ public class MainUtil {
     public static void handleMovePilot(double getX, double getY, double getZ, float getYRot, float getXRot,
             Player player, int entityInt,
             double velocityX, double velocityY, double velocityZ) {
+        if (player == null) return;
         Entity entity = player.level().getEntity(entityInt);
+        if (!player.level().isClientSide
+                && ((StandUser) player).roundabout$getStandPowers() instanceof PowersCMoon cmoon
+                && cmoon.isPiloting() && entity instanceof CMoonEntity stand
+                && cmoon.getPilotingStand() == stand
+                && stand.pilotGravity().rejectMovement(stand, new Vec3(getX, getY, getZ))) {
+            Network.pilotGravity(stand);
+            return;
+        }
         StandPowers powers = ((StandUser)player).roundabout$getStandPowers();
         if (entity instanceof WhitesnakeEntity whitesnake && whitesnake.isForceInserting()) return;
         if (!(powers instanceof PowersManhattanTransfer pmt && entity instanceof ManhattanTransferEntity)) {
@@ -3080,6 +3106,10 @@ public class MainUtil {
 
     public static boolean isSpecialEffect(MobEffect value) {
         return value.equals(ModEffects.BLEED)
+                || value.equals(ModEffects.C_MOON_DAZE)
+                || value.equals(ModEffects.C_MOON_REPULSION)
+                || value.equals(ModEffects.C_MOON_DISTORTION)
+                || value.equals(ModEffects.GRAVITY_FLIP)
                 || value.equals(ModEffects.FACELESS)
                 || value.equals(ModEffects.BANISH)
                 || value.equals(ModEffects.WARDING)
@@ -3897,6 +3927,35 @@ public class MainUtil {
         Networking.sendConfigToPlayer(player);
     }
 
+    public static boolean canEditCommonConfig(ServerPlayer player) {
+        MinecraftServer server = player.getServer();
+        if (server == null) return false;
+        if (server.isDedicatedServer()) {
+            return player.hasPermissions(4);
+        }
+        return server.isSingleplayerOwner(player.getGameProfile());
+    }
+
+    public static void handleConfigUpdate(ServerPlayer player, String path, String value) {
+        // The server checks permissions even when the client hides COMMON
+        if (!canEditCommonConfig(player) || !ConfigManager.applyCommonValue(path, value)) {
+            Networking.sendConfigToPlayer(player);
+            return;
+        }
+        ConfigManager.saveLocalConfig();
+        Networking.sendConfigToAllOtherPlayers(player.getServer(), player);
+    }
+
+    public static void handleConfigReset(ServerPlayer player) {
+        if (!canEditCommonConfig(player)) {
+            Networking.sendConfigToPlayer(player);
+            return;
+        }
+        ConfigManager.resetLocal();
+        ConfigManager.saveLocalConfig();
+        Networking.sendConfigToAllOtherPlayers(player.getServer(), player);
+    }
+
     public static void handShakeCooldowns(ServerPlayer player) {
         ((StandUser) player).roundabout$getStandPowers().syncAllCooldowns();
         S2CPacketUtil.affirmCooldownsS2C(player);
@@ -3905,6 +3964,7 @@ public class MainUtil {
                 player,
                 PacketDataIndex.S2C_INT_LVL_DECREASE,
                 ((IPlayerEntity) player).rdbt$getLevelDecreaseTicks());
+        if (HeavenPlan.locksInput(player)) return;
         ((StandUser) player).roundabout$getStandPowers().xTryPower(PowerIndex.NONE, true);
         ((IFatePlayer) player).rdbt$getFatePowers().xTryPower(PowerIndex.NONE, true);
         ((IPowersPlayer) player).rdbt$getPowers().xTryPower(PowerIndex.NONE, true);
@@ -4091,16 +4151,7 @@ public class MainUtil {
                 }
             }
         } else if (context == PacketDataIndex.SINGLE_BYTE_FORWARD_BARRAGE) {
-            if (player != null && ((StandUser) player).roundabout$getStandPowers().attackTimeDuring >= 0) {
-                ((StandUser) player).roundabout$getStandPowers().forwardBarrage = true;
-                ((StandUser) player).roundabout$getStandPowers().moveStarted = true;
-                ((StandUser) player).roundabout$getStandPowers().poseStand(OffsetIndex.LOOSE);
-                StandEntity SE = ((StandUser) player).roundabout$getStand();
-                if (SE != null) {
-                    SE.setPos(player.getPosition(1).add(player.getForward().scale(2)).add(0, 0.2F, 0));
-                    SE.setYRot(player.getYHeadRot() % 360);
-                }
-            }
+            if (player != null) ((StandUser) player).roundabout$getStandPowers().requestForwardBarrage();
         } else if (context == PacketDataIndex.SINGLE_BYTE_SMELT) {
             if (player != null) {
 

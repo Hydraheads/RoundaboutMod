@@ -2054,14 +2054,11 @@ public class PowersKingNothing extends NewDashPreset {
     }
 
     public void doPhaseAttack(ItemStack weapon, StandEntity stand, LivingEntity self, Entity target) {
-        if (target.hurt(ModDamageTypes.of(stand.level(), DamageTypes.PLAYER_ATTACK, self, self),
+        if (target.hurt(ModDamageTypes.of(stand.level(), DamageTypes.PLAYER_ATTACK, stand, self),
                 getDamage(weapon, target, stand))) {
-            doHitEffects(weapon, target, stand, self);
-        }
-        if (stand.canDisableShield()) {
-            if (target instanceof LivingEntity LE && LE.isBlocking()) {
-                MainUtil.knockShield(target, 60);
-            }
+            EnchantmentHelper.doPostDamageEffects(stand, target);
+            int ench = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FIRE_ASPECT, weapon);
+            target.setSecondsOnFire(ench * 4);
         }
         playSoundIfPossible(self.level(), null, self.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG,
                 SoundSource.PLAYERS, 1.7F, 1.3F);
@@ -2090,37 +2087,6 @@ public class PowersKingNothing extends NewDashPreset {
             damage += EnchantmentHelper.getDamageBonus(stack, MobType.UNDEFINED);
         }
         return damage;
-    }
-
-    public void doHitEffects(ItemStack weapon, Entity target, StandEntity stand, LivingEntity self) {
-        int bleedTicks = 0;
-        int bleedLevel = 0;
-        if (weapon.is(ModItems.SCISSORS) || weapon.is(ModItems.SACRIFICIAL_DAGGER)) {
-            bleedTicks = 400;
-        }
-        else if (weapon.getItem() instanceof SignBlockItem) {
-            bleedTicks = 100;
-            bleedLevel = 1;
-            CompoundTag ct = weapon.getOrCreateTagElement("BlockStateTag");
-            int ctd = ct.getInt("damaged");
-            ctd++;
-            if (ctd > 2) {
-                self.level().playSound(null, self.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 1F, 1);
-                weapon.shrink(1);
-            }
-            else {
-                self.level().playSound(null, self.blockPosition(), ModSounds.SIGN_HIT_EVENT, SoundSource.PLAYERS, 1F,
-                        1);
-                ct.putInt("damaged", ctd);
-            }
-        }
-        if (bleedTicks > 0) {
-            MainUtil.makeBleed(target, bleedLevel, bleedTicks, stand);
-        }
-        int ench = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FIRE_ASPECT, weapon);
-        if (ench >= 1) {
-            target.setSecondsOnFire(ench * 4);
-        }
     }
 
     public void addItem(StandEntity standEntity) {
@@ -2666,8 +2632,11 @@ public class PowersKingNothing extends NewDashPreset {
             case TrackingCloudEntity.BLOCK -> ClientNetworking.getAppropriateConfig().kingNothingSettings.blockTrackingRangev2;
             default -> throw new IllegalStateException("Unexpected value: " + getMemorizedScentType());
         };
-        if (isxRayMode() || isOre) {
-            range *= ClientNetworking.getAppropriateConfig().kingNothingSettings.xRayRangeReductionPercentv4 / 100;
+        if (isOre) {
+            range *= ClientNetworking.getAppropriateConfig().kingNothingSettings.miningRangeReduction / 100;
+        }
+        else if (isxRayMode()) {
+            range *= ClientNetworking.getAppropriateConfig().kingNothingSettings.xRayRangeReduction / 100;
         }
         return range;
     }
@@ -2828,8 +2797,7 @@ public class PowersKingNothing extends NewDashPreset {
 
         public Component getName() {
             Component toReturn = Component.literal("please report this as a bug "
-                    + "on the discord server in King Nothing Progress Report if the stand still is unfinished "
-                    + "or Bug Reports if it is");
+                    + "on the roundabout discord server, or don't, this one should be really minor");
             if (memorizedBlock != null) {
                 toReturn = memorizedBlock.getName();
             }

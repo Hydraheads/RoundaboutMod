@@ -4,11 +4,18 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.EventFactory;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
 import net.fabricmc.loader.api.FabricLoader;
 import net.hydra.jojomod.block.ModFeatures;
 import net.hydra.jojomod.client.ClientUtil;
+import net.hydra.jojomod.dynamic_dimensions.api.DimensionAddedCallback;
+import net.hydra.jojomod.dynamic_dimensions.api.DimensionRemovedCallback;
+import net.hydra.jojomod.dynamic_dimensions.api.DynamicDimensionLoadCallback;
+import net.hydra.jojomod.dynamic_dimensions.impl.Constants;
+import net.hydra.jojomod.dynamic_dimensions.impl.DynamicDimensionsCommands;
 import net.hydra.jojomod.event.commands.RoundaboutCom;
 import net.hydra.jojomod.item.DispenserRegistry;
 import net.hydra.jojomod.item.ModItems;
@@ -92,6 +99,7 @@ public class RoundaboutFabric implements ModInitializer {
             ));
         });
         Roundabout.init(false);
+        new net.hydra.jojomod.registry.cmoon.CMoonFabric().onInitialize();
         ModSounds.registerSoundEvents();
         ConfigManager.loadBlacklists2();
         ConfigManager.loadFoodClear();
@@ -115,7 +123,31 @@ public class RoundaboutFabric implements ModInitializer {
                         ModFeatures.GINKGO_TREE_PLACED
                 )
         );
+        if (Constants.CONFIG.enableCommands()) {
+            if (FabricLoader.getInstance().isModLoaded("fabric-command-api-v2")) {
+                registerCommandCallback();
+            } else {
+                Constants.LOGGER.warn("Unable to register commands as the fabric command api module (fabric-command-api-v2) is not installed.");
+            }
+        }
     }
 
-    
+    private static void registerCommandCallback() {
+        CommandRegistrationCallback.EVENT.register(DynamicDimensionsCommands::register);
+    }
+    public static final Event<DimensionAddedCallback> DIMENSION_ADDED_EVENT = EventFactory.createArrayBacked(DimensionAddedCallback.class, t -> (key, level) -> {
+        for (DimensionAddedCallback callback : t) {
+            callback.dimensionAdded(key, level);
+        }
+    });
+    public static final Event<DimensionRemovedCallback> DIMENSION_REMOVED_EVENT = EventFactory.createArrayBacked(DimensionRemovedCallback.class, t -> (key, level) -> {
+        for (DimensionRemovedCallback callback : t) {
+            callback.dimensionRemoved(key, level);
+        }
+    });
+    public static final Event<DynamicDimensionLoadCallback> DIMENSION_LOAD_EVENT = EventFactory.createArrayBacked(DynamicDimensionLoadCallback.class, t -> (server, loader) -> {
+        for (DynamicDimensionLoadCallback callback : t) {
+            callback.loadDimensions(server, loader);
+        }
+    });
 }

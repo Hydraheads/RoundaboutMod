@@ -168,6 +168,7 @@ public class SteelBallItem extends Item implements DyeableLeatherItem {
             boolean goldenRatio = spinPowers != null && spinPowers.isGoldenRatioActive();
             SteelBallEntity steelBall = this.createProjectile(level, player, itemStack);
             steelBall.isThrown = true;
+            steelBall.setReturnSlot(hand == InteractionHand.OFF_HAND ? 40 : player.getInventory().selected);
             steelBall.setThrowType(throwType);
             if (spinPowers != null) {
                 steelBall.setThrowConfigMask(spinPowers.getThrowConfig());

@@ -335,6 +335,22 @@ public class C2SPacketUtil {
         );
     }
 
+    /**Request a common config change*/
+    public static void updateConfigPacket(String path, String value){
+        ModMessageEvents.sendToServer(
+                ClientToServerPackets.StandPowerPackets.MESSAGES.UpdateConfig.value,
+                path,
+                value
+        );
+    }
+
+    /**Request a common config reset*/
+    public static void resetConfigPacket(){
+        ModMessageEvents.sendToServer(
+                ClientToServerPackets.StandPowerPackets.MESSAGES.ResetConfig.value
+        );
+    }
+
     /**The client asks the server for cooldowns essentially.*/
     public static void handshakeCooldownPacket(){
         ModMessageEvents.sendToServer(

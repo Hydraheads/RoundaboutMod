@@ -3,6 +3,8 @@ package net.hydra.jojomod;
 import net.hydra.jojomod.Utils.commands.ForgeCommandRegistry;
 import net.hydra.jojomod.biome_modifiers.BiomeCodec;
 import net.hydra.jojomod.client.ClientClass;
+import net.hydra.jojomod.dynamic_dimensions.impl.DynamicDimensionsCommands;
+import net.hydra.jojomod.dynamic_dimensions.impl.DynamicDimensionsS2CPacketReceivers;
 import net.hydra.jojomod.networking.ForgeNetworkHandler;
 import net.hydra.jojomod.networking.ForgeJJFNetwork;
 import net.hydra.jojomod.registry.*;
@@ -15,17 +17,22 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
+import org.jetbrains.annotations.NotNull;
 
 import static net.hydra.jojomod.registry.ForgeBlocks.registerDynamicFogBlocks;
 
@@ -51,6 +58,7 @@ public class RoundaboutModForge {
 
     public RoundaboutModForge() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        new net.hydra.jojomod.registry.cmoon.CMoonForge();
 
         ConfigManager.loadConfigs(FMLPaths.CONFIGDIR.get().resolve(Roundabout.MOD_ID + ".json"),
                 //FMLPaths.CONFIGDIR.get().resolve(Roundabout.MOD_ID + "-server.json"),
@@ -95,6 +103,12 @@ public class RoundaboutModForge {
         Roundabout.init(true);
 
         //ForgeItems.assignStupidForge();
+        MinecraftForge.EVENT_BUS.addListener(this::registerCommands);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, DynamicDimensionsConfigImpl.SPEC);
+
+        if (FMLEnvironment.dist.isClient()) {
+            DynamicDimensionsS2CPacketReceivers.registerReceivers();
+        }
     }
 
     private void clientSetup(final FMLClientSetupEvent event) {
@@ -109,6 +123,7 @@ public class RoundaboutModForge {
         event.enqueueWork(() -> {
             ForgeNetworkHandler.register();
             ForgeJJFNetwork.register();
+            net.hydra.jojomod.registry.ForgeBlocks.registerSaplingPots();
             ForgeMenus.initialize();
         });
     }
@@ -125,4 +140,8 @@ public class RoundaboutModForge {
         RoundaboutModForgeServer.entityLifeCycle(event);
     }
 
+
+    private void registerCommands(@NotNull RegisterCommandsEvent event) {
+        DynamicDimensionsCommands.register(event.getDispatcher(), event.getBuildContext(), event.getCommandSelection());
+    }
 }

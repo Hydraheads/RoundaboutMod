@@ -39,6 +39,7 @@ public class WhitesnakeRenderer extends StandRenderer<WhitesnakeEntity> {
     public WhitesnakeRenderer(EntityRendererProvider.Context context) {
         super(context, new WhitesnakeModel(context.bakeLayer(ModEntityRendererClient.WHITESNAKE_LAYER)), 0.0F);
         disguiseRenderer = new WhitesnakeDisguiseRenderer(context);
+        addLayer(new WhitesnakeHeavenGlowLayer(this));
         addLayer(new WhitesnakeDiscHeldItemLayer(this, context.getItemInHandRenderer()));
     }
 

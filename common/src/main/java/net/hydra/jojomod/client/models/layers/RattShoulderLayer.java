@@ -14,6 +14,7 @@ import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.item.MaskItem;
 import net.hydra.jojomod.stand.powers.PowersRatt;
+import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
@@ -53,7 +54,7 @@ public class RattShoulderLayer<T extends LivingEntity, A extends HumanoidModel<T
                         livent = jnp.host;
                     }
                     StandUser user = ((StandUser) livent);
-                    int heyTicks = user.roundabout$getRattShoulderVanishTicks();
+                    int heyTicks = MainUtil.getWornStandVanishticksSafe(user, PowersRatt.class);//user.roundabout$getRattShoulderVanishTicks();
                     boolean hasHeyYaOut = (PowerTypes.hasStandActive(livent) && user.roundabout$getStandPowers() instanceof PowersRatt);
                     /* all of this code is copied from hey ya! */
                     if (heyTicks > 0 || hasHeyYaOut) {
@@ -61,7 +62,7 @@ public class RattShoulderLayer<T extends LivingEntity, A extends HumanoidModel<T
                         if (user.roundabout$getLastStandSkin() != skin){
                             user.roundabout$setLastStandSkin(skin);
                             heyTicks = 0;
-                            user.roundabout$setRattShoulderVanishTicks(0);
+                            user.roundabout$setCurrentStandVanishTicks(0);
                         }
 
                         float heyFull = 0;

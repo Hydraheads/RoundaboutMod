@@ -21,6 +21,7 @@ import net.hydra.jojomod.util.S2CPacketUtil;
 import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.hydra.jojomod.event.powers.whitesnake.disc.DiscItemData;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
@@ -286,6 +287,18 @@ public class StandPowers extends AbilityScapeBasis {
 
     /**This gets set to true when you begin using a forward barrage, not many stands will use this mechanic likely*/
     public boolean forwardBarrage = false;
+
+    public void requestForwardBarrage() {
+        if (attackTimeDuring < 0) return;
+        forwardBarrage = true;
+        moveStarted = true;
+        poseStand(OffsetIndex.LOOSE);
+        StandEntity stand = getStandUserSelf().roundabout$getStand();
+        if (stand != null) {
+            stand.setPos(self.getPosition(1).add(self.getForward().scale(2)).add(0, 0.2F, 0));
+            stand.setYRot(self.getYHeadRot() % 360);
+        }
+    }
 
     /**If the stand has you in a state where you cannot collide with entities at all, mark this*/
     public boolean cancelCollision(Entity et) {
@@ -1382,6 +1395,13 @@ public class StandPowers extends AbilityScapeBasis {
         return false;
     }
 
+    /** If your stand is activility rendering on the user, when true it starts increasing the
+     * roundabout$currentStandVanishTicks, used by worn stand
+     * this exist purely just for stands like RATT which can alternate between worn and entity*/
+    public boolean isActivilyRenderingOnUser() { return true; }
+    /** also for stands like ratt, where fading away wouldnt make sense*/
+    public boolean fadeAway() {return true;}
+
     /**Not meant to be overidden necessarily. use the above functions to make a different stand appear*/
     public StandEntity getStandForHUD(){
         if (returnFakeStandForHud())
@@ -1406,6 +1426,11 @@ public class StandPowers extends AbilityScapeBasis {
     }
     public Component ifWipListDev(){
         return null;
+    }
+    public void appendWipCredits(List<Component> tooltip){
+        tooltip.add(Component.translatable("roundabout.dev_status.dev_name").withStyle(ChatFormatting.WHITE)
+                .append(" ")
+                .append(ifWipListDev()));
     }
     public boolean isWip(){
         return false;

@@ -6,7 +6,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.hydra.jojomod.access.IKeyMapping;
 import net.hydra.jojomod.client.KeyInputRegistry;
 import net.hydra.jojomod.client.StandIcons;
-import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.stand.powers.PowersWhitesnake;
 import net.hydra.jojomod.event.powers.whitesnake.disc.WhitesnakeDiscUtil;
 import net.minecraft.client.GameNarrator;
@@ -40,7 +39,8 @@ public class DiscStealScreen extends Screen implements NoCancelInputScreen {
     protected void init() {
         super.init();
         Player player = Minecraft.getInstance().player;
-        if (player != null && ((StandUser) player).roundabout$getStandPowers() instanceof PowersWhitesnake powers) {
+        PowersWhitesnake powers = PowersWhitesnake.getWhitesnakePowers(player);
+        if (powers != null) {
             currentlyHovered = powers.getSelectedDisc();
             for (int id = 0; id < POSITIONS.length; id++) {
                 if (!WhitesnakeDiscUtil.isDiscStealEnabled((byte) id)) continue;
@@ -91,7 +91,8 @@ public class DiscStealScreen extends Screen implements NoCancelInputScreen {
 
     private void applySelection() {
         if (minecraft == null || minecraft.player == null || currentlyHovered < 0) return;
-        if (((StandUser) minecraft.player).roundabout$getStandPowers() instanceof PowersWhitesnake powers) {
+        PowersWhitesnake powers = PowersWhitesnake.getWhitesnakePowers(minecraft.player);
+        if (powers != null) {
             powers.tryIntPower(PowersWhitesnake.DISC_SELECTION, true, currentlyHovered);
             powers.tryIntPowerPacket(PowersWhitesnake.DISC_SELECTION, currentlyHovered);
         }
