@@ -33,7 +33,6 @@ minecraft {
             taskName 'Client'
             property 'mixin.env.remapRefMap', 'true'
             property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
-            args '--username', 'Dev2'
             mods {
                 modClientRun {
                     source sourceSets.main
