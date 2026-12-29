@@ -1316,8 +1316,10 @@ public class Config implements Cloneable {
         public Float mobTrackingRange;
         @FloatOption(group = "inherit", value = 32F)
         public Float blockTrackingRangev2;
-        @FloatOption(group = "inherit", value = 18.75F)
-        public Float xRayRangeReductionPercentv4;
+        @FloatOption(group = "inherit", value = 20.35F)
+        public Float miningRangeReduction;
+        @FloatOption(group = "inherit", value = 37.5F)
+        public Float xRayRangeReduction;
         @FloatOption(group = "inherit", value = 64F, min = -1F)
         public Float playerTrackingRange;
         @IntOption(group = "inherit", value = 2, min = 1)
@@ -1341,13 +1343,17 @@ public class Config implements Cloneable {
         public Integer dropMode;
         @IntOption(group = "inherit", value = 7, min = 0, max = 72000)
         public Integer cloneLimit;
-        @IntOption(group = "inherit", value = 30, min = 0, max = 72000)
-        public Integer d4cSelectionSize;
+        @IntOption(group = "inherit", value = 25, min = 0, max = 72000)
+        public Integer d4cSelectionSizev2;
+        @IntOption(group = "inherit", value = 2000, min = 0, max = 72000)
+        public Integer d4cSelectionVolume;
+        @IntOption(group = "inherit", value = 3, min = 0, max = 72000)
+        public Integer maxMiningRegions;
         @IntOption(group = "inherit", value = 75, min = 0, max = 72000)
         public Integer maxCommandPoints;
         @IntOption(group = "inherit", value = 25, min = 0, max = 72000)
         public Integer summonCost;
-        @FloatOption(group = "inherit", value = 0.05F, min = 0.0F, max = 1.0F)
+        @FloatOption(group = "inherit", value = 0.02F, min = 0.0F, max = 1.0F)
         public Float chanceForFatClone;
         @BooleanOption(group = "inherit", value = false)
         public Boolean whiteListModdedMobs;

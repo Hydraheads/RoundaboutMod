@@ -16,9 +16,10 @@ public class SexPistolsItemGrabEntity extends AbstractHurtingProjectile {
     public LivingEntity standUser;
     public UUID standUserUUID;
 
-    protected SexPistolsItemGrabEntity(EntityType<? extends AbstractHurtingProjectile> $$0, Level $$1) {
+    public SexPistolsItemGrabEntity(EntityType<? extends SoftAndWetBubbleEntity> $$0, Level $$1) {
         super($$0, $$1);
     }
+
 
     @Override
     protected void defineSynchedData() {
@@ -36,6 +37,13 @@ public class SexPistolsItemGrabEntity extends AbstractHurtingProjectile {
             if (!this.level().isClientSide()){
                 standUserUUID = LE.getUUID();
             }
+        }
+    }
+    public void setUser(LivingEntity User) {
+        standUser = User;
+        this.getEntityData().set(USER_ID, User.getId());
+        if (!this.level().isClientSide()){
+            standUserUUID = User.getUUID();
         }
     }
     @Override
