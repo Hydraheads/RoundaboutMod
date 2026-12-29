@@ -5,6 +5,9 @@
   "refmap": "${mod_id}.refmap.json",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "cmoon.EntityDataMixin",
+    "cmoon.LivingHooksMixin",
+    "cmoon.ProjectileHooksMixin",
     "FabricFireBlock",
     "FabricServerPlayer",
     "LootTableMixin",
@@ -12,6 +15,10 @@
     "MilkBucketMixin"
   ],
   "client": [
+    "cmoon.KeyboardMixin",
+    "cmoon.MouseMixin",
+    "cmoon.InputMixin",
+    "cmoon.LivingRendererMixin",
     "ExperimentalFixD4CFabric",
     "FabricTerrainRenderContext",
     "SaddleLayerManhattan"

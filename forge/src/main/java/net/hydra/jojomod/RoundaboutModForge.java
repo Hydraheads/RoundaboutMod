@@ -58,6 +58,7 @@ public class RoundaboutModForge {
 
     public RoundaboutModForge() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        new net.hydra.jojomod.registry.cmoon.CMoonForge();
 
         ConfigManager.loadConfigs(FMLPaths.CONFIGDIR.get().resolve(Roundabout.MOD_ID + ".json"),
                 //FMLPaths.CONFIGDIR.get().resolve(Roundabout.MOD_ID + "-server.json"),
@@ -122,6 +123,7 @@ public class RoundaboutModForge {
         event.enqueueWork(() -> {
             ForgeNetworkHandler.register();
             ForgeJJFNetwork.register();
+            net.hydra.jojomod.registry.ForgeBlocks.registerSaplingPots();
             ForgeMenus.initialize();
         });
     }

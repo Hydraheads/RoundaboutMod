@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "roundabout:block/tall_green_baby_sapling_lower"
+    },
+    "half=upper": {
+      "model": "roundabout:block/tall_green_baby_sapling_upper"
+    }
+  }
+}

@@ -3,6 +3,9 @@ package net.hydra.jojomod.platform.services;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -15,9 +18,11 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import org.jetbrains.annotations.NotNull;
 
@@ -54,6 +59,15 @@ public interface IPlatformHelper {
 
     boolean canControlMineBlock(ServerPlayer player, BlockPos pos, Direction direction,
                                 ServerboundPlayerActionPacket.Action action);
+
+    CompoundTag entityData(Entity entity);
+
+    Packet<ClientGamePacketListener> spawnPacket(Entity entity);
+
+    boolean allowBlockBreak(Level level, BlockPos pos, BlockState state, Player player);
+
+    boolean allowBlockPlace(ServerLevel level, BlockPos pos, Entity placer);
+
     /**
      * Gets the name of the environment type as a string.
      *

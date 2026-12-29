@@ -471,4 +471,10 @@ public interface StandUser {
 
     void roundabout$setPilotAsPlayer(StandEntity standEntity);
     void roundabout$getDummyPlayer();
+
+    void roundabout$setCMoonLaunch(Vec3 velocity, long until);
+    Vec3 roundabout$getCMoonLaunchVelocity();
+    long roundabout$getCMoonLaunchUntil();
+    void roundabout$setCMoonDazed(byte ticks);
+    boolean roundabout$clearCMoonDaze();
 }

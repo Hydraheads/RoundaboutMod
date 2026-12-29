@@ -11,6 +11,7 @@ import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -39,6 +40,37 @@ public class ForgeBlocks {
         }
     }
 
+    public static final RegistryObject<Block> CURSED_SAPLING = BLOCKS.register("cursed_sapling", CursedSaplingBlock::new);
+    public static final RegistryObject<Block> GREEN_BABY_SAPLING =
+            BLOCKS.register("green_baby_sapling", GreenBabySaplingBlock::new);
+    public static final RegistryObject<Block> SMALL_GREEN_BABY_SAPLING =
+            BLOCKS.register("small_green_baby_sapling", GreenBabySaplingBlock::new);
+    public static final RegistryObject<Block> MEDIUM_GREEN_BABY_SAPLING =
+            BLOCKS.register("medium_green_baby_sapling", GreenBabySaplingBlock::new);
+    public static final RegistryObject<Block> TALL_GREEN_BABY_SAPLING =
+            BLOCKS.register("tall_green_baby_sapling", GreenBabySaplingBlock::tall);
+    public static final RegistryObject<FlowerPotBlock> POTTED_SMALL_GREEN_BABY_SAPLING =
+            registerSaplingPot("potted_small_green_baby_sapling", SMALL_GREEN_BABY_SAPLING);
+    public static final RegistryObject<FlowerPotBlock> POTTED_MEDIUM_GREEN_BABY_SAPLING =
+            registerSaplingPot("potted_medium_green_baby_sapling", MEDIUM_GREEN_BABY_SAPLING);
+    public static final RegistryObject<FlowerPotBlock> POTTED_GREEN_BABY_SAPLING =
+            registerSaplingPot("potted_green_baby_sapling", GREEN_BABY_SAPLING);
+
+    private static RegistryObject<FlowerPotBlock> registerSaplingPot(String name, RegistryObject<Block> plant) {
+        return BLOCKS.register(name, () -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT,
+                plant, BlockBehaviour.Properties.copy(Blocks.FLOWER_POT)));
+    }
+
+    public static void registerSaplingPots() {
+        FlowerPotBlock pot = (FlowerPotBlock) Blocks.FLOWER_POT;
+        pot.addPlant(SMALL_GREEN_BABY_SAPLING.getId(), POTTED_SMALL_GREEN_BABY_SAPLING);
+        pot.addPlant(MEDIUM_GREEN_BABY_SAPLING.getId(), POTTED_MEDIUM_GREEN_BABY_SAPLING);
+        pot.addPlant(GREEN_BABY_SAPLING.getId(), POTTED_GREEN_BABY_SAPLING);
+    }
+
+    public static final RegistryObject<BlockEntityType<CursedSaplingBlockEntity>> CURSED_SAPLING_BLOCK_ENTITY =
+            BLOCK_ENTITIES.register("cursed_sapling", () -> BlockEntityType.Builder.of(
+                    CursedSaplingBlockEntity::new, CURSED_SAPLING.get()).build(null));
     public static final RegistryObject<HallucinatoryAcidBlock> HALLUCINATORY_ACID = BLOCKS.register(
             "hallucinatory_acid", () -> new HallucinatoryAcidBlock(BlockBehaviour.Properties.of()
                     .noCollission().noOcclusion().strength(1.0F, 6.0F).noLootTable().randomTicks()

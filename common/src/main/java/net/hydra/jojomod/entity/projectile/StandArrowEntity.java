@@ -1,7 +1,8 @@
 package net.hydra.jojomod.entity.projectile;
 
+import java.util.UUID;
+
 import net.hydra.jojomod.access.IMob;
-import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.mobs.StrayCatEntity;
 import net.hydra.jojomod.event.ModEffects;
@@ -33,6 +34,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -40,9 +42,21 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 
 public class StandArrowEntity extends AbstractArrow {
+    private static final double FIELD_SPEED = .18;
+    private static final EntityDataAccessor<Boolean> FIELD_GUIDED = SynchedEntityData.defineId(StandArrowEntity.class,
+            EntityDataSerializers.BOOLEAN);
+    private UUID fieldOwner;
+    private Vec3 fieldTarget;
+    private long fieldUntil;
+    private BlockPos fieldAnchor;
+    private Vec3 fieldLerpTarget;
+    private float fieldLerpYaw, fieldLerpPitch;
+    private int fieldLerpSteps;
     private static final EntityDataAccessor<ItemStack> STAND_ARROW = SynchedEntityData.defineId(StandArrowEntity.class,
             EntityDataSerializers.ITEM_STACK);
 
@@ -64,6 +78,24 @@ public class StandArrowEntity extends AbstractArrow {
 
     @Override
     public void tick() {
+        if (level().isClientSide && entityData.get(FIELD_GUIDED)) {
+            inGround = false;
+            if (fieldLerpSteps > 0) {
+                double fraction = 1.0 / fieldLerpSteps--;
+                setPos(position().lerp(fieldLerpTarget, fraction));
+                setYRot(getYRot() + Mth.wrapDegrees(fieldLerpYaw - getYRot()) * (float) fraction);
+                setXRot(Mth.lerp((float) fraction, getXRot(), fieldLerpPitch));
+            }
+            return;
+        }
+        fieldLerpSteps = 0;
+        if (fieldOwner != null) {
+            if (level().getGameTime() <= fieldUntil) {
+                tickFieldFlight();
+                return;
+            }
+            releaseFromField(fieldOwner);
+        }
         if (this.getArrow().getItem() instanceof StandArrowItem SD) {
             LivingEntity targetMob = MainUtil.homeOnWorthy(this.level(), this.position(), 5);
             if (targetMob != null && SD.isWorthinessType(this.getArrow(),targetMob)) {
@@ -74,6 +106,97 @@ public class StandArrowEntity extends AbstractArrow {
             }
         }
         super.tick();
+    }
+
+    @Override
+    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps, boolean teleport) {
+        if (entityData.get(FIELD_GUIDED) && !teleport) {
+            fieldLerpTarget = new Vec3(x, y, z);
+            fieldLerpYaw = yaw;
+            fieldLerpPitch = pitch;
+            fieldLerpSteps = Math.max(1, steps);
+        } else {
+            super.lerpTo(x, y, z, yaw, pitch, steps, teleport);
+        }
+    }
+
+    public boolean isEmbeddedStandArrow() {
+        return inGround && fieldOwner == null && getArrow().getItem() instanceof StandArrowItem;
+    }
+
+    public boolean guideToStand(UUID owner, Vec3 target) {
+        if (fieldOwner == null) {
+            if (!isEmbeddedStandArrow()) return false;
+            Vec3 tip = position().add(getDeltaMovement().normalize().scale(.15));
+            BlockHitResult anchor = level().clip(new ClipContext(position(), tip, ClipContext.Block.COLLIDER,
+                    ClipContext.Fluid.NONE, this));
+            fieldAnchor = anchor.getType() == HitResult.Type.BLOCK ? anchor.getBlockPos() : null;
+            inGround = false;
+            inGroundTime = 0;
+            entityData.set(FIELD_GUIDED, true);
+            setDeltaMovement(Vec3.ZERO);
+            hurtMarked = true;
+        } else if (!fieldOwner.equals(owner)) {
+            return false;
+        }
+        fieldOwner = owner;
+        fieldTarget = target;
+        fieldUntil = level().getGameTime() + 2;
+        return true;
+    }
+
+    private void tickFieldFlight() {
+        Vec3 offset = fieldTarget.subtract(position());
+        double distance = offset.length();
+        if (distance < .001) return;
+        Vec3 movement = offset.scale(Math.min(FIELD_SPEED, distance) / distance);
+        Vec3 next = position().add(movement);
+        // The field can pull the arrow back through the block it was stuck in
+        var hit = level().clip(new ClipContext(position(), next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this) {
+            @Override
+            public VoxelShape getBlockShape(BlockState state, BlockGetter level, BlockPos pos) {
+                return pos.equals(fieldAnchor) ? Shapes.empty() : super.getBlockShape(state, level, pos);
+            }
+        });
+        if (hit.getType() != HitResult.Type.MISS) return;
+        // Keep the guided arrow out of the projectile hit and pickup paths
+        setPos(next);
+        setYRot((float) (Mth.atan2(movement.x, movement.z) * Mth.RAD_TO_DEG));
+        setXRot((float) (Mth.atan2(movement.y, movement.horizontalDistance()) * Mth.RAD_TO_DEG));
+    }
+
+    public void releaseFromField(UUID owner) {
+        if (!owner.equals(fieldOwner)) return;
+        fieldOwner = null;
+        fieldTarget = null;
+        fieldAnchor = null;
+        entityData.set(FIELD_GUIDED, false);
+        inGround = false;
+        inGroundTime = 0;
+        setDeltaMovement(Vec3.ZERO);
+        hurtMarked = true;
+    }
+
+    @Override
+    public void playerTouch(Player player) {
+        if (fieldOwner == null) super.playerTouch(player);
+    }
+
+    public void collectFromField(Player player) {
+        if (pickup == Pickup.ALLOWED || pickup == Pickup.CREATIVE_ONLY && player.isCreative()) {
+            ItemStack stack = getArrow().copyWithCount(1);
+            var inventory = player.getInventory();
+            if (inventory.getFreeSlot() >= 0 || inventory.getSlotWithRemainingSpace(stack) >= 0) inventory.add(stack);
+            if (!stack.isEmpty()) {
+                var drop = new ItemEntity(level(), getX(), getY(), getZ(), stack);
+                drop.setDefaultPickUpDelay();
+                // Leave the original arrow recoverable if spawning the overflow fails
+                if (!level().addFreshEntity(drop)) return;
+            }
+        }
+        // StandArrowEntity.remove normally drops its pickup item
+        pickup = Pickup.DISALLOWED;
+        discard();
     }
 
     public void addItem(Entity target, ItemStack stack){
@@ -266,5 +389,6 @@ public class StandArrowEntity extends AbstractArrow {
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(STAND_ARROW, ItemStack.EMPTY);
+        this.entityData.define(FIELD_GUIDED, false);
     }
 }

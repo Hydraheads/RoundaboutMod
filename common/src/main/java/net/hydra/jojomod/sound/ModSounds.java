@@ -3061,6 +3061,126 @@ public class ModSounds {
     public static SoundEvent ZOMBIEHORSE_STITCHING_EVENT = SoundEvent.createVariableRangeEvent(ZOMBIEHORSE_STITCHING_ID);
 
 
+    public static final String C_MOON_RETURN = "return";
+    public static final ResourceLocation C_MOON_RETURN_ID = Roundabout.location(C_MOON_RETURN);
+    public static SoundEvent C_MOON_RETURN_EVENT = SoundEvent.createVariableRangeEvent(C_MOON_RETURN_ID);
+
+    public static final String C_MOON_PILOT_MODE = "pilot_mode";
+    public static final ResourceLocation C_MOON_PILOT_MODE_ID = Roundabout.location(C_MOON_PILOT_MODE);
+    public static SoundEvent C_MOON_PILOT_MODE_EVENT = SoundEvent.createVariableRangeEvent(C_MOON_PILOT_MODE_ID);
+
+    public static final String C_MOON_SUMMON = "summon";
+    public static final ResourceLocation C_MOON_SUMMON_ID = Roundabout.location(C_MOON_SUMMON);
+    public static SoundEvent C_MOON_SUMMON_EVENT = SoundEvent.createVariableRangeEvent(C_MOON_SUMMON_ID);
+
+    public static final String C_MOON_HIT_1 = "hit_1";
+    public static final ResourceLocation C_MOON_HIT_1_ID = Roundabout.location(C_MOON_HIT_1);
+    public static SoundEvent C_MOON_HIT_1_EVENT = SoundEvent.createVariableRangeEvent(C_MOON_HIT_1_ID);
+
+    public static final String C_MOON_HIT_2 = "hit_2";
+    public static final ResourceLocation C_MOON_HIT_2_ID = Roundabout.location(C_MOON_HIT_2);
+    public static SoundEvent C_MOON_HIT_2_EVENT = SoundEvent.createVariableRangeEvent(C_MOON_HIT_2_ID);
+
+    public static final String C_MOON_HIT_3 = "hit_3";
+    public static final ResourceLocation C_MOON_HIT_3_ID = Roundabout.location(C_MOON_HIT_3);
+    public static SoundEvent C_MOON_HIT_3_EVENT = SoundEvent.createVariableRangeEvent(C_MOON_HIT_3_ID);
+
+    public static final String C_MOON_BARRAGE_HIT = "barrage_hit";
+    public static final ResourceLocation C_MOON_BARRAGE_HIT_ID = Roundabout.location(C_MOON_BARRAGE_HIT);
+    public static SoundEvent C_MOON_BARRAGE_HIT_EVENT = SoundEvent.createVariableRangeEvent(C_MOON_BARRAGE_HIT_ID);
+
+    public static final String C_MOON_COUNTER = "counter";
+    public static final ResourceLocation C_MOON_COUNTER_ID = Roundabout.location(C_MOON_COUNTER);
+    public static SoundEvent C_MOON_COUNTER_EVENT = SoundEvent.createVariableRangeEvent(C_MOON_COUNTER_ID);
+
+    public static final String C_MOON_LEAP = "leap";
+    public static final ResourceLocation C_MOON_LEAP_ID = Roundabout.location(C_MOON_LEAP);
+    public static SoundEvent C_MOON_LEAP_EVENT = SoundEvent.createVariableRangeEvent(C_MOON_LEAP_ID);
+
+    public static final String C_MOON_FLIGHT_LEAP = "flight_leap";
+    public static final ResourceLocation C_MOON_FLIGHT_LEAP_ID = Roundabout.location(C_MOON_FLIGHT_LEAP);
+    public static SoundEvent C_MOON_FLIGHT_LEAP_EVENT = SoundEvent.createVariableRangeEvent(C_MOON_FLIGHT_LEAP_ID);
+
+    public static final String C_MOON_HEAVY_HIT = "heavy_hit";
+    public static final ResourceLocation C_MOON_HEAVY_HIT_ID = Roundabout.location(C_MOON_HEAVY_HIT);
+    public static SoundEvent C_MOON_HEAVY_HIT_EVENT = SoundEvent.createVariableRangeEvent(C_MOON_HEAVY_HIT_ID);
+
+    public static final String C_MOON_GRAVITY_IMPALE = "gravity_impale";
+    public static final ResourceLocation C_MOON_GRAVITY_IMPALE_ID = Roundabout.location(C_MOON_GRAVITY_IMPALE);
+    public static SoundEvent C_MOON_GRAVITY_IMPALE_EVENT = SoundEvent.createVariableRangeEvent(C_MOON_GRAVITY_IMPALE_ID);
+
+    public static final String C_MOON_CHANGE_GRAVITY = "change_gravity";
+    public static final ResourceLocation C_MOON_CHANGE_GRAVITY_ID = Roundabout.location(C_MOON_CHANGE_GRAVITY);
+    public static SoundEvent C_MOON_CHANGE_GRAVITY_EVENT = SoundEvent.createVariableRangeEvent(C_MOON_CHANGE_GRAVITY_ID);
+
+    public static final String C_MOON_SURFACE_IMPACT = "surface_impact";
+    public static final ResourceLocation C_MOON_SURFACE_IMPACT_ID = Roundabout.location(C_MOON_SURFACE_IMPACT);
+    public static SoundEvent C_MOON_SURFACE_IMPACT_EVENT = SoundEvent.createVariableRangeEvent(C_MOON_SURFACE_IMPACT_ID);
+
+    public static final String C_MOON_PERSONAL_GRAVITY_FLIP = "personal_gravity_flip";
+    public static final ResourceLocation C_MOON_PERSONAL_GRAVITY_FLIP_ID = Roundabout.location(C_MOON_PERSONAL_GRAVITY_FLIP);
+    public static SoundEvent C_MOON_PERSONAL_GRAVITY_FLIP_EVENT = SoundEvent.createVariableRangeEvent(C_MOON_PERSONAL_GRAVITY_FLIP_ID);
+
+    public static final String C_MOON_BARRAGE_FINISHER = "barrage_finisher";
+    public static final ResourceLocation C_MOON_BARRAGE_FINISHER_ID = Roundabout.location(C_MOON_BARRAGE_FINISHER);
+    public static SoundEvent C_MOON_BARRAGE_FINISHER_EVENT = SoundEvent.createVariableRangeEvent(C_MOON_BARRAGE_FINISHER_ID);
+
+    public static final String C_MOON_DASH_1 = "dash_1";
+    public static final ResourceLocation C_MOON_DASH_1_ID = Roundabout.location(C_MOON_DASH_1);
+    public static SoundEvent C_MOON_DASH_1_EVENT = SoundEvent.createVariableRangeEvent(C_MOON_DASH_1_ID);
+
+    public static final String C_MOON_DASH_2 = "dash_2";
+    public static final ResourceLocation C_MOON_DASH_2_ID = Roundabout.location(C_MOON_DASH_2);
+    public static SoundEvent C_MOON_DASH_2_EVENT = SoundEvent.createVariableRangeEvent(C_MOON_DASH_2_ID);
+
+    public static final String C_MOON_TARGET_LINE = "target_line";
+    public static final ResourceLocation C_MOON_TARGET_LINE_ID = Roundabout.location(C_MOON_TARGET_LINE);
+    public static SoundEvent C_MOON_TARGET_LINE_EVENT = SoundEvent.createVariableRangeEvent(C_MOON_TARGET_LINE_ID);
+
+    public static final String C_MOON_GRUNT_1 = "grunt_1";
+    public static final ResourceLocation C_MOON_GRUNT_1_ID = Roundabout.location(C_MOON_GRUNT_1);
+    public static SoundEvent C_MOON_GRUNT_1_EVENT = SoundEvent.createVariableRangeEvent(C_MOON_GRUNT_1_ID);
+
+    public static final String C_MOON_GRUNT_2 = "grunt_2";
+    public static final ResourceLocation C_MOON_GRUNT_2_ID = Roundabout.location(C_MOON_GRUNT_2);
+    public static SoundEvent C_MOON_GRUNT_2_EVENT = SoundEvent.createVariableRangeEvent(C_MOON_GRUNT_2_ID);
+
+    public static final String C_MOON_GRUNT_3 = "grunt_3";
+    public static final ResourceLocation C_MOON_GRUNT_3_ID = Roundabout.location(C_MOON_GRUNT_3);
+    public static SoundEvent C_MOON_GRUNT_3_EVENT = SoundEvent.createVariableRangeEvent(C_MOON_GRUNT_3_ID);
+
+    public static final String C_MOON_BARRAGE_VOICE = "barrage_voice";
+    public static final ResourceLocation C_MOON_BARRAGE_VOICE_ID = Roundabout.location(C_MOON_BARRAGE_VOICE);
+    public static SoundEvent C_MOON_BARRAGE_VOICE_EVENT = SoundEvent.createVariableRangeEvent(C_MOON_BARRAGE_VOICE_ID);
+
+    public static final String C_MOON_FIELD_LOOP = "gravity_field_loop";
+    public static final ResourceLocation C_MOON_FIELD_LOOP_ID = Roundabout.location(C_MOON_FIELD_LOOP);
+    public static SoundEvent C_MOON_FIELD_LOOP_EVENT = SoundEvent.createVariableRangeEvent(C_MOON_FIELD_LOOP_ID);
+
+    public static final String SINNER_SOUL_COLLECT = "sinner_soul_collect";
+    public static final ResourceLocation SINNER_SOUL_COLLECT_ID = Roundabout.location(SINNER_SOUL_COLLECT);
+    public static final SoundEvent SINNER_SOUL_COLLECT_EVENT = SoundEvent.createVariableRangeEvent(SINNER_SOUL_COLLECT_ID);
+
+    public static final String GREEN_BABY_FUSION = "green_baby_fusion";
+    public static final ResourceLocation GREEN_BABY_FUSION_ID = Roundabout.location(GREEN_BABY_FUSION);
+    public static final SoundEvent GREEN_BABY_FUSION_EVENT = SoundEvent.createVariableRangeEvent(GREEN_BABY_FUSION_ID);
+
+    public static final String GREEN_BABY_FUSION_VOICELESS = "green_baby_fusion_voiceless";
+    public static final ResourceLocation GREEN_BABY_FUSION_VOICELESS_ID = Roundabout.location(GREEN_BABY_FUSION_VOICELESS);
+    public static final SoundEvent GREEN_BABY_FUSION_VOICELESS_EVENT = SoundEvent.createVariableRangeEvent(GREEN_BABY_FUSION_VOICELESS_ID);
+
+    public static final String GREEN_BABY_FUSION_SHORT = "green_baby_fusion_short";
+    public static final ResourceLocation GREEN_BABY_FUSION_SHORT_ID = Roundabout.location(GREEN_BABY_FUSION_SHORT);
+    public static final SoundEvent GREEN_BABY_FUSION_SHORT_EVENT = SoundEvent.createVariableRangeEvent(GREEN_BABY_FUSION_SHORT_ID);
+
+    public static final String GREEN_BABY_FUSION_SHORT_PUCCI = "green_baby_fusion_short_pucci";
+    public static final ResourceLocation GREEN_BABY_FUSION_SHORT_PUCCI_ID = Roundabout.location(GREEN_BABY_FUSION_SHORT_PUCCI);
+    public static final SoundEvent GREEN_BABY_FUSION_SHORT_PUCCI_EVENT = SoundEvent.createVariableRangeEvent(GREEN_BABY_FUSION_SHORT_PUCCI_ID);
+
+    public static final String C_MOON_EVOLUTION = "c_moon_evolution";
+    public static final ResourceLocation C_MOON_EVOLUTION_ID = Roundabout.location(C_MOON_EVOLUTION);
+    public static final SoundEvent C_MOON_EVOLUTION_EVENT = SoundEvent.createVariableRangeEvent(C_MOON_EVOLUTION_ID);
+
     public static void registerSoundEvents(){
     }
 

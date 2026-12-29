@@ -1,5 +1,6 @@
 package net.hydra.jojomod.registry;
 
+import net.hydra.jojomod.stand.powers.PowersCMoon;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.event.powers.visagedata.*;
 import net.hydra.jojomod.event.powers.visagedata.aesthetician.*;
@@ -953,6 +954,24 @@ public class ForgeItems {
     public static final RegistryObject<Item> MAX_STAND_DISC_GREEN_DAY = addToDiscTab(ITEMS.register("max_green_day_disc",
             () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersGreenDay(null))));
 
+    public static final RegistryObject<Item> STAND_DISC_C_MOON = addToWIPTab(ITEMS.register(
+            "c_moon_disc", () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersCMoon(null))));
+    public static final RegistryObject<Item> MAX_STAND_DISC_C_MOON = addToWIPTab(ITEMS.register(
+            "max_c_moon_disc", () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1),
+                    new PowersCMoon(null), (StandDiscItem) STAND_DISC_C_MOON.get())));
+
+    public static final RegistryObject<Item> CURSED_BONE = addToWIPTab(ITEMS.register("cursed_bone",
+            () -> new ItemNameBlockItem(ForgeBlocks.CURSED_SAPLING.get(), new Item.Properties())));
+    public static final RegistryObject<Item> GREEN_BABY_SAPLING = addToWIPTab(ITEMS.register("green_baby_sapling",
+            () -> new BlockItem(ForgeBlocks.GREEN_BABY_SAPLING.get(), new Item.Properties())));
+    public static final RegistryObject<Item> TALL_GREEN_BABY_SAPLING = addToWIPTab(ITEMS.register("tall_green_baby_sapling",
+            () -> new DoubleHighBlockItem(ForgeBlocks.TALL_GREEN_BABY_SAPLING.get(), new Item.Properties())));
+    public static final RegistryObject<Item> SMALL_GREEN_BABY_SAPLING = addToWIPTab(ITEMS.register("small_green_baby_sapling",
+            () -> new BlockItem(ForgeBlocks.SMALL_GREEN_BABY_SAPLING.get(), new Item.Properties())));
+    public static final RegistryObject<Item> MEDIUM_GREEN_BABY_SAPLING = addToWIPTab(ITEMS.register("medium_green_baby_sapling",
+            () -> new BlockItem(ForgeBlocks.MEDIUM_GREEN_BABY_SAPLING.get(), new Item.Properties())));
+    public static final RegistryObject<Item> GREEN_BABY = addToWIPTab(ITEMS.register("green_baby",
+            () -> new GreenBabyItem(new Item.Properties().stacksTo(1))));
     public static final RegistryObject<Item> STAND_DISC_WHITESNAKE = addToWIPTab(ITEMS.register(
             "whitesnake_disc", () -> new StandDiscItem(new Item.Properties().stacksTo(1),
                     new PowersWhitesnake(null))));

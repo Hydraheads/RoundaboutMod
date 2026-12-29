@@ -29,7 +29,8 @@ public abstract class ConfigOptionsScreen extends Screen {
             locals = LocalCapture.CAPTURE_FAILHARD)
     private void roundabout$init(CallbackInfo ci, GridLayout $$0, GridLayout.RowHelper $$1)
     {
-        if (!ClientConfig.getLocalInstance().configSettings.shouldShowConfigButton || !(this.lastScreen instanceof TitleScreen))
+        if (!ClientConfig.getLocalInstance().configSettings.shouldShowConfigButton
+                || (!(this.lastScreen instanceof TitleScreen) && this.minecraft.player == null))
             return;
         Minecraft client = Minecraft.getInstance();
         $$1.addChild(
