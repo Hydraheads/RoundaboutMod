@@ -1743,11 +1743,13 @@ public class PowersTusk extends NewDashPreset {
             case PowersTusk.TARGET -> {
                 TuskHoleEntity target = this.lastHole;
 
-                if (target != null) {
+                BlockState blockState = this.getSelf().level().getBlockState(pos);
+                if (target != null && MainUtil.canMineWithAnyInventoryTool(this.getSelf(),blockState) && MainUtil.isDestructible2(this.getSelf().level(),pos,blockState) ) {
                     target.setTarget(null);
                     target.setLastHurtByMob(null);
                     target.setLastHurtByPlayer(null);
                     target.setAggressive(false);
+                    target.setClinging(Direction.DOWN);
 
                     target.getNavigation().stop();
                     target.setTargetPos(pos);

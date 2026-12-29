@@ -3087,36 +3087,6 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     }
 
     @Unique
-    public int roundabout$oasisVanishTicks = 0;
-
-    @Unique
-    @Override
-    public int roundabout$getOasisVanishTicks() {
-        return roundabout$oasisVanishTicks;
-    }
-
-    @Unique
-    @Override
-    public void roundabout$setOasisVanishTicks(int set) {
-        roundabout$oasisVanishTicks = Mth.clamp(set, 0, 10);
-    }
-
-    @Unique
-    public int roundabout$whiteAlbumVanishTicks = 0;
-
-    @Unique
-    @Override
-    public int roundabout$getWhiteAlbumVanishTicks() {
-        return roundabout$whiteAlbumVanishTicks;
-    }
-
-    @Unique
-    @Override
-    public void roundabout$setWhiteAlbumVanishTicks(int set) {
-        roundabout$whiteAlbumVanishTicks = Mth.clamp(set, 0, 10);
-    }
-
-    @Unique
     public int roundabout$diverDownVanishTicks = 0;
 
     @Unique
@@ -3144,21 +3114,6 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     @Override
     public void roundabout$setRattShoulderVanishTicks(int set) {
         roundabout$RattShoulderVanishTicks = Mth.clamp(set, 0, 10);
-    }
-
-    @Unique
-    public int roundabout$anubisVanishTicks = 0;
-
-    @Unique
-    @Override
-    public int roundabout$getAnubisVanishTicks() {
-        return roundabout$anubisVanishTicks;
-    }
-
-    @Unique
-    @Override
-    public void roundabout$setAnubisVanishTicks(int set) {
-        roundabout$anubisVanishTicks = Mth.clamp(set, 0, 10);
     }
 
     @Unique
@@ -6619,6 +6574,13 @@ public abstract class StandUserEntity extends Entity implements StandUser {
         }
         /** hey ya fade ticks */
         boolean active = PowerTypes.hasStandActive(rdbt$this());
+
+        boolean shouldIncreaseTicks = true;
+
+        if (roundabout$getStandPowers() != null) {
+            shouldIncreaseTicks = roundabout$getStandPowers().isActivilyRenderingOnUser();
+        }
+
         if (active && PowerTypes.hasHandsActiveRendering(rdbt$this())
                 && PowerTypes.hasHandsActive(rdbt$this())) {
             roundabout$setArmVanishTicks(roundabout$getArmVanishTicks() + 1);
@@ -6626,19 +6588,18 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             roundabout$setArmVanishTicks(roundabout$getArmVanishTicks() - 1);
         }
 
-        if (active) {
+        if (active && shouldIncreaseTicks) {
             roundabout$setCurrentStandVanishTicks(roundabout$getCurrentStandVanishTicks() + 1);
         }else{
-            roundabout$setCurrentStandVanishTicks(roundabout$getCurrentStandVanishTicks() - 1);
-        }
-        if (roundabout$getPreviousStandVanishTicks() > 0) {
-            roundabout$setPreviousStandVanishTicks(roundabout$getPreviousStandVanishTicks() - 1);
+            if (roundabout$getStandPowers() != null && roundabout$getStandPowers().fadeAway()) {
+                roundabout$setCurrentStandVanishTicks(roundabout$getCurrentStandVanishTicks() - 1);
+            }else {
+                roundabout$setCurrentStandVanishTicks(0);
+            }
         }
 
-        if (roundabout$getStandPowers() instanceof PowersOasis && active) {
-            roundabout$setOasisVanishTicks(roundabout$getOasisVanishTicks() + 1);
-        } else {
-            roundabout$setOasisVanishTicks(roundabout$getOasisVanishTicks() - 1);
+        if (roundabout$getPreviousStandVanishTicks() > 0) {
+            roundabout$setPreviousStandVanishTicks(roundabout$getPreviousStandVanishTicks() - 1);
         }
 
         if (roundabout$hasDiverArms()) {
