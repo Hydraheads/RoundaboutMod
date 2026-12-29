@@ -1,8 +1,12 @@
 package net.hydra.jojomod.client.gui.config;
 
+import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.client.ClientNetworking;
+import net.hydra.jojomod.util.C2SPacketUtil;
 import net.hydra.jojomod.util.config.Config;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.minecraft.client.GameNarrator;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -11,7 +15,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 
-import java.util.List;
+import java.lang.reflect.Field;
 
 public class ConfigScreen extends Screen {
     public ConfigListWidget listWidget;
@@ -30,6 +34,9 @@ public class ConfigScreen extends Screen {
 
     @Override
     protected void init() {
+        if (selectedType == ConfigType.COMMON && isInWorld() && !ClientNetworking.canEditCommon()) {
+            selectedType = ConfigType.CLIENT;
+        }
         int buttonWidth = 100;
         int buttonHeight = 20;
         int padding = 10;
@@ -53,6 +60,7 @@ public class ConfigScreen extends Screen {
         this.configTypeButton = Button.builder(Component.literal("Config: " + selectedType.name()), btn -> {
                     ConfigType[] types = ConfigType.values();
                     int index = (selectedType.ordinal() + 1) % types.length;
+                    if (types[index] == ConfigType.COMMON && isInWorld() && !ClientNetworking.canEditCommon()) return;
                     selectedType = types[index];
 
                     this.minecraft.setScreen(new ConfigScreen(selectedType,lastScreen));
@@ -70,8 +78,12 @@ public class ConfigScreen extends Screen {
         this.resetButton = Button.builder(Component.translatable("config.roundabout.major.reset"), btn -> {
                     switch (selectedType) {
                         case COMMON -> {
-                            ConfigManager.resetLocal();
-                            ConfigManager.saveLocalConfig();
+                            if (isInWorld()) {
+                                C2SPacketUtil.resetConfigPacket();
+                            } else {
+                                ConfigManager.resetLocal();
+                                ConfigManager.saveLocalConfig();
+                            }
                         }
                         case CLIENT -> {
                             ConfigManager.resetClient();
@@ -103,4 +115,39 @@ public class ConfigScreen extends Screen {
         super.render(drawContext, mouseX, mouseY, tickDelta);
     }
 
+    public void refreshCommon() {
+        if (selectedType == ConfigType.COMMON && isInWorld()) {
+            if (!ClientNetworking.canEditCommon()) {
+                this.minecraft.setScreen(new ConfigScreen(ConfigType.CLIENT,lastScreen));
+                return;
+            }
+            refresh();
+        }
+    }
+
+    public static boolean isInWorld() {
+        return Minecraft.getInstance().player != null;
+    }
+
+    public static Config getEditableCommon() {
+        if (isInWorld()) {
+            // Edit a copy so world settings stay separate from local settings
+            return ClientNetworking.getAppropriateConfig().clone();
+        }
+        return Config.getLocalInstance();
+    }
+
+    public static void saveCommon(Field field, Object instance) {
+        if (!isInWorld()) {
+            ConfigManager.saveLocalConfig();
+            return;
+        }
+        String path = ConfigManager.getCommonPath(field);
+        if (path == null) return;
+        try {
+            C2SPacketUtil.updateConfigPacket(path, ConfigManager.GSON.toJson(field.get(instance)));
+        } catch (IllegalAccessException e) {
+            Roundabout.LOGGER.error("Failed to send config value '{}'", path, e);
+        }
+    }
 }

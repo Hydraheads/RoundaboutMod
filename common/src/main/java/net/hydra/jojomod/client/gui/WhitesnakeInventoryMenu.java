@@ -1,7 +1,6 @@
 package net.hydra.jojomod.client.gui;
 
 import net.hydra.jojomod.access.WhitesnakeInventoryAccess;
-import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersWhitesnake;
 import net.hydra.jojomod.event.powers.whitesnake.WhitesnakeControlInventory;
@@ -60,8 +59,7 @@ public final class WhitesnakeInventoryMenu extends AbstractContainerMenu {
     }
 
     private static boolean hasWhitesnake(Player player) {
-        return player.isAlive()
-                && ((StandUser) player).roundabout$getStandPowers() instanceof PowersWhitesnake;
+        return player.isAlive() && PowersWhitesnake.getWhitesnakePowers(player) != null;
     }
 
     private static boolean canPlaceInSlot(int slot, ItemStack stack) {

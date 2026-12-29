@@ -18,8 +18,10 @@ import net.hydra.jojomod.stand.powers.presets.NewPunchingStand;
 import net.hydra.jojomod.util.C2SPacketUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.hydra.jojomod.event.powers.whitesnake.disc.DiscItemData;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
@@ -34,6 +36,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
@@ -285,6 +288,18 @@ public class StandPowers extends AbilityScapeBasis {
     /**This gets set to true when you begin using a forward barrage, not many stands will use this mechanic likely*/
     public boolean forwardBarrage = false;
 
+    public void requestForwardBarrage() {
+        if (attackTimeDuring < 0) return;
+        forwardBarrage = true;
+        moveStarted = true;
+        poseStand(OffsetIndex.LOOSE);
+        StandEntity stand = getStandUserSelf().roundabout$getStand();
+        if (stand != null) {
+            stand.setPos(self.getPosition(1).add(self.getForward().scale(2)).add(0, 0.2F, 0));
+            stand.setYRot(self.getYHeadRot() % 360);
+        }
+    }
+
     /**If the stand has you in a state where you cannot collide with entities at all, mark this*/
     public boolean cancelCollision(Entity et) {
         return false;
@@ -416,7 +431,8 @@ public class StandPowers extends AbilityScapeBasis {
     /**When you deal damage, intercept or run code based off of it, or potentially cancel it*/
     public boolean interceptDamageDealtEvent(DamageSource $$0, float $$1, LivingEntity target){
         return false;
-    }    public boolean interceptDamageDealtEventTrue(DamageSource $$0, float $$1, LivingEntity target){
+    }
+    public boolean interceptDamageDealtEventTrue(DamageSource $$0, float $$1, LivingEntity target){
         return false;
     }
     /**Same as above but happens later in the damage code after a hit is already confirmed*/
@@ -683,8 +699,15 @@ public class StandPowers extends AbilityScapeBasis {
 
 
     /// helper function for drawing locked skill icons, use it or not idc
-    public void LockedOrNot(GuiGraphics context,int x, int y,int slot, ResourceLocation icon, byte cooldown, int level) {
+    public void setSkillIcon(GuiGraphics context, int x, int y, int slot, ResourceLocation icon, byte cooldown, int level) {
         setSkillIcon(context, x, y, slot, canExecuteMoveWithLevel(level) ? icon : StandIcons.LOCKED, cooldown,!canExecuteMoveWithLevel(level));
+    }
+    /// helper function for drawing skill icons with charge amounts like the d4c clone summoning
+    public void setSkillIcon(GuiGraphics context, int x, int y, int slot, ResourceLocation icon, byte cooldown, int level, int chargePoints,
+                             int maxChargePoints) {
+        setSkillIconFinal(context, x, y, slot, canExecuteMoveWithLevel(level) ? icon : StandIcons.LOCKED, cooldown,!canExecuteMoveWithLevel(level),
+                chargePoints,maxChargePoints);
+
     }
 
 
@@ -1372,6 +1395,13 @@ public class StandPowers extends AbilityScapeBasis {
         return false;
     }
 
+    /** If your stand is activility rendering on the user, when true it starts increasing the
+     * roundabout$currentStandVanishTicks, used by worn stand
+     * this exist purely just for stands like RATT which can alternate between worn and entity*/
+    public boolean isActivilyRenderingOnUser() { return true; }
+    /** also for stands like ratt, where fading away wouldnt make sense*/
+    public boolean fadeAway() {return true;}
+
     /**Not meant to be overidden necessarily. use the above functions to make a different stand appear*/
     public StandEntity getStandForHUD(){
         if (returnFakeStandForHud())
@@ -1396,6 +1426,11 @@ public class StandPowers extends AbilityScapeBasis {
     }
     public Component ifWipListDev(){
         return null;
+    }
+    public void appendWipCredits(List<Component> tooltip){
+        tooltip.add(Component.translatable("roundabout.dev_status.dev_name").withStyle(ChatFormatting.WHITE)
+                .append(" ")
+                .append(ifWipListDev()));
     }
     public boolean isWip(){
         return false;
@@ -1577,15 +1612,12 @@ public class StandPowers extends AbilityScapeBasis {
                             (((Player) this.getSelf()).blockActionRestricted(this.getSelf().level(), pos, ((ServerPlayer)
                                     this.getSelf()).gameMode.getGameModeForPlayer()))) ||
                             (this.getSelf() instanceof Player && !this.getSelf().level().mayInteract(((Player) this.getSelf()), pos))))) {
-                if(this.self instanceof Player p){
-                    if(MainUtil.canPlaceOnClaim(p, new BlockHitResult(new Vec3(pos.relative(Direction.DOWN).getX(),pos.relative(Direction.DOWN).getY(),pos.relative(Direction.DOWN).getZ()), Direction.UP,pos.relative(Direction.DOWN),false))){
-                        return true;
-                    }
-                    else{
-                        return false;
-                    }
+                /*if(this.self instanceof Player p){
+                    //if(MainUtil.canPlaceOnClaim(p, new BlockHitResult(new Vec3(pos.relative(Direction.DOWN).getX(),pos.relative(Direction.DOWN).getY(),pos.relative(Direction.DOWN).getZ()), Direction.UP,pos.relative(Direction.DOWN),false))){
+                    return ClaimsCheck.canPlaceBlock(p, pos);
                 }
-                return true;
+                return true;*/
+                return ClaimsCheck.canPlaceBlock(self, pos);
             }
         }
         return false;

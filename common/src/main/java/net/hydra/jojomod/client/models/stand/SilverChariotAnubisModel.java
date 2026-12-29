@@ -13,6 +13,7 @@ import net.hydra.jojomod.client.models.stand.renderers.SilverChariotBaseRenderer
 import net.hydra.jojomod.client.models.substand.zsabbathsouls.animations.MobSoulAnimation;
 import net.hydra.jojomod.entity.stand.SilverChariotEntity;
 import net.hydra.jojomod.stand.powers.PowersSilverChariot;
+import net.hydra.jojomod.util.config.ConfigManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -564,7 +565,7 @@ public class SilverChariotAnubisModel<T extends SilverChariotEntity> extends Sta
         this.animate(pEntity.scBarrageFinisherLeft, SilverChariotAnimations.LeftHit3(), pAgeInTicks, 2.2f);
         this.animate(pEntity.scArmourShed, SilverChariotAnimations.ArmorShed(), pAgeInTicks, 1f);
         this.animate(pEntity.grabbedStandByBlackSabbath, MobSoulAnimation.grabbed_humanoid_stand,  pAgeInTicks, 1f);
-        if (!pEntity.getArmoured()) {
+        if (!pEntity.getArmoured() && shouldOscillate()) {
             float time = (pEntity.tickCount + pAgeInTicks) * SilverChariotBaseRenderer.unarmouredOscillationSpeed();
             float minAlpha = 0.35F;
             float maxAlpha = 0.85F;
@@ -573,6 +574,10 @@ public class SilverChariotAnubisModel<T extends SilverChariotEntity> extends Sta
                     (Mth.sin(time) + 1.0F) / 2.0F * alphaRange;
             this.setAlpha(afterimageAlpha);
         }
+    }
+
+    public static boolean shouldOscillate() {
+        return ConfigManager.getClientConfig().silverChariotSettings.enableUnarmouredOscillations;
     }
 
     @Override

@@ -69,6 +69,13 @@ public abstract class FirearmItem extends Item {
         this.defaultModifiers = builder.build();
 
     }
+    //for 200 Balloons, checks if the gun is loaded or if it's reloading
+    public boolean isGunUsableFor200Balloons(Player player){
+        ItemStack main = player.getItemInHand(InteractionHand.MAIN_HAND);
+        ItemStack off = player.getItemInHand(InteractionHand.OFF_HAND);
+        return (this.getAmmo(main) > 0 && !isReloading(main) && player.isUsingItem()) || (this.getAmmo(off) > 0 && !isReloading(off) && player.isUsingItem());
+    }
+
     // checks if there's ammo in inventory
     protected boolean hasAmmoInInventory(Player player) {
         if (canWhitesnakeUse() && WhitesnakeControlInventory.isActive(player)) {
@@ -233,7 +240,7 @@ public abstract class FirearmItem extends Item {
     }
 
     // firing logic
-    public void fireBullet(Level level, LivingEntity shooter, InteractionHand hand) {
+    public void fireBullet(Level level, LivingEntity shooter, InteractionHand hand, Boolean balloon) {
         if (shooter instanceof Player pl){
             if (!level.isClientSide && pl.getCooldowns().isOnCooldown(this)) return;
         } else if (shooter instanceof ShootingEntity shootingEntity){
@@ -259,6 +266,7 @@ public abstract class FirearmItem extends Item {
 
             LivingEntity shotSource = shooter;
             RoundaboutBulletEntity bullet = new RoundaboutBulletEntity(level, shotSource);
+            bullet.setBallooned(balloon);
 
             // for whitesnake
             if (canWhitesnakeUse() && (shooter instanceof Player pl && WhitesnakeControlInventory.isActive(pl))
@@ -297,7 +305,11 @@ public abstract class FirearmItem extends Item {
                     sideOffset -= sideOffset * 2;
                 }
                 Vec3 pos = shooter.getEyePosition().add(look.scale(offsets.x)).add(0, offsets.z, 0); // x=forward, z=vertical
-                spawnMuzzleFlash(serverLevel, pos);
+                if(balloon){
+                    spawnMuzzleFlashBalloon(serverLevel, pos);
+                } else {
+                    spawnMuzzleFlash(serverLevel, pos);
+                }
             }
 
             if (((StandUser) shooter).roundabout$isBubbleEncased()) {
@@ -350,6 +362,8 @@ public abstract class FirearmItem extends Item {
 
     // muzzle flash for all guns
     protected void spawnMuzzleFlash(ServerLevel level, Vec3 position) { level.sendParticles(ModParticles.FLASH, position.x, position.y, position.z, 0, 255, 210, 17, 1.0); }
+
+    protected void spawnMuzzleFlashBalloon(ServerLevel level, Vec3 position) { level.sendParticles(ModParticles.FLASH, position.x, position.y, position.z, 0, 192, 30, 137, 1.0); }
 
     // for GE tree imbue
     public int getTreeImbuedShots(ItemStack stack) {

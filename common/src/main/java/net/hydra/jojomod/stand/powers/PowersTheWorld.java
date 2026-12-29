@@ -1843,7 +1843,7 @@ public class PowersTheWorld extends TWAndSPSharedPowers {
             } else {
                 if (this.isGuarding()){
                     done=true;
-                    LockedOrNot(context, x, y, 3, StandIcons.THE_WORLD_HANDS_ACTIVE, PowerIndex.SKILL_EXTRA,getArmsLevel());
+                    setSkillIcon(context, x, y, 3, StandIcons.THE_WORLD_HANDS_ACTIVE, PowerIndex.SKILL_EXTRA,getArmsLevel());
                 } else {
                     if (!this.getSelf().onGround()){
                         if (canVault()){
@@ -1894,7 +1894,7 @@ public class PowersTheWorld extends TWAndSPSharedPowers {
             }
 
             if (this.isGuarding()){
-                LockedOrNot(context, x, y, 3, StandIcons.THE_WORLD_HANDS_ACTIVE, PowerIndex.SKILL_EXTRA,getArmsLevel());
+                setSkillIcon(context, x, y, 3, StandIcons.THE_WORLD_HANDS_ACTIVE, PowerIndex.SKILL_EXTRA,getArmsLevel());
             } else {
                 if (((StandUser) this.getSelf()).roundabout$getLeapTicks() > -1 && !this.getSelf().onGround() && canStandRebound()) {
                     setSkillIcon(context, x, y, 3, StandIcons.STAND_LEAP_REBOUND_WORLD, PowerIndex.NO_CD);

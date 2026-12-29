@@ -1829,6 +1829,67 @@ public class ForgeSounds {
     public static final RegistryObject<SoundEvent> ZOMBIEHORSE_STITCHING_EVENT =
             register(ModSounds.ZOMBIEHORSE_STITCHING, ModSounds.ZOMBIEHORSE_STITCHING_ID);
 
+    public static final RegistryObject<SoundEvent> C_MOON_RETURN_EVENT =
+            register(ModSounds.C_MOON_RETURN, ModSounds.C_MOON_RETURN_ID);
+    public static final RegistryObject<SoundEvent> C_MOON_PILOT_MODE_EVENT =
+            register(ModSounds.C_MOON_PILOT_MODE, ModSounds.C_MOON_PILOT_MODE_ID);
+    public static final RegistryObject<SoundEvent> C_MOON_SUMMON_EVENT =
+            register(ModSounds.C_MOON_SUMMON, ModSounds.C_MOON_SUMMON_ID);
+    public static final RegistryObject<SoundEvent> C_MOON_HIT_1_EVENT =
+            register(ModSounds.C_MOON_HIT_1, ModSounds.C_MOON_HIT_1_ID);
+    public static final RegistryObject<SoundEvent> C_MOON_HIT_2_EVENT =
+            register(ModSounds.C_MOON_HIT_2, ModSounds.C_MOON_HIT_2_ID);
+    public static final RegistryObject<SoundEvent> C_MOON_HIT_3_EVENT =
+            register(ModSounds.C_MOON_HIT_3, ModSounds.C_MOON_HIT_3_ID);
+    public static final RegistryObject<SoundEvent> C_MOON_BARRAGE_HIT_EVENT =
+            register(ModSounds.C_MOON_BARRAGE_HIT, ModSounds.C_MOON_BARRAGE_HIT_ID);
+    public static final RegistryObject<SoundEvent> C_MOON_COUNTER_EVENT =
+            register(ModSounds.C_MOON_COUNTER, ModSounds.C_MOON_COUNTER_ID);
+    public static final RegistryObject<SoundEvent> C_MOON_LEAP_EVENT =
+            register(ModSounds.C_MOON_LEAP, ModSounds.C_MOON_LEAP_ID);
+    public static final RegistryObject<SoundEvent> C_MOON_FLIGHT_LEAP_EVENT =
+            register(ModSounds.C_MOON_FLIGHT_LEAP, ModSounds.C_MOON_FLIGHT_LEAP_ID);
+    public static final RegistryObject<SoundEvent> C_MOON_HEAVY_HIT_EVENT =
+            register(ModSounds.C_MOON_HEAVY_HIT, ModSounds.C_MOON_HEAVY_HIT_ID);
+    public static final RegistryObject<SoundEvent> C_MOON_GRAVITY_IMPALE_EVENT =
+            register(ModSounds.C_MOON_GRAVITY_IMPALE, ModSounds.C_MOON_GRAVITY_IMPALE_ID);
+    public static final RegistryObject<SoundEvent> C_MOON_CHANGE_GRAVITY_EVENT =
+            register(ModSounds.C_MOON_CHANGE_GRAVITY, ModSounds.C_MOON_CHANGE_GRAVITY_ID);
+    public static final RegistryObject<SoundEvent> C_MOON_SURFACE_IMPACT_EVENT =
+            register(ModSounds.C_MOON_SURFACE_IMPACT, ModSounds.C_MOON_SURFACE_IMPACT_ID);
+    public static final RegistryObject<SoundEvent> C_MOON_PERSONAL_GRAVITY_FLIP_EVENT =
+            register(ModSounds.C_MOON_PERSONAL_GRAVITY_FLIP, ModSounds.C_MOON_PERSONAL_GRAVITY_FLIP_ID);
+    public static final RegistryObject<SoundEvent> C_MOON_BARRAGE_FINISHER_EVENT =
+            register(ModSounds.C_MOON_BARRAGE_FINISHER, ModSounds.C_MOON_BARRAGE_FINISHER_ID);
+    public static final RegistryObject<SoundEvent> C_MOON_DASH_1_EVENT =
+            register(ModSounds.C_MOON_DASH_1, ModSounds.C_MOON_DASH_1_ID);
+    public static final RegistryObject<SoundEvent> C_MOON_DASH_2_EVENT =
+            register(ModSounds.C_MOON_DASH_2, ModSounds.C_MOON_DASH_2_ID);
+    public static final RegistryObject<SoundEvent> C_MOON_TARGET_LINE_EVENT =
+            register(ModSounds.C_MOON_TARGET_LINE, ModSounds.C_MOON_TARGET_LINE_ID);
+    public static final RegistryObject<SoundEvent> C_MOON_GRUNT_1_EVENT =
+            register(ModSounds.C_MOON_GRUNT_1, ModSounds.C_MOON_GRUNT_1_ID);
+    public static final RegistryObject<SoundEvent> C_MOON_GRUNT_2_EVENT =
+            register(ModSounds.C_MOON_GRUNT_2, ModSounds.C_MOON_GRUNT_2_ID);
+    public static final RegistryObject<SoundEvent> C_MOON_GRUNT_3_EVENT =
+            register(ModSounds.C_MOON_GRUNT_3, ModSounds.C_MOON_GRUNT_3_ID);
+    public static final RegistryObject<SoundEvent> C_MOON_BARRAGE_VOICE_EVENT =
+            register(ModSounds.C_MOON_BARRAGE_VOICE, ModSounds.C_MOON_BARRAGE_VOICE_ID);
+    public static final RegistryObject<SoundEvent> C_MOON_FIELD_LOOP_EVENT =
+            register(ModSounds.C_MOON_FIELD_LOOP, ModSounds.C_MOON_FIELD_LOOP_ID);
+    public static final RegistryObject<SoundEvent> SINNER_SOUL_COLLECT =
+            register(ModSounds.SINNER_SOUL_COLLECT, ModSounds.SINNER_SOUL_COLLECT_ID);
+    public static final RegistryObject<SoundEvent> GREEN_BABY_FUSION =
+            register(ModSounds.GREEN_BABY_FUSION, ModSounds.GREEN_BABY_FUSION_ID);
+    public static final RegistryObject<SoundEvent> GREEN_BABY_FUSION_VOICELESS =
+            register(ModSounds.GREEN_BABY_FUSION_VOICELESS, ModSounds.GREEN_BABY_FUSION_VOICELESS_ID);
+    public static final RegistryObject<SoundEvent> GREEN_BABY_FUSION_SHORT =
+            register(ModSounds.GREEN_BABY_FUSION_SHORT, ModSounds.GREEN_BABY_FUSION_SHORT_ID);
+    public static final RegistryObject<SoundEvent> GREEN_BABY_FUSION_SHORT_PUCCI =
+            register(ModSounds.GREEN_BABY_FUSION_SHORT_PUCCI, ModSounds.GREEN_BABY_FUSION_SHORT_PUCCI_ID);
+    public static final RegistryObject<SoundEvent> C_MOON_EVOLUTION =
+            register(ModSounds.C_MOON_EVOLUTION, ModSounds.C_MOON_EVOLUTION_ID);
+
     public static RegistryObject<SoundEvent> register(String id, ResourceLocation id2){
         return SOUNDS.register(id, () -> SoundEvent.createVariableRangeEvent(id2));
     }

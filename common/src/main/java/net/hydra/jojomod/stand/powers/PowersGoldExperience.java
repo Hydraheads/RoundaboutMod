@@ -329,7 +329,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
         if (this.getReducedDamage(entity)){
             return levelupDamageMod(multiplyPowerByStandConfigPlayers(0.6F));
         } else {
-            return levelupDamageMod(multiplyPowerByStandConfigMobs(2.5F));
+            return levelupDamageMod(multiplyPowerByStandConfigMobs(1.3F));
         }
     }
     public float getLifePunchStrength(Entity entity){

@@ -15,6 +15,7 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersRatt;
 import net.hydra.jojomod.stand.powers.presets.NewPunchingStand;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.PermissionsUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
 import net.hydra.jojomod.util.TrailData;
 import net.minecraft.core.Direction;
@@ -231,7 +232,7 @@ public class RattDartEntity extends AbstractArrow implements ITrailedEntity {
     @Override
     protected void onHitBlock(BlockHitResult $$0) {
         if (!this.level().isClientSide()) {
-            if (getBlockBreak() && getOwner() instanceof Player pl && MainUtil.getIsGamemodeApproriateForGrief(pl) && MainUtil.canPlaceOnClaim(pl,$$0)) {
+            if (getBlockBreak() && getOwner() instanceof Player pl && PermissionsUtil.canBreakBlockStand(getOwner(), $$0.getBlockPos())/*MainUtil.getIsGamemodeApproriateForGrief(pl) && MainUtil.canPlaceOnClaim(pl,$$0)*/) {
                 BlockState BSS = this.level().getBlockState($$0.getBlockPos());
                 if (MainUtil.isDestructible(level(),$$0.getBlockPos(), BSS) && !MainUtil.isBlockDestructionBlacklisted(BSS)){
                     level().destroyBlock($$0.getBlockPos(), false, pl);

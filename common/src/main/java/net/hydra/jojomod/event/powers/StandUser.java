@@ -63,6 +63,8 @@ public interface StandUser {
 
     int roundabout$getBalloonLevel();
     void roundabout$setBalloonLevel(int level);
+    float roundabout$getBalloonLerp();
+    void roundabout$setBalloonLerp(float level);
 
     boolean roundabout$getBalloonFloating();
     void roundabout$setBalloonFloating(boolean bool);
@@ -147,10 +149,7 @@ public interface StandUser {
     void roundabout$setArmVanishTicks(int set);
     int roundabout$getRattShoulderVanishTicks();
     void roundabout$setRattShoulderVanishTicks(int set);
-    int roundabout$getWhiteAlbumVanishTicks();
-    void roundabout$setWhiteAlbumVanishTicks(int set);
-    int roundabout$getOasisVanishTicks();
-    void roundabout$setOasisVanishTicks(int set);
+
     int roundabout$getDiverDownVanishTicks();
     void roundabout$setDiverDownVanishTicks(int set);
     int roundabout$getAnubisVanishTicks();
@@ -472,4 +471,10 @@ public interface StandUser {
 
     void roundabout$setPilotAsPlayer(StandEntity standEntity);
     void roundabout$getDummyPlayer();
+
+    void roundabout$setCMoonLaunch(Vec3 velocity, long until);
+    Vec3 roundabout$getCMoonLaunchVelocity();
+    long roundabout$getCMoonLaunchUntil();
+    void roundabout$setCMoonDazed(byte ticks);
+    boolean roundabout$clearCMoonDaze();
 }

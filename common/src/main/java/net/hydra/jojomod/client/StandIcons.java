@@ -6,6 +6,42 @@ import net.minecraft.client.resources.model.Material;
 import net.minecraft.resources.ResourceLocation;
 
 public class StandIcons {
+    private static ResourceLocation cMoonIcon(String path) {
+        return Roundabout.location("textures/gui/icons/cmoon/" + path + ".png");
+    }
+
+    public static final ResourceLocation C_MOON_PUNCH = cMoonIcon("punch");
+    public static final ResourceLocation C_MOON_GUARD = cMoonIcon("guard");
+    public static final ResourceLocation C_MOON_BARRAGE = cMoonIcon("barrage");
+    public static final ResourceLocation C_MOON_FORWARD_BARRAGE = cMoonIcon("forward_barrage");
+    public static final ResourceLocation C_MOON_INVERSION_STRIKE = cMoonIcon("inversion_strike");
+    public static final ResourceLocation C_MOON_GRAVITY_LAUNCH = cMoonIcon("gravity_launch");
+    public static final ResourceLocation C_MOON_FLOAT_LEAP = cMoonIcon("float_leap");
+    public static final ResourceLocation C_MOON_GRAVITY_FLIP = cMoonIcon("gravity_flip");
+    public static final ResourceLocation C_MOON_TERRAIN_INVERSION = cMoonIcon("terrain_inversion");
+    public static final ResourceLocation C_MOON_TERRAIN_TRAP = cMoonIcon("terrain_trap");
+    public static final ResourceLocation C_MOON_INVERSION_DODGE = cMoonIcon("inversion_dodge");
+    public static final ResourceLocation C_MOON_HEAVEN_TIME = cMoonIcon("heaven_time");
+    public static final ResourceLocation C_MOON_GRAVITY_FIELD = cMoonIcon("gravity_field");
+    public static final ResourceLocation C_MOON_VEHICLE_FLIGHT = cMoonIcon("vehicle_flight");
+    public static final ResourceLocation C_MOON_GRAVITY_SIGHT = cMoonIcon("gravity_sight");
+    public static final ResourceLocation C_MOON_CONTROL = cMoonIcon("control");
+    public static final ResourceLocation C_MOON_AUTO_MODE = cMoonIcon("auto_mode");
+    public static final ResourceLocation C_MOON_CONTROL_EXIT = cMoonIcon("control_exit");
+    public static final ResourceLocation C_MOON_AUTO_MOVE = cMoonIcon("auto_move");
+    public static final ResourceLocation C_MOON_AUTO_ATTACK = cMoonIcon("auto_attack");
+    public static final ResourceLocation C_MOON_FOLLOW_ON = cMoonIcon("follow_on");
+    public static final ResourceLocation C_MOON_FOLLOW_OFF = cMoonIcon("follow_off");
+    public static final ResourceLocation C_MOON_AUTOATTACK_ON = cMoonIcon("autoattack_on");
+    public static final ResourceLocation C_MOON_AUTOATTACK_OFF = cMoonIcon("autoattack_off");
+    public static final ResourceLocation C_MOON_GRAVITY_ICONS = cMoonIcon("gravity_icons");
+    public static final ResourceLocation C_MOON_FIELD_ICONS = cMoonIcon("field_icons");
+    public static final ResourceLocation C_MOON_PILOT_ICONS = cMoonIcon("pilot_icons");
+    public static final ResourceLocation C_MOON_CHARGE_BACKGROUND = cMoonIcon("charge_background");
+    public static final ResourceLocation C_MOON_CHARGE_FILL = cMoonIcon("charge_fill");
+    public static final ResourceLocation C_MOON_CHARGE_CENTER_EMPTY = cMoonIcon("charge_center_empty");
+    public static final ResourceLocation C_MOON_CHARGE_CENTER_FULL = cMoonIcon("charge_center_full");
+
     private static ResourceLocation whitesnakeIcon(String path) {
         return new ResourceLocation(Roundabout.MOD_ID, "textures/gui/icons/whitesnake/" + path + ".png");
     }
@@ -111,10 +147,18 @@ public class StandIcons {
             "textures/gui/move_square_orange.png");
     public static final ResourceLocation LOCKED_SQUARE_ICON = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/move_square3.png");
+    public static final ResourceLocation MOVE_SQUARE_CHARGED = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/move_square_charged.png");
+    public static final ResourceLocation MOVE_SQUARE_CHARGED_D4C = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/move_square_d4c.png");
     public static final ResourceLocation UNLOCK_SQUARE_ICON = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/move_square5.png");
     public static final ResourceLocation SQUARE_REQUIEM = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/move_square_requiem.png");
+    public static final ResourceLocation SQUARE_HEAVEN_EVOLUTION =
+            Roundabout.location("textures/gui/move_square_heaven_evolution.png");
+    public static final ResourceLocation SQUARE_HEAVEN_ASCENT =
+            Roundabout.location("textures/gui/move_square_heaven_ascent.png");
     public static final ResourceLocation COOLDOWN_ICON = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/move_cooldown.png");
     public static final ResourceLocation FROZEN_COOLDOWN_ICON = new ResourceLocation(Roundabout.MOD_ID,
@@ -210,6 +254,32 @@ public class StandIcons {
 
     public static final ResourceLocation HALLOWED = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/fates/hallowed/passive.png");
+    public static final ResourceLocation EARS = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/ears.png");
+    public static final ResourceLocation HEART = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/heart.png");
+    public static final ResourceLocation LEFT_ARM = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/left_arm.png");
+    public static final ResourceLocation RIGHT_ARM = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/right_arm.png");
+    public static final ResourceLocation LEFT_EYE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/left_eye.png");
+    public static final ResourceLocation RIGHT_EYE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/right_eye.png");
+    public static final ResourceLocation LEGS = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/legs.png");
+    public static final ResourceLocation TORSO = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/ribcage.png");
+    public static final ResourceLocation SPINE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/spine.png");
+    public static final ResourceLocation HEAD = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/head.png");
+    public static final ResourceLocation SCAN = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/scan.png");
+    public static final ResourceLocation TELEPORT = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/teleport.png");
+    public static final ResourceLocation TOUCH = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/fates/hallowed/touch.png");
 
     public static final ResourceLocation SURVIVOR_ANGER = new ResourceLocation(Roundabout.MOD_ID,
             "textures/misc/survivor_anger.png");

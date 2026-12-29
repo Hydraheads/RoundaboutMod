@@ -15,6 +15,7 @@ import net.hydra.jojomod.entity.visages.CloneEntity;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.event.powers.heaven.HeavenPlan;
 import net.hydra.jojomod.event.powers.visagedata.VisageData;
 import net.hydra.jojomod.item.MaskItem;
 import net.hydra.jojomod.util.config.ConfigManager;
@@ -189,6 +190,9 @@ public class StandRenderer<T extends StandEntity> extends MobRenderer<T, StandMo
     public float getStandOpacity(T entity){
         if (entity.forceVisible){
             return entity.getMaxFade();
+        }
+        if (HeavenPlan.isEvolvingStand(entity)) {
+            return entity.getFadeProgress();
         }
             int vis = entity.getFadeOut();
             int max = entity.getMaxFade();

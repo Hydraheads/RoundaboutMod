@@ -50,6 +50,9 @@ public class StandDiscItem extends Item {
     }
 
     public boolean canImplantInto(LivingEntity target) {
+        if (this == ModItems.MAX_STAND_DISC_C_MOON && !(target instanceof Player player && player.isCreative())) {
+            return false;
+        }
         if (!((StandUser) target).roundabout$getStandDisc().isEmpty()) return false;
         return !(target instanceof Mob)
                 || MainUtil.canGrantStand(target) && standPowers.isWorthinessType(target);
@@ -89,6 +92,9 @@ public class StandDiscItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level $$0, Player $$1, InteractionHand $$2) {
+        if (this == ModItems.MAX_STAND_DISC_C_MOON && !$$1.isCreative()) {
+            return InteractionResultHolder.fail($$1.getItemInHand($$2));
+        }
         ItemStack $$3;
         if ($$2.equals(InteractionHand.MAIN_HAND)){
             $$3 = $$1.getItemBySlot(EquipmentSlot.MAINHAND);
@@ -166,15 +172,14 @@ public class StandDiscItem extends Item {
             $$2.add(Component.translatable("roundabout.dev_status.dev_status").withStyle(ChatFormatting.WHITE)
                     .append(" ")
                     .append(this.standPowers.ifWipListDevStatus()));
-            $$2.add(Component.translatable("roundabout.dev_status.dev_name").withStyle(ChatFormatting.WHITE)
-                    .append(" ")
-                    .append(this.standPowers.ifWipListDev()));
+            this.standPowers.appendWipCredits($$2);
         }
         $$2.add(this.getDisplayName2().withStyle(ChatFormatting.AQUA));
         CompoundTag $$4 = $$0.getTagElement("Memory");
         // && $$1.getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_LEVELING)
         if ($$4 != null && $$1 != null) {
-            if (standPowers != null && !standPowers.isSecondaryStand() && $$4.contains("Level")) {
+            if (standPowers != null && !standPowers.isSecondaryStand() && $$4.contains("Level")
+                    && !$$0.is(ModItems.STAND_DISC_C_MOON)) {
                 if (ClientNetworking.getAppropriateConfig().standLevelingSettings.enableStandLeveling) {
                     byte lvl = (byte) ($$4.getByte("Level") + 1);
                     if(!(this.standPowers.isWip())) {
@@ -190,7 +195,7 @@ public class StandDiscItem extends Item {
                 $$2.add(Component.literal(standPowers.getSkinName(skin).getString()).withStyle(ChatFormatting.BLUE));
             }
         } else {
-            if (standPowers != null && !standPowers.isSecondaryStand()) {
+            if (standPowers != null && !standPowers.isSecondaryStand() && !$$0.is(ModItems.STAND_DISC_C_MOON)) {
                 $$2.add(Component.translatable("leveling.roundabout.disc_development_potential_level", 1).withStyle(ChatFormatting.GRAY));
             }
         }

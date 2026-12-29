@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.hydra.jojomod.access.ITrailedEntity;
 import net.hydra.jojomod.entity.ModEntities;
+import net.hydra.jojomod.entity.projectile.RoundaboutBulletEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -46,6 +47,11 @@ public class TrailRenderer {
                 new Vector3f(1, 173/255f, 13/255f), new Vector3f(255/255f, 210/255f, 17 / 255f),
                 0.4f, 0.7f
         );
+        public static final Settings TWO_HUNDRED_BULLETS = new Settings(
+                16.0f, 0.03f, 0.12f,
+                new Vector3f(192/255f, 30/255f, 137/255f), new Vector3f(203/255f, 98/255f, 159 / 255f),
+                0.4f, 0.7f
+        );
         public static final Settings BC_BULLETS = new Settings(
                 16.0f, 0.01f, 0.04f,
                 new Vector3f(1, 173/255f, 13/255f), new Vector3f(255/255f, 210/255f, 17 / 255f),
@@ -53,7 +59,7 @@ public class TrailRenderer {
         );
         public static final Settings BC_MISSILE = new Settings(
                 16.0f, 0.02f, 0.12f,
-                new Vector3f(209/255, 83/255f, 88/255f), new Vector3f(61/255f, 190/255f, 255 / 255f),
+                new Vector3f(209/255f, 83/255f, 88/255f), new Vector3f(61/255f, 190/255f, 255 / 255f),
                 0.7f, 0.9f
         );
         public static final Settings RATT = new Settings(
@@ -86,6 +92,9 @@ public class TrailRenderer {
 
     public static Settings getSettingsFor(Entity entity) {
         Function<Entity, Settings> provider = ENTITY_TRAILS.get(entity.getType());
+        if(entity instanceof RoundaboutBulletEntity RBE && RBE.getBallooned()){
+            return Settings.TWO_HUNDRED_BULLETS;
+        }
         return provider != null ? provider.apply(entity) : Settings.DEFAULT;
     }
 

@@ -1,5 +1,6 @@
 package net.hydra.jojomod.entity.projectile;
 
+import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IEnderMan;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.pathfinding.TuskHoleEntity;
@@ -28,9 +29,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.*;
 
 import java.util.ArrayList;
@@ -220,8 +223,12 @@ public class TuskNailEntity extends AbstractArrow {
 
             if (this.getAct() != 1) {
                 if (!this.isInWater()) {
+                    
                     if (this.getExtra() != WALL_BREAKER) {
-                        createHole($$0);
+                        TuskHoleEntity hole = createHole($$0);
+                        if (this.level().getBlockState($$0.getBlockPos().above()).getFluidState().is(Fluids.FLOWING_WATER) ) {
+                            hole.vortexify();
+                        }
                     }
                     if (this.getExtra() == GOLDEN) {
                         radialExplosion(null);
@@ -253,17 +260,17 @@ public class TuskNailEntity extends AbstractArrow {
 
     private TuskHoleEntity createHole(BlockHitResult bhr) {return createHole(bhr, this.getPosition(0));}
     private TuskHoleEntity createHole(BlockHitResult bhr, Vec3 pos) {
-        if (this.getOwner() instanceof LivingEntity LE && bhr != null) {
+        if (this.getOwner() instanceof LivingEntity LE && bhr != null && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersTusk PT) {
             TuskHoleEntity tuskHoleEntity = new TuskHoleEntity(this.level(), LE);
             tuskHoleEntity.setLifeSpan(this.getExtra() == GOLDEN ? 150 : 60);
-            if(bhr != null) {
-                Direction dir = bhr.getDirection();
-                if (dir != Direction.DOWN && dir != Direction.UP) {
-                    tuskHoleEntity.setClinging(dir);
-                    pos = tuskHoleEntity.alignToDirection(pos, dir);
-                }
+
+            Direction dir = bhr.getDirection();
+            if (dir != Direction.DOWN && dir != Direction.UP) {
+                tuskHoleEntity.setClinging(dir);
+                pos = tuskHoleEntity.alignToDirection(pos, dir);
             }
-            if (this.isDeathPunchHole() && this.getOwner() instanceof LivingEntity le && ((StandUser)le).roundabout$getStandPowers() instanceof PowersTusk PT ) {
+
+            if (this.isDeathPunchHole()) {
                 tuskHoleEntity.setDeathPunch(true);
                 PT.deathHole = tuskHoleEntity;
                 PT.setActivePower(PowersTusk.DEATH_HOLE);
@@ -276,9 +283,7 @@ public class TuskNailEntity extends AbstractArrow {
             }
             tuskHoleEntity.setPos(pos);
             this.level().addFreshEntity(tuskHoleEntity);
-            if (((StandUser)LE).roundabout$getStandPowers() instanceof PowersTusk PT) {
-                PT.setLastHole(tuskHoleEntity);
-            }
+            PT.setLastHole(tuskHoleEntity);
             return tuskHoleEntity;
         }
         return null;
@@ -315,7 +320,7 @@ public class TuskNailEntity extends AbstractArrow {
 
                         float str = PT.getNailDamage(this,ent,this.getAct());
                         if (ent.hurt(ModDamageTypes.of(ent.level(), ModDamageTypes.EXPLOSIVE_STAND, this.getOwner()), str)) {;
-                            float knockbackStrength = this.getAct() == 1 ? 0.5F : 0.6F;
+                            float knockbackStrength = this.getAct() == 1 ? 0.4F : 0.6F;
                             if (this.getExtra() == GOLDEN) {knockbackStrength *= 1.6F;}
                             if (this.isWeaker()) {knockbackStrength *= 0.5F;}
                             PowersTusk.takeDeterminedKnockbackWithY2(LE, ent, knockbackStrength);
@@ -334,10 +339,6 @@ public class TuskNailEntity extends AbstractArrow {
                             if (ent instanceof LivingEntity LIVE) {
                                 if (this.getAct() == 2) {
                                     LIVE.addEffect(new MobEffectInstance(ModEffects.UNBALANCED, 140));
-                                } else if (this.getAct() == 1) {
-                                    if (MainUtil.getMobBleed(LIVE)) {
-                                        MainUtil.makeBleed(LIVE,0,10,this.getOwner());
-                                    }
                                 }
                                 LE.setLastHurtMob(LIVE);
                                 if (Math.random() > 0.5F) {

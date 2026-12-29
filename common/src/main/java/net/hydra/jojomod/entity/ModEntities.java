@@ -1,5 +1,8 @@
 package net.hydra.jojomod.entity;
 
+import net.hydra.jojomod.entity.cmoon.GravityGlyph;
+import net.hydra.jojomod.entity.cmoon.InvertedBlock;
+import net.hydra.jojomod.entity.cmoon.CMoonEntity;
 
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.entity.badCompanyTroops.*;
@@ -29,6 +32,10 @@ import net.minecraft.world.entity.MobCategory;
 import org.joml.Vector2f;
 
 public class ModEntities {
+    public static EntityType<CMoonEntity> C_MOON;
+    public static EntityType<InvertedBlock> C_MOON_INVERTED_BLOCK;
+    public static EntityType<GravityGlyph> C_MOON_GRAVITY_GLYPH;
+
     /** Entities are referenced in these files, but forge and fabric need to update
      * these with their registration data separately.*/
 
@@ -46,6 +53,9 @@ public class ModEntities {
     public static EntityType<TheWorldEntity> THE_WORLD_ULTIMATE;
     public static EntityType<WhitesnakeEntity> WHITESNAKE;
     public static EntityType<D4CEntity> D4C;
+    public static EntityType<D4CEntity> D4C_OLD;
+    public static EntityType<D4CEntity> D4C_OLDER;
+    public static EntityType<D4CEntity> D4C_ULTIMATE;
     public static EntityType<KingCrimsonEntity> KING_CRIMSON;
     public static EntityType<ReaperKingCrimsonEntity> KING_CRIMSON_REAPER;
     public static EntityType<StarPlatinumEntity> STAR_PLATINUM;
@@ -150,6 +160,7 @@ public class ModEntities {
     public static EntityType<CarvedBallEntity> CARVED_BALL;
     public static EntityType<AirLensEntity> AIR_LENS;
     public static EntityType<SpinDashVibrationEntity> SPIN_DASH_VIBRATION;
+    public static EntityType<BallBreakerEntity> BALL_BREAKER;
     public static EntityType<RoundaboutBulletEntity> ROUNDABOUT_BULLET_ENTITY;
     public static EntityType<BCBulletEntity> BAD_COMPANY_BULLET_ENTITY;
     public static EntityType<BCMissileEntity> BAD_COMPANY_TANK_MISSEL_ENTITY;
@@ -271,6 +282,7 @@ public class ModEntities {
 
     public static EntityType<ParallelChestEntity> PARALLEL_CHEST;
     public static EntityType<BlockWallEntity> BLOCK_WALL;
+    public static EntityType<BalloonedBlockEntity> BALLOON_BLOCK;
     public static EntityType<BlockD4CEntity> D4C_BLOCK;
     public static EntityType<StepRuleEntity> STEP_RULE;
     public static EntityType<FallingBannerEntity> FALLING_BANNER;

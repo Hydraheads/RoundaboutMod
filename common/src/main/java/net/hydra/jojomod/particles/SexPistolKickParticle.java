@@ -17,7 +17,7 @@ public class SexPistolKickParticle extends SimpleAnimatedParticle {
 
     public SexPistolKickParticle(ClientLevel level, double x, double y, double z,
                                  double xSpeed, double ySpeed, double zSpeed, SpriteSet sprites) {
-        super(level, x, y, z, sprites, 0f);
+        super(level, x, y, z, sprites, 1f);
         //this.pickSprite(sprites);
 
         this.xd = 0;
@@ -57,6 +57,7 @@ public class SexPistolKickParticle extends SimpleAnimatedParticle {
 
     @Override
     public void tick() {
+        super.tick();
         this.xo = this.x;
         this.yo = this.y;
         this.zo = this.z;
@@ -66,16 +67,15 @@ public class SexPistolKickParticle extends SimpleAnimatedParticle {
             this.remove();
             return;
         }
-            /*
-        this.x += this.xd;
-        this.y += this.yd;
-        this.z += this.zd;*/
+
+        //this.x += this.xd;
+        //this.y += this.yd;
+        //this.z += this.zd;
         this.roll += this.rotSpeed;
 
         //float progress = (float) this.age / (float) this.lifetime;
         //this.alpha = progress > 0.85F ? Mth.clamp((1.0F - progress) / 0.15F, 0.0F, 1.0F) : 1.0F;
     }
-
 
     @Override
     public void move(double d, double e, double f) {

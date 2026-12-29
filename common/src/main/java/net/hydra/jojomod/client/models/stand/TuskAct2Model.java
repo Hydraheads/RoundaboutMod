@@ -54,9 +54,9 @@ public class TuskAct2Model<T extends TuskEntity> extends StandModel<T> {
         PartDefinition right_ear = ears.addOrReplaceChild("right_ear", CubeListBuilder.create().texOffs(42, 28).addBox(-4.5F, -0.5F, -1.0F, 5.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
                 .texOffs(36, 36).addBox(-7.5F, -1.5F, -2.0F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offset(-2.0F, 1.0F, 4.0F));
 
-        PartDefinition body = stand2.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0.5F, 0.0F, 0.0F));
+        PartDefinition body = stand2.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0.5F, -14.0F, 0.0F));
 
-        PartDefinition body2 = body.addOrReplaceChild("body2", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
+        PartDefinition body2 = body.addOrReplaceChild("body2", CubeListBuilder.create(), PartPose.offset(0.0F, 14.0F, 0.0F));
 
         PartDefinition torso = body2.addOrReplaceChild("torso", CubeListBuilder.create().texOffs(24, 12).addBox(-3.5F, -13.0F, 0.0F, 6.0F, 6.0F, 3.0F, new CubeDeformation(0.0F))
                 .texOffs(24, 21).addBox(-3.5F, -13.0F, 0.0F, 6.0F, 6.0F, 3.0F, new CubeDeformation(0.1F))
