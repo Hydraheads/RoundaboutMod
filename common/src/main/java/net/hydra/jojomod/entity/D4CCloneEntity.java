@@ -1765,7 +1765,8 @@ RangedAttackMob, CrossbowAttackMob, ShootingEntity{
         }
     }
     private boolean isMineableBlock(BlockPos pos, BlockState state) {
-        if (state.isAir() || !level().hasChunkAt(pos)) {
+        if (state.isAir() || !level().hasChunkAt(pos) ||
+        !state.isSolid()) {
             return false;
         }
         if (!ClaimsCheck.canBreakBlock((ServerLevel) this.level(), getPlayer(), pos)){
