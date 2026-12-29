@@ -204,6 +204,21 @@ public abstract class ZPlayerModel<T extends LivingEntity> extends HumanoidModel
                     }
                     rightPants.render(ps, mb.getBuffer(tl), packedLight, OverlayTexture.NO_OVERLAY);
 
+                    ps.pushPose();
+                    float oasisAmt = PowersOasis.getOasisAmt($$0, 0);
+                    //this.transform.translateAndRotate(ps);
+                    //this.rform.translateAndRotate(ps);
+                    this.rightLeg.translateAndRotate(ps);
+                    this.rightPants.translateAndRotate(ps);
+
+                    byte skin = ((StandUser) $$0).roundabout$getStandSkin();
+                    String path = PowersOasis.getSkinString(skin);
+
+                    ModStrayModels.OasisRightLeg.render(
+                            $$0, 0, ps, mb, packedLight,
+                            1, 1, 1, oasisAmt, path);
+                    ps.popPose();
+
 
                     byte bt = ((StandUser) $$0).roundabout$getLocacacaCurse();
                     int muscle = ((StandUser) $$0).roundabout$getZappedToID();
