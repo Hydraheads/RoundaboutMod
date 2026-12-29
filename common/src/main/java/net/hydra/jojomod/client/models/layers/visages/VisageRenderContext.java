@@ -51,14 +51,14 @@ public class VisageRenderContext {
         }
 
         boolean hasOasisOut = user.roundabout$getStandPowers() instanceof PowersOasis po && po.renderSuit();
-        int oasisTicks = user.roundabout$getOasisVanishTicks();
+        int oasisTicks = MainUtil.getWornStandVanishticksSafe(user, PowersOasis.class);
         float fadeAmt = 0;
         byte oasisSkin = user.roundabout$getStandSkin();
         if (hasOasisOut || oasisTicks > 0){
             if (user.roundabout$getLastStandSkin() != oasisSkin){
                 user.roundabout$setLastStandSkin(oasisSkin);
                 oasisTicks = 0;
-                user.roundabout$setOasisVanishTicks(0);
+                user.roundabout$setCurrentStandVanishTicks(0);
             }
 
             float partialTicks2 = partialTicks % 1;

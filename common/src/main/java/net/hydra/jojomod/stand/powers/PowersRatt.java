@@ -194,6 +194,9 @@ public class PowersRatt extends NewDashPreset {
     }
 
 
+    public boolean isActivilyRenderingOnUser() { return !isPlaced(); }
+    public boolean fadeAway() {return !isPlaced();}
+
     public boolean isPlaced() {return this.getStandEntity(this.getSelf()) != null;}
     public boolean isAuto() {return this.getStandUserSelf().roundabout$getUniqueStandModeToggle();}
     public void setAuto(boolean b) {this.getStandUserSelf().roundabout$setUniqueStandModeToggle(b);}
