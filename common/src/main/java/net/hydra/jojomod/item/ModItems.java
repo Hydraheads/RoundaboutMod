@@ -326,6 +326,7 @@ public class ModItems {
     public static Item LAEM_MASK;
     public static Item YASUHO_HIROSE_MASK;
     public static Item CIOCCOLATA_MASK;
+    public static Item TONIO_MASK;
     public static Item INTERDIMENSIONAL_KEY;
 
     public static Item ANUBIS_ITEM;
@@ -467,6 +468,7 @@ public class ModItems {
         addToVisageStore(DOT_HAN_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(AVDUL_MASK,page, characterCostExp, characterCostEmerald);
         addToVisageStore(BLACKMORE_MASK,page, characterCostExp, characterCostEmerald);
+//        addToVisageStore(TONIO_MASK,page, characterCostExp, characterCostEmerald);
 
         page++; // 8 / 25
         addToVisageStore(JOSUKE_PART_EIGHT_MASK,page, characterCostExp, characterCostEmerald);

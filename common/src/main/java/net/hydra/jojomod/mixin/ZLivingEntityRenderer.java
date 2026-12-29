@@ -159,9 +159,6 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
         }
         ClientUtil.setThrowFadeToTheEther(1.0F);
         MetallicaClientRenderer.renderMetalMeterBar(entity, matrixStack, buffer);
-        for (PowersPearlJam instance : PowersPearlJam.getInstances()){
-            instance.renderEffectIcons(entity, matrixStack, buffer);
-        }
         OzonBabyPressureRenderer.renderPressure(entity, matrixStack, buffer);
         LocalPlayer player = Minecraft.getInstance().player;
 

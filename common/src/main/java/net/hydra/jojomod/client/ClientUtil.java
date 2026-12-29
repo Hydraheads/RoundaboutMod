@@ -68,6 +68,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -1024,6 +1025,12 @@ public class ClientUtil {
                         ((StandUser)LE).rdbt$setHideDeath(true);
                     }
 
+                } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.SyncPalmRead.value)) {
+                    String data = (String) vargs[0];
+                    if (((StandUser) player).roundabout$getStandPowers() instanceof PowersPearlJam PPJ) {
+                        PPJ.palmReadParser(data);
+                        player.sendSystemMessage(Component.literal("Debug"));
+                    }
                 } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.SyncAllies.value)) {;
                     String data = (String) vargs[0];
                     if(((StandUser) player).roundabout$getStandPowers() instanceof PowersGreenDay PGD){
