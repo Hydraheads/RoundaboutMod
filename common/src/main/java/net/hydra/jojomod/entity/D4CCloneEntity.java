@@ -1821,7 +1821,11 @@ RangedAttackMob, CrossbowAttackMob, ShootingEntity{
                     double seedZ = (Math.random()-0.5F)*0.7F;
                     if (nudgeCooldown <= 0) {
                         setDeltaMovement(seedX, 0, seedZ);
-                        nudgeCooldown = 80;
+                        if (path == null){
+                            nudgeCooldown = 20;
+                        } else {
+                            nudgeCooldown = 80;
+                        }
                     }
 
                     if (wanderPath != null && wanderPath.canReach()) {
