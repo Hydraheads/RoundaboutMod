@@ -9,6 +9,7 @@ import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.*;
 import net.hydra.jojomod.block.GamblingTableBlockEntity;
 import net.hydra.jojomod.client.gui.*;
+import net.hydra.jojomod.client.gui.config.ConfigScreen;
 import net.hydra.jojomod.client.gui.diverdown.*;
 import net.hydra.jojomod.client.models.layers.anubis.AnubisLayer;
 import net.hydra.jojomod.client.models.visages.parts.FirstPersonArmsModel;
@@ -534,6 +535,19 @@ public class ClientUtil {
             }
     }
 
+    public static void preRender200BalloonGrabbedMob(Player ent, Entity allayVex , double $$1, double $$2, double $$3, float $$4, PoseStack pose, MultiBufferSource $$6) {
+        float lerpYRot = (float) ((ILivingEntityAccess)ent).roundabout$getLerpYRot();
+        allayVex.yRotO = lerpYRot;
+        allayVex.setYRot(lerpYRot);
+        allayVex.setYBodyRot(lerpYRot);
+        allayVex.setYHeadRot(lerpYRot);
+        if(allayVex != null && ent != null) {
+            if (((StandUser) ent).roundabout$getStandPowers() instanceof Powers200Balloons PBS && PBS.getGrabbedVictim() != null && PBS.getGrabbedVictim().is(allayVex)) {
+                PBS.travelAheadSGrabbedRender($$4, ent, allayVex);
+            }
+        }
+    }
+
     public static void preRenderCrossfire(CrossfireHurricaneEntity ent, double $$1, double $$2, double $$3, float $$4, PoseStack pose, MultiBufferSource $$6){
             if (((TimeStop)ent.level()).inTimeStopRange(ent)){
                 $$4 = 0;
@@ -811,11 +825,14 @@ public class ClientUtil {
                 } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.SendConfig.value)) {
                     /**Read in Sent config*/
                     String config = (String)vargs[0];
+                    boolean canEdit = vargs.length > 1 && vargs[1] instanceof Boolean allowed && allowed;
                     StringBuilder advancedConfig = new StringBuilder();
-                    for (int i = 1; i < vargs.length; i++) {
+                    int firstChunk = vargs.length > 1 && vargs[1] instanceof Boolean ? 2 : 1;
+                    for (int i = firstChunk; i < vargs.length; i++) {
                         advancedConfig.append((String)vargs[i]);
                     }
-                    ClientNetworking.initialize(config, advancedConfig.toString());
+                    ClientNetworking.initialize(config, advancedConfig.toString(), canEdit);
+                    if (instance.screen instanceof ConfigScreen screen) screen.refreshCommon();
                 } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.PlaySound.value)) {
                     /**Read in Sent config*/
                     int entId = (int) vargs[0];

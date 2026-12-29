@@ -1020,6 +1020,10 @@ public class AbilityScapeBasis {
     protected static final int keyBindsSheetCanvas = 256;
 
     public void setSkillIcon(GuiGraphics context, int x, int y, int slot, ResourceLocation rl, byte CDI, boolean locked){
+        setSkillIconFinal(context,x,y,slot,rl,CDI,locked,0,0);
+    }
+    public void setSkillIconFinal(GuiGraphics context, int x, int y, int slot, ResourceLocation rl, byte CDI, boolean locked,
+                             int charge, int maxCharge){
         RenderSystem.enableBlend();
         context.setColor(1f, 1f, 1f, 1f);
         CooldownInstance cd = null;
@@ -1129,6 +1133,7 @@ public class AbilityScapeBasis {
 
             }
             context.setColor(1f, 1f, 1f, 0.9f);
+            drawBeforeButtons(context,x,y,slot,rl,CDI,locked,charge,maxCharge);
             if (!ConfigManager.getClientConfig().useOldKeybindIndicatorv2 && buttonType != -1) {
                 int extra = buttonType % 16;
                 int offsetX = ((buttonType - extra) / 16) * 46;
@@ -1138,6 +1143,7 @@ public class AbilityScapeBasis {
         } else {
             RenderSystem.enableBlend();
             context.blit(rl, x, y, 0, 0, 18, 18, 18, 18);
+            drawBeforeButtons(context,x,y,slot,rl,CDI,locked,charge,maxCharge);
             if (!ConfigManager.getClientConfig().useOldKeybindIndicatorv2 && buttonType != -1) {
                 int extra = buttonType % 16;
                 int offsetX = ((buttonType - extra) / 16) * 46;
@@ -1145,6 +1151,34 @@ public class AbilityScapeBasis {
                 context.blit(StandIcons.KEY_BUTTON, x+ConfigManager.getClientConfig().abilityKeybindIconHudX, y + ConfigManager.getClientConfig().abilityKeybindIconHudY, offsetX, 16*extra, 23, 16, keyBindsSheetCanvas, keyBindsSheetCanvas);
             }
         }
+    }
+
+    public void drawBeforeButtons(GuiGraphics context, int x, int y, int slot, ResourceLocation rl, byte CDI, boolean locked,
+                                  int chargePoints, int maxChargePoints){
+        if (maxChargePoints > 0) {
+
+            float progress = Mth.clamp((float) chargePoints / maxChargePoints, 0.0F, 1.0F);
+
+            int usableHeight = squareHeight - 2;
+            int renderHeight = (int) (usableHeight * progress);
+            int sourceY = squareHeight - 1 - renderHeight;
+
+            context.blit(
+                    getChargedIcon(chargePoints,maxChargePoints),
+                    x - 3,
+                    y - 3 + sourceY,
+                    0,
+                    sourceY,
+                    squareWidth,
+                    renderHeight,
+                    squareWidth,
+                    squareHeight
+            );
+        }
+    }
+
+    public ResourceLocation getChargedIcon(int chargePoints, int maxChargePoints){
+        return StandIcons.MOVE_SQUARE_CHARGED;
     }
 
 
@@ -3460,7 +3494,16 @@ public class AbilityScapeBasis {
         } else {
             power = getBarrageDamageMob()/barrageLength;
         }
-        /*Barrage hits are incapable of killing their target until the last hit.*/
+        power = capBarrageHitDamage(entity, power);
+        return capBarrageHitDamage(entity, scaleBarrageHitDamage(entity, power));
+    }
+
+    protected float scaleBarrageHitDamage(Entity entity, float power) {
+        return power;
+    }
+
+    /*Barrage hits are incapable of killing their target until the last hit*/
+    private float capBarrageHitDamage(Entity entity, float power) {
         if (entity instanceof LivingEntity){
             if (power >= ((LivingEntity) entity).getHealth() && ClientNetworking.getAppropriateConfig().generalStandSettings.barragesOnlyKillOnLastHit){
                 if (entity instanceof Player) {
@@ -3812,6 +3855,8 @@ public class AbilityScapeBasis {
 
     private int infinite_spin = 0;
     private boolean infinite_spinning = false;
+    private int lastHorseId = -1;
+    private float lastHorseMoveDist;
     public int getInfiniteSpin() {return infinite_spin;}
     public void setInfiniteSpin(int value) {
         infinite_spin = Mth.clamp(value,0,getMaxInfiniteSpin());
@@ -3853,13 +3898,16 @@ public class AbilityScapeBasis {
             }
 
             if (this.getSelf().isPassenger() && this.getSelf().getVehicle() instanceof AbstractHorse AH) {
+                boolean moving = isHorseMoving(AH);
                 if (AH.hurtTime == 0) {
-                    if (AH.isTamed() && AH.isSaddled() && (true /* is moving around */)) {
+                    if (AH.isTamed() && AH.isSaddled() && moving) {
                         delta = (this.getSelf() instanceof Player P && P.isCreative()) ? 20 : 4;
                     }
                 } else {
                     delta = -4;
                 }
+            } else {
+                this.lastHorseId = -1;
             }
             this.setInfiniteSpin(infinite_spin + delta);
             if (this.getInfiniteSpin() == 0) {
@@ -3868,5 +3916,27 @@ public class AbilityScapeBasis {
                 tryInfiniteSpin(false);
             }
         }
+    }
+
+    private boolean isHorseMoving(AbstractHorse horse) {
+        if (!(this.getSelf() instanceof Player player) || horse.getControllingPassenger() != player) {
+            this.lastHorseId = -1;
+            return false;
+        }
+
+        int id = horse.getId();
+        float moveDist = horse.moveDist;
+        if (this.lastHorseId != id) {
+            this.lastHorseId = id;
+            this.lastHorseMoveDist = moveDist;
+            return false;
+        }
+
+        float deltaMoveDist = moveDist - this.lastHorseMoveDist;
+        this.lastHorseMoveDist = moveDist;
+
+        boolean hasInput = Math.abs(player.xxa) > 0.01F || Math.abs(player.zza) > 0.01F;
+        // large greater than movement check so that ramming your head into a wall won't count as moving
+        return hasInput && deltaMoveDist > 0.2F;
     }
 }

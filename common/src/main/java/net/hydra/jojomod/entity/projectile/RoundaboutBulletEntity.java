@@ -6,6 +6,7 @@ import net.hydra.jojomod.access.IEnderMan;
 import net.hydra.jojomod.access.IProjectileAccess;
 import net.hydra.jojomod.access.ITrailedEntity;
 import net.hydra.jojomod.client.ClientNetworking;
+import net.hydra.jojomod.entity.D4CCloneEntity;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.objects.GentlyWeepsEntity;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
@@ -16,10 +17,7 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersGoldExperience;
 import net.hydra.jojomod.stand.powers.PowersKillerQueen;
 import net.hydra.jojomod.stand.powers.PowersSexPistols;
-import net.hydra.jojomod.util.DebugParticles;
-import net.hydra.jojomod.util.MainUtil;
-import net.hydra.jojomod.util.S2CPacketUtil;
-import net.hydra.jojomod.util.TrailData;
+import net.hydra.jojomod.util.*;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -30,6 +28,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -93,14 +92,14 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
 
     private static final EntityDataAccessor<Boolean> ROUNDABOUT$SUPER_THROWN = SynchedEntityData.defineId(RoundaboutBulletEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Byte> AMMO_TYPE = SynchedEntityData.defineId(RoundaboutBulletEntity.class, EntityDataSerializers.BYTE);
-    private static final EntityDataAccessor<Boolean> DEFLECTED = SynchedEntityData.defineId(RoundaboutBulletEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> BALLOONED = SynchedEntityData.defineId(RoundaboutBulletEntity.class, EntityDataSerializers.BOOLEAN);
 
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(ROUNDABOUT$SUPER_THROWN, false);
         this.entityData.define(AMMO_TYPE, (byte) 0);
-        this.entityData.define(DEFLECTED, false);
+        this.entityData.define(BALLOONED, false);
     }
 
     public boolean getSuperThrown() {
@@ -112,12 +111,12 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
         setNoGravity(value);
     }
 
-    public boolean getDeflected() {
-        return this.entityData.get(DEFLECTED);
+    public boolean getBallooned() {
+        return this.entityData.get(BALLOONED);
     }
 
-    public void setDeflected(boolean value) {
-        this.entityData.set(DEFLECTED, value);
+    public void setBallooned(boolean value) {
+        this.entityData.set(BALLOONED, value);
     }
 
     public final void setAmmoType(byte ammoType) {
@@ -174,6 +173,7 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
 
     boolean timeStopShot = false;
     int outsideOfTimeStop = 0;
+    public boolean balloon = false;
 
     private int superThrownTimer = 0;
 
@@ -253,6 +253,10 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
                 if (MainUtil.isBossMob(livingEntity)) {
                     damage = Math.min(damage, ClientNetworking.getAppropriateConfig().itemSettings.rifleDamage / 3F);
                 }
+
+                if(!onGround() && balloon && (getDeltaMovement().x == 0.05 && getDeltaMovement().y == 0.05 && getDeltaMovement().z == 0.05)){
+                    discard();
+                }
             }
 
             if (getAmmoType() == BERETTA && this.spawnPos != null) {
@@ -278,8 +282,23 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
             }
 
             if (isKillerQueen) { damage *= 0.4f; }
+            if (getOwner() instanceof D4CCloneEntity){
+                if (getAmmoType() == TOMMY_GUN){
+                    if (livingEntity.hurtTime >0){
+                        damage*=0.2F;
+                    } else {
+                        damage*=0.9F;
+                    }
+                } else {
+                    if (livingEntity.hurtTime >0){
+                        damage*=0.3F;
+                    } else {
+                        damage*=1F;
+                    }
+                }
+            }
 
-            if (!isHattan) {
+            if (!isHattan && !((IAbstractArrowAccess)this).roundabout$getSexPistolShoot()) {
                 boolean didDamage = livingEntity.hurt(ModDamageTypes.of(level(), getDamageType(), this, this.getOwner()), damage);
 
                 if (didDamage) {
@@ -304,6 +323,15 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
             } else {
                 boolean didDamage = livingEntity.hurt(ModDamageTypes.of(level(), getDamageType(), this, this.getOwner()), damageManhattan);
                 if (didDamage) {
+                    if (getOwner() instanceof Player PL) {
+                        if (getAmmoType() == SNIPER ) {
+                            if (sniperGood) {
+                                S2CPacketUtil.bulletLandingSound(PL, getAmmoType());
+                            }
+                        }else {
+                            S2CPacketUtil.bulletLandingSound(PL, getAmmoType());
+                        }
+                    }
                     applyEffect(livingEntity);
                     PowersGoldExperience.applyTreeImbueOnProjectileHit(this, livingEntity);
                 }
@@ -317,6 +345,7 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
                     doPostHurtXtraDamage(livingEntity);
                 }
             }
+            if(getBallooned()) InflationUtil.addBalloon(livingEntity, 11);
         }else if (entity instanceof GentlyWeepsEntity gwe){
                 GentlyWeepsEntity.dealWithProjectile(this,gwe);
                 return;
@@ -332,6 +361,7 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
         this.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), ModSounds.BULLET_PENTRATION_EVENT, this.getSoundSource(), 1.0F, 1.0F);
         this.discard();
         //PowersKillerQueen.handleProjectileFail(this);
+
     }
 
     ResourceKey<DamageType> getDamageType(){
@@ -360,11 +390,29 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
     }
 
     protected void doPostHurtXtraDamage(LivingEntity target) {
-        /*Bonus stand damage for Manhattan Transfer*/
-        float balanceDamage = target instanceof Player || MainUtil.isBossMob(target) || this.getAmmoType() == TOMMY_GUN ? manhattanStandDamage / 1.75f : manhattanStandDamage / 1.5f;
-        float mult = this.getAmmoType() == TOMMY_GUN ? 0.25F : 1F;
+        if (isHattan) {
+            /*Bonus stand damage for Manhattan Transfer*/
+            float balanceDamage = target instanceof Player || MainUtil.isBossMob(target) || this.getAmmoType() == TOMMY_GUN ? manhattanStandDamage / 1.75f : manhattanStandDamage / 1.5f;
+            float mult = this.getAmmoType() == TOMMY_GUN ? 0.25F : 1F;
 
-        target.hurt(ModDamageTypes.of(level(), ModDamageTypes.STAND, this, this.getOwner()), Math.min(balanceDamage, 8) * mult);
+            target.hurt(ModDamageTypes.of(level(), ModDamageTypes.STAND, this, this.getOwner()), Math.min(balanceDamage, 8) * mult);
+        }else if (((IAbstractArrowAccess)this).roundabout$getSexPistolShoot()) {
+            /* Bonus stand damage for Sex Pistols*/
+            float balanceDamage = 4f;
+            if (MainUtil.getReducedDamage(target)) { balanceDamage = 1.5F; }
+
+            balanceDamage += (0.5F * ((IAbstractArrowAccess)this).roundabout$getSexPistolAmount());
+
+            if (!((IAbstractArrowAccess)this).roundabout$getGotRedirected() && this.getOwner() != null) {
+                if (PowersSexPistols.hitFromTheBack(target, this)) {
+                    balanceDamage *= 4;
+                    this.getOwner().playSound(ModSounds.HARPOON_CRIT_EVENT, 1F, 1.0F);
+                }
+            }
+
+            target.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.STAND, this, this.getOwner()), balanceDamage);
+
+        }
     }
 
     @Override
@@ -419,8 +467,9 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
 //        }
 
         super.tick();
-
-        travelTicks++;
+        if (!((IAbstractArrowAccess)this).roundabout$isBeingRedirected()) {
+            travelTicks++;
+        }
 
         if (this.getSuperThrown()) {
             this.setDeltaMovement(delta);

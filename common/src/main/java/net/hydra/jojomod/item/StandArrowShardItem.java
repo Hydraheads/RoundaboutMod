@@ -82,21 +82,22 @@ public class StandArrowShardItem extends Item {
 
 
     private static @Nullable ItemStack rollRandomAny() {
-        int mainSize = ModItems.STAND_ARROW_POOL.size();
+        List<StandDiscItem> mainPool = ModItems.getStandArrowPool();
+        int mainSize = mainPool.size();
         int secSize = ModItems.STAND_ARROW_SECONDARY_STAND_POOL.size();
         int total = mainSize + secSize;
         if (total == 0) return null;
 
         int index = (int) Math.floor(Math.random() * total);
         Item item = index < mainSize
-                ? ModItems.STAND_ARROW_POOL.get(index)
+                ? mainPool.get(index)
                 : ModItems.STAND_ARROW_SECONDARY_STAND_POOL.get(index - mainSize);
         return item.getDefaultInstance();
     }
 
     private static @Nullable ItemStack rollFromPool(boolean primary) {
         List<? extends Item> pool = primary
-                ? ModItems.STAND_ARROW_POOL
+                ? ModItems.getStandArrowPool()
                 : ModItems.STAND_ARROW_SECONDARY_STAND_POOL;
         if (pool.isEmpty()) return null;
         int index = (int) Math.floor(Math.random() * pool.size());

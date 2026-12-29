@@ -70,6 +70,7 @@ public class PowerIndex {
     public static final byte SKILL_EXTRA = 8;
     public static final byte SKILL_EXTRA_2 = 9;
 
+    /**These are for fates, ONLY for fates like vampire and rock human and falcon*/
     public static final byte FATE_1 = 10;
     public static final byte FATE_2 = 11;
     public static final byte FATE_3 = 12;
@@ -81,6 +82,7 @@ public class PowerIndex {
     public static final byte FATE_EXTRA = 18;
     public static final byte FATE_EXTRA_2 = 19;
 
+    /**These are for powers other than stands, ONLY for generalized powers like spin and hamon and vampire general powers*/
     public static final byte GENERAL_1 = 20;
     public static final byte GENERAL_2 = 21;
     public static final byte GENERAL_3 = 22;

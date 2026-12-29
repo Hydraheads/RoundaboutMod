@@ -4,8 +4,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IEntityAndData;
 import net.hydra.jojomod.access.IPlayerEntity;
+import net.hydra.jojomod.access.IPlayerModel;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
+import net.hydra.jojomod.client.models.heaven.GreenBabyCarry;
+import net.hydra.jojomod.client.models.heaven.GreenBabyFusionPose;
+import net.hydra.jojomod.event.powers.heaven.HeavenPlan;
 import net.hydra.jojomod.client.models.layers.anubis.AnubisLayer;
 import net.hydra.jojomod.entity.visages.JojoNPC;
 import net.hydra.jojomod.event.index.PlayerPosIndex;
@@ -13,10 +17,12 @@ import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.StandUserClient;
 import net.hydra.jojomod.event.powers.TimeStop;
+import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.client.model.ArmedModel;
 import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
@@ -34,6 +40,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -208,10 +215,28 @@ public class ZItemInHandLayer<T extends LivingEntity, M extends EntityModel<T> &
     }
 
     // GE item disguise
-    @ModifyVariable(method = "renderArmWithItem", at = @At("HEAD"), argsOnly = true)
+    @ModifyArg(method = "renderArmWithItem", at = @At(value = "INVOKE", target =
+            "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderItem(Lnet/minecraft/world/entity/LivingEntity;"
+            + "Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Z"
+            + "Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"), index = 1)
     private ItemStack roundabout$disguisePlayerThirdPersonItem(ItemStack stack) {
         ItemStack fake = PowersGoldExperience.getDisguisedDisplayStack(stack);
         return fake.isEmpty() ? stack : fake;
+    }
+
+    @Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true)
+    private void roundabout$renderCarriedGreenBaby(LivingEntity entity, ItemStack stack, ItemDisplayContext display,
+            HumanoidArm arm, PoseStack pose, MultiBufferSource buffers, int light, CallbackInfo ci) {
+        if (stack.is(ModItems.GREEN_BABY) && entity instanceof Player player && getParentModel() instanceof PlayerModel<?> model) {
+            boolean slim = ((IPlayerModel) model).roundabout$getSlim();
+            if (HeavenPlan.isFusing(player)) {
+                GreenBabyFusionPose.renderBaby(player, model, slim, pose, buffers, light);
+                ci.cancel();
+            } else if (GreenBabyCarry.carryingHand(player) != null) {
+                GreenBabyCarry.renderBaby(model, slim, pose, buffers, light);
+                ci.cancel();
+            }
+        }
     }
 
     @Shadow

@@ -1,5 +1,9 @@
 package net.hydra.jojomod.mixin;
 
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.Mob;
+import net.hydra.jojomod.util.gravity.cmoon.FieldGravity;
+import net.hydra.jojomod.util.cmoon.TrapHold;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.*;
 import net.hydra.jojomod.block.FogBlock;
@@ -674,6 +678,10 @@ public abstract class EntityAndData implements IEntityAndData {
     @Inject(method = "isControlledByLocalInstance", at = @At("HEAD"), cancellable = true)
     protected void roundabout$IsControlledByLocalInstance(CallbackInfoReturnable<Boolean> cir){
         Entity entity = ((Entity)(Object) this);
+        if (entity instanceof Mob mob && FieldGravity.simulatesPhysics(mob)) {
+            cir.setReturnValue(true);
+            return;
+        }
         if (entity instanceof LivingEntity LE && ((TimeStop)entity.level()).CanTimeStopEntity(entity)){
             cir.setReturnValue(this.isEffectiveAi());
         }
@@ -1344,4 +1352,12 @@ public abstract class EntityAndData implements IEntityAndData {
     }
 
 
+
+    @Inject(method = "move", at = @At("HEAD"), cancellable = true)
+    private void roundabout$holdCMoonTarget(MoverType type, Vec3 movement, CallbackInfo ci) {
+        if ((Object) this instanceof LivingEntity target && TrapHold.isHeld(target)) {
+            target.setDeltaMovement(Vec3.ZERO);
+            ci.cancel();
+        }
+    }
 }

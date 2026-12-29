@@ -9,6 +9,9 @@ import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.block.WoodBridgeBlock;
 import net.hydra.jojomod.block.WoodBridgeBlockEntity;
 import net.hydra.jojomod.entity.ModEntities;
+import net.hydra.jojomod.entity.stand.BallBreakerEntity;
+import net.hydra.jojomod.entity.stand.StandEntity;
+import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModGamerules;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.index.PowerTypes;
@@ -46,6 +49,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.animal.Bee;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
@@ -192,6 +196,17 @@ public class SteelBallEntity extends AbstractArrow {
     private boolean pilotRotAligned = false;
     private boolean clientPilotReleased = false;
 
+    // for ball breaker
+    private static final EntityDataAccessor<Boolean> DATA_BALL_BREAKER_FROZEN =
+            SynchedEntityData.defineId(SteelBallEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final int BALL_BREAKER_MAX_FREEZE_TICKS = 80;
+    @Nullable private UUID activeBallBreakerId = null;
+    private int ballBreakerFreezeTicks = 0;
+
+    // for returning steel ball back to hotbar slot
+    private static final Map<UUID, Map<UUID, Integer>> RESERVED_SLOTS = new HashMap<>();
+    @Nullable private UUID reservedOwnerId = null;
+    private int returnSlot = -1;
 
     public SteelBallEntity(EntityType<? extends SteelBallEntity> type, Level level) {
         super(type, level);
@@ -232,6 +247,7 @@ public class SteelBallEntity extends AbstractArrow {
         this.entityData.define(DATA_SCAN_PHASE, SCAN_NONE);
         this.entityData.define(DATA_SCAN_PILOTED, false);
         this.entityData.define(DATA_SCAN_TARGET_ID, -1);
+        this.entityData.define(DATA_BALL_BREAKER_FROZEN, false);
     }
 
     @Override
@@ -256,12 +272,21 @@ public class SteelBallEntity extends AbstractArrow {
 
     @Override
     public void tick() {
+        if (!this.level().isClientSide && this.reservedOwnerId == null && !this.isInvisible()
+                && this.returnSlot >= 0 && this.returnSlot < 36
+                && this.getOwner() instanceof Player owner) {
+            reserveReturnSlot(owner.getUUID());
+        }
         if (isTechnicianMode()) {
             tickTechnicianBall();
             return;
         }
         if (isEarthCarving()) {
             tickEarthCarving();
+            return;
+        }
+        if (isBallBreakerFrozen()) {
+            tickBallBreakerFrozen();
             return;
         }
         Entity owner = this.getOwner();
@@ -324,9 +349,11 @@ public class SteelBallEntity extends AbstractArrow {
                         && !this.dealtDamage && !this.isNoPhysics() && !this.inGround
                         && this.tickCount >= SCAN_TRIGGER_TICKS) {
                     enterScanPause(owner);
-                    return;
+                    if (getScanPhase() == SCAN_PAUSED) {
+                        return;
+                    }
                 }
-                if (this.tickCount >= maxFlightTicks && !this.dealtDamage) {
+                if (getScanPhase() != SCAN_LAUNCHED && this.tickCount >= maxFlightTicks && !this.dealtDamage) {
                     this.dealtDamage = true;
                 }
                 if (this.inGroundTime > 0.1F) {
@@ -336,7 +363,7 @@ public class SteelBallEntity extends AbstractArrow {
 
             if (this.tickCount >= 200) {
                 if (owner instanceof Player player && player.isAlive()) {
-                    if (!player.getInventory().add(this.getPickupItem())) {
+                    if (!this.addItemToInventory(player, this.getPickupItem())) {
                         player.drop(this.getPickupItem(), false);
                     }
                 } else {
@@ -611,7 +638,7 @@ public class SteelBallEntity extends AbstractArrow {
             damage *= 1.5F;
         }
 
-        DamageSource source = ModDamageTypes.of(this.level(), ModDamageTypes.BLADED_BOWLER_HAT, this, owner == null ? this : owner);
+        DamageSource source = ModDamageTypes.of(this.level(), ModDamageTypes.SPIN, this, owner == null ? this : owner);
         if (!isSpiral && !isBoomerang) {
             this.dealtDamage = true;
         }
@@ -674,6 +701,11 @@ public class SteelBallEntity extends AbstractArrow {
             if (this.goldenRatio) {
                 MainUtil.makeBleed(target, 0, 100, owner);
             }
+            if (this.isBallBreakerEnabled() && target instanceof LivingEntity livingTarget) {
+                if (!this.level().isClientSide && livingTarget.isAlive()) {
+                    spawnBallBreakerFollowUp(livingTarget, owner);
+                }
+            }
             if (target instanceof LivingEntity livingTarget) {
                 this.doPostHurtEffects(livingTarget);
             }
@@ -693,6 +725,9 @@ public class SteelBallEntity extends AbstractArrow {
     @Override
     protected boolean canHitEntity(Entity entity) {
         byte throwType = getFlightThrowType();
+        if (entity instanceof StandEntity) {
+            return false;
+        }
         if (throwType == SpinGeneralPowers.THROW_SPIRAL && this.spiralHitEntityIds.contains(entity.getId())) {
             return false;
         }
@@ -795,9 +830,11 @@ public class SteelBallEntity extends AbstractArrow {
             double dist = toOwner.length();
             if (!this.level().isClientSide && dist < 1.6D) {
                 if (owner instanceof Player player) {
-                    if (!player.isCreative() && !player.getInventory().add(this.getPickupItem())) {
+                    if (!player.isCreative() && !this.addItemToInventory(player, this.getPickupItem())) {
                         player.drop(this.getPickupItem(), false);
                     }
+                    this.releaseReturnSlot();
+                    this.returnSlot = -1;
                 } else {
                     this.spawnAtLocation(this.getPickupItem(), 0.1F);
                 }
@@ -1240,7 +1277,7 @@ public class SteelBallEntity extends AbstractArrow {
                     e -> e.isAlive() && !e.isSpectator() && (owner == null || !e.getUUID().equals(owner.getUUID())));
 
             for (LivingEntity target : targets) {
-                target.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.BLADED_BOWLER_HAT, this, owner != null ? owner : this), 4.0F);
+                target.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.SPIN, this, owner != null ? owner : this), 4.0F);
                 Vec3 push = target.position().subtract(this.treeTrapCenter).multiply(1.0D, 0.0D, 1.0D);
                 if (push.lengthSqr() < 1.0E-4D) {
                     push = new Vec3(this.random.nextDouble() - 0.5D, 0.0D, this.random.nextDouble() - 0.5D);
@@ -1331,6 +1368,16 @@ public class SteelBallEntity extends AbstractArrow {
                 }
             }
             this.persistentLeafPositions.clear();
+        }
+        if (!this.level().isClientSide && this.activeBallBreakerId != null) {
+            if (this.level() instanceof ServerLevel serverLevel
+                    && serverLevel.getEntity(this.activeBallBreakerId) instanceof BallBreakerEntity ballBreaker) {
+                ballBreaker.forceDespawn(true);
+            }
+            this.activeBallBreakerId = null;
+        }
+        if (!this.level().isClientSide) {
+            releaseReturnSlot();
         }
         super.remove(reason);
     }
@@ -1445,7 +1492,7 @@ public class SteelBallEntity extends AbstractArrow {
             return false;
         }
         if (proj instanceof SteelBallEntity otherBall) {
-            if (otherBall.isTechnicianMode() || otherBall.tickCount < this.tickCount) {
+            if (otherBall.isTechnicianMode() || otherBall.isBallBreakerFrozen() || otherBall.tickCount < this.tickCount) {
                 return false;
             }
         } else if (proj.getDeltaMovement().lengthSqr() < 1.0E-4D) {
@@ -2276,7 +2323,9 @@ public class SteelBallEntity extends AbstractArrow {
     // for scan shot start
 
     private void enterScanPause(@Nullable Entity owner) {
+        LivingEntity target = findNearestScanTarget(owner);
         Vec3 fallbackVel = this.getDeltaMovement();
+
         this.setScanPhase(SCAN_PAUSED);
         this.setScanPiloted(false);
         this.scanPauseTicks = 0;
@@ -2284,7 +2333,6 @@ public class SteelBallEntity extends AbstractArrow {
         this.setNoGravity(true);
         this.inGround = false;
 
-        LivingEntity target = findNearestScanTarget(owner);
         if (target != null) {
             Vec3 targetCenter = target.getBoundingBox().getCenter();
             Vec3 toTarget = targetCenter.subtract(this.position());
@@ -2476,10 +2524,14 @@ public class SteelBallEntity extends AbstractArrow {
 
     @Nullable
     private LivingEntity findNearestScanTarget(@Nullable Entity owner) {
-        AABB searchBox = this.getBoundingBox().inflate(SCAN_HOMING_RANGE);
-        Vec3 from = this.position();
+        return findNearestScanTarget(this.position(), owner);
+    }
+
+    @Nullable
+    private LivingEntity findNearestScanTarget(Vec3 from, @Nullable Entity owner) {
+        AABB searchBox = new AABB(from, from).inflate(SCAN_HOMING_RANGE);
         return this.level().getEntitiesOfClass(LivingEntity.class, searchBox, entity -> {
-                    if (!entity.isAlive() || entity.isSpectator()) {
+                    if (!entity.isAlive() || entity.isSpectator() || entity instanceof StandEntity) {
                         return false;
                     }
                     if (owner != null && owner.getUUID().equals(entity.getUUID())) {
@@ -2493,7 +2545,7 @@ public class SteelBallEntity extends AbstractArrow {
                             ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
                     return wallCheck.getType() == HitResult.Type.MISS;
                 }).stream()
-                .min(Comparator.comparingDouble(entity -> entity.distanceToSqr(this)))
+                .min(Comparator.comparingDouble(entity -> entity.distanceToSqr(from)))
                 .orElse(null);
     }
 
@@ -2562,6 +2614,64 @@ public class SteelBallEntity extends AbstractArrow {
 
     // for scan shot end
 
+    // ball breaker start
+
+    private void spawnBallBreakerFollowUp(LivingEntity target, @Nullable Entity owner) {
+        this.entityData.set(DATA_BALL_BREAKER_FROZEN, true);
+        this.setDeltaMovement(Vec3.ZERO);
+        this.setNoGravity(true);
+        this.inGround = false;
+        this.ballBreakerFreezeTicks = 0;
+
+        BallBreakerEntity ballBreaker = new BallBreakerEntity(ModEntities.BALL_BREAKER, this.level());
+        ballBreaker.setDyeColor(this.getColor());
+        ballBreaker.moveTo(this.getX(), this.getY(), this.getZ(), 0.0F, 0.0F);
+        ballBreaker.triggerEmergeAndBurst(target, owner);
+        this.level().addFreshEntity(ballBreaker);
+        this.activeBallBreakerId = ballBreaker.getUUID();
+    }
+
+    private void tickBallBreakerFrozen() {
+        this.xo = this.getX();
+        this.yo = this.getY();
+        this.zo = this.getZ();
+        this.yRotO = this.getYRot();
+        this.xRotO = this.getXRot();
+        this.tickCount++;
+        this.setNoGravity(true);
+        this.setDeltaMovement(Vec3.ZERO);
+
+        if (this.level().isClientSide) {
+            return;
+        }
+
+        this.ballBreakerFreezeTicks++;
+        boolean done = this.ballBreakerFreezeTicks >= BALL_BREAKER_MAX_FREEZE_TICKS || this.activeBallBreakerId == null;
+        if (!done && this.level() instanceof ServerLevel serverLevel) {
+            if (serverLevel.getEntity(this.activeBallBreakerId) instanceof BallBreakerEntity ballBreaker) {
+                done = ballBreaker.hasBurstFinished();
+            } else {
+                done = true;
+            }
+        }
+
+        if (done) {
+            this.activeBallBreakerId = null;
+            this.ballBreakerFreezeTicks = 0;
+            this.entityData.set(DATA_BALL_BREAKER_FROZEN, false);
+            if (getFlightThrowType() == SpinGeneralPowers.THROW_BOOMERANG) {
+                this.boomerangWallReset = true;
+                this.setBoomerangPhase((byte) 2);
+            }
+            this.dealtDamage = true;
+            this.setNoPhysics(true);
+            this.setNoGravity(true);
+            this.inGround = false;
+        }
+    }
+
+    // ball breaker end
+
     @Override
     protected ItemStack getPickupItem() {
         return this.steelBallItem.isEmpty() ? ItemStack.EMPTY : this.steelBallItem.copy();
@@ -2570,16 +2680,25 @@ public class SteelBallEntity extends AbstractArrow {
     @Override
     protected boolean tryPickup(Player player) {
         if (isTechnicianMode()) {
-            return isRetracting() && this.ownedBy(player) && player.getInventory().add(this.getPickupItem());
+            return isRetracting() && this.ownedBy(player) && this.addItemToInventory(player, this.getPickupItem());
         }
-        return super.tryPickup(player) || (this.isNoPhysics() && this.ownedBy(player) && player.getInventory().add(this.getPickupItem()));
+        boolean addedToInventory;
+        if (this.pickup == Pickup.ALLOWED) {
+            addedToInventory = this.addItemToInventory(player, this.getPickupItem());
+        } else {
+            addedToInventory = super.tryPickup(player);
+        }
+        if (!addedToInventory) {
+            addedToInventory = this.isNoPhysics() && this.ownedBy(player) && this.addItemToInventory(player, this.getPickupItem());
+        }
+        return addedToInventory;
     }
 
     @Override
     public void playerTouch(Player player) {
         if (isTechnicianMode()) {
             if (isRetracting() && this.ownedBy(player) && !this.level().isClientSide) {
-                if (player.getInventory().add(this.getPickupItem())) {
+                if (this.addItemToInventory(player, this.getPickupItem())) {
                     this.discard();
                 }
             }
@@ -2607,6 +2726,7 @@ public class SteelBallEntity extends AbstractArrow {
         this.setHasCobweb(tag.getBoolean("HasCobweb"));
         this.earthImpactRockUsed = tag.getBoolean("EarthImpactRockUsed");
         this.wasInWater = tag.getBoolean("WasInWater");
+        this.returnSlot = tag.contains("ReturnSlot", 99) ? tag.getInt("ReturnSlot") : -1;
     }
 
     @Override
@@ -2623,6 +2743,7 @@ public class SteelBallEntity extends AbstractArrow {
         tag.putBoolean("HasCobweb", this.hasCobweb());
         tag.putBoolean("EarthImpactRockUsed", this.earthImpactRockUsed);
         tag.putBoolean("WasInWater", this.wasInWater);
+        tag.putInt("ReturnSlot", this.returnSlot);
     }
 
     @Override
@@ -2632,22 +2753,91 @@ public class SteelBallEntity extends AbstractArrow {
         }
     }
 
+    private boolean addItemToInventory(Player player, ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        Inventory inv = player.getInventory();
+        if ((this.returnSlot >= 0 && this.returnSlot < 36) || this.returnSlot == 40) {
+            ItemStack existing = inv.getItem(this.returnSlot);
+            if (existing.isEmpty()) {
+                ItemStack toInsert = stack.copy();
+                toInsert.setPopTime(5);
+                inv.setItem(this.returnSlot, toInsert);
+                stack.setCount(0);
+                this.releaseReturnSlot();
+                this.returnSlot = -1;
+                return true;
+            }
+            if (ItemStack.isSameItemSameTags(existing, stack)
+                    && existing.getCount() + stack.getCount() <= existing.getMaxStackSize()) {
+                existing.grow(stack.getCount());
+                existing.setPopTime(5);
+                inv.setChanged();
+                stack.setCount(0);
+                this.releaseReturnSlot();
+                this.returnSlot = -1;
+                return true;
+            }
+        }
+        boolean added = inv.add(stack);
+        if (added) {
+            this.releaseReturnSlot();
+            this.returnSlot = -1;
+        }
+        return added;
+    }
+
+    private void reserveReturnSlot(UUID ownerId) {
+        if (this.returnSlot < 0 || this.returnSlot >= 36) {
+            return;
+        }
+        if (this.reservedOwnerId != null && !this.reservedOwnerId.equals(ownerId)) {
+            releaseReturnSlot();
+        }
+        this.reservedOwnerId = ownerId;
+        RESERVED_SLOTS
+                .computeIfAbsent(ownerId, id -> new HashMap<>())
+                .put(this.getUUID(), this.returnSlot);
+    }
+
+    private void releaseReturnSlot() {
+        if (this.reservedOwnerId == null) {
+            return;
+        }
+        Map<UUID, Integer> slots = RESERVED_SLOTS.get(this.reservedOwnerId);
+        if (slots != null) {
+            slots.remove(this.getUUID());
+            if (slots.isEmpty()) {
+                RESERVED_SLOTS.remove(this.reservedOwnerId);
+            }
+        }
+        this.reservedOwnerId = null;
+    }
+
+    public static boolean hasReservedSlots(UUID playerId) {
+        Map<UUID, Integer> slots = RESERVED_SLOTS.get(playerId);
+        return slots != null && !slots.isEmpty();
+    }
+
+    public static boolean isSlotReserved(UUID playerId, int slot) {
+        Map<UUID, Integer> slots = RESERVED_SLOTS.get(playerId);
+        return slots != null && slots.containsValue(slot);
+    }
+
     public void setBoomerangPhase(byte phase) {
         this.boomerangPhase = phase;
         this.entityData.set(DATA_BOOMERANG_PHASE, phase);
     }
-
     public byte getBoomerangPhase() {
         return this.level().isClientSide ? this.entityData.get(DATA_BOOMERANG_PHASE) : this.boomerangPhase;
     }
-
     public boolean isBoomerangControllable() {
         return getFlightThrowType() == SpinGeneralPowers.THROW_BOOMERANG
                 && !this.boomerangWallReset
                 && !this.isNoPhysics()
                 && getBoomerangPhase() == 0;
     }
-
     public void setThrowType(byte throwType) {
         this.entityData.set(DATA_THROW_TYPE, throwType);
     }
@@ -2678,6 +2868,9 @@ public class SteelBallEntity extends AbstractArrow {
     }
     public boolean isTransferStrikeEnabled() {
         return SpinThrowOptions.TRANSFER_STRIKE.isEnabled(getThrowConfigMask());
+    }
+    public boolean isBallBreakerEnabled() {
+        return SpinThrowOptions.BALL_BREAKER.isEnabled(getThrowConfigMask());
     }
 
     protected byte getFlightThrowType() {
@@ -2711,6 +2904,18 @@ public class SteelBallEntity extends AbstractArrow {
     }
     public boolean isClientPilotReleased() {
         return this.clientPilotReleased;
+    }
+    public boolean isBallBreakerFrozen() {
+        return this.entityData.get(DATA_BALL_BREAKER_FROZEN);
+    }
+    public void setReturnSlot(int slot) {
+        this.returnSlot = slot;
+        if (!this.level().isClientSide && slot >= 0 && slot < 36 && this.getOwner() instanceof Player owner) {
+            reserveReturnSlot(owner.getUUID());
+        }
+    }
+    public int getReturnSlot() {
+        return this.returnSlot;
     }
 
     @Override

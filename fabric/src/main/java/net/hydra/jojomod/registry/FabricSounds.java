@@ -14,6 +14,37 @@ public class FabricSounds {
     }
 
     public static void register(){
+        addSound(ModSounds.C_MOON_RETURN_ID, ModSounds.C_MOON_RETURN_EVENT);
+        addSound(ModSounds.C_MOON_PILOT_MODE_ID, ModSounds.C_MOON_PILOT_MODE_EVENT);
+        addSound(ModSounds.C_MOON_SUMMON_ID, ModSounds.C_MOON_SUMMON_EVENT);
+        addSound(ModSounds.C_MOON_HIT_1_ID, ModSounds.C_MOON_HIT_1_EVENT);
+        addSound(ModSounds.C_MOON_HIT_2_ID, ModSounds.C_MOON_HIT_2_EVENT);
+        addSound(ModSounds.C_MOON_HIT_3_ID, ModSounds.C_MOON_HIT_3_EVENT);
+        addSound(ModSounds.C_MOON_BARRAGE_HIT_ID, ModSounds.C_MOON_BARRAGE_HIT_EVENT);
+        addSound(ModSounds.C_MOON_COUNTER_ID, ModSounds.C_MOON_COUNTER_EVENT);
+        addSound(ModSounds.C_MOON_LEAP_ID, ModSounds.C_MOON_LEAP_EVENT);
+        addSound(ModSounds.C_MOON_FLIGHT_LEAP_ID, ModSounds.C_MOON_FLIGHT_LEAP_EVENT);
+        addSound(ModSounds.C_MOON_HEAVY_HIT_ID, ModSounds.C_MOON_HEAVY_HIT_EVENT);
+        addSound(ModSounds.C_MOON_GRAVITY_IMPALE_ID, ModSounds.C_MOON_GRAVITY_IMPALE_EVENT);
+        addSound(ModSounds.C_MOON_CHANGE_GRAVITY_ID, ModSounds.C_MOON_CHANGE_GRAVITY_EVENT);
+        addSound(ModSounds.C_MOON_SURFACE_IMPACT_ID, ModSounds.C_MOON_SURFACE_IMPACT_EVENT);
+        addSound(ModSounds.C_MOON_PERSONAL_GRAVITY_FLIP_ID, ModSounds.C_MOON_PERSONAL_GRAVITY_FLIP_EVENT);
+        addSound(ModSounds.C_MOON_BARRAGE_FINISHER_ID, ModSounds.C_MOON_BARRAGE_FINISHER_EVENT);
+        addSound(ModSounds.C_MOON_DASH_1_ID, ModSounds.C_MOON_DASH_1_EVENT);
+        addSound(ModSounds.C_MOON_DASH_2_ID, ModSounds.C_MOON_DASH_2_EVENT);
+        addSound(ModSounds.C_MOON_TARGET_LINE_ID, ModSounds.C_MOON_TARGET_LINE_EVENT);
+        addSound(ModSounds.C_MOON_GRUNT_1_ID, ModSounds.C_MOON_GRUNT_1_EVENT);
+        addSound(ModSounds.C_MOON_GRUNT_2_ID, ModSounds.C_MOON_GRUNT_2_EVENT);
+        addSound(ModSounds.C_MOON_GRUNT_3_ID, ModSounds.C_MOON_GRUNT_3_EVENT);
+        addSound(ModSounds.C_MOON_BARRAGE_VOICE_ID, ModSounds.C_MOON_BARRAGE_VOICE_EVENT);
+        addSound(ModSounds.C_MOON_FIELD_LOOP_ID, ModSounds.C_MOON_FIELD_LOOP_EVENT);
+        addSound(ModSounds.SINNER_SOUL_COLLECT_ID, ModSounds.SINNER_SOUL_COLLECT_EVENT);
+        addSound(ModSounds.GREEN_BABY_FUSION_ID, ModSounds.GREEN_BABY_FUSION_EVENT);
+        addSound(ModSounds.GREEN_BABY_FUSION_VOICELESS_ID, ModSounds.GREEN_BABY_FUSION_VOICELESS_EVENT);
+        addSound(ModSounds.GREEN_BABY_FUSION_SHORT_ID, ModSounds.GREEN_BABY_FUSION_SHORT_EVENT);
+        addSound(ModSounds.GREEN_BABY_FUSION_SHORT_PUCCI_ID, ModSounds.GREEN_BABY_FUSION_SHORT_PUCCI_EVENT);
+        addSound(ModSounds.C_MOON_EVOLUTION_ID, ModSounds.C_MOON_EVOLUTION_EVENT);
+
 
         addSound(ModSounds.SUMMON_SOUND_ID, ModSounds.SUMMON_SOUND_EVENT);
         addSound(ModSounds.STAND_ARROW_CHARGE_ID, ModSounds.STAND_ARROW_CHARGE_EVENT);

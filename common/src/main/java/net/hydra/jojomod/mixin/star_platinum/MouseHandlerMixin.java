@@ -5,10 +5,7 @@ import net.hydra.jojomod.event.index.AnubisMemory;
 import net.hydra.jojomod.event.index.AnubisMoment;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.JackalRifleItem;
-import net.hydra.jojomod.stand.powers.Powers20thCenturyBoy;
-import net.hydra.jojomod.stand.powers.PowersAnubis;
-import net.hydra.jojomod.stand.powers.PowersBlackSabbath;
-import net.hydra.jojomod.stand.powers.PowersManhattanTransfer;
+import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.util.HeatUtil;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.minecraft.client.Minecraft;
@@ -113,6 +110,11 @@ public abstract class MouseHandlerMixin {
 
             //You cannot look around while you are opening your Black Sabbath inventory (unskippable cutscene)
             if(((StandUser)player).roundabout$getStandPowers() instanceof PowersBlackSabbath pbs && pbs.active){
+                ci.cancel();
+                return;
+            }
+
+            if(((StandUser)player).roundabout$getStandPowers() instanceof Powers200Balloons pbs && pbs.getGrabbedVictim() != null){
                 ci.cancel();
                 return;
             }

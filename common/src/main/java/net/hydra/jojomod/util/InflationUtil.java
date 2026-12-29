@@ -76,6 +76,7 @@ public class InflationUtil {
                 DamageSource sauce = ModDamageTypes.of(entity.level(), ModDamageTypes.TWO_HUNDRED_BALLOONS_POP, self);
 
                 if (!entity.level().isClientSide()){
+                    //TODO:SANITY CHECK THIS POO POO
                     entity.level().playSound(null,entity.blockPosition(), ModSounds.EXPLOSIVE_BUBBLE_POP_EVENT,
                             SoundSource.PLAYERS, 2F, (float)(1.38+(Math.random()*0.09)));
                 }

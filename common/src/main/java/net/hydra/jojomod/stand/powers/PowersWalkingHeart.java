@@ -548,10 +548,10 @@ public class PowersWalkingHeart extends NewDashPreset {
         if (hasExtendedHeelsForWalking())
             setSkillIcon(context, x, y, 2, StandIcons.GROUND_IMPLANT, PowerIndex.SKILL_2);
         else if (isHoldingSneak())
-            LockedOrNot(context, x, y, 2, StandIcons.PUSH_SPIKE, PowerIndex.GLOBAL_DASH,
+            setSkillIcon(context, x, y, 2, StandIcons.PUSH_SPIKE, PowerIndex.GLOBAL_DASH,
                     getPushLevel());
         else if (canUseAirAttack())
-            LockedOrNot(context, x, y, 2, StandIcons.WALKING_STOMP, PowerIndex.SKILL_2_SNEAK,
+            setSkillIcon(context, x, y, 2, StandIcons.WALKING_STOMP, PowerIndex.SKILL_2_SNEAK,
                     getStompLevel());
         else
             setSkillIcon(context, x, y, 2, StandIcons.GROUND_IMPLANT_OUT, PowerIndex.SKILL_2);
@@ -559,7 +559,7 @@ public class PowersWalkingHeart extends NewDashPreset {
         if ((canLatchOntoWall() || hasExtendedHeelsForWalking()) && canWallWalkConfig())
             setSkillIcon(context, x, y, 3, StandIcons.WALL_WALK, PowerIndex.SKILL_3);
         else if (isHoldingSneak())
-            LockedOrNot(context, x, y, 3, StandIcons.PULL_SPIKE, PowerIndex.GLOBAL_DASH,
+            setSkillIcon(context, x, y, 3, StandIcons.PULL_SPIKE, PowerIndex.GLOBAL_DASH,
                     getPullLevel());
         else
             setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);

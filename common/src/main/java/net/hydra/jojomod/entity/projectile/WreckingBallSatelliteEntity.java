@@ -4,6 +4,7 @@ import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.index.SpinThrowOptions;
+import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.item.WreckingBallItem;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -221,10 +222,7 @@ public class WreckingBallSatelliteEntity extends AbstractArrow {
         }
 
         Entity owner = this.getOwner();
-        DamageSource source = this.damageSources().mobProjectile(
-                this,
-                owner instanceof LivingEntity living ? living : null
-        );
+        DamageSource source = ModDamageTypes.of(this.level(), ModDamageTypes.SPIN, this, owner instanceof LivingEntity living ? living : null);
 
         if (target.hurt(source, SATELLITE_DAMAGE)) {
             this.level().playSound(

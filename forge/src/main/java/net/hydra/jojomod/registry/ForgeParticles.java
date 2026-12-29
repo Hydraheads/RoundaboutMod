@@ -499,6 +499,10 @@ public class ForgeParticles {
             "rain_shard_3",
             () -> new SimpleParticleType(true)
     );
+    public static final RegistryObject<SimpleParticleType> SIMPLE_RAINDROP = PARTICLES.register(
+            "simple_raindrop",
+            () -> new SimpleParticleType(true)
+    );
 
     public static @NotNull ParticleType<ColorParticleOptions> createColorParticleType(boolean alwaysSpawn) {
         return new ParticleType<>(alwaysSpawn, ColorParticleOptions.DESERIALIZER) {

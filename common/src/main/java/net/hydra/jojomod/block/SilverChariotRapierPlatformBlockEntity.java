@@ -18,6 +18,7 @@ public class SilverChariotRapierPlatformBlockEntity extends BlockEntity {
     public Direction facing = Direction.NORTH;
     public byte standSkin = 0;
     public int clientAge = 0;
+    public int ageInTicks = 0;
 
     public SilverChariotRapierPlatformBlockEntity(BlockPos $$1, BlockState $$2) {
         super(ModBlocks.SC_RAPIER_PLATFORM_BLOCK_ENTITY, $$1, $$2);
@@ -64,6 +65,7 @@ public class SilverChariotRapierPlatformBlockEntity extends BlockEntity {
             rapier.clientAge++;
             return;
         }
+        rapier.ageInTicks++;
         if (!level.isClientSide()) {
             if (rapier.ownerUUID == null) {
                 level.removeBlock(blockPos, false);
@@ -82,6 +84,7 @@ public class SilverChariotRapierPlatformBlockEntity extends BlockEntity {
                             || !owner.isAlive()
                             || owner.isRemoved()
                             || !(((StandUser) owner).roundabout$getStandPowers() instanceof PowersSilverChariot)
+                            || rapier.ageInTicks > 300
                     ) {
                         level.removeBlock(blockPos, false);
                     }

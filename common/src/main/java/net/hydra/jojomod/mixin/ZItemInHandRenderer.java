@@ -3,6 +3,8 @@ package net.hydra.jojomod.mixin;
 import com.google.common.base.MoreObjects;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.hydra.jojomod.client.models.heaven.GreenBabyCarry;
+import net.hydra.jojomod.event.powers.heaven.HeavenPlan;
 import com.mojang.math.Axis;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.AccessLoweringRenderer;
@@ -88,11 +90,20 @@ public abstract class ZItemInHandRenderer {
     @Shadow
     private ItemStack mainHandItem;
 
+    @Shadow
+    private ItemStack offHandItem;
+
     @Inject(method = "renderHandsWithItems", at = @At(value = "HEAD"), cancellable = true)
     public<T extends LivingEntity, M extends EntityModel<T>>
     void roundabout$renderHandsWithItems(float partialTick, PoseStack poseStack, MultiBufferSource.BufferSource bufferSource,
                                          LocalPlayer localPlayer, int light, CallbackInfo ci) {
         if (localPlayer != null){
+            if (HeavenPlan.isFusing(localPlayer)) {
+                GreenBabyCarry.renderFirstPerson(localPlayer, 0, poseStack, bufferSource, light);
+                bufferSource.endBatch();
+                ci.cancel();
+                return;
+            }
             boolean fp = Minecraft.getInstance().options.getCameraType().isFirstPerson();
             StandUser user = ((StandUser)localPlayer);
             StandPowers powers = user.roundabout$getStandPowers();
@@ -398,6 +409,18 @@ public abstract class ZItemInHandRenderer {
             }
         }
 
+
+        InteractionHand carryingHand = GreenBabyCarry.carryingHand(abstractClientPlayer);
+        if (carryingHand != null) {
+            ItemStack rendered = carryingHand == InteractionHand.MAIN_HAND ? mainHandItem : offHandItem;
+            if (rendered.is(ModItems.GREEN_BABY)) {
+                if (interactionHand == carryingHand && itemStack.is(ModItems.GREEN_BABY)) {
+                    GreenBabyCarry.renderFirstPerson(abstractClientPlayer, attackProg, poseStack, multiBufferSource, j);
+                }
+                ci.cancel();
+                return;
+            }
+        }
 
         if (!itemStack.isEmpty()) {
 

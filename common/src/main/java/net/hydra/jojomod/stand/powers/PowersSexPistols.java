@@ -1,12 +1,17 @@
 package net.hydra.jojomod.stand.powers;
 
+import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.hud.SexBulletsHudManager;
-import net.hydra.jojomod.client.hud.StandHudRender;
 import net.hydra.jojomod.entity.corpses.FallenMob;
 import net.hydra.jojomod.entity.projectile.RoadRollerEntity;
+import net.hydra.jojomod.entity.projectile.SexPistolsProjectileEntity;
+import net.hydra.jojomod.entity.projectile.SoftAndWetPlunderBubbleEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
+import net.hydra.jojomod.event.index.OffsetIndex;
+import net.hydra.jojomod.event.index.PlunderTypes;
 import net.hydra.jojomod.event.index.PowerIndex;
+import net.hydra.jojomod.event.powers.CooldownInstance;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
@@ -14,33 +19,31 @@ import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 
+/**  for all the coders reading this, please put a simple explanation above the code you made,
+ we have fuggin 5 coders on this stand, it'll make everyone's life much easier if you explain
+ what your code does, thanks for your comprehension.*/
+// i too am in this comment - 88superguy
 public class PowersSexPistols extends NewDashPreset {
     static final byte
             CLIENT_SYNC_REMOVE_TARGET = 100,
             CLIENT_SYNC_ADD_TARGET = 101;
-    public void addTargetEntity(LivingEntity LE){
-        sexPistolsTarget = LE;
-    }
 
     public LivingEntity sexPistolsTarget = null;
-
+    public boolean isTargeting = false;
 
     @Override
     public boolean isSecondaryStand() {return true;}
@@ -61,44 +64,71 @@ public class PowersSexPistols extends NewDashPreset {
     public void onStandSummon(boolean desummon) {
         super.onStandSummon(desummon);
 
-        if (desummon) {
-            bullets.clear();
-        }else {
-            initCharacters();
+        if (desummon) { bullets.clear(); }
+        else { initCharacters(); }
+    }
+
+    // cooldown system borrowed from tusk
+
+    private static final int BULLET_COOLDOWN = 120;
+
+    public ArrayList<CooldownInstance> bulletCooldowns = new ArrayList<>();
+    public int getUsedBullets() {return bulletCooldowns.size();}
+    public int getMaxActiveBullets() {return 6-getUsedBullets();}
+
+    private int[] convertCDToArray() {
+        int[] ret = new int[bulletCooldowns.size()];
+        for(int i=0;i<ret.length;i++) {
+            ret[i] = bulletCooldowns.get(i).time;
         }
+        return ret;
     }
-
-    // prevents running out of bullets in case the projectiles gets destroyed
-    // or fail to give the bullet back
-    public int bulletsRegenTicks = -1;
-
-    public int getMaxRegenTicks() {
-        return 160;
+    private void convertArrayToCD(int[] array) {
+        ArrayList<CooldownInstance> ret = new ArrayList<>();
+        for(int i : array) {
+            ret.add(new CooldownInstance(i,BULLET_COOLDOWN));
+        }
+        this.bulletCooldowns = ret;
     }
-
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
-        tag.putInt("sexBulletsLeft", bulletsLeft);
-        tag.putInt("bulletRegenTicks", bulletsRegenTicks);
 
+        tag.putIntArray("bulletCooldowns",this.convertCDToArray());
         super.addAdditionalSaveData(tag);
     }
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
-        if (tag.contains("sexBulletsLeft")) {
-            bulletsLeft = tag.getInt("sexBulletsLeft");
-        }
-        if (tag.contains("bulletRegenTicks")) {
-            bulletsRegenTicks = tag.getInt("bulletRegenTicks");
+        if (tag.contains("bulletCooldowns")) {
+            this.convertArrayToCD(tag.getIntArray("bulletCooldowns"));
         }
 
         super.readAdditionalSaveData(tag);
     }
 
+    public boolean hasBullet() {return getMaxActiveBullets() > 0;}
+
+    private void addBulletCooldown(int time) {
+        if (this.bulletCooldowns.size() < 6) {
+            this.bulletCooldowns.add(new CooldownInstance(time,time));
+        }
+    }
+
+
+    private void tickBullets() {
+        for (int i=0;i<this.bulletCooldowns.size();i++) {
+            CooldownInstance cd = this.bulletCooldowns.get(i);
+            if (cd.time <= 1) {
+                this.bulletCooldowns.remove(cd);
+            } else {
+                cd.time -= 1;
+            }
+        }
+    }
+
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
 
-        if (getTarget() != null && sexPistolsTarget != getTarget() || sexPistolsTarget == null){
+        if (isTargeting){
             setSkillIcon(context, x, y, 2, StandIcons.SEX_PISTOLS_TARGETING, PowerIndex.SKILL_2);
         }else {
             setSkillIcon(context, x, y, 2, StandIcons.SEX_PISTOLS_TARGET, PowerIndex.SKILL_2);
@@ -107,23 +137,30 @@ public class PowersSexPistols extends NewDashPreset {
         setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
     }
 
-    public boolean isAttackIneptVisually(byte activeP, int slot){
+ /*   public boolean isAttackIneptVisually(byte activeP, int slot){
         if (slot == 2 && sexPistolsTarget == null && getTarget() == null) {
             return true;
         }
         return super.isAttackIneptVisually(activeP, slot);
-    }
+    }*/
 
     @Override
     public void powerActivate(PowerContext context) {
         switch (context)
         {
             case SKILL_2_NORMAL -> {
-                targetSelect();
+                toggleTargetSelectClient();
             }
             case SKILL_3_NORMAL-> {
                 dash();
             }
+        }
+    }
+    public void toggleTargetSelectClient(){
+        if(sexPistolsTarget != null){
+            unselectClient();
+        }else {
+            isTargeting = !isTargeting;
         }
     }
 
@@ -146,18 +183,30 @@ public class PowersSexPistols extends NewDashPreset {
         return super.tryIntPower(move,forced,chargeTime);
     }
 
-    public void targetSelect(){
-        //if (sexPistolsTarget == null){
-            selectTargetClient();
-        //}else{
-        //    unselectClient();
-        //}
+    boolean holdAttack = false;
+    public void buttonInputAttack(boolean keyIsDown, Options options) {
+        if (keyIsDown) {
+            if (!holdAttack) {
+                holdAttack = true;
+                if (isTargeting) {
+                    Entity target = getTarget();
+                    if (target != null) {
+                        if (target.is(this.sexPistolsTarget)) {
+                            unselectClient();
+                        } else {
+                            TargetSelectClient();
+                            isTargeting = false;
+                        }
+                    }
+                }
+            }
+        } else if (holdAttack) {
+            holdAttack = false;
+        }
     }
-
-
     @Override
     public Component ifWipListDev() {return Component.literal(  "Scary Chat, Igpp, Bungus, Dogael, and The Fem Duck ").withStyle(ChatFormatting.YELLOW);}
-    public void selectTargetClient(){
+    public void TargetSelectClient(){
         Entity TE = getTarget();
         if (TE != null) {
             if(TE instanceof LivingEntity LE) {
@@ -221,9 +270,22 @@ public class PowersSexPistols extends NewDashPreset {
                 return true;
             }
         }
+        Entity TE = getTarget();
+        if (TE != null && TE.is(entity) && isTargeting) {
+            if (TE instanceof LivingEntity) {
+                if (TE.isInvisible() || TE instanceof RoadRollerEntity || TE.isRemoved() || !TE.isAlive() || TE instanceof StandEntity || TE instanceof Player p && (p.isCreative() || p.isSpectator()) || TE instanceof FallenMob) {
+                    return false;
+                }
+                return true;
+            }
+        }
         return false;
     }
     public int highlightsEntityColor(Entity ent, Player player){
+        Entity TE = getTarget();
+        if (TE != null && TE.is(ent) && isTargeting) {
+                return 14359328;
+            }
             return 16776960;
     }
     public void unselectClient(){
@@ -236,10 +298,39 @@ public class PowersSexPistols extends NewDashPreset {
         }
 
     }
+    // summons a sex pistol to grab a item
+   /* public void bubbleShot(){
+        SexPistolsItemGrabEntity pistol = getPistolsItemGrab();
+
+        if (pistol != null){
+            this.setCooldown(PowerIndex.SKILL_2, ClientNetworking.getAppropriateConfig().softAndWetSettings.basicBubbleShotCooldown);
+
+            this.poseStand(OffsetIndex.FOLLOW);
+            this.setAttackTimeDuring(-10);
+            this.setActivePower(PowerIndex.POWER_2);
+            pistol.setPlunderType(bubbleType);
+            pistol.setSingular(true);
+            shootBubbleSpeed(pistol,getBubbleSpeed());
+            bubbleListInit();
+            this.bubbleList.add(pistol);
+            this.getSelf().level().addFreshEntity(pistol);
+
+            if (bubbleType != PlunderTypes.SOUND.id) {
+                playSoundIfPossible(self.level(),null, this.self.blockPosition(), ModSounds.BUBBLE_CREATE_EVENT, SoundSource.PLAYERS, 2F, (float) (0.98 + (Math.random() * 0.04)));
+            }
+        }
+    }*/
+ /*  public SexPistolsProjectileEntity getPistolsItemGrab(){
+        SexPistolsEntity pistol = new SexPistolsItemGrabEntity(this.self,this.self.level());
+        pistol.absMoveTo(this.getSelf().getX(), this.getSelf().getY(), this.getSelf().getZ());
+        pistol.setUser(this.self);
+        pistol.setOwner(this.self);
+        return pistol;
+    }*/
 
     // detection of a shot in the back of a entity
     public static boolean hitFromTheBack(Entity livingEntity, Projectile projectile) {
-        float bodyYrot = livingEntity.getYRot() % 360;
+        /*float bodyYrot = livingEntity.getYRot() % 360;
 
         Vec3 lookingDir = new Vec3(
                 Mth.sin(bodyYrot * ((float) Math.PI / 180)),
@@ -247,32 +338,40 @@ public class PowersSexPistols extends NewDashPreset {
                 -Mth.cos(bodyYrot * ((float) Math.PI / 180))
         ).normalize().scale(-1); // took from purple strangle
 
-        Vec3 bulletPositioning = livingEntity.getPosition(1).subtract(projectile.getPosition(1)).normalize();
+        Vec3 bulletPositioningUnhand = livingEntity.getPosition(1).subtract(projectile.getPosition(1));
 
-        return (lookingDir.distanceTo(bulletPositioning) < 0.6);
+       //Vec3 bulletPositioningUnhand = projectile.getDeltaMovement();
+
+        Vec3 bulletPositioning = new Vec3(bulletPositioningUnhand.x, 0, bulletPositioningUnhand.y).normalize();
+
+        Roundabout.LOGGER.info("Back Stab check: " + (lookingDir.distanceTo(bulletPositioning)));
+
+        return (lookingDir.distanceTo(bulletPositioning) < 0.55);*/
+        // safety
+        if (livingEntity == null || projectile == null) { return false; }
+
+        Vec3 $$4 = projectile.getPosition(1);
+        Vec3 $$5 = livingEntity.getViewVector(1.0F);
+        Vec3 $$6 = $$4.vectorTo(livingEntity.position()).normalize();
+        $$6 = new Vec3(-$$6.x, 0.0F, -$$6.z);
+
+        return $$6.dot($$5) < (double) 0.0F;
     }
 
-
-    public int bulletsLeft = 6;
 
     // se bullet piloting system:
     public int getSexBulletsCharged() {
-        return bulletsLeft == 0 ? 0 : 1;
+        return hasBullet() ? 1 : 0;
     }
-    // called when a shot is made, TODO: make a system of when a sex bullet is out, since you only have 6
+    // called when a shot is made,
     public void usedBullets() {
-        bulletsLeft--;
-        saveDiscAndSync();
-    }
-
-    // when a projectile hit a wall or entity
-    public void sexBulletsBack(int amount) {
-        bulletsLeft = 6;
+        addBulletCooldown(BULLET_COOLDOWN);
         saveDiscAndSync();
     }
 
     public void tickPower() {
         super.tickPower();
+        tickBullets();
 
         if (sexPistolsTarget != null && (sexPistolsTarget.isRemoved() || sexPistolsTarget.isDeadOrDying())) {
             sexPistolsTarget = null;
@@ -282,26 +381,6 @@ public class PowersSexPistols extends NewDashPreset {
             for (SexBulletCharacter bullet : bullets) { bullet.tick(); }
         }
 
-        if (bulletsLeft < 6) {
-            if (bulletsRegenTicks == -1) {
-                bulletsRegenTicks = getMaxRegenTicks();
-            }else {
-                bulletsRegenTicks--;
-                if (bulletsRegenTicks == 0) {
-                    bulletsLeft++;
-
-                    if (bulletsLeft >= 6) {
-                        bulletsRegenTicks = -1;
-                    }else {
-                        bulletsRegenTicks = getMaxRegenTicks();
-                    }
-
-                    if (!self.level().isClientSide) {
-                        saveDiscAndSync();
-                    }
-                }
-            }
-        }
     }
 
     /** "TAMAGOCHI" CODE DOWN BELLOW! please let only "tamagochi" code below here **/

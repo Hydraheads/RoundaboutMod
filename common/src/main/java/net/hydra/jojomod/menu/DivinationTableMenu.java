@@ -26,7 +26,7 @@ public class DivinationTableMenu extends AbstractContainerMenu {
     public static List<StandDiscItem> getAvailableStands() {
         List<StandDiscItem> stands = new ArrayList<>();
 
-        stands.addAll(ModItems.STAND_ARROW_POOL);
+        stands.addAll(ModItems.getStandArrowPool());
         stands.addAll(ModItems.STAND_ARROW_SECONDARY_STAND_POOL);
 
         return stands;

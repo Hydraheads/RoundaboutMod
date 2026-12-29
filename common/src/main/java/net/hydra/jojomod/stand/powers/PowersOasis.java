@@ -73,11 +73,11 @@ public class PowersOasis extends NewDashPreset {
     // TODO patch mining with brawl mode in creative bug
     // TODO patch quick block barrage bug
 
-    // TODO add seperate head model and gate head rendering in visagepartlayer
+    // TODO add seperate head model and gate head rendering in visagepartlayer - what this means? (DOG)
 
 
 
-
+    //TODO: try to learn this code
 
 
     @Override
@@ -112,10 +112,10 @@ public class PowersOasis extends NewDashPreset {
         return true;
     }
     @Override public Component ifWipListDevStatus(){
-        return Component.translatable(  "roundabout.dev_status.dropped").withStyle(ChatFormatting.WHITE);
+        return Component.translatable(  "roundabout.dev_status.active").withStyle(ChatFormatting.YELLOW);
     }
     @Override public Component ifWipListDev(){
-        return Component.literal(  "kepich").withStyle(ChatFormatting.WHITE);
+        return Component.literal(  "DOGael").withStyle(ChatFormatting.GREEN);
     }
 
 
@@ -139,13 +139,16 @@ public class PowersOasis extends NewDashPreset {
         if (entity instanceof LivingEntity LE) {
             StandUser user = ((StandUser) LE);
             boolean hasOasisOut = user.roundabout$getStandPowers() instanceof PowersOasis po && po.renderSuit();
-            int oasisTicks = user.roundabout$getOasisVanishTicks();
+
+            int oasisTicks = MainUtil.getWornStandVanishticksSafe(user, PowersOasis.class);
             if (hasOasisOut || oasisTicks > 0) {
                 byte skin = user.roundabout$getStandSkin();
-                if (user.roundabout$getLastStandSkin() != skin) {
-                    user.roundabout$setLastStandSkin(skin);
-                    oasisTicks = 0;
-                    user.roundabout$setOasisVanishTicks(0);
+                if (user.roundabout$getStandPowers() instanceof PowersOasis) {
+                    if (user.roundabout$getLastStandSkin() != skin) {
+                        user.roundabout$setLastStandSkin(skin);
+                        oasisTicks = 0;
+                        user.roundabout$setCurrentStandVanishTicks(0);
+                    }
                 }
 
                 float partialTicks2 = partialTicks % 1;
@@ -258,6 +261,14 @@ public class PowersOasis extends NewDashPreset {
         super.updateUniqueMoves();
     }
 
+    public boolean tryPower(int move, boolean forced) {
+        byte pos2 = getPlayerPos2();
+        if (move != PowerIndex.SNEAK_ATTACK && pos2 == PlayerPosIndex.OASIS_KICK) {
+            setPlayerPos2(PlayerPosIndex.NONE);
+        }
+
+        return super.tryPower(move, forced);
+    }
 
 
     @Override
@@ -292,6 +303,7 @@ public class PowersOasis extends NewDashPreset {
             if (this.getActivePower() == PowerIndex.SNEAK_ATTACK) {
                 if (attackTimeDuring > 4) {
                     tryPowerPacket(NONE);
+                    xTryPower(PowerIndex.NONE, true);
 
                     if (getPlayerPos2() != PlayerPosIndex.OASIS_KICK) {
                         setPlayerPos2(PlayerPosIndex.OASIS_KICK);
@@ -309,14 +321,7 @@ public class PowersOasis extends NewDashPreset {
 
              */
 
-        } else {
-            byte pos2 = getPlayerPos2();
-            if (getActivePower() != PowerIndex.SNEAK_ATTACK && pos2 == PlayerPosIndex.OASIS_KICK) {
-                setPlayerPos2(PlayerPosIndex.NONE);
-            }
-            // do actualy check in tryPower like vamp and set power active to none here instead? (would be more reactive when immediately switching moves?)
         }
-
 
         if (!this.self.level().isClientSide && !fallingMudBlocks.isEmpty()) {
             fallingMudBlocks.removeIf(fallingBlock -> {

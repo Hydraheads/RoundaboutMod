@@ -39,6 +39,9 @@ public class ModEntityRendererClient {
     public static final ModelLayerLocation KING_CRIMSON_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "king_crimson"), "main");
     public static final ModelLayerLocation WHITESNAKE_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "whitesnake"), "main");
     public static final ModelLayerLocation D4C_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "d4c"), "main");
+    public static final ModelLayerLocation D4C_OLD_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "old_d4c"), "main");
+    public static final ModelLayerLocation D4C_OLDER_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "older_d4c"), "main");
+    public static final ModelLayerLocation D4C_ULTIMATE_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "ultimate_d4c"), "main");
     public static final ModelLayerLocation KING_CRIMSON_REAPER_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "king_crimson_reaper"), "main");
     public static final ModelLayerLocation THE_WORLD_ULTIMATE_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "the_world_ultimate"), "main");
     public static final ModelLayerLocation STAR_PLATINUM_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "star_platinum"), "main");
@@ -101,6 +104,8 @@ public class ModEntityRendererClient {
     public static final ModelLayerLocation GOLD_EXPERIENCE_REQUIEM_DEIMOS_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "gold_experience_requiem_deimos"), "main");
     public static final ModelLayerLocation GE_BRAMBLE_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "ge_bramble"), "main");
     public static final ModelLayerLocation GE_THORN_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "ge_thorn"), "main");
+    public static final ModelLayerLocation BALL_BREAKER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "ball_breaker"), "main");
+    public static final ModelLayerLocation BALL_BREAKER_DYE = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "ball_breaker_dye"), "main");
     public static final ModelLayerLocation SILVER_CHARIOT_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "silver_chariot"), "main");
     public static final ModelLayerLocation SILVER_CHARIOT_PHARAOH_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "silver_chariot_pharaoh"), "main");
     public static final ModelLayerLocation SILVER_CHARIOT_ANUBIS_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "silver_chariot_anubis"), "main");

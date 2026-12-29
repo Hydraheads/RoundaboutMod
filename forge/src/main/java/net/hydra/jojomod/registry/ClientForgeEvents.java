@@ -16,6 +16,7 @@ import net.hydra.jojomod.client.models.corpses.renderers.*;
 import net.hydra.jojomod.client.models.fate.PlanktonColonyModel;
 import net.hydra.jojomod.client.models.fate.renderers.PlanktonColonyRenderer;
 import net.hydra.jojomod.client.models.gold_experience.*;
+import net.hydra.jojomod.client.models.heaven.GreenEggRenderer;
 import net.hydra.jojomod.client.models.layers.*;
 import net.hydra.jojomod.client.models.minions.*;
 import net.hydra.jojomod.client.models.minions.head_parts.*;
@@ -111,6 +112,9 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.WHITESNAKE.get(), WhitesnakeRenderer::new);
         event.registerEntityRenderer(ForgeEntities.HALLUCINATORY_ACID_PROJECTILE.get(), HallucinatoryAcidProjectileRenderer::new);
         event.registerEntityRenderer(ForgeEntities.D4C.get(), D4CRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.D4C_OLD.get(), D4COldRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.D4C_OLDER.get(), D4COlderRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.D4C_ULTIMATE.get(), D4CUltimateRenderer::new);
         event.registerEntityRenderer(ForgeEntities.KING_CRIMSON_REAPER.get(), KingCrimsonReaperRenderer::new);
         event.registerEntityRenderer(ForgeEntities.JUSTICE.get(), JusticeRenderer::new);
         event.registerEntityRenderer(ForgeEntities.MAGICIANS_RED.get(), MagiciansRedRenderer::new);
@@ -187,6 +191,7 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.GE_SNAKE.get(), GESnakeRenderer::new);
         event.registerEntityRenderer(ForgeEntities.GE_PIRANHA.get(), GEPiranhaRenderer::new);
         event.registerEntityRenderer(ForgeEntities.GE_BUTTERFLY.get(), GEButterflyRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.BALL_BREAKER.get(), BallBreakerRenderer::new);
         event.registerEntityRenderer(ForgeEntities.SILVER_CHARIOT.get(), SilverChariotRenderer::new);
         event.registerEntityRenderer(ForgeEntities.SILVER_CHARIOT_PHARAOH.get(), SilverChariotPharaohRenderer::new);
         event.registerEntityRenderer(ForgeEntities.SILVER_CHARIOT_ANUBIS.get(), SilverChariotAnubisRenderer::new);
@@ -206,6 +211,7 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.BAD_COMPANY_BULLET_ENTITY.get(), BCBulletRenderer::new);
         event.registerEntityRenderer(ForgeEntities.THROWN_KNIFE.get(), KnifeRenderer::new);
         event.registerEntityRenderer(ForgeEntities.BLOCK_WALL.get(), BlockWallEntityRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.BALLOON_BLOCK.get(), BalloonedBlockEntityRenderer::new);
         event.registerEntityRenderer(ForgeEntities.PARALLEL_CHEST.get(), ParallelChestRenderer::new);
         event.registerEntityRenderer(ForgeEntities.D4C_BLOCK.get(), BlockD4CEntityRenderer::new);
         event.registerEntityRenderer(ForgeEntities.FALLING_BANNER.get(), FallingBannerRenderer::new);
@@ -323,6 +329,7 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.SPIN_MASTER.get(), SpinMasterRenderer::new);
         event.registerBlockEntityRenderer(ForgeBlocks.CHESS_PIECE_BLOCK_ENTITY.get(), ChessPieceRenderer::new);
         event.registerBlockEntityRenderer(ForgeBlocks.STAND_FIRE_BLOCK_ENTITY.get(), StandFireRenderer::new);
+        event.registerBlockEntityRenderer(ForgeBlocks.CURSED_SAPLING_BLOCK_ENTITY.get(), GreenEggRenderer::new);
         event.registerBlockEntityRenderer(ForgeBlocks.MIRROR_BLOCK_ENTITY.get(), MirrorBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(ForgeBlocks.COFFIN_BLOCK_ENTITY.get(), CoffinRenderer::new);
         event.registerBlockEntityRenderer(ForgeBlocks.HAND_BLOCK_ENTITY.get(), HandRenderer::new);
@@ -357,6 +364,9 @@ public class ClientForgeEvents {
         event.registerLayerDefinition(ModEntityRendererClient.WHITESNAKE_LAYER, WhitesnakeModel::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.HALLUCINATORY_ACID_PROJECTILE_LAYER, HallucinatoryAcidProjectileModel::createBodyLayer);
         event.registerLayerDefinition(ModEntityRendererClient.D4C_LAYER, D4CModel::getTexturedModelData);
+        event.registerLayerDefinition(ModEntityRendererClient.D4C_OLD_LAYER, D4COldModel::getTexturedModelData);
+        event.registerLayerDefinition(ModEntityRendererClient.D4C_OLDER_LAYER, D4COlderModel::getTexturedModelData);
+        event.registerLayerDefinition(ModEntityRendererClient.D4C_ULTIMATE_LAYER, D4CUltimateModel::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.KING_CRIMSON_REAPER_LAYER, KingCrimsonReaperModel::getTexturedModelData);
 
         event.registerLayerDefinition(ModEntityRendererClient.VILLAGER_MINION_LAYER, VillagerMinionModel::createBodyLayer);
@@ -492,6 +502,7 @@ public class ClientForgeEvents {
         event.registerLayerDefinition(ModEntityRendererClient.ROAD_ROLLER_LAYER, RoadRollerModel::createBodyLayer);
         event.registerLayerDefinition(ModEntityRendererClient.BANANA_PEEL_LAYER, BananaPeelModel::createBodyLayer);
         event.registerLayerDefinition(ModEntityRendererClient.RATT_LAYER, RattModel::getTexturedModelData);
+        event.registerLayerDefinition(ModEntityRendererClient.BALL_BREAKER, BallBreakerModel::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.REDD_LAYER, ReddModel::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.CHAIR_RATT_LAYER, ChairRattModel::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.PURPLE_HAZE_LAYER, PurpleHazeModel::getTexturedModelData);
@@ -790,7 +801,8 @@ public class ClientForgeEvents {
         event.registerSpriteSet(ForgeParticles.RAIN_BUBBLE.get(), RainBubbleParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.RAIN_SHARD_1.get(), RainShardParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.RAIN_SHARD_2.get(), RainShardParticle.Provider::new);
-        event.registerSpriteSet(ForgeParticles.RAIN_SHARD_3.get(), RainShardParticle.Provider::new
+        event.registerSpriteSet(ForgeParticles.RAIN_SHARD_3.get(), RainShardParticle.Provider::new);
+        event.registerSpriteSet(ForgeParticles.SIMPLE_RAINDROP.get(), SimpleRaindropParticle.Provider::new
 
         );
     }

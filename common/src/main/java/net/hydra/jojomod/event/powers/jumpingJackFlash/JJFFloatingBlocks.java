@@ -2,15 +2,18 @@ package net.hydra.jojomod.event.powers.jumpingJackFlash;
 
 import net.hydra.jojomod.event.ModGamerules;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.gravity.GravityAPI;
+import net.hydra.jojomod.util.gravity.MovingPlatform;
+import net.hydra.jojomod.util.gravity.RotationUtil;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
@@ -73,31 +76,31 @@ public final class JJFFloatingBlocks {
         double top = block.getBoundingBox().maxY;
         AABB deck = new AABB(before.minX, before.maxY - 0.25D, before.minZ,
                 before.maxX, before.maxY + 0.06D, before.maxZ);
-        for (LivingEntity rider : block.level().getEntitiesOfClass(LivingEntity.class, deck)) {
+        for (LivingEntity rider : MovingPlatform.riders(block, deck)) {
             double feet = rider.getBoundingBox().minY;
-            if (rider.noPhysics || rider.isPassenger() || rider.isSpectator()
-                    || feet < deck.minY || rider.getDeltaMovement().y > 0.01D
-                    || (block.level().isClientSide() && !rider.isControlledByLocalInstance())) {
+            Direction gravity = GravityAPI.getGravityDirection(rider);
+            Vec3 velocity = RotationUtil.vecPlayerToWorld(rider.getDeltaMovement(), gravity);
+            if (feet < deck.minY || velocity.y > 0.01D) {
                 continue;
             }
             if (rider instanceof ZeroGravityAccess access
                     && access.jjf$getZeroGravityState().suctionBlockId == block.getId()) {
                 if (!block.level().isClientSide()
-                        && access.jjf$getZeroGravityState().getSuctionSurface() == net.minecraft.core.Direction.DOWN) {
+                        && access.jjf$getZeroGravityState().getSuctionSurface() == Direction.DOWN) {
                     touchPlatform(block, rider);
                 }
                 continue;
             }
 
-            rider.move(MoverType.SHULKER, new Vec3(movement.x, top - feet, movement.z));
+            MovingPlatform.moveRider(rider, new Vec3(movement.x, top - feet, movement.z));
             AABB body = rider.getBoundingBox();
             AABB platform = block.getBoundingBox();
             if (Math.abs(body.minY - top) <= 0.001D
                     && body.maxX > platform.minX && body.minX < platform.maxX
                     && body.maxZ > platform.minZ && body.minZ < platform.maxZ) {
-                Vec3 velocity = rider.getDeltaMovement();
+                velocity = RotationUtil.vecPlayerToWorld(rider.getDeltaMovement(), gravity);
                 if (velocity.y < 0.0D) {
-                    rider.setDeltaMovement(velocity.x, 0.0D, velocity.z);
+                    GravityAPI.setWorldVelocity(rider, new Vec3(velocity.x, 0.0D, velocity.z));
                 }
                 if (!block.level().isClientSide()) {
                     touchPlatform(block, rider);

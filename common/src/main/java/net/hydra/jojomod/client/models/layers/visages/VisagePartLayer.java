@@ -92,8 +92,7 @@ public class VisagePartLayer<T extends LivingEntity, A extends HumanoidModel<T>>
                     } else if (shift == ShapeShifts.EERIE) {
                         visage = null;
                     }
-                } else if (entity instanceof CloneEntity jnpc && !(entity instanceof FogCloneEntity) &&
-                jnpc.getPlayer() != null) {
+                } else if (entity instanceof CloneEntity jnpc && !(entity instanceof FogCloneEntity)) {
                     visage = jnpc.getVisage();
                 } else if (entity instanceof JojoNPC jnpc) {
                     visage = jnpc.getBasis();
@@ -195,14 +194,14 @@ public class VisagePartLayer<T extends LivingEntity, A extends HumanoidModel<T>>
                 }
 
                 boolean hasOasisOut = user.roundabout$getStandPowers() instanceof PowersOasis po && po.renderSuit();
-                int oasisTicks = user.roundabout$getOasisVanishTicks();
+                int oasisTicks = MainUtil.getWornStandVanishticksSafe(user, PowersOasis.class);
                 float fadeAmt = 0;
                 byte oasisSkin = user.roundabout$getStandSkin();
                 if (hasOasisOut || oasisTicks > 0){
                     if (user.roundabout$getLastStandSkin() != oasisSkin){
                         user.roundabout$setLastStandSkin(oasisSkin);
                         oasisTicks = 0;
-                        user.roundabout$setOasisVanishTicks(0);
+                        user.roundabout$setCurrentStandVanishTicks(0);
                     }
 
                     float partialTicks2 = partialTicks % 1;

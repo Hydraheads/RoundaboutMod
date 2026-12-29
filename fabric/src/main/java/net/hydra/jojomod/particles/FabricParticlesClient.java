@@ -147,5 +147,6 @@ public class FabricParticlesClient {
         ParticleFactoryRegistry.getInstance().register(FabricParticles.RAIN_SHARD_1, RainShardParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.RAIN_SHARD_2, RainShardParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.RAIN_SHARD_3, RainShardParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(FabricParticles.SIMPLE_RAINDROP, SimpleRaindropParticle.Provider::new);
     }
 }

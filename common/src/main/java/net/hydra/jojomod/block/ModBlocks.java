@@ -1,6 +1,5 @@
 package net.hydra.jojomod.block;
 
-import net.hydra.jojomod.block.handBlock.AbstractHandBlock;
 import net.hydra.jojomod.block.handBlock.HandBlock;
 import net.hydra.jojomod.block.handBlock.HandBlockEntity;
 import net.hydra.jojomod.mixin.access.AccessWoodType;
@@ -26,6 +25,12 @@ import java.util.List;
 import java.util.function.ToIntFunction;
 
 public class ModBlocks {
+    public static Block CURSED_SAPLING;
+    public static Block GREEN_BABY_SAPLING;
+    public static Block TALL_GREEN_BABY_SAPLING;
+    public static Block SMALL_GREEN_BABY_SAPLING;
+    public static Block MEDIUM_GREEN_BABY_SAPLING;
+    public static BlockEntityType<CursedSaplingBlockEntity> CURSED_SAPLING_BLOCK_ENTITY;
     /**
      * This is where blocks are listed and called upon.
      * Forge and fabric files must define these variables so they are not empty.
@@ -201,6 +206,8 @@ public class ModBlocks {
     public static Block STICKY_ICE;
     public static Block ICE_SPIKE;
 
+    public static Block SLIME_PUDDLE_BLOCK;
+
     public static Block EQUIPPABLE_STONE_MASK_BLOCK;
     public static Block BLOODY_STONE_MASK_BLOCK;
     public static Block COFFIN_BLOCK;
@@ -270,6 +277,12 @@ public class ModBlocks {
     public static BlockEntityType<WoodBridgeBlockEntity> WOOD_BRIDGE_BLOCK_ENTITY;
 
     //public static BlockEntityType<ChessBoardBlockEntity> CHESSBOARD_BLOCK_ENTITY;
+
+    public static Block SLIME_PUDDLE_PROPERTIES =
+            new SlimeBallPuddleBlock(BlockBehaviour.Properties.of().mapColor(MapColor.GRASS).friction(0.8F).speedFactor(0.35F)
+                    .lightLevel((L) -> {
+                        return 1;
+                    }).strength(0.4F).forceSolidOff().sound(SoundType.SLIME_BLOCK).replaceable().noOcclusion().pushReaction(PushReaction.DESTROY));
 
     public static Block WHITE_ALBUM_ICE_BLOCK_PROPERTIES =
             new WhiteAlbumIceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.ICE).friction(0.98F).

@@ -1,7 +1,9 @@
 package net.hydra.jojomod.mixin.whitesnake.inventory;
 
+import net.hydra.jojomod.entity.projectile.SteelBallEntity;
 import net.hydra.jojomod.event.powers.whitesnake.WhitesnakeControlInventory;
 import net.hydra.jojomod.entity.stand.WhitesnakeEntity;
+import net.minecraft.core.NonNullList;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -16,6 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Inventory.class)
 public abstract class InventorySelectedItemMixin {
     @Shadow @Final public Player player;
+    @Shadow @Final public NonNullList<ItemStack> items;
 
     @Inject(method = "add(ILnet/minecraft/world/item/ItemStack;)Z", at = @At("HEAD"), cancellable = true)
     private void roundaboutWhitesnake$pickupItem(int slot, ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
@@ -33,5 +36,24 @@ public abstract class InventorySelectedItemMixin {
         } else if (stand != null) {
             cir.setReturnValue(WhitesnakeControlInventory.getSelected(player));
         }
+    }
+
+    // steel ball inventory slot reservation after throwing a steel ball
+    @Inject(method = "getFreeSlot", at = @At("HEAD"), cancellable = true)
+    private void roundabout$skipReservedSlots(CallbackInfoReturnable<Integer> cir) {
+        if (this.player == null || this.player.level().isClientSide) {
+            return;
+        }
+        if (!SteelBallEntity.hasReservedSlots(this.player.getUUID())) {
+            return;
+        }
+        for (int i = 0; i < this.items.size(); i++) {
+            if (this.items.get(i).isEmpty()
+                    && !SteelBallEntity.isSlotReserved(this.player.getUUID(), i)) {
+                cir.setReturnValue(i);
+                return;
+            }
+        }
+        cir.setReturnValue(-1);
     }
 }

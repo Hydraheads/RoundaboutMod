@@ -560,6 +560,7 @@ public class PowersDiverDown extends NewPunchingStand {
                         this.submergedTarget = ally;
                         ((StandUser) ally).roundabout$SetDiverUser(this);
                         if (hasStandEntity(this.self)) {
+                            if (self.level().isClientSide()){return;}
                             StandEntity stand = this.getStandEntity(this.self);
                             if (stand != null) stand.discard();
                             setCooldown(PowerIndex.SKILL_1, 300);
@@ -3698,6 +3699,9 @@ public class PowersDiverDown extends NewPunchingStand {
         }
     }
     public void completeDive2(Entity target){
+        if (self.level().isClientSide()){
+            return;
+        }
         // cooldown if whiffed
         if (!(target instanceof LivingEntity) || target instanceof StandEntity || target == null) {
             this.setAttackTimeDuring(-15);

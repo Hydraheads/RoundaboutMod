@@ -12,10 +12,16 @@ public class TwoHundredBalloonsEntity extends FollowingStandEntity {
     }
     public static final byte
             MANGA = 1,
-            WHITE = 2,
-            CHERRY = 3,
-            TOMATO = 4,
-            NOON = 5;
+            YELLOW = 2,
+            GREEN = 3,
+            BLUE = 4,
+            WHITE = 5,
+            CHERRY = 6,
+            TOMATO = 7,
+            WATERMENLON = 8,
+            NOON = 9,
+            LUFTBALLONS = 10,
+            NERD = 11;
 
     @Override
     public void setPose(Pose $$0) {

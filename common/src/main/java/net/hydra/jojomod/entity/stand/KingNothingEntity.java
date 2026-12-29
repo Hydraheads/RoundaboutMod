@@ -16,6 +16,8 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
+
 public class KingNothingEntity extends FollowingStandEntity {
 
     /**
@@ -178,6 +180,11 @@ public class KingNothingEntity extends FollowingStandEntity {
     @Override
     public @NotNull ItemStack getMainHandItem() {
         return getHeldItem();
+    }
+
+    @Override
+    public Iterable<ItemStack> getHandSlots() {
+        return List.of(getHeldItem());
     }
 
     @Override

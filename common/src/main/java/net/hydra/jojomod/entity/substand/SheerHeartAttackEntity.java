@@ -915,28 +915,36 @@ public class SheerHeartAttackEntity extends StandEntity {
 		if (!(SP instanceof PowersKillerQueen)) { return; }
 		PowersKillerQueen KQ = (PowersKillerQueen)SP;
 
-		BlockHitResult hitResult = this.level().clip(new ClipContext(viewPos, viewEnd,
-				ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-		if (hitResult.getType() == HitResult.Type.BLOCK && explosionMiningTicks <= 0) {
-			ExplosionUtil.explodeEffects(hitResult.getBlockPos().getCenter(), this, KQ.getExplosionParticle(), new Vec3(0.8f, 0.8f, 0.8f), 8);
-			if (canDestroyBlocks()) {
-				ExplosionUtil.explodeBlocksBase(hitResult.getBlockPos().above(), level(), 1.2f, true, getUser());
-			}
-			level().playSound(null, hitResult.getBlockPos(), KQ.getExplosionSound(), SoundSource.PLAYERS, 0.65F, 1.0f);
-			explosionMiningTicks = explosionMiningTicksMax;
-			explosions++;
-			explosionMiningIntervalTicks = explosionMiningIntervalTicksMax;
-		}else{
-			explosionMiningIntervalTicks--;
-			if (explosionMiningIntervalTicks <= 0) {
-				ExplosionUtil.explodeEffects(hitResult.getBlockPos().getCenter(), this, KQ.getExplosionParticle(), new Vec3(0.8f, 0.8f, 0.8f), 6);
+		if ( explosionMiningTicks <= 0) {
+
+			BlockHitResult hitResult = this.level().clip(new ClipContext(viewPos, viewEnd,
+					ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+			if (hitResult.getType() == HitResult.Type.BLOCK) {
+				ExplosionUtil.explodeEffects(hitResult.getBlockPos().getCenter(), this, KQ.getExplosionParticle(), new Vec3(0.8f, 0.8f, 0.8f), 8);
 				if (canDestroyBlocks()) {
 					ExplosionUtil.explodeBlocksBase(hitResult.getBlockPos().above(), level(), 1.2f, true, getUser());
 				}
 				level().playSound(null, hitResult.getBlockPos(), KQ.getExplosionSound(), SoundSource.PLAYERS, 0.65F, 1.0f);
+				explosionMiningTicks = explosionMiningTicksMax;
 				explosions++;
 				explosionMiningIntervalTicks = explosionMiningIntervalTicksMax;
+			}else {
+				explosionMiningIntervalTicks--;
 			}
+		}else{
+			explosionMiningIntervalTicks--;
+		}
+
+		if (explosionMiningIntervalTicks <= 0) {
+			BlockHitResult hitResult = this.level().clip(new ClipContext(viewPos, viewEnd,
+					ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+			ExplosionUtil.explodeEffects(hitResult.getBlockPos().getCenter(), this, KQ.getExplosionParticle(), new Vec3(0.8f, 0.8f, 0.8f), 6);
+			if (canDestroyBlocks()) {
+				ExplosionUtil.explodeBlocksBase(hitResult.getBlockPos().above(), level(), 1.2f, true, getUser());
+			}
+			level().playSound(null, hitResult.getBlockPos(), KQ.getExplosionSound(), SoundSource.PLAYERS, 0.65F, 1.0f);
+			explosions++;
+			explosionMiningIntervalTicks = explosionMiningIntervalTicksMax;
 		}
 	}
 

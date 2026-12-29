@@ -67,6 +67,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import javax.annotation.Nullable;
 
+import static net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords;
+
 @Mixin(LivingEntityRenderer.class)
 public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends EntityModel<T>> extends EntityRenderer<T> implements RenderLayerParent<T, M>, ILivingEntityRenderer {
 
@@ -392,8 +394,6 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
         }
     }
 
-    float lerpRenderBalloon = 0;
-
     @Inject(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at= @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", shift = At.Shift.AFTER))
     private void roundabout$renderLivingEntity(T entity, float $$1, float $$2, PoseStack matrices, MultiBufferSource $$4, int $$5, CallbackInfo ci)
     {
@@ -427,20 +427,23 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
         }
 
         //Balloon Rendering
-            float value = ((((StandUser)entity).roundabout$getBalloonLevel()) / 100.0f);
-            float betterLarp = lerpRenderBalloon;
-            if(lerpRenderBalloon < value){
-                betterLarp = Math.min( betterLarp+0.01f, value);
-                lerpRenderBalloon = betterLarp;
-            } else if (lerpRenderBalloon > value){
-                betterLarp = Math.max(betterLarp-0.01f, value);
-                lerpRenderBalloon = betterLarp;
+        if(((StandUser) entity).roundabout$getBalloonLerp() > 0 || ((StandUser) entity).roundabout$getBalloonLevel() > 0) {
+            float value = ((((StandUser) entity).roundabout$getBalloonLevel()) / 100.0f);
+            float toLerp = ((((StandUser) entity).roundabout$getBalloonLerp()));
+            if (toLerp < value) {
+                ((StandUser) entity).roundabout$setBalloonLerp( Math.min(toLerp + 0.02f, value));
+            } else if (toLerp > value) {
+                ((StandUser) entity).roundabout$setBalloonLerp(toLerp - 0.02f);
+                ((StandUser) entity).roundabout$setBalloonLerp(Math.max(toLerp - 0.02f, value));
             }
 
-            float tween = 0.14f * (lerpRenderBalloon * lerpRenderBalloon * lerpRenderBalloon);
+            float lerpFinal = ((StandUser) entity).roundabout$getBalloonLerp();
+
+            float tween = 0.14f * (lerpFinal * lerpFinal * lerpFinal);
             additionalInflate += Math.max(0, tween);
 
-            matrices.scale(1.0f + (additionalInflate * 1.15f), 1.0f + (additionalInflate * 0.95f), 1.0f + additionalInflate);
+            matrices.scale(1.05f + (additionalInflate * 3.2f), 1.0f + (additionalInflate * 1.1f), 1.0f + additionalInflate * 1.45f);
+        }
     }
 
 
@@ -530,5 +533,11 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
             float scale = lifeform.getGrowthScale(entity, partialTicks);
             poseStack.scale(scale, scale, scale);
         }
+    }
+
+    /** Shadows, ignore */
+    @Shadow
+    protected boolean isBodyVisible(T p_115341_) {
+        return !p_115341_.isInvisible();
     }
 }

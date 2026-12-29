@@ -2,7 +2,6 @@ package net.hydra.jojomod.stand.powers;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
@@ -36,7 +35,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.animal.IronGolem;
-import net.minecraft.world.entity.monster.AbstractIllager;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
@@ -292,7 +290,7 @@ public class PowersBadCompany extends NewDashPreset {
 
         if (isInfantryMen()) {
             if (isHoldingSneak()) {
-                LockedOrNot(context, x, y, 2, StandIcons.BAD_COMPANY_BUNDLE_DROP, PowerIndex.NO_CD, getInfantryMenBundleLevel());
+                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_BUNDLE_DROP, PowerIndex.NO_CD, getInfantryMenBundleLevel());
                 setSkillIcon(context, x, y, 3, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
             }else {
                 setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_TROOP_DROP, PowerIndex.SKILL_2);
@@ -305,16 +303,16 @@ public class PowersBadCompany extends NewDashPreset {
                 if (target instanceof BCTank tank) { targetTank = tank; }
 
                 if (selectedTank == null || targetTank != null && targetTank != selectedTank) {
-                    LockedOrNot(context, x, y, 2, StandIcons.BAD_COMPANY_TANK_MINE_SELECT, PowerIndex.NO_CD, getMineAndAutoMineLevel());
+                    setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_TANK_MINE_SELECT, PowerIndex.NO_CD, getMineAndAutoMineLevel());
                 }else if (selectedTank == targetTank) {
-                    LockedOrNot(context, x, y, 2, StandIcons.BAD_COMPANY_TANK_MINE_DESELECT, PowerIndex.NO_CD, getMineAndAutoMineLevel());
+                    setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_TANK_MINE_DESELECT, PowerIndex.NO_CD, getMineAndAutoMineLevel());
                 }else {
-                    LockedOrNot(context, x, y, 2, StandIcons.BAD_COMPANY_TANK_MINE_AIM, PowerIndex.NO_CD, getMineAndAutoMineLevel());
+                    setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_TANK_MINE_AIM, PowerIndex.NO_CD, getMineAndAutoMineLevel());
                 }
 
                 setSkillIcon(context, x, y, 3, StandIcons.BAD_COMPANY_MINE_PLANT, PowerIndex.NO_CD);
             }else {
-                LockedOrNot(context, x, y, 2, StandIcons.BAD_COMPANY_TANK_DROP, PowerIndex.SKILL_2, getTankLevel());
+                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_TANK_DROP, PowerIndex.SKILL_2, getTankLevel());
             }
         }
         if (isHelicopter()) {
@@ -322,7 +320,7 @@ public class PowersBadCompany extends NewDashPreset {
                 setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
                 setSkillIcon(context, x, y, 3, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
             }else {
-                LockedOrNot(context, x, y, 2, StandIcons.BAD_COMPANY_PILOT_MODE, PowerIndex.SKILL_2, getPlaneLevel());
+                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_PILOT_MODE, PowerIndex.SKILL_2, getPlaneLevel());
             }
         }
 
