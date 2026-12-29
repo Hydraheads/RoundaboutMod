@@ -801,7 +801,8 @@ public class ClientForgeEvents {
         event.registerSpriteSet(ForgeParticles.RAIN_BUBBLE.get(), RainBubbleParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.RAIN_SHARD_1.get(), RainShardParticle.Provider::new);
         event.registerSpriteSet(ForgeParticles.RAIN_SHARD_2.get(), RainShardParticle.Provider::new);
-        event.registerSpriteSet(ForgeParticles.RAIN_SHARD_3.get(), RainShardParticle.Provider::new
+        event.registerSpriteSet(ForgeParticles.RAIN_SHARD_3.get(), RainShardParticle.Provider::new);
+        event.registerSpriteSet(ForgeParticles.SIMPLE_RAINDROP.get(), SimpleRaindropParticle.Provider::new
 
         );
     }

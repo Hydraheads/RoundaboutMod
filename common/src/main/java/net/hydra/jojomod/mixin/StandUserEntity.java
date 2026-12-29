@@ -7925,7 +7925,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                     if (Math.random() > 0.4) {
                         sendParticlesIfPossible(this, level(), ParticleTypes.DRIPPING_DRIPSTONE_WATER,
                                 this.getX() + randX,
-                                this.getY() - 0.5f,
+                                this.getY() - 0.2f,
                                 this.getZ() + randZ,
                                 1, 0, 0, 0, 0);
                     }
