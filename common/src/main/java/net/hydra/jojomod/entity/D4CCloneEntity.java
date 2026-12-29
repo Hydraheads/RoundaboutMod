@@ -1604,7 +1604,60 @@ RangedAttackMob, CrossbowAttackMob, ShootingEntity{
             getNavigation().stop();
         }
     }
+    public void tickMiningZoneLimit() {
+        if (altStartBlockPos == null
+                || altEndBlockPos == null) {
+            return;
+        }
+
+        Optional<UUID> owner = getPlayerUUID();
+        if (owner.isEmpty()) {
+            return;
+        }
+
+        Set<MiningZone> zones = new HashSet<>();
+
+        zones.add(new MiningZone(
+                altStartBlockPos,
+                altEndBlockPos
+        ));
+
+        for (Entity entity : ((ServerLevel) level()).getAllEntities()) {
+            if (!(entity instanceof D4CCloneEntity clone)) {
+                continue;
+            }
+
+            if (!clone.getPlayerUUID().equals(owner)
+                    || clone.storedTask != PowersD4C.MINING
+                    || clone.altStartBlockPos == null
+                    || clone.altEndBlockPos == null) {
+                continue;
+            }
+
+            zones.add(new MiningZone(
+                    clone.altStartBlockPos,
+                    clone.altEndBlockPos
+            ));
+
+            if (zones.size() >= ClientNetworking.getAppropriateConfig().d4cSettings.maxMiningRegions) {
+                clone.peaceOut();
+                return;
+            }
+        }
+    }
+
+    private record MiningZone(BlockPos start, BlockPos end) {}
     private void tickMiningTask() {
+
+        //This code prevents you from abusing clone mining by making clones leave if you have 3+ mining
+        //tasks going on at once. All your clones can be split between the same task though
+
+        if (tickCount % 200 != 0) {
+            tickMiningZoneLimit();
+        }
+        if (isRemoved()) {
+            return;
+        }
         if (nudgeCooldown > 0){
             nudgeCooldown--;
         }

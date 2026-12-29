@@ -2124,6 +2124,9 @@ public class PowersD4C extends NewPunchingStand {
             d4CCloneEntity.altStartBlockPos = altStartBlockPos;
             d4CCloneEntity.altEndBlockPos = altEndBlockPos;
             d4CCloneEntity.storedTask = storedTask;
+            if (storedTask == MINING) {
+                d4CCloneEntity.tickMiningZoneLimit();
+            }
         }
     }
 
