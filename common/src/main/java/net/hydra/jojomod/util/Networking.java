@@ -12,7 +12,7 @@ public abstract class Networking {
     }
 
 
-    private static void sendConfigToAllOtherPlayers(MinecraftServer server, ServerPlayer player) {
+    public static void sendConfigToAllOtherPlayers(MinecraftServer server, ServerPlayer player) {
         for (int j = 0; j < server.getPlayerList().getPlayers().size(); ++j) {
             sendConfigToPlayer(server.getPlayerList().getPlayers().get(j));
         }

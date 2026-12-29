@@ -55,7 +55,7 @@ public class EditValueScreen extends Screen {
 
                 switch (configType)
                 {
-                    case COMMON -> ConfigManager.saveLocalConfig();
+                    case COMMON -> ConfigScreen.saveCommon(field, instance);
                     case CLIENT -> ConfigManager.saveClientConfig();
                 }
             } catch (Exception e) {

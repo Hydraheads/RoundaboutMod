@@ -25,6 +25,7 @@ import net.hydra.jojomod.entity.zombie_minion.VillagerMinion;
 import net.hydra.jojomod.event.*;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.*;
+import net.hydra.jojomod.event.powers.heaven.HeavenPlan;
 import net.hydra.jojomod.particles.ColorParticleOptions;
 import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.stand.powers.PowersJustice;
@@ -2952,11 +2953,12 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     @Unique
     public void roundabout$setDazeTime(byte dazeTime) {
         this.roundabout$dazeTime = dazeTime;
+        this.roundabout$cMoonDaze = false;
     }
 
     @Unique
     public void roundabout$setDazed(byte dazeTime) {
-        this.roundabout$dazeTime = dazeTime;
+        this.roundabout$setDazeTime(dazeTime);
         this.roundabout$syncDaze();
     }
 
@@ -3357,6 +3359,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 ((LivingEntity) (Object) this).stopUsingItem();
                 roundabout$dazeTime--;
                 if (roundabout$dazeTime <= 0) {
+                    roundabout$cMoonDaze = false;
                     this.roundabout$getStandPowers().animateStand(StandEntity.IDLE);
                     this.roundabout$syncDaze();
                 }
@@ -3954,7 +3957,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
      * conditions.
      */
     public void roundabout$summonStand(Level theWorld, boolean forced, boolean sound) {
-        if (((LivingEntity) (Object) this) instanceof Player PE && PE.isSpectator()) {
+        if (rdbt$this() instanceof Player player && (player.isSpectator() || !forced && HeavenPlan.locksInput(player))) {
             return;
         }
         if (!forced && roundabout$getActive()
@@ -5130,7 +5133,8 @@ public abstract class StandUserEntity extends Entity implements StandUser {
 
     @Inject(method = "isPushable", at = @At(value = "HEAD"), cancellable = true, require = 0)
     protected void roundabout$isPushable(CallbackInfoReturnable<Boolean> cir) {
-        if (PowerTypes.isErasingTime(this) || PowerTypes.getPlaneOfExisting(this) == 12) {
+        if (PowerTypes.isErasingTime(this) || PowerTypes.getPlaneOfExisting(this) == 12
+                || rdbt$this() instanceof Player player && HeavenPlan.isFusing(player)) {
             cir.setReturnValue(false);
             return;
         }
@@ -5154,7 +5158,8 @@ public abstract class StandUserEntity extends Entity implements StandUser {
 
     @Inject(method = "pushEntities", at = @At(value = "HEAD"), cancellable = true, require = 0)
     protected void roundabout$pushEntities(CallbackInfo ci) {
-        if (PowerTypes.isErasingTime(this) || PowerTypes.getPlaneOfExisting(this) == 12) {
+        if (PowerTypes.isErasingTime(this) || PowerTypes.getPlaneOfExisting(this) == 12
+                || rdbt$this() instanceof Player player && HeavenPlan.isFusing(player)) {
             ci.cancel();
             return;
         }
@@ -7938,5 +7943,47 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 return;
             }
         }
+    }
+
+    /**Transient C-Moon movement and effect ownership; daze uses the shared daze state*/
+    @Unique
+    private Vec3 roundabout$cMoonLaunchVelocity = Vec3.ZERO;
+    @Unique
+    private long roundabout$cMoonLaunchUntil;
+    @Unique
+    private boolean roundabout$cMoonDaze;
+
+    @Override
+    public void roundabout$setCMoonLaunch(Vec3 velocity, long until) {
+        roundabout$cMoonLaunchVelocity = velocity;
+        roundabout$cMoonLaunchUntil = until;
+    }
+
+    @Override
+    public Vec3 roundabout$getCMoonLaunchVelocity() {
+        return roundabout$cMoonLaunchVelocity;
+    }
+
+    @Override
+    public long roundabout$getCMoonLaunchUntil() {
+        return roundabout$cMoonLaunchUntil;
+    }
+
+    @Override
+    public void roundabout$setCMoonDazed(byte ticks) {
+        roundabout$setDazed(ticks);
+        roundabout$cMoonDaze = ticks > 0;
+    }
+
+    @Override
+    public boolean roundabout$clearCMoonDaze() {
+        if (!roundabout$cMoonDaze) return false;
+        roundabout$setDazed((byte) 0);
+        return true;
+    }
+
+    @Inject(method = "removeAllEffects", at = @At("RETURN"))
+    private void roundabout$clearCMoonEffects(CallbackInfoReturnable<Boolean> cir) {
+        net.hydra.jojomod.event.cmoon.WorldHooks.clearInversion((LivingEntity) (Object) this);
     }
 }

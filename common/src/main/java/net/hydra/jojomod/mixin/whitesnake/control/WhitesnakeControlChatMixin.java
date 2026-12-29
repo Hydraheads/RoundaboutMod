@@ -25,8 +25,9 @@ public abstract class WhitesnakeControlChatMixin {
                     + "Lnet/minecraft/server/level/ServerPlayer;"
                     + "Lnet/minecraft/network/chat/ChatType$Bound;)V"), index = 2)
     private ChatType.Bound roundaboutWhitesnake$useControlModeName(ChatType.Bound original) {
-        if (!(((StandUser) player).roundabout$getStandPowers() instanceof PowersWhitesnake powers)
-                || !powers.isPiloting() || !ClientNetworking.getAppropriateConfig().whitesnakeSettings.whitesnakeNameChangingText) {
+        PowersWhitesnake powers = PowersWhitesnake.getWhitesnakePowers(player);
+        if (powers == null || !powers.isPiloting()
+                || !ClientNetworking.getAppropriateConfig().whitesnakeSettings.whitesnakeNameChangingText) {
             return original;
         }
         StandEntity stand = ((StandUser) player).roundabout$getStand();

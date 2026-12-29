@@ -5,7 +5,7 @@ import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.hud.SexBulletsHudManager;
 import net.hydra.jojomod.entity.corpses.FallenMob;
 import net.hydra.jojomod.entity.projectile.RoadRollerEntity;
-import net.hydra.jojomod.entity.projectile.SexPistolsItemGrabEntity;
+import net.hydra.jojomod.entity.projectile.SexPistolsProjectileEntity;
 import net.hydra.jojomod.entity.projectile.SoftAndWetPlunderBubbleEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.index.OffsetIndex;
@@ -19,6 +19,7 @@ import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -42,7 +43,7 @@ public class PowersSexPistols extends NewDashPreset {
             CLIENT_SYNC_ADD_TARGET = 101;
 
     public LivingEntity sexPistolsTarget = null;
-
+    public boolean isTargeting = false;
 
     @Override
     public boolean isSecondaryStand() {return true;}
@@ -127,7 +128,7 @@ public class PowersSexPistols extends NewDashPreset {
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
 
-        if (getTarget() != null && sexPistolsTarget != getTarget() || sexPistolsTarget == null){
+        if (isTargeting){
             setSkillIcon(context, x, y, 2, StandIcons.SEX_PISTOLS_TARGETING, PowerIndex.SKILL_2);
         }else {
             setSkillIcon(context, x, y, 2, StandIcons.SEX_PISTOLS_TARGET, PowerIndex.SKILL_2);
@@ -136,26 +137,30 @@ public class PowersSexPistols extends NewDashPreset {
         setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
     }
 
-    public boolean isAttackIneptVisually(byte activeP, int slot){
+ /*   public boolean isAttackIneptVisually(byte activeP, int slot){
         if (slot == 2 && sexPistolsTarget == null && getTarget() == null) {
             return true;
         }
         return super.isAttackIneptVisually(activeP, slot);
-    }
+    }*/
 
     @Override
     public void powerActivate(PowerContext context) {
         switch (context)
         {
             case SKILL_2_NORMAL -> {
-                selectTargetClient();
-            }
-            case SKILL_2_CROUCH -> {
-             //   summonItemGrabEnt();
+                toggleTargetSelectClient();
             }
             case SKILL_3_NORMAL-> {
                 dash();
             }
+        }
+    }
+    public void toggleTargetSelectClient(){
+        if(sexPistolsTarget != null){
+            unselectClient();
+        }else {
+            isTargeting = !isTargeting;
         }
     }
 
@@ -178,9 +183,30 @@ public class PowersSexPistols extends NewDashPreset {
         return super.tryIntPower(move,forced,chargeTime);
     }
 
+    boolean holdAttack = false;
+    public void buttonInputAttack(boolean keyIsDown, Options options) {
+        if (keyIsDown) {
+            if (!holdAttack) {
+                holdAttack = true;
+                if (isTargeting) {
+                    Entity target = getTarget();
+                    if (target != null) {
+                        if (target.is(this.sexPistolsTarget)) {
+                            unselectClient();
+                        } else {
+                            TargetSelectClient();
+                            isTargeting = false;
+                        }
+                    }
+                }
+            }
+        } else if (holdAttack) {
+            holdAttack = false;
+        }
+    }
     @Override
     public Component ifWipListDev() {return Component.literal(  "Scary Chat, Igpp, Bungus, Dogael, and The Fem Duck ").withStyle(ChatFormatting.YELLOW);}
-    public void selectTargetClient(){
+    public void TargetSelectClient(){
         Entity TE = getTarget();
         if (TE != null) {
             if(TE instanceof LivingEntity LE) {
@@ -244,9 +270,22 @@ public class PowersSexPistols extends NewDashPreset {
                 return true;
             }
         }
+        Entity TE = getTarget();
+        if (TE != null && TE.is(entity) && isTargeting) {
+            if (TE instanceof LivingEntity) {
+                if (TE.isInvisible() || TE instanceof RoadRollerEntity || TE.isRemoved() || !TE.isAlive() || TE instanceof StandEntity || TE instanceof Player p && (p.isCreative() || p.isSpectator()) || TE instanceof FallenMob) {
+                    return false;
+                }
+                return true;
+            }
+        }
         return false;
     }
     public int highlightsEntityColor(Entity ent, Player player){
+        Entity TE = getTarget();
+        if (TE != null && TE.is(ent) && isTargeting) {
+                return 14359328;
+            }
             return 16776960;
     }
     public void unselectClient(){
@@ -259,34 +298,34 @@ public class PowersSexPistols extends NewDashPreset {
         }
 
     }
-    //will summon a sex pistol to grab a item
-    public void bubbleShot(){
-      /*  SoftAndWetPlunderBubbleEntity bubble = getPistolsItemGrab();
+    // summons a sex pistol to grab a item
+   /* public void bubbleShot(){
+        SexPistolsItemGrabEntity pistol = getPistolsItemGrab();
 
-        if (bubble != null){
+        if (pistol != null){
             this.setCooldown(PowerIndex.SKILL_2, ClientNetworking.getAppropriateConfig().softAndWetSettings.basicBubbleShotCooldown);
 
             this.poseStand(OffsetIndex.FOLLOW);
             this.setAttackTimeDuring(-10);
             this.setActivePower(PowerIndex.POWER_2);
-            bubble.setPlunderType(bubbleType);
-            bubble.setSingular(true);
-            shootBubbleSpeed(bubble,getBubbleSpeed());
+            pistol.setPlunderType(bubbleType);
+            pistol.setSingular(true);
+            shootBubbleSpeed(pistol,getBubbleSpeed());
             bubbleListInit();
-            this.bubbleList.add(bubble);
-            this.getSelf().level().addFreshEntity(bubble);
+            this.bubbleList.add(pistol);
+            this.getSelf().level().addFreshEntity(pistol);
 
             if (bubbleType != PlunderTypes.SOUND.id) {
                 playSoundIfPossible(self.level(),null, this.self.blockPosition(), ModSounds.BUBBLE_CREATE_EVENT, SoundSource.PLAYERS, 2F, (float) (0.98 + (Math.random() * 0.04)));
             }
-        }*/
-    }
- /*  public SexPistolsItemGrabEntity getPistolsItemGrab(){
-        SexPistolsItemGrabEntity bubble = new SexPistolsItemGrabEntity(this.self,this.self.level());
-        bubble.absMoveTo(this.getSelf().getX(), this.getSelf().getY(), this.getSelf().getZ());
-        bubble.setUser(this.self);
-        bubble.setOwner(this.self);
-        return bubble;
+        }
+    }*/
+ /*  public SexPistolsProjectileEntity getPistolsItemGrab(){
+        SexPistolsEntity pistol = new SexPistolsItemGrabEntity(this.self,this.self.level());
+        pistol.absMoveTo(this.getSelf().getX(), this.getSelf().getY(), this.getSelf().getZ());
+        pistol.setUser(this.self);
+        pistol.setOwner(this.self);
+        return pistol;
     }*/
 
     // detection of a shot in the back of a entity

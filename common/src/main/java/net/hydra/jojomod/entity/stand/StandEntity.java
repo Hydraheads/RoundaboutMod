@@ -10,6 +10,7 @@ import net.hydra.jojomod.entity.projectile.IronBallEntity;
 import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.*;
+import net.hydra.jojomod.event.powers.heaven.HeavenPlan;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersManhattanTransfer;
@@ -58,6 +59,7 @@ public abstract class StandEntity extends Mob implements NoVibrationEntity {
     /**MaxFade and FADE_OUT control a stand become less and less transparent as it is
      * summoned. When a stand completely fades out, it despawns.*/
     public final int MaxFade = 8;
+    private static final int FADE_STEPS_PER_UNIT = 3;
 
     /**Disable this for a stand with its own movement or positioning unless you want it to freeze in the air*/
     public boolean lockPos(){
@@ -544,10 +546,14 @@ public abstract class StandEntity extends Mob implements NoVibrationEntity {
     }
 
     public final void setFadeOut(Byte FadeOut) {
-        this.entityData.set(FADE_OUT, FadeOut);
+        this.entityData.set(FADE_OUT, (byte) (FadeOut * FADE_STEPS_PER_UNIT));
     } //sets leaning direction
     public int getFadeOut() {
-        return this.entityData.get(FADE_OUT);
+        return Math.floorDiv(this.entityData.get(FADE_OUT), FADE_STEPS_PER_UNIT);
+    }
+
+    public float getFadeProgress() {
+        return Mth.clamp(this.entityData.get(FADE_OUT) / (float) (MaxFade * FADE_STEPS_PER_UNIT), 0, 1);
     }
 
     //For Black Sabbath soul grab. Don't use it anywhere else.
@@ -702,7 +708,12 @@ public abstract class StandEntity extends Mob implements NoVibrationEntity {
      * @see #TickDown
      */
     public void incFadeOut(byte inc) {
-        this.setFadeOut((byte) (this.getFadeOut()+inc));
+        if (HeavenPlan.isEvolvingStand(this)) {
+            // Advance a third of a normal fade unit each tick
+            this.entityData.set(FADE_OUT, (byte) (this.entityData.get(FADE_OUT) + inc));
+        } else {
+            setFadeOut((byte) (getFadeOut() + inc));
+        }
     }
 
     /**

@@ -50,8 +50,9 @@ public final class WhitesnakeDisguiseService {
     }
 
     private static boolean canDisguise(ServerPlayer player) {
-        return ((StandUser) player).roundabout$getStandPowers() instanceof PowersWhitesnake powers
-                && powers.isPiloting() && powers.canExecuteMoveWithLevel(powers.getHallucinatoryDisguiseLevel())
+        PowersWhitesnake powers = PowersWhitesnake.getWhitesnakePowers(player);
+        return powers != null && powers.isPiloting()
+                && powers.canExecuteMoveWithLevel(powers.getHallucinatoryDisguiseLevel())
                 && !powers.onCooldown(PowerIndex.SKILL_4)
                 && ((StandUser) player).roundabout$getStand() instanceof WhitesnakeEntity;
     }

@@ -4,6 +4,11 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 
 public class ModEffects {
+    // Keep these effect IDs available to older worlds
+    public static MobEffect C_MOON_DAZE;
+    public static MobEffect C_MOON_DISTORTION;
+    public static MobEffect C_MOON_REPULSION;
+
 
     public static MobEffect BLEED;
     public static MobEffect STITCHED;

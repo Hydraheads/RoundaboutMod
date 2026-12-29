@@ -1,5 +1,7 @@
 package net.hydra.jojomod.registry;
 
+
+
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IFireBlock;
 import net.hydra.jojomod.block.ModBlocks;
@@ -18,6 +20,13 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FireBlock;
 
 public class FabricEffects extends MobEffect{
+
+    public static final MobEffect C_MOON_DAZE = register("inversion_daze",
+            new FabricEffects(MobEffectCategory.HARMFUL, 0xB6DD81));
+    public static final MobEffect C_MOON_REPULSION = register("gravity_repulsion",
+            new FabricEffects(MobEffectCategory.NEUTRAL, 0x9BC481));
+    public static final MobEffect C_MOON_DISTORTION = register("inversion_distortion",
+            new FabricEffects(MobEffectCategory.HARMFUL, 0x89C36C));
 
     public static final MobEffect BLEED = register("bleed", new FabricEffects(MobEffectCategory.HARMFUL, 11994666));
     public static final MobEffect STITCHED = register("stitched", new FabricEffects(MobEffectCategory.NEUTRAL, 11994666));
@@ -90,6 +99,10 @@ public class FabricEffects extends MobEffect{
 
     public static void register(){
         ModEffects.BLEED = BLEED;
+        ModEffects.C_MOON_DAZE = C_MOON_DAZE;
+        ModEffects.C_MOON_REPULSION = C_MOON_REPULSION;
+        ModEffects.C_MOON_DISTORTION = C_MOON_DISTORTION;
+
         ModEffects.STITCHED = STITCHED;
         ModEffects.HEX = HEX;
         ModEffects.BANISH = BANISH;
