@@ -131,7 +131,7 @@ public class BalloonedBlockEntity extends BlockWallEntity {
         this.discard();
     }
 
-    public int countdown = 41;
+    public int countdown = 43;
 
     @Override
     public void tick() {
@@ -140,7 +140,7 @@ public class BalloonedBlockEntity extends BlockWallEntity {
         if(!getisFallin()) {
             AABB wallBox = this.getBoundingBox();
             if(countdown > 0){
-                if(countdown > 1) {
+                if(countdown > 2) {
                     setDeltaMovement(this.getDeltaMovement().x, 0.1, this.getDeltaMovement().z);
                 } else {
                     setDeltaMovement(this.getDeltaMovement().x, 0, this.getDeltaMovement().z);
@@ -156,9 +156,10 @@ public class BalloonedBlockEntity extends BlockWallEntity {
                     wallBox.inflate(0.15))) {
 
                 if (mob.getBoundingBox().intersects(wallBox)) {
-                    if (mob.isControlledByLocalInstance()) {
-                        mob.setDeltaMovement(mob.getDeltaMovement().x + this.getDeltaMovement().x, this.getDeltaMovement().y, mob.getDeltaMovement().z + this.getDeltaMovement().z);
-                    }
+                   // if (mob.isControlledByLocalInstance()) {
+                    float f = countdown < 7 && countdown > 0 ? 0.1f : 0f;
+                        mob.setDeltaMovement(mob.getDeltaMovement().x + this.getDeltaMovement().x, this.getDeltaMovement().y + f, mob.getDeltaMovement().z + this.getDeltaMovement().z);
+                   // }
                 }
             }
 
