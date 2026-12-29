@@ -1011,6 +1011,7 @@ public class ForgeEvents {
         ModParticles.RAIN_SHARD_1 = ForgeParticles.RAIN_SHARD_1.get();
         ModParticles.RAIN_SHARD_2 = ForgeParticles.RAIN_SHARD_2.get();
         ModParticles.RAIN_SHARD_3 = ForgeParticles.RAIN_SHARD_3.get();
+        ModParticles.SIMPLE_RAINDROP = ForgeParticles.SIMPLE_RAINDROP.get();
 
         FireBlock fire = (FireBlock) Blocks.FIRE;
         ((IFireBlock) fire).roundabout$bootstrap();
