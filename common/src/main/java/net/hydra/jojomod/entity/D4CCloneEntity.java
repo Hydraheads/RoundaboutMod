@@ -1858,7 +1858,7 @@ RangedAttackMob, CrossbowAttackMob, ShootingEntity{
     }
     public int nudgeCooldown = 0;
     private Path findRandomWanderPath() {
-        for (int i = 0; i < 16; i++) {
+        for (int i = 0; i < 32; i++) {
             BlockPos target = blockPosition().offset(
                     level().getRandom().nextInt(17) - 8,
                     level().getRandom().nextInt(5) - 2,
