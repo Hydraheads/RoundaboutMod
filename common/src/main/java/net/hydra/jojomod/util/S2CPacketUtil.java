@@ -8,6 +8,7 @@ import net.hydra.jojomod.networking.ServerToClientPackets;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -629,6 +630,24 @@ public class S2CPacketUtil {
             ModMessageEvents.sendToPlayer(SP,
                     ServerToClientPackets.S2CPackets.MESSAGES.UpdateHallowedData.value,
                     data.corpsePartsMask
+            );
+        }
+    }
+    public static void createDynamicWorld(Player player,ResourceLocation rl, int integ, CompoundTag nbt) {
+        if (player instanceof ServerPlayer SP) {
+            ModMessageEvents.sendToPlayer(SP,
+                    ServerToClientPackets.S2CPackets.MESSAGES.CreateDynamicWorld.value,
+                    rl,
+                    integ,
+                    nbt
+            );
+        }
+    }
+    public static void deleteDynamicWorld(Player player, ResourceLocation rec) {
+        if (player instanceof ServerPlayer SP) {
+            ModMessageEvents.sendToPlayer(SP,
+                    ServerToClientPackets.S2CPackets.MESSAGES.DeleteDynamicWorld.value,
+                    rec
             );
         }
     }
