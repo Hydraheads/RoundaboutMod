@@ -317,13 +317,15 @@ public class SilverChariotModel<T extends SilverChariotEntity> extends StandMode
 		body.skipDraw = true;
 		body2.skipDraw = true;
 		torso.skipDraw = true;
-		upper_chest.skipDraw = true;
-		upper_chest_only.skipDraw = true;
-		chest_armor.skipDraw = true;
+		// upper_chest.skipDraw = true;
+		// upper_chest_only.skipDraw = true;
+		upper_chest_only.visible = false;
+		// chest_armor.skipDraw = true;
 
-		lower_chest.skipDraw = true;
-		lower_torso.skipDraw = true;
-		lower_armor.skipDraw = true;
+		// lower_chest.skipDraw = true;
+		// lower_torso.skipDraw = true;
+		// lower_armor.skipDraw = true;
+		lower_chest.visible = false;
 		// legs.skipDraw = true;
 		legs.visible = false;
 
@@ -345,13 +347,15 @@ public class SilverChariotModel<T extends SilverChariotEntity> extends StandMode
 		body.skipDraw = false;
 		body2.skipDraw = false;
 		torso.skipDraw = false;
-		upper_chest.skipDraw = false;
-		upper_chest_only.skipDraw = false;
-		chest_armor.skipDraw = false;
+		// upper_chest.skipDraw = false;
+		// upper_chest_only.skipDraw = false;
+		upper_chest_only.visible = true;
+		// chest_armor.skipDraw = false;
 
-		lower_chest.skipDraw = false;
-		lower_torso.skipDraw = false;
-		lower_armor.skipDraw = false;
+		// lower_chest.skipDraw = false;
+		// lower_torso.skipDraw = false;
+		// lower_armor.skipDraw = false;
+		lower_chest.visible = true;
 		// legs.skipDraw = false;
 		legs.visible = true;
 

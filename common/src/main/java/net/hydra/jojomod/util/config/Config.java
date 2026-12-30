@@ -1728,6 +1728,8 @@ public class Config implements Cloneable {
         public Integer rapierShotDamageMultiplierPlayersSC;
         @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
         public Integer rapierShotDamageMultiplierMobsSC;
+        @IntOption(group = "inherit", value = 300, min = 0, max = 72000)
+        public Integer rapierShotPlatformLifeSpan;
 
         // Rapier spin
         @IntOption(group = "inherit", value = 120, min = 0, max = 72000)

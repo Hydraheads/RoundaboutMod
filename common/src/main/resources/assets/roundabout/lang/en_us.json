@@ -5166,6 +5166,8 @@
   "config.roundabout.rapierShotDamageMultiplierPlayersSC.desc": "How much damage the Rapier Shot ability deals to players, and potentially stand user mobs. The base of 100 means x1.0, so at 0.5 the damage is halved and at 300 the damage is tripled for instance.",
   "config.roundabout.rapierShotDamageMultiplierMobsSC.name": "Rapier Shot Mobs Damage Multiplier",
   "config.roundabout.rapierShotDamageMultiplierMobsSC.desc": "How much damage the Rapier Shot ability deals to every other mob, same math as above.",
+  "config.roundabout.rapierShotPlatformLifeSpan.name": "Rapier Platform Life span",
+  "config.roundabout.rapierShotPlatformLifeSpan.desc": "The max amount of time that the rapier platform will be active.",
 
   "config.roundabout.cooldownRapierShotPlatformSC.name": "Sword Projectile Platform Cooldown",
   "config.roundabout.cooldownRapierShotPlatformSC.desc": "The cooldown of the Sword Projectile Platform.",
