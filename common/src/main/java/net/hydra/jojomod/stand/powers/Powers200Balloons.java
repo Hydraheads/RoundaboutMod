@@ -391,13 +391,13 @@ public class Powers200Balloons extends NewDashPreset {
 
     private void createBalloon(){
 
-       /* if(self instanceof ServerPlayer){
+        if(self instanceof ServerPlayer){
             //TODO: REMOVE THIS LATER
             ((ServerPlayer) this.self).displayClientMessage
                     (Component.translatable("Dear fella, this move still isn't done. Please be patient :)")
                             .withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.ITALIC), true);
             return;
-        }*/
+        }
 
         BlockState state = this.getSelf().level().getBlockState(this.inflateBlock);
             if (MainUtil.canBalloonBlock(self, inflateBlock)) {
