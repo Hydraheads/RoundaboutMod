@@ -77,6 +77,7 @@ public class D4CCloneInventoryMenu extends AbstractContainerMenu {
         return p_150578_ instanceof AbstractChestedHorse && ((AbstractChestedHorse)p_150578_).hasChest();
     }
 
+    @Override
     public ItemStack quickMoveStack(Player player, int index) {
         ItemStack result = ItemStack.EMPTY;
         Slot slot = this.slots.get(index);
@@ -88,21 +89,14 @@ public class D4CCloneInventoryMenu extends AbstractContainerMenu {
             int containerSize = this.horseContainer.getContainerSize();
 
             if (index < containerSize) {
+                // Clone inventory -> Player inventory
                 if (!this.moveItemStackTo(stack, containerSize, this.slots.size(), true)) {
                     return ItemStack.EMPTY;
                 }
             } else {
-                if (this.getSlot(0).mayPlace(stack) && !this.getSlot(0).hasItem()) {
-                    this.moveItemStackTo(stack, 0, 1, false);
-                }
-
-                if (!stack.isEmpty() && this.getSlot(1).mayPlace(stack)
-                        && !this.getSlot(1).hasItem()) {
-                    this.moveItemStackTo(stack, 1, 2, false);
-                }
-
-                if (!stack.isEmpty()) {
-                    this.moveItemStackTo(stack, 2, containerSize, false);
+                // Player inventory -> Clone inventory
+                if (!this.moveItemStackTo(stack, 0, containerSize, false)) {
+                    return ItemStack.EMPTY;
                 }
             }
 

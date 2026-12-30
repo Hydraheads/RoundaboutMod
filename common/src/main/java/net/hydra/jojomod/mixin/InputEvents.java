@@ -18,6 +18,7 @@ import net.hydra.jojomod.event.index.Poses;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.*;
+import net.hydra.jojomod.event.powers.heaven.HeavenPlan;
 import net.hydra.jojomod.fates.FatePowers;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.mixin.access.MinecraftAccessor;
@@ -240,6 +241,10 @@ public abstract class InputEvents implements IInputEvents {
 
     @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
     public void roundabout$Attack(CallbackInfoReturnable<Boolean> ci) {
+        if (roundabout$heavenLocksInput()) {
+            ci.setReturnValue(false);
+            return;
+        }
         if (player != null) {
             StandUser standComp = ((StandUser) player);
             StandPowers powers = standComp.roundabout$getStandPowers();
@@ -536,6 +541,10 @@ public abstract class InputEvents implements IInputEvents {
 
         @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
         public void roundaboutBlockBreak(boolean $$0, CallbackInfo ci) {
+            if (roundabout$heavenLocksInput()) {
+                ci.cancel();
+                return;
+            }
             if (player != null) {
                 if (((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spinPowers
                         && (spinPowers.interceptAttack() || spinPowers.isPilotingBall())) {
@@ -670,6 +679,9 @@ public abstract class InputEvents implements IInputEvents {
 
         @Unique
         public boolean roundabout$TryGuard(){
+            if (roundabout$heavenLocksInput()) {
+                return false;
+            }
 
             ///  gets if you're holding a firearm, then checks if you're in 'combat mode'.
             ///  If so, run canCombatModeUse(ItemStack)
@@ -858,6 +870,10 @@ public abstract class InputEvents implements IInputEvents {
 
     @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
     public void roundabout$DoItemUseCancel(CallbackInfo ci) {
+        if (roundabout$heavenLocksInput()) {
+            ci.cancel();
+            return;
+        }
         if (player != null) {
 
 
@@ -1309,6 +1325,10 @@ public abstract class InputEvents implements IInputEvents {
 
     @Inject(method = "pickBlock", at = @At("HEAD"), cancellable = true)
     public void roundabout$pickBlock(CallbackInfo ci){
+        if (roundabout$heavenLocksInput()) {
+            ci.cancel();
+            return;
+        }
         if (player != null){
         StandUser standComp = ((StandUser) player);
             if (standComp.roundabout$isPossessed()) {
@@ -1337,6 +1357,21 @@ public abstract class InputEvents implements IInputEvents {
 
     @Inject(method = "handleKeybinds", at = @At("HEAD"), cancellable = true, require = 0)
     public void roundabout$Input(CallbackInfo ci){
+        if (roundabout$heavenLocksInput()) {
+            Minecraft minecraft = (Minecraft) (Object) this;
+            while (options.keyTogglePerspective.consumeClick()) {
+                CameraType previous = options.getCameraType();
+                CameraType next = previous.cycle();
+                options.setCameraType(next);
+                if (next.isFirstPerson() != previous.isFirstPerson()) {
+                    gameRenderer.checkEntityPostEffect(next.isFirstPerson() ? minecraft.getCameraEntity() : null);
+                }
+                minecraft.levelRenderer.needsUpdate();
+            }
+            KeyMapping.releaseAll();
+            ci.cancel();
+            return;
+        }
         if (player != null) {
 
             if (player.isAlive()) {
@@ -1686,6 +1721,11 @@ public abstract class InputEvents implements IInputEvents {
     }
 
     private int switchTick = 0;
+
+    @Unique
+    private boolean roundabout$heavenLocksInput() {
+        return player != null && HeavenPlan.locksInput(player);
+    }
     public int getSwitchTick() {return switchTick;}
     @Inject(method = "handleKeybinds",at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getInventory()Lnet/minecraft/world/entity/player/Inventory;"))
     private void roundaboutTickSwitch(CallbackInfo ci) {

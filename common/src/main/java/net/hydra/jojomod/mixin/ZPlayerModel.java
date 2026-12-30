@@ -10,6 +10,10 @@ import net.hydra.jojomod.access.IPowersPlayer;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.ModStrayModels;
 import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.client.models.heaven.GreenBabyCarry;
+import net.hydra.jojomod.client.models.heaven.GreenBabyFusionPose;
+import net.hydra.jojomod.event.powers.heaven.HeavenPlan;
+import net.hydra.jojomod.entity.cmoon.InvertedBlock;
 import net.hydra.jojomod.client.models.layers.anubis.AnubisAnimations;
 import net.hydra.jojomod.client.models.layers.animations.FirstPersonLayerAnimations;
 import net.hydra.jojomod.client.models.stand.animations.DiverDownAnimations;
@@ -189,7 +193,7 @@ public abstract class ZPlayerModel<T extends LivingEntity> extends HumanoidModel
                     this.rightLeg.copyFrom(one);
                     this.rightPants.copyFrom(one);
                     ps.pushPose();
-                    ps.translate(0.05,0,-0.1);
+                    ps.translate(0.05,-0.4,-0.1);
 
                     ps.mulPose(Axis.XP.rotationDegrees(90-(36*amt)-(ClientUtil.getFrameTime()*36)));
 
@@ -203,6 +207,19 @@ public abstract class ZPlayerModel<T extends LivingEntity> extends HumanoidModel
                         tl = RenderType.entityTranslucent(ClientUtil.getChangedLegTexture($$0));
                     }
                     rightPants.render(ps, mb.getBuffer(tl), packedLight, OverlayTexture.NO_OVERLAY);
+
+                    ps.pushPose();
+                    float oasisAmt = PowersOasis.getOasisAmt($$0, 0);
+                    this.rightLeg.translateAndRotate(ps);
+                    this.rightPants.translateAndRotate(ps);
+
+                    byte skin = ((StandUser) $$0).roundabout$getStandSkin();
+                    String path = PowersOasis.getSkinString(skin);
+
+                    ModStrayModels.OasisRightLeg.render(
+                            $$0, 0, ps, mb, packedLight,
+                            1, 1, 1, oasisAmt, path);
+                    ps.popPose();
 
 
                     byte bt = ((StandUser) $$0).roundabout$getLocacacaCurse();
@@ -848,13 +865,23 @@ public abstract class ZPlayerModel<T extends LivingEntity> extends HumanoidModel
             }
 
         }
+        this.leftArm.skipDraw = false;
+        this.leftSleeve.skipDraw = false;
+        if ((Object) this instanceof PlayerModel<?> model && $$0 instanceof Player player && HeavenPlan.isFusing(player)) {
+            GreenBabyFusionPose.apply(player, model);
+        } else if ($$0 instanceof Player player && GreenBabyCarry.carryingHand(player) != null) {
+            GreenBabyCarry.poseArms(this.rightArm, this.leftArm);
+            this.rightSleeve.copyFrom(this.rightArm);
+            this.leftSleeve.copyFrom(this.leftArm);
+        }
     }
 
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V",at = @At(value = "HEAD"))
     private void roundabout$modelRidingCancel(T $$0, float $$1, float $$2, float $$3, float $$4, float $$5, CallbackInfo ci) {
         if ($$0.isPassenger()) {
             Entity mount = $$0.getVehicle();
-            if (mount instanceof AnubisPossessorEntity || mount instanceof CommandDiscPossession) {
+            if (mount instanceof AnubisPossessorEntity || mount instanceof CommandDiscPossession
+                    || mount instanceof InvertedBlock block && block.isHeavenPlatform()) {
                 this.riding = false;
             }
         }

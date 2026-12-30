@@ -6,6 +6,7 @@ import net.hydra.jojomod.access.IGravityEntity;
 import net.hydra.jojomod.util.RotationAnimation;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class GravityAPI {
@@ -44,5 +45,30 @@ public class GravityAPI {
         return ((IClientEntity)entity).roundabout$getGravityAnimation();
     }
 
+    public static Direction directionFromFlipAmplifier(int amplifier, Direction fallback) {
+        return switch (amplifier) {
+            case 0 -> Direction.NORTH;
+            case 1 -> Direction.SOUTH;
+            case 2 -> Direction.EAST;
+            case 3 -> Direction.WEST;
+            case 4 -> Direction.UP;
+            default -> fallback;
+        };
+    }
+
+    public static int flipAmplifier(Direction direction) {
+        return switch (direction) {
+            case NORTH -> 0;
+            case SOUTH -> 1;
+            case EAST -> 2;
+            case WEST -> 3;
+            case UP -> 4;
+            case DOWN -> throw new IllegalArgumentException("Downward gravity has no flip amplifier");
+        };
+    }
+
+    public static AABB surfaceContactBox(Entity entity, Direction gravity) {
+        return entity.getBoundingBox().deflate(.025).move(Vec3.atLowerCornerOf(gravity.getNormal()).scale(.12));
+    }
 
 }

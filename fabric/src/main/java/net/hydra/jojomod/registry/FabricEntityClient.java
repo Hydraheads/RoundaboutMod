@@ -13,6 +13,7 @@ import net.hydra.jojomod.client.models.corpses.renderers.*;
 import net.hydra.jojomod.client.models.fate.PlanktonColonyModel;
 import net.hydra.jojomod.client.models.fate.renderers.PlanktonColonyRenderer;
 import net.hydra.jojomod.client.models.gold_experience.*;
+import net.hydra.jojomod.client.models.heaven.GreenEggRenderer;
 import net.hydra.jojomod.client.models.layers.*;
 import net.hydra.jojomod.client.models.minions.*;
 import net.hydra.jojomod.client.models.minions.head_parts.*;
@@ -76,6 +77,7 @@ public class FabricEntityClient {
         EntityRendererRegistry.register(FabricEntities.D4C_OLD, D4COldRenderer::new);
         EntityRendererRegistry.register(FabricEntities.D4C_OLDER, D4COlderRenderer::new);
         EntityRendererRegistry.register(FabricEntities.D4C_ULTIMATE, D4CUltimateRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.D4C_DG13, D4CDG13Renderer::new);
         EntityRendererRegistry.register(FabricEntities.KING_CRIMSON_REAPER, KingCrimsonReaperRenderer::new);
         EntityRendererRegistry.register(FabricEntities.JUSTICE, JusticeRenderer::new);
         EntityRendererRegistry.register(FabricEntities.JUSTICE_PIRATE, JusticePirateRenderer::new);
@@ -329,6 +331,7 @@ public class FabricEntityClient {
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.D4C_OLD_LAYER, D4COldModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.D4C_OLDER_LAYER, D4COlderModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.D4C_ULTIMATE_LAYER, D4CUltimateModel::getTexturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.D4C_DG13_LAYER, D4CDG13Model::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.KING_CRIMSON_REAPER_LAYER, KingCrimsonReaperModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.THE_WORLD_LAYER, TheWorldModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.THE_WORLD_ULTIMATE_LAYER, TheWorldUltimateModel::getTexturedModelData);
@@ -452,6 +455,7 @@ public class FabricEntityClient {
         //EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.CHESSBOARD_LAYER, ChessBoardRenderer::createBodyLayer);
 
         BlockEntityRenderers.register(ModBlocks.STAND_FIRE_BLOCK_ENTITY, StandFireRenderer::new);
+        BlockEntityRenderers.register(ModBlocks.CURSED_SAPLING_BLOCK_ENTITY, GreenEggRenderer::new);
         BlockEntityRenderers.register(ModBlocks.MIRROR_BLOCK_ENTITY, MirrorBlockEntityRenderer::new);
         BlockEntityRenderers.register(ModBlocks.COFFIN_BLOCK_ENTITY, CoffinRenderer::new);
         BlockEntityRenderers.register(ModBlocks.CHESS_PIECE_BLOCK_ENTITY, ChessPieceRenderer::new);

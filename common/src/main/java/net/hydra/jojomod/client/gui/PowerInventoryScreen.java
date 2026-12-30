@@ -23,6 +23,7 @@ import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.StandUserClientPlayer;
+import net.hydra.jojomod.event.powers.heaven.HeavenPlan;
 import net.hydra.jojomod.fates.FatePowers;
 import net.hydra.jojomod.item.MaxStandDiscItem;
 import net.hydra.jojomod.item.ModItems;
@@ -259,7 +260,11 @@ public class PowerInventoryScreen
                 int maxXP = standUser.roundabout$getStandPowers().getExpForLevelUp(level);
 
                 Component display;
-                if (level == standUser.roundabout$getStandPowers().getMaxLevel() ||
+                if (level == HeavenPlan.FUSION_LEVEL && HeavenPlan.isWhitesnake(standUser.roundabout$getStandDisc())
+                        && !HeavenPlan.fused(standUser.roundabout$getStandDisc())) {
+                    exp = maxXP;
+                    display = Component.translatable("leveling.roundabout.disc_development_potential_level", level);
+                } else if (level == standUser.roundabout$getStandPowers().getMaxLevel() ||
                         (!standUser.roundabout$getStandDisc().isEmpty() && standUser.roundabout$getStandDisc().getItem()
                                 instanceof MaxStandDiscItem)) {
                     exp = maxXP;

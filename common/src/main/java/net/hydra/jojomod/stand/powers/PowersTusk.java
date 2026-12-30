@@ -369,8 +369,14 @@ public class PowersTusk extends NewDashPreset {
                 }
             }
         } else if (slot == 2) {
-            if (this.getAct() == 3 && isInHole()) {
-                return !canGrab();
+            if (this.getAct() == 3) {
+                if (isInHole()) {
+                    return !canGrab();
+                } else if (isHoldingSneak()) {
+                    return lastHole == null;
+                } else {
+                    return targetHole == null;
+                }
             }
             return cantSomething();
         } else if (slot == 3) {
@@ -555,6 +561,7 @@ public class PowersTusk extends NewDashPreset {
                 if (stand != null) {
                     if (this.getActivePower() == PowersTusk.BARRAGE_NAIL) {
                         this.animateStand(StandEntity.BARRAGE_CHARGE);
+                        this.playBarrageChargeSound();
                     } else {
                         stand.forceDespawn(true);
                     }
@@ -619,8 +626,6 @@ public class PowersTusk extends NewDashPreset {
         if (this.getAct() == 4 && !isInfiniteSpinning() && !(this.getSelf() instanceof Player P && P.isCreative()) ) {
             this.setAct(3,true);
         }
-
-
 
 
         if (this.getSelf() instanceof Player P) {
@@ -774,7 +779,6 @@ public class PowersTusk extends NewDashPreset {
                     if (!isClient()) {
                         this.barrageShot();
                     }
-                    animateStand(StandEntity.BARRAGE);
                     this.setActivePower(PowersTusk.ADVANCE_BARRAGE);
                     this.setAttackTimeDuring(0);
                     this.setAttackTime(0);
@@ -783,9 +787,8 @@ public class PowersTusk extends NewDashPreset {
                     if (stand != null) {
                         stand.setXRot(this.getSelf().getXRot());
                         stand.setYRot(this.getSelf().getYRot());
+                        animateStand(StandEntity.BARRAGE);
                     }
-
-                    if (deathShot == null) this.setPowerNone();
                 }
             }
             case PowersTusk.DEATH_PUNCH -> {
@@ -817,7 +820,7 @@ public class PowersTusk extends NewDashPreset {
                     if (!isClient()) {
                         this.expendNails();
                         this.playSoundIfPossible(this.getSelf().level(), null, this.getSelf().blockPosition(), ModSounds.TUSK_2_SHOOT_EVENT, SoundSource.PLAYERS, 1F, 1F);
-                        TuskNailEntity nail = this.shootNail(1F, 0.0F);
+                        TuskNailEntity nail = this.shootNail(2F, 0.0F);
                         nail.setExtra(TuskNailEntity.WALL_BREAKER);
                         this.setAnimation(PowersTusk.FIRE_NAIL);
                     }
@@ -1021,12 +1024,6 @@ public class PowersTusk extends NewDashPreset {
                 int z = data%1000;
                 this.setNailColor(x/255.0F,y/255.0F,z/255.0F);
             }
-            case PowersTusk.ADVANCE_BARRAGE -> {
-                this.setActivePower(PowersTusk.ADVANCE_BARRAGE);
-                this.setAttackTimeDuring(0);
-                this.setAttackTime(0);
-                this.setAttackTimeMax(80);
-            }
             case PowersTusk.DEATH_PUNCH -> {
                 Entity e = this.getSelf().level().getEntity(data);
                 if (e instanceof TuskHoleEntity THE) {
@@ -1116,7 +1113,7 @@ public class PowersTusk extends NewDashPreset {
                 "instruction.roundabout.press_skill_crouch", StandIcons.THE_WORLD_IMPALE,2,level,bypass));
 
         $$1.add(drawSingleGUIIcon(context, 18, leftPos+111, topPos+82, 6, "ability.roundabout.tusk_focus",
-                "instruction.roundabout.press_attack", StandIcons.TUSK_FOCUS,3,level,bypass));
+                "instruction.roundabout.press_skill", StandIcons.TUSK_FOCUS,2,level,bypass));
         $$1.add(drawSingleGUIIcon(context,18,leftPos+111,topPos+101,6, "ability.roundabout.tusk_flatten",
                 "instruction.roundabout.press_skill", StandIcons.TUSK_FLATTEN,1,level,bypass));
         $$1.add(drawSingleGUIIcon(context,18,leftPos+111,topPos+120,6, "ability.roundabout.tusk_grab",
@@ -1152,8 +1149,12 @@ public class PowersTusk extends NewDashPreset {
             default -> /*this.isHoldingSneak() ? StandIcons.TUSK_SPINTHROW : */StandIcons.TUSK_SHOCKWAVE;
         }, (act == 2 && !isCharging() ) ? PowerIndex.NO_CD : PowerIndex.SKILL_1);
 
-        if (this.getAct() == 3 && this.isInHole()) {
-            setSkillIcon(context,x,y,2,StandIcons.TUSK_GRASP,PowerIndex.SKILL_2);
+        if (this.getAct() == 3) {
+            if (this.isInHole()) {
+                setSkillIcon(context, x, y, 2, StandIcons.TUSK_GRASP, PowerIndex.SKILL_2);
+            } else {
+                setSkillIcon(context, x, y, 2, StandIcons.TUSK_FOCUS, PowerIndex.NO_CD);
+            }
         } else {
             ResourceLocation melee = StandIcons.TUSK_SLASH;
             ResourceLocation ranged = StandIcons.TUSK_SHOOT_1;
@@ -1164,11 +1165,6 @@ public class PowersTusk extends NewDashPreset {
                     }
                     case 2 -> {
                         melee = StandIcons.TUSK_DRILL;
-                        ranged = StandIcons.TUSK_SHOOT_2;
-                    }
-
-                    case 3 -> {
-                        melee = StandIcons.TUSK_FOCUS;
                         ranged = StandIcons.TUSK_SHOOT_2;
                     }
                     case 4 -> {
@@ -1228,6 +1224,8 @@ public class PowersTusk extends NewDashPreset {
             case SKILL_2_NORMAL, SKILL_2_CROUCH -> {
                 if (isInHole()) {
                     clientGrabEntity();
+                } else if (this.getAct() == 3) {
+                    clientWarp();
                 } else {
                     clientChangeModes();
                 }
@@ -1622,7 +1620,7 @@ public class PowersTusk extends NewDashPreset {
 
     private byte mode = RANGED;
     public byte getMode() {
-        if (this.isHoldingSneak() && !isCharging() && this.getAct() != 4) {
+        if (this.isHoldingSneak() && ConfigManager.getClientConfig().tuskPressingSneakSwapsModes  && !isCharging() && this.getAct() < 3) {
             if (mode == RANGED) {
                 return MELEE;
             } else if (mode == MELEE) {
@@ -1743,11 +1741,13 @@ public class PowersTusk extends NewDashPreset {
             case PowersTusk.TARGET -> {
                 TuskHoleEntity target = this.lastHole;
 
-                if (target != null) {
+                BlockState blockState = this.getSelf().level().getBlockState(pos);
+                if (target != null && MainUtil.canMineWithAnyInventoryTool(this.getSelf(),blockState) && MainUtil.isDestructible2(this.getSelf().level(),pos,blockState) ) {
                     target.setTarget(null);
                     target.setLastHurtByMob(null);
                     target.setLastHurtByPlayer(null);
                     target.setAggressive(false);
+                    target.setClinging(Direction.DOWN);
 
                     target.getNavigation().stop();
                     target.setTargetPos(pos);
@@ -1792,13 +1792,12 @@ public class PowersTusk extends NewDashPreset {
                 return;
             }
 
-            if ( (getMode() == RANGED || this.getAct() == 4)  && !this.getSelf().isUsingItem() ) {
+            if ( (getMode() == RANGED || this.getAct() > 2)  && !this.getSelf().isUsingItem() ) {
                 buttonInputShoot(keyIsDown, options);
             } else {
                 switch (this.act) {
                     case 1 -> buttonInputSlash(keyIsDown, options);
                     case 2 -> buttonInputDrill(keyIsDown, options);
-                    case 3 -> buttonInputWarp(keyIsDown, options);
                 }
             }
         }
@@ -2049,10 +2048,10 @@ public class PowersTusk extends NewDashPreset {
     }
 
     public TuskHoleEntity targetHole = null;
-    public void buttonInputWarp(boolean keyIsDown, Options options) {
-        if (keyIsDown && canUseHole() && this.getAttackTime() > 5) {
+    public void clientWarp() {
+        if (canUseHole() && this.getAttackTime() > 5) {
             TuskHoleEntity hole = targetHole;
-            if (targetHole == null && lastHole != null && lastHole.distanceTo(this.getSelf()) < 40) {
+            if (this.isHoldingSneak() && targetHole == null && lastHole != null && lastHole.distanceTo(this.getSelf()) < 40) {
                 hole = lastHole;
             }
             if (hole != null) {
@@ -2162,19 +2161,6 @@ public class PowersTusk extends NewDashPreset {
     }
 
 
-
-
-
-
-    private void beginAdvanceBarrage() {
-        this.setActivePower(PowersTusk.ADVANCE_BARRAGE);
-        if (this.getSelf() instanceof Player P) {
-            S2CPacketUtil.sendIntPowerDataPacket(P,PowersTusk.ADVANCE_BARRAGE,0);
-        }
-        this.setAttackTimeDuring(0);
-        this.playBarrageChargeSound();
-        this.animateStand(StandEntity.BARRAGE_CHARGE);
-    }
     
 
     @Override
@@ -2200,42 +2186,19 @@ public class PowersTusk extends NewDashPreset {
                     stand.setPos(deathShot.position().subtract(0,0.5,0).add(deathShot.getDeltaMovement().normalize().reverse().scale(0.3F)));
                 }
             }
-            if (stand.getAnimation() == StandEntity.BARRAGE_CHARGE) {
-                this.animateStand(StandEntity.BARRAGE);
-            }
 
-            if (this.self instanceof Player){
-                if (isPacketPlayer()){
-                    List<Entity> listE = getTargetEntityList(stand,3,40);
-                    int id = -1;
-                    if (storeEnt != null){
-                        id = storeEnt.getId();
-                    }
-                    C2SPacketUtil.standBarrageHitPacket(id, this.attackTimeDuring);
-                    if (!listE.isEmpty() && ClientNetworking.getAppropriateConfig().generalStandSettings.barrageHasAreaOfEffect){
-                        for (Entity entity : listE) {
-                            if (!(storeEnt != null && entity.is(storeEnt))) {
-                                if (!(entity instanceof StandEntity) && entity.distanceTo(stand) < 4F   ) {
-                                    C2SPacketUtil.standBarrageHitPacket(entity.getId(), this.attackTimeDuring + 1000);
-                                }
-                            }
-                        }
-                    }
-                }
-            } else {
-                List<Entity> listE = getTargetEntityList(stand,3,40);
-                barrageImpact(storeEnt, this.attackTimeDuring);
-                if (!listE.isEmpty()){
+
+            if (!isClient()) {
+                List<Entity> listE = getTargetEntityList(stand, 3, 40);
+                if (!listE.isEmpty()) {
                     for (Entity entity : listE) {
-                        if (!(storeEnt != null && entity.is(storeEnt))) {
-                            if (!(entity instanceof StandEntity) && entity.distanceTo(stand) < 3.5) {
-                                barrageImpact(entity, this.attackTimeDuring + 1000);
-                            }
+                        if (!(entity instanceof StandEntity) && entity.distanceTo(stand) < 3.5F) {
+                            barrageImpact(entity, this.attackTimeDuring + 1000);
                         }
                     }
                 }
-
             }
+
             if (this.getAttackTimeDuring() > 70) {
                 this.setPowerNone();
                 if (stand instanceof FollowingStandEntity FSE) {
@@ -2486,6 +2449,17 @@ public class PowersTusk extends NewDashPreset {
         }
     }
 
+
+    @Override
+    public float zoomMod() {
+        if (isClient()) {
+            if (isCharging() && isHoldingSneak()) {
+                return ClientUtil.negateFovScale(0.6F);
+            }
+        }
+        return super.zoomMod();
+    }
+
     private boolean canShoot() {
         return getStandEntity(this.getSelf()) != null
                 || this.getActivePower() == PowersTusk.DEATH_HOLE
@@ -2596,7 +2570,7 @@ public class PowersTusk extends NewDashPreset {
         float time = getChargeScale(charge);
         this.getSelf().level().playSound(null,this.getSelf().blockPosition(),ModSounds.TUSK_2_SHOOT_EVENT,SoundSource.PLAYERS,1F,0.9F+((float) Math.random()*0.2F));
         this.stopSoundsIfNearby(PowersTusk.CHARGE_SOUND_2,30,false);
-        shootNail(Mth.lerp(time,1.2F,2F),0.2F,false, time == 1 ? TuskNailEntity.GOLDEN : TuskNailEntity.NONE);
+        shootNail(Mth.lerp(time,1.2F,2.3F),0.1F,false, time == 1 ? TuskNailEntity.GOLDEN : TuskNailEntity.NONE);
     }
     public TuskNailEntity shootNail(float force, float accuracy) {return shootNail(force,accuracy,false,TuskNailEntity.NONE);}
     public TuskNailEntity shootNail(float force, float accuracy, boolean toes, byte extra) {
@@ -2733,7 +2707,20 @@ public class PowersTusk extends NewDashPreset {
                 }
             }
             case 3 -> {
-                if (this.getMode() == MELEE) {
+                if (!isInHole() || isCharging() ) {
+                    if (this.getActivePower() == PowersTusk.CHARGE_NAIL) {
+                        float attackTimeFinal = Math.min( (float) this.getAttackTimeDuring() / PowersTusk.CHARGE_MAX ,1);
+                        int progress = Math.round(attackTimeFinal*15);
+                        int barTexture = 30;
+                        if (attackTimeFinal == 1) {
+                            barTexture = 45;
+                        }
+                        context.blit(StandIcons.TUSK_ACTS, k, rangeJ, 0, 21 + 15, 15, 15);
+                        context.blit(StandIcons.TUSK_ACTS, k, rangeJ, 0, 21 + barTexture, 15, progress);
+                    } else if (PowerTypes.isUsingStand(playerEntity)) {
+                        context.blit(StandIcons.TUSK_ACTS, k, rangeJ + nailReduce2, 0, 21 + nailReduce2 + 15, 15, nailReduce);
+                    }
+                } else {
                     int targetJ = j+3;
                     if (this.isInHole() && this.getPilotingStand() instanceof TuskHoleEntity THE) {
                         int count = (int) ( THE.getTimeInHole()/getDistanceCharge() *15);
@@ -2748,19 +2735,6 @@ public class PowersTusk extends NewDashPreset {
                     } else if (PowerTypes.isUsingStand(playerEntity)) {
                         int barTexture = (this.targetHole != null || (isHoldingSneak() && this.lastHole != null && lastHole.distanceTo(this.getSelf()) < 40) ) ? 15 : 0;
                         context.blit(StandIcons.TUSK_ACTS, k, targetJ, 15, 21 + barTexture, 15, 15);
-                    }
-                } else if (this.getMode() == RANGED) {
-                    if (this.getActivePower() == PowersTusk.CHARGE_NAIL) {
-                        float attackTimeFinal = Math.min( (float) this.getAttackTimeDuring() / PowersTusk.CHARGE_MAX ,1);
-                        int progress = Math.round(attackTimeFinal*15);
-                        int barTexture = 30;
-                        if (attackTimeFinal == 1) {
-                            barTexture = 45;
-                        }
-                        context.blit(StandIcons.TUSK_ACTS, k, rangeJ, 0, 21 + 15, 15, 15);
-                        context.blit(StandIcons.TUSK_ACTS, k, rangeJ, 0, 21 + barTexture, 15, progress);
-                    } else if (PowerTypes.isUsingStand(playerEntity)) {
-                        context.blit(StandIcons.TUSK_ACTS, k, rangeJ + nailReduce2, 0, 21 + nailReduce2 + 15, 15, nailReduce);
                     }
                 }
             }

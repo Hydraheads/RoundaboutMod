@@ -10,8 +10,9 @@ public class unknown<T extends Entity> extends EntityModel<T> {
 	private final ModelPart stand2;
 	private final ModelPart head;
 	private final ModelPart head2;
-	private final ModelPart left_eat;
+	private final ModelPart left_ear;
 	private final ModelPart right_ear;
+	private final ModelPart fake_scythe;
 	private final ModelPart body;
 	private final ModelPart body2;
 	private final ModelPart torso;
@@ -20,6 +21,11 @@ public class unknown<T extends Entity> extends EntityModel<T> {
 	private final ModelPart right_arm;
 	private final ModelPart upper_right_arm;
 	private final ModelPart lower_right_arm;
+	private final ModelPart SCYTHE;
+	private final ModelPart Scythe1;
+	private final ModelPart Scythe2;
+	private final ModelPart Scythe3;
+	private final ModelPart Scythe4;
 	private final ModelPart left_arm;
 	private final ModelPart upper_left_arm;
 	private final ModelPart lower_left_arm;
@@ -45,8 +51,9 @@ public class unknown<T extends Entity> extends EntityModel<T> {
 		this.stand2 = this.stand.getChild("stand2");
 		this.head = this.stand2.getChild("head");
 		this.head2 = this.head.getChild("head2");
-		this.left_eat = this.head2.getChild("left_eat");
+		this.left_ear = this.head2.getChild("left_ear");
 		this.right_ear = this.head2.getChild("right_ear");
+		this.fake_scythe = this.head2.getChild("fake_scythe");
 		this.body = this.stand2.getChild("body");
 		this.body2 = this.body.getChild("body2");
 		this.torso = this.body2.getChild("torso");
@@ -55,6 +62,11 @@ public class unknown<T extends Entity> extends EntityModel<T> {
 		this.right_arm = this.upper_chest.getChild("right_arm");
 		this.upper_right_arm = this.right_arm.getChild("upper_right_arm");
 		this.lower_right_arm = this.right_arm.getChild("lower_right_arm");
+		this.SCYTHE = this.lower_right_arm.getChild("SCYTHE");
+		this.Scythe1 = this.SCYTHE.getChild("Scythe1");
+		this.Scythe2 = this.Scythe1.getChild("Scythe2");
+		this.Scythe3 = this.Scythe2.getChild("Scythe3");
+		this.Scythe4 = this.Scythe2.getChild("Scythe4");
 		this.left_arm = this.upper_chest.getChild("left_arm");
 		this.upper_left_arm = this.left_arm.getChild("upper_left_arm");
 		this.lower_left_arm = this.left_arm.getChild("lower_left_arm");
@@ -87,15 +99,20 @@ public class unknown<T extends Entity> extends EntityModel<T> {
 		PartDefinition head = stand2.addOrReplaceChild("head", CubeListBuilder.create(), PartPose.offset(0.0F, -24.15F, 0.0F));
 
 		PartDefinition head2 = head.addOrReplaceChild("head2", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -7.85F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(0.0F))
-		.texOffs(32, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(0.25F))
-		.texOffs(43, 23).addBox(-1.0F, -2.9F, -4.275F, 2.0F, 1.0F, 0.0F, new CubeDeformation(0.0F))
-		.texOffs(43, 23).addBox(-1.0F, -0.75F, -4.275F, 2.0F, 1.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
+		.texOffs(116, 120).addBox(-1.5F, -1.85F, -5.0F, 3.0F, 4.0F, 2.0F, new CubeDeformation(0.0F))
+		.texOffs(32, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(0.25F)), PartPose.offset(0.0F, 0.0F, 0.0F));
 
-		PartDefinition left_eat = head2.addOrReplaceChild("left_eat", CubeListBuilder.create().texOffs(0, 25).addBox(-1.5F, -7.0F, -1.0F, 3.0F, 7.0F, 2.0F, new CubeDeformation(0.0F))
-		.texOffs(2, 17).addBox(-1.0F, -14.0F, -0.5F, 2.0F, 7.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offset(2.5F, -7.85F, -1.0F));
+		PartDefinition left_ear = head2.addOrReplaceChild("left_ear", CubeListBuilder.create().texOffs(1, 25).addBox(-0.5F, -4.0F, 0.0F, 2.0F, 4.0F, 2.0F, new CubeDeformation(0.0F))
+		.texOffs(25, 26).addBox(1.5F, -4.0F, 0.0F, 3.0F, 2.0F, 2.0F, new CubeDeformation(0.0F))
+		.texOffs(106, 33).addBox(1.5F, -7.0F, 1.0F, 11.0F, 10.0F, 0.0F, new CubeDeformation(0.0F))
+		.texOffs(116, 72).addBox(7.5F, -1.0F, -0.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(2.5F, -7.85F, -2.0F, -0.2618F, 0.0F, 0.0F));
 
-		PartDefinition right_ear = head2.addOrReplaceChild("right_ear", CubeListBuilder.create().texOffs(11, 25).mirror().addBox(-1.5F, -7.0F, -1.0F, 3.0F, 7.0F, 2.0F, new CubeDeformation(0.0F)).mirror(false)
-		.texOffs(13, 17).mirror().addBox(-1.0F, -14.0F, -0.5F, 2.0F, 7.0F, 1.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offset(-2.5F, -7.85F, -1.0F));
+		PartDefinition right_ear = head2.addOrReplaceChild("right_ear", CubeListBuilder.create().texOffs(11, 25).mirror().addBox(-1.5F, -4.0F, 0.0F, 2.0F, 4.0F, 2.0F, new CubeDeformation(0.0F)).mirror(false)
+		.texOffs(25, 26).mirror().addBox(-4.5F, -4.0F, 0.0F, 3.0F, 2.0F, 2.0F, new CubeDeformation(0.0F)).mirror(false)
+		.texOffs(106, 33).mirror().addBox(-12.5F, -7.0F, 1.0F, 11.0F, 10.0F, 0.0F, new CubeDeformation(0.0F)).mirror(false)
+		.texOffs(116, 72).mirror().addBox(-10.5F, -1.0F, -0.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(-2.5F, -7.85F, -2.0F, -0.2618F, 0.0F, 0.0F));
+
+		PartDefinition fake_scythe = head2.addOrReplaceChild("fake_scythe", CubeListBuilder.create().texOffs(92, 110).addBox(-6.5F, -0.5F, -0.5F, 13.0F, 1.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.65F, -3.0F));
 
 		PartDefinition body = stand2.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0.0F, -24.0F, 0.0F));
 
@@ -111,15 +128,34 @@ public class unknown<T extends Entity> extends EntityModel<T> {
 		PartDefinition right_arm = upper_chest.addOrReplaceChild("right_arm", CubeListBuilder.create(), PartPose.offset(-4.0F, -5.25F, 0.0F));
 
 		PartDefinition upper_right_arm = right_arm.addOrReplaceChild("upper_right_arm", CubeListBuilder.create().texOffs(28, 69).addBox(-4.0F, -0.85F, -2.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.0F))
-		.texOffs(77, 78).addBox(-3.0F, -1.85F, -2.0F, 3.0F, 3.0F, 4.0F, new CubeDeformation(0.2F)), PartPose.offset(0.0F, 0.1F, 0.0F));
+		.texOffs(71, 119).addBox(-5.0F, -0.85F, -2.0F, 5.0F, 3.0F, 4.0F, new CubeDeformation(0.15F)), PartPose.offset(0.0F, 0.1F, 0.0F));
 
 		PartDefinition lower_right_arm = right_arm.addOrReplaceChild("lower_right_arm", CubeListBuilder.create().texOffs(69, 16).addBox(-2.0F, -0.25F, -2.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.01F))
 		.texOffs(0, 75).addBox(-2.0F, 0.75F, -2.0F, 4.0F, 5.0F, 4.0F, new CubeDeformation(0.21F)), PartPose.offset(-2.0F, 5.5F, 0.0F));
 
+		PartDefinition SCYTHE = lower_right_arm.addOrReplaceChild("SCYTHE", CubeListBuilder.create(), PartPose.offset(0.5F, 4.75F, 0.5F));
+
+		PartDefinition Scythe1 = SCYTHE.addOrReplaceChild("Scythe1", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 8.0F));
+
+		PartDefinition Scythe2_r1 = Scythe1.addOrReplaceChild("Scythe2_r1", CubeListBuilder.create().texOffs(104, 116).addBox(6.5F, -0.5F, -0.5F, 4.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+		.texOffs(92, 110).addBox(-6.5F, -0.5F, -0.5F, 13.0F, 1.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 1.5708F, 0.0F));
+
+		PartDefinition Scythe2 = Scythe1.addOrReplaceChild("Scythe2", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, -10.5F));
+
+		PartDefinition Scythe2_r2 = Scythe2.addOrReplaceChild("Scythe2_r2", CubeListBuilder.create().texOffs(92, 110).addBox(-6.5F, -0.5F, -0.5F, 13.0F, 1.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, -6.5F, 0.0F, 1.5708F, 0.0F));
+
+		PartDefinition Scythe3 = Scythe2.addOrReplaceChild("Scythe3", CubeListBuilder.create(), PartPose.offset(0.0F, 0.5F, -11.5F));
+
+		PartDefinition Scythe3_r1 = Scythe3.addOrReplaceChild("Scythe3_r1", CubeListBuilder.create().texOffs(95, 94).addBox(-3.5F, 0.0F, 0.0F, 7.0F, 14.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 1.5708F, 0.0F));
+
+		PartDefinition Scythe4 = Scythe2.addOrReplaceChild("Scythe4", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, -14.5F));
+
+		PartDefinition Scythe4_r1 = Scythe4.addOrReplaceChild("Scythe4_r1", CubeListBuilder.create().texOffs(102, 72).addBox(-1.5F, -1.5F, -1.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 1.5708F, 0.0F));
+
 		PartDefinition left_arm = upper_chest.addOrReplaceChild("left_arm", CubeListBuilder.create(), PartPose.offset(4.0F, -5.25F, 0.0F));
 
-		PartDefinition upper_left_arm = left_arm.addOrReplaceChild("upper_left_arm", CubeListBuilder.create().texOffs(12, 69).addBox(0.0F, -0.75F, -2.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.01F))
-		.texOffs(60, 74).addBox(0.0F, -1.75F, -2.0F, 3.0F, 3.0F, 4.0F, new CubeDeformation(0.2F)), PartPose.offset(0.0F, 0.0F, 0.0F));
+		PartDefinition upper_left_arm = left_arm.addOrReplaceChild("upper_left_arm", CubeListBuilder.create().texOffs(12, 69).mirror().addBox(0.0F, -0.75F, -2.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.0F)).mirror(false)
+		.texOffs(71, 119).mirror().addBox(0.0F, -0.75F, -2.0F, 5.0F, 3.0F, 4.0F, new CubeDeformation(0.15F)).mirror(false), PartPose.offset(0.0F, 0.0F, 0.0F));
 
 		PartDefinition lower_left_arm = left_arm.addOrReplaceChild("lower_left_arm", CubeListBuilder.create().texOffs(68, 6).addBox(-2.0F, -0.25F, -2.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.01F))
 		.texOffs(74, 36).addBox(-2.0F, 0.75F, -2.0F, 4.0F, 5.0F, 4.0F, new CubeDeformation(0.21F)), PartPose.offset(2.0F, 5.5F, 0.0F));

@@ -44,6 +44,7 @@ public class BalloonedBlockEntity extends BlockWallEntity {
     protected static final EntityDataAccessor<BlockPos> DATA_START_POS;
     protected static final EntityDataAccessor<BlockState> DATA_LOOK_AND_BLOCK;
     protected static final EntityDataAccessor<Boolean> DATA_IS_FALLIN;
+    protected static final EntityDataAccessor<Integer> DATA_SHOULD_GO_UP;
 
     public BalloonedBlockEntity(EntityType<? extends BalloonedBlockEntity> $$0, Level $$1) {
         super($$0, $$1);
@@ -73,17 +74,25 @@ public class BalloonedBlockEntity extends BlockWallEntity {
         return (BlockState) this.entityData.get(DATA_LOOK_AND_BLOCK);
     }
 
-    public void setFallin(Boolean $$0) {
+    public void setFallin(boolean $$0) {
         this.entityData.set(DATA_IS_FALLIN, $$0);
     }
     public Boolean getisFallin() {
         return this.entityData.get(DATA_IS_FALLIN);
     }
 
+    public void setFloatin(int $$0) {
+        this.entityData.set(DATA_SHOULD_GO_UP, $$0);
+    }
+    public Integer getFloatin() {
+        return this.entityData.get(DATA_SHOULD_GO_UP);
+    }
+
     protected void defineSynchedData() {
         super.defineSynchedData();
-        this.entityData.define(DATA_LOOK_AND_BLOCK,  Blocks.AIR.defaultBlockState());
+        this.entityData.define(DATA_LOOK_AND_BLOCK,  Blocks.BEDROCK.defaultBlockState());
         this.entityData.define(DATA_IS_FALLIN,  false);
+        this.entityData.define(DATA_SHOULD_GO_UP,  43);
     }
 
     @Override
@@ -131,36 +140,56 @@ public class BalloonedBlockEntity extends BlockWallEntity {
         this.discard();
     }
 
-    public int countdown = 41;
-
     @Override
     public void tick() {
        //  System.out.println(getisFallin() + "  " + level());
         super.tick();
         if(!getisFallin()) {
+
+            //DELTA MOVEMENT BULLSHIT
             AABB wallBox = this.getBoundingBox();
-            if(countdown > 0){
-                if(countdown > 1) {
-                    setDeltaMovement(this.getDeltaMovement().x, 0.1, this.getDeltaMovement().z);
+            if(getFloatin() > 0){
+                if(getFloatin() > 2) {
+                    if(getFloatin() == 39) {
+                        setDeltaMovement(this.getDeltaMovement().x, this.getDeltaMovement().y + 0.1, this.getDeltaMovement().z);
+                    }
                 } else {
-                    setDeltaMovement(this.getDeltaMovement().x, 0, this.getDeltaMovement().z);
+                    setDeltaMovement(this.getDeltaMovement().x, this.getDeltaMovement().y, this.getDeltaMovement().z);
                 }
-                countdown--;
+                setFloatin(getFloatin() - 1);
             } else {
               //  setDeltaMovement(this.getDeltaMovement().x, this.getDeltaMovement().y, this.getDeltaMovement().z);
             }
 
-            this.move(MoverType.SELF, this.getDeltaMovement());
+            //Mobs move alongside the balloon
             for (LivingEntity mob : level().getEntitiesOfClass(
                     LivingEntity.class,
                     wallBox.inflate(0.15))) {
 
                 if (mob.getBoundingBox().intersects(wallBox)) {
-                    if (mob.isControlledByLocalInstance()) {
-                        mob.setDeltaMovement(mob.getDeltaMovement().x + this.getDeltaMovement().x, this.getDeltaMovement().y, mob.getDeltaMovement().z + this.getDeltaMovement().z);
-                    }
+                   // if (mob.isControlledByLocalInstance()) {
+                    // f is for making the rifding entities do a small jump when it reaches the top
+                    float f = getFloatin() < 7 && getFloatin() > 0 ? 0.25f : 0f;
+                        mob.setDeltaMovement(mob.getDeltaMovement().x + this.getDeltaMovement().x, this.getDeltaMovement().y + f, mob.getDeltaMovement().z + this.getDeltaMovement().z);
+                   // }
                 }
             }
+
+            //In water it raises
+            if(isInWater()){
+                this.setDeltaMovement(this.getDeltaMovement().x, 0.15, this.getDeltaMovement().z);
+            }
+
+            //Slowing down
+            if(getFloatin() < 1) {
+                this.setDeltaMovement(this.getDeltaMovement().scale(0.925));
+            }
+
+            this.move(MoverType.SELF, this.getDeltaMovement());
+            //END OF MOVEMENT BULLSHIT
+
+            //INFLATING ENTITIES IT TOUCHES
+            //TODO: USER SYNCHED DATA, THAT IS IMPORTANT SO THE USER DOESN'T SWELL THEMSELVES
 
             if(!level().isClientSide()) {
                 AABB abbaThis = this.getBoundingBox().inflate(1.25);
@@ -219,7 +248,7 @@ public class BalloonedBlockEntity extends BlockWallEntity {
 
     @Override
     public void push(Entity $$0) {
-        if(countdown < 1) {
+        if(getFloatin() < 1) {
             super.push($$0);
         }
     }
@@ -254,10 +283,12 @@ public class BalloonedBlockEntity extends BlockWallEntity {
     protected void addAdditionalSaveData(CompoundTag $$0) {
         $$0.put("BlockState", NbtUtils.writeBlockState(this.getBlockState()));
         $$0.putBoolean("Falling", getisFallin());
+        $$0.putInt("ShouldFloat", getFloatin());
     }
     protected void readAdditionalSaveData(CompoundTag $$0) {
         this.setStartState(NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), $$0.getCompound("BlockState")));/*); = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), $$0.getCompound("BlockState"));*/
         this.setFallin($$0.getBoolean("Falling"));
+        this.setFloatin($$0.getInt("ShouldFloat"));
     }
 
     public void recreateFromPacket(ClientboundAddEntityPacket $$0) {
@@ -275,6 +306,7 @@ public class BalloonedBlockEntity extends BlockWallEntity {
         DATA_START_POS = SynchedEntityData.defineId(BalloonedBlockEntity.class, EntityDataSerializers.BLOCK_POS);
         DATA_LOOK_AND_BLOCK = SynchedEntityData.defineId(BalloonedBlockEntity.class, EntityDataSerializers.BLOCK_STATE);
         DATA_IS_FALLIN = SynchedEntityData.defineId(BalloonedBlockEntity.class, EntityDataSerializers.BOOLEAN);
+        DATA_SHOULD_GO_UP = SynchedEntityData.defineId(BalloonedBlockEntity.class, EntityDataSerializers.INT);
     }
 
     public boolean fireImmune() {

@@ -25,6 +25,7 @@ import net.hydra.jojomod.entity.zombie_minion.VillagerMinion;
 import net.hydra.jojomod.event.*;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.*;
+import net.hydra.jojomod.event.powers.heaven.HeavenPlan;
 import net.hydra.jojomod.particles.ColorParticleOptions;
 import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.stand.powers.PowersJustice;
@@ -1810,8 +1811,8 @@ public abstract class StandUserEntity extends Entity implements StandUser {
         float maxFinalFloatingHeight = rdbt$this() instanceof Mob m && m.isLeashed() ? maxFloatingHeightLeash : maxFloatingHeight;
 
         if(!(rdbt$this() instanceof Player) && this.roundabout$getBalloonFloating()) {
-            System.out.println((rdbt$this() instanceof Mob m && m.isLeashed()) + "   " + level());
-            System.out.println(maxFinalFloatingHeight + "  " + level());
+          //  System.out.println((rdbt$this() instanceof Mob m && m.isLeashed()) + "   " + level());
+           // System.out.println(maxFinalFloatingHeight + "  " + level());
         }
 
         if(this.roundabout$getBalloonFloating()){
@@ -2952,11 +2953,12 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     @Unique
     public void roundabout$setDazeTime(byte dazeTime) {
         this.roundabout$dazeTime = dazeTime;
+        this.roundabout$cMoonDaze = false;
     }
 
     @Unique
     public void roundabout$setDazed(byte dazeTime) {
-        this.roundabout$dazeTime = dazeTime;
+        this.roundabout$setDazeTime(dazeTime);
         this.roundabout$syncDaze();
     }
 
@@ -3087,36 +3089,6 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     }
 
     @Unique
-    public int roundabout$oasisVanishTicks = 0;
-
-    @Unique
-    @Override
-    public int roundabout$getOasisVanishTicks() {
-        return roundabout$oasisVanishTicks;
-    }
-
-    @Unique
-    @Override
-    public void roundabout$setOasisVanishTicks(int set) {
-        roundabout$oasisVanishTicks = Mth.clamp(set, 0, 10);
-    }
-
-    @Unique
-    public int roundabout$whiteAlbumVanishTicks = 0;
-
-    @Unique
-    @Override
-    public int roundabout$getWhiteAlbumVanishTicks() {
-        return roundabout$whiteAlbumVanishTicks;
-    }
-
-    @Unique
-    @Override
-    public void roundabout$setWhiteAlbumVanishTicks(int set) {
-        roundabout$whiteAlbumVanishTicks = Mth.clamp(set, 0, 10);
-    }
-
-    @Unique
     public int roundabout$diverDownVanishTicks = 0;
 
     @Unique
@@ -3144,21 +3116,6 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     @Override
     public void roundabout$setRattShoulderVanishTicks(int set) {
         roundabout$RattShoulderVanishTicks = Mth.clamp(set, 0, 10);
-    }
-
-    @Unique
-    public int roundabout$anubisVanishTicks = 0;
-
-    @Unique
-    @Override
-    public int roundabout$getAnubisVanishTicks() {
-        return roundabout$anubisVanishTicks;
-    }
-
-    @Unique
-    @Override
-    public void roundabout$setAnubisVanishTicks(int set) {
-        roundabout$anubisVanishTicks = Mth.clamp(set, 0, 10);
     }
 
     @Unique
@@ -3402,6 +3359,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 ((LivingEntity) (Object) this).stopUsingItem();
                 roundabout$dazeTime--;
                 if (roundabout$dazeTime <= 0) {
+                    roundabout$cMoonDaze = false;
                     this.roundabout$getStandPowers().animateStand(StandEntity.IDLE);
                     this.roundabout$syncDaze();
                 }
@@ -3999,7 +3957,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
      * conditions.
      */
     public void roundabout$summonStand(Level theWorld, boolean forced, boolean sound) {
-        if (((LivingEntity) (Object) this) instanceof Player PE && PE.isSpectator()) {
+        if (rdbt$this() instanceof Player player && (player.isSpectator() || !forced && HeavenPlan.locksInput(player))) {
             return;
         }
         if (!forced && roundabout$getActive()
@@ -5175,7 +5133,8 @@ public abstract class StandUserEntity extends Entity implements StandUser {
 
     @Inject(method = "isPushable", at = @At(value = "HEAD"), cancellable = true, require = 0)
     protected void roundabout$isPushable(CallbackInfoReturnable<Boolean> cir) {
-        if (PowerTypes.isErasingTime(this) || PowerTypes.getPlaneOfExisting(this) == 12) {
+        if (PowerTypes.isErasingTime(this) || PowerTypes.getPlaneOfExisting(this) == 12
+                || rdbt$this() instanceof Player player && HeavenPlan.isFusing(player)) {
             cir.setReturnValue(false);
             return;
         }
@@ -5199,7 +5158,8 @@ public abstract class StandUserEntity extends Entity implements StandUser {
 
     @Inject(method = "pushEntities", at = @At(value = "HEAD"), cancellable = true, require = 0)
     protected void roundabout$pushEntities(CallbackInfo ci) {
-        if (PowerTypes.isErasingTime(this) || PowerTypes.getPlaneOfExisting(this) == 12) {
+        if (PowerTypes.isErasingTime(this) || PowerTypes.getPlaneOfExisting(this) == 12
+                || rdbt$this() instanceof Player player && HeavenPlan.isFusing(player)) {
             ci.cancel();
             return;
         }
@@ -5770,6 +5730,15 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             modified = true;
         } else if (changeDamage < 0) {
             damageAmount = (damageAmount + (damageAmount * (changeDamage * (-1f))));
+            modified = true;
+        }
+        //
+        float changeDamageInStandClass = StandPowers.getDamageResist(rdbt$this(), source, damageAmount);
+        if (changeDamageInStandClass > 0) {
+            damageAmount = (damageAmount - (damageAmount * changeDamageInStandClass));
+            modified = true;
+        } else if (changeDamageInStandClass < 0) {
+            damageAmount = (damageAmount + (damageAmount * (changeDamageInStandClass * (-1f))));
             modified = true;
         }
 
@@ -6619,6 +6588,13 @@ public abstract class StandUserEntity extends Entity implements StandUser {
         }
         /** hey ya fade ticks */
         boolean active = PowerTypes.hasStandActive(rdbt$this());
+
+        boolean shouldIncreaseTicks = true;
+
+        if (roundabout$getStandPowers() != null) {
+            shouldIncreaseTicks = roundabout$getStandPowers().isActivilyRenderingOnUser();
+        }
+
         if (active && PowerTypes.hasHandsActiveRendering(rdbt$this())
                 && PowerTypes.hasHandsActive(rdbt$this())) {
             roundabout$setArmVanishTicks(roundabout$getArmVanishTicks() + 1);
@@ -6626,19 +6602,18 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             roundabout$setArmVanishTicks(roundabout$getArmVanishTicks() - 1);
         }
 
-        if (active) {
+        if (active && shouldIncreaseTicks) {
             roundabout$setCurrentStandVanishTicks(roundabout$getCurrentStandVanishTicks() + 1);
         }else{
-            roundabout$setCurrentStandVanishTicks(roundabout$getCurrentStandVanishTicks() - 1);
-        }
-        if (roundabout$getPreviousStandVanishTicks() > 0) {
-            roundabout$setPreviousStandVanishTicks(roundabout$getPreviousStandVanishTicks() - 1);
+            if (roundabout$getStandPowers() != null && roundabout$getStandPowers().fadeAway()) {
+                roundabout$setCurrentStandVanishTicks(roundabout$getCurrentStandVanishTicks() - 1);
+            }else {
+                roundabout$setCurrentStandVanishTicks(0);
+            }
         }
 
-        if (roundabout$getStandPowers() instanceof PowersOasis && active) {
-            roundabout$setOasisVanishTicks(roundabout$getOasisVanishTicks() + 1);
-        } else {
-            roundabout$setOasisVanishTicks(roundabout$getOasisVanishTicks() - 1);
+        if (roundabout$getPreviousStandVanishTicks() > 0) {
+            roundabout$setPreviousStandVanishTicks(roundabout$getPreviousStandVanishTicks() - 1);
         }
 
         if (roundabout$hasDiverArms()) {
@@ -7802,13 +7777,13 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     @Inject(method = "tickEffects",at = @At("HEAD"))
     private void roundabout$tickInfiniteSpin(CallbackInfo ci) {
         MobEffectInstance instance = this.getEffect(ModEffects.INFINITE_SPIN);
-        if (instance != null) {
+        if (instance != null && !this.level().isClientSide()) {
             Vec3 pos = this.position().add(0,this.getEyeHeight()*0.6F,0);
-            this.level().addParticle(ModParticles.INFINITE_SPIN,
+            MainUtil.sendParticlesIfPossible(this, level(), ModParticles.INFINITE_SPIN,
                     pos.x+(Math.random()-0.5F),
                     pos.y+(Math.random()-0.5F)*2,
                     pos.z+(Math.random()-0.5F),
-                    (Math.random()-0.5F), (Math.random()-0.35F), (Math.random()-0.5F));
+                    3, (Math.random()-0.5F), (Math.random()-0.35F), (Math.random()-0.5F), 0.8F);
 
             if (this.tickCount % 10 == 0 && !this.roundabout$isDazed() && this.isAlive() && this.isAttackable() && !MainUtil.isBossMob(rdbt$this()) ) {
                 if (this.hurt(ModDamageTypes.of(this.level(), ModDamageTypes.INFINITE_SPIN), (float)Math.min(Math.pow(1.4F, 1+instance.getAmplifier()*0.4F),20))) {
@@ -7816,10 +7791,9 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                     this.addEffect(new MobEffectInstance(ModEffects.INFINITE_SPIN, instance.getDuration(), instance.getAmplifier() + 1));
 
                     if (!rdbt$this().isAlive()) {
-                        if (!this.level().isClientSide()) {
-                            /// this unrenders the body
-                            S2CPacketUtil.shatterIce(this.getId());
-                        }
+                        /// this unrenders the body
+                        S2CPacketUtil.shatterIce(this.getId());
+
                         Vec3 position = this.getPosition(1);
                         Vec3 position2 = this.getEyePosition();
                         Vec3 position3 = this.getEyePosition().subtract(this.getPosition(1)).multiply(new Vec3(0.5F,
@@ -7960,7 +7934,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                     if (Math.random() > 0.4) {
                         sendParticlesIfPossible(this, level(), ParticleTypes.DRIPPING_DRIPSTONE_WATER,
                                 this.getX() + randX,
-                                this.getY() - 0.5f,
+                                this.getY() - 0.2f,
                                 this.getZ() + randZ,
                                 1, 0, 0, 0, 0);
                     }
@@ -7978,5 +7952,47 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 return;
             }
         }
+    }
+
+    /**Transient C-Moon movement and effect ownership; daze uses the shared daze state*/
+    @Unique
+    private Vec3 roundabout$cMoonLaunchVelocity = Vec3.ZERO;
+    @Unique
+    private long roundabout$cMoonLaunchUntil;
+    @Unique
+    private boolean roundabout$cMoonDaze;
+
+    @Override
+    public void roundabout$setCMoonLaunch(Vec3 velocity, long until) {
+        roundabout$cMoonLaunchVelocity = velocity;
+        roundabout$cMoonLaunchUntil = until;
+    }
+
+    @Override
+    public Vec3 roundabout$getCMoonLaunchVelocity() {
+        return roundabout$cMoonLaunchVelocity;
+    }
+
+    @Override
+    public long roundabout$getCMoonLaunchUntil() {
+        return roundabout$cMoonLaunchUntil;
+    }
+
+    @Override
+    public void roundabout$setCMoonDazed(byte ticks) {
+        roundabout$setDazed(ticks);
+        roundabout$cMoonDaze = ticks > 0;
+    }
+
+    @Override
+    public boolean roundabout$clearCMoonDaze() {
+        if (!roundabout$cMoonDaze) return false;
+        roundabout$setDazed((byte) 0);
+        return true;
+    }
+
+    @Inject(method = "removeAllEffects", at = @At("RETURN"))
+    private void roundabout$clearCMoonEffects(CallbackInfoReturnable<Boolean> cir) {
+        net.hydra.jojomod.event.cmoon.WorldHooks.clearInversion((LivingEntity) (Object) this);
     }
 }

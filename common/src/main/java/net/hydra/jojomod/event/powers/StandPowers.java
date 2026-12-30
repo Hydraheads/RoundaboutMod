@@ -14,6 +14,8 @@ import net.hydra.jojomod.item.MaxStandDiscItem;
 import net.hydra.jojomod.item.StandDiscItem;
 import net.hydra.jojomod.powers.power_types.PunchingGeneralPowers;
 import net.hydra.jojomod.sound.ModSounds;
+import net.hydra.jojomod.stand.powers.Powers20thCenturyBoy;
+import net.hydra.jojomod.stand.powers.PowersSexPistols;
 import net.hydra.jojomod.stand.powers.presets.NewPunchingStand;
 import net.hydra.jojomod.util.C2SPacketUtil;
 import net.hydra.jojomod.util.MainUtil;
@@ -21,6 +23,7 @@ import net.hydra.jojomod.util.S2CPacketUtil;
 import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.hydra.jojomod.event.powers.whitesnake.disc.DiscItemData;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
@@ -37,6 +40,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -129,6 +133,17 @@ public class StandPowers extends AbilityScapeBasis {
     /**Override this if you need ultra specific timing on tickpower after other entity functions are called,
      * this works the best for subtle movement tricks*/
     public void tickPowerEnd(){
+    }
+
+  /// put your damage reduction code here
+    public static float getDamageResist(LivingEntity entity,DamageSource source, float amount){
+        if (entity instanceof StandUser user && user.roundabout$getStandPowers() instanceof PowersSexPistols Sexp && Sexp.isProjectileBlocking && Sexp.hasBullet()){
+            if (source.getDirectEntity() instanceof Projectile){
+                Sexp.usedBullets();
+                return 0.7F;
+            }
+        }
+        return 0F;
     }
 
     public boolean canWalkThroughDaze(){
@@ -286,6 +301,18 @@ public class StandPowers extends AbilityScapeBasis {
 
     /**This gets set to true when you begin using a forward barrage, not many stands will use this mechanic likely*/
     public boolean forwardBarrage = false;
+
+    public void requestForwardBarrage() {
+        if (attackTimeDuring < 0) return;
+        forwardBarrage = true;
+        moveStarted = true;
+        poseStand(OffsetIndex.LOOSE);
+        StandEntity stand = getStandUserSelf().roundabout$getStand();
+        if (stand != null) {
+            stand.setPos(self.getPosition(1).add(self.getForward().scale(2)).add(0, 0.2F, 0));
+            stand.setYRot(self.getYHeadRot() % 360);
+        }
+    }
 
     /**If the stand has you in a state where you cannot collide with entities at all, mark this*/
     public boolean cancelCollision(Entity et) {
@@ -1382,6 +1409,13 @@ public class StandPowers extends AbilityScapeBasis {
         return false;
     }
 
+    /** If your stand is activility rendering on the user, when true it starts increasing the
+     * roundabout$currentStandVanishTicks, used by worn stand
+     * this exist purely just for stands like RATT which can alternate between worn and entity*/
+    public boolean isActivilyRenderingOnUser() { return true; }
+    /** also for stands like ratt, where fading away wouldnt make sense*/
+    public boolean fadeAway() {return true;}
+
     /**Not meant to be overidden necessarily. use the above functions to make a different stand appear*/
     public StandEntity getStandForHUD(){
         if (returnFakeStandForHud())
@@ -1406,6 +1440,11 @@ public class StandPowers extends AbilityScapeBasis {
     }
     public Component ifWipListDev(){
         return null;
+    }
+    public void appendWipCredits(List<Component> tooltip){
+        tooltip.add(Component.translatable("roundabout.dev_status.dev_name").withStyle(ChatFormatting.WHITE)
+                .append(" ")
+                .append(ifWipListDev()));
     }
     public boolean isWip(){
         return false;

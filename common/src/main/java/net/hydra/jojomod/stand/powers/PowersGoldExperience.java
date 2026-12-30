@@ -1,7 +1,6 @@
 package net.hydra.jojomod.stand.powers;
 
 import com.google.common.collect.Lists;
-import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IGravityEntity;
 import net.hydra.jojomod.access.IMob;
 import net.hydra.jojomod.access.IPlayerEntity;
@@ -10,15 +9,12 @@ import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.hud.StandHudRender;
-import net.hydra.jojomod.client.models.stand.renderers.GoldExperienceRenderer;
 import net.hydra.jojomod.entity.*;
 import net.hydra.jojomod.entity.gold_experience.*;
 import net.hydra.jojomod.entity.projectile.*;
 import net.hydra.jojomod.entity.stand.FollowingStandEntity;
 import net.hydra.jojomod.entity.stand.GoldExperienceEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
-import net.hydra.jojomod.entity.stand.StarPlatinumEntity;
-import net.hydra.jojomod.entity.visages.JojoNPC;
 import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModParticles;
@@ -28,8 +24,6 @@ import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.event.powers.visagedata.voicedata.GiornoVoice;
-import net.hydra.jojomod.event.powers.visagedata.voicedata.JotaroVoice;
-import net.hydra.jojomod.event.powers.visagedata.voicedata.KiraPartFourVoice;
 import net.hydra.jojomod.item.*;
 import net.hydra.jojomod.access.IGEProjectile;
 import net.hydra.jojomod.particles.GESkinCrackParticleOptions;
@@ -72,7 +66,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.IronGolem;
-import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
@@ -81,10 +74,8 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Drowned;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.AbstractVillager;
-import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.*;
-import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.DirectionalPlaceContext;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -235,8 +226,10 @@ public class PowersGoldExperience extends BlockGrabPreset {
 
     /*
     NOTE:
-    GENERAL_EXTRA is for DNA creation
-    GENERAL_1, GENERAL_2, GENERAL_4 are all for guard versions of moves
+    SKILL_EXTRA is for DNA creation
+    SKILL_1 is for life sense,
+    SKILL_2_SNEAK is for tree creation
+    SKILL_4_SNEAK is for bush creation
      */
 
     protected int getDNACooldown() {
@@ -257,7 +250,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
         return geConfig().goldExperienceCooldownHeal;
     };
     protected int getLifeSensorCooldown() {
-        return geConfig().goldExperienceCooldownLifeSensor;
+        return geConfig().goldExperienceCooldownLifeSensorv2;
     };
     protected int getItemImbueCooldown() {
         return geConfig().goldExperienceCooldownItemImbue;
@@ -618,7 +611,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
             }
 
             // close range
-            if (dist <= 4.0 && this.canAttack() && !this.onCooldown(PowerIndex.GENERAL_3) && Math.random() < 0.3 && this.attackCD <= 0) {
+            if (dist <= 4.0 && this.canAttack() && !this.onCooldown(PowerIndex.SKILL_1) && Math.random() < 0.3 && this.attackCD <= 0) {
                 ((StandUser) this.getSelf()).roundabout$tryPower(LIFE_PUNCH, true);
                 this.attackCD = 100;
                 return;
@@ -653,6 +646,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
     public void tickPower() {
         if (resolveRenderTicks > 0) {
             resolveRenderTicks--;
+        }
+        if (delayLifeCensor > 0){
+            delayLifeCensor--;
         }
         if (!this.self.level().isClientSide()) {
             Iterator<SourceProgress> resolveIt = resolveProgress.values().iterator();
@@ -833,11 +829,12 @@ public class PowersGoldExperience extends BlockGrabPreset {
             if (this.lifeSensorActive && (!this.isGuarding() || !PowerTypes.hasStandActive(this.self))) {
                 this.lifeSensorActive = false;
                 this.sensedImbueEntityId = -1;
-                this.setCooldown(PowerIndex.GENERAL_1, getLifeSensorCooldown());
+                delayLifeCensor = getLifeSensorCooldown();
             }
         }
         super.tickPower();
     }
+    public int delayLifeCensor = 0;
 
     // tick power end
 
@@ -1109,8 +1106,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
     //server controller cooldowns
     @Override
     public boolean isServerControlledCooldown(byte num) {
-        if (num == PowerIndex.GENERAL_EXTRA || num == PowerIndex.SKILL_1_SNEAK || num == PowerIndex.SKILL_4_SNEAK
-                || num == PowerIndex.SKILL_3 || num == PowerIndex.GENERAL_2 || num == PowerIndex.SKILL_4 || num == PowerIndex.GENERAL_4) {
+        if (num == PowerIndex.SKILL_1_SNEAK || num == PowerIndex.SKILL_2_SNEAK || num == PowerIndex.SKILL_3
+                || num == PowerIndex.SKILL_4 || num == PowerIndex.SKILL_4_SNEAK ||
+                   num == PowerIndex.SKILL_EXTRA) {
             return true;
         }
         return super.isServerControlledCooldown(num);
@@ -1867,7 +1865,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
     // life sensor start
 
     private void tryLifeSensor() {
-        if (!this.lifeSensorActive && !this.onCooldown(PowerIndex.GENERAL_1)) {
+        if (!this.lifeSensorActive && delayLifeCensor <= 0) {
             this.sensedImbueEntityId = -1;
             this.lifeSensorActive = true;
             this.self.playSound(ModSounds.GOLD_EXPERIENCE_LIFE_CREATION_EVENT, 0.85F, 1.3F);
@@ -2914,7 +2912,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
     // tree creation start
 
     private void tryGrowTree() {
-        if(!this.onCooldown(PowerIndex.GENERAL_2) && canExecuteMoveWithLevel(getTreeLevel())) {
+        if(!this.onCooldown(PowerIndex.SKILL_2_SNEAK) && canExecuteMoveWithLevel(getTreeLevel())) {
             ((StandUser) this.getSelf()).roundabout$tryPower(TREE, true);
             tryPowerPacket(TREE);
         }
@@ -3075,7 +3073,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
             playSoundIfPossible(level, null, base, ModSounds.GOLD_EXPERIENCE_TREE_EVENT, SoundSource.PLAYERS, 0.9F, 1F);
             if (fromSkill) {
                 addEXP(5);
-                this.setCooldown(PowerIndex.GENERAL_2, getTreeCooldown());
+                this.setCooldown(PowerIndex.SKILL_2_SNEAK, getTreeCooldown());
                 this.setAttackTimeDuring(-5);
             }
         }
@@ -3774,7 +3772,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
     // bramble bush start
 
     private void tryGrowBush() {
-        if(!this.onCooldown(PowerIndex.GENERAL_4) && canExecuteMoveWithLevel(getBushLevel())) {
+        if(!this.onCooldown(PowerIndex.SKILL_4_SNEAK) && canExecuteMoveWithLevel(getBushLevel())) {
             ((StandUser) this.getSelf()).roundabout$tryPower(BUSH_CREATION, true);
             tryPowerPacket(BUSH_CREATION);
         }
@@ -3865,7 +3863,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
             }
 
             addEXP(5);
-            this.setCooldown(PowerIndex.GENERAL_4, getBushCooldown());
+            this.setCooldown(PowerIndex.SKILL_4_SNEAK, getBushCooldown());
         }
         this.setAttackTimeDuring(-8);
     }
@@ -3926,7 +3924,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
         if (heldItem.isEmpty()) return false;
         Item dnaItem = heldItem.getItem();
         if (!MainUtil.GOLD_EXPERIENCE_DNA_DROPS.containsKey(dnaItem)) return false;
-        if (onCooldown(PowerIndex.GENERAL_EXTRA)) return false;
+        if (onCooldown(PowerIndex.SKILL_EXTRA)) return false;
 
         // Spawn the mob
         DNACreationEntity spawner = ModEntities.DNA_CREATION_SPAWNER.create(this.self.level());
@@ -3944,7 +3942,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
             playSoundIfPossible(self.level(), null, this.self.blockPosition(),
                     ModSounds.GOLD_EXPERIENCE_LIFE_CREATION_EVENT, SoundSource.PLAYERS, 0.85F, 1F);
 
-            setCooldown(PowerIndex.GENERAL_EXTRA, getDNACooldown());
+            setCooldown(PowerIndex.SKILL_EXTRA, getDNACooldown());
             return true;
         }
 
@@ -3952,7 +3950,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
     }
 
     private void tryDNACreate() {
-        if (!this.onCooldown(PowerIndex.GENERAL_EXTRA)) {
+        if (!this.onCooldown(PowerIndex.SKILL_EXTRA)) {
             ((StandUser) this.getSelf()).roundabout$tryPower(DNA_CREATE, true);
             tryPowerPacket(DNA_CREATE);
         }
@@ -3972,7 +3970,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
     // life punch start
 
     private void tryLifePunch() {
-        if (!this.onCooldown(PowerIndex.GENERAL_3) && canExecuteMoveWithLevel(getLifePunchLevel())) {
+        if (!this.onCooldown(PowerIndex.SKILL_1) && canExecuteMoveWithLevel(getLifePunchLevel())) {
             if (this.activePower == LIFE_PUNCH) {
                 ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.NONE, true);
                 tryPowerPacket(PowerIndex.NONE);
@@ -4065,9 +4063,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
                     playSoundIfPossible(self.level(), null, this.self.blockPosition(), sound, SoundSource.PLAYERS, 0.95F, 1.1F);
                 }
                 if (this.getSelf() instanceof Player serverPlayer && !this.getSelf().level().isClientSide()) {
-                    S2CPacketUtil.sendCooldownSyncPacket((ServerPlayer) serverPlayer, PowerIndex.GENERAL_3, getLifePunchCooldown());
+                    S2CPacketUtil.sendCooldownSyncPacket((ServerPlayer) serverPlayer, PowerIndex.SKILL_1, getLifePunchCooldown());
                 }
-                this.setCooldown(PowerIndex.GENERAL_3, getLifePunchCooldown());
+                this.setCooldown(PowerIndex.SKILL_1, getLifePunchCooldown());
                 return;
             }
             // all of this is for the block version of life punch
@@ -4215,9 +4213,9 @@ public class PowersGoldExperience extends BlockGrabPreset {
             }
 
             if (this.getSelf() instanceof Player serverPlayer && !this.getSelf().level().isClientSide()) {
-                S2CPacketUtil.sendCooldownSyncPacket((ServerPlayer) serverPlayer, PowerIndex.GENERAL_3, getLifePunchBonemealCooldown());
+                S2CPacketUtil.sendCooldownSyncPacket((ServerPlayer) serverPlayer, PowerIndex.SKILL_1, getLifePunchBonemealCooldown());
             }
-            this.setCooldown(PowerIndex.GENERAL_3, getLifePunchBonemealCooldown());
+            this.setCooldown(PowerIndex.SKILL_1, getLifePunchBonemealCooldown());
         }
     }
 
@@ -4625,8 +4623,8 @@ public class PowersGoldExperience extends BlockGrabPreset {
             }
         }
         if (move != LIFE_PUNCH) {
-            if (getActivePower() == LIFE_PUNCH && !onCooldown(PowerIndex.GENERAL_3)) {
-                this.setCooldown(PowerIndex.GENERAL_3, getLifePunchCancelCooldown());
+            if (getActivePower() == LIFE_PUNCH && !onCooldown(PowerIndex.SKILL_1)) {
+                this.setCooldown(PowerIndex.SKILL_1, getLifePunchCancelCooldown());
             }
         }
 
@@ -4823,25 +4821,17 @@ public class PowersGoldExperience extends BlockGrabPreset {
     public void renderIcons(GuiGraphics context, int x, int y) {
         // Ability 1 (Z)
         if (isGuarding()){
-            setSkillIcon(context, x, y, 1, StandIcons.GOLD_EXPERIENCE_LIFE_SENSOR, PowerIndex.GENERAL_1);
+            setSkillIcon(context, x, y, 1, StandIcons.GOLD_EXPERIENCE_LIFE_SENSOR, PowerIndex.NO_CD);
         } else if (isHoldingSneak()) {
-            if (canExecuteMoveWithLevel(getHealLevel())) {
-                setSkillIcon(context, x, y, 1, StandIcons.GOLD_EXPERIENCE_HEAL, PowerIndex.SKILL_1_SNEAK);
-            } else {
-                setSkillIcon(context, x, y, 1, StandIcons.LOCKED, PowerIndex.NO_CD, true);
-            }
+            setSkillIcon(context, x, y, 1, StandIcons.GOLD_EXPERIENCE_HEAL, PowerIndex.SKILL_1_SNEAK,getHealLevel());
         } else if (canDNACreate()) {
-            setSkillIcon(context, x, y, 1, StandIcons.GOLD_EXPERIENCE_DNA_CREATION, PowerIndex.GENERAL_EXTRA);
+            setSkillIcon(context, x, y, 1, StandIcons.GOLD_EXPERIENCE_DNA_CREATION, PowerIndex.SKILL_EXTRA);
         } else {
-            setSkillIcon(context, x, y, 1, StandIcons.GOLD_EXPERIENCE_LIFEFORM_SELECT, PowerIndex.SKILL_1);
+            setSkillIcon(context, x, y, 1, StandIcons.GOLD_EXPERIENCE_LIFEFORM_SELECT, PowerIndex.NO_CD);
         }
         // Ability 2 (X)
         if (isGuarding()){
-            if (canExecuteMoveWithLevel(getTreeLevel())) {
-                setSkillIcon(context, x, y, 2, StandIcons.GOLD_EXPERIENCE_TREE_GROWTH, PowerIndex.GENERAL_2);
-            } else {
-                setSkillIcon(context, x, y, 2, StandIcons.LOCKED, PowerIndex.NO_CD, true);
-            }
+             setSkillIcon(context, x, y, 2, StandIcons.GOLD_EXPERIENCE_TREE_GROWTH, PowerIndex.SKILL_2_SNEAK,getTreeLevel());
         } else if (isHoldingSneak()) {
             setSkillIcon(context, x, y, 2, StandIcons.GOLD_EXPERIENCE_ITEM_THROW, PowerIndex.SKILL_2);
         } else {
@@ -4851,11 +4841,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
         if (isGuarding()){
             setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
         } else if (isHoldingSneak()) {
-            if (canExecuteMoveWithLevel(getLifePunchLevel())) {
-                setSkillIcon(context, x, y, 3, StandIcons.GOLD_EXPERIENCE_LIFE_PUNCH, PowerIndex.GENERAL_3);
-            } else {
-                setSkillIcon(context, x, y, 3, StandIcons.LOCKED, PowerIndex.NO_CD, true);
-            }
+            setSkillIcon(context, x, y, 3, StandIcons.GOLD_EXPERIENCE_LIFE_PUNCH, PowerIndex.SKILL_1,getLifePunchLevel());
         } else if (canLatchOntoWall()) {
             setSkillIcon(context, x, y, 3, StandIcons.GOLD_EXPERIENCE_VINE_CLIMB, PowerIndex.SKILL_3);
         } else {
@@ -4863,23 +4849,11 @@ public class PowersGoldExperience extends BlockGrabPreset {
         }
         // Ability 4 (V)
         if (isHoldingSneak()) {
-            if (canExecuteMoveWithLevel(getItemImbueLevel())) {
-                setSkillIcon(context, x, y, 4, StandIcons.GOLD_EXPERIENCE_ITEM_IMBUE, PowerIndex.SKILL_4_SNEAK);
-            } else {
-                setSkillIcon(context, x, y, 4, StandIcons.LOCKED, PowerIndex.NO_CD, true);
-            }
+            setSkillIcon(context, x, y, 4, StandIcons.GOLD_EXPERIENCE_ITEM_IMBUE, PowerIndex.SKILL_4_SNEAK,getItemImbueLevel());
         } else if (isGuarding()){
-            if (canExecuteMoveWithLevel(getBushLevel())) {
-                setSkillIcon(context, x, y, 4, StandIcons.GOLD_EXPERIENCE_BRAMBLE_TRAP, PowerIndex.GENERAL_4);
-            } else {
-                setSkillIcon(context, x, y, 4, StandIcons.LOCKED, PowerIndex.NO_CD, true);
-            }
+            setSkillIcon(context, x, y, 4, StandIcons.GOLD_EXPERIENCE_BRAMBLE_TRAP, PowerIndex.SKILL_4_SNEAK,getBushLevel());
         } else {
-            if (canExecuteMoveWithLevel(getBrambleLevel())) {
-                setSkillIcon(context, x, y, 4, StandIcons.GOLD_EXPERIENCE_BRAMBLES, PowerIndex.SKILL_4);
-            } else {
-                setSkillIcon(context, x, y, 4, StandIcons.LOCKED, PowerIndex.NO_CD, true);
-            }
+           setSkillIcon(context, x, y, 4, StandIcons.GOLD_EXPERIENCE_BRAMBLES, PowerIndex.SKILL_4,getBrambleLevel());
         }
     }
 
@@ -4888,6 +4862,11 @@ public class PowersGoldExperience extends BlockGrabPreset {
         // lifeform creation
         if (slot == 2 && !isHoldingSneak() && !isGuarding() && !isHoldingItem()) {
             return true;
+        }
+        if (slot == 1 && isGuarding()){
+            if (delayLifeCensor > 0){
+                return true;
+            }
         }
         // item imbue
         if (slot == 4 && isHoldingSneak() && !isHoldingItem() && canExecuteMoveWithLevel(getItemImbueLevel())) {

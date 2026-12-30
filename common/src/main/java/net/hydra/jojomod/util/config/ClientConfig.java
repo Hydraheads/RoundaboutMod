@@ -49,6 +49,10 @@ public class ClientConfig implements Cloneable {
     public Boolean enablePickyIconRendering;
     @BooleanOption(group = "inherit", value = false)
     public Boolean useOldKeybindIndicatorv2;
+    @BooleanOption(group = "inherit", value = true)
+    public Boolean previewNextMoveUnlock;
+    @BooleanOption(group = "inherit", value = false)
+    public Boolean previewAllFutureMoveUnlocks;
     @IntOption(group = "inherit", value = 50, min = 0, max = 72000)
     public Integer maxMirrorRendersAtOnceSetToZeroToDisable;
     @BooleanOption(group = "inherit", value = false)
@@ -77,6 +81,12 @@ public class ClientConfig implements Cloneable {
     public Boolean mandomRewindShowsVisualEffectsToNonMandomUsers;
     @BooleanOption(group = "inherit", value = true)
     public Boolean mandomRewindAttemptsToSkipInterpolation;
+    @BooleanOption(group = "inherit", value = false)
+    public Boolean tuskPressingSneakSwapsModes;
+    @BooleanOption(group = "inherit", value = true)
+    public Boolean cMoonAutoTargetSound;
+    @BooleanOption(group = "inherit", value = false)
+    public Boolean renderCMoonShaders;
 
     @FloatOption(group = "inherit", value = 0.44F, min = 0, max = 1)
     public Float invisibleBlockDepthF;

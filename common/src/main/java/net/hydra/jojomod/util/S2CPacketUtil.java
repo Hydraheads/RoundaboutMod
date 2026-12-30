@@ -8,6 +8,7 @@ import net.hydra.jojomod.networking.ServerToClientPackets;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -189,12 +190,13 @@ public class S2CPacketUtil {
             String advancedJson = ConfigManager.serializeAdvancedConfig();
             int chunkSize = 30000;
             int advChunks = (advancedJson.length() + chunkSize - 1) / chunkSize;
-            Object[] args = new Object[1 + advChunks];
+            Object[] args = new Object[2 + advChunks];
             args[0] = configJson;
+            args[1] = MainUtil.canEditCommonConfig(SP);
             for (int i = 0; i < advChunks; i++) {
                 int start = i * chunkSize;
                 int end = Math.min(start + chunkSize, advancedJson.length());
-                args[1 + i] = advancedJson.substring(start, end);
+                args[2 + i] = advancedJson.substring(start, end);
             }
             ModMessageEvents.sendToPlayer(SP,
                     ServerToClientPackets.S2CPackets.MESSAGES.SendConfig.value,
@@ -521,6 +523,15 @@ public class S2CPacketUtil {
         }
     }
 
+    public static void sync_palm_read(Player player, String data){
+        if (player instanceof ServerPlayer SP){
+            ModMessageEvents.sendToPlayer(SP,
+                    ServerToClientPackets.S2CPackets.MESSAGES.SyncPalmRead.value,
+                    data
+            );
+        }
+    }
+
     public static void sync_mold_range( float range, int entity) {
         ModMessageEvents.sendToAll(
                 ServerToClientPackets.S2CPackets.MESSAGES.SyncMoldRange.value,
@@ -619,6 +630,24 @@ public class S2CPacketUtil {
             ModMessageEvents.sendToPlayer(SP,
                     ServerToClientPackets.S2CPackets.MESSAGES.UpdateHallowedData.value,
                     data.corpsePartsMask
+            );
+        }
+    }
+    public static void createDynamicWorld(Player player,ResourceLocation rl, int integ, CompoundTag nbt) {
+        if (player instanceof ServerPlayer SP) {
+            ModMessageEvents.sendToPlayer(SP,
+                    ServerToClientPackets.S2CPackets.MESSAGES.CreateDynamicWorld.value,
+                    rl,
+                    integ,
+                    nbt
+            );
+        }
+    }
+    public static void deleteDynamicWorld(Player player, ResourceLocation rec) {
+        if (player instanceof ServerPlayer SP) {
+            ModMessageEvents.sendToPlayer(SP,
+                    ServerToClientPackets.S2CPackets.MESSAGES.DeleteDynamicWorld.value,
+                    rec
             );
         }
     }

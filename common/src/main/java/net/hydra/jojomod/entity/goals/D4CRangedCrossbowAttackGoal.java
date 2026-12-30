@@ -35,6 +35,9 @@ public class D4CRangedCrossbowAttackGoal<T extends D4CCloneEntity & RangedAttack
     }
 
     public boolean canUse() {
+        if (this.mob.getTarget() == null || !this.mob.getTarget().isAlive()){
+            return false;
+        }
         if (!mob.canFocusOnFighting(mob.getTarget())) {
             return false;
         }
@@ -46,6 +49,9 @@ public class D4CRangedCrossbowAttackGoal<T extends D4CCloneEntity & RangedAttack
     }
 
     public boolean canContinueToUse() {
+        if (mob.getTarget() == null || !mob.getTarget().isAlive()){
+            return false;
+        }
         if (!mob.canFocusOnFighting(mob.getTarget())) {
             return false;
         }
@@ -75,7 +81,7 @@ public class D4CRangedCrossbowAttackGoal<T extends D4CCloneEntity & RangedAttack
 
     public void tick() {
         LivingEntity $$0 = this.mob.getTarget();
-        if ($$0 != null) {
+        if ($$0 != null && $$0.isAlive()) {
             boolean $$1 = this.mob.getSensing().hasLineOfSight($$0);
             boolean $$2 = this.seeTime > 0;
             if ($$1 != $$2) {

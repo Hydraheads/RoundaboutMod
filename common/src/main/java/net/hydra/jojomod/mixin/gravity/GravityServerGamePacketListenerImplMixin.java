@@ -2,6 +2,7 @@ package net.hydra.jojomod.mixin.gravity;
 
 import net.hydra.jojomod.access.IGravityEntity;
 import net.hydra.jojomod.client.ClientNetworking;
+import net.hydra.jojomod.entity.cmoon.InvertedBlock;
 import net.hydra.jojomod.util.gravity.GravityAPI;
 import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.network.chat.Component;
@@ -121,6 +122,16 @@ public abstract class GravityServerGamePacketListenerImplMixin {
         return speed;
     }
 
+    @Redirect(method = "handleMovePlayer", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/network/protocol/game/ServerboundMovePlayerPacket;getY(D)D", ordinal = 1))
+    private double roundabout$alignPanelLanding(ServerboundMovePlayerPacket packet, double fallbackY) {
+        double y = packet.getY(fallbackY);
+        if (!packet.hasPosition() || this.player.noPhysics || this.player.isPassenger()) return y;
+        Vec3 destination = new Vec3(clampHorizontal(packet.getX(this.player.getX())), clampVertical(y),
+                clampHorizontal(packet.getZ(this.player.getZ())));
+        return InvertedBlock.alignMovementToSupport(this.player, destination, Direction.DOWN).y;
+    }
+
     @Inject(
             method = "handleMovePlayer",
             at = @At(
@@ -201,16 +212,19 @@ public abstract class GravityServerGamePacketListenerImplMixin {
                             }
 
                             AABB $$17 = this.player.getBoundingBox();
-                            $$10 = $$2 - this.lastGoodX;
-                            $$11 = $$3 - this.lastGoodY;
-                            $$12 = $$4 - this.lastGoodZ;
-                            double c2 = clampHorizontal($$0.getX(this.player.getX()));
-                            double c3 = clampVertical($$0.getY(this.player.getY()));
-                            double c4 = clampHorizontal($$0.getZ(this.player.getZ()));
-                            Vec3 myPositionVec = RotationUtil.vecWorldToPlayer(c2,c3,c4,gravityDirection);
-                            Vec3 myLastPositionVec = RotationUtil.vecWorldToPlayer(lastGoodX,lastGoodY,lastGoodZ,gravityDirection);
-
-                            boolean $$18 = (myPositionVec.y - myLastPositionVec.y > 0);
+                            boolean carriedByPanel = ($$7 != this.lastGoodX || $$8 != this.lastGoodY || $$9 != this.lastGoodZ)
+                                    && InvertedBlock.supports(this.player, gravityDirection);
+                            Vec3 movementOrigin = carriedByPanel ? this.player.position()
+                                    : new Vec3(this.lastGoodX, this.lastGoodY, this.lastGoodZ);
+                            Vec3 destination = new Vec3($$2, $$3, $$4);
+                            boolean $$18 = RotationUtil.vecWorldToPlayer(destination.subtract(movementOrigin), gravityDirection).y > 0;
+                            if (!this.player.noPhysics) {
+                                destination = InvertedBlock.alignMovementToSupport(this.player, destination, gravityDirection);
+                                $$2 = destination.x;
+                                $$3 = destination.y;
+                                $$4 = destination.z;
+                            }
+                            Vec3 movement = destination.subtract(movementOrigin);
 
                             if (this.player.onGround() && !$$0.isOnGround() && $$18) {
                                 this.player.jumpFromGround();
@@ -218,7 +232,7 @@ public abstract class GravityServerGamePacketListenerImplMixin {
 
                             boolean $$19 = this.player.verticalCollisionBelow;
                             ((IGravityEntity)this.player).rdbdt$setTaggedForFlip(true);
-                            this.player.move(MoverType.PLAYER, new Vec3($$10, $$11, $$12));
+                            this.player.move(MoverType.PLAYER, movement);
                             $$10 = $$2 - this.player.getX();
                             $$11 = $$3 - this.player.getY();
 
@@ -246,7 +260,8 @@ public abstract class GravityServerGamePacketListenerImplMixin {
                                         && !this.player.hasEffect(MobEffects.LEVITATION)
                                         && !this.player.isFallFlying()
                                         && !this.player.isAutoSpinAttack()
-                                        && this.noBlocksAround(this.player);
+                                        && this.noBlocksAround(this.player)
+                                        && !InvertedBlock.supports(this.player, gravityDirection);
                                 this.player.serverLevel().getChunkSource().move(this.player);
                                 this.player.doCheckFallDamage(this.player.getX() - $$7, this.player.getY() - $$8, this.player.getZ() - $$9, $$0.isOnGround());
                                 this.player

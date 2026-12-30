@@ -39,10 +39,13 @@ public class D4CRangedBowAttackGoal<T extends D4CCloneEntity> extends Goal {
     }
 
     public boolean canUse() {
+        if (this.mob.getTarget() == null || !this.mob.getTarget().isAlive()){
+            return false;
+        }
         if (!mob.canFocusOnFighting(mob.getTarget())) {
             return false;
         }
-        return this.mob.getTarget() == null ? false : this.isHoldingBow();
+        return this.isHoldingBow();
     }
 
     protected boolean isHoldingBow() {
@@ -50,6 +53,9 @@ public class D4CRangedBowAttackGoal<T extends D4CCloneEntity> extends Goal {
     }
 
     public boolean canContinueToUse() {
+        if (mob.getTarget() == null || !mob.getTarget().isAlive()){
+            return false;
+        }
         if (!mob.canFocusOnFighting(mob.getTarget())) {
             return false;
         }
@@ -74,7 +80,7 @@ public class D4CRangedBowAttackGoal<T extends D4CCloneEntity> extends Goal {
 
     public void tick() {
         LivingEntity $$0 = this.mob.getTarget();
-        if ($$0 != null) {
+        if ($$0 != null && $$0.isAlive()) {
             double $$1 = this.mob.distanceToSqr($$0.getX(), $$0.getY(), $$0.getZ());
             boolean $$2 = this.mob.getSensing().hasLineOfSight($$0);
             boolean $$3 = this.seeTime > 0;

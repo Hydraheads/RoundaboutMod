@@ -1,5 +1,8 @@
 package net.hydra.jojomod.entity;
 
+import net.hydra.jojomod.entity.cmoon.GravityGlyph;
+import net.hydra.jojomod.entity.cmoon.InvertedBlock;
+import net.hydra.jojomod.entity.cmoon.CMoonEntity;
 
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.entity.badCompanyTroops.*;
@@ -29,6 +32,10 @@ import net.minecraft.world.entity.MobCategory;
 import org.joml.Vector2f;
 
 public class ModEntities {
+    public static EntityType<CMoonEntity> C_MOON;
+    public static EntityType<InvertedBlock> C_MOON_INVERTED_BLOCK;
+    public static EntityType<GravityGlyph> C_MOON_GRAVITY_GLYPH;
+
     /** Entities are referenced in these files, but forge and fabric need to update
      * these with their registration data separately.*/
 
@@ -49,6 +56,7 @@ public class ModEntities {
     public static EntityType<D4CEntity> D4C_OLD;
     public static EntityType<D4CEntity> D4C_OLDER;
     public static EntityType<D4CEntity> D4C_ULTIMATE;
+    public static EntityType<DG13Entity> D4C_DG13;
     public static EntityType<KingCrimsonEntity> KING_CRIMSON;
     public static EntityType<ReaperKingCrimsonEntity> KING_CRIMSON_REAPER;
     public static EntityType<StarPlatinumEntity> STAR_PLATINUM;

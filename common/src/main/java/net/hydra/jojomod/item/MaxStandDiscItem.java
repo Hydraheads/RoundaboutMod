@@ -27,7 +27,7 @@ public class MaxStandDiscItem extends StandDiscItem{
     @Override
 
     public MutableComponent getDisplayName2() {
-        return Component.translatable(baseDisc.getDescriptionId() + ".desc");
+        return baseDisc == null ? super.getDisplayName2() : Component.translatable(baseDisc.getDescriptionId() + ".desc");
     }
 
     @Override
@@ -40,9 +40,7 @@ public class MaxStandDiscItem extends StandDiscItem{
             $$2.add(Component.translatable("roundabout.dev_status.dev_status").withStyle(ChatFormatting.WHITE)
                     .append(" ")
                     .append(this.standPowers.ifWipListDevStatus()));
-            $$2.add(Component.translatable("roundabout.dev_status.dev_name").withStyle(ChatFormatting.WHITE)
-                    .append(" ")
-                    .append(this.standPowers.ifWipListDev()));
+            this.standPowers.appendWipCredits($$2);
             $$2.add(this.getDisplayName2().withStyle(ChatFormatting.AQUA));
         } else {
             $$2.add(this.getDisplayName2().withStyle(ChatFormatting.AQUA));

@@ -56,7 +56,7 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
 
         switch (selectedType)
         {
-            case COMMON -> instance = Config.getLocalInstance();
+            case COMMON -> instance = ConfigScreen.getEditableCommon();
             case CLIENT -> instance = ClientConfig.getLocalInstance();
         }
 
@@ -260,7 +260,7 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
 
                             switch (configType)
                             {
-                                case COMMON -> ConfigManager.saveLocalConfig();
+                                case COMMON -> ConfigScreen.saveCommon(field, instance);
                                 case CLIENT -> ConfigManager.saveClientConfig();
                             }
 

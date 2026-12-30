@@ -7,6 +7,7 @@ import net.hydra.jojomod.event.index.OffsetIndex;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.event.powers.heaven.HeavenPlan;
 import net.hydra.jojomod.fates.powers.AbilityScapeBasis;
 import net.hydra.jojomod.mixin.WorldTickClient;
 import net.hydra.jojomod.mixin.WorldTickServer;
@@ -16,6 +17,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -299,11 +301,10 @@ public class FollowingStandEntity extends StandEntity{
 
     /**This is the way a stand looks when it is passively floating by you*/
     public Vec3 getIdleOffset(LivingEntity standUser) {
-        int vis = this.getFadeOut();
-        double r = (((double) vis / MaxFade) * ((standUser.getBbWidth()/2)+this.getDistanceOutModified()));
-        if (r < 0.5) {
-            r = 0.5;
-        }
+        double distance = standUser.getBbWidth() / 2 + getDistanceOutModified();
+        double r = HeavenPlan.isEvolvingStand(this)
+                ? Mth.lerp(Mth.smoothstep(getFadeProgress()), Math.min(0.5, distance), distance)
+                : Math.max(0.5, (double) getFadeOut() / MaxFade * distance);
         double yawfix = standUser.getYRot();
         yawfix += this.getAnchorPlaceModified();
 

@@ -11,6 +11,7 @@ public class ClientNetworking {
     private static boolean isConnectedToDedicated = false;
     private static boolean displayNewConfigToast = false;
     private static boolean refreshScreen = false;
+    private static boolean canEditCommon = false;
 
     public static Config getAppropriateConfig(){
         if (isConnectedToDedicated
@@ -21,16 +22,22 @@ public class ClientNetworking {
         return Config.getLocalInstance();
     }
 
-    public static void initialize(String ser, String adv){
+    public static void initialize(String serialized, String advanced, boolean canEdit) {
         isConnectedToDedicated = true;
-        ConfigManager.deserializeConfig(ser, adv);
+        canEditCommon = canEdit;
+        ConfigManager.deserializeConfig(serialized, advanced);
     }
     public static void sendHandshake() {
+        canEditCommon = false;
         C2SPacketUtil.handshakePacket();
     }
 
     private static void requestConfigFromServer() {
         sendHandshake();
+    }
+
+    public static boolean canEditCommon() {
+        return canEditCommon;
     }
 
     public static boolean isConnectedToDedicated() {

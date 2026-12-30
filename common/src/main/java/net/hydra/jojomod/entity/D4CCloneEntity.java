@@ -1604,7 +1604,65 @@ RangedAttackMob, CrossbowAttackMob, ShootingEntity{
             getNavigation().stop();
         }
     }
+
+    @Override
+    public boolean isPersistenceRequired() {
+        return true;
+    }
+    public void tickMiningZoneLimit() {
+        if (altStartBlockPos == null
+                || altEndBlockPos == null) {
+            return;
+        }
+
+        Optional<UUID> owner = getPlayerUUID();
+        if (owner.isEmpty()) {
+            return;
+        }
+
+        Set<MiningZone> zones = new HashSet<>();
+
+        zones.add(new MiningZone(
+                altStartBlockPos,
+                altEndBlockPos
+        ));
+
+        for (Entity entity : ((ServerLevel) level()).getAllEntities()) {
+            if (!(entity instanceof D4CCloneEntity clone)) {
+                continue;
+            }
+
+            if (!clone.getPlayerUUID().equals(owner)
+                    || clone.storedTask != PowersD4C.MINING
+                    || clone.altStartBlockPos == null
+                    || clone.altEndBlockPos == null) {
+                continue;
+            }
+
+            zones.add(new MiningZone(
+                    clone.altStartBlockPos,
+                    clone.altEndBlockPos
+            ));
+
+            if (zones.size() >= ClientNetworking.getAppropriateConfig().d4cSettings.maxMiningRegions) {
+                clone.peaceOut();
+                return;
+            }
+        }
+    }
+
+    private record MiningZone(BlockPos start, BlockPos end) {}
     private void tickMiningTask() {
+
+        //This code prevents you from abusing clone mining by making clones leave if you have 3+ mining
+        //tasks going on at once. All your clones can be split between the same task though
+
+        if (tickCount % 200 != 0) {
+            tickMiningZoneLimit();
+        }
+        if (isRemoved()) {
+            return;
+        }
         if (nudgeCooldown > 0){
             nudgeCooldown--;
         }
@@ -1707,7 +1765,8 @@ RangedAttackMob, CrossbowAttackMob, ShootingEntity{
         }
     }
     private boolean isMineableBlock(BlockPos pos, BlockState state) {
-        if (state.isAir() || !level().hasChunkAt(pos)) {
+        if (state.isAir() || !level().hasChunkAt(pos) ||
+        !state.isSolid()) {
             return false;
         }
         if (!ClaimsCheck.canBreakBlock((ServerLevel) this.level(), getPlayer(), pos)){
@@ -1758,11 +1817,15 @@ RangedAttackMob, CrossbowAttackMob, ShootingEntity{
 
                     // This is to prevent them from getting stuck, they will constantly brute force recalculating
                     Path wanderPath = findRandomWanderPath();
-                    double seedX = (Math.random()-0.5F)*0.5F;
-                    double seedZ = (Math.random()-0.5F)*0.5F;
+                    double seedX = (Math.random()-0.5F)*0.7F;
+                    double seedZ = (Math.random()-0.5F)*0.7F;
                     if (nudgeCooldown <= 0) {
                         setDeltaMovement(seedX, 0, seedZ);
-                        nudgeCooldown = 120;
+                        if (path == null){
+                            nudgeCooldown = 20;
+                        } else {
+                            nudgeCooldown = 80;
+                        }
                     }
 
                     if (wanderPath != null && wanderPath.canReach()) {
@@ -1795,7 +1858,7 @@ RangedAttackMob, CrossbowAttackMob, ShootingEntity{
     }
     public int nudgeCooldown = 0;
     private Path findRandomWanderPath() {
-        for (int i = 0; i < 16; i++) {
+        for (int i = 0; i < 32; i++) {
             BlockPos target = blockPosition().offset(
                     level().getRandom().nextInt(17) - 8,
                     level().getRandom().nextInt(5) - 2,
@@ -2347,7 +2410,7 @@ RangedAttackMob, CrossbowAttackMob, ShootingEntity{
                 }
             }
             if (tickCount % 15 == 0){
-                AABB $$0 = this.getBoundingBox().inflate(40, 40, 40);
+                AABB $$0 = this.getBoundingBox().inflate(64, 64, 64);
                 List<? extends D4CCloneEntity> $$1 = this.level().getNearbyEntities(D4CCloneEntity.class, MainUtil.plsWorkTargetting2, this, $$0);
                 int iterator = 0;
                 for (D4CCloneEntity $$3 : $$1) {
