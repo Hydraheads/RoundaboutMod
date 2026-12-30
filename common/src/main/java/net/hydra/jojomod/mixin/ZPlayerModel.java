@@ -193,7 +193,7 @@ public abstract class ZPlayerModel<T extends LivingEntity> extends HumanoidModel
                 this.leftArm.yRot = 0;
                 this.rightArm.xRot = 0;
                 this.rightArm.yRot = 0;
-                change = true;
+                //change = true;
                 if ($$9){
                     this.rightLeg.copyFrom(one);
                     this.rightPants.copyFrom(one);
@@ -274,7 +274,7 @@ public abstract class ZPlayerModel<T extends LivingEntity> extends HumanoidModel
                     ps.popPose();
                     ps.popPose();
                 }
-                //return true;
+                return true;
 
 
             } else if (posByte == PlayerPosIndex.SWEEP_KICK){
