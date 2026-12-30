@@ -37,35 +37,41 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 
 public class WhitesnakeEntity extends FollowingStandEntity {
-    public static final byte ANIME_SKIN = 0;
-    public static final byte MANGA_SKIN = 1;
-    public static final byte ANIME_PURPLE_SKIN = 2;
-    public static final byte ANIME_GREEN_SKIN = 3;
-    public static final byte ANIME_YELLOW_SKIN = 4;
-    public static final byte ANIME_AQUA_SKIN = 5;
-    public static final byte MANGA_PURPLE_SKIN = 6;
-    public static final byte MANGA_RED_SKIN = 7;
-    public static final byte GOLD_SKIN = 8;
-    public static final byte SILVER_SKIN = 9;
-    public static final byte COTTON_CANDY_SKIN = 10;
-    public static final byte ASBR_SKIN = 11;
-    public static final byte AGOGO_SKIN = 12;
-    public static final byte DARK_SKIN = 13;
-    public static final byte SOUR_CANDY_SKIN = 14;
-    public static final byte EDGY_GOLD_SKIN = 15;
-    public static final byte GOLD_TRIMMED_SKIN = 16;
-    public static final byte SANDSNAKE_SKIN = 17;
-    public static final byte EOH_SKIN = 18;
-    public static final byte FLESHSNAKE_SKIN = 19;
-    public static final byte CHOP_ATTACK = 82;
-    public static final byte CHOP_CHARGED = 83;
-    public static final byte DISC_STEAL_WINDUP = 88;
-    public static final byte DISC_STEAL_RELEASE = 89;
-    public static final byte ACID_TOSS = 90;
-    public static final byte FORCE_INSERT_WINDUP = 91;
-    public static final byte FORCE_INSERT_RUN = 92;
-    public static final byte FORCE_INSERT_GRAB = 93;
-    public static final byte FORCE_INSERT_HOLD = 94;
+    // skins
+    public static final byte
+            ANIME_SKIN = 0,
+            MANGA_SKIN = 1,
+            ANIME_PURPLE_SKIN = 2,
+            ANIME_GREEN_SKIN = 3,
+            ANIME_YELLOW_SKIN = 4,
+            ANIME_AQUA_SKIN = 5,
+            MANGA_PURPLE_SKIN = 6,
+            MANGA_RED_SKIN = 7,
+            GOLD_SKIN = 8,
+            SILVER_SKIN = 9,
+            COTTON_CANDY_SKIN = 10,
+            ASBR_SKIN = 11,
+            AGOGO_SKIN = 12,
+            DARK_SKIN = 13,
+            SOUR_CANDY_SKIN = 14,
+            EDGY_GOLD_SKIN = 15,
+            GOLD_TRIMMED_SKIN = 16,
+            SANDSNAKE_SKIN = 17,
+            EOH_SKIN = 18,
+            FLESHSNAKE_SKIN = 19,
+
+    // animations
+            CHOP_ATTACK = 82,
+            CHOP_CHARGED = 83,
+            DISC_STEAL_WINDUP = 88,
+            DISC_STEAL_RELEASE = 89,
+            ACID_TOSS = 90,
+            FORCE_INSERT_WINDUP = 91,
+            FORCE_INSERT_RUN = 92,
+            FORCE_INSERT_GRAB = 93,
+            FORCE_INSERT_HOLD = 94,
+            IDLE_PILOT = 95;
+
     private static final EntityDataAccessor<Optional<UUID>> DISGUISE_ID = SynchedEntityData.defineId(
             WhitesnakeEntity.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<String> DISGUISE_NAME = SynchedEntityData.defineId(
@@ -82,11 +88,13 @@ public class WhitesnakeEntity extends FollowingStandEntity {
             WhitesnakeEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Byte> REMOTE_MODE = SynchedEntityData.defineId(
             WhitesnakeEntity.class, EntityDataSerializers.BYTE);
+
     private static final byte REMOTE_MODE_NONE = 0;
     private static final byte REMOTE_MODE_CONTROL = 1;
     private static final byte REMOTE_MODE_AUTO = 2;
     private static final byte REMOTE_MODE_RETREAT = 3;
     private static final float MELTING_ANIMATION_BLEND_STEP = 0.2F;
+
     private boolean controlDimensionsActive;
     private boolean meltingDimensionsActive;
     private float controlStrafe;
@@ -100,6 +108,7 @@ public class WhitesnakeEntity extends FollowingStandEntity {
     private float meltingSwimBlendOld;
     private float meltingAcidTossBlend;
     private float meltingAcidTossBlendOld;
+
     public final AnimationState finalChop = new AnimationState();
     public final AnimationState finalChopHalf = new AnimationState();
     public final AnimationState finalChopCharged = new AnimationState();
@@ -119,6 +128,10 @@ public class WhitesnakeEntity extends FollowingStandEntity {
     public final AnimationState itemRetract = new AnimationState();
     public final AnimationState impale = new AnimationState();
     public final AnimationState phaseGrab = new AnimationState();
+
+    public final AnimationState pilotPunch1 = new AnimationState();
+    public final AnimationState pilotPunch2 = new AnimationState();
+    public final AnimationState pilotPunch3 = new AnimationState();
 
     public WhitesnakeEntity(EntityType<? extends Mob> entityType, Level world) {
         super(entityType, world);
