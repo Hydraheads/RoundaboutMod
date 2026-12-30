@@ -153,7 +153,7 @@ public class Powers200Balloons extends NewDashPreset {
 
                         Entity TE2 = getTargetEntity(self, 2F, 5);
                         boolean aimingEntity =  TE2 != null && TE2 instanceof LivingEntity LE && InflationUtil.getBalloonsLevel(LE) > 0;
-                        boolean aimingBlock =  TE2 != null && TE2 instanceof BlockD4CEntity;
+                        boolean aimingBlock =  TE2 != null && TE2 instanceof BalloonedBlockEntity;
 
                         if(aimingWithGun){
                             if(!onCooldown(PowerIndex.SKILL_EXTRA_2) && !isAttackIneptVisually(SKILL_EXTRA_2, 2)) {
@@ -166,7 +166,10 @@ public class Powers200Balloons extends NewDashPreset {
                                 this.setCooldown(SKILL_2_GUARD, 20);
                             }
                         } else if (aimingBlock) {
-
+                            if(!onCooldown(SKILL_2_CROUCH_GUARD) && !isAttackIneptVisually(SKILL_2_CROUCH_GUARD, 2)) {
+                                this.tryPowerPacket(POWER_2_SNEAK_EXTRA);
+                                this.setCooldown(SKILL_2_CROUCH_GUARD, 20);
+                            }
                         } else {
                            if(getGrabBlock() != null) {
                                tryBlockPosPowerPacket(POWER_2_EXTRA, getGrabBlock().getBlockPos());
@@ -223,6 +226,9 @@ public class Powers200Balloons extends NewDashPreset {
             }
             case POWER_2_EXTRA -> {
                 createBalloon();
+            }
+            case POWER_2_SNEAK_EXTRA -> {
+                pushBalloonBlocks();
             }
             case POWER_2_SNEAK -> {
                 if(!isBrawling()) {
@@ -344,9 +350,9 @@ public class Powers200Balloons extends NewDashPreset {
                 Entity TE2 = getTargetEntity(self, 2.5F, 5);
                 self.swing(InteractionHand.MAIN_HAND, true);
                 if (TE2 != null) {
-                    InflationUtil.addBalloon(TE2, 11);
+                    InflationUtil.addBalloon(TE2, 19);
                     DamageSource source = ModDamageTypes.of(self.level(), ModDamageTypes.STAND, self);
-                    int damage = TE2 instanceof Player || MainUtil.isBossMob(TE2) ? 3 : 5;
+                    int damage = TE2 instanceof Player || MainUtil.isBossMob(TE2) ? 2 : 4;
                     TE2.hurt(source, damage);
                     playSoundIfPossible(self.level(),null, this.self.blockPosition(), getBrawlPunchSound(), SoundSource.PLAYERS, 1F, (float) (0.95f + Math.random() * 0.1f));
                 }
@@ -420,11 +426,23 @@ public class Powers200Balloons extends NewDashPreset {
     }
 
     private void pushBalloonEntities(){
-        Entity TE2 = getTargetEntity(self, 2F, 5);
+        Entity TE2 = getTargetEntity(self, 3F, 5);
         if(TE2 != null) {
             playSoundIfPossible(self.level(),null, this.self.blockPosition(), ModSounds.LASSO_EVENT, SoundSource.PLAYERS, 1F, (float) (1.5f + Math.random() * 0.05f));
             Vec3 vec3 = self.getEyePosition().subtract(TE2.position()).normalize().scale(-1.25);
             TE2.setDeltaMovement(vec3.x / 1.2f, vec3.y - 0.5, vec3.z / 1.2f);
+        }
+    }
+
+    private void pushBalloonBlocks(){
+        Entity TE2 = getTargetEntity(self, 3F, 5);
+        if(TE2 != null && TE2 instanceof BalloonedBlockEntity BE) {
+            if(BE.getFloatin() != 0){
+                BE.setFloatin(0);
+            }
+            playSoundIfPossible(self.level(),null, this.self.blockPosition(), ModSounds.LASSO_EVENT, SoundSource.PLAYERS, 1F, (float) (1.5f + Math.random() * 0.05f));
+            Vec3 vec3 = self.getEyePosition().subtract(TE2.position()).normalize().scale(-1.25);
+            TE2.setDeltaMovement(vec3.x / 3f, ((vec3.y) / 3f) + 0.25f, vec3.z / 3f);
         }
     }
 
@@ -545,7 +563,7 @@ public class Powers200Balloons extends NewDashPreset {
             }
             grabbedVictim.setDeltaMovement(0, grabbedVictim.getDeltaMovement().y, 0);
             if(chokeTicks % 20 == 0){
-                InflationUtil.addBalloon(grabbedVictim, 11);
+                InflationUtil.addBalloon(grabbedVictim, 19);
             }
 
             float distanceToVictim = self.distanceTo(grabbedVictim);
@@ -696,7 +714,7 @@ public class Powers200Balloons extends NewDashPreset {
                     || P.getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof FirearmItem FL && FL.isGunUsableFor200Balloons(P));
             if(slot == 2 && !temp){
                 Entity TE2 = getTargetEntity(self, 2F, 5);
-                boolean aimingEntity =  TE2 != null && TE2 instanceof LivingEntity LE && InflationUtil.getBalloonsLevel(LE) > 0;
+                boolean aimingEntity =  TE2 != null && TE2 instanceof LivingEntity LE && InflationUtil.getBalloonsLevel(LE) > 0 || TE2 != null && TE2 instanceof BalloonedBlockEntity;
                 if(!aimingEntity) {
                     return true;
                 }
@@ -727,8 +745,8 @@ public class Powers200Balloons extends NewDashPreset {
                     if(TE2 != null) {
                         if (TE2 instanceof LivingEntity LE) {
                             setSkillIcon(context, x, y, 2, StandIcons.JUSTICE_FOG_CHAIN, PowerIndex.SKILL_2_GUARD);
-                        //} else if (TE2 instanceof BalloonedBlockEntity) {
-                       //     setSkillIcon(context, x, y, 2, StandIcons.D4C_BLOCK_MERGE, PowerIndex.SKILL_2_CROUCH_GUARD);
+                        } else if (TE2 instanceof BalloonedBlockEntity) {
+                            setSkillIcon(context, x, y, 2, StandIcons.INVIS_BLOCK, PowerIndex.SKILL_2_CROUCH_GUARD);
                         }
                     } else {
                         setSkillIcon(context, x, y, 2, StandIcons.SPIN_AIR_DISTORTION, PowerIndex.SKILL_2);

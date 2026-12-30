@@ -161,15 +161,37 @@ public class PowersOzonBaby extends NewDashPreset {
     public static Component getSkinNameT(byte skinId){
         if (skinId == OzonBabyEntity.NIGHT) {
             return Component.translatable("skins.roundabout.ozon_baby.night");
-        }/* if (skinId == CinderellaEntity.ZOMBIE_SKIN) {
-            return Component.translatable("skins.roundabout.cinderella.zombie");
-        } if (skinId == CinderellaEntity.JACK_SKIN) {
-            return Component.translatable("skins.roundabout.cinderella.jack_in_the_box");
-        } if (skinId == CinderellaEntity.BUSINESS_SKIN) {
-            return Component.translatable("skins.roundabout.cinderella.business");
-        } if (skinId == CinderellaEntity.FACE_OFF) {
-            return Component.translatable("skins.roundabout.cinderella.face_off");
-        }*/
+        }
+        if (skinId == OzonBabyEntity.CYAN) {
+            return Component.translatable("skins.roundabout.ozon_baby.cyan_baby");
+        }
+        if (skinId == OzonBabyEntity.AQUA) {
+            return Component.translatable("skins.roundabout.ozon_baby.aqua");
+        }
+        if (skinId == OzonBabyEntity.DAYLIGHT) {
+            return Component.translatable("skins.roundabout.ozon_baby.daylight");
+        }
+        if (skinId == OzonBabyEntity.TROPICAL) {
+            return Component.translatable("skins.roundabout.ozon_baby.tropical");
+        }
+        if (skinId == OzonBabyEntity.DEEP) {
+            return Component.translatable("skins.roundabout.ozon_baby.deep");
+        }
+        if (skinId == OzonBabyEntity.CAPPUCINO) {
+            return Component.translatable("skins.roundabout.ozon_baby.cappuccino");
+        }
+        if (skinId == OzonBabyEntity.REDTE) {
+            return Component.translatable("skins.roundabout.ozon_baby.redte");
+        }
+        if (skinId == OzonBabyEntity.GHOST) {
+            return Component.translatable("skins.roundabout.ozon_baby.ghost");
+        }
+        if (skinId == OzonBabyEntity.CHERRY) {
+            return Component.translatable("skins.roundabout.ozon_baby.cherry");
+        }
+        if (skinId == OzonBabyEntity.BLOSSOMED) {
+            return Component.translatable("skins.roundabout.ozon_baby.blossomed");
+        }
         return Component.translatable("skins.roundabout.ozon_baby.part8");
     }
     @Override
@@ -217,6 +239,16 @@ public class PowersOzonBaby extends NewDashPreset {
         List<Byte> $$1 = Lists.newArrayList();
         $$1.add(OzonBabyEntity.PART8);
         $$1.add(OzonBabyEntity.NIGHT);
+        $$1.add(OzonBabyEntity.CYAN);
+        $$1.add(OzonBabyEntity.AQUA);
+        $$1.add(OzonBabyEntity.DAYLIGHT);
+        $$1.add(OzonBabyEntity.TROPICAL);
+        $$1.add(OzonBabyEntity.DEEP);
+        $$1.add(OzonBabyEntity.CAPPUCINO);
+        $$1.add(OzonBabyEntity.REDTE);
+        $$1.add(OzonBabyEntity.CHERRY);
+        $$1.add(OzonBabyEntity.BLOSSOMED);
+        $$1.add(OzonBabyEntity.GHOST);
         return $$1;
     }
     /*@Override

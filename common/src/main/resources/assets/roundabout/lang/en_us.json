@@ -646,6 +646,9 @@
   "item.roundabout.blackmore_mask": "Blackmore Visage",
   "item.roundabout.blackmore_mask.desc": "Blackmore",
   "item.roundabout.blackmore_mask.tag": "Blackmore",
+  "item.roundabout.tonio_mask": "Tonio Visage",
+  "item.roundabout.tonio_mask.desc": "Tonio Trussardi",
+  "item.roundabout.blackmore_mask.tag": "Tonio",
 
   "item.roundabout.stand_arrow.fail": "Need more experience!",
 
@@ -3233,7 +3236,7 @@
   "ability.roundabout.activate_invincibility.desc": "Activates the chosen stance, you can't move, use items, place blocks, heal or attacks in this state.",
 
   "ability.roundabout.food_energize": "Food Energize",
-  "ability.roundabout.food_energize.desc": "Energizes the food are holding with curing powers.",
+  "ability.roundabout.food_energize.desc": "Energizes the food that you are holding with curing powers.",
   "ability.roundabout.palm_read": "Palm Read",
   "ability.roundabout.palm_read.desc": "Press If near a mob, reads their palm which displays their hunger and potion effects.",
 
@@ -3973,6 +3976,16 @@
 
   "skins.roundabout.ozon_baby.part8": "Part 8",
   "skins.roundabout.ozon_baby.night": "Night",
+  "skins.roundabout.ozon_baby.cyan_baby": "Cyan Baby",
+  "skins.roundabout.ozon_baby.aqua": "Aqua",
+  "skins.roundabout.ozon_baby.daylight": "Daylight",
+  "skins.roundabout.ozon_baby.tropical": "Tropical",
+  "skins.roundabout.ozon_baby.deep": "Deep",
+  "skins.roundabout.ozon_baby.cappuccino": "Cappuccino",
+  "skins.roundabout.ozon_baby.redte": "Redte",
+  "skins.roundabout.ozon_baby.ghost": "Ghost",
+  "skins.roundabout.ozon_baby.cherry": "Cherry",
+  "skins.roundabout.ozon_baby.blossomed": "Blossomed",
 
   "skins.roundabout.silver_chariot.part_3": "Part 3",
   "skins.roundabout.silver_chariot.part_3_grey": "Part 3 Grey",
@@ -5441,8 +5454,8 @@
   "config.roundabout.goldExperienceCooldownAnimal.desc": "The cooldown of Animal Creation.",
   "config.roundabout.goldExperienceCooldownHeal.name": "Heal Cooldown",
   "config.roundabout.goldExperienceCooldownHeal.desc": "The cooldown of Heal.",
-  "config.roundabout.goldExperienceCooldownLifeSensor.name": "Life Sensor Cooldown",
-  "config.roundabout.goldExperienceCooldownLifeSensor.desc": "The cooldown of Life Sensor.",
+  "config.roundabout.goldExperienceCooldownLifeSensorv2.name": "Life Sensor Cooldown",
+  "config.roundabout.goldExperienceCooldownLifeSensorv2.desc": "The cooldown of Life Sensor.",
   "config.roundabout.goldExperienceCooldownItemImbue.name": "Item Imbue Cooldown",
   "config.roundabout.goldExperienceCooldownItemImbue.desc": "The cooldown of Item Imbue.",
   "config.roundabout.goldExperienceCooldownLifePunch.name": "Life Punch Cooldown",

@@ -19,6 +19,7 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -58,11 +59,9 @@ public class PowersPearlJam extends NewDashPreset {
     private Player user = (Player)this.getSelf();
 
     private int palmReadTimeDuring = -1;
-    private int ticksSinceLastRead = -1;
 
     public Map<LivingEntity, List<MobEffectInstance>> palmReadEffects = new HashMap<>();
-    public List<LivingEntity> palmReadOrder = new ArrayList<>();
-    public Map<LivingEntity, Integer> tickOffsets = new HashMap<>();
+    public Map<LivingEntity, Integer> palmReadTime = new HashMap<>();
 
     public static final byte PALM_READ_SOUND = 123;
 
@@ -98,7 +97,7 @@ public class PowersPearlJam extends NewDashPreset {
     public void powerActivate(PowerContext context) {
         switch (context){
             case SKILL_1_NORMAL, SKILL_1_CROUCH -> {
-                doFoodEnergize();
+                doFoodEnergizeClient();
             }
             case SKILL_2_NORMAL, SKILL_2_CROUCH -> {
                 doPalmReadClient();
@@ -114,6 +113,17 @@ public class PowersPearlJam extends NewDashPreset {
         setSkillIcon(context, x, y, 1, StandIcons.PEARL_JAM_FOOD_ENERGIZE, PowerIndex.POWER_1);
         setSkillIcon(context, x, y, 2, StandIcons.PEARL_JAM_PALM_READ, PowerIndex.POWER_2);
         setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
+    }
+
+    @Override
+    public boolean isAttackIneptVisually(byte activeP, int slot) {
+        if (slot == 1){
+            return !canEnergize(user.getItemInHand(InteractionHand.MAIN_HAND));
+        }
+        if (slot == 2){
+            return MainUtil.getTargetEntity(this.getSelf(), 3) == null;
+        }
+        return super.isAttackIneptVisually(activeP, slot);
     }
 
     @Override
@@ -143,13 +153,8 @@ public class PowersPearlJam extends NewDashPreset {
 
     public void doPalmReadClient(){
         if(!this.onCooldown(PowerIndex.POWER_2)){
-            if(this.activePower == PowerIndex.POWER_2){
-                ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.NONE, true);
-                tryPowerPacket(PowerIndex.NONE);
-            } else {
-                ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.POWER_2, true);
-                tryPowerPacket(PowerIndex.POWER_2);
-            }
+            ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.POWER_2, true);
+            tryPowerPacket(PowerIndex.POWER_2);
         }
     }
 
@@ -159,17 +164,24 @@ public class PowersPearlJam extends NewDashPreset {
         playStandUserOnlySoundsIfNearby(PALM_READ_SOUND, 27, false,false);
         LivingEntity target = (LivingEntity) MainUtil.getTargetEntity(this.getSelf(), 3);
         if (target != null){
-            if (palmReadEffects.isEmpty()){
-                palmReadTimeDuring = 0;
-            } else if (palmReadOrder.contains(target)){
-                if (palmReadOrder.size() == 1) { palmReadTimeDuring = 0;}
-                palmReadOrder.remove(target);
+
+            palmReadTimeDuring = 0;
+            palmReadTime.put(target, 0);
+
+            //data structure: ;LE id;effect 1;effect 1 time;effect 1 amp...
+            if (!this.getSelf().level().isClientSide()){
+                int targetId = target.getId();
+                StringBuilder palmReadData = new StringBuilder();
+                palmReadData.append(";").append(targetId);
+                for (MobEffectInstance effect : target.getActiveEffects()){
+                    palmReadData.append(";").append(MobEffect.getId(effect.getEffect()));
+                    palmReadData.append(";").append(effect.getDuration());
+                    palmReadData.append(";").append(effect.getAmplifier());
+                }
+                S2CPacketUtil.sync_palm_read(user, palmReadData.toString());
             }
-            palmReadOrder.add(target);
-            palmReadEffects.put(target, Collections.unmodifiableList(target.getActiveEffects().stream().toList()));
-            this.getSelf().sendSystemMessage(Component.literal(String.valueOf(ticksSinceLastRead)));
-            tickOffsets.put(target, (tickOffsets.containsKey(target) && tickOffsets.size() == 1) ? -1 : ticksSinceLastRead);
-            ticksSinceLastRead = 0;
+
+            shouldRenderIconEntity(target);
             if(!this.getSelf().level().isClientSide && target instanceof Player){
                 Player p = (Player) target;
                 if (!(isVampire(target) || isZombie(target))){
@@ -187,12 +199,45 @@ public class PowersPearlJam extends NewDashPreset {
         return true;
     }
 
-    public void renderEffectIcons (LivingEntity LE, PoseStack matrixStack, MultiBufferSource bufferSource){
+    public void palmReadParser(String data){
+        try {
+            String[] split = data.split(";");
+            int entityId = Integer.parseInt(split[1]);
+            LivingEntity LE = (LivingEntity) user.level().getEntity(entityId);
+            List<MobEffectInstance> effects = new ArrayList<>();
+            for (int i = 2; i < split.length; i += 3){
+                int value = Integer.parseInt(split[i]);
+                MobEffectInstance effectInstance = new MobEffectInstance(
+                        Objects.requireNonNull(MobEffect.byId(value)),
+                        Integer.parseInt(split[i + 1]),
+                        Integer.parseInt(split[i + 2])
+                );
+                effects.add(effectInstance);
+            }
+            palmReadEffects.put(LE, effects);
+        } catch (Exception e) {
+            Roundabout.LOGGER.error("Failed to parse pearl jam palm read data '{}'", data, e);
+        }
+    }
+
+    @Override
+    public boolean shouldRenderIconEntity(LivingEntity LE) {
+        if (LE != null && LE.getId() != this.getSelf().getId()) {
+            if (this.getSelf() instanceof Player && this.getSelf().distanceToSqr(LE) <= 1024
+                    && palmReadEffects.containsKey(LE)){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public void renderIconEntity(LivingEntity LE, PoseStack matrixStack, MultiBufferSource bufferSource) {
         if (LE != null){
             Minecraft mc = Minecraft.getInstance();
-            if (LE != this.getSelf() && this.getSelf() instanceof Player && this.getSelf().distanceToSqr(LE) <= 1024 && palmReadEffects.containsKey(LE) && this.palmReadEffects.get(LE) != null && !this.palmReadEffects.get(LE).isEmpty()){
+            if (palmReadEffects.containsKey(LE) && this.palmReadEffects.get(LE) != null){
                 matrixStack.pushPose();
-                float height = LE.getNameTagOffsetY() + 0.275F;
+                float height = LE.getNameTagOffsetY();
                 matrixStack.translate(0, height, 0);
                 matrixStack.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
                 matrixStack.scale(-0.025F, -0.025F, 0.025F);
@@ -202,7 +247,6 @@ public class PowersPearlJam extends NewDashPreset {
                 RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
 
                 List<MobEffectInstance> effectList = palmReadEffects.get(LE);
-
                 if (effectList != null) {
                     for (int i = 0; i < effectList.size(); i++) {
 
@@ -258,41 +302,28 @@ public class PowersPearlJam extends NewDashPreset {
     }
 
     public void tickPalmRead(){
-        if (ticksSinceLastRead != -1){ ticksSinceLastRead++;}
-        if (ticksSinceLastRead >= ClientNetworking.getAppropriateConfig().pearlJamSettings.palmReadEffectDuration){
-            ticksSinceLastRead = -1;
-        }
-        if (palmReadEffects.isEmpty()){
-            palmReadTimeDuring = -1;
-        } else {
-            palmReadTimeDuring++;
-            LivingEntity target = palmReadOrder.get(0);
-            int ticks = tickOffsets.get(target) == -1 ? 0 : (ClientNetworking.getAppropriateConfig().pearlJamSettings.palmReadEffectDuration - tickOffsets.get(target));
-            if (palmReadTimeDuring + ticks >= ClientNetworking.getAppropriateConfig().pearlJamSettings.palmReadEffectDuration){
-                palmReadEffects.remove(palmReadOrder.get(0));
-                tickOffsets.remove(palmReadOrder.get(0));
-                palmReadOrder.remove(0);
-                palmReadTimeDuring = 0;
-            }
-        }
+        palmReadTime.entrySet().removeIf(e -> e.getValue() >= ClientNetworking.getAppropriateConfig().pearlJamSettings.palmReadEffectDuration);
+        palmReadEffects.keySet().removeIf(le -> !palmReadTime.containsKey(le));
+        palmReadTime.forEach((le, t) -> palmReadTime.merge(le, 1, Integer::sum));
+        palmReadTimeDuring = palmReadTime.isEmpty() ? -1 : palmReadTimeDuring + 1;
     }
 
-    public void doFoodEnergize(){
+    public void doFoodEnergizeClient(){
         if(!this.onCooldown(PowerIndex.POWER_1) && foodEntity == null){
-            if(this.activePower == PowerIndex.POWER_1){
-                ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.NONE, true);
-                tryPowerPacket(PowerIndex.NONE);
-            } else {
-                ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.POWER_1, true);
-                tryPowerPacket(PowerIndex.POWER_1);
-            }
+            ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.POWER_1, true);
+            tryPowerPacket(PowerIndex.POWER_1);
         }
     }
 
+    public boolean canEnergize(ItemStack stack){
+        if ((stack.isEdible() || stack.getItem().getName(stack).getString().equals("Water Bottle")) && !(stack.hasTag() && stack.getOrCreateTag().contains("pearljamfood"))){
+            return true;
+        } else {return false;}
+    }
 
     public boolean foodEnergize(){
         ItemStack itemStack = user.getItemInHand(InteractionHand.MAIN_HAND);
-        if ((itemStack.isEdible() || itemStack.getItem().getName(itemStack).getString().equals("Water Bottle")) && !(itemStack.hasTag() && itemStack.getOrCreateTag().contains("pearljamfood"))){
+        if (canEnergize(itemStack)){
             this.setActivePower(PowerIndex.POWER_1);
             this.setCooldown(PowerIndex.POWER_1, ClientNetworking.getAppropriateConfig().pearlJamSettings.foodEnergizeCooldown);
             foodEntity = user.drop(itemStack, false, true);
@@ -360,10 +391,10 @@ public class PowersPearlJam extends NewDashPreset {
 
     @Override
     public boolean setPowerOther(int move, int lastMove) {
-        if(move == PowerIndex.POWER_2){
-            return this.palmRead();
-        } else if (move == PowerIndex.POWER_1) {
+        if(move == PowerIndex.POWER_1){
             return this.foodEnergize();
+        } else if (move == PowerIndex.POWER_2) {
+            return this.palmRead();
         }
         return super.setPowerOther(move, lastMove);
     }
@@ -387,10 +418,22 @@ public class PowersPearlJam extends NewDashPreset {
     }
 
     @Override
+    public List<Byte> getPosList() {
+        List<Byte> $$1 = Lists.newArrayList();
+        $$1.add((byte) 0);
+        return $$1;
+    }
+
+    @Override
+    public Component getPosName(byte posID) {
+        return Component.translatable(  "idle.roundabout.passive");
+    }
+
+    @Override
     public boolean isWip() {return true;}
 
     @Override
-    public Component ifWipListDevStatus() {return Component.translatable(  "roundabout.dev_status.paused").withStyle(ChatFormatting.RED);}
+    public Component ifWipListDevStatus() {return Component.translatable(  "roundabout.dev_status.active").withStyle(ChatFormatting.RED);}
 
     @Override
     public Component ifWipListDev() {return Component.literal(  "Victor Bryan").withStyle(ChatFormatting.DARK_RED);}

@@ -1041,6 +1041,12 @@ public class ClientUtil {
                         ((StandUser)LE).rdbt$setHideDeath(true);
                     }
 
+                } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.SyncPalmRead.value)) {
+                    String data = (String) vargs[0];
+                    if (((StandUser) player).roundabout$getStandPowers() instanceof PowersPearlJam PPJ) {
+                        PPJ.palmReadParser(data);
+                        player.sendSystemMessage(Component.literal("Debug"));
+                    }
                 } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.SyncAllies.value)) {;
                     String data = (String) vargs[0];
                     if(((StandUser) player).roundabout$getStandPowers() instanceof PowersGreenDay PGD){

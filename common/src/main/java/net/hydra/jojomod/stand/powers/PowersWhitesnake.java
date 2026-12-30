@@ -187,7 +187,7 @@ public class PowersWhitesnake extends BlockGrabPreset {
 
     @Override
     public Component ifWipListDev() {
-        return Component.literal("Olive").withStyle(ChatFormatting.BLUE);
+        return Component.literal("Olive & DOGael").withStyle(ChatFormatting.BLUE);
     }
 
     @Override
