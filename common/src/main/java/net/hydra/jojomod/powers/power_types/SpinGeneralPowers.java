@@ -2420,11 +2420,12 @@ public class SpinGeneralPowers extends GeneralPowers {
     @Override
     public List<AbilityIconInstance> drawGUIIcons(GuiGraphics context, float delta, int mouseX, int mouseY, int leftPos,
                                                   int topPos, byte level, boolean bypass) {
+        context.blit(StandIcons.SPIN_MARGINS,leftPos+6,topPos+80,0,0,164,60,164,60);
         List<AbilityIconInstance> $$1 = Lists.newArrayList();
         boolean canContinue = true;
         for (int i = 0; canContinue; i++) {
-            int leftOffset = 20 + (19 * (i / 3));
-            int topOffset = 80 + (19 * (i % 3));
+            int leftOffset = 9 + (19 * (i / 3));
+            int topOffset = 82 + (19 * (i % 3));
             switch (i) {
                 case 0 -> $$1.add(drawSingleGUIIconSpin(context, 18, leftPos + leftOffset, topPos + topOffset, 1,
                         SpinData.PATH_TECHNICIAN,"ability.roundabout.spin_drill_throw", "instruction.roundabout.press_skill",

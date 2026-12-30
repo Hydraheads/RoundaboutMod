@@ -2257,6 +2257,8 @@
   "instruction.roundabout.press_skill_crouch_block": "Press Skill %1$s While Crouching, and Holding Interact",
   "instruction.roundabout.press_attack_silver_chariot_self_throw": "Press Attack During the Self Carry ability",
 
+  "ability.roundabout.up_next": "Up Next: ",
+
 
   "ability.roundabout.ice_guard": "Guard",
   "ability.roundabout.ice_guard.desc": "Block in front of you, just like a shield. When the purple shield meter takes enough damage, your guard drops. If freezing is unlocked in the vampire fate, also can make opponents colder.",
@@ -2795,7 +2797,7 @@
   "ability.roundabout.tusk_brush.desc": "Use your drill nails to brush away at blocks.",
   "ability.roundabout.tusk_ball_bridge": "Ball Bridge",
   "ability.roundabout.tusk_ball_bridge.desc": "Shoot an iron ingot and throw it forwards, unraveling it into a bridge or ladder-like rope. Hitting an entity tangles them.",
-  "ability.roundabout.tusk_focus": "Focus Mode",
+  "ability.roundabout.tusk_focus": "Wormhole Travel",
   "ability.roundabout.tusk_focus.desc": "Enter a hole, allowing you to shoot, move, and place blocks through it. Holding sneak lets you enter into your last fired hole",
   "ability.roundabout.tusk_flatten": "Flatten",
   "ability.roundabout.tusk_flatten.desc": "Plunge into a hole, evading aggression and attacks.",
@@ -3978,6 +3980,16 @@
 
   "skins.roundabout.ozon_baby.part8": "Part 8",
   "skins.roundabout.ozon_baby.night": "Night",
+  "skins.roundabout.ozon_baby.cyan_baby": "Cyan Baby",
+  "skins.roundabout.ozon_baby.aqua": "Aqua",
+  "skins.roundabout.ozon_baby.daylight": "Daylight",
+  "skins.roundabout.ozon_baby.tropical": "Tropical",
+  "skins.roundabout.ozon_baby.deep": "Deep",
+  "skins.roundabout.ozon_baby.cappuccino": "Cappuccino",
+  "skins.roundabout.ozon_baby.redte": "Redte",
+  "skins.roundabout.ozon_baby.ghost": "Ghost",
+  "skins.roundabout.ozon_baby.cherry": "Cherry",
+  "skins.roundabout.ozon_baby.blossomed": "Blossomed",
 
   "skins.roundabout.silver_chariot.part_3": "Part 3",
   "skins.roundabout.silver_chariot.part_3_grey": "Part 3 Grey",
@@ -5680,6 +5692,8 @@
   "config.roundabout.abilityKeybindIconHudY.name": "Ability Icon Hud keybind Y",
   "config.roundabout.abilityKeybindIconHudY.desc": "The Y position of the keybinds of the ability icons that slide in when your stand/powers are active.",
 
+  "config.roundabout.previewFutureMoveUnlocks.name": "Preview Future Abilities",
+  "config.roundabout.previewFutureMoveUnlocks.desc": "When enabled, the next ability you will unlock will be shown before you unlock it. Disable it if you like suprises.",
 
   "config.roundabout.itemBubbleShotCooldown.name": "Item Bubble Cooldown",
   "config.roundabout.itemBubbleShotCooldown.desc": "The time between creating explosive item bubbles in shooting mode.",
@@ -6571,6 +6585,9 @@
   "config.roundabout.mandomRewindShowsVisualEffectsToNonMandomUsers.desc": "Whether or not the visual effect of rewinding time appears on other players' screens. The ability is meant to be subtle and confusing canonically, but in the mod we didn't want people to mistake being rewound for lag or rubberbanding.",
   "config.roundabout.mandomRewindAttemptsToSkipInterpolation.name": "Rewind Blipping",
   "config.roundabout.mandomRewindAttemptsToSkipInterpolation.desc": "Turn this off if you have a mod that makes mobs invisible after using mandom. Whether or not time rewind attempts to skip interpolation, so mobs instantly blip into their new locations instead of visually sliding really fast like endermen teleports.",
+  "config.roundabout.tuskPressingSneakSwapsModes.name": "Tusk Mode Change Sneak",
+  "config.roundabout.tuskPressingSneakSwapsModes.desc": "When enabled, sneaking will temporarily swap Tusk's attack mode (melee/ranged).",
+
 
   "config.roundabout.trackingmessage.name": "Tracking Message",
   "config.roundabout.trackingmessage.desc": "Whether to notify you when tracking meteors.",

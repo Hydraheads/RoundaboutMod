@@ -1198,15 +1198,32 @@ public class AbilityScapeBasis {
     // BASICALLY YOU CAN IGNORE EVERYTHING HERE
     // -----------------------------------------------------------------------------------------
 
-    public AbilityIconInstance drawSingleGUIIcon(GuiGraphics context, int size, int startingLeft, int startingTop, int levelToUnlock,
+    public AbilityIconInstance drawSingleGUIIcon(GuiGraphics context, int size, int startingLeft, int startingTop,
+            int levelToUnlock, String nameSTR, String instructionSTR, ResourceLocation draw, int extra, byte level,
+            boolean bypass) {
+        return drawSingleGUIIcon(context, size, startingLeft, startingTop, levelToUnlock, levelToUnlock - 1, nameSTR, instructionSTR, draw,
+                extra, level, bypass);
+    }
+
+    public AbilityIconInstance drawSingleGUIIcon(GuiGraphics context, int size, int startingLeft, int startingTop, int levelToUnlock, int levelForPreview,
                                                  String nameSTR, String instructionStr, ResourceLocation draw, int extra, byte level, boolean bypass){
         Component name;
-        if (level < levelToUnlock && !bypass) {
+        if (level < levelToUnlock && level >= levelForPreview && !bypass && ConfigManager.getClientConfig().previewFutureMoveUnlocks) {
+            context.blit(StandIcons.SQUARE_PINK, startingLeft, startingTop, 0, 0,size, size, size, size);
+            context.setColor(0.6f, 0.6f, 0.6f, 0.8f);
+            context.blit(draw, startingLeft+2, startingTop+2, 0, 0,size-4, size-4, size-4, size-4);
+            context.setColor(1f, 1f, 1f, 1f);
+            name = Component.translatable("ability.roundabout.up_next").withStyle(ChatFormatting.DARK_PURPLE).append(
+                    Component.translatable(nameSTR).withStyle(ChatFormatting.LIGHT_PURPLE)).withStyle(
+                    ChatFormatting.BOLD);
+        }
+        else if (level < levelToUnlock && !bypass) {
             context.blit(StandIcons.LOCKED_SQUARE_ICON, startingLeft, startingTop, 0, 0,size, size, size, size);
             context.blit(StandIcons.LOCKED, startingLeft+2, startingTop+2, 0, 0,size-4, size-4, size-4, size-4);
             name = Component.translatable("ability.roundabout.locked").withStyle(ChatFormatting.BOLD).
                     withStyle(ChatFormatting.DARK_GRAY);
-        } else {
+        }
+        else {
             context.blit(StandIcons.SQUARE_ICON, startingLeft, startingTop, 0, 0,size, size, size, size);
             context.blit(draw, startingLeft+2, startingTop+2, 0, 0,size-4, size-4, size-4, size-4);
             name = Component.translatable(nameSTR).withStyle(ChatFormatting.BOLD).
@@ -1222,7 +1239,6 @@ public class AbilityScapeBasis {
             } else {
                 instruction = Component.translatable(instructionStr, "" + extra).withStyle(ChatFormatting.ITALIC).
                         withStyle(ChatFormatting.BLUE);
-
             }
         }
         Component description;

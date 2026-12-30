@@ -11,21 +11,15 @@ import net.minecraft.world.phys.EntityHitResult;
 
 
 import java.util.UUID;
-
+/*Extend this class to create Sneak + x and Normal z*/
 public class SexPistolsProjectileEntity extends AbstractHurtingProjectile {
     public LivingEntity standUser;
     public UUID standUserUUID;
 
-    public SexPistolsProjectileEntity(EntityType<? extends SexPistolsProjectileEntity> $$0, Level $$1) {
-        super($$0, $$1);
+
+    public SexPistolsProjectileEntity(EntityType<? extends SexPistolsProjectileEntity> $$0, Level $$4) {
+        super($$0, $$4);
     }
-
-    protected SexPistolsProjectileEntity(EntityType<? extends SexPistolsProjectileEntity> $$0, double $$1, double $$2, double $$3, Level $$4) {
-        this($$0, $$4);
-        this.setPos($$1, $$2, $$3);
-    }
-
-
 
 
     @Override
