@@ -77,6 +77,8 @@ public class ClientConfig implements Cloneable {
     public Boolean mandomRewindShowsVisualEffectsToNonMandomUsers;
     @BooleanOption(group = "inherit", value = true)
     public Boolean mandomRewindAttemptsToSkipInterpolation;
+    @BooleanOption(group = "inherit", value = false)
+    public Boolean tuskPressingSneakSwapsModes;
     @BooleanOption(group = "inherit", value = true)
     public Boolean cMoonAutoTargetSound;
     @BooleanOption(group = "inherit", value = false)

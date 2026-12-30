@@ -2794,7 +2794,7 @@
   "ability.roundabout.tusk_brush.desc": "Use your drill nails to brush away at blocks.",
   "ability.roundabout.tusk_ball_bridge": "Ball Bridge",
   "ability.roundabout.tusk_ball_bridge.desc": "Shoot an iron ingot and throw it forwards, unraveling it into a bridge or ladder-like rope. Hitting an entity tangles them.",
-  "ability.roundabout.tusk_focus": "Focus Mode",
+  "ability.roundabout.tusk_focus": "Wormhole Travel",
   "ability.roundabout.tusk_focus.desc": "Enter a hole, allowing you to shoot, move, and place blocks through it. Holding sneak lets you enter into your last fired hole",
   "ability.roundabout.tusk_flatten": "Flatten",
   "ability.roundabout.tusk_flatten.desc": "Plunge into a hole, evading aggression and attacks.",
@@ -6569,6 +6569,9 @@
   "config.roundabout.mandomRewindShowsVisualEffectsToNonMandomUsers.desc": "Whether or not the visual effect of rewinding time appears on other players' screens. The ability is meant to be subtle and confusing canonically, but in the mod we didn't want people to mistake being rewound for lag or rubberbanding.",
   "config.roundabout.mandomRewindAttemptsToSkipInterpolation.name": "Rewind Blipping",
   "config.roundabout.mandomRewindAttemptsToSkipInterpolation.desc": "Turn this off if you have a mod that makes mobs invisible after using mandom. Whether or not time rewind attempts to skip interpolation, so mobs instantly blip into their new locations instead of visually sliding really fast like endermen teleports.",
+  "config.roundabout.tuskPressingSneakSwapsModes.name": "Tusk Mode Change Sneak",
+  "config.roundabout.tuskPressingSneakSwapsModes.desc": "When enabled, sneaking will temporarily swap Tusk's attack mode (melee/ranged).",
+
 
   "config.roundabout.trackingmessage.name": "Tracking Message",
   "config.roundabout.trackingmessage.desc": "Whether to notify you when tracking meteors.",

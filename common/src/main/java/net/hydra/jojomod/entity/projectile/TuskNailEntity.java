@@ -328,6 +328,9 @@ public class TuskNailEntity extends AbstractArrow {
 
                             if (this.getAct() == 2 || this.getAct() == 3) {
                                 TuskHoleEntity.bleedTarget(ent);
+                                if (ent instanceof LivingEntity LIVE) {
+                                    LIVE.addEffect(new MobEffectInstance(ModEffects.UNBALANCED, 140));
+                                }
                             } else if (this.getAct() == 4 && getExtra() != WALL_BREAKER) {
                                 MainUtil.takeUnresistableKnockbackWithY(ent,0.05F,0,-1,0);
                                 if (ent instanceof Mob && !MainUtil.isBossMob(ent) && !MainUtil.getReducedDamage(ent)) {
@@ -337,9 +340,6 @@ public class TuskNailEntity extends AbstractArrow {
                             }
 
                             if (ent instanceof LivingEntity LIVE) {
-                                if (this.getAct() == 2) {
-                                    LIVE.addEffect(new MobEffectInstance(ModEffects.UNBALANCED, 140));
-                                }
                                 LE.setLastHurtMob(LIVE);
                                 if (Math.random() > 0.5F) {
                                     PT.addEXP(this.getAct() == 1 ? 1 : 2);
