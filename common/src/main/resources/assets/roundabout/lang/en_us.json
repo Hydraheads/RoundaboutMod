@@ -2258,6 +2258,8 @@
   "instruction.roundabout.press_attack_silver_chariot_self_throw": "Press Attack During the Self Carry ability",
 
   "ability.roundabout.up_next": "Up Next: ",
+  "ability.roundabout.locked_preview": "Locked: ",
+
 
 
   "ability.roundabout.ice_guard": "Guard",
@@ -5692,8 +5694,10 @@
   "config.roundabout.abilityKeybindIconHudY.name": "Ability Icon Hud keybind Y",
   "config.roundabout.abilityKeybindIconHudY.desc": "The Y position of the keybinds of the ability icons that slide in when your stand/powers are active.",
 
-  "config.roundabout.previewFutureMoveUnlocks.name": "Preview Future Abilities",
-  "config.roundabout.previewFutureMoveUnlocks.desc": "When enabled, the next ability you will unlock will be shown before you unlock it. Disable it if you like suprises.",
+  "config.roundabout.previewAllFutureMoveUnlocks.name": "Preview All Future Unlockable Abilities",
+  "config.roundabout.previewAllFutureMoveUnlocks.desc": "When enabled, all future unlockable abilities will be shown before unlocking instead of just your next unlocked ability. Good for people who don't like suprises.",
+  "config.roundabout.previewNextMoveUnlock.name": "Preview Next Unlockable Abilities",
+  "config.roundabout.previewNextMoveUnlock.desc": "When enabled, the next ability you will unlock will be shown before you unlock it. Disable it if you like suprises.",
 
   "config.roundabout.itemBubbleShotCooldown.name": "Item Bubble Cooldown",
   "config.roundabout.itemBubbleShotCooldown.desc": "The time between creating explosive item bubbles in shooting mode.",

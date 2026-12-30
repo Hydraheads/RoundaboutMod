@@ -50,7 +50,9 @@ public class ClientConfig implements Cloneable {
     @BooleanOption(group = "inherit", value = false)
     public Boolean useOldKeybindIndicatorv2;
     @BooleanOption(group = "inherit", value = true)
-    public Boolean previewFutureMoveUnlocks;
+    public Boolean previewNextMoveUnlock;
+    @BooleanOption(group = "inherit", value = false)
+    public Boolean previewAllFutureMoveUnlocks;
     @IntOption(group = "inherit", value = 50, min = 0, max = 72000)
     public Integer maxMirrorRendersAtOnceSetToZeroToDisable;
     @BooleanOption(group = "inherit", value = false)
