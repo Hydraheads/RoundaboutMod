@@ -1,17 +1,13 @@
 package net.hydra.jojomod.stand.powers;
 
-import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.hud.SexBulletsHudManager;
 import net.hydra.jojomod.entity.corpses.FallenMob;
 import net.hydra.jojomod.entity.projectile.RoadRollerEntity;
-import net.hydra.jojomod.entity.projectile.SexPistolsProjectileEntity;
-import net.hydra.jojomod.entity.projectile.SoftAndWetPlunderBubbleEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
-import net.hydra.jojomod.event.index.OffsetIndex;
-import net.hydra.jojomod.event.index.PlunderTypes;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.powers.CooldownInstance;
+import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
@@ -23,7 +19,8 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -40,12 +37,14 @@ import java.util.HashSet;
 public class PowersSexPistols extends NewDashPreset {
     static final byte
             CLIENT_SYNC_REMOVE_TARGET = 100,
-            CLIENT_SYNC_ADD_TARGET = 101;
+            CLIENT_SYNC_ADD_TARGET = 101,
+            CLIENT_SYNC_PROJECTIlE_BLOCKING = 102;
     private long targetingFinishedTick = Long.MIN_VALUE;
 
     public LivingEntity sexPistolsTarget = null;
     public boolean isTargeting = false;
     public boolean justFinishedTargeting = false;
+    public boolean isProjectileBlocking = false;
 
     @Override
     public boolean isSecondaryStand() {return true;}
@@ -156,6 +155,9 @@ public class PowersSexPistols extends NewDashPreset {
             case SKILL_3_NORMAL-> {
                 dash();
             }
+            case SKILL_3_CROUCH -> {
+                toggleDamageReduction();
+            }
         }
     }
     public void toggleTargetSelectClient(){
@@ -185,6 +187,9 @@ public class PowersSexPistols extends NewDashPreset {
             if (target instanceof LivingEntity LE) {
                 sexPistolsTarget = LE;
             }
+        }
+        if (move == CLIENT_SYNC_PROJECTIlE_BLOCKING){
+            isProjectileBlocking = chargeTime != 0;
         }
 
         return super.tryIntPower(move,forced,chargeTime);
@@ -398,6 +403,13 @@ public class PowersSexPistols extends NewDashPreset {
         }
 
     }
+    private Player user = (Player)this.getSelf();
+    public void toggleDamageReduction(){
+        isProjectileBlocking = !isProjectileBlocking;
+        tryIntPowerPacket(CLIENT_SYNC_ADD_TARGET, isProjectileBlocking ? 1 : 0);
+        user.displayClientMessage(Component.translatable("debug").withStyle(ChatFormatting.YELLOW), true);
+    }
+
 
     /** "TAMAGOCHI" CODE DOWN BELLOW! please let only "tamagochi" code below here **/
 

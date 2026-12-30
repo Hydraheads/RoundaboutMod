@@ -14,6 +14,8 @@ import net.hydra.jojomod.item.MaxStandDiscItem;
 import net.hydra.jojomod.item.StandDiscItem;
 import net.hydra.jojomod.powers.power_types.PunchingGeneralPowers;
 import net.hydra.jojomod.sound.ModSounds;
+import net.hydra.jojomod.stand.powers.Powers20thCenturyBoy;
+import net.hydra.jojomod.stand.powers.PowersSexPistols;
 import net.hydra.jojomod.stand.powers.presets.NewPunchingStand;
 import net.hydra.jojomod.util.C2SPacketUtil;
 import net.hydra.jojomod.util.MainUtil;
@@ -38,6 +40,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -130,6 +133,16 @@ public class StandPowers extends AbilityScapeBasis {
     /**Override this if you need ultra specific timing on tickpower after other entity functions are called,
      * this works the best for subtle movement tricks*/
     public void tickPowerEnd(){
+    }
+
+  /// put your damage reduction code here
+    public static float getDamageResist(LivingEntity entity,DamageSource source, float amount){
+        if (entity instanceof StandUser user && user.roundabout$getStandPowers() instanceof PowersSexPistols Sexp && Sexp.isProjectileBlocking){
+            if (source.getDirectEntity() instanceof Projectile){
+                return 0.5F;
+            }
+        }
+        return 0F;
     }
 
     public boolean canWalkThroughDaze(){
