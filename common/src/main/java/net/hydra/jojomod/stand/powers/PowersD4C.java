@@ -971,6 +971,7 @@ public class PowersD4C extends NewPunchingStand {
                         scanBox2,
                         entity ->
                                 entity.isAlive()
+                                        && (entity instanceof Mob || entity instanceof Player)
                                         && entity != self
                                         && PowerTypes.getPlaneOfExisting(entity) == worldId
                                         && !PowerTypes.isNativeToOurWorld(entity)
