@@ -2258,6 +2258,8 @@
   "instruction.roundabout.press_attack_silver_chariot_self_throw": "Press Attack During the Self Carry ability",
 
   "ability.roundabout.up_next": "Up Next: ",
+  "ability.roundabout.locked_preview": "Locked: ",
+
 
 
   "ability.roundabout.ice_guard": "Guard",
@@ -5131,10 +5133,10 @@
   "config.roundabout.miningSpeedMultiplierSilverChariot.desc": "Adjust how fast the stand can mine.",
   "config.roundabout.getMiningTierSilverChariot.name": "Mining Tier",
   "config.roundabout.getMiningTierSilverChariot.desc": "Tier 0 is the default, it does not replace tools for harvesting blocks. Tier 1 is wood tier, tier 2 is stone tier, tier 3 is iron tier, and tier 4 is diamond tier.",
-  "config.roundabout.silverChariotCooldownVaultRebound.name": "Vaulting Cooldown",
-  "config.roundabout.silverChariotCooldownVaultRebound.desc": "The cooldown for ledge grabbing/vaulting.",
   "config.roundabout.silverChariotMinimumCooldownCrouchAttack.name": "Minimum Cooldown Crouch Attack",
   "config.roundabout.silverChariotMinimumCooldownCrouchAttack.desc": "Minimum cooldown of the item swipe attack.",
+  "config.roundabout.silverChariotCooldownVaultRebound.name": "Vaulting Cooldown",
+  "config.roundabout.silverChariotCooldownVaultRebound.desc": "The cooldown for ledge grabbing/vaulting.",
 
   "config.roundabout.silverChariotRemoteControlRange.name": "Silver Chariot Max Range",
   "config.roundabout.silverChariotRemoteControlRange.desc": "How far you and Silver Chariot can distance until it stops.",
@@ -5187,6 +5189,8 @@
   "config.roundabout.rapierShotDamageMultiplierPlayersSC.desc": "How much damage the Rapier Shot ability deals to players, and potentially stand user mobs. The base of 100 means x1.0, so at 0.5 the damage is halved and at 300 the damage is tripled for instance.",
   "config.roundabout.rapierShotDamageMultiplierMobsSC.name": "Rapier Shot Mobs Damage Multiplier",
   "config.roundabout.rapierShotDamageMultiplierMobsSC.desc": "How much damage the Rapier Shot ability deals to every other mob, same math as above.",
+  "config.roundabout.rapierShotPlatformLifeSpan.name": "Rapier Platform Life span",
+  "config.roundabout.rapierShotPlatformLifeSpan.desc": "The max amount of time that the rapier platform will be active.",
 
   "config.roundabout.cooldownRapierShotPlatformSC.name": "Sword Projectile Platform Cooldown",
   "config.roundabout.cooldownRapierShotPlatformSC.desc": "The cooldown of the Sword Projectile Platform.",
@@ -5198,8 +5202,8 @@
 
   "config.roundabout.cooldownArmourShedSC.name": "Armor Shed Cooldown",
   "config.roundabout.cooldownArmourShedSC.desc": "The cooldown of Armor Shed.",
-  "config.roundabout.armourShedStandSealTimeSC.name": "Armor Resummon Seal Time",
-  "config.roundabout.armourShedStandSealTimeSC.desc": "How long Silver Chariot is sealed after desummoning your stand while the stand's armor is off.",
+  "config.roundabout.silverChariotArmourShedStandSealTime.name": "Armor Resummon Stand Seal",
+  "config.roundabout.silverChariotArmourShedStandSealTime.desc": "How long Silver Chariot is sealed after desummoning the stand while it's armor is off.",
 
   "config.roundabout.cooldownSelfGrabSC.name": "Self Grab Cooldown",
   "config.roundabout.cooldownSelfGrabSC.desc": "The cooldown of Self Grab.",
@@ -5692,8 +5696,10 @@
   "config.roundabout.abilityKeybindIconHudY.name": "Ability Icon Hud keybind Y",
   "config.roundabout.abilityKeybindIconHudY.desc": "The Y position of the keybinds of the ability icons that slide in when your stand/powers are active.",
 
-  "config.roundabout.previewFutureMoveUnlocks.name": "Preview Future Abilities",
-  "config.roundabout.previewFutureMoveUnlocks.desc": "When enabled, the next ability you will unlock will be shown before you unlock it. Disable it if you like suprises.",
+  "config.roundabout.previewAllFutureMoveUnlocks.name": "Preview All Future Unlockable Abilities",
+  "config.roundabout.previewAllFutureMoveUnlocks.desc": "When enabled, all future unlockable abilities will be shown before unlocking instead of just your next unlocked ability. Good for people who don't like suprises.",
+  "config.roundabout.previewNextMoveUnlock.name": "Preview Next Unlockable Abilities",
+  "config.roundabout.previewNextMoveUnlock.desc": "When enabled, the next ability you will unlock will be shown before you unlock it. Disable it if you like suprises.",
 
   "config.roundabout.itemBubbleShotCooldown.name": "Item Bubble Cooldown",
   "config.roundabout.itemBubbleShotCooldown.desc": "The time between creating explosive item bubbles in shooting mode.",

@@ -174,14 +174,16 @@ public abstract class ZPlayerRender<T extends LivingEntity, M extends EntityMode
             ClientUtil.pushPoseAndCooperate(poseStack,8);
 
             model.rightArm.translateAndRotate(poseStack);
-            if (((IPlayerModel) this.model).roundabout$getSlim()) {
-                ModStrayModels.OasisSlimRightArm.render(
-                        player, delta, poseStack, bufferSource, packedLight,
-                        r, g, b, oasisAmt, path);
-            } else {
-                ModStrayModels.OasisRightArm.render(
-                        player, delta, poseStack, bufferSource, packedLight,
-                        r, g, b, oasisAmt, path);
+            if (!(((StandUser) player).roundabout$getStandPowers() instanceof PowersOasis OS && OS.getPlayerPos2() == PlayerPosIndex.OASIS_KICK)) {
+                if (((IPlayerModel) this.model).roundabout$getSlim()) {
+                    ModStrayModels.OasisSlimRightArm.render(
+                            player, delta, poseStack, bufferSource, packedLight,
+                            r, g, b, oasisAmt, path);
+                } else {
+                    ModStrayModels.OasisRightArm.render(
+                            player, delta, poseStack, bufferSource, packedLight,
+                            r, g, b, oasisAmt, path);
+                }
             }
             ClientUtil.popPoseAndCooperate(poseStack,8);
 
@@ -275,15 +277,17 @@ public abstract class ZPlayerRender<T extends LivingEntity, M extends EntityMode
             String path = PowersOasis.getSkinString(skin);
 
             ClientUtil.pushPoseAndCooperate(poseStack,8);
-            model.leftArm.translateAndRotate(poseStack);
-            if (((IPlayerModel) this.model).roundabout$getSlim()) {
-                ModStrayModels.OasisSlimLeftArm.render(
-                        player, delta, poseStack, bufferSource, packedLight,
-                        r, g, b, oasisAmt, path);
-            } else {
-                ModStrayModels.OasisLeftArm.render(
-                        player, delta, poseStack, bufferSource, packedLight,
-                        r, g, b, oasisAmt, path);
+            if (!(((StandUser) player).roundabout$getStandPowers() instanceof PowersOasis OS && OS.getPlayerPos2() == PlayerPosIndex.OASIS_KICK)) {
+                model.leftArm.translateAndRotate(poseStack);
+                if (((IPlayerModel) this.model).roundabout$getSlim()) {
+                    ModStrayModels.OasisSlimLeftArm.render(
+                            player, delta, poseStack, bufferSource, packedLight,
+                            r, g, b, oasisAmt, path);
+                } else {
+                    ModStrayModels.OasisLeftArm.render(
+                            player, delta, poseStack, bufferSource, packedLight,
+                            r, g, b, oasisAmt, path);
+                }
             }
             ClientUtil.popPoseAndCooperate(poseStack,8);
 

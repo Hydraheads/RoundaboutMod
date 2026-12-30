@@ -30,6 +30,7 @@ import net.hydra.jojomod.dynamic_dimensions.api.*;
 import net.hydra.jojomod.dynamic_dimensions.impl.Constants;
 import net.hydra.jojomod.dynamic_dimensions.impl.PrimaryLevelDataAccessor;
 import net.hydra.jojomod.dynamic_dimensions.impl.RegistryUtil;
+import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.core.Holder;
 import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.core.Registry;
@@ -171,9 +172,9 @@ public abstract class MinecraftServerMixin implements net.hydra.jojomod.dynamic_
         RegistryUtil.unregister(this.registries().compositeAccess().registryOrThrow(Registries.DIMENSION_TYPE), key.location());
         this.dynamicDimensions.remove(key);
 
-        FriendlyByteBuf packetByteBuf = new FriendlyByteBuf(Unpooled.buffer());
-        packetByteBuf.writeResourceLocation(key.location());
-        this.getPlayerList().broadcastAll(new ClientboundCustomPayloadPacket(Constants.DELETE_WORLD_PACKET, packetByteBuf));
+        for (ServerPlayer player : this.getPlayerList().getPlayers()) {
+            S2CPacketUtil.deleteDynamicWorld(player,key.location());
+        }
     }
 
     @Unique
@@ -336,8 +337,9 @@ public abstract class MinecraftServerMixin implements net.hydra.jojomod.dynamic_
         buf.writeResourceLocation(id);
         buf.writeInt(typeRegistry.getId(type));
         buf.writeNbt(serializedType);
+
         for (ServerPlayer player : this.getPlayerList().getPlayers()) {
-            //PacketSender.s2c(player).send(Constants.CREATE_WORLD_PACKET, new FriendlyByteBuf(buf.copy()));
+            S2CPacketUtil.createDynamicWorld(player,key.location(),typeRegistry.getId(type),serializedType);
         }
         this.reloadTags();
     }

@@ -1208,12 +1208,16 @@ public class AbilityScapeBasis {
     public AbilityIconInstance drawSingleGUIIcon(GuiGraphics context, int size, int startingLeft, int startingTop, int levelToUnlock, int levelForPreview,
                                                  String nameSTR, String instructionStr, ResourceLocation draw, int extra, byte level, boolean bypass){
         Component name;
-        if (level < levelToUnlock && level >= levelForPreview && !bypass && ConfigManager.getClientConfig().previewFutureMoveUnlocks) {
-            context.blit(StandIcons.SQUARE_PINK, startingLeft, startingTop, 0, 0,size, size, size, size);
+        if (level < levelToUnlock && (level >= levelForPreview
+                || ConfigManager.getClientConfig().previewAllFutureMoveUnlocks) && !bypass
+                && ConfigManager.getClientConfig().previewNextMoveUnlock) {
+            context.blit(level >= levelForPreview ? StandIcons.SQUARE_PINK : StandIcons.LOCKED_SQUARE_ICON, startingLeft, startingTop, 0, 0, size, size, size, size);
             context.setColor(0.6f, 0.6f, 0.6f, 0.8f);
             context.blit(draw, startingLeft+2, startingTop+2, 0, 0,size-4, size-4, size-4, size-4);
             context.setColor(1f, 1f, 1f, 1f);
-            name = Component.translatable("ability.roundabout.up_next").withStyle(ChatFormatting.DARK_PURPLE).append(
+            name = Component.translatable(level >= levelForPreview ? "ability.roundabout.up_next" :
+                    "ability.roundabout.locked_preview").withStyle(
+                    level >= levelForPreview ? ChatFormatting.DARK_PURPLE : ChatFormatting.RED).append(
                     Component.translatable(nameSTR).withStyle(ChatFormatting.LIGHT_PURPLE)).withStyle(
                     ChatFormatting.BOLD);
         }

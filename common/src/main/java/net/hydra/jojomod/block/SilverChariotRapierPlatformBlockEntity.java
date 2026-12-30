@@ -1,5 +1,6 @@
 package net.hydra.jojomod.block;
 
+import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.stand.powers.PowersSilverChariot;
 import net.minecraft.core.BlockPos;
@@ -22,6 +23,10 @@ public class SilverChariotRapierPlatformBlockEntity extends BlockEntity {
 
     public SilverChariotRapierPlatformBlockEntity(BlockPos $$1, BlockState $$2) {
         super(ModBlocks.SC_RAPIER_PLATFORM_BLOCK_ENTITY, $$1, $$2);
+    }
+
+    public static float maxLifespan() {
+        return ClientNetworking.getAppropriateConfig().silverChariotSettings.rapierShotPlatformLifeSpan;
     }
 
     @Override
@@ -84,7 +89,7 @@ public class SilverChariotRapierPlatformBlockEntity extends BlockEntity {
                             || !owner.isAlive()
                             || owner.isRemoved()
                             || !(((StandUser) owner).roundabout$getStandPowers() instanceof PowersSilverChariot)
-                            || rapier.ageInTicks > 300
+                            || rapier.ageInTicks > maxLifespan()
                     ) {
                         level.removeBlock(blockPos, false);
                     }
