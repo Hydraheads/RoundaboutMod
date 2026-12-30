@@ -2453,8 +2453,8 @@ public class PowersTusk extends NewDashPreset {
     @Override
     public float zoomMod() {
         if (isClient()) {
-            if (isCharging() && Minecraft.getInstance().options.keyShift.isDown()) {
-                return 0.7F;
+            if (isCharging() && isHoldingSneak()) {
+                return ClientUtil.negateFovScale(0.6F);
             }
         }
         return super.zoomMod();

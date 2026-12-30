@@ -3452,4 +3452,10 @@ public class ClientUtil {
             ));
         }
     }
+
+    /// To be used with AbilityScapeBasis.zoomMod(). It allows the zoom mod to ignore the accessibility setting
+    public static float negateFovScale(float value) {
+        double scale = Minecraft.getInstance().options.fovEffectScale().get();
+        return (value-1)/(float)scale+1;
+    }
 }
