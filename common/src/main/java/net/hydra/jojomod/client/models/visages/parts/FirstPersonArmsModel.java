@@ -404,7 +404,7 @@ public class FirstPersonArmsModel<T extends Entity> extends PsuedoHierarchicalMo
                 }
 
                 // spin golden ratio on hand renderer
-                if (player.getUseItem().getItem() instanceof SteelBallItem && GoldenRatioClient.shouldRenderHand()) {
+                if (GoldenRatioClient.shouldRenderHand(player)) {
                     boolean slim = rightSleeve != null && ((IPlayerModel) plm).roundabout$getSlim();
                     if (renderRight) {
                         poseStack.pushPose();
