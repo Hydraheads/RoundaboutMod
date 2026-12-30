@@ -115,6 +115,7 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.D4C_OLD.get(), D4COldRenderer::new);
         event.registerEntityRenderer(ForgeEntities.D4C_OLDER.get(), D4COlderRenderer::new);
         event.registerEntityRenderer(ForgeEntities.D4C_ULTIMATE.get(), D4CUltimateRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.D4C_DG13.get(), D4CDG13Renderer::new);
         event.registerEntityRenderer(ForgeEntities.KING_CRIMSON_REAPER.get(), KingCrimsonReaperRenderer::new);
         event.registerEntityRenderer(ForgeEntities.JUSTICE.get(), JusticeRenderer::new);
         event.registerEntityRenderer(ForgeEntities.MAGICIANS_RED.get(), MagiciansRedRenderer::new);
@@ -367,6 +368,7 @@ public class ClientForgeEvents {
         event.registerLayerDefinition(ModEntityRendererClient.D4C_OLD_LAYER, D4COldModel::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.D4C_OLDER_LAYER, D4COlderModel::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.D4C_ULTIMATE_LAYER, D4CUltimateModel::getTexturedModelData);
+        event.registerLayerDefinition(ModEntityRendererClient.D4C_DG13_LAYER, D4CDG13Model::getTexturedModelData);
         event.registerLayerDefinition(ModEntityRendererClient.KING_CRIMSON_REAPER_LAYER, KingCrimsonReaperModel::getTexturedModelData);
 
         event.registerLayerDefinition(ModEntityRendererClient.VILLAGER_MINION_LAYER, VillagerMinionModel::createBodyLayer);

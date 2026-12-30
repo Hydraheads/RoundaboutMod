@@ -1876,6 +1876,7 @@ public class PowersD4C extends NewPunchingStand {
         if (skin == D4CEntity.OLD){return ModEntities.D4C_OLD.create(this.getSelf().level());}
         if (skin == D4CEntity.OLDER){return ModEntities.D4C_OLDER.create(this.getSelf().level());}
         if (skin == D4CEntity.ULTIMATE){return ModEntities.D4C_ULTIMATE.create(this.getSelf().level());}
+        if (skin == D4CEntity.DG13){return ModEntities.D4C_DG13.create(this.getSelf().level());}
         return ModEntities.D4C.create(this.getSelf().level());
     }
     @Override
@@ -3959,6 +3960,7 @@ public class PowersD4C extends NewPunchingStand {
             case D4CEntity.OLD -> "old";
             case D4CEntity.OLDER -> "older";
             case D4CEntity.ULTIMATE -> "ultimate";
+            case D4CEntity.DG13 -> "dg13";
             default -> "base";
         };
     }
@@ -3974,32 +3976,33 @@ public class PowersD4C extends NewPunchingStand {
                 $$1.add(D4CEntity.SPINE);
                 $$1.add(D4CEntity.VELLER);
                 $$1.add(D4CEntity.MELON);
-            } if (Level > 2 || bypass){
                 $$1.add(D4CEntity.PORTAL);
+            } if (Level > 2 || bypass){
                 $$1.add(D4CEntity.BLACK_WHITE);
                 $$1.add(D4CEntity.REVERSE);
                 $$1.add(D4CEntity.CHOCOLATE);
-            } if (Level > 3 || bypass){
                 $$1.add(D4CEntity.DRIPSTONE);
+            } if (Level > 3 || bypass){
                 $$1.add(D4CEntity.FREEZING);
                 $$1.add(D4CEntity.DEPARTURE);
                 $$1.add(D4CEntity.PROMO);
-            } if (Level > 4 || bypass){
                 $$1.add(D4CEntity.KEYHOLDER);
+            } if (Level > 4 || bypass){
                 $$1.add(D4CEntity.EOH_PINK);
                 $$1.add(D4CEntity.EOH_PURPLE);
                 $$1.add(D4CEntity.EOH_YELLOW);
-            } if (Level > 5 || bypass){
                 $$1.add(D4CEntity.CONCEPT_ART);
+            } if (Level > 5 || bypass){
                 $$1.add(D4CEntity.FOUNTAIN_BOY);
                 $$1.add(D4CEntity.CURSED_CARD);
                 $$1.add(D4CEntity.ULTRA_BRAND);
-            } if (Level > 6 || bypass){
                 $$1.add(D4CEntity.INVERSE);
+            } if (Level > 6 || bypass){
                 $$1.add(D4CEntity.GOLDEN);
                 $$1.add(D4CEntity.GOLDEN_V2);
                 $$1.add(D4CEntity.OLD);
                 $$1.add(D4CEntity.OLDER);
+                $$1.add(D4CEntity.DG13);
             } if (((IPlayerEntity)PE).roundabout$getUnlockedBonusSkin() || bypass){
                 $$1.add(D4CEntity.ULTIMATE);
             }
