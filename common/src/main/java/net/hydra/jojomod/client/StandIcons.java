@@ -134,6 +134,8 @@ public class StandIcons {
             "textures/gui/move_square_golder.png");
     public static final ResourceLocation SQUARE_PINK = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/move_square_pink.png");
+    public static final ResourceLocation SQUARE_PURPLE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/move_square_purple.png");
     public static final ResourceLocation SQUARE_ICON_BLOOD = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/move_square4.png");
     public static final ResourceLocation NOVELTY_ICON = new ResourceLocation(Roundabout.MOD_ID,
