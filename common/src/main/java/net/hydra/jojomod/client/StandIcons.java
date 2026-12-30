@@ -1430,6 +1430,8 @@ public class StandIcons {
 
     // spin icons start
 
+    public static final ResourceLocation SPIN_MARGINS = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/spin_gui/power_margins.png");
     public static final ResourceLocation SPIN_PLACEHOLDER = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/powers/spin/placeholder.png");
     public static final ResourceLocation SPIN_DRILL_THROW = new ResourceLocation(Roundabout.MOD_ID,
