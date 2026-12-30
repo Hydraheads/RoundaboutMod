@@ -1208,7 +1208,7 @@ public class AbilityScapeBasis {
     public AbilityIconInstance drawSingleGUIIcon(GuiGraphics context, int size, int startingLeft, int startingTop, int levelToUnlock, int levelForPreview,
                                                  String nameSTR, String instructionStr, ResourceLocation draw, int extra, byte level, boolean bypass){
         Component name;
-        if (level < levelToUnlock && level >= levelForPreview && !bypass) {
+        if (level < levelToUnlock && level >= levelForPreview && !bypass && ConfigManager.getClientConfig().previewFutureMoveUnlocks) {
             context.blit(StandIcons.SQUARE_PINK, startingLeft, startingTop, 0, 0,size, size, size, size);
             context.setColor(0.6f, 0.6f, 0.6f, 0.8f);
             context.blit(draw, startingLeft+2, startingTop+2, 0, 0,size-4, size-4, size-4, size-4);
