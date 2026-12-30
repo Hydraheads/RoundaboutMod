@@ -1002,6 +1002,7 @@ public class PowersD4C extends NewPunchingStand {
                 scanBox,
                 entity ->
                         entity.isAlive()
+                                && (entity instanceof Mob || entity instanceof Player)
                                 && !(entity instanceof StandEntity)
                                 && !(entity instanceof StrayCatEntity)
                                 && !(entity instanceof CloneEntity)
