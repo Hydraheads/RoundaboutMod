@@ -208,9 +208,9 @@ public class BalloonedBlockEntity extends BlockWallEntity {
             }
 
             //APPARENTELY THE SHULKER MOVEMENT TYPE IS LESS BUGGY LOL
-        if(!level().isClientSide()) {
+      //  if(!level().isClientSide()) {
             this.move(MoverType.SHULKER_BOX, this.getDeltaMovement());
-        }
+      //  }
 
 
             //END OF MOVEMENT BULLSHIT
