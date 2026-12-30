@@ -134,8 +134,15 @@ public class PowersSexPistols extends NewDashPreset {
         }else {
             setSkillIcon(context, x, y, 2, StandIcons.SEX_PISTOLS_TARGET, PowerIndex.SKILL_2);
         }
-
-        setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
+        if (isHoldingSneak()) {
+            if (isProjectileBlocking) {
+                setSkillIcon(context, x, y, 3, StandIcons.ON_PLACEHOLDER, PowerIndex.SKILL_3);
+            } else {
+                setSkillIcon(context, x, y, 3, StandIcons.OFF_PLACEHOLDER, PowerIndex.SKILL_3);
+            }
+        }else{
+            setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
+        }
     }
 
  /*   public boolean isAttackIneptVisually(byte activeP, int slot){
@@ -406,7 +413,7 @@ public class PowersSexPistols extends NewDashPreset {
     private Player user = (Player)this.getSelf();
     public void toggleDamageReduction(){
         isProjectileBlocking = !isProjectileBlocking;
-        tryIntPowerPacket(CLIENT_SYNC_ADD_TARGET, isProjectileBlocking ? 1 : 0);
+        tryIntPowerPacket(CLIENT_SYNC_PROJECTIlE_BLOCKING, isProjectileBlocking ? 1 : 0);
         user.displayClientMessage(Component.translatable("debug").withStyle(ChatFormatting.YELLOW), true);
     }
 

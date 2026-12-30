@@ -137,8 +137,9 @@ public class StandPowers extends AbilityScapeBasis {
 
   /// put your damage reduction code here
     public static float getDamageResist(LivingEntity entity,DamageSource source, float amount){
-        if (entity instanceof StandUser user && user.roundabout$getStandPowers() instanceof PowersSexPistols Sexp && Sexp.isProjectileBlocking){
+        if (entity instanceof StandUser user && user.roundabout$getStandPowers() instanceof PowersSexPistols Sexp && Sexp.isProjectileBlocking && Sexp.hasBullet()){
             if (source.getDirectEntity() instanceof Projectile){
+                Sexp.usedBullets();
                 return 0.5F;
             }
         }
