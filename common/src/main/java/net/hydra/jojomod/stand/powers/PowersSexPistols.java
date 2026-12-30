@@ -414,7 +414,6 @@ public class PowersSexPistols extends NewDashPreset {
     public void toggleDamageReduction(){
         isProjectileBlocking = !isProjectileBlocking;
         tryIntPowerPacket(CLIENT_SYNC_PROJECTIlE_BLOCKING, isProjectileBlocking ? 1 : 0);
-        user.displayClientMessage(Component.translatable("debug").withStyle(ChatFormatting.YELLOW), true);
     }
 
 
