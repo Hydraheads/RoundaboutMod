@@ -2,6 +2,7 @@
 package net.hydra.jojomod.block;
 
 import net.hydra.jojomod.client.ClientNetworking;
+import net.hydra.jojomod.entity.BlockWallEntity;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.util.MainUtil;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -123,6 +125,9 @@ public class AutumnLeavesBlock extends BushBlock {
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
 
         if (level.isClientSide || state.getValue(COOLDOWN)) {
+            return;
+        }
+        if(entity instanceof BlockWallEntity){
             return;
         }
 

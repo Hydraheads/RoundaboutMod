@@ -134,17 +134,26 @@ public class BalloonedBlockEntity extends BlockWallEntity {
 
 
     public void discardAndCreateBlock(){
-        FallingBlockEntity falling = FallingBlockEntity.fall(level(), blockPosition(), getBlockState());
-        falling.setStartPos(this.blockPosition());
-        this.level().addFreshEntity(falling);
+        if(level().isClientSide()){
+            return;
+        }
         this.discard();
+        FallingBlockEntity.fall(level(), blockPosition(), getBlockState());
+    }
+
+    private void bounceUp(Entity p_56404_) {
+        Vec3 vec3 = p_56404_.getDeltaMovement();
+        if (vec3.y < 0.0D) {
+            double d0 = p_56404_ instanceof LivingEntity ? 1.0D : 0.8D;
+            p_56404_.setDeltaMovement(vec3.x, -vec3.y * d0, vec3.z);
+        }
+
     }
 
     @Override
     public void tick() {
        //  System.out.println(getisFallin() + "  " + level());
-        super.tick();
-        if(!getisFallin()) {
+          super.tick();
 
             //DELTA MOVEMENT BULLSHIT
             AABB wallBox = this.getBoundingBox();
@@ -154,24 +163,25 @@ public class BalloonedBlockEntity extends BlockWallEntity {
                         setDeltaMovement(this.getDeltaMovement().x, this.getDeltaMovement().y + 0.1, this.getDeltaMovement().z);
                     }
                 } else {
-                    setDeltaMovement(this.getDeltaMovement().x, this.getDeltaMovement().y, this.getDeltaMovement().z);
+                    if(getFloatin() == 2){
+                        setDeltaMovement(this.getDeltaMovement().x, -0.1f, this.getDeltaMovement().z);
+                    } else {
+                        setDeltaMovement(this.getDeltaMovement().x, 0, this.getDeltaMovement().z);
+                    }
                 }
                 setFloatin(getFloatin() - 1);
-            } else {
-              //  setDeltaMovement(this.getDeltaMovement().x, this.getDeltaMovement().y, this.getDeltaMovement().z);
             }
 
             //Mobs move alongside the balloon
             for (LivingEntity mob : level().getEntitiesOfClass(
                     LivingEntity.class,
-                    wallBox.inflate(0.15))) {
+                    wallBox.expandTowards(0, 0.1, 0))) {
 
+                mob.resetFallDistance();
                 if (mob.getBoundingBox().intersects(wallBox)) {
-                   // if (mob.isControlledByLocalInstance()) {
-                    // f is for making the rifding entities do a small jump when it reaches the top
+                    // f is for making the riding entities do a small jump when it reaches the top
                     float f = getFloatin() < 7 && getFloatin() > 0 ? 0.25f : 0f;
-                        mob.setDeltaMovement(mob.getDeltaMovement().x + this.getDeltaMovement().x, this.getDeltaMovement().y + f, mob.getDeltaMovement().z + this.getDeltaMovement().z);
-                   // }
+                    mob.setDeltaMovement(this.getDeltaMovement().x, this.getDeltaMovement().y + f, this.getDeltaMovement().z);
                 }
             }
 
@@ -182,24 +192,41 @@ public class BalloonedBlockEntity extends BlockWallEntity {
 
             //Slowing down
             if(getFloatin() < 1) {
-                this.setDeltaMovement(this.getDeltaMovement().scale(0.925));
+                this.setDeltaMovement(this.getDeltaMovement().scale(0.95));
+
+                for (LivingEntity mob : level().getEntitiesOfClass(
+                        LivingEntity.class,
+                        wallBox.inflate(-0.05))) {
+                    if (mob.getBoundingBox().intersects(wallBox)) {
+                        mob.setDeltaMovement(this.getDeltaMovement().x, this.getDeltaMovement().y + 0.25f, this.getDeltaMovement().z);
+                    }
+                }
             }
 
-            this.move(MoverType.SELF, this.getDeltaMovement());
+            if(getDeltaMovement().length() < 0.01f){
+                setDeltaMovement(Vec3.ZERO);
+            }
+
+            //APPARENTELY THE SHULKER MOVEMENT TYPE IS LESS BUGGY LOL
+        if(!level().isClientSide()) {
+            this.move(MoverType.SHULKER_BOX, this.getDeltaMovement());
+        }
+
+
             //END OF MOVEMENT BULLSHIT
 
             //INFLATING ENTITIES IT TOUCHES
             //TODO: USER SYNCHED DATA, THAT IS IMPORTANT SO THE USER DOESN'T SWELL THEMSELVES
 
             if(!level().isClientSide()) {
-                AABB abbaThis = this.getBoundingBox().inflate(1.25);
+                AABB abbaThis = this.getBoundingBox().expandTowards(1.1, 1.05, 1.1);
                 List<LivingEntity> lvent = this.level().getEntitiesOfClass(LivingEntity.class, abbaThis, (livingEntity) -> {
                     return true;
                 });
                 if (lvent != null && !lvent.isEmpty() && creator != null) {
                     List<LivingEntity> targent = new ArrayList<>(lvent);
                     for (LivingEntity value : lvent) {
-                        if (!(value instanceof Mob || value instanceof Player || value.is(creator))) {
+                        if (!(value instanceof Mob || value instanceof Player) || value.is(creator)) {
                             targent.remove(value);
                         }
                     }
@@ -222,9 +249,7 @@ public class BalloonedBlockEntity extends BlockWallEntity {
                     pushTicks = 10;
                 }
             }
-        } else {
-            discardAndCreateBlock();
-        }
+      //  }
     }
 
     public boolean isWhiteAlbumWall = false;
@@ -243,7 +268,7 @@ public class BalloonedBlockEntity extends BlockWallEntity {
 
     @Override
     public boolean isPushable() {
-        return true;
+        return false;
     }
 
     @Override
