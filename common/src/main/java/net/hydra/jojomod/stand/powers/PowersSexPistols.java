@@ -1,15 +1,18 @@
 package net.hydra.jojomod.stand.powers;
 
+import com.google.common.collect.Lists;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.hud.SexBulletsHudManager;
 import net.hydra.jojomod.entity.corpses.FallenMob;
 import net.hydra.jojomod.entity.projectile.RoadRollerEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
+import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.powers.CooldownInstance;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.item.FirearmItem;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
@@ -25,10 +28,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 
 /**  for all the coders reading this, please put a simple explanation above the code you made,
  we have fuggin 5 coders on this stand, it'll make everyone's life much easier if you explain
@@ -45,6 +50,7 @@ public class PowersSexPistols extends NewDashPreset {
     public boolean isTargeting = false;
     public boolean justFinishedTargeting = false;
     public boolean isProjectileBlocking = false;
+    public boolean isAiming = false;
 
     @Override
     public boolean isSecondaryStand() {return true;}
@@ -128,6 +134,9 @@ public class PowersSexPistols extends NewDashPreset {
 
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
+        if(isAiming){
+            setSkillIcon(context, x, y, 1, StandIcons.ON_PLACEHOLDER, PowerIndex.SKILL_2);
+        }
 
         if (isTargeting){
             setSkillIcon(context, x, y, 2, StandIcons.SEX_PISTOLS_TARGETING, PowerIndex.SKILL_2);
@@ -408,12 +417,30 @@ public class PowersSexPistols extends NewDashPreset {
         if (bullets != null) {
             for (SexBulletCharacter bullet : bullets) { bullet.tick(); }
         }
+        if (this.self instanceof Player p){
+            ItemStack usedItem = p.getUseItem();
+            if(usedItem.getItem() instanceof FirearmItem){
+             isAiming = true;
+            }else {
+                isAiming = false;
+            }
+        }else {
+            isAiming = false;
+        }
 
     }
     private Player user = (Player)this.getSelf();
     public void toggleDamageReduction(){
         isProjectileBlocking = !isProjectileBlocking;
         tryIntPowerPacket(CLIENT_SYNC_PROJECTIlE_BLOCKING, isProjectileBlocking ? 1 : 0);
+    }
+    @Override
+    public List<AbilityIconInstance> drawGUIIcons(GuiGraphics context, float delta, int mouseX, int mouseY, int leftPos, int topPos, byte level, boolean bypas){
+        List<AbilityIconInstance> $$1 = Lists.newArrayList();
+        int startPos = -8;
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+20+startPos,topPos+80,0, "ability.roundabout.punch",
+                "instruction.roundabout.press_attack", StandIcons.ON_PLACEHOLDER,0,level,bypas));
+        return $$1;
     }
 
 
