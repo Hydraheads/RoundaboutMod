@@ -5133,10 +5133,10 @@
   "config.roundabout.miningSpeedMultiplierSilverChariot.desc": "Adjust how fast the stand can mine.",
   "config.roundabout.getMiningTierSilverChariot.name": "Mining Tier",
   "config.roundabout.getMiningTierSilverChariot.desc": "Tier 0 is the default, it does not replace tools for harvesting blocks. Tier 1 is wood tier, tier 2 is stone tier, tier 3 is iron tier, and tier 4 is diamond tier.",
-  "config.roundabout.silverChariotCooldownVaultRebound.name": "Vaulting Cooldown",
-  "config.roundabout.silverChariotCooldownVaultRebound.desc": "The cooldown for ledge grabbing/vaulting.",
   "config.roundabout.silverChariotMinimumCooldownCrouchAttack.name": "Minimum Cooldown Crouch Attack",
   "config.roundabout.silverChariotMinimumCooldownCrouchAttack.desc": "Minimum cooldown of the item swipe attack.",
+  "config.roundabout.silverChariotCooldownVaultRebound.name": "Vaulting Cooldown",
+  "config.roundabout.silverChariotCooldownVaultRebound.desc": "The cooldown for ledge grabbing/vaulting.",
 
   "config.roundabout.silverChariotRemoteControlRange.name": "Silver Chariot Max Range",
   "config.roundabout.silverChariotRemoteControlRange.desc": "How far you and Silver Chariot can distance until it stops.",
@@ -5202,8 +5202,8 @@
 
   "config.roundabout.cooldownArmourShedSC.name": "Armor Shed Cooldown",
   "config.roundabout.cooldownArmourShedSC.desc": "The cooldown of Armor Shed.",
-  "config.roundabout.armourShedStandSealTimeSC.name": "Armor Resummon Seal Time",
-  "config.roundabout.armourShedStandSealTimeSC.desc": "How long Silver Chariot is sealed after desummoning your stand while the stand's armor is off.",
+  "config.roundabout.silverChariotArmourShedStandSealTime.name": "Armor Resummon Stand Seal",
+  "config.roundabout.silverChariotArmourShedStandSealTime.desc": "How long Silver Chariot is sealed after desummoning the stand while it's armor is off.",
 
   "config.roundabout.cooldownSelfGrabSC.name": "Self Grab Cooldown",
   "config.roundabout.cooldownSelfGrabSC.desc": "The cooldown of Self Grab.",

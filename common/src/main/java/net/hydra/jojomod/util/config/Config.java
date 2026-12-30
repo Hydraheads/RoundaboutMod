@@ -1785,38 +1785,11 @@ public class Config implements Cloneable {
         public Integer silverChariotRemoteControlRange;
         @BooleanOption(group = "inherit", value = true)
         public Boolean silverChariotControlModeEntityRendering;
-        @FloatOption(group = "inherit", value = 1.5F, min = 0.01F, max = 10F)
-        public Float controlModeVelocityUnarmouredModifier;
-        @FloatOption(group = "inherit", value = 0.5F, min = 0.01F, max = 10F)
-        public Float controlModeVelocityModifier;
-        @FloatOption(group = "inherit", value = 0.67F, min = 0.01F, max = 10F)
-        public Float controlModeVelocityModifierX;
-        @FloatOption(group = "inherit", value = 0.4F, min = 0.01F, max = 10F)
-        public Float controlModeVelocityModifierY;
-        @FloatOption(group = "inherit", value = 0.67F, min = 0.01F, max = 10F)
-        public Float controlModeVelocityModifierZ;
 
         @IntOption(group = "inherit", value = 400, min = 0, max = 72000)
         public Integer cooldownStatueCuttingSC;
         @IntOption(group = "inherit", value = 20, min = 0, max = 72000)
         public Integer cooldownSlabCuttingSC;
-        // @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
-        // public Integer silverChariotCooldownSelfThrowRebound;
-        // @IntOption(group = "inherit", value = 10, min = 0, max = 72000)
-        // public Integer silverChariotCooldownControlModeToggle;
-        // @IntOption(group = "inherit", value = 300, min = 0, max = 72000)
-        // public Integer silverChariotCooldownArmorShed;
-        // @BooleanOption(group = "inherit", value = true)
-        // public Boolean silverChariotNoAttackWhileRapierShotIsOnCooldown;
-
-        @FloatOption(group = "inherit", value = 10F, min = 0F, max = 1000.0F)
-        public Float offhandWeaponAttackBaseDamagePlayersSC;
-        @FloatOption(group = "inherit", value = 20F, min = 0F, max = 1000.0F)
-        public Float offhandWeaponAttackBaseDamageMobsSC;
-        @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
-        public Integer offhandWeaponAttackDamageMultiplierPlayersSC;
-        @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
-        public Integer offhandWeaponAttackDamageMultiplierMobsSC;
 
         // Rapier shot
         @IntOption(group = "inherit", value = 400, min = 0, max = 72000)
@@ -1870,13 +1843,34 @@ public class Config implements Cloneable {
 
         @IntOption(group = "inherit", value = 20, min = 0, max = 72000)
         public Integer cooldownSelfGrabSC;
-        @IntOption(group = "inherit", value = 50, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 50, min = 1, max = 72000)
         public Integer selfCarryModeMaxHoverChargeSC;
         @IntOption(group = "inherit", value = 1, min = 1, max = 72000)
         public Integer selfCarryModeHoverRechargeRateSC;
 
-        @IntOption(group = "inherit", value = 280, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 200, min = 0, max = 72000)
         public Integer cooldownSelfThrowSC;
+
+        @FloatOption(group = "inherit", value = 2.1F, min = 0, max = 72000F)
+        public Float basePlayerDMGArmSummonSC;
+        @FloatOption(group = "inherit", value = 6.0F, min = 0, max = 72000F)
+        public Float baseMobDMGArmSummonSC;
+        @IntOption(group = "inherit", value = 13, min = 0, max = 72000)
+        public Integer attackMaxTicksArmSummonSC;
+
+        // Debugging, please do not remove it yet, I will remove it later
+        /*
+        @FloatOption(group = "inherit", value = 1.5F, min = 0.01F, max = 10F)
+        public Float controlModeVelocityUnarmouredModifier;
+        @FloatOption(group = "inherit", value = 0.5F, min = 0.01F, max = 10F)
+        public Float controlModeVelocityModifier;
+        @FloatOption(group = "inherit", value = 0.67F, min = 0.01F, max = 10F)
+        public Float controlModeVelocityModifierX;
+        @FloatOption(group = "inherit", value = 0.4F, min = 0.01F, max = 10F)
+        public Float controlModeVelocityModifierY;
+        @FloatOption(group = "inherit", value = 0.67F, min = 0.01F, max = 10F)
+        public Float controlModeVelocityModifierZ;
+
         @FloatOption(group = "inherit", value = 1F, min = -10F, max = 10F)
         public Float selfThrowMagModifierX;
         @FloatOption(group = "inherit", value = 1F, min = -10F, max = 10F)
@@ -1884,24 +1878,30 @@ public class Config implements Cloneable {
         @FloatOption(group = "inherit", value = 1F, min = -10F, max = 10F)
         public Float selfThrowMagModifierZ;
 
-        @FloatOption(group = "inherit", value = 2.1F, min = 0, max = 72000F)
-        public Float basePlayerDMGArmSummonSC;
-        @FloatOption(group = "inherit", value = 6.0F, min = 0, max = 72000F)
-        public Float baseMobDMGArmSummonSC;
-        // @FloatOption(group = "inherit", value = 1.6F, min = 0.01F, max = 72000F)
-        // public Float silverChariotAttackSpeedModifierArmSummon;
-        @IntOption(group = "inherit", value = 13, min = 0, max = 72000)
-        public Integer attackMaxTicksArmSummonSC;
-
-        // Debugging, please do not remove it yet, I will remove it later
-        /*
         @FloatOption(group = "inherit", value = 1F, min = -10F, max = 10F)
         public Float swordProjScaleX;
         @FloatOption(group = "inherit", value = 1F, min = -10F, max = 10F)
         public Float swordProjScaleY;
         @FloatOption(group = "inherit", value = 1F, min = -10F, max = 10F)
         public Float swordProjScaleZ;
-        */
+        @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
+        public Integer silverChariotCooldownSelfThrowRebound;
+        @IntOption(group = "inherit", value = 10, min = 0, max = 72000)
+        public Integer silverChariotCooldownControlModeToggle;
+        @IntOption(group = "inherit", value = 300, min = 0, max = 72000)
+        public Integer silverChariotCooldownArmorShed;
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean silverChariotNoAttackWhileRapierShotIsOnCooldown;
+        @FloatOption(group = "inherit", value = 10F, min = 0F, max = 1000.0F)
+        public Float offhandWeaponAttackBaseDamagePlayersSC;
+        @FloatOption(group = "inherit", value = 20F, min = 0F, max = 1000.0F)
+        public Float offhandWeaponAttackBaseDamageMobsSC;
+        @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
+        public Integer offhandWeaponAttackDamageMultiplierPlayersSC;
+        @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
+        public Integer offhandWeaponAttackDamageMultiplierMobsSC;
+
+
         @FloatOption(group = "inherit", value = 0.85F, min = 0.01F, max = 10F)
         public Float cooldownArmouredModifierPunchSC;
         @FloatOption(group = "inherit", value = 0.7F, min = 0.01F, max = 10F)
@@ -1924,6 +1924,31 @@ public class Config implements Cloneable {
         public Float punchDamageModifierSC;
         @FloatOption(group = "inherit", value = 1.0F, min = 0.01F, max = 10F)
         public Float cooldownUnarmouredModifierSneakAttackSC;
+
+        @FloatOption(group = "inherit", value = 0.85F, min = 0.01F, max = 10F)
+        public Float cooldownArmouredModifierPunchSC;
+        @FloatOption(group = "inherit", value = 0.7F, min = 0.01F, max = 10F)
+        public Float cooldownUnarmouredModifierPunchSC;
+        @FloatOption(group = "inherit", value = 0.85F, min = 0.01F, max = 10F)
+        public Float cooldownArmouredModifierLastPunchSC;
+        @FloatOption(group = "inherit", value = 0.7F, min = 0.01F, max = 10F)
+        public Float cooldownUnarmouredModifierLastPunchSC;
+        @FloatOption(group = "inherit", value = 0.9F, min = 0.01F, max = 10F)
+        public Float cooldownArmouredModifierBarrageChargeSC;
+        @FloatOption(group = "inherit", value = 0.8F, min = 0.01F, max = 10F)
+        public Float cooldownUnarmouredModifierBarrageChargeSC;
+        @FloatOption(group = "inherit", value = 0.9F, min = 0.01F, max = 10F)
+        public Float cooldownArmouredModifierBarrageRecoilSC;
+        @FloatOption(group = "inherit", value = 0.8F, min = 0.01F, max = 10F)
+        public Float cooldownUnarmouredModifierBarrageRecoilSC;
+
+        @FloatOption(group = "inherit", value = 0.9F, min = 0.01F, max = 10F)
+        public Float barrageDamageModifierSC;
+        @FloatOption(group = "inherit", value = 0.9F, min = 0.01F, max = 10F)
+        public Float punchDamageModifierSC;
+        @FloatOption(group = "inherit", value = 1.0F, min = 0.01F, max = 10F)
+        public Float cooldownUnarmouredModifierSneakAttackSC;
+        */
     }
 
     public static class CatchTheRainbowSettings {
