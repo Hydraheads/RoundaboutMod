@@ -471,6 +471,13 @@ public class FabricEntities {
                     EntityType.Builder.of(D4CEntity::new, MobCategory.MISC).
                             sized(0.75F, 2.05f).clientTrackingRange(14).build(Roundabout.MOD_ID+":d4c_ultimate")
             );
+    public static final EntityType<DG13Entity> D4C_DG13 =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(Roundabout.MOD_ID, "d4c_dg13"),
+                    EntityType.Builder.of(DG13Entity::new, MobCategory.MISC).
+                            sized(0.75F, 2.05f).clientTrackingRange(14).build(Roundabout.MOD_ID+":d4c_dg13")
+            );
     public static final EntityType<ReaperKingCrimsonEntity> KING_CRIMSON_REAPER =
             Registry.register(
                     BuiltInRegistries.ENTITY_TYPE,
@@ -1794,6 +1801,7 @@ public class FabricEntities {
                 ModEntities.D4C_OLD = D4C_OLD;
                 ModEntities.D4C_OLDER = D4C_OLDER;
                 ModEntities.D4C_ULTIMATE = D4C_ULTIMATE;
+                ModEntities.D4C_DG13 = D4C_DG13;
                 ModEntities.KING_CRIMSON_REAPER = KING_CRIMSON_REAPER;
                 ModEntities.THE_WORLD_ULTIMATE = THE_WORLD_ULTIMATE;
                 ModEntities.TERRIER_DOG = TERRIER_DOG;
@@ -2107,6 +2115,7 @@ public class FabricEntities {
         FabricDefaultAttributeRegistry.register(D4C_OLD, StandEntity.createStandAttributes());
         FabricDefaultAttributeRegistry.register(D4C_OLDER, StandEntity.createStandAttributes());
         FabricDefaultAttributeRegistry.register(D4C_ULTIMATE, StandEntity.createStandAttributes());
+        FabricDefaultAttributeRegistry.register(D4C_DG13, StandEntity.createStandAttributes());
         FabricDefaultAttributeRegistry.register(KING_CRIMSON_REAPER, StandEntity.createStandAttributes());
 
                 FabricDefaultAttributeRegistry.register(THE_WORLD_ULTIMATE, StandEntity.createStandAttributes());

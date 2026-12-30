@@ -76,7 +76,8 @@ public class PowersBlackSabbath extends NewDashPreset {
     CLIENT_SYNC_REMOVE_TARGET_LIST = 104,
     C2S_SYNC_DESTROY_LIST = 105,
     S2C_CLOSE_CHEST = 106,
-    C2S_SYNC_PLAYER_SOUL_TYPE = 107;
+    C2S_SYNC_PLAYER_SOUL_TYPE = 107,
+    S2C_REMOVE_TARGET = 108;
 
     public int moveMode = 0;
     public int tickBeforeHunt = -1;
@@ -91,6 +92,7 @@ public class PowersBlackSabbath extends NewDashPreset {
         if (!fogControlledEntities2.isEmpty()){
             for (LivingEntity value : fogControlledEntities2) {
                 if (value != null) {
+                    System.out.println(blackSabbathTargets);
                     if(!isClient()) {
                         if (value.isRemoved() || !value.isAlive() || value.isDeadOrDying() || value instanceof Player P && (P.isSpectator() || P.isCreative()) || value.is(this.getSelf()) || value instanceof StandEntity) {
                             if (this.getStandEntity(self) instanceof BlackSabbathEntity BE) {
@@ -111,6 +113,7 @@ public class PowersBlackSabbath extends NewDashPreset {
                                 }
                             }
                             removeTargetEntities(value);
+                            removeTargetS2C(value.getId());
                         }
                         if (this.getStandEntity(self) instanceof BlackSabbathEntity BE) {
                             DimensionType t = BE.level().dimensionType();
@@ -126,6 +129,7 @@ public class PowersBlackSabbath extends NewDashPreset {
                                     }
                                 }
                                 removeTargetEntities(value);
+                                removeTargetS2C(value.getId());
                             }
                         }
                         if(value.isRemoved()){
@@ -191,6 +195,12 @@ public class PowersBlackSabbath extends NewDashPreset {
                 active = false;
                 sharedChestSelectCooldown();
                 RecallClient();
+            }
+            case PowersBlackSabbath.S2C_REMOVE_TARGET -> {
+                Entity ent = this.getSelf().level().getEntity(data);
+                if(ent instanceof LivingEntity lent) {
+                    this.removeTargetEntities(lent);
+                }
             }
             case PowersBlackSabbath.C2S_SYNC_DESTROY_LIST -> {
                 this.clearTargetEntities();
@@ -1562,6 +1572,11 @@ if(this.getStandEntity(self) != null && this.getStandEntity(self) instanceof Bla
     public void syncClose(){
         if (this.getSelf() instanceof Player) {
             S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(),PowersBlackSabbath.S2C_CLOSE_CHEST, 0);
+        }
+    }
+    public void removeTargetS2C(int integer){
+        if (this.getSelf() instanceof Player) {
+            S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(),PowersBlackSabbath.S2C_REMOVE_TARGET, integer);
         }
     }
     private Entity getTarget() {

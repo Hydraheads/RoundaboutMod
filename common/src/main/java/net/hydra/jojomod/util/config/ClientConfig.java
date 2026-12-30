@@ -49,6 +49,10 @@ public class ClientConfig implements Cloneable {
     public Boolean enablePickyIconRendering;
     @BooleanOption(group = "inherit", value = false)
     public Boolean useOldKeybindIndicatorv2;
+    @BooleanOption(group = "inherit", value = true)
+    public Boolean previewNextMoveUnlock;
+    @BooleanOption(group = "inherit", value = false)
+    public Boolean previewAllFutureMoveUnlocks;
     @IntOption(group = "inherit", value = 50, min = 0, max = 72000)
     public Integer maxMirrorRendersAtOnceSetToZeroToDisable;
     @BooleanOption(group = "inherit", value = false)
@@ -77,6 +81,8 @@ public class ClientConfig implements Cloneable {
     public Boolean mandomRewindShowsVisualEffectsToNonMandomUsers;
     @BooleanOption(group = "inherit", value = true)
     public Boolean mandomRewindAttemptsToSkipInterpolation;
+    @BooleanOption(group = "inherit", value = false)
+    public Boolean tuskPressingSneakSwapsModes;
     @BooleanOption(group = "inherit", value = true)
     public Boolean cMoonAutoTargetSound;
     @BooleanOption(group = "inherit", value = false)
@@ -358,7 +364,7 @@ public class ClientConfig implements Cloneable {
 
         @FloatOption(group = "inherit", value = 1F, min = -360F, max = 360F)
         public Float swordTranslateX;
-        @FloatOption(group = "inherit", value = 0.7F, min = -360F, max = 360F)
+        @FloatOption(group = "inherit", value = 0.4F, min = -360F, max = 360F)
         public Float swordTranslateY;
         @FloatOption(group = "inherit", value = -1.3F, min = -360F, max = 360F)
         public Float swordTranslateZ;

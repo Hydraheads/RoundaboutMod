@@ -12,7 +12,18 @@ public class OzonBabyEntity extends FollowingStandEntity {
     }
     public static final byte
             PART8 = 1,
-            NIGHT = 2;
+            NIGHT = 2,
+            CYAN = 3,
+            AQUA = 4,
+            DAYLIGHT = 5,
+            TROPICAL = 6,
+            DEEP = 7,
+            CAPPUCINO = 8,
+            REDTE = 9,
+            GHOST = 10,
+            CHERRY = 11,
+            BLOSSOMED = 12;
+
 
     @Override
     public void setupAnimationStates() {

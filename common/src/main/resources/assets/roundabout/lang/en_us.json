@@ -646,6 +646,9 @@
   "item.roundabout.blackmore_mask": "Blackmore Visage",
   "item.roundabout.blackmore_mask.desc": "Blackmore",
   "item.roundabout.blackmore_mask.tag": "Blackmore",
+  "item.roundabout.tonio_mask": "Tonio Visage",
+  "item.roundabout.tonio_mask.desc": "Tonio Trussardi",
+  "item.roundabout.blackmore_mask.tag": "Tonio",
 
   "item.roundabout.stand_arrow.fail": "Need more experience!",
 
@@ -778,6 +781,7 @@
   "entity.roundabout.d4c_old": "D4C",
   "entity.roundabout.d4c_older": "D4C",
   "entity.roundabout.d4c_ultimate": "D4C Ultimate",
+  "entity.roundabout.d4c_dg13": "D4C",
   "entity.roundabout.gold_experience": "Gold Experience",
   "entity.roundabout.gold_experience_beta": "Gold Experience",
   "entity.roundabout.gold_experience_requiem": "Gold Experience Requiem",
@@ -2253,6 +2257,10 @@
   "instruction.roundabout.press_skill_crouch_block": "Press Skill %1$s While Crouching, and Holding Interact",
   "instruction.roundabout.press_attack_silver_chariot_self_throw": "Press Attack During the Self Carry ability",
 
+  "ability.roundabout.up_next": "Up Next: ",
+  "ability.roundabout.locked_preview": "Locked: ",
+
+
 
   "ability.roundabout.ice_guard": "Guard",
   "ability.roundabout.ice_guard.desc": "Block in front of you, just like a shield. When the purple shield meter takes enough damage, your guard drops. If freezing is unlocked in the vampire fate, also can make opponents colder.",
@@ -2791,7 +2799,7 @@
   "ability.roundabout.tusk_brush.desc": "Use your drill nails to brush away at blocks.",
   "ability.roundabout.tusk_ball_bridge": "Ball Bridge",
   "ability.roundabout.tusk_ball_bridge.desc": "Shoot an iron ingot and throw it forwards, unraveling it into a bridge or ladder-like rope. Hitting an entity tangles them.",
-  "ability.roundabout.tusk_focus": "Focus Mode",
+  "ability.roundabout.tusk_focus": "Wormhole Travel",
   "ability.roundabout.tusk_focus.desc": "Enter a hole, allowing you to shoot, move, and place blocks through it. Holding sneak lets you enter into your last fired hole",
   "ability.roundabout.tusk_flatten": "Flatten",
   "ability.roundabout.tusk_flatten.desc": "Plunge into a hole, evading aggression and attacks.",
@@ -3233,7 +3241,7 @@
   "ability.roundabout.activate_invincibility.desc": "Activates the chosen stance, you can't move, use items, place blocks, heal or attacks in this state.",
 
   "ability.roundabout.food_energize": "Food Energize",
-  "ability.roundabout.food_energize.desc": "Energizes the food are holding with curing powers.",
+  "ability.roundabout.food_energize.desc": "Energizes the food that you are holding with curing powers.",
   "ability.roundabout.palm_read": "Palm Read",
   "ability.roundabout.palm_read.desc": "Press If near a mob, reads their palm which displays their hunger and potion effects.",
 
@@ -3633,6 +3641,7 @@
   "skins.roundabout.d4c.old": "Aged",
   "skins.roundabout.d4c.older": "Aged II",
   "skins.roundabout.d4c.ultimate": "Ultimate",
+  "skins.roundabout.d4c.dg13": "Death Goat",
 
   "skins.roundabout.walking_heart.base": "Manga",
   "skins.roundabout.walking_heart.model": "Model",
@@ -3973,6 +3982,16 @@
 
   "skins.roundabout.ozon_baby.part8": "Part 8",
   "skins.roundabout.ozon_baby.night": "Night",
+  "skins.roundabout.ozon_baby.cyan_baby": "Cyan Baby",
+  "skins.roundabout.ozon_baby.aqua": "Aqua",
+  "skins.roundabout.ozon_baby.daylight": "Daylight",
+  "skins.roundabout.ozon_baby.tropical": "Tropical",
+  "skins.roundabout.ozon_baby.deep": "Deep",
+  "skins.roundabout.ozon_baby.cappuccino": "Cappuccino",
+  "skins.roundabout.ozon_baby.redte": "Redte",
+  "skins.roundabout.ozon_baby.ghost": "Ghost",
+  "skins.roundabout.ozon_baby.cherry": "Cherry",
+  "skins.roundabout.ozon_baby.blossomed": "Blossomed",
 
   "skins.roundabout.silver_chariot.part_3": "Part 3",
   "skins.roundabout.silver_chariot.part_3_grey": "Part 3 Grey",
@@ -5170,6 +5189,8 @@
   "config.roundabout.rapierShotDamageMultiplierPlayersSC.desc": "How much damage the Rapier Shot ability deals to players, and potentially stand user mobs. The base of 100 means x1.0, so at 0.5 the damage is halved and at 300 the damage is tripled for instance.",
   "config.roundabout.rapierShotDamageMultiplierMobsSC.name": "Rapier Shot Mobs Damage Multiplier",
   "config.roundabout.rapierShotDamageMultiplierMobsSC.desc": "How much damage the Rapier Shot ability deals to every other mob, same math as above.",
+  "config.roundabout.rapierShotPlatformLifeSpan.name": "Rapier Platform Life span",
+  "config.roundabout.rapierShotPlatformLifeSpan.desc": "The max amount of time that the rapier platform will be active.",
 
   "config.roundabout.cooldownRapierShotPlatformSC.name": "Sword Projectile Platform Cooldown",
   "config.roundabout.cooldownRapierShotPlatformSC.desc": "The cooldown of the Sword Projectile Platform.",
@@ -5441,8 +5462,8 @@
   "config.roundabout.goldExperienceCooldownAnimal.desc": "The cooldown of Animal Creation.",
   "config.roundabout.goldExperienceCooldownHeal.name": "Heal Cooldown",
   "config.roundabout.goldExperienceCooldownHeal.desc": "The cooldown of Heal.",
-  "config.roundabout.goldExperienceCooldownLifeSensor.name": "Life Sensor Cooldown",
-  "config.roundabout.goldExperienceCooldownLifeSensor.desc": "The cooldown of Life Sensor.",
+  "config.roundabout.goldExperienceCooldownLifeSensorv2.name": "Life Sensor Cooldown",
+  "config.roundabout.goldExperienceCooldownLifeSensorv2.desc": "The cooldown of Life Sensor.",
   "config.roundabout.goldExperienceCooldownItemImbue.name": "Item Imbue Cooldown",
   "config.roundabout.goldExperienceCooldownItemImbue.desc": "The cooldown of Item Imbue.",
   "config.roundabout.goldExperienceCooldownLifePunch.name": "Life Punch Cooldown",
@@ -5675,6 +5696,10 @@
   "config.roundabout.abilityKeybindIconHudY.name": "Ability Icon Hud keybind Y",
   "config.roundabout.abilityKeybindIconHudY.desc": "The Y position of the keybinds of the ability icons that slide in when your stand/powers are active.",
 
+  "config.roundabout.previewAllFutureMoveUnlocks.name": "Preview All Future Unlockable Abilities",
+  "config.roundabout.previewAllFutureMoveUnlocks.desc": "When enabled, all future unlockable abilities will be shown before unlocking instead of just your next unlocked ability. Good for people who don't like suprises.",
+  "config.roundabout.previewNextMoveUnlock.name": "Preview Next Unlockable Abilities",
+  "config.roundabout.previewNextMoveUnlock.desc": "When enabled, the next ability you will unlock will be shown before you unlock it. Disable it if you like suprises.",
 
   "config.roundabout.itemBubbleShotCooldown.name": "Item Bubble Cooldown",
   "config.roundabout.itemBubbleShotCooldown.desc": "The time between creating explosive item bubbles in shooting mode.",
@@ -6566,6 +6591,9 @@
   "config.roundabout.mandomRewindShowsVisualEffectsToNonMandomUsers.desc": "Whether or not the visual effect of rewinding time appears on other players' screens. The ability is meant to be subtle and confusing canonically, but in the mod we didn't want people to mistake being rewound for lag or rubberbanding.",
   "config.roundabout.mandomRewindAttemptsToSkipInterpolation.name": "Rewind Blipping",
   "config.roundabout.mandomRewindAttemptsToSkipInterpolation.desc": "Turn this off if you have a mod that makes mobs invisible after using mandom. Whether or not time rewind attempts to skip interpolation, so mobs instantly blip into their new locations instead of visually sliding really fast like endermen teleports.",
+  "config.roundabout.tuskPressingSneakSwapsModes.name": "Tusk Mode Change Sneak",
+  "config.roundabout.tuskPressingSneakSwapsModes.desc": "When enabled, sneaking will temporarily swap Tusk's attack mode (melee/ranged).",
+
 
   "config.roundabout.trackingmessage.name": "Tracking Message",
   "config.roundabout.trackingmessage.desc": "Whether to notify you when tracking meteors.",

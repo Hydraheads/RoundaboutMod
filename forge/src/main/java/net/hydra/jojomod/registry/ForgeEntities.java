@@ -438,6 +438,12 @@ public class ForgeEntities {
                             clientTrackingRange(14).
                             build(new ResourceLocation(Roundabout.MOD_ID, "d4c_ultimate").toString())
             );
+    public static final RegistryObject<EntityType<DG13Entity>> D4C_DG13 =
+            ENTITY_TYPES.register("d4c_dg13", () ->
+                    EntityType.Builder.of(DG13Entity::new, MobCategory.MISC).sized(0.75F, 2.05f).
+                            clientTrackingRange(14).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "d4c_dg13").toString())
+            );
     public static final RegistryObject<EntityType<ReaperKingCrimsonEntity>> KING_CRIMSON_REAPER =
             ENTITY_TYPES.register("king_crimson_reaper", () ->
                     EntityType.Builder.of(ReaperKingCrimsonEntity::new, MobCategory.MISC).sized(0.75F, 2.05f).

@@ -1811,8 +1811,8 @@ public abstract class StandUserEntity extends Entity implements StandUser {
         float maxFinalFloatingHeight = rdbt$this() instanceof Mob m && m.isLeashed() ? maxFloatingHeightLeash : maxFloatingHeight;
 
         if(!(rdbt$this() instanceof Player) && this.roundabout$getBalloonFloating()) {
-            System.out.println((rdbt$this() instanceof Mob m && m.isLeashed()) + "   " + level());
-            System.out.println(maxFinalFloatingHeight + "  " + level());
+          //  System.out.println((rdbt$this() instanceof Mob m && m.isLeashed()) + "   " + level());
+           // System.out.println(maxFinalFloatingHeight + "  " + level());
         }
 
         if(this.roundabout$getBalloonFloating()){
@@ -5730,6 +5730,15 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             modified = true;
         } else if (changeDamage < 0) {
             damageAmount = (damageAmount + (damageAmount * (changeDamage * (-1f))));
+            modified = true;
+        }
+        //
+        float changeDamageInStandClass = StandPowers.getDamageResist(rdbt$this(), source, damageAmount);
+        if (changeDamageInStandClass > 0) {
+            damageAmount = (damageAmount - (damageAmount * changeDamageInStandClass));
+            modified = true;
+        } else if (changeDamageInStandClass < 0) {
+            damageAmount = (damageAmount + (damageAmount * (changeDamageInStandClass * (-1f))));
             modified = true;
         }
 

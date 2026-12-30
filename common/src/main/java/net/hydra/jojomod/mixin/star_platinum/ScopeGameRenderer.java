@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import net.hydra.jojomod.access.IFatePlayer;
 import net.hydra.jojomod.access.IPowersPlayer;
 import net.hydra.jojomod.client.ClientUtil;
+import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.fates.FatePowers;
@@ -37,7 +38,7 @@ public class ScopeGameRenderer {
         if (player != null){
             StandPowers SP = ((StandUser)player).roundabout$getStandPowers();
             FatePowers fp = ((IFatePlayer)player).rdbt$getFatePowers();
-            float zoomMod = fp.zoomMod();
+            float zoomMod = PowerTypes.isUsingStand(player) ? SP.zoomMod() : fp.zoomMod();
 
 
             float zoomMod2 = zoomMod - 1;

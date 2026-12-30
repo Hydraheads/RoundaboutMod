@@ -1405,8 +1405,8 @@ public class Config implements Cloneable {
         public Integer goldExperienceCooldownAnimal;
         @IntOption(group = "inherit", value = 400, min = 0, max = 72000)
         public Integer goldExperienceCooldownHeal;
-        @IntOption(group = "inherit", value = 60, min = 0, max = 72000)
-        public Integer goldExperienceCooldownLifeSensor;
+        @IntOption(group = "inherit", value = 18, min = 0, max = 72000)
+        public Integer goldExperienceCooldownLifeSensorv2;
         @IntOption(group = "inherit", value = 600, min = 0, max = 72000)
         public Integer goldExperienceCooldownItemImbue;
         @IntOption(group = "inherit", value = 600, min = 0, max = 72000)
@@ -1835,6 +1835,8 @@ public class Config implements Cloneable {
         public Integer rapierShotDamageMultiplierPlayersSC;
         @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
         public Integer rapierShotDamageMultiplierMobsSC;
+        @IntOption(group = "inherit", value = 300, min = 0, max = 72000)
+        public Integer rapierShotPlatformLifeSpan;
 
         // Rapier spin
         @IntOption(group = "inherit", value = 120, min = 0, max = 72000)

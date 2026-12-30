@@ -161,9 +161,6 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
         }
         ClientUtil.setThrowFadeToTheEther(1.0F);
         MetallicaClientRenderer.renderMetalMeterBar(entity, matrixStack, buffer);
-        for (PowersPearlJam instance : PowersPearlJam.getInstances()){
-            instance.renderEffectIcons(entity, matrixStack, buffer);
-        }
         OzonBabyPressureRenderer.renderPressure(entity, matrixStack, buffer);
         LocalPlayer player = Minecraft.getInstance().player;
 
@@ -436,8 +433,16 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
             if (toLerp < value) {
                 ((StandUser) entity).roundabout$setBalloonLerp( Math.min(toLerp + 0.02f, value));
             } else if (toLerp > value) {
-                ((StandUser) entity).roundabout$setBalloonLerp(toLerp - 0.02f);
-                ((StandUser) entity).roundabout$setBalloonLerp(Math.max(toLerp - 0.02f, value));
+                if(toLerp - value >= 50) {
+                    ((StandUser) entity).roundabout$setBalloonLerp(toLerp - 0.1f);
+                    ((StandUser) entity).roundabout$setBalloonLerp(Math.max(toLerp - 0.1f, value));
+                } else if(toLerp - value >= 30) {
+                    ((StandUser) entity).roundabout$setBalloonLerp(toLerp - 0.04f);
+                    ((StandUser) entity).roundabout$setBalloonLerp(Math.max(toLerp - 0.04f, value));
+                } else {
+                    ((StandUser) entity).roundabout$setBalloonLerp(toLerp - 0.02f);
+                    ((StandUser) entity).roundabout$setBalloonLerp(Math.max(toLerp - 0.02f, value));
+                }
             }
 
             float lerpFinal = ((StandUser) entity).roundabout$getBalloonLerp();
@@ -445,7 +450,7 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
             float tween = 0.14f * (lerpFinal * lerpFinal * lerpFinal);
             additionalInflate += Math.max(0, tween);
 
-            matrices.scale(1.05f + (additionalInflate * 3.2f), 1.0f + (additionalInflate * 1.1f), 1.0f + additionalInflate * 1.45f);
+            matrices.scale(1f + (additionalInflate * 2.93f), 1.0f + (additionalInflate * 1.05f), 1.0f + additionalInflate * 1.4f);
         }
     }
 

@@ -17,7 +17,7 @@ public class PearlJamEntity extends FollowingStandEntity{
     @Override
     public float getIdleYOffsetModified() {
         if (!this.getDisplay()){
-            return super.getIdleYOffsetModified() + 0.4f;
+            return super.getIdleYOffsetModified() + 0.75f;
         }
         return super.getIdleYOffsetModified();
     }
