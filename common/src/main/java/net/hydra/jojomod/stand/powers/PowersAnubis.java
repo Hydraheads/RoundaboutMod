@@ -120,9 +120,9 @@ public class PowersAnubis extends NewDashPreset {
 
         $$1.add(drawSingleGUIIcon(context, 18, leftPos+77, topPos+80, 0, "ability.roundabout.anubis_dodge",
                 "instruction.roundabout.press_skill", StandIcons.DODGE,3,level,bypass));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+77,topPos+99,4, "ability.roundabout.anubis_backflip",
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+77,topPos+99,4, 1, "ability.roundabout.anubis_backflip",
                 "instruction.roundabout.press_skill_crouch", StandIcons.ANUBIS_BACKFLIP,3,level,bypass));
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+77,topPos+118,7, "ability.roundabout.anubis_sword_throw",
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+77,topPos+118,7, 4, "ability.roundabout.anubis_sword_throw",
                 "instruction.roundabout.press_skill_crouch", StandIcons.ANUBIS_SWORD_THROW,4,level,bypass));
 
 

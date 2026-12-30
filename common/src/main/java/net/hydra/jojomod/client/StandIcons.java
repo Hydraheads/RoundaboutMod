@@ -4,6 +4,7 @@ import net.hydra.jojomod.Roundabout;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.Resource;
 
 public class StandIcons {
     private static ResourceLocation cMoonIcon(String path) {
@@ -133,6 +134,8 @@ public class StandIcons {
             "textures/gui/move_square_golder.png");
     public static final ResourceLocation SQUARE_PINK = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/move_square_pink.png");
+    public static final ResourceLocation SQUARE_PURPLE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/move_square_purple.png");
     public static final ResourceLocation SQUARE_ICON_BLOOD = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/move_square4.png");
     public static final ResourceLocation NOVELTY_ICON = new ResourceLocation(Roundabout.MOD_ID,
@@ -1225,6 +1228,8 @@ public class StandIcons {
 
     public static final ResourceLocation SEX_PISTOLS_TARGET = new ResourceLocation(Roundabout.MOD_ID, "textures/gui/icons/sex_pistols/pistols_target.png");
     public static final ResourceLocation SEX_PISTOLS_TARGETING = new ResourceLocation(Roundabout.MOD_ID, "textures/gui/icons/sex_pistols/pistols_targeting.png");
+    public static final ResourceLocation ON_PLACEHOLDER = new ResourceLocation(Roundabout.MOD_ID, "textures/gui/icons/sex_pistols/on_placeholder.png");
+    public static final ResourceLocation OFF_PLACEHOLDER = new ResourceLocation(Roundabout.MOD_ID, "textures/gui/icons/sex_pistols/off_placeholder.png");
 
     public static final ResourceLocation SOFT_AND_WET_BARRAGE = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/soft_and_wet/barrage.png");

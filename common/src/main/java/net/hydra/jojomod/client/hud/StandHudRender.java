@@ -30,6 +30,7 @@ import net.hydra.jojomod.item.MaxStandDiscItem;
 import net.hydra.jojomod.util.HeatUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.config.ConfigManager;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -148,7 +149,7 @@ public class StandHudRender {
     public static void renderAttackHud(GuiGraphics context,  Player playerEntity,
                                        int scaledWidth, int scaledHeight, int ticks, int vehicleHeartCount,
                                        float flashAlpha, float otherFlashAlpha){
-        if (playerEntity != null) {
+        if (playerEntity != null && Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON) {
             if (
                     !((IFatePlayer) playerEntity).rdbt$getFatePowers().renderAttackHud2(context,playerEntity,
                     scaledWidth,scaledHeight,ticks,vehicleHeartCount, flashAlpha, otherFlashAlpha)) {
