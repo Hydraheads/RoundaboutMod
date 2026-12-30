@@ -140,7 +140,7 @@ public class StandPowers extends AbilityScapeBasis {
         if (entity instanceof StandUser user && user.roundabout$getStandPowers() instanceof PowersSexPistols Sexp && Sexp.isProjectileBlocking && Sexp.hasBullet()){
             if (source.getDirectEntity() instanceof Projectile){
                 Sexp.usedBullets();
-                return 0.5F;
+                return 0.7F;
             }
         }
         return 0F;
