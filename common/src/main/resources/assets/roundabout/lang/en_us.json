@@ -2814,7 +2814,7 @@
   "ability.roundabout.tusk_wall_breaker": "Wall Breaker",
   "ability.roundabout.tusk_wall_breaker.desc": "Shoot a nail that splits apart a wall, floor, or ceiling temporarily, allowing you to pass through freely. This move can be used while Tusk is in a hole",
   "ability.roundabout.tusk_charge": "Charge",
-  "ability.roundabout.tusk_charge.desc": "Holding attack builds up the nail's strength, increasing the potency and duration of the holes. Holes pursue targets autonomously, inflicting a debuff which reduces their projectile accuracy.",
+  "ability.roundabout.tusk_charge.desc": "Holding attack builds up the nail's strength, increasing the potency and duration of the holes. Observing the golden ratio accelerates the charging. Holes pursue targets autonomously, inflicting a debuff which reduces their projectile accuracy.",
   "ability.roundabout.tusk_charge_4": "Charge",
   "ability.roundabout.tusk_charge_4.desc": "Shoot a slow-firing nail that contains Tusk Act 4. On contact, Act 4 pops out to punch the target.",
   "ability.roundabout.tusk_change_modes": "Change Modes",
@@ -5133,10 +5133,10 @@
   "config.roundabout.miningSpeedMultiplierSilverChariot.desc": "Adjust how fast the stand can mine.",
   "config.roundabout.getMiningTierSilverChariot.name": "Mining Tier",
   "config.roundabout.getMiningTierSilverChariot.desc": "Tier 0 is the default, it does not replace tools for harvesting blocks. Tier 1 is wood tier, tier 2 is stone tier, tier 3 is iron tier, and tier 4 is diamond tier.",
-  "config.roundabout.silverChariotCooldownVaultRebound.name": "Vaulting Cooldown",
-  "config.roundabout.silverChariotCooldownVaultRebound.desc": "The cooldown for ledge grabbing/vaulting.",
   "config.roundabout.silverChariotMinimumCooldownCrouchAttack.name": "Minimum Cooldown Crouch Attack",
   "config.roundabout.silverChariotMinimumCooldownCrouchAttack.desc": "Minimum cooldown of the item swipe attack.",
+  "config.roundabout.silverChariotCooldownVaultRebound.name": "Vaulting Cooldown",
+  "config.roundabout.silverChariotCooldownVaultRebound.desc": "The cooldown for ledge grabbing/vaulting.",
 
   "config.roundabout.silverChariotRemoteControlRange.name": "Silver Chariot Max Range",
   "config.roundabout.silverChariotRemoteControlRange.desc": "How far you and Silver Chariot can distance until it stops.",
@@ -5189,6 +5189,8 @@
   "config.roundabout.rapierShotDamageMultiplierPlayersSC.desc": "How much damage the Rapier Shot ability deals to players, and potentially stand user mobs. The base of 100 means x1.0, so at 0.5 the damage is halved and at 300 the damage is tripled for instance.",
   "config.roundabout.rapierShotDamageMultiplierMobsSC.name": "Rapier Shot Mobs Damage Multiplier",
   "config.roundabout.rapierShotDamageMultiplierMobsSC.desc": "How much damage the Rapier Shot ability deals to every other mob, same math as above.",
+  "config.roundabout.rapierShotPlatformLifeSpan.name": "Rapier Platform Life span",
+  "config.roundabout.rapierShotPlatformLifeSpan.desc": "The max amount of time that the rapier platform will be active.",
 
   "config.roundabout.cooldownRapierShotPlatformSC.name": "Sword Projectile Platform Cooldown",
   "config.roundabout.cooldownRapierShotPlatformSC.desc": "The cooldown of the Sword Projectile Platform.",
@@ -5200,8 +5202,8 @@
 
   "config.roundabout.cooldownArmourShedSC.name": "Armor Shed Cooldown",
   "config.roundabout.cooldownArmourShedSC.desc": "The cooldown of Armor Shed.",
-  "config.roundabout.armourShedStandSealTimeSC.name": "Armor Resummon Seal Time",
-  "config.roundabout.armourShedStandSealTimeSC.desc": "How long Silver Chariot is sealed after desummoning your stand while the stand's armor is off.",
+  "config.roundabout.silverChariotArmourShedStandSealTime.name": "Armor Resummon Stand Seal",
+  "config.roundabout.silverChariotArmourShedStandSealTime.desc": "How long Silver Chariot is sealed after desummoning the stand while it's armor is off.",
 
   "config.roundabout.cooldownSelfGrabSC.name": "Self Grab Cooldown",
   "config.roundabout.cooldownSelfGrabSC.desc": "The cooldown of Self Grab.",
