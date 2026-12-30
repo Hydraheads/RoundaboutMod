@@ -189,11 +189,16 @@ public abstract class ZPlayerModel<T extends LivingEntity> extends HumanoidModel
                 boolean $$9 = $$0.getMainArm() == HumanoidArm.RIGHT;
                 StandPowers gp = ((StandUser)$$0).roundabout$getStandPowers();
                 int amt = Mth.clamp(gp.attackTimeDuring,0,10);
+                this.leftArm.xRot = 0;
+                this.leftArm.yRot = 0;
+                this.rightArm.xRot = 0;
+                this.rightArm.yRot = 0;
+                //change = true;
                 if ($$9){
                     this.rightLeg.copyFrom(one);
                     this.rightPants.copyFrom(one);
                     ps.pushPose();
-                    ps.translate(0.05,-0.4,-0.1);
+                    ps.translate(-0.1,-0.2,-0.1);
 
                     ps.mulPose(Axis.XP.rotationDegrees(90-(36*amt)-(ClientUtil.getFrameTime()*36)));
 
@@ -207,20 +212,6 @@ public abstract class ZPlayerModel<T extends LivingEntity> extends HumanoidModel
                         tl = RenderType.entityTranslucent(ClientUtil.getChangedLegTexture($$0));
                     }
                     rightPants.render(ps, mb.getBuffer(tl), packedLight, OverlayTexture.NO_OVERLAY);
-
-                    ps.pushPose();
-                    float oasisAmt = PowersOasis.getOasisAmt($$0, 0);
-                    this.rightLeg.translateAndRotate(ps);
-                    this.rightPants.translateAndRotate(ps);
-
-                    byte skin = ((StandUser) $$0).roundabout$getStandSkin();
-                    String path = PowersOasis.getSkinString(skin);
-
-                    ModStrayModels.OasisRightLeg.render(
-                            $$0, 0, ps, mb, packedLight,
-                            1, 1, 1, oasisAmt, path);
-                    ps.popPose();
-
 
                     byte bt = ((StandUser) $$0).roundabout$getLocacacaCurse();
                     int muscle = ((StandUser) $$0).roundabout$getZappedToID();
@@ -268,6 +259,19 @@ public abstract class ZPlayerModel<T extends LivingEntity> extends HumanoidModel
                             }
                         }
                     }
+
+                    ps.pushPose();
+                    float oasisAmt = PowersOasis.getOasisAmt($$0, 0);
+                    this.rightLeg.translateAndRotate(ps);
+                    //this.rightPants.translateAndRotate(ps);
+
+                    byte skin = ((StandUser) $$0).roundabout$getStandSkin();
+                    String path = PowersOasis.getSkinString(skin);
+
+                    ModStrayModels.OasisRightLeg.render(
+                            $$0, 0, ps, mb, packedLight,
+                            1, 1, 1, oasisAmt, path);
+                    ps.popPose();
                     ps.popPose();
                 }
                 return true;
