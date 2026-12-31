@@ -2,6 +2,7 @@ package net.hydra.jojomod.client.gui.config;
 
 import com.google.common.collect.Lists;
 import net.hydra.jojomod.client.ClientUtil;
+import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.config.ClientConfig;
 import net.hydra.jojomod.util.config.Config;
 import net.hydra.jojomod.util.config.ConfigManager;
@@ -142,7 +143,7 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
         if (selectedType == ConfigType.CLIENT) {
             this.addEntry(new AnubisEntry(ConfigManager.getClientConfigPath()));
         }
-        if (selectedType == ConfigType.COMMON) {
+        if (selectedType == ConfigType.COMMON && !(ConfigScreen.isInWorld() && !Minecraft.getInstance().isLocalServer())) {
             this.addEntry(new AdvenceConfigEntry(ConfigManager.getAdvenceConfigPath()));
         }
 

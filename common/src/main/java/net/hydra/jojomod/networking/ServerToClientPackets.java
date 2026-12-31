@@ -41,6 +41,8 @@ public class ServerToClientPackets {
             ByteBundleToClient("byte_bundle_to_client"),
             AddTSEntity("add_ts_entity"),
             RemoveTSEntity("remove_ts_entity"),
+            AddTAEntity("add_ta_entity"),
+            RemoveTAEntity("remove_ta_entity"),
             AddPCEntity("add_pc_entity"),
             RemovePCEntity("remove_pc_entity"),
             ResumeTileEntityTS("resume_tile_ent_ts"),

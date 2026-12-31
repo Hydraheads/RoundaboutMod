@@ -653,6 +653,8 @@ public class StandIcons {
             "textures/gui/icons/bad_company/plane_selected.png");
     public static final ResourceLocation BAD_COMPANY_WIP = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/bad_company/wip.png");
+    public static final ResourceLocation BAD_COMPANY_WALK = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/bad_company/all_walk.png");
     public static final ResourceLocation BAD_COMPANY_TROOP_RECALL = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/bad_company/troop_recall.png");
     public static final ResourceLocation BAD_COMPANY_PILOT_MODE = new ResourceLocation(Roundabout.MOD_ID,

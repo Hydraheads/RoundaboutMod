@@ -13,6 +13,7 @@ import net.hydra.jojomod.entity.pathfinding.CommandDiscPossession;
 import net.hydra.jojomod.entity.pathfinding.TuskHoleEntity;
 import net.hydra.jojomod.entity.projectile.GoBeyondEntity;
 import net.hydra.jojomod.entity.stand.FollowingStandEntity;
+import net.hydra.jojomod.event.TimeAcceleratingInstance;
 import net.hydra.jojomod.event.TimeStopInstance;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
@@ -448,6 +449,157 @@ public class TimeStopWorld implements TimeStop {
             ci.setReturnValue(false);
         }
     }
+
+    /** time accelerating stuff down here:*/
+
+    private ImmutableList<LivingEntity> roundabout$timeAcceleratingEntities = ImmutableList.of();
+    private ImmutableList<TimeAcceleratingInstance> roundabout$timeAcceleratingEntitiesClient = ImmutableList.of();
+
+    @Unique
+    public ImmutableList<TimeAcceleratingInstance> rdbt$getTimeAcceleratingEntitiesClient(){
+        if (this.roundabout$timeAcceleratingEntities == null) {
+            this.roundabout$timeAcceleratingEntities = ImmutableList.of();
+        }
+        return roundabout$timeAcceleratingEntitiesClient;
+    }
+
+    /**Adds an entity to the list of time accelerating entities*/
+    @Override
+    public void addTimeAcceleratingEntity(LivingEntity $$0) {
+        if (!((Level) (Object) this).isClientSide) {
+            if (this.roundabout$timeAcceleratingEntities.isEmpty()) {
+                this.roundabout$timeAcceleratingEntities = ImmutableList.of($$0);
+            } else {
+                if (!this.roundabout$timeAcceleratingEntities.contains($$0)) {
+                    List<LivingEntity> $$1 = Lists.newArrayList(this.roundabout$timeAcceleratingEntities);
+                    $$1.add($$0);
+                    this.roundabout$timeAcceleratingEntities = ImmutableList.copyOf($$1);
+
+                }
+            }
+            streamTimeAcceleratingToClients();
+        }
+    }
+
+    /**Adds an entity to the list of time accelerating entities*/
+    @Override
+    public void removeTimeAcceleratingEntity(LivingEntity $$0) {
+        if (!((Level) (Object) this).isClientSide) {
+            if (!this.roundabout$timeAcceleratingEntities.isEmpty()) {
+                List<LivingEntity> $$1 = Lists.newArrayList(this.roundabout$timeAcceleratingEntities);
+                for (int i = this.roundabout$timeAcceleratingEntities.size() - 1; i >= 0; --i) {
+                    if (this.roundabout$timeAcceleratingEntities.get(i).getId() == $$0.getId()) {
+                        streamTimeAcceleratingRemovalToClients(this.roundabout$timeAcceleratingEntities.get(i));
+                        $$1.remove(i);
+                    }
+                }
+                this.roundabout$timeAcceleratingEntities = ImmutableList.copyOf($$1);
+            }
+        }
+    }
+
+    @Override
+    public void addTimeAcceleratingEntityClient(int id, double x, double y, double z, double range, int type) {
+        if (((Level) (Object) this).isClientSide) {
+            if (this.roundabout$timeAcceleratingEntitiesClient.isEmpty()) {
+                this.roundabout$timeAcceleratingEntitiesClient = ImmutableList.of(new TimeAcceleratingInstance(id,x,y,z,range,type));
+            } else {
+                List<TimeAcceleratingInstance> $$0 = Lists.newArrayList(this.roundabout$timeAcceleratingEntitiesClient);
+                List<TimeAcceleratingInstance> $$1 = Lists.newArrayList(this.roundabout$timeAcceleratingEntitiesClient);
+                /*int durationInterpolation = 0;
+                int firstDuration = duration;
+                for (int i = $$0.size() - 1; i >= 0; --i) {
+                    if ($$0.get(i).id == id) {
+                        durationInterpolation = $$0.get(i).durationInterpolation;
+                        firstDuration = $$0.get(i).firstDuration;
+                        $$1.remove($$0.get(i));
+                    }
+                }*/
+                TimeAcceleratingInstance tsi = new TimeAcceleratingInstance(id, x, y, z, range, type);
+                /*tsi.durationInterpolation = durationInterpolation;
+                tsi.firstDuration = firstDuration;*/
+                $$1.add(tsi);
+                this.roundabout$timeAcceleratingEntitiesClient = ImmutableList.copyOf($$1);
+            }
+        }
+    }
+
+
+    @Override
+    public void removeTimeAcceleratingEntityClient(int id){
+        if (((Level) (Object) this).isClientSide) {
+            if (!this.roundabout$timeAcceleratingEntitiesClient.isEmpty()) {
+                List<TimeAcceleratingInstance> $$1 = Lists.newArrayList(this.roundabout$timeAcceleratingEntitiesClient);
+                for (int i = this.roundabout$timeAcceleratingEntitiesClient.size() - 1; i >= 0; --i) {
+                    if (this.roundabout$timeAcceleratingEntitiesClient.get(i).id == id) {
+                        $$1.remove(i);
+                    }
+                }
+                this.roundabout$timeAcceleratingEntitiesClient = ImmutableList.copyOf($$1);
+            }
+        }
+    }
+
+
+    /**Sends an array of packets to the client, of every time stopping entity*/
+    @Override
+    public void streamTimeAcceleratingToClients() {
+        if (!((Level) (Object) this).isClientSide) {
+            ServerLevel serverWorld = ((ServerLevel) (Object) this);
+            for (int j = 0; j < serverWorld.players().size(); ++j) {
+                if (!this.roundabout$timeAcceleratingEntities.isEmpty()) {
+                    ServerPlayer serverPlayer = serverWorld.players().get(j);
+                    List<LivingEntity> $$1 = Lists.newArrayList(this.roundabout$timeAcceleratingEntities);
+                    for (int i = $$1.size() - 1; i >= 0; --i) {
+                        Entity TSI = $$1.get(i);
+                        /*You only need data of time stopping mobs that are relatively close by*/
+                        if ((ClientNetworking.getAppropriateConfig().timeStopSettings.blockRangeNegativeOneIsInfinite == -1) ||
+                                MainUtil.timeStopDistanceTo(TSI.getX(),TSI.getY(),TSI.getZ(),serverPlayer.getX(),serverPlayer.getY(),serverPlayer.getZ()) <
+                                        Math.max(250,ClientNetworking.getAppropriateConfig().timeStopSettings.blockRangeNegativeOneIsInfinite)){
+                            S2CPacketUtil.addTSEntity(serverPlayer, TSI.getId(), TSI.getX(),
+                                    TSI.getY(),TSI.getZ(),((StandUser) TSI).roundabout$getStandPowers().getTimeAccelerationRange(),
+                                    ((StandUser) TSI).roundabout$getStandPowers().getChargedTSTicks(),
+                                    ((StandUser) TSI).roundabout$getStandPowers().getMaxChargeTSTime());
+
+                        }
+                    }
+                }
+            }
+        }
+    }
+    @Override
+    public void streamTimeAcceleratingRemovalToClients(LivingEntity removedStoppingEntity) {
+        if (!((Level) (Object) this).isClientSide) {
+            ServerLevel serverWorld = (ServerLevel) (Object) this;
+
+            if (!this.roundabout$timeAcceleratingEntities.isEmpty()) {
+                for (ServerPlayer serverPlayer : serverWorld.getServer()
+                        .getPlayerList()
+                        .getPlayers()) {
+
+                    S2CPacketUtil.removeTSEntity(
+                            serverPlayer,
+                            removedStoppingEntity.getId()
+                    );
+                }
+            }
+        }
+    }
+
+    /**On the client side, takes streamed packets and adds/removes entities from them to the liste*/
+    @Override
+    public void processTAPacket(int timeStoppingEntity, double x, double y, double z, double range, int type){
+        if (((Level) (Object) this).isClientSide) {
+            addTimeAcceleratingEntityClient(timeStoppingEntity, x,y,z, range, type);
+        }
+    }
+    @Override
+    public void processTARemovePacket(int timeStoppingEntity){
+        if (((Level) (Object) this).isClientSide) {
+            removeTimeAcceleratingEntityClient(timeStoppingEntity);
+        }
+    }
+
 
 
     /**Shadows, ignore
