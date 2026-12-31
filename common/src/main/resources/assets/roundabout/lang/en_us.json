@@ -2257,8 +2257,8 @@
   "instruction.roundabout.press_skill_crouch_block": "Press Skill %1$s While Crouching, and Holding Interact",
   "instruction.roundabout.press_attack_silver_chariot_self_throw": "Press Attack During the Self Carry ability",
 
-  "ability.roundabout.up_next": "Up Next: ",
-  "ability.roundabout.locked_preview": "Locked: ",
+  "ability.roundabout.up_next": "Up Next: %1$s",
+  "ability.roundabout.locked_preview": "Locked: %1$s",
 
 
 
