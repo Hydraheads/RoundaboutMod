@@ -318,6 +318,8 @@ public class Config implements Cloneable {
         public Boolean vampireUsesPotionEffectForNightVision;
         @IntOption(group = "inherit", value = 5, min = 0, max = 72000)
         public Integer DivinationTableXPCost;
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean adminsCanEditConfigIngame;
     }
     public static class VampireSettings {
         @BooleanOption(group = "inherit", value = true)
