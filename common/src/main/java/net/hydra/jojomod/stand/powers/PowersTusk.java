@@ -993,7 +993,7 @@ public class PowersTusk extends NewDashPreset {
                         BlockHitResult blockHitResult = new BlockHitResult(delta.getCenter(),dir,delta,false);
                         if (!state.isAir()
                                 && MainUtil.isDestructible(this.getSelf().level(),blockPos,state)
-                                && MainUtil.canPlaceOnClaim((Player)this.getSelf(),blockHitResult)) {
+                                && MainUtil.canPlaceOnClaimOb((Player)this.getSelf(),blockHitResult)) {
                             ReturningObjectEntity ret = new ReturningObjectEntity(ModEntities.RETURNING_OBJECT,this.getSelf().level(),delta,start,end);
                             ret.setPos(delta.getCenter());
                             Vec3 kbDir = alignBlockPos(blockPos,0,0,0,dir).getCenter().subtract(alignBlockPos(blockPos,1,0,0,dir).getCenter()).normalize().reverse();
