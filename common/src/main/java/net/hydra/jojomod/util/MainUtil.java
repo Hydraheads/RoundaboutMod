@@ -3928,12 +3928,18 @@ public class MainUtil {
     }
 
     public static boolean canEditCommonConfig(ServerPlayer player) {
-        MinecraftServer server = player.getServer();
-        if (server == null) return false;
-        if (server.isDedicatedServer()) {
-            return player.hasPermissions(4);
+        if (ClientNetworking.getAppropriateConfig().miscellaneousSettings.adminsCanEditConfigIngame){
+            MinecraftServer server = player.getServer();
+            if (server == null) return false;
+            if (server.isDedicatedServer()) {
+                return player.hasPermissions(4);
+            }
+            boolean cheatsEnabled = server.getWorldData()
+                    .getAllowCommands();
+            return server.isSingleplayerOwner(player.getGameProfile()) && cheatsEnabled;
+        } else {
+            return false;
         }
-        return server.isSingleplayerOwner(player.getGameProfile());
     }
 
     public static void handleConfigUpdate(ServerPlayer player, String path, String value) {

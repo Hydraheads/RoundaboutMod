@@ -5108,6 +5108,9 @@
   "config.roundabout.DivinationTableXPCost.name": "Divination Table XP Cost",
   "config.roundabout.DivinationTableXPCost.desc": "The amount of experience levels needed to add a stand to an arrow using the divination table.",
 
+  "config.roundabout.adminsCanEditConfigIngame.name": "Admins Ingame Config",
+  "config.roundabout.adminsCanEditConfigIngame.desc": "If admins and cheat enabled worlds can edit configs ingame.",
+
   "config.roundabout.enableOzonBaby.name": "Enable Ozon Baby",
   "config.roundabout.enableOzonBaby.desc": "Turn the stand on or off. If off, the stand disc will not work or be in arrow/mob pools no matter what.",
   "config.roundabout.PressureRadius.name": "Pressure Radius",
