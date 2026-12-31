@@ -6,7 +6,8 @@
         "items": [
           {
             "items": [
-              "roundabout:stand_arrow"
+              "roundabout:stand_arrow",
+              "roundabout:stand_beetle_arrow"
             ]
           }
         ]
