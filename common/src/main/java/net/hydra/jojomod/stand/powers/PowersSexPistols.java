@@ -111,16 +111,16 @@ public class PowersSexPistols extends NewDashPreset {
 
         super.readAdditionalSaveData(tag);
     }
-
+//checks if all of the bullets are on cooldown
     public boolean hasBullet() {return getMaxActiveBullets() > 0;}
-
+// adds a cooldown to the pistols
     private void addBulletCooldown(int time) {
         if (this.bulletCooldowns.size() < 6) {
             this.bulletCooldowns.add(new CooldownInstance(time,time));
         }
     }
 
-
+// counts down the cooldowns on the pistols
     private void tickBullets() {
         for (int i=0;i<this.bulletCooldowns.size();i++) {
             CooldownInstance cd = this.bulletCooldowns.get(i);
@@ -176,6 +176,7 @@ public class PowersSexPistols extends NewDashPreset {
             }
         }
     }
+    // toggles isTargeting if there is no target if there is a target it unselects the target
     public void toggleTargetSelectClient(){
         if(sexPistolsTarget != null){
             unselectClient();
@@ -195,7 +196,7 @@ public class PowersSexPistols extends NewDashPreset {
 
         return super.tryPower(move, forced);
     }
-
+// syncs sexPistolsTarget and isProjectileBlocking to the server
     @Override
     public boolean tryIntPower(int move, boolean forced, int chargeTime){
         if (move == CLIENT_SYNC_ADD_TARGET) {
@@ -210,14 +211,17 @@ public class PowersSexPistols extends NewDashPreset {
 
         return super.tryIntPower(move,forced,chargeTime);
     }
+    //
     private void markTargetingFinshed(){
         justFinishedTargeting = true;
         targetingFinishedTick = self.level().getGameTime();
     }
+    // does not allow you to attack with left click if the user is targeting
     @Override
     public boolean interceptAttack(){
         return justFinishedTargeting || isTargeting && (targetingFinishedTick == self.level().getGameTime());
     }
+    // runs targetselectclient if in targeting mode and there is a target
     boolean holdAttack = false;
     public void buttonInputAttack(boolean keyIsDown, Options options) {
         if (keyIsDown) {
@@ -242,6 +246,7 @@ public class PowersSexPistols extends NewDashPreset {
     }
     @Override
     public Component ifWipListDev() {return Component.literal(  "Scary Chat, Igpp, Bungus, Dogael, and The Fem Duck ").withStyle(ChatFormatting.YELLOW);}
+    // adds the result of getTarget to the sexPistolsTarget variable
     public void TargetSelectClient(){
         Entity TE = getTarget();
         if (TE != null) {
@@ -263,6 +268,7 @@ public class PowersSexPistols extends NewDashPreset {
             unselectClient();
         }
     }
+    // gets the entity the user is looking at if it is with in  25 blocks
     private Entity getTarget() {
         Entity target = MainUtil.getTargetEntity(this.getSelf(),100,10);
         if (target instanceof LivingEntity LE) {
@@ -275,6 +281,7 @@ public class PowersSexPistols extends NewDashPreset {
         }
         return target;
     }
+    // decides if the entity should be highlighted
     @Override
     public boolean highlightsEntity(Entity entity,Player player){
         if (sexPistolsTarget == entity && self.hasLineOfSight(entity) && !entity.isInvisible() && !(entity instanceof RoadRollerEntity) ) {
@@ -317,6 +324,7 @@ public class PowersSexPistols extends NewDashPreset {
         }
         return false;
     }
+    // decides the color entity are highlighted in
     public int highlightsEntityColor(Entity ent, Player player){
         Entity TE = getTarget();
         if (TE != null && TE.is(ent) && isTargeting) {
@@ -324,6 +332,7 @@ public class PowersSexPistols extends NewDashPreset {
             }
             return 16776960;
     }
+    // unselects the target
     public void unselectClient(){
         sexPistolsTarget = null;
         tryPower(CLIENT_SYNC_REMOVE_TARGET, true);
@@ -417,6 +426,7 @@ public class PowersSexPistols extends NewDashPreset {
         if (bullets != null) {
             for (SexBulletCharacter bullet : bullets) { bullet.tick(); }
         }
+        //to check if the player is holding right click
         if (this.self instanceof Player p){
             ItemStack usedItem = p.getUseItem();
             if(usedItem.getItem() instanceof FirearmItem){
@@ -430,6 +440,7 @@ public class PowersSexPistols extends NewDashPreset {
 
     }
     private Player user = (Player)this.getSelf();
+    // toggles damage reduction
     public void toggleDamageReduction(){
         isProjectileBlocking = !isProjectileBlocking;
         tryIntPowerPacket(CLIENT_SYNC_PROJECTIlE_BLOCKING, isProjectileBlocking ? 1 : 0);
