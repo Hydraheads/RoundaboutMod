@@ -342,10 +342,13 @@ public abstract class StandEntity extends Mob implements NoVibrationEntity {
 
         this.idleAnimationState4.animateWhen(idle == 3 && isIdle, this.tickCount);
 
-        /* mendes animations down there*/
-
+        /* updated animations here: */
         this.idleAnimationStarPlat1.animateWhen(idle == 4 && isIdle, this.tickCount);
         this.idleAnimationStarPlat2.animateWhen(idle == 5 && isIdle, this.tickCount);
+
+        /* mendes animations down there*/
+
+
 
         this.idleAnimationMagRed1.animateWhen(idle == 6 && isIdle, this.tickCount);
         this.idleAnimationMagRed2.animateWhen(idle == 7 && isIdle, this.tickCount);
