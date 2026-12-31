@@ -92,6 +92,9 @@ public class InflationUtil {
                 }
                 su.roundabout$setBalloonLevel(0);
                 su.roundabout$setBalloonFloating(false);
+                if(entity instanceof Mob mob){
+                    mob.setTarget(self);
+                }
             }
         }
     }

@@ -151,7 +151,7 @@ public class Powers200Balloons extends NewDashPreset {
                         boolean aimingWithGun = P.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof FirearmItem FI && FI.isGunUsableFor200Balloons(P)
                                 || P.getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof FirearmItem FL && FL.isGunUsableFor200Balloons(P);
 
-                        Entity TE2 = getTargetEntity(self, 2F, 5);
+                        Entity TE2 = getTargetEntity(self, 3F, 15);
                         boolean aimingEntity =  TE2 != null && TE2 instanceof LivingEntity LE && InflationUtil.getBalloonsLevel(LE) > 0;
                         boolean aimingBlock =  TE2 != null && TE2 instanceof BalloonedBlockEntity;
 
@@ -391,13 +391,13 @@ public class Powers200Balloons extends NewDashPreset {
 
     private void createBalloon(){
 
-        if(self instanceof ServerPlayer){
+       /* if(self instanceof ServerPlayer){
             //TODO: REMOVE THIS LATER
             ((ServerPlayer) this.self).displayClientMessage
                     (Component.translatable("Dear fella, this move still isn't done. Please be patient :)")
                             .withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.ITALIC), true);
             return;
-        }
+        }*/
 
         BlockState state = this.getSelf().level().getBlockState(this.inflateBlock);
             if (MainUtil.canBalloonBlock(self, inflateBlock)) {
@@ -416,7 +416,7 @@ public class Powers200Balloons extends NewDashPreset {
                                 inflateBlock.getCenter().z(),
                                 state
                         );
-                        balloon.creator = self;
+                        balloon.setOwner(this.getSelf());
                         if(!isClient()) {
                             self.level().addFreshEntity(balloon);
                         }
@@ -426,7 +426,7 @@ public class Powers200Balloons extends NewDashPreset {
     }
 
     private void pushBalloonEntities(){
-        Entity TE2 = getTargetEntity(self, 3F, 5);
+        Entity TE2 = getTargetEntity(self, 3F, 15);
         if(TE2 != null) {
             playSoundIfPossible(self.level(),null, this.self.blockPosition(), ModSounds.LASSO_EVENT, SoundSource.PLAYERS, 1F, (float) (1.5f + Math.random() * 0.05f));
             Vec3 vec3 = self.getEyePosition().subtract(TE2.position()).normalize().scale(-1.25);
@@ -500,7 +500,11 @@ public class Powers200Balloons extends NewDashPreset {
                 }
             }
             for (BalloonedBlockEntity value : balloon) {
-                value.setFallin(true);
+                //value.setFallin(true);
+                if(!isClient()) {
+                    value.discardAndCreateBlock();
+                    value.discard();
+                }
             }
         }
     }
@@ -713,7 +717,7 @@ public class Powers200Balloons extends NewDashPreset {
             boolean temp = getSelf() instanceof Player P && ((P.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof FirearmItem FI && FI.isGunUsableFor200Balloons(P))
                     || P.getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof FirearmItem FL && FL.isGunUsableFor200Balloons(P));
             if(slot == 2 && !temp){
-                Entity TE2 = getTargetEntity(self, 2F, 5);
+                Entity TE2 = getTargetEntity(self, 3F, 15);
                 boolean aimingEntity =  TE2 != null && TE2 instanceof LivingEntity LE && InflationUtil.getBalloonsLevel(LE) > 0 || TE2 != null && TE2 instanceof BalloonedBlockEntity;
                 if(!aimingEntity) {
                     return true;
@@ -741,7 +745,7 @@ public class Powers200Balloons extends NewDashPreset {
                         || P.getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof FirearmItem FL && FL.isGunUsableFor200Balloons(P)){
                     setSkillIcon(context, x, y, 2, StandIcons.MANHATTAN_DAMAGE_BOOST, PowerIndex.SKILL_EXTRA_2);
                 } else {
-                    Entity TE2 = getTargetEntity(self, 1.95F, 5);
+                    Entity TE2 = getTargetEntity(self, 3F, 15);
                     if(TE2 != null) {
                         if (TE2 instanceof LivingEntity LE) {
                             setSkillIcon(context, x, y, 2, StandIcons.JUSTICE_FOG_CHAIN, PowerIndex.SKILL_2_GUARD);
