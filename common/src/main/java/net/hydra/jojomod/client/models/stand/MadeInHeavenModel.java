@@ -6,6 +6,8 @@ package net.hydra.jojomod.client.models.stand;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.hydra.jojomod.entity.stand.MadeInHeavenEntity;
+import net.hydra.jojomod.stand.powers.PowersKillerQueen;
+import net.hydra.jojomod.stand.powers.PowersMadeInHeaven;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -155,9 +157,14 @@ public class MadeInHeavenModel<T extends MadeInHeavenEntity> extends StandModel<
 		return LayerDefinition.create(meshdefinition, 128, 128);
 	}
 
+
+	PowersMadeInHeaven Power = new PowersMadeInHeaven(null);
+
 	@Override
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-
+		super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+		defaultModifiers(entity);
+		defaultAnimations(entity, ageInTicks, 1/((float) Power.getBarrageWindup() /20));
 	}
 
 	@Override
