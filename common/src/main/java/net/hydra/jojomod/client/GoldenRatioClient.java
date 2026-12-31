@@ -4,7 +4,11 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.access.IPowersPlayer;
 import net.hydra.jojomod.entity.ModEntities;
+import net.hydra.jojomod.event.index.PowerTypes;
+import net.hydra.jojomod.item.SteelBallItem;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -63,6 +67,7 @@ public class GoldenRatioClient {
     private static final Set<Integer> SCANNED_ENTITIES = new HashSet<>();
     private static int focusedEntityId = -1;
     private static int focusTicks = 0;
+    public static int getFocusTicks() {return focusTicks;}
     private static int prevFocusTicks = 0;
     private static int lastActiveTick = -1;
 
@@ -739,8 +744,16 @@ public class GoldenRatioClient {
         handGoldenRatioActive = active;
     }
 
-    public static boolean shouldRenderHand() {
-        return handGoldenRatioActive || autoChargeTicks > 0;
+    public static boolean shouldRenderHand(Player player) {
+        if ((handGoldenRatioActive || autoChargeTicks > 0)) {
+            if (PowerTypes.isUsingPower(player) && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers SGP) {
+                return player.getUseItem().getItem() instanceof SteelBallItem;
+            }/* else if (PowerTypes.isUsingStand(player) && ((StandUser) player).roundabout$getStandPowers() instanceof PowersTusk PT) {
+                return (PT.getAct() == 2 || PT.getAct() == 3) && PT.isCharging();
+            }*/
+        }
+
+        return false;
     }
 
     private static float getHandProgress(float partialTick) {
@@ -752,7 +765,7 @@ public class GoldenRatioClient {
 
     public static void renderOnArm(Player player, PoseStack poseStack, MultiBufferSource bufferSource,
                                    float partialTick, boolean isRight, boolean slim) {
-        if (!shouldRenderHand() || player != Minecraft.getInstance().player) {
+        if (!shouldRenderHand(player) || player != Minecraft.getInstance().player) {
             return;
         }
         int dt = player.tickCount - lastActiveTick;

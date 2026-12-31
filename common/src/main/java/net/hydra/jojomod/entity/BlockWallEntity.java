@@ -284,14 +284,16 @@ public class BlockWallEntity extends Entity {
         boolean isStillGrowing = this.position().distanceToSqr(target) > 0.01;
 
         if (!this.isGoldExperienceTree || (this.tsmove && isStillGrowing)) {
-            for (LivingEntity mob : level().getEntitiesOfClass(
-                    LivingEntity.class,
-                    wallBox.inflate(0.1))) {
+            if(!(this instanceof BalloonedBlockEntity)) {
+                for (LivingEntity mob : level().getEntitiesOfClass(
+                        LivingEntity.class,
+                        wallBox.inflate(0.1))) {
 
-                if (mob.getBoundingBox().intersects(wallBox)) {
-                    if (mob.isControlledByLocalInstance()) {
-                        if (mob.getDeltaMovement().y < 0.35) {
-                            mob.push(0, 0.2, 0);
+                    if (mob.getBoundingBox().intersects(wallBox)) {
+                        if (mob.isControlledByLocalInstance()) {
+                            if (mob.getDeltaMovement().y < 0.35) {
+                                mob.push(0, 0.2, 0);
+                            }
                         }
                     }
                 }
