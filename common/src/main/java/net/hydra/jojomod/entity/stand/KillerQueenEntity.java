@@ -140,151 +140,134 @@ public class KillerQueenEntity extends FollowingStandEntity {
     @Override
     public void setupAnimationStates() {
         super.setupAnimationStates();
-        if (this.getUser() != null) {
-            byte animation = this.getAnimation();
 
-            boolean isSamurai = getSkin() == SAMURAI || getSkin() == SPIRIT;
+        byte animation = this.getAnimation();
 
-            if (isSamurai) {
-                hideExtra.stop();
+        boolean isSamurai = getSkin() == SAMURAI || getSkin() == SPIRIT;
 
-                if (getAnimation() != IMPALE && getAnimation() != KICK_CHARGE
-                        && getAnimation() != KICK && getAnimation() !=HEAVY_STRIKE) {
-                    hideSwordInHand.startIfStopped(tickCount);
-                }else {
-                    hideSwordInHand.stop();
-                }
+        if (isSamurai) {
+            hideExtra.stop();
 
-            } else {
-                hideExtra.startIfStopped(tickCount);
+            if (getAnimation() != IMPALE && getAnimation() != KICK_CHARGE
+                    && getAnimation() != KICK && getAnimation() !=HEAVY_STRIKE) {
+                hideSwordInHand.startIfStopped(tickCount);
+            }else {
+                hideSwordInHand.stop();
             }
 
-            if (getBubbleShieldActive()) {
-                bubbleSpin.animateWhen(!((TimeStop) this.level()).inTimeStopRange(this), tickCount);
-                lid_open.startIfStopped(tickCount);
-                hideBubble.stop();
-            } else {
-                bubbleSpin.stop();
-                lid_open.stop();
-                hideBubble.startIfStopped(tickCount);
-            }
-
-            if (this.getAnimation() != BARRAGE) {
-                this.hideFists.startIfStopped(this.tickCount);
-            } else {
-                this.hideFists.stop();
-            }
-
-            if (animation == DETONATE) {
-            	this.detonate.startIfStopped(this.tickCount);
-            } else {
-                this.detonate.stop();
-            }
-            
-            if (animation == BLOCK_PLANT) {
-            	this.blockPlant.startIfStopped(this.tickCount);
-            } else {
-                this.blockPlant.stop();
-            }
-            
-            if (animation == KICK) {
-            	this.finalKick.startIfStopped(this.tickCount);
-            } else {
-                this.finalKick.stop();
-            }
-            
-            if (animation == KICK_CHARGE) {
-            	this.finalKickWindup.startIfStopped(this.tickCount);
-            } else {
-                this.finalKickWindup.stop();
-            }
-            if (animation == HEAVY_STRIKE) {
-            	this.heavyStrike.startIfStopped(this.tickCount);
-            } else {
-                this.heavyStrike.stop();
-            }
-            if (animation == SHA_SEND) {
-                this.shaSend.startIfStopped(this.tickCount);
-            } else {
-                this.shaSend.stop();
-            }
-
-            if (animation == MOB_PLANT) {
-                this.mobBombPlant.startIfStopped(this.tickCount);
-            } else {
-                this.mobBombPlant.stop();
-            }
-
-            if (animation == MOB_PLANT_2) {
-                this.mobBombPlant2.startIfStopped(this.tickCount);
-            } else {
-                this.mobBombPlant2.stop();
-            }
-
-            if (animation == IMPALE) {
-                this.impale.startIfStopped(this.tickCount);
-            } else {
-                this.impale.stop();
-            }
-
-            if (animation == BUBBLE_SEND) {
-                this.bubbleLaunch.startIfStopped(this.tickCount);
-            } else {
-                this.bubbleLaunch.stop();
-            }
-
-            if (animation == ITEM_THROW) {
-                this.itemThrow.startIfStopped(this.tickCount);
-            } else {
-                this.itemThrow.stop();
-            }
-
-            if (animation == ARROW_CHARGE) {
-                this.itemThrowCharge.startIfStopped(this.tickCount);
-            } else {
-                this.itemThrowCharge.stop();
-            }
-
-            if (this.getAnimation() == ITEM_GRAB) {
-                this.itemGrabAnimation.startIfStopped(this.tickCount);
-            } else {
-                this.itemGrabAnimation.stop();
-            }
-
-            if (animation == ARROW_THROW || animation == SHA_SHOOT) {
-                this.arrowThrow.startIfStopped(this.tickCount);
-            } else {
-                this.arrowThrow.stop();
-            }
-
-            if (this.getAnimation() == ITEM_GRAB) {
-                this.itemGrabAnimation.startIfStopped(this.tickCount);
-            } else {
-                this.itemGrabAnimation.stop();
-            }
-
-            if (this.getAnimation() == ITEM_RETRACT) {
-                this.itemRetractAnimation.startIfStopped(this.tickCount);
-            } else {
-                this.itemRetractAnimation.stop();
-            }
-
-            if (animation == BITES_THE_DUST_FOLLOW) {
-                this.bitesTheDustChase.startIfStopped(this.tickCount);
-            } else {
-                this.bitesTheDustChase.stop();
-            }
-            if (animation == BITES_THE_DUST_FOLLOW_LOOP) {
-                this.bitesTheDustChaseLoop.startIfStopped(this.tickCount);
-            } else {
-                this.bitesTheDustChaseLoop.stop();
-            }
-            if (animation == BITES_THE_DUST_IDLE) {
-                this.bitesTheDustChaseIdle.startIfStopped(this.tickCount);
-            } else {
-                this.bitesTheDustChaseIdle.stop();
-            }
+        } else {
+            hideExtra.startIfStopped(tickCount);
         }
+
+        if (getBubbleShieldActive()) {
+            bubbleSpin.animateWhen(!((TimeStop) this.level()).inTimeStopRange(this), tickCount);
+            lid_open.startIfStopped(tickCount);
+            hideBubble.stop();
+        } else {
+            bubbleSpin.stop();
+            lid_open.stop();
+            hideBubble.startIfStopped(tickCount);
+        }
+
+        if (this.getAnimation() != BARRAGE) {
+            this.hideFists.startIfStopped(this.tickCount);
+        } else {
+            this.hideFists.stop();
+        }
+
+        if (animation == DETONATE) {
+            this.detonate.startIfStopped(this.tickCount);
+        } else {
+            this.detonate.stop();
+        }
+
+        this.blockPlant.animateWhen(animation == BLOCK_PLANT, this.tickCount);
+        this.finalKick.animateWhen(animation == KICK, this.tickCount);
+        this.finalKickWindup.animateWhen(animation == KICK_CHARGE, this.tickCount);
+        this.heavyStrike.animateWhen(animation == HEAVY_STRIKE, this.tickCount);
+
+        if (animation == SHA_SEND) {
+            this.shaSend.startIfStopped(this.tickCount);
+        } else {
+            this.shaSend.stop();
+        }
+
+        if (animation == MOB_PLANT) {
+            this.mobBombPlant.startIfStopped(this.tickCount);
+        } else {
+            this.mobBombPlant.stop();
+        }
+
+        if (animation == MOB_PLANT_2) {
+            this.mobBombPlant2.startIfStopped(this.tickCount);
+        } else {
+            this.mobBombPlant2.stop();
+        }
+
+        if (animation == IMPALE) {
+            this.impale.startIfStopped(this.tickCount);
+        } else {
+            this.impale.stop();
+        }
+
+        if (animation == BUBBLE_SEND) {
+            this.bubbleLaunch.startIfStopped(this.tickCount);
+        } else {
+            this.bubbleLaunch.stop();
+        }
+
+        if (animation == ITEM_THROW) {
+            this.itemThrow.startIfStopped(this.tickCount);
+        } else {
+            this.itemThrow.stop();
+        }
+
+        if (animation == ARROW_CHARGE) {
+            this.itemThrowCharge.startIfStopped(this.tickCount);
+        } else {
+            this.itemThrowCharge.stop();
+        }
+
+        if (this.getAnimation() == ITEM_GRAB) {
+            this.itemGrabAnimation.startIfStopped(this.tickCount);
+        } else {
+            this.itemGrabAnimation.stop();
+        }
+
+        if (animation == ARROW_THROW || animation == SHA_SHOOT) {
+            this.arrowThrow.startIfStopped(this.tickCount);
+        } else {
+            this.arrowThrow.stop();
+        }
+
+        if (this.getAnimation() == ITEM_GRAB) {
+            this.itemGrabAnimation.startIfStopped(this.tickCount);
+        } else {
+            this.itemGrabAnimation.stop();
+        }
+
+        if (this.getAnimation() == ITEM_RETRACT) {
+            this.itemRetractAnimation.startIfStopped(this.tickCount);
+        } else {
+            this.itemRetractAnimation.stop();
+        }
+
+        if (animation == BITES_THE_DUST_FOLLOW) {
+            this.bitesTheDustChase.startIfStopped(this.tickCount);
+        } else {
+            this.bitesTheDustChase.stop();
+        }
+        if (animation == BITES_THE_DUST_FOLLOW_LOOP) {
+            this.bitesTheDustChaseLoop.startIfStopped(this.tickCount);
+        } else {
+            this.bitesTheDustChaseLoop.stop();
+        }
+        if (animation == BITES_THE_DUST_IDLE) {
+            this.bitesTheDustChaseIdle.startIfStopped(this.tickCount);
+        } else {
+            this.bitesTheDustChaseIdle.stop();
+        }
+
     }
 
     @Override
