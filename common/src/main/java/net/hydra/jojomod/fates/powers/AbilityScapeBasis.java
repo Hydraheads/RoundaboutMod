@@ -1212,13 +1212,13 @@ public class AbilityScapeBasis {
                 || ConfigManager.getClientConfig().previewAllFutureMoveUnlocks) && !bypass
                 && ConfigManager.getClientConfig().previewNextMoveUnlock) {
             context.blit(level >= levelForPreview ? StandIcons.SQUARE_PINK : StandIcons.LOCKED_SQUARE_ICON, startingLeft, startingTop, 0, 0, size, size, size, size);
-            context.setColor(0.6f, 0.6f, 0.6f, 0.8f);
+            context.setColor(0.65f, 0.65f, 0.65f, 0.8f);
             context.blit(draw, startingLeft+2, startingTop+2, 0, 0,size-4, size-4, size-4, size-4);
             context.setColor(1f, 1f, 1f, 1f);
-            name = Component.translatable(level >= levelForPreview ? "ability.roundabout.up_next" :
-                    "ability.roundabout.locked_preview").withStyle(
-                    level >= levelForPreview ? ChatFormatting.DARK_PURPLE : ChatFormatting.RED).append(
+            name = Component.translatable(
+                    level >= levelForPreview ? "ability.roundabout.up_next" : "ability.roundabout.locked_preview",
                     Component.translatable(nameSTR).withStyle(ChatFormatting.LIGHT_PURPLE)).withStyle(
+                    level >= levelForPreview ? ChatFormatting.DARK_PURPLE : ChatFormatting.RED).withStyle(
                     ChatFormatting.BOLD);
         }
         else if (level < levelToUnlock && !bypass) {

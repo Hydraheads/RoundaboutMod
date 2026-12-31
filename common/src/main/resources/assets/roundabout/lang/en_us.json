@@ -2257,8 +2257,8 @@
   "instruction.roundabout.press_skill_crouch_block": "Press Skill %1$s While Crouching, and Holding Interact",
   "instruction.roundabout.press_attack_silver_chariot_self_throw": "Press Attack During the Self Carry ability",
 
-  "ability.roundabout.up_next": "Up Next: ",
-  "ability.roundabout.locked_preview": "Locked: ",
+  "ability.roundabout.up_next": "Up Next: %1$s",
+  "ability.roundabout.locked_preview": "Locked: %1$s",
 
 
 
@@ -5107,6 +5107,9 @@
 
   "config.roundabout.DivinationTableXPCost.name": "Divination Table XP Cost",
   "config.roundabout.DivinationTableXPCost.desc": "The amount of experience levels needed to add a stand to an arrow using the divination table.",
+
+  "config.roundabout.adminsCanEditConfigIngame.name": "Admins Ingame Config",
+  "config.roundabout.adminsCanEditConfigIngame.desc": "If admins and cheat enabled worlds can edit common configs ingame.",
 
   "config.roundabout.enableOzonBaby.name": "Enable Ozon Baby",
   "config.roundabout.enableOzonBaby.desc": "Turn the stand on or off. If off, the stand disc will not work or be in arrow/mob pools no matter what.",

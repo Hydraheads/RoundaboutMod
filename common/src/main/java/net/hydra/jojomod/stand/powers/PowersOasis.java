@@ -2,54 +2,57 @@ package net.hydra.jojomod.stand.powers;
 
 import com.google.common.collect.Lists;
 import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.access.IGravityEntity;
 import net.hydra.jojomod.access.IPlayerEntity;
-import net.hydra.jojomod.block.OasisMudBlock;
 import net.hydra.jojomod.client.ClientNetworking;
+import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
+import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
-import net.hydra.jojomod.platform.services.IPlatformHelper;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
 import net.hydra.jojomod.util.C2SPacketUtil;
 import net.hydra.jojomod.util.HeatUtil;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.gravity.RotationUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 
 public class PowersOasis extends NewDashPreset {
@@ -102,11 +105,11 @@ public class PowersOasis extends NewDashPreset {
     }
     @Override
     public boolean interceptAttack(){
-        return fistsOut;
+        return fistsOut || inSubmergeMode();
     }
     @Override
     public boolean interceptGuard(){
-        return fistsOut;
+        return fistsOut || inSubmergeMode();
     }
     @Override public boolean isWip() {
         return true;
@@ -125,7 +128,8 @@ public class PowersOasis extends NewDashPreset {
         BLOCK_LIQUEFY = 101,
 
         // moves
-        MUD_HIT_WINDUP = PowerIndex.POWER_1_SNEAK;
+        MUD_HIT_WINDUP = PowerIndex.POWER_1_SNEAK,
+        SUBMERGE = 60;
 
     public boolean
         fistsOut = false,
@@ -170,6 +174,11 @@ public class PowersOasis extends NewDashPreset {
         }
     }
 
+
+    public boolean canWallZipConfig() {
+        return ClientNetworking.getAppropriateConfig().miscellaneousSettings.enableWallWalking;
+    }
+
     public boolean renderSuit() {
         return (self instanceof Player pl || MainUtil.isHumanoid2(self)) && PowerTypes.hasStandActive(self);
     }
@@ -206,7 +215,7 @@ public class PowersOasis extends NewDashPreset {
                 mudHitClient();
             }
             case SKILL_2_NORMAL -> {
-                // submerge here
+                tryEmergeClient();
             }
             case SKILL_2_CROUCH -> {
                 // eat item here
@@ -267,6 +276,10 @@ public class PowersOasis extends NewDashPreset {
             setPlayerPos2(PlayerPosIndex.NONE);
         }
 
+        if (move == SUBMERGE) {
+            activateSubmerge();
+        }
+
         return super.tryPower(move, forced);
     }
 
@@ -295,6 +308,63 @@ public class PowersOasis extends NewDashPreset {
         }
     }
 
+
+    public int slowHeelTicks = 0;
+    public int cutCorners = 0;
+
+    public boolean canCutCorners() {
+        return cutCorners == 2;
+    }
+
+    @Override
+    public void serverQueried2() {
+        if (self instanceof ServerPlayer) {
+            toggleSubmerge(false);
+        }
+    }
+
+    public void doWallLatchClient() {
+        if (!this.onCooldown(PowerIndex.SKILL_3)) {
+            if (canLatchOntoWall() && canWallZipConfig()) {
+                ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.POWER_3, true);
+            }
+        }
+    }
+
+    public boolean canLatchOntoWall() {
+        if (self.isInWater())
+            return false;
+        if (MainUtil.isStandingInBlock(self))
+            return false;
+        if (forceBlock())
+            return false;
+        if ((this.self.onGround() && !inSubmergeMode()) || (!this.self.onGround() && inSubmergeMode()))
+            return false;
+        //if (areStandMovesDisabled())
+            //return false;
+
+        Vec3 mpos = this.self.getPosition(1F);
+        Direction gravdir = ((IGravityEntity) this.self).roundabout$getGravityDirection();
+        switch (gravdir) {
+            case DOWN -> mpos = mpos.add(0, 0.1F, 0);
+            case UP -> mpos = mpos.add(0, -0.1F, 0);
+            case NORTH -> mpos = mpos.add(0, 0, 0.1F);
+            case SOUTH -> mpos = mpos.add(0, 0, -0.1F);
+            case WEST -> mpos = mpos.add(0.1F, 0, 0);
+            case EAST -> mpos = mpos.add(-0.1F, 0, 0);
+        }
+        Direction rd = RotationUtil.getRealFacingDirection2(this.self);
+        if (rd == gravdir || rd == gravdir.getOpposite())
+            return false;
+
+        BlockPos feetWall = BlockPos.containing(mpos).relative(rd);
+        BlockPos eyeWall = BlockPos.containing(this.self.getEyePosition()).relative(rd);
+
+        return MainUtil.isBlockWalkable(this.self.level().getBlockState(feetWall))
+                || MainUtil.isBlockWalkable(this.self.level().getBlockState(eyeWall));
+    }
+
+
     @Override
     public void tickPower() {
         super.tickPower();
@@ -310,6 +380,109 @@ public class PowersOasis extends NewDashPreset {
                     }
                 }
             }
+            if (isPacketPlayer()) {
+                if (cutCorners == 0 && self instanceof Player) {
+                    cutCorners = 1;
+                    C2SPacketUtil.trySingleBytePacket(PacketDataIndex.QUERY_STAND_UPDATE);
+                } else if (canCutCorners()) {
+                    slowHeelTicks = 20;
+                } else {
+                    if (slowHeelTicks > 0) {
+                        slowHeelTicks--;
+                    }
+                }
+
+
+
+                // pull down in air
+                if (inSubmergeMode() && !getStandUserSelf().rdbt$getJumping()) {
+                    if (!self.onGround()) {
+                        if (this.self.getDeltaMovement().y < 0) {
+                            if (!(canCutCorners() && justFlippedTicks > 0)) {
+                                this.self.setDeltaMovement(this.self.getDeltaMovement().add(0, -0.14, 0));
+                            }
+                        }
+                    }
+                }
+                // disengage if swimming
+                if (self.isInWater() && inSubmergeMode()) {
+                    toggleSubmerge(false);
+                    C2SPacketUtil.trySingleBytePacket(PacketDataIndex.QUERY_STAND_UPDATE_2);
+                }
+                // Check for ground/ledge with mercyTicks(coyote time) grace period
+                if (inSubmergeMode()) {
+                    if (justFlippedTicks > 0) {
+                        justFlippedTicks--;
+                    } else {
+                        if (this.self.horizontalCollision && canCutCorners() && justFlippedTicks <= 0) {
+                            Direction facing = RotationUtil.getRealFacingDirection2(this.self);
+                            Direction grav = ((IGravityEntity) this.self).roundabout$getGravityDirection();
+                            if (facing != grav && facing != grav.getOpposite()) {
+                                Vec3 mpos = this.self.getPosition(1F);
+                                // Check if there is a walkable block in front of the player
+                                BlockPos wallPos = BlockPos.containing(mpos).relative(facing);
+                                if (MainUtil.isBlockWalkableSimplified(this.self.level().getBlockState(wallPos))) {
+                                    ((IGravityEntity) this.self).roundabout$setGravityDirection(facing);
+                                    setHeelDirection(facing);
+                                    justFlippedTicks = 4;
+                                    C2SPacketUtil.intToServerPacket(
+                                            PacketDataIndex.INT_GRAVITY_FLIP, MainUtil.getIntFromDirection(facing));
+                                }
+                            }
+                        }
+                        // Check block probe positions beneath player relative to gravity
+                        Vec3 newVec = RotationUtil.vecPlayerToWorld(new Vec3(0, -0.2, 0),
+                                ((IGravityEntity) self).roundabout$getGravityDirection());
+                        BlockPos pos = BlockPos.containing(self.getPosition(1).add(newVec));
+                        Vec3 newVec2 = RotationUtil.vecPlayerToWorld(new Vec3(0, -1.0, 0),
+                                ((IGravityEntity) self).roundabout$getGravityDirection());
+                        BlockPos pos2 = BlockPos.containing(self.getPosition(1).add(newVec2));
+                        Vec3 newVec4 = RotationUtil.vecPlayerToWorld(new Vec3(0, -0.5, 0),
+                                ((IGravityEntity) self).roundabout$getGravityDirection());
+                        BlockPos pos4 = BlockPos.containing(self.getPosition(1).add(newVec4));
+                        Vec3 newVec5 = RotationUtil.vecPlayerToWorld(new Vec3(0, -1.1, 0),
+                                ((IGravityEntity) self).roundabout$getGravityDirection());
+                        BlockPos pos5 = BlockPos.containing(self.getPosition(1).add(newVec5));
+                        if (self.onGround() && MainUtil.isBlockWalkableSimplified(self.getBlockStateOn())) {
+                            mercyTicks = 4; // needs lots of coyote time for sprinting
+                            lastGroundPosition = self.position();
+                        } else {
+                            // If ANY block directly beneath your rotated feet is solid, you are still on a
+                            // surface
+                            if (MainUtil.isBlockWalkable(self.level().getBlockState(pos))
+                                    || MainUtil.isBlockWalkable(self.level().getBlockState(pos2))
+                                    || MainUtil.isBlockWalkable(self.level().getBlockState(pos4))
+                                    || MainUtil.isBlockWalkable(self.level().getBlockState(pos5))) {
+                                mercyTicks--;
+                            } else {
+                                // walking heart had some corner cutting code here, but diver down doesn't have that so...
+                                // i just removed it
+                                mercyTicks = 0;
+                            }
+                        }
+                        // cancel power if something bad happens
+                        if (getStandUserSelf().rdbt$getJumping() || self.isSleeping()
+                                || (!self.onGround() && !this.getStandUserSelf().roundabout$isPossessed()
+                                && mercyTicks <= 0)
+                                || self.getRootVehicle() != this.self) {
+                            feetDirection = Direction.DOWN;
+                            toggleSubmerge(false);
+                            C2SPacketUtil.trySingleBytePacket(PacketDataIndex.QUERY_STAND_UPDATE_2);
+
+                            // Reset gravity direction to DOWN
+                            ((IGravityEntity) this.self).roundabout$setGravityDirection(feetDirection);
+                            justFlippedTicks = 4;
+                            C2SPacketUtil.intToServerPacket(PacketDataIndex.INT_GRAVITY_FLIP,
+                                    MainUtil.getIntFromDirection(feetDirection));
+                        }
+                    }
+                } else {
+                    feetDirection = Direction.DOWN;
+                }
+            }
+
+
+
             /*
             if (this.getActivePower() == PowerIndex.POWER_1_SNEAK) {
                 if (attackTimeDuring > 8) {
@@ -321,6 +494,64 @@ public class PowersOasis extends NewDashPreset {
 
              */
 
+        }
+
+
+        // force crawl mode in zippy time
+        if (inSubmergeMode() && MainUtil.isHumanoid(this.self)) {
+            this.self.setSprinting(false);
+            ((StandUser) this.self).rdbt$SetCrawlTicks(5);
+            this.self.setPose(Pose.SWIMMING);
+            this.self.setSwimming(true);
+        }
+
+        if (inSubmergeMode() && !this.self.level().isClientSide()) {
+            //checks if the player moved by comparing currentPos to lastPos
+            Vec3 currentPos = this.self.position();
+            boolean isMoving = this.lastGroundPosition != null && currentPos.distanceToSqr(this.lastGroundPosition) > 0.003;
+            this.lastGroundPosition = currentPos;
+
+            if (isMoving) {
+                Direction grav = ((IGravityEntity) this.self).roundabout$getGravityDirection();
+                Direction surfaceNormal = grav.getOpposite();
+
+                double ox = surfaceNormal.getStepX() * 0.1;
+                double oy = surfaceNormal.getStepY() * 0.1;
+                double oz = surfaceNormal.getStepZ() * 0.1;
+
+                sendParticlesIfPossible(
+                        this.self.level(),
+                        ModParticles.WAKE_RIPPLE,
+                        currentPos.x + ox,
+                        currentPos.y + oy,
+                        currentPos.z + oz,
+                        0,
+                        (double) surfaceNormal.getStepX(),
+                        (double) surfaceNormal.getStepY(),
+                        (double) surfaceNormal.getStepZ(),
+                        1.0
+                );
+            }
+        }
+        if (!inSubmergeMode()) {
+            feetDirection = Direction.DOWN;
+        } else if (justFlippedTicks <= 0) {
+            Vec3 newVec = new Vec3(0, -0.2, 0);
+            Vec3 newVec4 = new Vec3(0, -0.5, 0);
+            newVec = RotationUtil.vecPlayerToWorld(newVec, ((IGravityEntity) self).roundabout$getGravityDirection());
+            BlockPos pos = BlockPos.containing(self.getPosition(1).add(newVec));
+            newVec4 = RotationUtil.vecPlayerToWorld(newVec4, ((IGravityEntity) self).roundabout$getGravityDirection());
+            BlockPos pos4 = BlockPos.containing(self.getPosition(1).add(newVec4));
+            BlockState state1 = self.level().getBlockState(pos);
+            BlockState state4 = self.level().getBlockState(pos4);
+            boolean isOnValidBlock = MainUtil.isBlockWalkableSimplified(state1)
+                    && MainUtil.isBlockWalkableSimplified(state4);
+            if (!isOnValidBlock || forceBlock()) {
+                toggleSubmerge(false);
+                if (this.self.level().isClientSide()) {
+                    C2SPacketUtil.trySingleBytePacket(PacketDataIndex.QUERY_STAND_UPDATE_2);
+                }
+            }
         }
 
         if (!this.self.level().isClientSide && !fallingMudBlocks.isEmpty()) {
@@ -342,7 +573,11 @@ public class PowersOasis extends NewDashPreset {
     /** client only methods ------------------------------------------------------------------------------- **/
 
     public void tryToDashClient(){
-        if (canFallBrace()) {
+        if (canLatchOntoWall() && canWallZipConfig()) {
+            //if (canExecuteMoveWithLevel(getDiverZipLevel())) {
+                doWallLatchClient();
+            //}
+        } else  if (canFallBrace()) {
             diveClient();
         } else {
             dash();
@@ -351,6 +586,22 @@ public class PowersOasis extends NewDashPreset {
 
     public void diveClient() {
 
+
+    }
+
+    public boolean forceBlock() {
+        if (!MainUtil.isBlockWalkableSimplified(self.level().getBlockState(self.getOnPos())))
+            return true;
+        return false;
+    }
+
+    private void tryEmergeClient() {
+        if (!self.isInWater()) {
+            if (forceBlock())
+                return;
+            ((StandUser) this.getSelf()).roundabout$tryPower(SUBMERGE, true);
+            tryPowerPacket(SUBMERGE);
+        }
     }
 
     public void toggleFistsClient() {
@@ -363,6 +614,111 @@ public class PowersOasis extends NewDashPreset {
         }
     }
 
+
+    public boolean inSubmergeMode() {
+        return getStandUserSelf().roundabout$getUniqueStandModeToggle();
+    }
+
+
+    public void toggleSubmerge(boolean toggle) {
+        if (!toggle) {
+            if (MainUtil.isHumanoid(this.self)) {
+                ((StandUser) this.self).rdbt$SetCrawlTicks(0);
+                this.self.setSwimming(false);
+                this.self.setPose(Pose.STANDING);
+            }
+            this.setPowerNone();
+            //if (inSubmergeMode())
+            //    setCooldown(PowerIndex.SKILL_3, ClientNetworking.getAppropriateConfig().diverDownSettings.diverZipCooldown);
+        } else {
+            this.self.setSprinting(false);
+        }
+        if (!this.self.level().isClientSide()) {
+
+            boolean getTog = getStandUserSelf().roundabout$getUniqueStandModeToggle();
+            if (toggle != getTog) {
+                if (toggle) {
+                    this.poseStand(OffsetIndex.IN_FRONT);
+                    //animateStand(DiverDownEntity.DIVER_ZIP_IDLE);
+                    // put sound here
+                    playSoundIfPossible(self.level(), null, this.self.blockPosition(),
+                            ModSounds.DIVER_DOWN_TRANSFER_EVENT,
+                            SoundSource.PLAYERS, 0.9F, 1.2F);
+
+                } else {
+                    Direction gf = ((IGravityEntity) self).roundabout$getGravityDirection();
+                    if (gf != getIntendedDirection()) {
+                        Vec3 vec = new Vec3(0, 0.3f, 0);
+                        vec = RotationUtil.vecPlayerToWorld(vec, gf);
+                        self.teleportTo(
+                                self.getX() + vec.x,
+                                self.getY() + vec.y,
+                                self.getZ() + vec.z);
+                    }
+                    // put cooldown here
+                    // put sound here
+                    playSoundIfPossible(self.level(), null, this.self.blockPosition(),
+                            ModSounds.DIVER_DOWN_DIVE_EVENT,
+                            SoundSource.PLAYERS, 0.5F, 1.3F);
+                }
+            }
+        }
+        getStandUserSelf().roundabout$setUniqueStandModeToggle(toggle);
+    }
+
+
+    public Direction getIntendedDirection() {
+        Direction rightAxis = Direction.DOWN;
+        MobEffectInstance mi = self.getEffect(ModEffects.GRAVITY_FLIP);
+        if (mi != null) {
+            if (mi.getAmplifier() == 0) {
+                rightAxis = Direction.NORTH;
+            }
+            if (mi.getAmplifier() == 1) {
+                rightAxis = Direction.SOUTH;
+            }
+            if (mi.getAmplifier() == 2) {
+                rightAxis = Direction.EAST;
+            }
+            if (mi.getAmplifier() == 3) {
+                rightAxis = Direction.WEST;
+            }
+            if (mi.getAmplifier() == 4) {
+                rightAxis = Direction.UP;
+            }
+        }
+        return rightAxis;
+    }
+
+    public void activateSubmerge() {
+        if (self.isInWater())
+            return;
+        boolean isAnchored = inSubmergeMode();
+        if (isAnchored) {
+            if (!this.self.level().isClientSide()) {
+                toggleSubmerge(false);
+            }
+        } else {
+            if (self.onGround()) {
+                this.setCooldown(PowerIndex.SKILL_3, 10);
+                if (!this.self.level().isClientSide()) {
+                    setHeelDirection(((IGravityEntity) this.self).roundabout$getGravityDirection());
+                    toggleSubmerge(true);
+                }
+            }
+        }
+    }
+    public void setHeelDirection(Direction dir) {
+        feetDirection = dir;
+    }
+
+    private Direction feetDirection = Direction.DOWN;
+    public int justFlippedTicks = 0;
+    private int mercyTicks = 0;
+    private Vec3 lastGroundPosition = Vec3.ZERO;
+    private Direction cutDirection;
+
+
     public void mudHitClient() {
         if (!onCooldown(PowerIndex.SKILL_1_SNEAK)) {
             this.setCooldown(PowerIndex.SKILL_1_SNEAK, 160);
@@ -371,6 +727,86 @@ public class PowersOasis extends NewDashPreset {
             tryPowerPacket(MUD_HIT_WINDUP);
         }
     }
+
+
+    @Override
+    public boolean cancelSprint() {
+        return super.cancelSprint() || inSubmergeMode();
+    }
+
+    @Override
+    public boolean cancelSprintParticles() {
+        return super.cancelSprintParticles() || inSubmergeMode();
+    }
+
+
+    // disables PLAYER MOVES for zip mode
+    @Override
+    public boolean interceptAllInteractions() {
+        if (inSubmergeMode()) {
+            return true;
+        }
+
+        return super.interceptAllInteractions();
+    }
+
+    @Override
+    public boolean cancelAllRandomMiningThatBreaksMoves() {
+        if (inSubmergeMode()) {
+            return true;
+        }
+        return super.cancelAllRandomMiningThatBreaksMoves();
+    }
+
+    @Override
+    public float getStepHeightAddon() {
+        if (inSubmergeMode()) {
+
+            if (canWallZipConfig()) return 0.4F;
+            else  return 2.0F;
+        } else if (!(self instanceof Player)) {
+            return 3.0F;
+        }
+        return 0;
+    }
+
+    @Override
+    public float getBonusPassiveMiningSpeed() {
+        if (inSubmergeMode()) {
+            return 0.0F;
+        }
+
+        return super.getBonusPassiveMiningSpeed();
+    }
+
+    @Override
+    public float inputSpeedModifiers(float basis) {
+        if (inSubmergeMode()) {
+            // I FREAKING LOVE math
+            float sneakSpeed = Mth.clamp(0.3F + EnchantmentHelper.getSneakingSpeedBonus(this.getSelf()), 0.0F, 1.0F);
+            float enchantmentMultiplier = 0.3F / sneakSpeed;
+
+            if (isHoldingSneak()) {
+                basis *= 3.32F;
+            } else {
+                basis *= 5.503F;
+            }
+
+            basis *= enchantmentMultiplier;
+
+            if (canCutCorners() || slowHeelTicks > 0) {
+                basis *= 0.8F;
+            }
+
+            basis *= 0.85f; // so its slighty slower than diverdown
+
+            if (this.self.level().isClientSide() && ClientUtil.isMovingDiagonally()) {
+                basis *= 0.7071F;
+            }
+        }
+        return super.inputSpeedModifiers(basis);
+    }
+
 
     public void blockLiquefyClient() {
 /*
@@ -619,18 +1055,6 @@ public class PowersOasis extends NewDashPreset {
             this.self.level().playSound(null, blockPos, soundType.getBreakSound(), SoundSource.PLAYERS, 0.9f, pitch);
         }
     }
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

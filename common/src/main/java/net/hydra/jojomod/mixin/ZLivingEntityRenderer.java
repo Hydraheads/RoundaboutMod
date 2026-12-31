@@ -416,6 +416,10 @@ public abstract class ZLivingEntityRenderer<T extends LivingEntity, M extends En
         }
         float additionalInflate = 0;
 
+        if (((StandUser)entity).roundabout$getStandPowers() instanceof PowersOasis OS && OS.inSubmergeMode()) {
+            matrices.translate(0,-0.75,0);
+        }
+
         if (((StandUser)entity).roundabout$getExplosionInflation() > 4) {
 
             float value = ((((StandUser)entity).roundabout$getExplosionInflation() - 4) /14.0f);
