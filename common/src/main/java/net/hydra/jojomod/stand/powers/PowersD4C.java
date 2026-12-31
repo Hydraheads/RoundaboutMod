@@ -7,6 +7,7 @@ import net.hydra.jojomod.block.*;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.dynamic_dimensions.api.DynamicDimensionRegistry;
 import net.hydra.jojomod.entity.*;
 import net.hydra.jojomod.entity.corpses.FallenMob;
 import net.hydra.jojomod.entity.mobs.StrayCatEntity;
@@ -53,7 +54,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -80,6 +83,8 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -1987,7 +1992,9 @@ public class PowersD4C extends NewPunchingStand {
             return;
         }
         if (canExecuteMoveWithLevel(getDimensionLevel())){
-
+            if (isEligable()) {
+                tryPowerPacket(PowerIndex.POWER_4);
+            }
         }
     }
 
@@ -3383,6 +3390,33 @@ public class PowersD4C extends NewPunchingStand {
             }
         }
     }
+    public static DimensionType createCustomDimensionType() {
+        return new DimensionType(
+                OptionalLong.empty(),                 // Fixed time
+                true,                                  // Has skylight
+                false,                                 // Has ceiling
+                false,                                 // Ultra warm
+                true,                                  // Natural
+                1.0,                                   // Coordinate scale
+                true,                                  // Beds work
+                false,                                 // Respawn anchors work
+                0,                                     // Min Y
+                384,                                   // Height
+                384,                                   // Logical height
+                BlockTags.INFINIBURN_OVERWORLD,         // Infiniburn
+                Level.OVERWORLD.location(),            // Effects location
+                0.0F,                                 // Ambient light
+                 new DimensionType.MonsterSettings(false, true, UniformInt.of(0, 7), 0)
+        );
+    }
+    public void dimensionPortal(){
+        if (self.level() instanceof ServerLevel sl){
+//            DynamicDimensionRegistry registry = DynamicDimensionRegistry.from(sl.getServer());
+//
+//            registry.createDynamicDimension(new ResourceLocation(Roundabout.MOD_ID,"d4c"),
+//                    sl.getChunkSource().getGenerator(), createCustomDimensionType());
+        }
+    }
     @Override
     public SoundEvent getPunchLandSound(){
         return ModSounds.D4C_PUNCH_EVENT;
@@ -3412,6 +3446,9 @@ public class PowersD4C extends NewPunchingStand {
             return false;
         } else if (move == PowerIndex.POWER_4_BLOCK) {
             this.switchMinionMode();
+            return false;
+        } else if (move == PowerIndex.POWER_4) {
+            this.dimensionPortal();
             return false;
         } else if (move == PowerIndex.POWER_2_BONUS) {
             this.grabMobIntoWorld();

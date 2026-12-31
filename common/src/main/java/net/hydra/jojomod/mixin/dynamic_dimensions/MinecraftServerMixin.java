@@ -26,6 +26,7 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.serialization.DataResult;
 import io.netty.buffer.Unpooled;
+import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.dynamic_dimensions.api.*;
 import net.hydra.jojomod.dynamic_dimensions.impl.Constants;
 import net.hydra.jojomod.dynamic_dimensions.impl.PrimaryLevelDataAccessor;
