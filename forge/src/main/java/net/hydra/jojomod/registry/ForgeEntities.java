@@ -564,6 +564,12 @@ public class ForgeEntities {
                             clientTrackingRange(14).
                             build(new ResourceLocation(Roundabout.MOD_ID, "killer_queen").toString())
             );
+    public static final RegistryObject<EntityType<MadeInHeavenEntity>> MADE_IN_HEAVEN =
+            ENTITY_TYPES.register("made_in_heaven", () ->
+                    EntityType.Builder.of(MadeInHeavenEntity::new, MobCategory.MISC).sized(0.75F, 2.05f).
+                            clientTrackingRange(14).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "made_in_heaven").toString())
+            );
     public static final RegistryObject<EntityType<JumpinJackFlashEntity>> JUMPIN_JACK_FLASH =
             ENTITY_TYPES.register("jumpin_jack_flash", () ->
                     EntityType.Builder.of(JumpinJackFlashEntity::new, MobCategory.MISC).sized(0.75F, 2.05f).

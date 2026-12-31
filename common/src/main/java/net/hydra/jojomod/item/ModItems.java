@@ -63,6 +63,8 @@ public class ModItems {
     public static Item MAX_STAND_DISC_WALKING_HEART;
     public static Item STAND_DISC_GREEN_DAY;
     public static Item MAX_STAND_DISC_GREEN_DAY;
+    public static Item STAND_DISC_MADE_IN_HEAVEN;
+    public static Item MAX_STAND_DISC_MADE_IN_HEAVEN;
     public static Item STAND_DISC_OASIS;
     public static Item MAX_STAND_DISC_OASIS;
     public static Item STAND_DISC_SOFT_AND_WET;

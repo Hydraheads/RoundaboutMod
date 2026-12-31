@@ -1307,6 +1307,25 @@ public class StandIcons {
     public static final ResourceLocation FULL_ACCEL = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/white_album/full_accel.png");
 
+    public static final ResourceLocation MADE_IN_HEAVEN_UNIVERSE_RESET = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/made_in_heaven/universe_reset.png");
+    public static final ResourceLocation MADE_IN_HEAVEN_SPEED_RIPPLE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/made_in_heaven/speed_ripple.png");
+    public static final ResourceLocation MADE_IN_HEAVEN_SPEED_RIPPLE_MOVE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/made_in_heaven/speed_ripple_move.png");
+    public static final ResourceLocation MADE_IN_HEAVEN_SPEED_RIPPLE_STAY = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/made_in_heaven/speed_ripple_stay.png");
+    public static final ResourceLocation MADE_IN_HEAVEN_BLUR_DASH = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/made_in_heaven/blur_dash.png");
+    public static final ResourceLocation MADE_IN_HEAVEN_BLITZ_IMPALE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/made_in_heaven/x_move_icon.png");
+    public static final ResourceLocation MADE_IN_HEAVEN_AFTERIMAGE_CHARGE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/made_in_heaven/sneak_z_icon.png");
+    public static final ResourceLocation MADE_IN_HEAVEN_SPEED_RING = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/made_in_heaven/speed_ring.png");
+    public static final ResourceLocation MADE_IN_HEAVEN_SPEED_RING_MOVE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/made_in_heaven/speed_ring_move.png");
+
     public static final ResourceLocation SELF_INVIS = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/achtung_baby/self_invis.png");
     public static final ResourceLocation BURST_INVIS = new ResourceLocation(Roundabout.MOD_ID,

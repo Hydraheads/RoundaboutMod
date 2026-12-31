@@ -648,7 +648,7 @@
   "item.roundabout.blackmore_mask.tag": "Blackmore",
   "item.roundabout.tonio_mask": "Tonio Visage",
   "item.roundabout.tonio_mask.desc": "Tonio Trussardi",
-  "item.roundabout.blackmore_mask.tag": "Tonio",
+  "item.roundabout.tonio_mask.tag": "Tonio",
 
   "item.roundabout.stand_arrow.fail": "Need more experience!",
 
@@ -731,6 +731,15 @@
   "item.roundabout.painting_mona_lisa": "Mona Lisa",
   "item.roundabout.painting_venus": "Birth of Venus",
   "item.roundabout.spiral_painting": "Spiral Shell",
+
+
+  "item.roundabout.made_in_heaven_disc": "Stand Disc",
+  "item.roundabout.made_in_heaven_disc.desc": "Made In Heaven",
+  "item.roundabout.max_made_in_heaven_disc": "Stand Disc+",
+  "item.roundabout.max_made_in_heaven.desc": "Made In Heaven",
+
+  "skins.roundabout.made_in_heaven.part_6" : "Anime",
+  "skins.roundabout.made_in_heaven.part_6_manga" : "Manga",
 
   "entity.roundabout.stray_cat_bubble": "Air Bubble",
   "entity.roundabout.stray_cat_entity": "Stray Cat",
@@ -6764,7 +6773,6 @@
   "item.roundabout.jumpin_jack_flash_disc.desc": "Jumpin' Jack Flash",
   "item.roundabout.max_jumpin_jack_flash_disc": "Stand Disc+",
   "item.roundabout.max_jumpin_jack_flash_disc.desc": "Jumpin' Jack Flash",
-
 
   "ability.roundabout.zero_gravity": "Zero Gravity",
 
