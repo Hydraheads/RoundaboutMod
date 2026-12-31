@@ -32,4 +32,16 @@ public interface TimeStop {
 
     void streamTileEntityTSToCLient(BlockPos blockEntity);
     TimeStopInstance getTimeStopperInstanceClient(Vec3 pos);
+
+
+    void processTAPacket(int timeStoppingEntity, double x, double y, double z, double range, int type);
+    void processTARemovePacket(int timeStoppingEntity);
+    void removeTimeAcceleratingEntityClient(int timeStoppingEntity);
+    void addTimeAcceleratingEntityClient(int timeStoppingEntity, double x, double y, double z, double range, int type);
+
+    void addTimeAcceleratingEntity(LivingEntity $$0);
+    void removeTimeAcceleratingEntity(LivingEntity $$0);
+    void streamTimeAcceleratingToClients();
+    void streamTimeAcceleratingRemovalToClients(LivingEntity removedStoppingEntity);
+
 }

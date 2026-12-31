@@ -113,6 +113,17 @@ public class Powers20thCenturyBoy extends NewDashPreset {
         }
     }
 
+    private void onStandSeal(){
+            if (invincibleState) {
+                setCooldownCheck();
+            }
+            setInvincibleState(false, false);
+        if (self instanceof Player) {
+            this.getStandUserSelf().roundabout$setStandAnimation((byte) 0);
+            this.getStandUserSelf().roundabout$getWornStandAnimation().stop();
+        }
+    }
+
     @Override
     public void onStandSwitch() {
         super.onStandSwitch();
@@ -831,6 +842,17 @@ public class Powers20thCenturyBoy extends NewDashPreset {
             }
         }
         */
+
+        if(((StandUser)self).roundabout$isSealed()){
+            if (self instanceof Player) {
+                this.getStandUserSelf().roundabout$setStandAnimation((byte) 0);
+                this.getStandUserSelf().roundabout$getWornStandAnimation().stop();
+            }
+
+            if(invincibleState){
+                onStandSeal();
+            }
+        }
 
         if (deflectTicks > 0) deflectTicks--;
 

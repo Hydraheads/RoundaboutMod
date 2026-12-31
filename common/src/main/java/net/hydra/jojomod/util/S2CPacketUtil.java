@@ -370,6 +370,30 @@ public class S2CPacketUtil {
             );
         }
     }
+    /// For made in heaven
+    public static void addTAEntity(Player player, int entityID, double x, double y, double z, double range,
+                                   int type){
+        if (player instanceof ServerPlayer SP) {
+            ModMessageEvents.sendToPlayer(SP,
+                    ServerToClientPackets.S2CPackets.MESSAGES.AddTAEntity.value,
+                    entityID,
+                    x,
+                    y,
+                    z,
+                    range,
+                    type
+            );
+        }
+    }
+    public static void removeTAEntity(Player player, int entityID){
+        if (player instanceof ServerPlayer SP) {
+            ModMessageEvents.sendToPlayer(SP,
+                    ServerToClientPackets.S2CPackets.MESSAGES.RemoveTAEntity.value,
+                    entityID
+            );
+        }
+    }
+
     public static void addPCEntity(Player player, int entityID, double x, double y, double z, double range,
                                    byte context){
         if (player instanceof ServerPlayer SP) {

@@ -2470,6 +2470,11 @@ public class StandPowers extends AbilityScapeBasis {
 
     }
 
+    /** only made in heaven would need that */
+    public float getTimeAccelerationRange(){
+        return 150;
+    }
+
 
     /**Only star platinum or the world would ever need to override these*/
     public float getTimestopRange(){
