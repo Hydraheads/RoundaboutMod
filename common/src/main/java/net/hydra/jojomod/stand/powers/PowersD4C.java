@@ -7,6 +7,7 @@ import net.hydra.jojomod.block.*;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.dynamic_dimensions.DimensionUtil;
 import net.hydra.jojomod.dynamic_dimensions.api.DynamicDimensionRegistry;
 import net.hydra.jojomod.entity.*;
 import net.hydra.jojomod.entity.corpses.FallenMob;
@@ -2630,6 +2631,9 @@ public class PowersD4C extends NewPunchingStand {
                 return true;
             }
         }
+        if (slot == 4 && !isGuarding() && isHoldingSneak()){
+            return super.isAttackIneptVisually(activeP, slot);
+        }
 
         boolean dworld = PowerTypes.isInD4CWorld(self);
         if (!(slot == 2 && dworld)){
@@ -3390,31 +3394,10 @@ public class PowersD4C extends NewPunchingStand {
             }
         }
     }
-    public static DimensionType createCustomDimensionType() {
-        return new DimensionType(
-                OptionalLong.empty(),                 // Fixed time
-                true,                                  // Has skylight
-                false,                                 // Has ceiling
-                false,                                 // Ultra warm
-                true,                                  // Natural
-                1.0,                                   // Coordinate scale
-                true,                                  // Beds work
-                false,                                 // Respawn anchors work
-                0,                                     // Min Y
-                384,                                   // Height
-                384,                                   // Logical height
-                BlockTags.INFINIBURN_OVERWORLD,         // Infiniburn
-                Level.OVERWORLD.location(),            // Effects location
-                0.0F,                                 // Ambient light
-                 new DimensionType.MonsterSettings(false, true, UniformInt.of(0, 7), 0)
-        );
-    }
+
     public void dimensionPortal(){
         if (self.level() instanceof ServerLevel sl){
-//            DynamicDimensionRegistry registry = DynamicDimensionRegistry.from(sl.getServer());
-//
-//            registry.createDynamicDimension(new ResourceLocation(Roundabout.MOD_ID,"d4c"),
-//                    sl.getChunkSource().getGenerator(), createCustomDimensionType());
+            //DimensionUtil.generateD4CWorld(self);
         }
     }
     @Override
