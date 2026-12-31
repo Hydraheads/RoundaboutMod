@@ -4,21 +4,18 @@ import net.hydra.jojomod.access.IFatePlayer;
 import net.hydra.jojomod.access.IMob;
 import net.hydra.jojomod.access.IPowersPlayer;
 import net.hydra.jojomod.access.ISuperThrownAbstractArrow;
-import net.hydra.jojomod.block.ClimbingWireBlock;
 import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.block.WoodBridgeBlock;
 import net.hydra.jojomod.block.WoodBridgeBlockEntity;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.stand.BallBreakerEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
-import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModGamerules;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.index.SpinThrowOptions;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.SpinUser;
-import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.fates.powers.HallowedFate;
 import net.hydra.jojomod.item.SteelBallItem;
 import net.hydra.jojomod.particles.ColorParticleOptions;
@@ -52,7 +49,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -1012,7 +1008,7 @@ public class SteelBallEntity extends AbstractArrow {
             return false;
         }
         if (owner instanceof Player player) {
-            return MainUtil.canPlaceOnClaim(player, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+            return MainUtil.canPlaceOnClaimOb(player, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
         }
         return true;
     }
@@ -1126,7 +1122,7 @@ public class SteelBallEntity extends AbstractArrow {
             if (!this.level().getBlockState(curr).is(BlockTags.LOGS)) {
                 continue;
             }
-            if (owner instanceof Player player && !MainUtil.canPlaceOnClaim(player, new BlockHitResult(Vec3.atCenterOf(curr), Direction.UP, curr, false))) {
+            if (owner instanceof Player player && !MainUtil.canPlaceOnClaimOb(player, new BlockHitResult(Vec3.atCenterOf(curr), Direction.UP, curr, false))) {
                 continue;
             }
 
@@ -1168,7 +1164,7 @@ public class SteelBallEntity extends AbstractArrow {
                 if (neighborState.hasProperty(LeavesBlock.PERSISTENT) && neighborState.getValue(LeavesBlock.PERSISTENT)) {
                     continue;
                 }
-                if (owner instanceof Player player && !MainUtil.canPlaceOnClaim(player, new BlockHitResult(Vec3.atCenterOf(neighbor), Direction.UP, neighbor, false))) {
+                if (owner instanceof Player player && !MainUtil.canPlaceOnClaimOb(player, new BlockHitResult(Vec3.atCenterOf(neighbor), Direction.UP, neighbor, false))) {
                     continue;
                 }
                 treeBlocks.add(neighbor);
@@ -1620,7 +1616,7 @@ public class SteelBallEntity extends AbstractArrow {
                 continue;
             }
             if (owner instanceof Player player
-                    && !MainUtil.canPlaceOnClaim(player, new BlockHitResult(Vec3.atCenterOf(curr), hitFace, curr, false))) {
+                    && !MainUtil.canPlaceOnClaimOb(player, new BlockHitResult(Vec3.atCenterOf(curr), hitFace, curr, false))) {
                 continue;
             }
 
@@ -1685,7 +1681,7 @@ public class SteelBallEntity extends AbstractArrow {
                     continue;
                 }
                 if (owner instanceof Player player
-                        && !MainUtil.canPlaceOnClaim(player, new BlockHitResult(Vec3.atCenterOf(neighbor), Direction.UP, neighbor, false))) {
+                        && !MainUtil.canPlaceOnClaimOb(player, new BlockHitResult(Vec3.atCenterOf(neighbor), Direction.UP, neighbor, false))) {
                     continue;
                 }
 
@@ -1702,7 +1698,7 @@ public class SteelBallEntity extends AbstractArrow {
             return false;
         }
         if (owner instanceof Player player
-                && !MainUtil.canPlaceOnClaim(player, new BlockHitResult(Vec3.atCenterOf(firstPos), extendDir, firstPos, false))) {
+                && !MainUtil.canPlaceOnClaimOb(player, new BlockHitResult(Vec3.atCenterOf(firstPos), extendDir, firstPos, false))) {
             return false;
         }
 
@@ -1769,7 +1765,7 @@ public class SteelBallEntity extends AbstractArrow {
                 break;
             }
             if (owner instanceof Player player
-                    && !MainUtil.canPlaceOnClaim(player, new BlockHitResult(Vec3.atCenterOf(bridgePos), extendDir, bridgePos, false))) {
+                    && !MainUtil.canPlaceOnClaimOb(player, new BlockHitResult(Vec3.atCenterOf(bridgePos), extendDir, bridgePos, false))) {
                 break;
             }
 
@@ -1787,7 +1783,7 @@ public class SteelBallEntity extends AbstractArrow {
                     break;
                 }
                 if (owner instanceof Player player
-                        && !MainUtil.canPlaceOnClaim(player, new BlockHitResult(Vec3.atCenterOf(dropPos), extendDir, dropPos, false))) {
+                        && !MainUtil.canPlaceOnClaimOb(player, new BlockHitResult(Vec3.atCenterOf(dropPos), extendDir, dropPos, false))) {
                     break;
                 }
 
@@ -1848,7 +1844,7 @@ public class SteelBallEntity extends AbstractArrow {
                 break;
             }
             if (owner instanceof Player player
-                    && !MainUtil.canPlaceOnClaim(player, new BlockHitResult(Vec3.atCenterOf(bridgePos), extendDir, bridgePos, false))) {
+                    && !MainUtil.canPlaceOnClaimOb(player, new BlockHitResult(Vec3.atCenterOf(bridgePos), extendDir, bridgePos, false))) {
                 break;
             }
             targetPositions.add(bridgePos);
@@ -2133,7 +2129,7 @@ public class SteelBallEntity extends AbstractArrow {
                 }
                 BlockPos immutable = pos.immutable();
                 if (owner instanceof Player player
-                        && !MainUtil.canPlaceOnClaim(player, new BlockHitResult(Vec3.atCenterOf(immutable), Direction.UP, immutable, false))) {
+                        && !MainUtil.canPlaceOnClaimOb(player, new BlockHitResult(Vec3.atCenterOf(immutable), Direction.UP, immutable, false))) {
                     continue;
                 }
                 this.level().setBlock(immutable, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);

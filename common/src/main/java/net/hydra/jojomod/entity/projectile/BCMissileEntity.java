@@ -5,14 +5,12 @@ import net.hydra.jojomod.access.IEnderMan;
 import net.hydra.jojomod.access.ITrailedEntity;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.badCompanyTroops.BCTroop;
-import net.hydra.jojomod.entity.stand.RattEntity;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersBadCompany;
-import net.hydra.jojomod.stand.powers.PowersRatt;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.TrailData;
 import net.minecraft.nbt.CompoundTag;
@@ -135,7 +133,7 @@ public class BCMissileEntity extends AbstractArrow  implements ITrailedEntity {
             }
 
 
-            if (isMiningBullet && getOwner() instanceof Player pl && MainUtil.getIsGamemodeApproriateForGrief(pl) && MainUtil.canPlaceOnClaim(pl,$$0)) {
+            if (isMiningBullet && getOwner() instanceof Player pl && MainUtil.getIsGamemodeApproriateForGrief(pl) && MainUtil.canPlaceOnClaimOb(pl,$$0)) {
                 BlockState BSS = this.level().getBlockState($$0.getBlockPos());
                 if (MainUtil.isDestructible(level(),$$0.getBlockPos(), BSS) && !MainUtil.isBlockDestructionBlacklisted(BSS)){
                     level().destroyBlock($$0.getBlockPos(), false, pl);

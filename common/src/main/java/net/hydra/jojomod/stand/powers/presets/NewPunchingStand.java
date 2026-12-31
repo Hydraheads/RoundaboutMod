@@ -500,6 +500,12 @@ public class NewPunchingStand extends NewDashPreset {
         }
         return kb;
     }
+    public float getFirstPunchKnockback(Entity entity){
+        return 0.2F;
+    }
+    public float getLastPunchKnockback(Entity entity){
+        return 1F;
+    }
     @Override
     public void punchImpact(Entity entity){
         this.setAttackTimeDuring(-10);
@@ -521,11 +527,11 @@ public class NewPunchingStand extends NewDashPreset {
 
                     }
                 }
-                knockbackStrength = 1F;
+                knockbackStrength = getLastPunchKnockback(entity);
                 lasthit = true;
             } else {
                 pow = getPunchStrengthBase(entity);
-                knockbackStrength = 0.2F;
+                knockbackStrength = getFirstPunchKnockback(entity);
             }
             Vec3 vector = entity.getDeltaMovement();
             if (StandDamageEntityAttack(entity, pow, 0, this.self)) {

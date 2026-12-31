@@ -1,6 +1,5 @@
 package net.hydra.jojomod.mixin;
 
-import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.*;
 import net.hydra.jojomod.block.FogBlock;
 import net.hydra.jojomod.client.ClientNetworking;
@@ -34,7 +33,6 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.screens.Overlay;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.main.GameConfig;
-import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.particle.ParticleEngine;
@@ -830,7 +828,7 @@ public abstract class InputEvents implements IInputEvents {
                                     BlockHitResult $$5 = (BlockHitResult)blockHitResult;
                                     int count = heldItem.getCount();
                                     // I will guess that this doesnt need a check, since it probably is already handled by OPAC
-                                    if(MainUtil.canPlaceOnClaim(this.player,$$5)) {
+                                    if(MainUtil.canPlaceOnClaimOb(this.player,$$5)) {
                                         InteractionResult result = this.gameMode.useItemOn(this.player, hand, $$5);
                                         if (result.consumesAction()) {
                                             if (result.shouldSwing()) {

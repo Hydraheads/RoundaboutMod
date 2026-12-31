@@ -7,6 +7,7 @@ import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.JackalRifleItem;
 import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.util.HeatUtil;
+import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
@@ -124,11 +125,12 @@ public abstract class MouseHandlerMixin {
                 return;
             }
 
+            boolean isTrapped = ((StandUser)player).roundabout$hasRibcageTrap();
 
-            if (Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
+            if (Minecraft.getInstance().options.getCameraType().isFirstPerson() || isTrapped) {
                 int scopelvl = ((StandUser)player).roundabout$getStandPowers().scopeLevel;
                 boolean isUsingRifle = Minecraft.getInstance().player.getUseItem().getItem() instanceof JackalRifleItem;
-                if (scopelvl > 0 || isUsingRifle) {
+                if (scopelvl > 0 || isUsingRifle || isTrapped) {
                     ci.cancel();
 
                     double $$0 = Blaze3D.getTime();
@@ -146,6 +148,8 @@ public abstract class MouseHandlerMixin {
                             $$3 /= 8;
                         } else if (isUsingRifle) {
                             $$3 /= 6;
+                        } else if (isTrapped){
+                            $$3 /= 2;
                         }
 
                         double $$4 = $$3 * 8.0;
