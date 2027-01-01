@@ -1,15 +1,18 @@
 package net.hydra.jojomod.stand.powers;
 
+import com.google.common.collect.Lists;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.hud.SexBulletsHudManager;
 import net.hydra.jojomod.entity.corpses.FallenMob;
 import net.hydra.jojomod.entity.projectile.RoadRollerEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
+import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.powers.CooldownInstance;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.item.FirearmItem;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
@@ -25,10 +28,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 
 /**  for all the coders reading this, please put a simple explanation above the code you made,
  we have fuggin 5 coders on this stand, it'll make everyone's life much easier if you explain
@@ -45,6 +50,7 @@ public class PowersSexPistols extends NewDashPreset {
     public boolean isTargeting = false;
     public boolean justFinishedTargeting = false;
     public boolean isProjectileBlocking = false;
+    public boolean isAiming = false;
 
     @Override
     public boolean isSecondaryStand() {return true;}
@@ -105,16 +111,16 @@ public class PowersSexPistols extends NewDashPreset {
 
         super.readAdditionalSaveData(tag);
     }
-
+//checks if all of the bullets are on cooldown
     public boolean hasBullet() {return getMaxActiveBullets() > 0;}
-
+// adds a cooldown to the pistols
     private void addBulletCooldown(int time) {
         if (this.bulletCooldowns.size() < 6) {
             this.bulletCooldowns.add(new CooldownInstance(time,time));
         }
     }
 
-
+// counts down the cooldowns on the pistols
     private void tickBullets() {
         for (int i=0;i<this.bulletCooldowns.size();i++) {
             CooldownInstance cd = this.bulletCooldowns.get(i);
@@ -128,6 +134,9 @@ public class PowersSexPistols extends NewDashPreset {
 
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
+        if(isAiming){
+            setSkillIcon(context, x, y, 1, StandIcons.ON_PLACEHOLDER, PowerIndex.SKILL_2);
+        }
 
         if (isTargeting){
             setSkillIcon(context, x, y, 2, StandIcons.SEX_PISTOLS_TARGETING, PowerIndex.SKILL_2);
@@ -167,6 +176,7 @@ public class PowersSexPistols extends NewDashPreset {
             }
         }
     }
+    // toggles isTargeting if there is no target if there is a target it unselects the target
     public void toggleTargetSelectClient(){
         if(sexPistolsTarget != null){
             unselectClient();
@@ -186,7 +196,7 @@ public class PowersSexPistols extends NewDashPreset {
 
         return super.tryPower(move, forced);
     }
-
+// syncs sexPistolsTarget and isProjectileBlocking to the server
     @Override
     public boolean tryIntPower(int move, boolean forced, int chargeTime){
         if (move == CLIENT_SYNC_ADD_TARGET) {
@@ -201,14 +211,17 @@ public class PowersSexPistols extends NewDashPreset {
 
         return super.tryIntPower(move,forced,chargeTime);
     }
+    //
     private void markTargetingFinshed(){
         justFinishedTargeting = true;
         targetingFinishedTick = self.level().getGameTime();
     }
+    // does not allow you to attack with left click if the user is targeting
     @Override
     public boolean interceptAttack(){
         return justFinishedTargeting || isTargeting && (targetingFinishedTick == self.level().getGameTime());
     }
+    // runs targetselectclient if in targeting mode and there is a target
     boolean holdAttack = false;
     public void buttonInputAttack(boolean keyIsDown, Options options) {
         if (keyIsDown) {
@@ -233,6 +246,7 @@ public class PowersSexPistols extends NewDashPreset {
     }
     @Override
     public Component ifWipListDev() {return Component.literal(  "Scary Chat, Igpp, Bungus, Dogael, and The Fem Duck ").withStyle(ChatFormatting.YELLOW);}
+    // adds the result of getTarget to the sexPistolsTarget variable
     public void TargetSelectClient(){
         Entity TE = getTarget();
         if (TE != null) {
@@ -254,6 +268,7 @@ public class PowersSexPistols extends NewDashPreset {
             unselectClient();
         }
     }
+    // gets the entity the user is looking at if it is with in  25 blocks
     private Entity getTarget() {
         Entity target = MainUtil.getTargetEntity(this.getSelf(),100,10);
         if (target instanceof LivingEntity LE) {
@@ -266,6 +281,7 @@ public class PowersSexPistols extends NewDashPreset {
         }
         return target;
     }
+    // decides if the entity should be highlighted
     @Override
     public boolean highlightsEntity(Entity entity,Player player){
         if (sexPistolsTarget == entity && self.hasLineOfSight(entity) && !entity.isInvisible() && !(entity instanceof RoadRollerEntity) ) {
@@ -308,6 +324,7 @@ public class PowersSexPistols extends NewDashPreset {
         }
         return false;
     }
+    // decides the color entity are highlighted in
     public int highlightsEntityColor(Entity ent, Player player){
         Entity TE = getTarget();
         if (TE != null && TE.is(ent) && isTargeting) {
@@ -315,6 +332,7 @@ public class PowersSexPistols extends NewDashPreset {
             }
             return 16776960;
     }
+    // unselects the target
     public void unselectClient(){
         sexPistolsTarget = null;
         tryPower(CLIENT_SYNC_REMOVE_TARGET, true);
@@ -408,12 +426,32 @@ public class PowersSexPistols extends NewDashPreset {
         if (bullets != null) {
             for (SexBulletCharacter bullet : bullets) { bullet.tick(); }
         }
+        //to check if the player is holding right click
+        if (this.self instanceof Player p){
+            ItemStack usedItem = p.getUseItem();
+            if(usedItem.getItem() instanceof FirearmItem){
+             isAiming = true;
+            }else {
+                isAiming = false;
+            }
+        }else {
+            isAiming = false;
+        }
 
     }
     private Player user = (Player)this.getSelf();
+    // toggles damage reduction
     public void toggleDamageReduction(){
         isProjectileBlocking = !isProjectileBlocking;
         tryIntPowerPacket(CLIENT_SYNC_PROJECTIlE_BLOCKING, isProjectileBlocking ? 1 : 0);
+    }
+    @Override
+    public List<AbilityIconInstance> drawGUIIcons(GuiGraphics context, float delta, int mouseX, int mouseY, int leftPos, int topPos, byte level, boolean bypas){
+        List<AbilityIconInstance> $$1 = Lists.newArrayList();
+        int startPos = -8;
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+20+startPos,topPos+80,0, "ability.roundabout.punch",
+                "instruction.roundabout.press_attack", StandIcons.ON_PLACEHOLDER,0,level,bypas));
+        return $$1;
     }
 
 

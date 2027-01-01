@@ -14,14 +14,12 @@ import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.index.AnimalTypes;
-import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.whitesnake.disc.MusicDiscController;
 import net.hydra.jojomod.item.*;
-import net.hydra.jojomod.mixin.StandUserEntity;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersGoldExperience;
 import net.hydra.jojomod.util.HeatUtil;
@@ -64,9 +62,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrailedEntity {
     public boolean places;
@@ -485,7 +480,7 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
 
                 try {
                     if (getOwner() instanceof Player PE){
-                        if(MainUtil.canPlaceOnClaim(PE,$$0)) {
+                        if(MainUtil.canPlaceOnClaimOb(PE,$$0)) {
                             if (((BlockItem) this.getItem().getItem()).place(new SafePlaceContext(this.level(), PE,
                                     pos,
                                     direction, this.getItem(),

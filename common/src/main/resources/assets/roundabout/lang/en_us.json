@@ -648,7 +648,7 @@
   "item.roundabout.blackmore_mask.tag": "Blackmore",
   "item.roundabout.tonio_mask": "Tonio Visage",
   "item.roundabout.tonio_mask.desc": "Tonio Trussardi",
-  "item.roundabout.blackmore_mask.tag": "Tonio",
+  "item.roundabout.tonio_mask.tag": "Tonio",
 
   "item.roundabout.stand_arrow.fail": "Need more experience!",
 
@@ -732,6 +732,15 @@
   "item.roundabout.painting_venus": "Birth of Venus",
   "item.roundabout.spiral_painting": "Spiral Shell",
 
+
+  "item.roundabout.made_in_heaven_disc": "Stand Disc",
+  "item.roundabout.made_in_heaven_disc.desc": "Made In Heaven",
+  "item.roundabout.max_made_in_heaven_disc": "Stand Disc+",
+  "item.roundabout.max_made_in_heaven.desc": "Made In Heaven",
+
+  "skins.roundabout.made_in_heaven.part_6" : "Anime",
+  "skins.roundabout.made_in_heaven.part_6_manga" : "Manga",
+
   "entity.roundabout.stray_cat_bubble": "Air Bubble",
   "entity.roundabout.stray_cat_entity": "Stray Cat",
   "entity.roundabout.terrier": "Boston Terrier",
@@ -775,6 +784,7 @@
   "entity.roundabout.soft_and_wet_drowned": "Soft And Wet",
   "entity.roundabout.soft_and_wet_killer_queen": "Killer Queen",
   "entity.roundabout.killer_queen": "Killer Queen",
+  "entity.roundabout.made_in_heaven": "Made In Heaven",
   "entity.roundabout.walking_heart": "Walking Heart",
   "entity.roundabout.diver_down": "Diver Down",
   "entity.roundabout.d4c": "D4C",
@@ -2257,8 +2267,8 @@
   "instruction.roundabout.press_skill_crouch_block": "Press Skill %1$s While Crouching, and Holding Interact",
   "instruction.roundabout.press_attack_silver_chariot_self_throw": "Press Attack During the Self Carry ability",
 
-  "ability.roundabout.up_next": "Up Next: ",
-  "ability.roundabout.locked_preview": "Locked: ",
+  "ability.roundabout.up_next": "Up Next: %1$s",
+  "ability.roundabout.locked_preview": "Locked: %1$s",
 
 
 
@@ -4594,6 +4604,15 @@
   "config.roundabout.summonCost.name": "Summon Cost Points",
   "config.roundabout.summonCost.desc": "The energy d4c clones take to be summoned. Don't make it larger than max command points.",
 
+  "config.roundabout.worldBorderRadius.name": "World Border Radius",
+  "config.roundabout.worldBorderRadius.desc": "How large the unexpanded d4c worlds are.",
+  "config.roundabout.worldBorderRadiusExpanded.name": "Max Expansion Radius",
+  "config.roundabout.worldBorderRadiusExpanded.desc": "Max added onto the base radius. So if this is 200 and base is 100, you get 300 from a fully expanded world. 0 disables expansion.",
+  "config.roundabout.totalWorlds.name": "Personal World Count",
+  "config.roundabout.totalWorlds.desc": "How many world's can be saved from 1 player's d4c? Set to 0 to disable the dimension ability.",
+  "config.roundabout.worldBorderPerExp.name": "Blocks Per Expansion",
+  "config.roundabout.worldBorderPerExp.desc": "How far per expansion until the max expansion radius is reached.",
+
 
 
   "config.roundabout.cloneLimit.name": "Clone Limit",
@@ -5107,6 +5126,9 @@
 
   "config.roundabout.DivinationTableXPCost.name": "Divination Table XP Cost",
   "config.roundabout.DivinationTableXPCost.desc": "The amount of experience levels needed to add a stand to an arrow using the divination table.",
+
+  "config.roundabout.adminsCanEditConfigIngame.name": "Admins Ingame Config",
+  "config.roundabout.adminsCanEditConfigIngame.desc": "If admins and cheat enabled worlds can edit common configs ingame.",
 
   "config.roundabout.enableOzonBaby.name": "Enable Ozon Baby",
   "config.roundabout.enableOzonBaby.desc": "Turn the stand on or off. If off, the stand disc will not work or be in arrow/mob pools no matter what.",
@@ -6761,7 +6783,6 @@
   "item.roundabout.jumpin_jack_flash_disc.desc": "Jumpin' Jack Flash",
   "item.roundabout.max_jumpin_jack_flash_disc": "Stand Disc+",
   "item.roundabout.max_jumpin_jack_flash_disc.desc": "Jumpin' Jack Flash",
-
 
   "ability.roundabout.zero_gravity": "Zero Gravity",
 

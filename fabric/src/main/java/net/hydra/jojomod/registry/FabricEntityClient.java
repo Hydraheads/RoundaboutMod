@@ -98,6 +98,7 @@ public class FabricEntityClient {
         EntityRendererRegistry.register(FabricEntities.SOFT_AND_WET_DROWNED, SoftAndWetDrownedRenderer::new);
         EntityRendererRegistry.register(FabricEntities.SOFT_AND_WET_DEBUT, SoftAndWetDebutRenderer::new);
         EntityRendererRegistry.register(FabricEntities.KILLER_QUEEN, KillerQueenRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.MADE_IN_HEAVEN, MadeInHeavenRenderer::new);
         EntityRendererRegistry.register(FabricEntities.JUMPIN_JACK_FLASH, JumpinJackFlashRenderer::new);
         EntityRendererRegistry.register(FabricEntities.JJF_PROJECTILE, ThrownItemRenderer::new);
         EntityRendererRegistry.register(FabricEntities.JJF_GUNPOWDER_CLOUD, NoopRenderer::new);
@@ -401,6 +402,7 @@ public class FabricEntityClient {
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.GOLD_EXPERIENCE_BETA_LAYER, GoldExperienceBetaModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.GOLD_EXPERIENCE_REQUIEM_LAYER, GoldExperienceRequiemModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.GOLD_EXPERIENCE_REQUIEM_DEIMOS_LAYER, GoldExperienceRequiemDeimosModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.MADE_IN_HEAVEN_LAYER, MadeInHeavenModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.GE_BRAMBLE_LAYER, GEBrambleModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.GE_THORN_LAYER, GEThornModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityRendererClient.BALL_BREAKER, BallBreakerModel::getTexturedModelData);

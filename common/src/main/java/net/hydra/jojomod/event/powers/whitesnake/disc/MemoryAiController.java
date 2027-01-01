@@ -8,6 +8,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Creeper;
@@ -56,7 +57,7 @@ public final class MemoryAiController {
         LivingEntity target = tameOwner == null ? chooseTarget(mob, personality)
                 : chooseTameTarget(mob, tameOwner);
         if (target == mob) target = null;
-        if (tameOwner != null && target == null) {
+        if (tameOwner != null && target == null && !(mob instanceof TamableAnimal TA && TA.isOrderedToSit())) {
             mob.setTarget(null);
             double distance = mob.distanceToSqr(tameOwner);
             if (distance > 9.0D) mob.getNavigation().moveTo(tameOwner, distance > 144.0D ? 1.25D : 1.0D);

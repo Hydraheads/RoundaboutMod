@@ -7,8 +7,10 @@ import net.hydra.jojomod.block.*;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.dynamic_dimensions.DimensionUtil;
 import net.hydra.jojomod.entity.*;
 import net.hydra.jojomod.entity.corpses.FallenMob;
+import net.hydra.jojomod.entity.mobs.Butterfly;
 import net.hydra.jojomod.entity.mobs.StrayCatEntity;
 import net.hydra.jojomod.entity.npcs.Aesthetician;
 import net.hydra.jojomod.entity.objects.FallingBannerEntity;
@@ -53,7 +55,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -80,6 +84,8 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -1540,6 +1546,11 @@ public class PowersD4C extends NewPunchingStand {
             }
 
         }
+        if (original instanceof Butterfly ogfly
+                && copy instanceof Butterfly copyfly) {
+
+            copyfly.setVariantId(ogfly.getVariant());
+        }
         // Cats
         if (original instanceof Cat originalCat
                 && copy instanceof Cat copyCat) {
@@ -1987,7 +1998,9 @@ public class PowersD4C extends NewPunchingStand {
             return;
         }
         if (canExecuteMoveWithLevel(getDimensionLevel())){
-
+            if (isEligable()) {
+                tryPowerPacket(PowerIndex.POWER_4);
+            }
         }
     }
 
@@ -2122,6 +2135,9 @@ public class PowersD4C extends NewPunchingStand {
     public void taskMinion(D4CCloneEntity d4CCloneEntity){
         if ((MainUtil.getIsGamemodeApproriateForGrief(self))
         || (storedTask != FARMING && storedTask != MINING && storedTask != BUILDING)) {
+            self.setLastHurtMob(null);
+            self.setLastHurtByMob(null);
+            self.setLastHurtByPlayer(null);
             ((StandUser)d4CCloneEntity).roundabout$deeplyRemoveAttackTarget();
             d4CCloneEntity.resetBuildTask();
             d4CCloneEntity.altStartBlockPos = altStartBlockPos;
@@ -2622,6 +2638,9 @@ public class PowersD4C extends NewPunchingStand {
             if (!canSummonClones()){
                 return true;
             }
+        }
+        if (slot == 4 && !isGuarding() && isHoldingSneak()){
+            return super.isAttackIneptVisually(activeP, slot);
         }
 
         boolean dworld = PowerTypes.isInD4CWorld(self);
@@ -3142,6 +3161,9 @@ public class PowersD4C extends NewPunchingStand {
                  } else {
                      cloneInReach.storedTask = WANDER;
                  }
+                self.setLastHurtMob(null);
+                self.setLastHurtByMob(null);
+                self.setLastHurtByPlayer(null);
                 ((StandUser)cloneInReach).roundabout$deeplyRemoveAttackTarget();
             }
         }
@@ -3319,7 +3341,19 @@ public class PowersD4C extends NewPunchingStand {
                             ), self.getX(),
                             self.getY() + self.getEyeHeight(), self.getZ(),
                             20, 0.3, 0.3, 0.3, 0.3);
-                    self.getActiveEffects().clear();
+
+
+                    List<MobEffectInstance> selfEffects = self.getActiveEffects().stream()
+                            .filter(effect -> effect.getEffect() != ModEffects.IMPRINTING)
+                            .filter(effect -> effect.getEffect() != ModEffects.SWAPPED)
+                            .filter(effect -> effect.getEffect() != ModEffects.INFINITE_SPIN)
+                            .map(MobEffectInstance::new)
+                            .toList();
+
+                    for (MobEffectInstance effect : selfEffects) {
+                        self.removeEffect(effect.getEffect());
+                    }
+
                     if (self instanceof Player pl) {
                         pl.getFoodData().setFoodLevel(20);
                         pl.getFoodData().setSaturation(5.4F);
@@ -3383,6 +3417,13 @@ public class PowersD4C extends NewPunchingStand {
             }
         }
     }
+
+    public int selectedDimension = 1;
+    public void dimensionPortal(){
+        if (self.level() instanceof ServerLevel sl){
+            DimensionUtil.generateD4CWorld(self,selectedDimension);
+        }
+    }
     @Override
     public SoundEvent getPunchLandSound(){
         return ModSounds.D4C_PUNCH_EVENT;
@@ -3412,6 +3453,9 @@ public class PowersD4C extends NewPunchingStand {
             return false;
         } else if (move == PowerIndex.POWER_4_BLOCK) {
             this.switchMinionMode();
+            return false;
+        } else if (move == PowerIndex.POWER_4) {
+            this.dimensionPortal();
             return false;
         } else if (move == PowerIndex.POWER_2_BONUS) {
             this.grabMobIntoWorld();
@@ -4071,6 +4115,7 @@ public class PowersD4C extends NewPunchingStand {
             $$0.remove("altBlockY");
             $$0.remove("altBlockZ");
         }
+        $$0.putInt("selectedDimension",selectedDimension);
         $$0.putInt("commandPoints",commandPoints);
         $$0.putBoolean("isInSelectionMode",isInSelectionMode);
     }
@@ -4093,9 +4138,18 @@ public class PowersD4C extends NewPunchingStand {
         if ($$0.contains("commandPoints")) {
             commandPoints = $$0.getInt("commandPoints");
         }
+        if ($$0.contains("selectedDimension")) {
+            selectedDimension = setPresentSelectedDimension($$0.getInt("selectedDimension"));
+        }
 
         isInSelectionMode = $$0.getBoolean("isInSelectionMode");
 
+    }
+    public int getMaxDimensions(){
+        return 3;
+    }
+    public int setPresentSelectedDimension(int selected){
+        return Math.max(Math.min(selected,getMaxDimensions()),1);
     }
 
     @Override
@@ -4147,7 +4201,7 @@ public class PowersD4C extends NewPunchingStand {
         $$1.add(drawSingleGUIIcon(context,18,leftPos+153+startPos,topPos+80,0, "ability.roundabout.select_all",
                 "instruction.roundabout.press_skill_select", StandIcons.D4C_SELECT_ALL,3,level,bypas));
         $$1.add(drawSingleGUIIcon(context,18,leftPos+153+startPos,topPos+99,0, "ability.roundabout.mining",
-                "instruction.roundabout.press_skill_select", StandIcons.D4C_MINING,0,level,bypas));
+                "instruction.roundabout.passive", StandIcons.D4C_MINING,0,level,bypas));
         $$1.add(drawSingleGUIIcon(context,18,leftPos+153+startPos,topPos+118,getCloneCommandLevel(), "ability.roundabout.mining",
                 "instruction.roundabout.press_skill_block", StandIcons.D4C_CLONE_COMMAND_STOP,0,level,bypas));
 

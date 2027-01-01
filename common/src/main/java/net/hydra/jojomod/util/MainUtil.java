@@ -43,7 +43,6 @@ import net.hydra.jojomod.event.powers.heaven.HeavenPlan;
 import net.hydra.jojomod.fates.FatePowers;
 import net.hydra.jojomod.fates.powers.VampiricFate;
 import net.hydra.jojomod.powers.GeneralPowers;
-import net.hydra.jojomod.powers.power_types.PunchingGeneralPowers;
 import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.item.*;
@@ -2581,7 +2580,7 @@ public class MainUtil {
     // Couldn't find better wording but this tests if you're on claimed land that
     // isn't yours
     // It doesn't need the block hit to be on a claim
-    public static boolean canPlaceOnClaim(Player player, BlockHitResult blockHit) {
+    public static boolean canPlaceOnClaimOb(Player player, BlockHitResult blockHit) {
         // Seems counterintuitive but most abilities have their own ways of handling
         // this, so I'll just make it return True.
 
@@ -2613,10 +2612,20 @@ public class MainUtil {
         return true;
     }
 
-    public static boolean canPlaceOnClaim(Player player, BlockPos pos) {
+    //Obtainment is for collecting blocks from the ground
+    public static boolean canPlaceOnClaimOb(Player player, BlockPos pos) {
         return getIsGamemodeApproriateForObtainment(player) &&
                 player.level() instanceof ServerLevel SL && ClaimsCheck.canPlaceBlock(SL, player, pos);
                 //!ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
+    }
+    public static boolean canPlaceOnClaim(Player player, BlockPos pos) {
+        return getIsGamemodeApproriateForGrief(player) &&
+                player.level() instanceof ServerLevel SL && ClaimsCheck.canPlaceBlock(SL, player, pos);
+        //!ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
+    }
+    public static boolean canPlaceOnClaimLoose(Player player, BlockPos pos) {
+        return player.level() instanceof ServerLevel SL && ClaimsCheck.canPlaceBlock(SL, player, pos);
+        //!ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims;
     }
 
     // a check that simplifies a whole lot of different checks into 1 check
@@ -2633,7 +2642,7 @@ public class MainUtil {
                 && !level.getBlockState(pos.below()).canBeReplaced())
                 ? pos.below()
                 : pos;
-        if (!MainUtil.canPlaceOnClaim(player, claimTestPos)) {
+        if (!MainUtil.canPlaceOnClaimOb(player, claimTestPos)) {
             return false;
         }
         return true;
@@ -3928,12 +3937,18 @@ public class MainUtil {
     }
 
     public static boolean canEditCommonConfig(ServerPlayer player) {
-        MinecraftServer server = player.getServer();
-        if (server == null) return false;
-        if (server.isDedicatedServer()) {
-            return player.hasPermissions(4);
+        if (ClientNetworking.getAppropriateConfig().miscellaneousSettings.adminsCanEditConfigIngame){
+            MinecraftServer server = player.getServer();
+            if (server == null) return false;
+            if (server.isDedicatedServer()) {
+                return player.hasPermissions(4);
+            }
+            boolean cheatsEnabled = server.getWorldData()
+                    .getAllowCommands();
+            return server.isSingleplayerOwner(player.getGameProfile()) && cheatsEnabled;
+        } else {
+            return false;
         }
-        return server.isSingleplayerOwner(player.getGameProfile());
     }
 
     public static void handleConfigUpdate(ServerPlayer player, String path, String value) {

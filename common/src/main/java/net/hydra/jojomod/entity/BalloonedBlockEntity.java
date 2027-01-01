@@ -1,6 +1,8 @@
 package net.hydra.jojomod.entity;
 
 import com.mojang.logging.LogUtils;
+import net.hydra.jojomod.client.ClientNetworking;
+import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.util.InflationUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.core.BlockPos;
@@ -8,21 +10,33 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.protocol.game.ClientboundSetEntityLinkPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.decoration.HangingEntity;
+import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.LeadItem;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -31,6 +45,8 @@ import org.slf4j.Logger;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 public class BalloonedBlockEntity extends BlockWallEntity {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -39,7 +55,19 @@ public class BalloonedBlockEntity extends BlockWallEntity {
     public boolean tsmove;
     public int timing = -1;
     @Nullable
-    public LivingEntity creator;
+    private UUID ownerUUID;
+    @Nullable
+    private Entity cachedOwner;
+
+    public static final String LEASH_TAG = "Leash";
+    @Nullable
+    public Entity leashHolder;
+    @Nullable
+    public UUID leashHolderUUID;
+
+    private int delayedLeashHolderId;
+    @Nullable
+    private CompoundTag leashInfoTag;
 
     protected static final EntityDataAccessor<BlockPos> DATA_START_POS;
     protected static final EntityDataAccessor<BlockState> DATA_LOOK_AND_BLOCK;
@@ -53,6 +81,26 @@ public class BalloonedBlockEntity extends BlockWallEntity {
     }
 
     public static final float dimensions = 1F;
+
+    public void setOwner(@Nullable Entity p_37263_) {
+        if (p_37263_ != null) {
+            this.ownerUUID = p_37263_.getUUID();
+            this.cachedOwner = p_37263_;
+        }
+
+    }
+
+    @Nullable
+    public Entity getOwner() {
+        if (this.cachedOwner != null && !this.cachedOwner.isRemoved()) {
+            return this.cachedOwner;
+        } else if (this.ownerUUID != null && this.level() instanceof ServerLevel) {
+            this.cachedOwner = ((ServerLevel)this.level()).getEntity(this.ownerUUID);
+            return this.cachedOwner;
+        } else {
+            return null;
+        }
+    }
 
     public BalloonedBlockEntity(Level $$0, double $$1, double $$2, double $$3, BlockState $$4) {
         this(ModEntities.BALLOON_BLOCK, $$0);
@@ -104,6 +152,7 @@ public class BalloonedBlockEntity extends BlockWallEntity {
             ItemEntity it = new ItemEntity(level(), this.position().x, this.position().y, this.position().z, this.getBlockState().getBlock().asItem().getDefaultInstance());
             level().addFreshEntity(it);
             discard();
+            this.dropLeash(true, true);
             //discardAndCreateBlock();
         }
         return true;
@@ -118,6 +167,7 @@ public class BalloonedBlockEntity extends BlockWallEntity {
                 getOnPos().above(),
                 Block.getId(getBlockState())
         );
+        this.dropLeash(true, true);
         discard();
     }
 
@@ -134,17 +184,28 @@ public class BalloonedBlockEntity extends BlockWallEntity {
 
 
     public void discardAndCreateBlock(){
-        FallingBlockEntity falling = FallingBlockEntity.fall(level(), blockPosition(), getBlockState());
-        falling.setStartPos(this.blockPosition());
-        this.level().addFreshEntity(falling);
+        this.dropLeash(true, true);
+
+        if(level().isClientSide()){
+            return;
+        }
         this.discard();
+        FallingBlockEntity.fall(level(), blockPosition(), getBlockState());
+    }
+
+    private void bounceUp(Entity p_56404_) {
+        Vec3 vec3 = p_56404_.getDeltaMovement();
+        if (vec3.y < 0.0D) {
+            double d0 = p_56404_ instanceof LivingEntity ? 1.0D : 0.8D;
+            p_56404_.setDeltaMovement(vec3.x, -vec3.y * d0, vec3.z);
+        }
+
     }
 
     @Override
     public void tick() {
        //  System.out.println(getisFallin() + "  " + level());
-        super.tick();
-        if(!getisFallin()) {
+          super.tick();
 
             //DELTA MOVEMENT BULLSHIT
             AABB wallBox = this.getBoundingBox();
@@ -154,24 +215,25 @@ public class BalloonedBlockEntity extends BlockWallEntity {
                         setDeltaMovement(this.getDeltaMovement().x, this.getDeltaMovement().y + 0.1, this.getDeltaMovement().z);
                     }
                 } else {
-                    setDeltaMovement(this.getDeltaMovement().x, this.getDeltaMovement().y, this.getDeltaMovement().z);
+                    if(getFloatin() == 2){
+                        setDeltaMovement(this.getDeltaMovement().x, -0.1f, this.getDeltaMovement().z);
+                    } else {
+                        setDeltaMovement(this.getDeltaMovement().x, 0, this.getDeltaMovement().z);
+                    }
                 }
                 setFloatin(getFloatin() - 1);
-            } else {
-              //  setDeltaMovement(this.getDeltaMovement().x, this.getDeltaMovement().y, this.getDeltaMovement().z);
             }
 
             //Mobs move alongside the balloon
             for (LivingEntity mob : level().getEntitiesOfClass(
                     LivingEntity.class,
-                    wallBox.inflate(0.15))) {
+                    wallBox.expandTowards(0, 0.1, 0))) {
 
+                mob.resetFallDistance();
                 if (mob.getBoundingBox().intersects(wallBox)) {
-                   // if (mob.isControlledByLocalInstance()) {
-                    // f is for making the rifding entities do a small jump when it reaches the top
+                    // f is for making the riding entities do a small jump when it reaches the top
                     float f = getFloatin() < 7 && getFloatin() > 0 ? 0.25f : 0f;
-                        mob.setDeltaMovement(mob.getDeltaMovement().x + this.getDeltaMovement().x, this.getDeltaMovement().y + f, mob.getDeltaMovement().z + this.getDeltaMovement().z);
-                   // }
+                    mob.setDeltaMovement(this.getDeltaMovement().x, this.getDeltaMovement().y + f, this.getDeltaMovement().z);
                 }
             }
 
@@ -182,24 +244,41 @@ public class BalloonedBlockEntity extends BlockWallEntity {
 
             //Slowing down
             if(getFloatin() < 1) {
-                this.setDeltaMovement(this.getDeltaMovement().scale(0.925));
+                this.setDeltaMovement(this.getDeltaMovement().scale(0.95));
+
+                for (LivingEntity mob : level().getEntitiesOfClass(
+                        LivingEntity.class,
+                        wallBox.inflate(-0.05))) {
+                    if (mob.getBoundingBox().intersects(wallBox)) {
+                        mob.setDeltaMovement(this.getDeltaMovement().x, this.getDeltaMovement().y + 0.25f, this.getDeltaMovement().z);
+                    }
+                }
             }
 
-            this.move(MoverType.SELF, this.getDeltaMovement());
+            if(getDeltaMovement().length() < 0.01f){
+                setDeltaMovement(Vec3.ZERO);
+            }
+
+            //APPARENTELY THE SHULKER MOVEMENT TYPE IS LESS BUGGY LOL
+      //  if(!level().isClientSide()) {
+            this.move(MoverType.SHULKER_BOX, this.getDeltaMovement());
+      //  }
+
+
             //END OF MOVEMENT BULLSHIT
 
             //INFLATING ENTITIES IT TOUCHES
             //TODO: USER SYNCHED DATA, THAT IS IMPORTANT SO THE USER DOESN'T SWELL THEMSELVES
 
             if(!level().isClientSide()) {
-                AABB abbaThis = this.getBoundingBox().inflate(1.25);
+                AABB abbaThis = this.getBoundingBox().expandTowards(1.1, 1.05, 1.1);
                 List<LivingEntity> lvent = this.level().getEntitiesOfClass(LivingEntity.class, abbaThis, (livingEntity) -> {
                     return true;
                 });
-                if (lvent != null && !lvent.isEmpty() && creator != null) {
+                if (lvent != null && !lvent.isEmpty() && getOwner() != null) {
                     List<LivingEntity> targent = new ArrayList<>(lvent);
                     for (LivingEntity value : lvent) {
-                        if (!(value instanceof Mob || value instanceof Player || value.is(creator))) {
+                        if (!(value instanceof Mob || value instanceof Player) || value.is(getOwner())) {
                             targent.remove(value);
                         }
                     }
@@ -209,7 +288,7 @@ public class BalloonedBlockEntity extends BlockWallEntity {
                         MainUtil.OFFER_TARGER_CONTEXT, null,
                         this.getX(), this.getY(), this.getZ());
 
-                if (!lvent.isEmpty() && lv != null) {
+                if (!lvent.isEmpty() && lv != null && getOwner() != null) {
                     if (pushTicks == 11) {
                         InflationUtil.addBalloon(lv, 11);
                     }
@@ -221,10 +300,111 @@ public class BalloonedBlockEntity extends BlockWallEntity {
                 } else {
                     pushTicks = 10;
                 }
+
+                if (!this.level().isClientSide) {
+                    this.tickLeash();
+                }
             }
-        } else {
-            discardAndCreateBlock();
+      //  }
+    }
+
+    protected void tickLeash() {
+        if (this.leashInfoTag != null) {
+          //  this.restoreLeashFromSave();
         }
+
+
+        if (this.leashHolder != null) {
+            if (!this.isAlive() || !this.leashHolder.isAlive()) {
+                this.dropLeash(true, true);
+            }
+
+        }
+    }
+
+    public boolean isLeashed() {
+        return this.leashHolder != null;
+    }
+
+    @Nullable
+    public Entity getLeashHolder() {
+        if (this.leashHolder != null && !leashHolder.isRemoved()) {
+            return leashHolder;
+        } else if (this.leashHolderUUID != null && this.level() instanceof ServerLevel){
+            this.leashHolder = ((ServerLevel)this.level()).getEntity(this.leashHolderUUID);
+            return leashHolder;
+        } else {
+            return null;
+        }
+    }
+
+    public void setLeashedTo(Entity p_21464_, boolean p_21465_) {
+        this.leashHolder = p_21464_;
+        this.leashHolderUUID = p_21464_.getUUID();
+        this.leashInfoTag = null;
+
+       // System.out.println(!this.level().isClientSide && p_21465_ && this.level() instanceof ServerLevel);
+
+        if (!this.level().isClientSide && p_21465_ && this.level() instanceof ServerLevel) {
+            ((ServerLevel)this.level()).getChunkSource().broadcast(this, new ClientboundSetEntityLinkPacket(this, this.leashHolder));
+        }
+
+        if (this.isPassenger()) {
+            this.stopRiding();
+        }
+
+    }
+
+    public void setDelayedLeashHolderId(int p_21507_) {
+        this.delayedLeashHolderId = p_21507_;
+        this.dropLeash(false, false);
+    }
+
+    public InteractionResult interact(Player $$0, InteractionHand $$1) {
+        if (!this.isAlive()) {
+            return InteractionResult.PASS;
+        } else if (this.getLeashHolder() == $$0) {
+            this.dropLeash(true, !$$0.getAbilities().instabuild);
+            return InteractionResult.SUCCESS;
+        }else {
+            InteractionResult interactionresult = this.checkAndHandleImportantInteractions($$0,$$1);
+            if (interactionresult.consumesAction()) {
+                this.gameEvent(GameEvent.ENTITY_INTERACT, $$0);
+                return interactionresult;
+            }
+        }
+        return InteractionResult.PASS;
+    }
+
+    private InteractionResult checkAndHandleImportantInteractions(Player p_21500_, InteractionHand p_21501_) {
+        ItemStack itemstack = p_21500_.getItemInHand(p_21501_);
+        if (itemstack.is(Items.LEAD) && this.canBeLeashed(p_21500_)) {
+            System.out.println(this.level());
+            this.setLeashedTo(p_21500_, true);
+            itemstack.shrink(1);
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
+        return InteractionResult.PASS;
+    }
+
+    public void dropLeash(boolean p_21456_, boolean p_21457_) {
+        if (this.leashHolder != null) {
+            this.leashHolder = null;
+            leashHolderUUID = null;
+            this.leashInfoTag = null;
+            if (!this.level().isClientSide && p_21457_) {
+                this.spawnAtLocation(Items.LEAD);
+            }
+
+            if (!this.level().isClientSide && p_21456_ && this.level() instanceof ServerLevel) {
+                ((ServerLevel)this.level()).getChunkSource().broadcast(this, new ClientboundSetEntityLinkPacket(this, (Entity)null));
+            }
+        }
+
+    }
+
+    protected Vec3 getLeashOffset() {
+        return new Vec3(0.0D, (double)this.getEyeHeight(), (double)(this.getBbWidth() * 0.4F));
     }
 
     public boolean isWhiteAlbumWall = false;
@@ -243,7 +423,7 @@ public class BalloonedBlockEntity extends BlockWallEntity {
 
     @Override
     public boolean isPushable() {
-        return true;
+        return false;
     }
 
     @Override
@@ -284,11 +464,20 @@ public class BalloonedBlockEntity extends BlockWallEntity {
         $$0.put("BlockState", NbtUtils.writeBlockState(this.getBlockState()));
         $$0.putBoolean("Falling", getisFallin());
         $$0.putInt("ShouldFloat", getFloatin());
+
+        if (this.ownerUUID != null) {
+            $$0.putUUID("Owner", this.ownerUUID);
+        }
     }
     protected void readAdditionalSaveData(CompoundTag $$0) {
         this.setStartState(NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), $$0.getCompound("BlockState")));/*); = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), $$0.getCompound("BlockState"));*/
         this.setFallin($$0.getBoolean("Falling"));
         this.setFloatin($$0.getInt("ShouldFloat"));
+
+        if ($$0.hasUUID("Owner")) {
+            this.ownerUUID = $$0.getUUID("Owner");
+            this.cachedOwner = null;
+        }
     }
 
     public void recreateFromPacket(ClientboundAddEntityPacket $$0) {

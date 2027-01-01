@@ -962,6 +962,17 @@ public class ClientUtil {
                 } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.RemoveTSEntity.value)) {
                     int entityID = (int) vargs[0];
                     ClientUtil.processTSRemovePacket(entityID);
+                } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.AddTAEntity.value)) {
+                    int entityID = (int) vargs[0];
+                    double x = (double) vargs[1];
+                    double y = (double) vargs[2];
+                    double z = (double) vargs[3];
+                    double range = (double) vargs[4];
+                    int type = (int) vargs[5];
+                    ClientUtil.handleTimeAcceleratingEntityPacket(entityID,x,y,z,range,type);
+                } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.RemoveTAEntity.value)) {
+                    int entityID = (int) vargs[0];
+                    ClientUtil.processTARemovePacket(entityID);
                 } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.AddPCEntity.value)) {
                     int entityID = (int) vargs[0];
                     double x = (double) vargs[1];
@@ -2433,6 +2444,19 @@ public class ClientUtil {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null) {
             ((TimeStop) player.level()).processTSRemovePacket(entityID);
+        }
+    }
+    public static void handleTimeAcceleratingEntityPacket(int timeStoppingEntity, double x, double y, double z, double range, int type){
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null) {
+            //((TimeStop) player.level()).processTSPacket(timeStoppingEntity,x,y,z,range,duration,maxDuration);
+        }
+    }
+
+    public static void processTARemovePacket(int entityID){
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null) {
+            //((TimeStop) player.level()).processTSRemovePacket(entityID);
         }
     }
 

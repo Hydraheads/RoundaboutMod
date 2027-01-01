@@ -1351,7 +1351,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
                             ? placePos.below()
                             : placePos;
                     canPlaceHere = MainUtil.canInteractWithBlock(player, placePos)
-                            && MainUtil.canPlaceOnClaim(player, claimTestPos);
+                            && MainUtil.canPlaceOnClaimOb(player, claimTestPos);
                 }
                 if (canPlaceHere) {
                     ItemStack placeStack = sourceStack.copy();
@@ -3880,7 +3880,7 @@ public class PowersGoldExperience extends BlockGrabPreset {
         if (PowerTypes.isExistentiallyElsewhere(this.self) && !PowerTypes.canInteractInExistence(this.self)) {
             return false;
         }
-        if (this.self instanceof Player player && !MainUtil.canPlaceOnClaim(player, pos)) {
+        if (this.self instanceof Player player && !MainUtil.canPlaceOnClaimLoose(player, pos)) {
             return false;
         }
         return level.getBlockState(pos).isAir() && bushState.canSurvive(level, pos);

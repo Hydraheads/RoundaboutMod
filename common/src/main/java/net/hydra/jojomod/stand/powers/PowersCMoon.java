@@ -181,7 +181,7 @@ public class PowersCMoon extends PowersWhitesnake {
     private int leapAge;
     private boolean leapAirborne;
 
-    //Здесь был vinder!
+    // vinder!
     public PowersCMoon(LivingEntity entity) {
         super(entity);
     }
@@ -2699,7 +2699,7 @@ public class PowersCMoon extends PowersWhitesnake {
         };
     }
 
-    //Сальмонелла это тебе,хехе
+    //
     private ResourceLocation autoFollowIcon() {
         return isAutoFollowing() ? StandIcons.C_MOON_FOLLOW_ON : StandIcons.C_MOON_FOLLOW_OFF;
     }
