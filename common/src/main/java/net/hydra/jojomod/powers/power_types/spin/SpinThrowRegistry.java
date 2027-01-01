@@ -5,24 +5,23 @@ import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.block.SlimeBallPuddleBlock;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.projectile.SpinThrownItemEntity;
-import net.hydra.jojomod.entity.projectile.SteelBallEntity;
-import net.hydra.jojomod.item.ModItems;
-import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
+import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
-import net.minecraft.world.level.block.SlimeBlock;
-import net.minecraft.world.level.block.SoulSandBlock;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -151,6 +150,43 @@ public class SpinThrowRegistry {
                     ) {
                         projectile.level().setBlockAndUpdate(pos, MagmaPuddleBlock.getState(projectile.level(), pos));
                     }
+                }
+            }
+        });
+        register(Items.FIRE_CHARGE, new SpinThrowBehavior() {
+            @Override
+            public void onHitEntity(SpinThrownItemEntity projectile, EntityHitResult result) {
+                if (!projectile.level().isClientSide) {
+                    Entity poorSod = result.getEntity();
+                    Entity owner = projectile.getOwner();
+                    int $$3 = poorSod.getRemainingFireTicks();
+                    poorSod.setSecondsOnFire(5);
+                    if (!poorSod.hurt(
+                            // stupid fricking fireball damage source only accepts fireball entities grrrrrr
+                            new DamageSource(projectile.level().registryAccess()
+                                    .registryOrThrow(Registries.DAMAGE_TYPE)
+                                    .getHolderOrThrow(owner == null ? DamageTypes.UNATTRIBUTED_FIREBALL : DamageTypes.FIREBALL),
+                            projectile,
+                            owner != null ? owner : projectile), 5.0F)) {
+                        poorSod.setRemainingFireTicks($$3);
+                    } else if (owner instanceof LivingEntity) {
+                        projectile.doEnchantDamageEffects((LivingEntity) owner, poorSod);
+                    }
+
+                }
+            }
+
+            @Override
+            public void onHitBlock(SpinThrownItemEntity projectile, BlockHitResult result) {
+                if (!projectile.level().isClientSide) {
+                    Entity owner = projectile.getOwner();
+                    if (MainUtil.getIsGamemodeApproriateForGrief(owner) && ClaimsCheck.canPlaceBlock(projectile.getOwner(), result.getBlockPos())) {
+                        BlockPos $$2 = result.getBlockPos().relative(result.getDirection());
+                        if (projectile.level().isEmptyBlock($$2)) {
+                            projectile.level().setBlockAndUpdate($$2, BaseFireBlock.getState(projectile.level(), $$2));
+                        }
+                    }
+
                 }
             }
         });
