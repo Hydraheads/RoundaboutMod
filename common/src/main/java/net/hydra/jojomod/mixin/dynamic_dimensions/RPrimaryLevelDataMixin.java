@@ -37,21 +37,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.List;
 
 @Mixin(PrimaryLevelData.class)
-public abstract class PrimaryLevelDataMixin implements net.hydra.jojomod.dynamic_dimensions.impl.PrimaryLevelDataAccessor {
-    private @Unique List<ResourceKey<Level>> dynamicDimensions = null;
+public abstract class RPrimaryLevelDataMixin implements net.hydra.jojomod.dynamic_dimensions.impl.PrimaryLevelDataAccessor {
+    private @Unique List<ResourceKey<Level>> rdbt$dynamicDimensions = null;
 
     @Inject(method = "setTagData", at = @At("RETURN"))
-    private void skipWritingDynamicDimensions(RegistryAccess registryAccess, @NotNull CompoundTag levelNbt, CompoundTag playerNbt, CallbackInfo ci) {
-        if (this.dynamicDimensions != null) {
+    private void rdbt$skipWritingDynamicDimensions(RegistryAccess registryAccess, @NotNull CompoundTag levelNbt, CompoundTag playerNbt, CallbackInfo ci) {
+        if (this.rdbt$dynamicDimensions != null) {
             CompoundTag dimensions = levelNbt.getCompound("WorldGenSettings").getCompound("dimensions");
-            for (ResourceKey<Level> dynamicDimension : this.dynamicDimensions) {
+            for (ResourceKey<Level> dynamicDimension : this.rdbt$dynamicDimensions) {
                 dimensions.remove(dynamicDimension.location().toString());
             }
         }
     }
 
     @Override
-    public void setDynamicList(@NotNull List<ResourceKey<Level>> dynamicDimensions) {
-        this.dynamicDimensions = dynamicDimensions;
+    public void rdbt$setDynamicList(@NotNull List<ResourceKey<Level>> dynamicDimensions) {
+        this.rdbt$dynamicDimensions = dynamicDimensions;
     }
 }

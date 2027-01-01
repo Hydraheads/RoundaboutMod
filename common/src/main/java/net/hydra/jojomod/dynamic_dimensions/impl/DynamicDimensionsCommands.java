@@ -72,10 +72,10 @@ public final class DynamicDimensionsCommands {
                                                         ChunkGenerator generator = ChunkGenerator.CODEC.decode(ops, CompoundTagArgument.getCompoundTag(ctx, "chunk_generator")).get().orThrow().getFirst();
                                                         DimensionType type = DimensionType.DIRECT_CODEC.decode(ops, CompoundTagArgument.getCompoundTag(ctx, "dimension_type")).get().orThrow().getFirst();
                                                         net.hydra.jojomod.dynamic_dimensions.api.DynamicDimensionRegistry from = net.hydra.jojomod.dynamic_dimensions.api.DynamicDimensionRegistry.from(ctx.getSource().getServer());
-                                                        if (from.anyDimensionExists(id)) {
+                                                        if (from.rdbt$anyDimensionExists(id)) {
                                                             throw CANNOT_CREATE.create();
                                                         }
-                                                        if (!from.createDynamicDimension(id, generator, type)) {
+                                                        if (!from.rdbt$createDynamicDimension(id, generator, type)) {
                                                             throw CANNOT_CREATE.create();
                                                         }
                                                         return 1;
@@ -86,10 +86,10 @@ public final class DynamicDimensionsCommands {
                                         ChunkGenerator generator = new FlatLevelSource(FlatLevelGeneratorSettings.getDefault(access.lookupOrThrow(Registries.BIOME), access.lookupOrThrow(Registries.STRUCTURE_SET), access.lookupOrThrow(Registries.PLACED_FEATURE)));
                                         DimensionType type = new DimensionType(OptionalLong.empty(), true, false, false, true, 1.0D, true, false, -64, 384, 384, BlockTags.INFINIBURN_OVERWORLD, BuiltinDimensionTypes.OVERWORLD_EFFECTS, 0.0F, new DimensionType.MonsterSettings(false, true, UniformInt.of(0, 7), 0));
                                         net.hydra.jojomod.dynamic_dimensions.api.DynamicDimensionRegistry from = net.hydra.jojomod.dynamic_dimensions.api.DynamicDimensionRegistry.from(ctx.getSource().getServer());
-                                        if (from.anyDimensionExists(id)) {
+                                        if (from.rdbt$anyDimensionExists(id)) {
                                             throw CANNOT_CREATE.create();
                                         }
-                                        if (!from.createDynamicDimension(id, generator, type)) {
+                                        if (!from.rdbt$createDynamicDimension(id, generator, type)) {
                                             throw CANNOT_CREATE.create();
                                         }
                                         return 1;
@@ -104,10 +104,10 @@ public final class DynamicDimensionsCommands {
                                                         ChunkGenerator generator = ChunkGenerator.CODEC.decode(ops, CompoundTagArgument.getCompoundTag(ctx, "chunk_generator")).get().orThrow().getFirst();
                                                         DimensionType type = DimensionType.DIRECT_CODEC.decode(ops, CompoundTagArgument.getCompoundTag(ctx, "dimension_type")).get().orThrow().getFirst();
                                                         net.hydra.jojomod.dynamic_dimensions.api.DynamicDimensionRegistry from = net.hydra.jojomod.dynamic_dimensions.api.DynamicDimensionRegistry.from(ctx.getSource().getServer());
-                                                        if (from.anyDimensionExists(id)) {
+                                                        if (from.rdbt$anyDimensionExists(id)) {
                                                             throw CANNOT_CREATE.create();
                                                         }
-                                                        if (!from.loadDynamicDimension(id, generator, type)) {
+                                                        if (!from.rdbt$loadDynamicDimension(id, generator, type)) {
                                                             throw CANNOT_CREATE.create();
                                                         }
                                                         return 1;
@@ -117,10 +117,10 @@ public final class DynamicDimensionsCommands {
                                         ChunkGenerator generator = new FlatLevelSource(FlatLevelGeneratorSettings.getDefault(access.lookupOrThrow(Registries.BIOME), access.lookupOrThrow(Registries.STRUCTURE_SET), access.lookupOrThrow(Registries.PLACED_FEATURE)));
                                         DimensionType type = new DimensionType(OptionalLong.empty(), true, false, false, true, 1.0D, true, false, -64, 384, 384, BlockTags.INFINIBURN_OVERWORLD, BuiltinDimensionTypes.OVERWORLD_EFFECTS, 0.0F, new DimensionType.MonsterSettings(false, true, UniformInt.of(0, 7), 0));
                                         net.hydra.jojomod.dynamic_dimensions.api.DynamicDimensionRegistry from = net.hydra.jojomod.dynamic_dimensions.api.DynamicDimensionRegistry.from(ctx.getSource().getServer());
-                                        if (from.anyDimensionExists(id)) {
+                                        if (from.rdbt$anyDimensionExists(id)) {
                                             throw CANNOT_CREATE.create();
                                         }
-                                        if (!from.loadDynamicDimension(id, generator, type)) {
+                                        if (!from.rdbt$loadDynamicDimension(id, generator, type)) {
                                             throw CANNOT_CREATE.create();
                                         }
                                         return 1;
@@ -131,10 +131,10 @@ public final class DynamicDimensionsCommands {
                                         ServerLevel levelToDelete = DimensionArgument.getDimension(ctx, "id");
                                         ResourceKey<Level> key = levelToDelete.dimension();
                                         ResourceLocation id = key.location();
-                                        if (!((DynamicDimensionRegistry) ctx.getSource().getServer()).canDeleteDimension(id)) {
+                                        if (!((DynamicDimensionRegistry) ctx.getSource().getServer()).rdbt$canDeleteDimension(id)) {
                                             throw CANNOT_DELETE.create();
                                         }
-                                        ((DynamicDimensionRegistry) ctx.getSource().getServer()).removeDynamicDimension(id, (server, player) -> {
+                                        ((DynamicDimensionRegistry) ctx.getSource().getServer()).rdbt$removeDynamicDimension(id, (server, player) -> {
                                             player.sendSystemMessage(Component.translatable("command.dynamicdimensions.delete.removed", id), true);
                                             ServerLevel level = server.getLevel(player.getRespawnDimension());
                                             if (level != null) {

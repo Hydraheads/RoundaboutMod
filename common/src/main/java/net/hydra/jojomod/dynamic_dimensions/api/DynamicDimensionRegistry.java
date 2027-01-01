@@ -55,7 +55,7 @@ public interface DynamicDimensionRegistry {
      * @param id the id of the dynamic dimension
      * @return whether a dynamic dimension exists with the given id
      */
-    boolean dynamicDimensionExists(@NotNull ResourceLocation id);
+    boolean rdbt$dynamicDimensionExists(@NotNull ResourceLocation id);
 
     /**
      * Returns whether any dimension, dimension type, or level stem is registered with the given id
@@ -63,7 +63,7 @@ public interface DynamicDimensionRegistry {
      * @param id the id of the dimension
      * @return whether any dimension, dimension type, or level stem is registered with the given id
      */
-    boolean anyDimensionExists(@NotNull ResourceLocation id);
+    boolean rdbt$anyDimensionExists(@NotNull ResourceLocation id);
 
     /**
      * Returns whether a level and dimension with the given ID can be deleted.
@@ -72,7 +72,7 @@ public interface DynamicDimensionRegistry {
      * @return {@code true} if the level and dimension are dynamic and can be deleted, {@code false} otherwise.
      * @since 0.1.0
      */
-    boolean canDeleteDimension(@NotNull ResourceLocation id);
+    boolean rdbt$canDeleteDimension(@NotNull ResourceLocation id);
 
     /**
      * Returns whether a level and dimension with the given ID can be created.
@@ -81,7 +81,7 @@ public interface DynamicDimensionRegistry {
      * @return {@code true} if the level and dimension are dynamic and can be created, {@code false} otherwise.
      * @since 0.6.0
      */
-    boolean canCreateDimension(@NotNull ResourceLocation id);
+    boolean rdbt$canCreateDimension(@NotNull ResourceLocation id);
 
     /**
      * Registers a new dimension and updates all clients with the new dimension.
@@ -95,7 +95,7 @@ public interface DynamicDimensionRegistry {
      * @return whether a dimension with the given id was created
      * @since 0.6.0
      */
-    boolean createDynamicDimension(@NotNull ResourceLocation id, @NotNull ChunkGenerator chunkGenerator, @NotNull DimensionType type);
+    boolean rdbt$createDynamicDimension(@NotNull ResourceLocation id, @NotNull ChunkGenerator chunkGenerator, @NotNull DimensionType type);
 
     /**
      * Registers a new dimension and updates all clients with the new dimension.
@@ -109,7 +109,7 @@ public interface DynamicDimensionRegistry {
      * @return whether a dimension with the given id was created
      * @since 0.6.0
      */
-    boolean loadDynamicDimension(@NotNull ResourceLocation id, @NotNull ChunkGenerator chunkGenerator, @NotNull DimensionType type);
+    boolean rdbt$loadDynamicDimension(@NotNull ResourceLocation id, @NotNull ChunkGenerator chunkGenerator, @NotNull DimensionType type);
 
     /**
      * Removes a dynamic dimension from the server.
@@ -121,5 +121,5 @@ public interface DynamicDimensionRegistry {
      * @return whether a dimension with the given id was removed
      * @since 0.1.0
      */
-    boolean removeDynamicDimension(@NotNull ResourceLocation id, @NotNull PlayerRemover remover);
+    boolean rdbt$removeDynamicDimension(@NotNull ResourceLocation id, @NotNull PlayerRemover remover);
 }
