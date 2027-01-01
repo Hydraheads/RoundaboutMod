@@ -398,6 +398,7 @@
     "ZPlayerRender",
     "ZWorldRenderer",
     "access.AccessBoatRenderer",
+    "access.AccessEntityRenderer",
     "access.AccessKeyMapping",
     "access.AccessParticle",
     "access.AccessRenderSystem",
