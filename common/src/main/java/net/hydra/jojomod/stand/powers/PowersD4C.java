@@ -2135,6 +2135,9 @@ public class PowersD4C extends NewPunchingStand {
     public void taskMinion(D4CCloneEntity d4CCloneEntity){
         if ((MainUtil.getIsGamemodeApproriateForGrief(self))
         || (storedTask != FARMING && storedTask != MINING && storedTask != BUILDING)) {
+            self.setLastHurtMob(null);
+            self.setLastHurtByMob(null);
+            self.setLastHurtByPlayer(null);
             ((StandUser)d4CCloneEntity).roundabout$deeplyRemoveAttackTarget();
             d4CCloneEntity.resetBuildTask();
             d4CCloneEntity.altStartBlockPos = altStartBlockPos;
@@ -3158,6 +3161,9 @@ public class PowersD4C extends NewPunchingStand {
                  } else {
                      cloneInReach.storedTask = WANDER;
                  }
+                self.setLastHurtMob(null);
+                self.setLastHurtByMob(null);
+                self.setLastHurtByPlayer(null);
                 ((StandUser)cloneInReach).roundabout$deeplyRemoveAttackTarget();
             }
         }
