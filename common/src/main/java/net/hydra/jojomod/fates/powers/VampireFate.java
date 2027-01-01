@@ -615,6 +615,7 @@ public class VampireFate extends VampiricFate {
     /**Cancel death, make sure to set player health if you do this*/
     public boolean cheatDeath(DamageSource dsource){
         if (!dsource.is(ModDamageTypes.SUNLIGHT) && !dsource.is(DamageTypes.GENERIC_KILL)
+                && !dsource.is(ModDamageTypes.ULTRAVIOLET)
                 && !MainUtil.isStandDamage(dsource) && self instanceof Player PE) {
             if (canUseRegen()) {
                 if (!onCooldown(PowerIndex.FATE_2_SNEAK)) {

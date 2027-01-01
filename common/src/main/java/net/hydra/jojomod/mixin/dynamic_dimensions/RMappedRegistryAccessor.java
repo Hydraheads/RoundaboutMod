@@ -39,43 +39,43 @@ import java.util.List;
 import java.util.Map;
 
 @Mixin(MappedRegistry.class)
-public interface MappedRegistryAccessor<T> {
+public interface RMappedRegistryAccessor<T> {
     @Accessor("nextId")
-    void setNextId(int nextId);
+    void rdbt$setNextId(int nextId);
 
     @Accessor("tags")
-    Map<TagKey<T>, HolderSet.Named<T>> tags();
+    Map<TagKey<T>, HolderSet.Named<T>> rdbt$tags();
 
     @Accessor("unregisteredIntrusiveHolders")
-    @Nullable Map<T, Holder.Reference<T>> getUnregisteredIntrusiveHolders();
+    @Nullable Map<T, Holder.Reference<T>> rdbt$getUnregisteredIntrusiveHolders();
 
     @Accessor("byId")
-    ObjectList<Holder.Reference<T>> getById();
+    ObjectList<Holder.Reference<T>> rdbt$getById();
 
     @Accessor("toId")
-    Object2IntMap<T> getToId();
+    Object2IntMap<T> rdbt$getToId();
 
     @Accessor("byLocation")
-    Map<ResourceLocation, Holder.Reference<T>> getByLocation();
+    Map<ResourceLocation, Holder.Reference<T>> rdbt$getByLocation();
 
     @Accessor("byKey")
-    Map<ResourceKey<T>, Holder.Reference<T>> getByKey();
+    Map<ResourceKey<T>, Holder.Reference<T>> rdbt$getByKey();
 
     @Accessor("byValue")
-    Map<T, Holder.Reference<T>> getByValue();
+    Map<T, Holder.Reference<T>> rdbt$getByValue();
 
     @Accessor("lifecycles")
-    Map<T, Lifecycle> getLifecycles();
+    Map<T, Lifecycle> rdbt$getLifecycles();
 
     @Accessor("frozen")
-    boolean isFrozen();
+    boolean rdbt$isFrozen();
 
     @Accessor("frozen")
-    void setFrozen(boolean frozen);
+    void rdbt$setFrozen(boolean frozen);
 
     @Accessor("holdersInOrder")
-    void setHoldersInOrder(List<Holder.Reference<T>> o);
+    void rdbt$setHoldersInOrder(List<Holder.Reference<T>> o);
 
     @Accessor("registryLifecycle")
-    void setRegistryLifecycle(Lifecycle base);
+    void rdbt$setRegistryLifecycle(Lifecycle base);
 }

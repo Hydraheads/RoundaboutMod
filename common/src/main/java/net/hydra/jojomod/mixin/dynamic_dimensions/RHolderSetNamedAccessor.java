@@ -22,12 +22,18 @@
 
 package net.hydra.jojomod.mixin.dynamic_dimensions;
 
-import net.minecraft.server.level.ChunkMap;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-@Mixin(ChunkMap.class)
-public interface ChunkMapAccessor {
-    @Accessor("viewDistance")
-    int getViewDistance();
+import java.util.List;
+
+@Mixin(HolderSet.Named.class)
+public interface RHolderSetNamedAccessor<T> {
+    @Accessor("contents")
+    List<Holder<T>> rdbt$getContents();
+
+    @Accessor("contents")
+    void rdbt$setContents(List<Holder<T>> contents);
 }
