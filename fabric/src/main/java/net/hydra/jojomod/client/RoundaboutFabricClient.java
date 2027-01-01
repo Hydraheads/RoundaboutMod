@@ -43,6 +43,7 @@ public class RoundaboutFabricClient implements ClientModInitializer {
                 ModBlocks.LOCACACA_BLOCK, ModBlocks.NEW_LOCACACA_BLOCK, ModBlocks.LOCACACA_CACTUS,
                 ModBlocks.GODDESS_STATUE_BLOCK,
                 ModBlocks.MAGICIANS_STATUE_BLOCK,
+                ModBlocks.METEORITE_OBELISK_BLOCK,
                 ModBlocks.ORANGE_FIRE,
                 ModBlocks.BLUE_FIRE,
                 ModBlocks.PURPLE_FIRE,
