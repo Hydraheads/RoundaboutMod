@@ -8,7 +8,6 @@ import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.dynamic_dimensions.DimensionUtil;
-import net.hydra.jojomod.dynamic_dimensions.api.DynamicDimensionRegistry;
 import net.hydra.jojomod.entity.*;
 import net.hydra.jojomod.entity.corpses.FallenMob;
 import net.hydra.jojomod.entity.mobs.StrayCatEntity;
@@ -3395,9 +3394,10 @@ public class PowersD4C extends NewPunchingStand {
         }
     }
 
+    public int selectedDimension = 1;
     public void dimensionPortal(){
         if (self.level() instanceof ServerLevel sl){
-            //DimensionUtil.generateD4CWorld(self);
+            DimensionUtil.generateD4CWorld(self,selectedDimension);
         }
     }
     @Override
@@ -4091,6 +4091,7 @@ public class PowersD4C extends NewPunchingStand {
             $$0.remove("altBlockY");
             $$0.remove("altBlockZ");
         }
+        $$0.putInt("selectedDimension",selectedDimension);
         $$0.putInt("commandPoints",commandPoints);
         $$0.putBoolean("isInSelectionMode",isInSelectionMode);
     }
@@ -4113,9 +4114,18 @@ public class PowersD4C extends NewPunchingStand {
         if ($$0.contains("commandPoints")) {
             commandPoints = $$0.getInt("commandPoints");
         }
+        if ($$0.contains("selectedDimension")) {
+            selectedDimension = setPresentSelectedDimension($$0.getInt("selectedDimension"));
+        }
 
         isInSelectionMode = $$0.getBoolean("isInSelectionMode");
 
+    }
+    public int getMaxDimensions(){
+        return 3;
+    }
+    public int setPresentSelectedDimension(int selected){
+        return Math.max(Math.min(selected,getMaxDimensions()),1);
     }
 
     @Override
