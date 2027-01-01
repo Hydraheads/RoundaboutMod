@@ -1,0 +1,28 @@
+{
+  "parent": "roundabout:roundabout/stone_mask",
+  "display": {
+    "icon": {
+      "item": "roundabout:bloody_stone_mask"
+    },
+    "title": {
+      "translate": "advancements.roundabout.become_vampire.title"
+    },
+    "description": {
+      "translate": "advancements.roundabout.become_vampire.description"
+    },
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "a": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": {
+          "nbt": "{roundabout.fate: 1b}"
+        }
+      }
+    }
+  },
+  "sends_telemetry_event": false
+}

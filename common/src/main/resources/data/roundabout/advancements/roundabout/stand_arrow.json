@@ -16,8 +16,7 @@
     }
   },
   "display": {
-    "announce_to_chat": false,
-    "background": "minecraft:textures/gui/advancements/backgrounds/adventure.png",
+    "announce_to_chat": true,
     "description": {
       "translate": "advancements.roundabout.stand_arrow.description"
     },
@@ -26,7 +25,7 @@
     "icon": {
       "item": "roundabout:stand_arrow"
     },
-    "show_toast": false,
+    "show_toast": true,
     "title": {
       "translate": "advancements.roundabout.stand_arrow.title"
     }

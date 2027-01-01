@@ -1,0 +1,31 @@
+{
+  "parent": "roundabout:roundabout/aja",
+  "display": {
+    "icon": {
+      "item": "roundabout:ultraviolet_blaster"
+    },
+    "title": {
+      "translate": "advancements.roundabout.uv_blaster.title"
+    },
+    "description": {
+      "translate": "advancements.roundabout.uv_blaster.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "aja": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "roundabout:ultraviolet_blaster"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
