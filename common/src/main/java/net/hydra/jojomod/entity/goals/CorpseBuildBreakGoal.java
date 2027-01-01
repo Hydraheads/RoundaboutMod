@@ -190,7 +190,7 @@ public class CorpseBuildBreakGoal extends Goal {
                     //Another check to ensure blocks are placed
                     if(this.fallenMob.getMainHandItem().getItem() instanceof BlockItem block){
 
-                        if(MainUtil.canPlaceOnClaim(this.owner,blockHit)){
+                        if(MainUtil.canPlaceOnClaimOb(this.owner,blockHit)){
                             InteractionResult result = block.place(new BlockPlaceContext(this.owner,this.fallenMob.swingingArm,this.fallenMob.getMainHandItem(),blockHit));
                             if (result.consumesAction()) {
                                 this.fallenMob.swing(InteractionHand.MAIN_HAND,true);

@@ -4000,7 +4000,18 @@ public class PowersDiverDown extends NewPunchingStand {
         }
         emergeServer();
     }
-
+    public float getFirstPunchKnockback(Entity entity){
+        if (entity instanceof LivingEntity lv && ((StandUser)lv).roundabout$hasSpringLegs()){
+            return 0.5F;
+        }
+        return 0.2F;
+    }
+    public float getLastPunchKnockback(Entity entity){
+        if (entity instanceof LivingEntity lv && ((StandUser)lv).roundabout$hasSpringLegs()){
+            return 1F;
+        }
+        return 1F;
+    }
     public void tickSpringLegs() {
         if (this.springTarget == null) return;
 
@@ -4259,14 +4270,27 @@ public class PowersDiverDown extends NewPunchingStand {
 
     // bone bomb start
 
+    private float getPlayerExplosionDamage(Entity entity) {
+        if (this.getReducedDamage(entity)) {
+            return levelupDamageMod(2F * this.getAttackMultOnPlayers() * 0.01F);
+        } else {
+            return levelupDamageMod(9F * this.getAttackMultOnMobs() * 0.01F);
+        }
+    }
     public void triggerBoneExplosion() {
         if (this.self.level().isClientSide()) return;
         if (!(this.submergedTarget instanceof LivingEntity host) || !host.isAlive()) return;
 
         // kill normal mobs; blindness to players & bosses
         if (host instanceof Player || MainUtil.isBossMob(host)) {
-            host.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 260, 0, false, false, false));
             emergeServer();
+            host.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 260, 0, false, false, false));
+            if (DamageHandler.StandDamageEntity(host, getPlayerExplosionDamage(host), this.self)){
+                MainUtil.makeBleed(host, 0, 300, this.self);
+            }
+            playSoundIfPossible(self.level(), null, host.blockPosition(),
+                    ModSounds.DIVER_DOWN_BOMB_EVENT,
+                    SoundSource.PLAYERS, 1.5F, 1);
             // 20 second blindness
         } else {
             Level level = host.level();

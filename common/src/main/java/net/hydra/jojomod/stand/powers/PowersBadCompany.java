@@ -248,7 +248,8 @@ public class PowersBadCompany extends NewDashPreset {
             HELICOPTER = 1,
             TANK = 2,
             BUNDLE = 3,
-            MINE = 4;
+            ALL = 4,
+            MINE = 5;
 
     public BCSoldier getSoldierEntity(boolean bundle) {
         BCSoldier soldier = ModEntities.BAD_COMPANY_SOLDIER.create(self.level());
@@ -326,9 +327,11 @@ public class PowersBadCompany extends NewDashPreset {
 
         if (!isHoldingSneak()) {
             setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
+            setSkillIcon(context, x, y, 4, StandIcons.BAD_COMPANY_FORMATION_MAKER, PowerIndex.SKILL_4);
+        }else {
+            setSkillIcon(context, x, y, 4, StandIcons.BAD_COMPANY_WALK, PowerIndex.SKILL_1_SNEAK);
         }
 
-        setSkillIcon(context, x, y, 4, StandIcons.BAD_COMPANY_FORMATION_MAKER, PowerIndex.SKILL_4);
 
         super.renderIcons(context, x, y);
     }
@@ -368,7 +371,7 @@ public class PowersBadCompany extends NewDashPreset {
         switch (context)
         {
             case SKILL_1_NORMAL -> { modeSwitchClient(); }
-            case SKILL_1_CROUCH -> { walkForwardsClien(); }
+            case SKILL_1_CROUCH -> { walkForwardsClient(); }
 
             case SKILL_2_NORMAL-> { sendTroopClient(currentMode); }
             case SKILL_2_CROUCH-> {
@@ -379,7 +382,7 @@ public class PowersBadCompany extends NewDashPreset {
 
             case SKILL_3_NORMAL -> { dash(); }
             case SKILL_4_NORMAL -> { openBadCompanyDefense(); }
-            case SKILL_4_CROUCH -> { openBadCompanyDefense(); }
+            case SKILL_4_CROUCH -> { walkAllForwardsClient(); }
         }
     }
 
@@ -471,7 +474,7 @@ public class PowersBadCompany extends NewDashPreset {
     private double lastMarchRot = 0;
     private int lastTroopMarch = 0;
 
-    public void walkForwards(){
+    public void walkForwards(byte type){
 
         if (lastWalkedForwardsTroops == null) { lastWalkedForwardsTroops = new HashSet<>(); }
 
@@ -494,7 +497,9 @@ public class PowersBadCompany extends NewDashPreset {
         HashSet<BCTroop> targets = new HashSet<>();
         initActiveTroops();
         for (BCTroop troop : activeTroops) {
-            if (isInfantryMen() && troop instanceof BCSoldier) {
+            if (type == ALL) {
+                targets.add(troop);
+            }else if (isInfantryMen() && troop instanceof BCSoldier) {
                 targets.add(troop);
             }else if (isTank() && troop instanceof BCTank) {
                 targets.add(troop);
@@ -503,7 +508,7 @@ public class PowersBadCompany extends NewDashPreset {
             }
         }
         if (!targets.isEmpty()) {
-            lastTroopMarch = currentMode;
+            lastTroopMarch = type;
             lastMarchRot = (this.getSelf().getYHeadRot() % 360);
             targets.forEach((t) ->  t.setMarchForwards(lastMarchRot));
             lastWalkedForwardsTroops = targets;
@@ -511,11 +516,18 @@ public class PowersBadCompany extends NewDashPreset {
 
     }
 
-    private void walkForwardsClien(){
+    private void walkForwardsClient(){
         if (!onCooldown(PowerIndex.SKILL_1_SNEAK)){
             this.self.playSound(ModSounds.JUSTICE_SELECT_EVENT, 0.8F, 1.0F);
             setCooldown(PowerIndex.SKILL_1_SNEAK,10);
             tryPowerPacket(PowerIndex.POWER_1_SNEAK);
+        }
+    }
+    private void walkAllForwardsClient(){
+        if (!onCooldown(PowerIndex.SKILL_1_SNEAK)){
+            this.self.playSound(ModSounds.JUSTICE_SELECT_EVENT, 0.8F, 1.0F);
+            setCooldown(PowerIndex.SKILL_1_SNEAK,10);
+            tryPowerPacket(PowerIndex.POWER_4_SNEAK);
         }
     }
 
@@ -788,7 +800,7 @@ public class PowersBadCompany extends NewDashPreset {
         if (troop != null) {
             if (lastWalkedForwardsTroops == null) { lastWalkedForwardsTroops = new HashSet<>(); }
             if (!lastWalkedForwardsTroops.isEmpty()) {
-                boolean isTroopCheck = (lastTroopMarch == id || (lastTroopMarch == INFANTRYMEN && id == BUNDLE));
+                boolean isTroopCheck = lastTroopMarch == ALL || (lastTroopMarch == id || (lastTroopMarch == INFANTRYMEN && id == BUNDLE));
 
                 if (isTroopCheck) {
                     troop.setMarchForwards(lastMarchRot);
@@ -872,7 +884,8 @@ public class PowersBadCompany extends NewDashPreset {
     @Override
     public boolean setPowerOther(int move, int lastMove) {
         if (move == PowerIndex.POWER_1) { modeSwitch(); }
-        if (move == PowerIndex.POWER_1_SNEAK) { walkForwards(); }
+        if (move == PowerIndex.POWER_1_SNEAK) { walkForwards(currentMode); }
+        if (move == PowerIndex.POWER_4_SNEAK) { walkForwards(ALL); }
 
         return super.setPowerOther(move, lastMove);
     }

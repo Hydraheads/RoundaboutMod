@@ -3,7 +3,6 @@ package net.hydra.jojomod.entity.projectile;
 import net.hydra.jojomod.entity.JJFGunpowderCloudEntity;
 
 import net.hydra.jojomod.entity.ModEntities;
-import net.hydra.jojomod.entity.stand.JumpinJackFlashEntity;
 import net.hydra.jojomod.event.powers.jumpingJackFlash.ZeroGravityAccess;
 import net.hydra.jojomod.event.powers.jumpingJackFlash.ZeroGravitySource;
 import net.hydra.jojomod.event.powers.jumpingJackFlash.ZeroGravityState;
@@ -1005,7 +1004,7 @@ public class JJFProjectileEntity extends ThrowableItemProjectile {
         if (getOwner() instanceof Player player
                 && (!level().mayInteract(player, pos)
                 || !player.mayUseItemAt(pos, Direction.UP, ammo)
-                || !net.hydra.jojomod.util.MainUtil.canPlaceOnClaim(player, hit))) {
+                || !net.hydra.jojomod.util.MainUtil.canPlaceOnClaimOb(player, hit))) {
             return false;
         }
         return level().setBlock(pos, plant, 3);

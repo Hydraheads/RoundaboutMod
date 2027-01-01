@@ -96,6 +96,7 @@ public class ForgeEvents {
         event.put(ForgeEntities.SOFT_AND_WET_DEBUT.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.SOFT_AND_WET_KILLER_QUEEN.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.KILLER_QUEEN.get(), StandEntity.createStandAttributes().build());
+        event.put(ForgeEntities.MADE_IN_HEAVEN.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.JUMPIN_JACK_FLASH.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.BLOCK_BOMB.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.CINDERELLA.get(), CinderellaEntity.createStandAttributes().build());
@@ -582,6 +583,10 @@ public class ForgeEvents {
         ModItems.STAND_DISC_GREEN_DAY = ForgeItems.STAND_DISC_GREEN_DAY.get();
         ((MaxStandDiscItem)ForgeItems.MAX_STAND_DISC_GREEN_DAY.get()).baseDisc = ((StandDiscItem)ForgeItems.STAND_DISC_GREEN_DAY.get());
         ModItems.MAX_STAND_DISC_GREEN_DAY = ForgeItems.MAX_STAND_DISC_GREEN_DAY.get();
+
+        ModItems.STAND_DISC_MADE_IN_HEAVEN = ForgeItems.STAND_DISC_MADE_IN_HEAVEN.get();
+        ((MaxStandDiscItem)ForgeItems.MAX_STAND_DISC_MADE_IN_HEAVEN.get()).baseDisc = ((StandDiscItem)ForgeItems.STAND_DISC_MADE_IN_HEAVEN.get());
+        ModItems.MAX_STAND_DISC_MADE_IN_HEAVEN = ForgeItems.MAX_STAND_DISC_MADE_IN_HEAVEN.get();
 
         ModItems.STAND_DISC_RATT = ForgeItems.STAND_DISC_RATT.get();
         ModItems.MAX_STAND_DISC_RATT = ForgeItems.MAX_STAND_DISC_RATT.get();
@@ -1122,6 +1127,7 @@ public class ForgeEvents {
         ModEntities.SOFT_AND_WET_DEBUT = ForgeEntities.SOFT_AND_WET_DEBUT.get();
         ModEntities.SOFT_AND_WET_KILLER_QUEEN = ForgeEntities.SOFT_AND_WET_KILLER_QUEEN.get();
         ModEntities.KILLER_QUEEN = ForgeEntities.KILLER_QUEEN.get();
+        ModEntities.MADE_IN_HEAVEN = ForgeEntities.MADE_IN_HEAVEN.get();
         ModEntities.JUMPIN_JACK_FLASH = ForgeEntities.JUMPIN_JACK_FLASH.get();
         ModEntities.JJF_PROJECTILE = ForgeEntities.JJF_PROJECTILE.get();
         ModEntities.JJF_GUNPOWDER_CLOUD = ForgeEntities.JJF_GUNPOWDER_CLOUD.get();

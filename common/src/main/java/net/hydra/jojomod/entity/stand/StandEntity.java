@@ -268,182 +268,7 @@ public abstract class StandEntity extends Mob implements NoVibrationEntity {
                 }
                 return;
             }
-            if (idle == 1 && animation == IDLE) {
-                this.idleAnimationState2.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationState2.stop();
-            }
-            if (idle == 0 && animation == IDLE) {
-                this.idleAnimationState.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationState.stop();
-            }
-            if (idle == 2 && animation == IDLE) {
-                this.idleAnimationState3.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationState3.stop();
-            }
-            if (idle == 3 && animation == IDLE) {
-                this.idleAnimationState4.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationState4.stop();
-            }
-            if (idle == 4 && animation == IDLE) {
-                this.idleAnimationStarPlat1.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationStarPlat1.stop();
-            }
-            if (idle == 5 && animation == IDLE) {
-                this.idleAnimationStarPlat2.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationStarPlat2.stop();
-            }
-            if (idle == 6 && animation == IDLE) {
-                this.idleAnimationMagRed1.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationMagRed1.stop();
-            }
-            if (idle == 7 && animation == IDLE) {
-                this.idleAnimationMagRed2.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationMagRed2.stop();
-            }
-            if (idle == 8 && animation == IDLE) {
-                this.idleAnimationTheWorld1.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationTheWorld1.stop();
-            }
-            if (idle == 9 && animation == IDLE) {
-                this.idleAnimationTheWorld2.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationTheWorld2.stop();
-            }
-            if (idle == 10 && animation == IDLE) {
-                this.idleAnimationKillerQueen1.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationKillerQueen1.stop();
-            }
-            if (idle == 11 && animation == IDLE) {
-                this.idleAnimationKillerQueen2.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationKillerQueen2.stop();
-            }
-            if (idle == 12 && animation == IDLE) {
-                this.idleAnimationPurpleHaze1.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationPurpleHaze1.stop();
-            }
-            if (idle == 13 && animation == IDLE) {
-                this.idleAnimationPurpleHaze2.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationPurpleHaze2.stop();
-            }
-            if (idle == 14 && animation == IDLE) {
-                this.idleAnimationKingCrimson1.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationKingCrimson1.stop();
-            }
-            if (idle == 15 && animation == IDLE) {
-                this.idleAnimationKingCrimson2.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationKingCrimson2.stop();
-            }
-            if (idle == 16 && animation == IDLE) {
-                this.idleAnimationWhiteSnake1.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationWhiteSnake1.stop();
-            }
-            if (idle == 17 && animation == IDLE) {
-                this.idleAnimationWhiteSnake2.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationWhiteSnake2.stop();
-            }
-            if (idle == 18 && animation == IDLE) {
-                this.idleAnimationDiverDown1.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationDiverDown1.stop();
-            }
-            if (idle == 19 && animation == IDLE) {
-                this.idleAnimationDiverDown2.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationDiverDown2.stop();
-            }
-            if (idle == 20 && animation == IDLE) {
-                this.idleAnimationD4C1.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationD4C1.stop();
-            }
-            if (idle == 21 && animation == IDLE) {
-                this.idleAnimationD4C2.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationD4C2.stop();
-            }
-            if (idle == 22 && animation == IDLE) {
-                this.idleAnimationSoftAndWet1.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationSoftAndWet1.stop();
-            }
-            if (idle == 23 && animation == IDLE) {
-                this.idleAnimationSoftAndWet2.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationSoftAndWet2.stop();
-            }
-            if (idle == 24 && animation == IDLE) {
-                this.idleAnimationKneel.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationKneel.stop();
-            }
-            if (idle == 25 && animation == IDLE) {
-                this.idleAnimationBrave.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationBrave.stop();
-            }
-            if (idle == 26 && animation == IDLE) {
-                this.idleAnimationReborn.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationReborn.stop();
-            }
-            if (idle == 27 && animation == IDLE) {
-                this.idleAnimationPatriot.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationPatriot.stop();
-            }
-            if (idle == 28 && animation == IDLE) {
-                this.idleAnimationRelaxed.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationRelaxed.stop();
-            }
-            if (idle == 29 && animation == IDLE) {
-                this.idleAnimationCrazyDiamond1.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationCrazyDiamond1.stop();
-            }
-            if (idle == 30 && animation == IDLE) {
-                this.idleAnimationCrazyDiamond2.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationCrazyDiamond2.stop();
-            }
-            if (idle == 31 && animation == IDLE) {
-                this.idleAnimationGoldenExperience1.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationGoldenExperience1.stop();
-            }
-            if (idle == 32 && animation == IDLE) {
-                this.idleAnimationGoldenExperience2.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationGoldenExperience2.stop();
-            }
-            if (idle == 33 && animation == IDLE) {
-                this.idleAnimationStickyFingers1.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationStickyFingers1.stop();
-            }
-            if (idle == 34 && animation == IDLE) {
-                this.idleAnimationStickyFingers2.startIfStopped(this.tickCount);
-            } else {
-                this.idleAnimationStickyFingers2.stop();
-            }
-
+            setupAnimationsStatesIdle(idle, animation == IDLE);
 
             if (animation == FIRST_PUNCH)
                 this.punchState1.startIfStopped(this.tickCount);
@@ -505,6 +330,69 @@ public abstract class StandEntity extends Mob implements NoVibrationEntity {
             else
                 this.standLeapEndAnimationState.stop();
 
+    }
+
+
+    protected void setupAnimationsStatesIdle(byte idle, boolean isIdle) {
+        this.idleAnimationState.animateWhen(idle == 0 && isIdle, this.tickCount);
+
+        this.idleAnimationState2.animateWhen(idle == 1 && isIdle, this.tickCount);
+
+        this.idleAnimationState3.animateWhen(idle == 2 && isIdle, this.tickCount);
+
+        this.idleAnimationState4.animateWhen(idle == 3 && isIdle, this.tickCount);
+
+        /* updated animations here: */
+        this.idleAnimationStarPlat1.animateWhen(idle == 4 && isIdle, this.tickCount);
+        this.idleAnimationStarPlat2.animateWhen(idle == 5 && isIdle, this.tickCount);
+
+        /* mendes animations down there*/
+
+
+
+        this.idleAnimationMagRed1.animateWhen(idle == 6 && isIdle, this.tickCount);
+        this.idleAnimationMagRed2.animateWhen(idle == 7 && isIdle, this.tickCount);
+
+        this.idleAnimationTheWorld1.animateWhen(idle == 8 && isIdle, this.tickCount);
+        this.idleAnimationTheWorld2.animateWhen(idle == 9 && isIdle, this.tickCount);
+
+        this.idleAnimationKillerQueen1.animateWhen(idle == 10 && isIdle, this.tickCount);
+        this.idleAnimationKillerQueen2.animateWhen(idle == 11 && isIdle, this.tickCount);
+
+        this.idleAnimationPurpleHaze1.animateWhen(idle == 12 && isIdle, this.tickCount);
+        this.idleAnimationPurpleHaze2.animateWhen(idle == 13 && isIdle, this.tickCount);
+
+        this.idleAnimationKingCrimson1.animateWhen(idle == 14 && isIdle, this.tickCount);
+        this.idleAnimationKingCrimson2.animateWhen(idle == 15 && isIdle, this.tickCount);
+
+        this.idleAnimationWhiteSnake1.animateWhen(idle == 16 && isIdle, this.tickCount);
+        this.idleAnimationWhiteSnake2.animateWhen(idle == 17 && isIdle, this.tickCount);
+
+        this.idleAnimationDiverDown1.animateWhen(idle == 18 && isIdle, this.tickCount);
+        this.idleAnimationDiverDown2.animateWhen(idle == 19 && isIdle, this.tickCount);
+
+        this.idleAnimationD4C1.animateWhen(idle == 20 && isIdle, this.tickCount);
+        this.idleAnimationD4C2.animateWhen(idle == 21 && isIdle, this.tickCount);
+
+        this.idleAnimationSoftAndWet1.animateWhen(idle == 22 && isIdle, this.tickCount);
+        this.idleAnimationSoftAndWet2.animateWhen(idle == 23 && isIdle, this.tickCount);
+
+        /* Jackie Chan IDLES */
+        this.idleAnimationKneel.animateWhen(idle == 24 && isIdle, this.tickCount);
+        this.idleAnimationBrave.animateWhen(idle == 25 && isIdle, this.tickCount);
+        this.idleAnimationReborn.animateWhen(idle == 26 && isIdle, this.tickCount);
+        this.idleAnimationPatriot.animateWhen(idle == 27 && isIdle, this.tickCount);
+        this.idleAnimationRelaxed.animateWhen(idle == 28 && isIdle, this.tickCount);
+        /* Jackie Chan IDlES End, mendes down there (which needs to be changed)*/
+
+        this.idleAnimationCrazyDiamond1.animateWhen(idle == 29 && isIdle, this.tickCount);
+        this.idleAnimationCrazyDiamond2.animateWhen(idle == 30 && isIdle, this.tickCount);
+
+        this.idleAnimationGoldenExperience1.animateWhen(idle == 31 && isIdle, this.tickCount);
+        this.idleAnimationGoldenExperience2.animateWhen(idle == 32 && isIdle, this.tickCount);
+
+        this.idleAnimationStickyFingers1.animateWhen(idle == 33 && isIdle, this.tickCount);
+        this.idleAnimationStickyFingers2.animateWhen(idle == 34 && isIdle, this.tickCount);
     }
 
     public boolean firstRenderFrame = true;

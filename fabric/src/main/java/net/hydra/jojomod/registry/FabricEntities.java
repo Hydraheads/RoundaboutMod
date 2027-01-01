@@ -637,6 +637,13 @@ public class FabricEntities {
                         EntityType.Builder.of(KillerQueenEntity::new, MobCategory.MISC).
                                 sized(0.75f, 2.05f).clientTrackingRange(14).build(Roundabout.MOD_ID+":killer_queen")
                 );
+        public static final EntityType<MadeInHeavenEntity> MADE_IN_HEAVEN =
+                Registry.register(
+                        BuiltInRegistries.ENTITY_TYPE,
+                        Roundabout.location("made_in_heaven"),
+                        EntityType.Builder.of(MadeInHeavenEntity::new, MobCategory.MISC).
+                                sized(0.75f, 2.05f).clientTrackingRange(14).build(Roundabout.MOD_ID+":made_in_heaven")
+                );
         public static final EntityType<JumpinJackFlashEntity> JUMPIN_JACK_FLASH =
                 Registry.register(
                         BuiltInRegistries.ENTITY_TYPE,
@@ -1833,6 +1840,7 @@ public class FabricEntities {
                 ModEntities.SOFT_AND_WET_KING = SOFT_AND_WET_KING;
                 ModEntities.SOFT_AND_WET_KILLER_QUEEN = SOFT_AND_WET_KILLER_QUEEN;
                 ModEntities.KILLER_QUEEN = KILLER_QUEEN;
+                ModEntities.MADE_IN_HEAVEN = MADE_IN_HEAVEN;
                 ModEntities.JUMPIN_JACK_FLASH = JUMPIN_JACK_FLASH;
                 ModEntities.JJF_PROJECTILE = JJF_PROJECTILE;
                 ModEntities.JJF_GUNPOWDER_CLOUD = JJF_GUNPOWDER_CLOUD;
@@ -2137,6 +2145,7 @@ public class FabricEntities {
                 FabricDefaultAttributeRegistry.register(SOFT_AND_WET_KING, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(SOFT_AND_WET_KILLER_QUEEN, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(KILLER_QUEEN, StandEntity.createStandAttributes());
+                FabricDefaultAttributeRegistry.register(MADE_IN_HEAVEN, StandEntity.createStandAttributes());
                 FabricDefaultAttributeRegistry.register(JUMPIN_JACK_FLASH, StandEntity.createStandAttributes());
                 //FabricDefaultAttributeRegistry.register(JJF_GUNPOWDER_CLOUD, JJFGunpowderCloudEntity);
                 //FabricDefaultAttributeRegistry.register(JJF_PROJECTILE, JJFProjectileEntity.create);

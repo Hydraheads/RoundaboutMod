@@ -79,6 +79,11 @@ public class FabricItems {
     public static Item MAX_STAND_DISC_GREEN_DAY = registerItem("max_green_day_disc",
             new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersGreenDay(null)));
 
+    public static Item STAND_DISC_MADE_IN_HEAVEN = registerItem("made_in_heaven_disc",
+            new StandDiscItem(new Item.Properties().stacksTo(1), new PowersMadeInHeaven(null)));
+    public static Item MAX_STAND_DISC_MADE_IN_HEAVEN = registerItem("max_made_in_heaven_disc",
+            new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersMadeInHeaven(null)));
+
     public static Item STAND_DISC_RATT = registerItem("ratt_disc",
             new StandDiscItem(new Item.Properties().stacksTo(1), new PowersRatt(null)));
     public static Item MAX_STAND_DISC_RATT = registerItem("max_ratt_disc",
@@ -1077,6 +1082,8 @@ public class FabricItems {
                         entries.accept(BANANA_PEEL);
 
                         entries.accept(TONIO_MASK);
+                        entries.accept(STAND_DISC_MADE_IN_HEAVEN);
+                        entries.accept(MAX_STAND_DISC_MADE_IN_HEAVEN);
                     }).build());
     public static final CreativeModeTab FOG_BLOCK_ITEMS = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB,
             new ResourceLocation(Roundabout.MOD_ID, "justice_fog_items"),
@@ -1122,6 +1129,9 @@ public class FabricItems {
         ModItems.MAX_STAND_DISC_GREEN_DAY = MAX_STAND_DISC_GREEN_DAY;
         ModItems.STAND_DISC_GREEN_DAY = STAND_DISC_GREEN_DAY;
         ((MaxStandDiscItem)MAX_STAND_DISC_GREEN_DAY).baseDisc = ((StandDiscItem)STAND_DISC_GREEN_DAY);
+        ModItems.MAX_STAND_DISC_MADE_IN_HEAVEN = MAX_STAND_DISC_MADE_IN_HEAVEN;
+        ModItems.STAND_DISC_MADE_IN_HEAVEN = STAND_DISC_MADE_IN_HEAVEN;
+        ((MaxStandDiscItem)MAX_STAND_DISC_MADE_IN_HEAVEN).baseDisc = ((StandDiscItem)STAND_DISC_MADE_IN_HEAVEN);
         ModItems.MAX_STAND_DISC_RATT = MAX_STAND_DISC_RATT;
         ModItems.MAX_STAND_DISC_PURPLE_HAZE = MAX_STAND_DISC_PURPLE_HAZE;
         ModItems.STAND_DISC_PURPLE_HAZE = STAND_DISC_PURPLE_HAZE;

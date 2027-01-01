@@ -29,15 +29,16 @@ public abstract class DayInterpolationClientLevelData implements IDayInterpolati
     private boolean roundabout$InterpolatingDaytime = false;
 
     @Unique
-    long roundabout$interpolationMaxStep = 30;
+    long roundabout$interpolationMaxStepDefault = 30;
 
     /// will be used for Made In Heaven Time acceleration
     public void roundabout$setInterpolationMaxStep(long value) {
-        this.roundabout$interpolationMaxStep = value;
+        this.roundabout$interpolationMaxStepDefault = value;
     }
 
     public long roundabout$getInterpolationMaxStep() {
-        return this.roundabout$interpolationMaxStep;
+
+        return this.roundabout$interpolationMaxStepDefault;
     }
 
     @Unique

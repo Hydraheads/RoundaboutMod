@@ -346,7 +346,7 @@ public class BladedBowlerHatEntity extends AbstractArrow {
                     this.doPostHurtEffects($$7);
 
                     if (!($$1 instanceof Creeper)){
-                        $$7.addEffect(new MobEffectInstance(ModEffects.CRIPPLED, (40 + critBounceCount*20), 0));
+                        $$7.addEffect(new MobEffectInstance(ModEffects.CRIPPLED, (30 + critBounceCount*20), 0));
                     }
                 }
             }
