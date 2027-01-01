@@ -197,6 +197,9 @@ public class ForgeBlocks {
     public static final RegistryObject<Block> SLIME_PUDDLE_BLOCK = BLOCKS.register("slime_puddle",
             () -> SLIME_PUDDLE_PROPERTIES
     );
+    public static final RegistryObject<Block> MAGMA_PUDDLE_BLOCK = BLOCKS.register("magma_puddle",
+            () -> MAGMA_PUDDLE_PROPERTIES
+    );
     public static final RegistryObject<Block> STICKY_ICE_BLOCK = BLOCKS.register("sticky_ice",
             () -> STICKY_ICE_PROPERTIES
     );

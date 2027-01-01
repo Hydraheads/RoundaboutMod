@@ -1,0 +1,38 @@
+{
+  "parent": "roundabout:roundabout/root",
+  "criteria": {
+    "stand_arrow": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "roundabout:stone_mask",
+              "roundabout:bloody_stone_mask"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.roundabout.stone_mask.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "roundabout:stone_mask"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.roundabout.stone_mask.title"
+    }
+  },
+  "requirements": [
+    [
+      "stand_arrow"
+    ]
+  ]
+}

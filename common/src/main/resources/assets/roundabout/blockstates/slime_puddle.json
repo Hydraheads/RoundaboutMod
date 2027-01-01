@@ -1,7 +1,8 @@
 {
   "variants": {
-    "": {
-      "model": "roundabout:block/slime_puddle"
-    }
+    "": [
+      { "model": "roundabout:block/slime_puddle" },
+      { "model": "roundabout:block/slime_puddle_1" }
+    ]
   }
 }

@@ -27,6 +27,10 @@ import com.mojang.datafixers.DataFixer;
 import com.mojang.serialization.DataResult;
 import io.netty.buffer.Unpooled;
 import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.dynamic_dimensions.DimensionData;
+import net.hydra.jojomod.dynamic_dimensions.DimensionSeedStorage;
+import net.hydra.jojomod.dynamic_dimensions.DimensionUtil;
+import net.hydra.jojomod.dynamic_dimensions.DynamicServerLevel;
 import net.hydra.jojomod.dynamic_dimensions.api.*;
 import net.hydra.jojomod.dynamic_dimensions.impl.Constants;
 import net.hydra.jojomod.dynamic_dimensions.impl.PrimaryLevelDataAccessor;
@@ -81,10 +85,7 @@ import java.net.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Collectors;
@@ -295,7 +296,8 @@ public abstract class MinecraftServerMixin implements net.hydra.jojomod.dynamic_
     }
 
     @Unique
-    private void createDynamicWorld(@NotNull ResourceLocation id, @NotNull ChunkGenerator generator, @NotNull DimensionType type, Registry<DimensionType> typeRegistry, Registry<LevelStem> stemRegistry, CompoundTag serializedType, ResourceKey<Level> key, boolean deleteOldData) {
+    private void createDynamicWorld(@NotNull ResourceLocation id, @NotNull ChunkGenerator generator, @NotNull DimensionType type, Registry<DimensionType> typeRegistry, Registry<LevelStem> stemRegistry,
+                                    CompoundTag serializedType, ResourceKey<Level> key, boolean deleteOldData) {
         final WorldData worldData = this.getWorldData();
         final ServerLevel overworld = this.overworld();
         assert overworld != null;
@@ -310,7 +312,12 @@ public abstract class MinecraftServerMixin implements net.hydra.jojomod.dynamic_
         if (deleteOldData) {
             this.deleteLevelData(key);
         }
-        final ServerLevel level = new ServerLevel(
+        DimensionData dimData = DimensionSeedStorage.getOrCreateSeed(
+                this.storageSource,
+                key
+        );
+        long seed = BiomeManager.obfuscateSeed(new Random().nextLong());
+        final DynamicServerLevel level = new DynamicServerLevel(
                 (MinecraftServer) (Object) this,
                 this.executor,
                 this.storageSource,
@@ -319,10 +326,11 @@ public abstract class MinecraftServerMixin implements net.hydra.jojomod.dynamic_
                 stem,
                 this.progressListenerFactory.create(10),
                 worldData.isDebugWorld(),
-                BiomeManager.obfuscateSeed(worldData.worldGenOptions().seed()),
+                dimData.seed,
                 ImmutableList.of(),
                 false,
-                null
+                null,
+                dimData
         );
         overworld.getWorldBorder().addListener(new BorderChangeListener.DelegateBorderChangeListener(level.getWorldBorder()));
         level.getChunkSource().setSimulationDistance(((DistanceManagerAccessor) ((ServerChunkCacheAccessor) overworld.getChunkSource()).getDistanceManager()).getSimulationDistance());

@@ -1,0 +1,31 @@
+{
+  "parent": "roundabout:roundabout/root",
+  "display": {
+    "icon": {
+      "item": "roundabout:anubis_item"
+    },
+    "title": {
+      "translate": "advancements.roundabout.anubis_sword.title"
+    },
+    "description": {
+      "translate": "advancements.roundabout.anubis_sword.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "anubis_sword": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "roundabout:anubis_item"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

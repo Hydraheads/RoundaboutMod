@@ -1,26 +1,37 @@
 {
+  "parent": "roundabout:roundabout/root",
   "criteria": {
-    "has_meteorite_ingot": {
-      "trigger": "minecraft:inventory_changed",
+    "divination_table": {
       "conditions": {
         "items": [
           {
             "items": [
-              "roundabout:meteorite_ingot"
+              "roundabout:stand_arrow_shard"
             ]
           }
         ]
-      }
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.roundabout.stand_arrow_shard.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "roundabout:stand_arrow_shard"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.roundabout.stand_arrow_shard.title"
     }
   },
   "requirements": [
     [
-      "has_meteorite_ingot"
+      "divination_table"
     ]
-  ],
-  "rewards": {
-    "recipes": [
-      "roundabout:stand_arrow_shard"
-    ]
-  }
+  ]
 }

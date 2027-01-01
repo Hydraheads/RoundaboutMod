@@ -18,6 +18,7 @@ import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
 
 import java.util.OptionalLong;
+import java.util.Random;
 
 public class DimensionUtil {
     public static DimensionType createCustomDimensionType() {
@@ -30,7 +31,7 @@ public class DimensionUtil {
                 1.0,                                   // Coordinate scale
                 true,                                  // Beds work
                 false,                                 // Respawn anchors work
-                0,                                     // Min Y
+                -64,                                     // Min Y
                 384,                                   // Height
                 384,                                   // Logical height
                 BlockTags.INFINIBURN_OVERWORLD,         // Infiniburn
@@ -73,10 +74,12 @@ public class DimensionUtil {
                 monsterSettings
         );
     }
-    public static void generateD4CWorld(LivingEntity player){
+    public static long storeIt = 0;
+    public static void generateD4CWorld(LivingEntity player, int dimensionSlot){
         if (player instanceof ServerPlayer sp && sp.level() instanceof ServerLevel sl){
-        DynamicDimensionRegistry registry = DynamicDimensionRegistry.from(sl.getServer());
-        registry.createDynamicDimension(new ResourceLocation(Roundabout.MOD_ID,"d4c"),
+            DynamicDimensionRegistry registry = DynamicDimensionRegistry.from(sl.getServer());
+            registry.loadDynamicDimension(new ResourceLocation(Roundabout.MOD_ID,"d4c_"+player.getUUID()+"_"+
+                            dimensionSlot),
                 sl.getChunkSource().getGenerator(), createCustomDimensionType());
         }
     }
