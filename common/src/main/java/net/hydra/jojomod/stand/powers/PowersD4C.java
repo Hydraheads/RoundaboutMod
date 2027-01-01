@@ -4177,7 +4177,7 @@ public class PowersD4C extends NewPunchingStand {
         $$1.add(drawSingleGUIIcon(context,18,leftPos+153+startPos,topPos+80,0, "ability.roundabout.select_all",
                 "instruction.roundabout.press_skill_select", StandIcons.D4C_SELECT_ALL,3,level,bypas));
         $$1.add(drawSingleGUIIcon(context,18,leftPos+153+startPos,topPos+99,0, "ability.roundabout.mining",
-                "instruction.roundabout.press_skill_select", StandIcons.D4C_MINING,0,level,bypas));
+                "instruction.roundabout.passive", StandIcons.D4C_MINING,0,level,bypas));
         $$1.add(drawSingleGUIIcon(context,18,leftPos+153+startPos,topPos+118,getCloneCommandLevel(), "ability.roundabout.mining",
                 "instruction.roundabout.press_skill_block", StandIcons.D4C_CLONE_COMMAND_STOP,0,level,bypas));
 
