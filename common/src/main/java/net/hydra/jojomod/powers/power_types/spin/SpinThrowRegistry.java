@@ -15,11 +15,9 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.phys.BlockHitResult;
@@ -159,7 +157,7 @@ public class SpinThrowRegistry {
                 if (!projectile.level().isClientSide) {
                     Entity poorSod = result.getEntity();
                     Entity owner = projectile.getOwner();
-                    int $$3 = poorSod.getRemainingFireTicks();
+                    int updateFire = poorSod.getRemainingFireTicks();
                     poorSod.setSecondsOnFire(5);
                     if (!poorSod.hurt(
                             // stupid fricking fireball damage source only accepts fireball entities grrrrrr
@@ -168,7 +166,7 @@ public class SpinThrowRegistry {
                                     .getHolderOrThrow(owner == null ? DamageTypes.UNATTRIBUTED_FIREBALL : DamageTypes.FIREBALL),
                             projectile,
                             owner != null ? owner : projectile), 5.0F)) {
-                        poorSod.setRemainingFireTicks($$3);
+                        poorSod.setRemainingFireTicks(updateFire);
                     } else if (owner instanceof LivingEntity) {
                         projectile.doEnchantDamageEffects((LivingEntity) owner, poorSod);
                     }
