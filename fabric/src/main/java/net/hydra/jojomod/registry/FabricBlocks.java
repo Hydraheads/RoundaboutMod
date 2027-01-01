@@ -118,6 +118,8 @@ public class FabricBlocks {
     );
     public static final Block SLIME_PUDDLE_BLOCK = registerBlockItemless("slime_puddle", SLIME_PUDDLE_PROPERTIES
     );
+    public static final Block MAGMA_PUDDLE_BLOCK = registerBlockItemless("magma_puddle", MAGMA_PUDDLE_PROPERTIES
+    );
     public static final Block STICKY_ICE_BLOCK = registerBlockItemless("sticky_ice", STICKY_ICE_PROPERTIES
     );
     public static final Block ICE_SPIKE = registerBlockItemless("ice_spike", ICE_SPIKE_PROPERTIES
@@ -512,6 +514,7 @@ public class FabricBlocks {
         ModBlocks.WHITE_ALBUM_ICE_WALL_BLOCK = WHITE_ALBUM_ICE_WALL_BLOCK;
         ModBlocks.WHITE_ALBUM_ICE_SLAB = WHITE_ALBUM_ICE_SLAB;
         ModBlocks.SLIME_PUDDLE_BLOCK = SLIME_PUDDLE_BLOCK;
+        ModBlocks.MAGMA_PUDDLE_BLOCK = MAGMA_PUDDLE_BLOCK;
         ModBlocks.STICKY_ICE = STICKY_ICE_BLOCK;
         ModBlocks.ICE_SPIKE = ICE_SPIKE;
         ModBlocks.SHINY_QUARTZ_TILES = SHINY_QUARTZ_TILES;

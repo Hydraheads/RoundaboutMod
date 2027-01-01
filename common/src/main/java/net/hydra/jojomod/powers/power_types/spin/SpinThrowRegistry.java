@@ -1,5 +1,6 @@
 package net.hydra.jojomod.powers.power_types.spin;
 
+import net.hydra.jojomod.block.MagmaPuddleBlock;
 import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.block.SlimeBallPuddleBlock;
 import net.hydra.jojomod.entity.ModEntities;
@@ -110,6 +111,45 @@ public class SpinThrowRegistry {
                             && ModBlocks.SLIME_PUDDLE_BLOCK.canSurvive(ModBlocks.SLIME_PUDDLE_BLOCK.defaultBlockState(), projectile.level(), pos)
                     ) {
                         projectile.level().setBlockAndUpdate(pos, SlimeBallPuddleBlock.getState(projectile.level(), pos));
+                    }
+                }
+            }
+        });
+        register(Items.MAGMA_CREAM, new SpinThrowBehavior() {
+            @Override
+            public void onHitEntity(SpinThrownItemEntity projectile, EntityHitResult result) {
+                if (result.getEntity() instanceof LivingEntity target) {
+                    if (!projectile.level().isClientSide()) {
+                        result.getEntity().setSecondsOnFire(2);
+                        placeGoo(projectile, target.getOnPos());
+                    }
+                }
+            }
+
+            @Override
+            public void onHitBlock(SpinThrownItemEntity projectile, BlockHitResult result) {
+                if (!projectile.level().isClientSide) {
+                    BlockPos blockpos = result.getBlockPos().relative(result.getDirection());
+                    placeGoo(projectile, blockpos);
+                }
+
+            }
+            //ty dogael
+            @SuppressWarnings("deprecation")
+            private void placeGoo(SpinThrownItemEntity projectile, BlockPos blockpos) {
+                Vec3 center = blockpos.getCenter();
+                double range = 1.6;
+                for (BlockPos pos : BlockPos.betweenClosed(blockpos.offset(1, 0, 1), blockpos.offset(-1, 0, -1))) {
+                    double dist2 = center.distanceToSqr(pos.getCenter());
+
+                    if (dist2 > (range -(0.25f * projectile.level().getRandom().nextFloat()))) {
+                        continue;
+                    }
+
+                    if (projectile.level().isEmptyBlock(pos) && ClaimsCheck.canPlaceBlock(projectile.getOwner(), pos)
+                            && ModBlocks.MAGMA_PUDDLE_BLOCK.canSurvive(ModBlocks.MAGMA_PUDDLE_BLOCK.defaultBlockState(), projectile.level(), pos)
+                    ) {
+                        projectile.level().setBlockAndUpdate(pos, MagmaPuddleBlock.getState(projectile.level(), pos));
                     }
                 }
             }

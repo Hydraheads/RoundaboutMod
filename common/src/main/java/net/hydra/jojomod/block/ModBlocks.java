@@ -207,6 +207,7 @@ public class ModBlocks {
     public static Block ICE_SPIKE;
 
     public static Block SLIME_PUDDLE_BLOCK;
+    public static Block MAGMA_PUDDLE_BLOCK;
 
     public static Block EQUIPPABLE_STONE_MASK_BLOCK;
     public static Block BLOODY_STONE_MASK_BLOCK;
@@ -283,6 +284,11 @@ public class ModBlocks {
                     .lightLevel((L) -> {
                         return 1;
                     }).strength(0.4F).forceSolidOff().sound(SoundType.SLIME_BLOCK).replaceable().noOcclusion().pushReaction(PushReaction.DESTROY));
+    public static Block MAGMA_PUDDLE_PROPERTIES =
+            new MagmaPuddleBlock(BlockBehaviour.Properties.of().mapColor(MapColor.GRASS)
+                    .lightLevel((L) -> {
+                        return 1;
+                    }).strength(0.4F).forceSolidOff().replaceable().noOcclusion().pushReaction(PushReaction.DESTROY));
 
     public static Block WHITE_ALBUM_ICE_BLOCK_PROPERTIES =
             new WhiteAlbumIceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.ICE).friction(0.98F).
