@@ -9,7 +9,6 @@ import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.powers.CooldownInstance;
-import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.FirearmItem;
@@ -22,8 +21,6 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -43,7 +40,8 @@ public class PowersSexPistols extends NewDashPreset {
     static final byte
             CLIENT_SYNC_REMOVE_TARGET = 100,
             CLIENT_SYNC_ADD_TARGET = 101,
-            CLIENT_SYNC_PROJECTIlE_BLOCKING = 102;
+            CLIENT_SYNC_PROJECTIlE_BLOCKING = 102,
+            CLIENT_SYNC_STRONGER_BULLET = 103;
     private long targetingFinishedTick = Long.MIN_VALUE;
 
     public LivingEntity sexPistolsTarget = null;
@@ -51,6 +49,7 @@ public class PowersSexPistols extends NewDashPreset {
     public boolean justFinishedTargeting = false;
     public boolean isProjectileBlocking = false;
     public boolean isAiming = false;
+    public boolean isNextBulletStronger = false;
 
     @Override
     public boolean isSecondaryStand() {return true;}
@@ -165,6 +164,16 @@ public class PowersSexPistols extends NewDashPreset {
     public void powerActivate(PowerContext context) {
         switch (context)
         {
+            case SKILL_1_NORMAL -> {
+                if(isAiming){
+                    toggleAStrongerBullet();
+                }
+            }
+            case SKILL_1_CROUCH -> {
+                if(isAiming){
+                    toggleAStrongerBullet();
+                }
+            }
             case SKILL_2_NORMAL -> {
                 toggleTargetSelectClient();
             }
@@ -196,7 +205,7 @@ public class PowersSexPistols extends NewDashPreset {
 
         return super.tryPower(move, forced);
     }
-// syncs sexPistolsTarget and isProjectileBlocking to the server
+// syncs sexPistolsTarget and isProjectileBlocking and isNextBulletStronger to the server
     @Override
     public boolean tryIntPower(int move, boolean forced, int chargeTime){
         if (move == CLIENT_SYNC_ADD_TARGET) {
@@ -207,6 +216,9 @@ public class PowersSexPistols extends NewDashPreset {
         }
         if (move == CLIENT_SYNC_PROJECTIlE_BLOCKING){
             isProjectileBlocking = chargeTime != 0;
+        }
+        if (move == CLIENT_SYNC_STRONGER_BULLET){
+            isNextBulletStronger = chargeTime != 0;
         }
 
         return super.tryIntPower(move,forced,chargeTime);
@@ -444,6 +456,11 @@ public class PowersSexPistols extends NewDashPreset {
     public void toggleDamageReduction(){
         isProjectileBlocking = !isProjectileBlocking;
         tryIntPowerPacket(CLIENT_SYNC_PROJECTIlE_BLOCKING, isProjectileBlocking ? 1 : 0);
+    }
+    //toggles the boolean isNextBulletStronger for the move Z while aiming
+    public void toggleAStrongerBullet(){
+        isNextBulletStronger = !isNextBulletStronger;
+        tryIntPowerPacket(CLIENT_SYNC_STRONGER_BULLET, isNextBulletStronger ? 1 : 0);
     }
     @Override
     public List<AbilityIconInstance> drawGUIIcons(GuiGraphics context, float delta, int mouseX, int mouseY, int leftPos, int topPos, byte level, boolean bypas){
