@@ -350,6 +350,7 @@ public abstract class StandEntity extends Mob implements NoVibrationEntity {
         this.idleAnimationMagRed2.animateWhen(idle == 7 && isIdle, this.tickCount);
 
 
+        this.idleAnimationKillerQueen1.animateWhen(idle == 10 && isIdle, this.tickCount);
         this.idleAnimationKillerQueen2.animateWhen(idle == 11 && isIdle, this.tickCount);
 
 
@@ -366,9 +367,7 @@ public abstract class StandEntity extends Mob implements NoVibrationEntity {
         this.idleAnimationTheWorld1.animateWhen(idle == 8 && isIdle, this.tickCount);
         this.idleAnimationTheWorld2.animateWhen(idle == 9 && isIdle, this.tickCount);
 
-        this.idleAnimationKillerQueen1.animateWhen(idle == 10 && isIdle, this.tickCount);
-
-
+        
         this.idleAnimationPurpleHaze1.animateWhen(idle == 12 && isIdle, this.tickCount);
         this.idleAnimationPurpleHaze2.animateWhen(idle == 13 && isIdle, this.tickCount);
 
