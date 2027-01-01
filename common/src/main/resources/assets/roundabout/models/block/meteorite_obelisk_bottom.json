@@ -1,0 +1,41 @@
+{
+  "texture_size": [64, 64],
+  "textures": {
+    "1": "roundabout:block/meteorite_obelisk",
+    "particle": "roundabout:block/meteorite_obelisk"
+  },
+  "elements": [
+    {
+      "from": [1.999, -0.001, 3.999],
+      "to": [14.001, 15, 12.501],
+      "rotation": {"angle": 0, "axis": "y", "origin": [7.5, 0, 7.5]},
+      "faces": {
+        "north": {"uv": [0, 3.75, 3, 7.5], "texture": "#1"},
+        "east": {"uv": [0, 11.25, 2.25, 15], "texture": "#1"},
+        "south": {"uv": [3, 3.75, 6, 7.5], "texture": "#1"},
+        "west": {"uv": [2.25, 11.25, 4.5, 15], "texture": "#1"},
+        "up": {"uv": [9.5, 6, 12.5, 8.25], "texture": "#1"},
+        "down": {"uv": [9.5, 8.25, 12.5, 10.5], "texture": "#1"}
+      }
+    },
+    {
+      "name": "cube2",
+      "from": [1, 0, 6],
+      "to": [15, 15, 10.5],
+      "rotation": {"angle": 0, "axis": "y", "origin": [7.5, 0, 7.5]},
+      "faces": {
+        "north": {"uv": [6, 2.25, 9.5, 6], "texture": "#1"},
+        "east": {"uv": [4.5, 9.75, 5.75, 13.5], "texture": "#1"},
+        "south": {"uv": [6, 8.25, 9.5, 12], "texture": "#1"},
+        "west": {"uv": [9.5, 2.25, 10.75, 6], "texture": "#1"},
+        "up": {"uv": [9.5, 10.5, 13, 11.75], "texture": "#1"},
+        "down": {"uv": [10.75, 0, 14.25, 1.25], "texture": "#1"}
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [3, 0, 0]
+    }
+  }
+}

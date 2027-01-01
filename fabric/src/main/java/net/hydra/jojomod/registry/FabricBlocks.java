@@ -118,6 +118,8 @@ public class FabricBlocks {
     );
     public static final Block SLIME_PUDDLE_BLOCK = registerBlockItemless("slime_puddle", SLIME_PUDDLE_PROPERTIES
     );
+    public static final Block MAGMA_PUDDLE_BLOCK = registerBlockItemless("magma_puddle", MAGMA_PUDDLE_PROPERTIES
+    );
     public static final Block STICKY_ICE_BLOCK = registerBlockItemless("sticky_ice", STICKY_ICE_PROPERTIES
     );
     public static final Block ICE_SPIKE = registerBlockItemless("ice_spike", ICE_SPIKE_PROPERTIES
@@ -230,6 +232,8 @@ public class FabricBlocks {
     , 1);
     public static final Block MAGICIANS_STATUE_BLOCK = registerBlockUnstackable("magicians_statue",ModBlocks.MAGICIANS_STATUE_BLOCK_PROPERTIES
     , 1);
+    public static final Block METEORITE_OBELISK_BLOCK = registerBlockUnstackable("meteorite_obelisk", METEORITE_OBELISK_PROPERTIES
+            , 1);
     public static final Block STREET_SIGN_DIO = registerBlockUnstackableItemless("street_sign_dio",ModBlocks.getStreetSignBlockProperties()
             , 1);
     public static final Block STREET_SIGN_RIGHT = registerBlockUnstackableItemless("street_sign_right",ModBlocks.getStreetSignBlockProperties()
@@ -512,6 +516,7 @@ public class FabricBlocks {
         ModBlocks.WHITE_ALBUM_ICE_WALL_BLOCK = WHITE_ALBUM_ICE_WALL_BLOCK;
         ModBlocks.WHITE_ALBUM_ICE_SLAB = WHITE_ALBUM_ICE_SLAB;
         ModBlocks.SLIME_PUDDLE_BLOCK = SLIME_PUDDLE_BLOCK;
+        ModBlocks.MAGMA_PUDDLE_BLOCK = MAGMA_PUDDLE_BLOCK;
         ModBlocks.STICKY_ICE = STICKY_ICE_BLOCK;
         ModBlocks.ICE_SPIKE = ICE_SPIKE;
         ModBlocks.SHINY_QUARTZ_TILES = SHINY_QUARTZ_TILES;
@@ -568,6 +573,7 @@ public class FabricBlocks {
         ModBlocks.WIRE_TRAP = WIRE_TRAP;
         ModBlocks.GODDESS_STATUE_BLOCK = GODDESS_STATUE_BLOCK;
         ModBlocks.MAGICIANS_STATUE_BLOCK = MAGICIANS_STATUE_BLOCK;
+        ModBlocks.METEORITE_OBELISK_BLOCK = METEORITE_OBELISK_BLOCK;
         ModBlocks.STREET_SIGN_DIO = STREET_SIGN_DIO;
         ModBlocks.STREET_SIGN_RIGHT = STREET_SIGN_RIGHT;
         ModBlocks.STREET_SIGN_STOP = STREET_SIGN_STOP;

@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.hydra.jojomod.access.*;
 import net.hydra.jojomod.client.*;
+import net.hydra.jojomod.entity.D4CCloneEntity;
 import net.hydra.jojomod.entity.projectile.RoundaboutBulletEntity;
 import net.hydra.jojomod.entity.stand.FollowingStandEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
@@ -1592,6 +1593,9 @@ public class StandPowers extends AbilityScapeBasis {
 
     /**Functions to use to make your abilities grant stand exp*/
     public void addEXP(int amt, LivingEntity ent){
+        if (ent instanceof D4CCloneEntity){
+            return;
+        }
         if (!((StandUser)ent).roundabout$getStandDisc().isEmpty() && (ent instanceof Monster ||
                 ent instanceof NeutralMob)){
             if (ent.getMaxHealth() >= 100){

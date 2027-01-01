@@ -197,6 +197,9 @@ public class ForgeBlocks {
     public static final RegistryObject<Block> SLIME_PUDDLE_BLOCK = BLOCKS.register("slime_puddle",
             () -> SLIME_PUDDLE_PROPERTIES
     );
+    public static final RegistryObject<Block> MAGMA_PUDDLE_BLOCK = BLOCKS.register("magma_puddle",
+            () -> MAGMA_PUDDLE_PROPERTIES
+    );
     public static final RegistryObject<Block> STICKY_ICE_BLOCK = BLOCKS.register("sticky_ice",
             () -> STICKY_ICE_PROPERTIES
     );
@@ -395,6 +398,8 @@ public class ForgeBlocks {
             () -> ModBlocks.GODDESS_STATUE_BLOCK_PROPERTIES);
     public static final RegistryObject<Block> MAGICIANS_STATUE_BLOCK = BLOCKS.register("magicians_statue",
             () -> MAGICIANS_STATUE_BLOCK_PROPERTIES);
+    public static final RegistryObject<Block> METEORITE_OBELISK_BLOCK = BLOCKS.register("meteorite_obelisk",
+            () -> METEORITE_OBELISK_PROPERTIES);
     public static final RegistryObject<Block> STREET_SIGN_DIO = BLOCKS.register("street_sign_dio",
             ModBlocks::getStreetSignBlockProperties);
     public static final RegistryObject<Block> STREET_SIGN_RIGHT = BLOCKS.register("street_sign_right",

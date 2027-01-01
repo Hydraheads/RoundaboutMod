@@ -34,6 +34,10 @@ public abstract class SurvivorThrownPotion extends ThrowableItemProjectile imple
 
     @Inject(method = "onHit", at = @At(value = "HEAD"),cancellable = true)
     private void roundabout$onHit(HitResult $$0,CallbackInfo ci) {
+        if (this.level().isClientSide()) {
+            ci.cancel();
+            return;
+        }
         HitResult.Type $$1 = $$0.getType();
         if ($$1 == HitResult.Type.ENTITY) {
             Entity $$2x = ((EntityHitResult)$$0).getEntity();

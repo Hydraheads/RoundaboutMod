@@ -1,0 +1,25 @@
+{
+  "parent": "roundabout:roundabout/root",
+  "display": {
+    "icon": {
+      "item": "roundabout:stand_disc"
+    },
+    "title": {
+      "translate": "advancements.roundabout.obtain_stand.title"
+    },
+    "description": {
+      "translate": "advancements.roundabout.obtain_stand.description"
+    }
+  },
+  "criteria": {
+    "power": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": {
+          "nbt": "{roundabout.power: 1b}"
+        }
+      }
+    }
+  },
+  "sends_telemetry_event": false
+}

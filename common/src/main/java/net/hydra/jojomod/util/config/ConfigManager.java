@@ -247,10 +247,10 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().kingNothingEntityGroupsV3 != null) {
+        if (getAdvancedConfig().kingNothingEntityGroupsV4 != null) {
             MainUtil.KING_NOTHING_ENTITY_GROUPS.clear();
             MainUtil.KING_NOTHING_ENTITY_KEYS.clear();
-            for (String entry : getAdvancedConfig().kingNothingEntityGroupsV3) {
+            for (String entry : getAdvancedConfig().kingNothingEntityGroupsV4) {
                 try {
                     String[] split = entry.split(":");
                     if (split.length != 3) {
@@ -323,9 +323,9 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().kingNothingEntitySniffOverridesv2 != null) {
+        if (getAdvancedConfig().kingNothingEntitySniffOverridesV3 != null) {
             MainUtil.KING_NOTHING_ENTITY_SNIFF_OVERRIDES.clear();
-            for (String entry : getAdvancedConfig().kingNothingEntitySniffOverridesv2) {
+            for (String entry : getAdvancedConfig().kingNothingEntitySniffOverridesV3) {
                 try {
                     String[] split = entry.split(":");
 

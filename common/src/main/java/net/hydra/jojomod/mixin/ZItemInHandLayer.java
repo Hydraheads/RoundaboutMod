@@ -1,10 +1,12 @@
 package net.hydra.jojomod.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IEntityAndData;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.access.IPlayerModel;
+import net.hydra.jojomod.access.IPowersPlayer;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.models.heaven.GreenBabyCarry;
@@ -18,15 +20,22 @@ import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.StandUserClient;
 import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.item.ModItems;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.stand.powers.*;
 import net.hydra.jojomod.util.MainUtil;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ArmedModel;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.block.model.ItemTransform;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
@@ -35,6 +44,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Quaternionf;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -60,6 +70,8 @@ public class ZItemInHandLayer<T extends LivingEntity, M extends EntityModel<T> &
     public boolean dominant$Hand;
     @Unique
     public Entity stored$Ent;
+    @Unique
+    private float rdbt$ageInTicks = 0.0F;
 
     @Inject(method = "render", at = @At(value = "HEAD"),cancellable = true)
     public void roundabout$Render(PoseStack poseStack, MultiBufferSource buffer, int packedLight, T entity, float $$4, float $$5, float $$6, float $$7, float $$8, float $$9, CallbackInfo ci){
@@ -237,6 +249,78 @@ public class ZItemInHandLayer<T extends LivingEntity, M extends EntityModel<T> &
                 ci.cancel();
             }
         }
+    }
+
+    @Inject(method = "render", at = @At("HEAD"))
+    private void rdbt$ageInTicks(
+            PoseStack poseStack, MultiBufferSource buffer, int packedLight,
+            T livingEntity, float limbSwing, float limbSwingAmount,
+            float partialTicks, float ageInTicks, float netHeadYaw,
+            float headPitch, CallbackInfo ci
+    ) {
+        this.rdbt$ageInTicks = ageInTicks;
+    }
+
+    @Inject(
+            method = "renderArmWithItem",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"
+            )
+    )
+    private void rdbt$spinPrimedItemThirdPerson(
+            LivingEntity entity, ItemStack stack, ItemDisplayContext displayContext,
+            HumanoidArm arm, PoseStack poseStack, MultiBufferSource buffer,
+            int packedLight, CallbackInfo ci
+    ) {
+        if (!(entity instanceof Player player) || stack.isEmpty() || arm != player.getMainArm()) {
+            return;
+        }
+        SpinGeneralPowers spinPowers = null;
+        if (((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers sp) {
+            spinPowers = sp;
+        }
+        if (spinPowers != null && spinPowers.isPrimingItem()) {
+            ItemStack fake = PowersGoldExperience.getDisguisedDisplayStack(stack);
+            ItemStack displayStack = fake.isEmpty() ? stack : fake;
+            float angle = this.rdbt$ageInTicks * 70.0F;
+            boolean leftHand = arm == HumanoidArm.LEFT;
+            rdbt$applyCenteredSpin(entity, displayStack, displayContext, leftHand, poseStack, angle);
+        }
+    }
+
+    @Unique
+    private static void rdbt$applyCenteredSpin(
+            LivingEntity entity, ItemStack stack, ItemDisplayContext displayContext,
+            boolean leftHand, PoseStack poseStack, float angle
+    ) {
+        BakedModel model = Minecraft.getInstance().getItemRenderer()
+                .getModel(stack, entity.level(), entity, entity.getId() + displayContext.ordinal());
+        ItemTransform transform = model.getTransforms().getTransform(displayContext);
+        if (transform == ItemTransform.NO_TRANSFORM) {
+            poseStack.mulPose(Axis.YP.rotationDegrees(angle));
+            return;
+        }
+
+        float tx = leftHand ? -transform.translation.x() : transform.translation.x();
+        float ty = transform.translation.y();
+        float tz = transform.translation.z();
+        float rx = transform.rotation.x();
+        float ry = leftHand ? -transform.rotation.y() : transform.rotation.y();
+        float rz = leftHand ? -transform.rotation.z() : transform.rotation.z();
+
+        Quaternionf displayRot = new Quaternionf().rotationXYZ(
+                rx * Mth.DEG_TO_RAD,
+                ry * Mth.DEG_TO_RAD,
+                rz * Mth.DEG_TO_RAD
+        );
+        Quaternionf inverseDisplayRot = new Quaternionf(displayRot).conjugate();
+
+        poseStack.translate(tx, ty, tz);
+        poseStack.mulPose(displayRot);
+        poseStack.mulPose(Axis.YP.rotationDegrees(angle));
+        poseStack.mulPose(inverseDisplayRot);
+        poseStack.translate(-tx, -ty, -tz);
     }
 
     @Shadow

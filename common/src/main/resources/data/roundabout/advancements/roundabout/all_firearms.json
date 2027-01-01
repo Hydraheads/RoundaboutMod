@@ -1,0 +1,79 @@
+{
+  "parent": "roundabout:roundabout/firearm",
+  "display": {
+    "icon": {
+      "item": "roundabout:tommy_gun"
+    },
+    "title": {
+      "translate": "advancements.roundabout.all_firearms.title"
+    },
+    "description": {
+      "translate": "advancements.roundabout.all_firearms.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "firearm": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "roundabout:tommy_gun"
+            ]
+          }
+        ]
+      }
+    },
+    "colt": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "roundabout:colt_revolver"
+            ]
+          }
+        ]
+      }
+    },
+    "snub": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "roundabout:snubnose_revolver"
+            ]
+          }
+        ]
+      }
+    },
+    "beretta": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "roundabout:beretta_pistol"
+            ]
+          }
+        ]
+      }
+    },
+    "sniper": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "roundabout:jackal_rifle"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "parent": "roundabout:roundabout/root",
+  "display": {
+    "icon": {
+      "item": "roundabout:painting_van_gough"
+    },
+    "title": {
+      "translate": "advancements.roundabout.all_paintings.title"
+    },
+    "description": {
+      "translate": "advancements.roundabout.all_paintings.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "van_gogh": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "roundabout:painting_van_gough"
+            ]
+          }
+        ]
+      }
+    },
+    "mona_lisa": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "roundabout:painting_mona_lisa"
+            ]
+          }
+        ]
+      }
+    },
+    "venus": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "roundabout:painting_venus"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "sends_telemetry_event": false
+}

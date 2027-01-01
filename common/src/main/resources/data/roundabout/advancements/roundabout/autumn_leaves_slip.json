@@ -1,0 +1,26 @@
+{
+  "parent": "roundabout:roundabout/root",
+  "display": {
+    "icon": {
+      "item": "roundabout:autumn_leaves"
+    },
+    "title": {
+      "translate": "advancements.roundabout.autumn_leaves_slip.title"
+    },
+    "description": {
+      "translate": "advancements.roundabout.autumn_leaves_slip.description"
+    }
+  },
+  "criteria": {
+    "autumn_slip": {
+      "trigger": "minecraft:enter_block",
+      "conditions": {
+        "block": "roundabout:autumn_leaves",
+        "state": {
+          "cooldown": "false"
+        }
+      }
+    }
+  },
+  "sends_telemetry_event": false
+}

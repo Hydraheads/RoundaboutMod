@@ -1412,6 +1412,8 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
     @ModifyVariable(method = "addAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V", at = @At(value = "TAIL"),
             ordinal = 0, argsOnly = true)
     public CompoundTag roundabout$addAdditionalSaveData(CompoundTag $$0){
+        $$0.putByte("roundabout.power", roundabout$getPower());
+        $$0.putByte("roundabout.fate", roundabout$getFate());
         $$0.putByte("roundabout.LocacacaCurse", ((StandUser)this).roundabout$getLocacacaCurse());
         ItemStack m1 = this.roundabout$maskInventory.getItem(0);
         ItemStack m2 = this.roundabout$maskInventory.getItem(1);
@@ -1530,7 +1532,8 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
     }
     @Inject(method = "readAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V", at = @At(value = "TAIL"))
     public void roundabout$readAdditionalSaveData(CompoundTag $$0, CallbackInfo ci){
-
+        roundabout$setPower($$0.getByte("roundabout.power"));
+        roundabout$setFate($$0.getByte("roundabout.fate"));
         ((StandUser)this).roundabout$setLocacacaCurse($$0.getByte("roundabout.LocacacaCurse"));
         if ($$0.contains("roundabout.Mask", 10)) {
             CompoundTag compoundtag = $$0.getCompound("roundabout.Mask");

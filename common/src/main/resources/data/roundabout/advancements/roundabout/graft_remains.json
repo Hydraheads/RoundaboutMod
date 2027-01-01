@@ -1,0 +1,30 @@
+{
+  "parent": "roundabout:roundabout/become_vampire",
+  "display": {
+    "icon": {
+      "item": "roundabout:cat_remains"
+    },
+    "title": {
+      "translate": "advancements.roundabout.graft_remains.title"
+    },
+    "description": {
+      "translate": "advancements.roundabout.graft_remains.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "graft_remains": {
+      "trigger": "minecraft:player_interacted_with_entity",
+      "conditions": {
+        "item": {
+          "tag": "roundabout:remains"
+        },
+        "entity": {
+          "type": "roundabout:villager_minion"
+        }
+      }
+    }
+  }
+}

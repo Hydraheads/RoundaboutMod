@@ -1,0 +1,28 @@
+{
+  "parent": "roundabout:roundabout/shoot_unworthy_mob",
+  "display": {
+    "icon": {
+      "item": "roundabout:stray_cat_manga"
+    },
+    "title": {
+      "translate": "advancements.roundabout.tame_stray_cat.title"
+    },
+    "description": {
+      "translate": "advancements.roundabout.tame_stray_cat.description"
+    },
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "mine_now": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": {
+          "type": "roundabout:stray_cat_entity"
+        }
+      }
+    }
+  },
+  "sends_telemetry_event": false
+}
