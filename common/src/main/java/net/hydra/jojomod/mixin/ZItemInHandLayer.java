@@ -283,7 +283,7 @@ public class ZItemInHandLayer<T extends LivingEntity, M extends EntityModel<T> &
         if (spinPowers != null && spinPowers.isPrimingItem()) {
             ItemStack fake = PowersGoldExperience.getDisguisedDisplayStack(stack);
             ItemStack displayStack = fake.isEmpty() ? stack : fake;
-            float angle = this.rdbt$ageInTicks * 50.0F;
+            float angle = this.rdbt$ageInTicks * 70.0F;
             boolean leftHand = arm == HumanoidArm.LEFT;
             rdbt$applyCenteredSpin(entity, displayStack, displayContext, leftHand, poseStack, angle);
         }

@@ -651,7 +651,7 @@ public abstract class ZItemInHandRenderer {
             spinPowers = sp;
         }
         if (spinPowers != null && spinPowers.isPrimingItem()) {
-            float angle = (player.tickCount + partialTicks) * 50.0F;
+            float angle = (player.tickCount + partialTicks) * 70.0F;
             boolean leftHand = player.getMainArm() == HumanoidArm.LEFT;
             ItemDisplayContext displayContext = leftHand
                     ? ItemDisplayContext.FIRST_PERSON_LEFT_HAND
