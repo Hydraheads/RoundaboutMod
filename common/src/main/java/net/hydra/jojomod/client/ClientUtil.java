@@ -1501,7 +1501,6 @@ public class ClientUtil {
             }
         } else if (context == PacketDataIndex.S2C_TUSK_DEATH_TARGET_SYNC) {
             if (((StandUser) player).roundabout$getStandPowers() instanceof PowersTusk PT) {
-                Roundabout.LOGGER.info(""+player.level().getEntity(data));
                 PT.deathTarget = player.level().getEntity(data);
             }
         } else if (context == PacketDataIndex.S2C_KN_SYNC_SMELL_ENTITY) {
