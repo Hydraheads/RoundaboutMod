@@ -262,8 +262,14 @@ public class StrayCatAirBubble extends AbstractHurtingProjectile implements Unbu
 
             if (getTarget() != null && getTarget().isAlive()) {
                 if (this.redirectCooldown <= 0) {
+                    Entity targetTest = target;
+                    if (PowerTypes.isErasingTime(targetTest)) {
+                        targetTest = ((PowersKingCrimson)((StandUser)targetTest).roundabout$getStandPowers()).activeClone;
+                    }
+
                     if (!this.isKillerQueenBubble || this.getOwner() instanceof LivingEntity User && User.hasLineOfSight(this)
-                            && !(MainUtil.getEntityIsTrulyInvisible(target) || (target instanceof LivingEntity LE && LE.getEffect(MobEffects.INVISIBILITY) != null))) {
+                            && !(MainUtil.getEntityIsTrulyInvisible(targetTest) || (targetTest instanceof LivingEntity LE && LE.getEffect(MobEffects.INVISIBILITY) != null))
+                            && !PowerTypes.isInADifferentExistence(this, targetTest)) {
                         this.bubbleRedirect();
                         this.redirectCooldown = redirectCooldownMax;
                         if (getOwner() instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersKillerQueen PKQ && PKQ.getBombSize() == 0) {
