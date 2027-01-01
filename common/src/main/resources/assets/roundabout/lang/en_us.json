@@ -4604,6 +4604,15 @@
   "config.roundabout.summonCost.name": "Summon Cost Points",
   "config.roundabout.summonCost.desc": "The energy d4c clones take to be summoned. Don't make it larger than max command points.",
 
+  "config.roundabout.worldBorderRadius.name": "World Border Radius",
+  "config.roundabout.worldBorderRadius.desc": "How large the unexpanded d4c worlds are.",
+  "config.roundabout.worldBorderRadiusExpanded.name": "Max Expansion Radius",
+  "config.roundabout.worldBorderRadiusExpanded.desc": "Max added onto the base radius. So if this is 200 and base is 100, you get 300 from a fully expanded world. 0 disables expansion.",
+  "config.roundabout.totalWorlds.name": "Personal World Count",
+  "config.roundabout.totalWorlds.desc": "How many world's can be saved from 1 player's d4c? Set to 0 to disable the dimension ability.",
+  "config.roundabout.worldBorderPerExp.name": "Blocks Per Expansion",
+  "config.roundabout.worldBorderPerExp.desc": "How far per expansion until the max expansion radius is reached.",
+
 
 
   "config.roundabout.cloneLimit.name": "Clone Limit",

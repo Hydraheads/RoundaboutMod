@@ -27,6 +27,7 @@ import com.mojang.datafixers.DataFixer;
 import com.mojang.serialization.DataResult;
 import io.netty.buffer.Unpooled;
 import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.dynamic_dimensions.DimensionData;
 import net.hydra.jojomod.dynamic_dimensions.DimensionSeedStorage;
 import net.hydra.jojomod.dynamic_dimensions.DimensionUtil;
 import net.hydra.jojomod.dynamic_dimensions.DynamicServerLevel;
@@ -295,7 +296,8 @@ public abstract class MinecraftServerMixin implements net.hydra.jojomod.dynamic_
     }
 
     @Unique
-    private void createDynamicWorld(@NotNull ResourceLocation id, @NotNull ChunkGenerator generator, @NotNull DimensionType type, Registry<DimensionType> typeRegistry, Registry<LevelStem> stemRegistry, CompoundTag serializedType, ResourceKey<Level> key, boolean deleteOldData) {
+    private void createDynamicWorld(@NotNull ResourceLocation id, @NotNull ChunkGenerator generator, @NotNull DimensionType type, Registry<DimensionType> typeRegistry, Registry<LevelStem> stemRegistry,
+                                    CompoundTag serializedType, ResourceKey<Level> key, boolean deleteOldData) {
         final WorldData worldData = this.getWorldData();
         final ServerLevel overworld = this.overworld();
         assert overworld != null;
@@ -310,11 +312,10 @@ public abstract class MinecraftServerMixin implements net.hydra.jojomod.dynamic_
         if (deleteOldData) {
             this.deleteLevelData(key);
         }
-        long dimensionSeed = DimensionSeedStorage.getOrCreateSeed(
+        DimensionData dimData = DimensionSeedStorage.getOrCreateSeed(
                 this.storageSource,
                 key
         );
-        DimensionUtil.storeIt = dimensionSeed;
         long seed = BiomeManager.obfuscateSeed(new Random().nextLong());
         final DynamicServerLevel level = new DynamicServerLevel(
                 (MinecraftServer) (Object) this,
@@ -325,12 +326,12 @@ public abstract class MinecraftServerMixin implements net.hydra.jojomod.dynamic_
                 stem,
                 this.progressListenerFactory.create(10),
                 worldData.isDebugWorld(),
-                dimensionSeed,
+                dimData.seed,
                 ImmutableList.of(),
                 false,
-                null
+                null,
+                dimData
         );
-        System.out.println("Stored dimension seed: " + dimensionSeed);
         overworld.getWorldBorder().addListener(new BorderChangeListener.DelegateBorderChangeListener(level.getWorldBorder()));
         level.getChunkSource().setSimulationDistance(((DistanceManagerAccessor) ((ServerChunkCacheAccessor) overworld.getChunkSource()).getDistanceManager()).getSimulationDistance());
         level.getChunkSource().setViewDistance(((ChunkMapAccessor) overworld.getChunkSource().chunkMap).getViewDistance());

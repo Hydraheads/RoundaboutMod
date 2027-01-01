@@ -1,6 +1,7 @@
 package net.hydra.jojomod.dynamic_dimensions;
 
 import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.client.ClientNetworking;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
@@ -17,7 +18,7 @@ public class DimensionSeedStorage {
 
     private static final String FILE_NAME = "dimension_seed.dat";
 
-    public static long getOrCreateSeed(LevelStorageSource.LevelStorageAccess storage, ResourceKey<Level> key) {
+    public static DimensionData getOrCreateSeed(LevelStorageSource.LevelStorageAccess storage, ResourceKey<Level> key) {
         Path folder = storage.getDimensionPath(key);
         Path file = folder.resolve(FILE_NAME);
 
@@ -26,7 +27,16 @@ public class DimensionSeedStorage {
                 CompoundTag tag = NbtIo.readCompressed(
                         file.toFile()
                 );
-                return tag.getLong("Seed");
+                long seed = tag.getLong("Seed");
+                int border = tag.getInt("Border");
+                String prefix = getDimensionPrefix(key);
+                if (prefix.equals("d4c")){
+                    int min = ClientNetworking.getAppropriateConfig().d4cSettings.worldBorderRadius;
+                    int max = min+ClientNetworking.getAppropriateConfig().d4cSettings.worldBorderRadiusExpanded;
+                    border = Math.max(min,border);
+                    border = Math.min(max,border);
+                }
+                return new DimensionData(seed,border);
             }
 
             long seed = RandomSource.create().nextLong();
@@ -38,11 +48,27 @@ public class DimensionSeedStorage {
 
             NbtIo.writeCompressed(tag, file.toFile());
 
-            return seed;
+            int border;
+            String prefix = getDimensionPrefix(key);
+            if (prefix.equals("d4c")){
+                border = ClientNetworking.getAppropriateConfig().d4cSettings.worldBorderRadius;
+            } else {
+                border = 50;
+            }
+
+            return new DimensionData(seed,border);
 
         } catch (Exception e) {
             Roundabout.LOGGER.info("Failed to load or create dimension seed for " + key.location(), e);
         }
-        return 0;
+        return new DimensionData(0,50);
+    }
+
+    public static String getDimensionPrefix(ResourceKey<Level> key) {
+        String path = key.location().getPath();
+
+        int separator = path.indexOf('_');
+
+        return separator == -1 ? path : path.substring(0, separator);
     }
 }
