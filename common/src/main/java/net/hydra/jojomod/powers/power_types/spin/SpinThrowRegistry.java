@@ -4,7 +4,9 @@ import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.block.SlimeBallPuddleBlock;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.projectile.SpinThrownItemEntity;
+import net.hydra.jojomod.entity.projectile.SteelBallEntity;
 import net.hydra.jojomod.item.ModItems;
+import net.hydra.jojomod.powers.power_types.SpinGeneralPowers;
 import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
@@ -52,21 +54,22 @@ public class SpinThrowRegistry {
         return BEHAVIORS.get(item);
     }
 
-    public static boolean spawnThrownItem(LivingEntity thrower, ItemStack heldStack) {
+    public static SpinThrownItemEntity spawnThrownItem(LivingEntity thrower, ItemStack heldStack, byte throwType) {
         SpinThrowBehavior behavior = get(heldStack.getItem());
         if (behavior == null) {
-            return false;
+            return null;
         }
 
         Level level = thrower.level();
         SpinThrownItemEntity projectile = new SpinThrownItemEntity(ModEntities.SPIN_THROWN_ITEM, thrower, level);
         ItemStack singleCopy = heldStack.copyWithCount(1);
         projectile.setItem(singleCopy);
+        projectile.setThrowType(throwType);
         projectile.shootFromRotation(thrower, thrower.getXRot(), thrower.getYRot(), 0.0F, behavior.getSpeed(), 0.5F);
 
         behavior.onThrow(projectile, thrower, singleCopy);
         level.addFreshEntity(projectile);
-        return true;
+        return projectile;
     }
 
     // add more item interactions and stuff here
