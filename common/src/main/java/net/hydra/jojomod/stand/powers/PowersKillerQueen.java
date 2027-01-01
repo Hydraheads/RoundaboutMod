@@ -4796,11 +4796,7 @@ public class PowersKillerQueen extends NewPunchingStand {
             Vec3 vPos = Vec3.ZERO;
             Level level = this.getSelf().level();
 
-
-            boolean canDestroyBlocks = isBlockDestructionEnabled() &&
-                    ClientNetworking.getAppropriateConfig().killerQueenSettings.blocksDestruction &&
-                    level.getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING) &&
-                    this.getSelf() instanceof Player && MainUtil.getIsGamemodeApproriateForGrief(self);
+            byte layerOfExistence = PowerTypes.getPlaneOfExisting(self);
 
             Entity target = null;
             boolean success = false;
@@ -4824,6 +4820,7 @@ public class PowersKillerQueen extends NewPunchingStand {
                         target = pkc.activeClone;
                     }
                 }
+                layerOfExistence = PowerTypes.getPlaneOfExisting(target);
 
                 if (target != null) {
                     if (target instanceof LivingEntity) {
@@ -4847,6 +4844,7 @@ public class PowersKillerQueen extends NewPunchingStand {
                     vPos = this.bombBubble.getPosition(1);
                     bPos = new BlockPos(this.bombBubble.getBlockX(), this.bombBubble.getBlockY(), this.bombBubble.getBlockZ());
                     level = this.bombBubble.level();
+                    layerOfExistence = PowerTypes.getPlaneOfExisting(bombBubble);
                     this.bombBubble.discard();
                     success = true;
                 }
@@ -4855,6 +4853,7 @@ public class PowersKillerQueen extends NewPunchingStand {
                     vPos = bombPlantedItem.getPosition(1);
                     bPos = new BlockPos(bombPlantedItem.getBlockX(), bombPlantedItem.getBlockY(), bombPlantedItem.getBlockZ());
                     level = bombPlantedItem.level();
+                    layerOfExistence = PowerTypes.getPlaneOfExisting(bombPlantedItem);
                     bombPlantedItem.discard();
                     success = true;
                 }
@@ -4877,6 +4876,11 @@ public class PowersKillerQueen extends NewPunchingStand {
             float damage = config.explosionDetonateMaxDamage * getDamageModifier(bStatus);
             float rangeModifier = getRangeModifier(bStatus);
 
+            boolean canDestroyBlocks = isBlockDestructionEnabled() &&
+                    ClientNetworking.getAppropriateConfig().killerQueenSettings.blocksDestruction &&
+                    level.getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING) &&
+                    this.getSelf() instanceof Player && MainUtil.getIsGamemodeApproriateForGrief(self);
+
             if (canDestroyBlocks) {
                 float range = 0.2f + bombSize * 0.85f;
 
@@ -4890,7 +4894,7 @@ public class PowersKillerQueen extends NewPunchingStand {
                     config.sneakyKilling,
                     vPos, dmg, dmgSneak, level, damage,
                     0.1f + (0.3f * bombSize), (0.6f + (float)bombSize * 0.9f) * rangeModifier,
-                    multiplyPowerByStandConfigMobs(1.65f), multiplyPowerByStandConfigPlayers(1F), isItemDestructionEnabled()
+                    multiplyPowerByStandConfigMobs(1.65f), multiplyPowerByStandConfigPlayers(1F), isItemDestructionEnabled(), layerOfExistence
             )) {
 
                 if (target != null) {
