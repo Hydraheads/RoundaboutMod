@@ -4,6 +4,7 @@ import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.goals.badCompanyGoals.ReturnToLeaderGoal;
 import net.hydra.jojomod.entity.projectile.BCBulletEntity;
 import net.hydra.jojomod.entity.stand.MultipleTypeStand;
+import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.index.PacketDataIndex;
 import net.hydra.jojomod.event.powers.DamageHandler;
 import net.hydra.jojomod.event.powers.StandUser;
@@ -13,6 +14,9 @@ import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -21,6 +25,7 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.raid.Raider;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
@@ -33,9 +38,21 @@ public class BCTroop extends MultipleTypeStand {
         super(entityType, world);
     }
 
+    protected static final EntityDataAccessor<Boolean> IS_PILOTING = SynchedEntityData.defineId(BCTroop.class,
+            EntityDataSerializers.BOOLEAN);
+
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
+        entityData.define(IS_PILOTING, false);
+    }
+
+    public void setIsPiloting(boolean value) {
+        entityData.set(IS_PILOTING, value);
+    }
+
+    public boolean getIsPiloting() {
+        return entityData.get(IS_PILOTING);
     }
 
     private Vec3 pos;
