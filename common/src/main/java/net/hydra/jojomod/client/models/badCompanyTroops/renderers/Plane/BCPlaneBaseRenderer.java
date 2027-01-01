@@ -2,6 +2,7 @@ package net.hydra.jojomod.client.models.badCompanyTroops.renderers.Plane;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.models.stand.StandModel;
 import net.hydra.jojomod.client.models.stand.renderers.StandRenderer;
 import net.hydra.jojomod.entity.badCompanyTroops.BCPlane;
@@ -13,6 +14,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
 public class BCPlaneBaseRenderer extends StandRenderer<BCPlane> {
@@ -51,6 +53,9 @@ public class BCPlaneBaseRenderer extends StandRenderer<BCPlane> {
 
     @Override
     public void render(BCPlane mobEntity, float f, float g, PoseStack matrixStack, MultiBufferSource vertexConsumer, int i) {
+        if (mobEntity.getIsPiloting() && mobEntity.getUser() instanceof Player PL) {
+            if (ClientUtil.isPlayer(PL) && ClientUtil.checkIfIsFirstPerson(PL)) { return; }
+        }
         float factor = 1.2f;
 
         if(mobEntity.isBaby()){
@@ -59,10 +64,10 @@ public class BCPlaneBaseRenderer extends StandRenderer<BCPlane> {
             matrixStack.scale(0.80f * factor, 0.80f * factor, 0.80f * factor);
         }
 
-
         super.render(mobEntity, f, g, matrixStack, vertexConsumer, i);
-
     }
+
+
 
     @Nullable
     @Override

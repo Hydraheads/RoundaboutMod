@@ -38,6 +38,7 @@ public class ModBlocks {
     public static final EnumProperty<GoddessStatuePart> GODDESS_STATUE_PART = EnumProperty.create("part", GoddessStatuePart.class);
     public static final EnumProperty<StreetSignPart> STREET_SIGN_PART = EnumProperty.create("part", StreetSignPart.class);
     public static final EnumProperty<MagiciansStatuePart> MAGICIANS_STATUE_PART = EnumProperty.create("part", MagiciansStatuePart.class);
+    public static final EnumProperty<MeteoriteObeliskPart> METEORITE_OBELISK_PART = EnumProperty.create("part", MeteoriteObeliskPart.class);
     public static final IntegerProperty DAMAGED = IntegerProperty.create("damaged", 0, 2);
     public static final IntegerProperty GAS_CAN_LEVEL = IntegerProperty.create("level", 0, 2);
     public static final IntegerProperty BLOOD_LEVEL = IntegerProperty.create("level", 0, 3);
@@ -128,6 +129,7 @@ public class ModBlocks {
     public static Block BARBED_WIRE_BUNDLE;
     public static Block GODDESS_STATUE_BLOCK;
     public static Block MAGICIANS_STATUE_BLOCK;
+    public static Block METEORITE_OBELISK_BLOCK;
     public static Block STREET_SIGN_DIO;
     public static Block STREET_SIGN_RIGHT;
     public static Block STREET_SIGN_STOP;
@@ -207,6 +209,7 @@ public class ModBlocks {
     public static Block ICE_SPIKE;
 
     public static Block SLIME_PUDDLE_BLOCK;
+    public static Block MAGMA_PUDDLE_BLOCK;
 
     public static Block EQUIPPABLE_STONE_MASK_BLOCK;
     public static Block BLOODY_STONE_MASK_BLOCK;
@@ -283,6 +286,11 @@ public class ModBlocks {
                     .lightLevel((L) -> {
                         return 1;
                     }).strength(0.4F).forceSolidOff().sound(SoundType.SLIME_BLOCK).replaceable().noOcclusion().pushReaction(PushReaction.DESTROY));
+    public static Block MAGMA_PUDDLE_PROPERTIES =
+            new MagmaPuddleBlock(BlockBehaviour.Properties.of().mapColor(MapColor.GRASS)
+                    .lightLevel((L) -> {
+                        return 1;
+                    }).strength(0.4F).forceSolidOff().replaceable().noOcclusion().pushReaction(PushReaction.DESTROY));
 
     public static Block WHITE_ALBUM_ICE_BLOCK_PROPERTIES =
             new WhiteAlbumIceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.ICE).friction(0.98F).
@@ -757,6 +765,17 @@ public class ModBlocks {
                     .strength(1.5F, 1.0F)
                     .sound(SoundType.STONE)
                     .requiresCorrectToolForDrops()
+    );
+
+    public static MeteoriteObeliskBlock METEORITE_OBELISK_PROPERTIES = new MeteoriteObeliskBlock(
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.DESTROY)
+                    .instrument(NoteBlockInstrument.IRON_XYLOPHONE)
+                    .requiresCorrectToolForDrops()
+                    .strength(5.0F, 120.0F)
+                    .sound(SoundType.METAL)
     );
 
     public static StreetSignBlock getStreetSignBlockProperties() {

@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.*;
 import net.hydra.jojomod.client.*;
+import net.hydra.jojomod.client.models.badCompanyTroops.renderers.Plane.BCPlaneRenderer;
 import net.hydra.jojomod.client.models.fate.PlanktonColonyModel;
 import net.hydra.jojomod.client.models.fate.renderers.PlanktonColonyRenderer;
 import net.hydra.jojomod.client.models.layers.*;
@@ -1220,6 +1221,7 @@ public abstract class ZPlayerRender<T extends LivingEntity, M extends EntityMode
                 ci.cancel();
                 return;
             }
+
 
 
         if (!ClientUtil.checkIfIsFirstPerson($$0)) {

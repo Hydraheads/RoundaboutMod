@@ -564,6 +564,10 @@ public class ForgeItems {
             () -> new BlockItem(ForgeBlocks.MAGICIANS_STATUE_BLOCK.get(),
                     new Item.Properties().stacksTo(1)
             )));
+    public static final RegistryObject<BlockItem> METEORITE_OBELISK_ITEM = addToWIPTab(ITEMS.register("meteorite_obelisk",
+            () -> new BlockItem(ForgeBlocks.METEORITE_OBELISK_BLOCK.get(),
+                    new Item.Properties().stacksTo(1)
+            )));
     public static final RegistryObject<BlockItem> STEREO_ITEM = addToTab(ITEMS.register("stereo",
             () -> new BlockItem(ForgeBlocks.STEREO.get(),
                     new Item.Properties().stacksTo(64)

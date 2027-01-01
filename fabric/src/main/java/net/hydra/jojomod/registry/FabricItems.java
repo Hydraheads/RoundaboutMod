@@ -1073,6 +1073,7 @@ public class FabricItems {
                         entries.accept(HALLUCINATORY_ACID_WALL);
                         entries.accept(ModBlocks.GAMBLING_TABLE);
                         entries.accept(ModBlocks.MAGICIANS_STATUE_BLOCK);
+                        entries.accept(ModBlocks.METEORITE_OBELISK_BLOCK);
 
                         entries.accept(ZOMBIE_HORSE_THREAD);
                         entries.accept(ZOMBIE_HORSE_MURAL);

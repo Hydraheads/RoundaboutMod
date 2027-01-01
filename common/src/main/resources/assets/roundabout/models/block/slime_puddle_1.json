@@ -1,0 +1,6 @@
+{
+  "parent": "roundabout:block/slime_puddle",
+  "textures": {
+    "all": "roundabout:block/slime_puddle_1"
+  }
+}

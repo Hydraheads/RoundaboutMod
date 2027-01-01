@@ -1,10 +1,12 @@
 package net.hydra.jojomod.mixin.spin;
 
+import net.hydra.jojomod.block.MagmaPuddleBlock;
 import net.hydra.jojomod.block.SlimeBallPuddleBlock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -26,7 +28,8 @@ public abstract class SlimePuddleMixin {
     private void roundabout$useSlimePuddleSupport(CallbackInfoReturnable<BlockPos> cir) {
         if (this.mainSupportingBlockPos.isPresent()) {
             BlockPos supportingPos = this.mainSupportingBlockPos.get();
-            if (this.level().getBlockState(supportingPos).getBlock() instanceof SlimeBallPuddleBlock) {
+            Block block = this.level().getBlockState(supportingPos).getBlock();
+            if (block instanceof SlimeBallPuddleBlock || block instanceof MagmaPuddleBlock) {
                 cir.setReturnValue(supportingPos);
             }
         }

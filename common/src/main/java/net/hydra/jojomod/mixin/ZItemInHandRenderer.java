@@ -33,10 +33,12 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.ItemTransform;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -45,6 +47,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.AbstractIllager;
 import net.minecraft.world.item.*;
+import org.joml.Quaternionf;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -630,5 +633,64 @@ public abstract class ZItemInHandRenderer {
                 ClientUtil.popPoseAndCooperate(poseStack,12);
             }
         }
+    }
+
+    @Inject(method = "renderArmWithItem", at = @At(value = "INVOKE", target =
+            "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"))
+    private void rdbt$spinPrimedItemFirstPerson(
+            AbstractClientPlayer player, float partialTicks, float pitch,
+            InteractionHand hand, float swingProgress, ItemStack stack,
+            float equippedProgress, PoseStack poseStack, MultiBufferSource buffer,
+            int combinedLight, CallbackInfo ci
+    ) {
+        if (hand != InteractionHand.MAIN_HAND || stack.isEmpty()) {
+            return;
+        }
+        SpinGeneralPowers spinPowers = null;
+        if (((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers sp) {
+            spinPowers = sp;
+        }
+        if (spinPowers != null && spinPowers.isPrimingItem()) {
+            float angle = (player.tickCount + partialTicks) * 70.0F;
+            boolean leftHand = player.getMainArm() == HumanoidArm.LEFT;
+            ItemDisplayContext displayContext = leftHand
+                    ? ItemDisplayContext.FIRST_PERSON_LEFT_HAND
+                    : ItemDisplayContext.FIRST_PERSON_RIGHT_HAND;
+            rdbt$applyCenteredSpin(player, stack, displayContext, leftHand, poseStack, angle);
+        }
+    }
+
+    @Unique
+    private void rdbt$applyCenteredSpin(
+            LivingEntity entity, ItemStack stack, ItemDisplayContext displayContext,
+            boolean leftHand, PoseStack poseStack, float angle
+    ) {
+        BakedModel model = this.minecraft.getItemRenderer()
+                .getModel(stack, entity.level(), entity, entity.getId() + displayContext.ordinal());
+        ItemTransform transform = model.getTransforms().getTransform(displayContext);
+        if (transform == ItemTransform.NO_TRANSFORM) {
+            poseStack.mulPose(Axis.YP.rotationDegrees(angle));
+            return;
+        }
+
+        float tx = leftHand ? -transform.translation.x() : transform.translation.x();
+        float ty = transform.translation.y();
+        float tz = transform.translation.z();
+        float rx = transform.rotation.x();
+        float ry = leftHand ? -transform.rotation.y() : transform.rotation.y();
+        float rz = leftHand ? -transform.rotation.z() : transform.rotation.z();
+
+        Quaternionf displayRot = new Quaternionf().rotationXYZ(
+                rx * Mth.DEG_TO_RAD,
+                ry * Mth.DEG_TO_RAD,
+                rz * Mth.DEG_TO_RAD
+        );
+        Quaternionf inverseDisplayRot = new Quaternionf(displayRot).conjugate();
+
+        poseStack.translate(tx, ty, tz);
+        poseStack.mulPose(displayRot);
+        poseStack.mulPose(Axis.YP.rotationDegrees(angle));
+        poseStack.mulPose(inverseDisplayRot);
+        poseStack.translate(-tx, -ty, -tz);
     }
 }

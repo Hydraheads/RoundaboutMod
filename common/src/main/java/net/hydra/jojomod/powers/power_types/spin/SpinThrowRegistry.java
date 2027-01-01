@@ -1,25 +1,32 @@
 package net.hydra.jojomod.powers.power_types.spin;
 
+import net.hydra.jojomod.block.MagmaPuddleBlock;
 import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.block.SlimeBallPuddleBlock;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.projectile.SpinThrownItemEntity;
-import net.hydra.jojomod.item.ModItems;
+import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Endermite;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
-import net.minecraft.world.level.block.SlimeBlock;
-import net.minecraft.world.level.block.SoulSandBlock;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -52,21 +59,22 @@ public class SpinThrowRegistry {
         return BEHAVIORS.get(item);
     }
 
-    public static boolean spawnThrownItem(LivingEntity thrower, ItemStack heldStack) {
+    public static SpinThrownItemEntity spawnThrownItem(LivingEntity thrower, ItemStack heldStack, byte throwType) {
         SpinThrowBehavior behavior = get(heldStack.getItem());
         if (behavior == null) {
-            return false;
+            return null;
         }
 
         Level level = thrower.level();
         SpinThrownItemEntity projectile = new SpinThrownItemEntity(ModEntities.SPIN_THROWN_ITEM, thrower, level);
         ItemStack singleCopy = heldStack.copyWithCount(1);
         projectile.setItem(singleCopy);
+        projectile.setThrowType(throwType);
         projectile.shootFromRotation(thrower, thrower.getXRot(), thrower.getYRot(), 0.0F, behavior.getSpeed(), 0.5F);
 
         behavior.onThrow(projectile, thrower, singleCopy);
         level.addFreshEntity(projectile);
-        return true;
+        return projectile;
     }
 
     // add more item interactions and stuff here
@@ -109,6 +117,168 @@ public class SpinThrowRegistry {
                         projectile.level().setBlockAndUpdate(pos, SlimeBallPuddleBlock.getState(projectile.level(), pos));
                     }
                 }
+            }
+        });
+        register(Items.MAGMA_CREAM, new SpinThrowBehavior() {
+            @Override
+            public void onHitEntity(SpinThrownItemEntity projectile, EntityHitResult result) {
+                if (result.getEntity() instanceof LivingEntity target) {
+                    if (!projectile.level().isClientSide()) {
+                        result.getEntity().setSecondsOnFire(2);
+                        placeGoo(projectile, target.getOnPos());
+                    }
+                }
+            }
+
+            @Override
+            public void onHitBlock(SpinThrownItemEntity projectile, BlockHitResult result) {
+                if (!projectile.level().isClientSide) {
+                    BlockPos blockpos = result.getBlockPos().relative(result.getDirection());
+                    placeGoo(projectile, blockpos);
+                }
+
+            }
+            //ty dogael
+            @SuppressWarnings("deprecation")
+            private void placeGoo(SpinThrownItemEntity projectile, BlockPos blockpos) {
+                Vec3 center = blockpos.getCenter();
+                double range = 1.6;
+                for (BlockPos pos : BlockPos.betweenClosed(blockpos.offset(1, 0, 1), blockpos.offset(-1, 0, -1))) {
+                    double dist2 = center.distanceToSqr(pos.getCenter());
+
+                    if (dist2 > (range -(0.25f * projectile.level().getRandom().nextFloat()))) {
+                        continue;
+                    }
+
+                    if (projectile.level().isEmptyBlock(pos) && ClaimsCheck.canPlaceBlock(projectile.getOwner(), pos)
+                            && ModBlocks.MAGMA_PUDDLE_BLOCK.canSurvive(ModBlocks.MAGMA_PUDDLE_BLOCK.defaultBlockState(), projectile.level(), pos)
+                    ) {
+                        projectile.level().setBlockAndUpdate(pos, MagmaPuddleBlock.getState(projectile.level(), pos));
+                    }
+                }
+            }
+        });
+        register(Items.FIRE_CHARGE, new SpinThrowBehavior() {
+            @Override
+            public void onHitEntity(SpinThrownItemEntity projectile, EntityHitResult result) {
+                if (!projectile.level().isClientSide) {
+                    Entity poorSod = result.getEntity();
+                    Entity owner = projectile.getOwner();
+                    int updateFire = poorSod.getRemainingFireTicks();
+                    poorSod.setSecondsOnFire(5);
+                    if (!poorSod.hurt(
+                            // stupid fricking fireball damage source only accepts fireball entities grrrrrr
+                            new DamageSource(projectile.level().registryAccess()
+                                    .registryOrThrow(Registries.DAMAGE_TYPE)
+                                    .getHolderOrThrow(owner == null ? DamageTypes.UNATTRIBUTED_FIREBALL : DamageTypes.FIREBALL),
+                            projectile,
+                            owner != null ? owner : projectile), 5.0F)) {
+                        poorSod.setRemainingFireTicks(updateFire);
+                    } else if (owner instanceof LivingEntity) {
+                        projectile.doEnchantDamageEffects((LivingEntity) owner, poorSod);
+                    }
+
+                }
+            }
+
+            @Override
+            public void onHitBlock(SpinThrownItemEntity projectile, BlockHitResult result) {
+                if (!projectile.level().isClientSide) {
+                    Entity owner = projectile.getOwner();
+                    if (MainUtil.getIsGamemodeApproriateForGrief(owner) && ClaimsCheck.canPlaceBlock(projectile.getOwner(), result.getBlockPos())) {
+                        BlockPos $$2 = result.getBlockPos().relative(result.getDirection());
+                        if (projectile.level().isEmptyBlock($$2)) {
+                            projectile.level().setBlockAndUpdate($$2, BaseFireBlock.getState(projectile.level(), $$2));
+                        }
+                    }
+
+                }
+            }
+        });
+        register(Items.ENDER_PEARL, new SpinThrowBehavior() {
+            @Override
+            public void onHitEntity(SpinThrownItemEntity projectile, EntityHitResult result) {
+                if (!(projectile.level() instanceof ServerLevel level)) {
+                    return;
+                }
+                if (!(projectile.getOwner() instanceof LivingEntity owner)
+                        || !(result.getEntity() instanceof LivingEntity target)
+                        || owner == target
+                        || !owner.isAlive() || owner.isRemoved()
+                        || !target.isAlive() || target.isRemoved()) {
+                    return;
+                }
+
+                DamageSource source = projectile.damageSources().thrown(projectile, owner);
+                if (target.isDamageSourceBlocked(source)) {
+                    return;
+                }
+
+                Vec3 ownerPos = owner.position();
+                Vec3 targetPos = target.position();
+                if (!canSafelyFitAt(level, owner, target, targetPos) || !canSafelyFitAt(level, target, owner, ownerPos)) {
+                    return;
+                }
+
+                owner.stopRiding();
+                target.stopRiding();
+                owner.teleportTo(targetPos.x, targetPos.y, targetPos.z);
+                target.teleportTo(ownerPos.x, ownerPos.y, ownerPos.z);
+                owner.resetFallDistance();
+                target.resetFallDistance();
+
+                level.sendParticles(ParticleTypes.PORTAL, targetPos.x, targetPos.y + target.getBbHeight() * 0.5D, targetPos.z, 20, 0.3D, 0.5D, 0.3D, 0.1D);
+                level.sendParticles(ParticleTypes.PORTAL, ownerPos.x, ownerPos.y + owner.getBbHeight() * 0.5D, ownerPos.z, 20, 0.3D, 0.5D, 0.3D, 0.1D);
+            }
+
+            @Override
+            public void onHitBlock(SpinThrownItemEntity projectile, BlockHitResult result) {
+                if (projectile.level() instanceof ServerLevel serverLevel) {
+                    serverLevel.sendParticles(ParticleTypes.PORTAL, projectile.getX(), projectile.getY() + 1.0D, projectile.getZ(), 32, 0.0D, 0.5D, 0.0D, 1.0D);
+                }
+
+                if (!projectile.level().isClientSide && !projectile.isRemoved()) {
+                    Entity owner = projectile.getOwner();
+                    if (owner instanceof ServerPlayer) {
+                        ServerPlayer serverOwner = (ServerPlayer) owner;
+                        if (serverOwner.connection.isAcceptingMessages() && serverOwner.level() == projectile.level() && !serverOwner.isSleeping()) {
+                            if (projectile.level().random.nextFloat() < 0.05F && projectile.level().getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
+                                Endermite endermite = (Endermite) EntityType.ENDERMITE.create(projectile.level());
+                                if (endermite != null) {
+                                    endermite.moveTo(owner.getX(), owner.getY(), owner.getZ(), owner.getYRot(), owner.getXRot());
+                                    projectile.level().addFreshEntity(endermite);
+                                }
+                            }
+
+                            if (owner.isPassenger()) {
+                                serverOwner.dismountTo(projectile.getX(), projectile.getY(), projectile.getZ());
+                            } else {
+                                owner.teleportTo(projectile.getX(), projectile.getY(), projectile.getZ());
+                            }
+
+                            owner.resetFallDistance();
+                            owner.hurt(projectile.damageSources().fall(), 5.0F);
+                        }
+                    } else if (owner != null) {
+                        owner.teleportTo(projectile.getX(), projectile.getY(), projectile.getZ());
+                        owner.resetFallDistance();
+                    }
+
+                    projectile.discard();
+                }
+            }
+
+            private boolean canSafelyFitAt(ServerLevel level, Entity mover, Entity other, Vec3 destination) {
+                AABB destBox = mover.getBoundingBox()
+                        .move(destination.subtract(mover.position()))
+                        .deflate(1.0E-7D);
+                if (!level.getWorldBorder().isWithinBounds(destBox)) {
+                    return false;
+                }
+                if (level.getBlockCollisions(mover, destBox).iterator().hasNext()) {
+                    return false;
+                }
+                return level.getEntities(mover, destBox, e -> e != other && mover.canCollideWith(e)).isEmpty();
             }
         });
     }

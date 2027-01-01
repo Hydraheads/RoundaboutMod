@@ -43,6 +43,7 @@ public class RoundaboutFabricClient implements ClientModInitializer {
                 ModBlocks.LOCACACA_BLOCK, ModBlocks.NEW_LOCACACA_BLOCK, ModBlocks.LOCACACA_CACTUS,
                 ModBlocks.GODDESS_STATUE_BLOCK,
                 ModBlocks.MAGICIANS_STATUE_BLOCK,
+                ModBlocks.METEORITE_OBELISK_BLOCK,
                 ModBlocks.ORANGE_FIRE,
                 ModBlocks.BLUE_FIRE,
                 ModBlocks.PURPLE_FIRE,
@@ -87,6 +88,7 @@ public class RoundaboutFabricClient implements ClientModInitializer {
                 ModBlocks.AUTUMN_LEAVES,
                 ModBlocks.GINKGO_FALLEN_LEAVES,
                 ModBlocks.SLIME_PUDDLE_BLOCK,
+                ModBlocks.MAGMA_PUDDLE_BLOCK,
                 ModBlocks.GE_BUSH,
                 ModBlocks.GE_VINE);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.translucent(), ModBlocks.WHITE_ALBUM_ICE_BLOCK,

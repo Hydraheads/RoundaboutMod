@@ -2,6 +2,7 @@ package net.hydra.jojomod.powers.power_types;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
+import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.*;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.GoldenRatioClient;
@@ -21,6 +22,7 @@ import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.*;
+import net.hydra.jojomod.event.powers.whitesnake.disc.DiscItemData;
 import net.hydra.jojomod.fates.powers.HallowedFate;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.item.SteelBallItem;
@@ -103,7 +105,8 @@ public class SpinGeneralPowers extends GeneralPowers {
             SET_GOLDEN_RATIO = 68,
             STEEL_BALL_MAKER = 69,
             UPDATE_PILOT_BALL_ROT = 70,
-            LAUNCH_PILOTED_BALL = 71;
+            LAUNCH_PILOTED_BALL = 71,
+            ITEM_PRIME = 72;
 
     // steel ball throw types
     // for the purposes of wrecking ball, STRAIGHT is the surface throw, BOOMERANG is mob throw, SPIRAL is minigun throw
@@ -195,6 +198,11 @@ public class SpinGeneralPowers extends GeneralPowers {
     private float lastSentPilotYRot = Float.NaN;
     private float lastSentPilotXRot = Float.NaN;
     private int pilotStartTick = -1;
+
+    // for item throw
+    private static final int PRIME_STARTUP_TICKS = 3;
+    private int primedSlot = -1;
+    private int freezeAttackInput = -1;
 
     // setup stuff
     public SpinGeneralPowers(LivingEntity self) {
@@ -338,6 +346,20 @@ public class SpinGeneralPowers extends GeneralPowers {
         }
         super.tickPower();
 
+        // for item throw
+        if (this.freezeAttackInput > -1) {
+            this.freezeAttackInput--;
+        }
+        if (this.getActivePower() == ITEM_PRIME) {
+            boolean isPlayer = this.self instanceof Player;
+            int sel = isPlayer ? ((Player) this.self).getInventory().selected : -1;
+            boolean validHeld = SpinThrowRegistry.isValid(this.self.getMainHandItem());
+            if (!this.self.level().isClientSide()) {
+                if (!isPlayer || this.primedSlot < 0 || sel != this.primedSlot || !validHeld) {
+                    cancelItemPrime(-1);
+                }
+            }
+        }
         // tick independent dash charge timers on both sides
         if (this.spinDashSpamDelay > 0) {
             this.spinDashSpamDelay--;
@@ -467,7 +489,7 @@ public class SpinGeneralPowers extends GeneralPowers {
      */
     @Override
     public void powerActivate(PowerContext context) {
-        if (isBallSpinning()) {
+        if (isSpinThrowPrimed()) {
             switch (context) {
                 // z (straight throw)
                 case SKILL_1_NORMAL, SKILL_1_CROUCH -> {
@@ -483,7 +505,9 @@ public class SpinGeneralPowers extends GeneralPowers {
                 }
                 // menu config thing
                 case SKILL_4_NORMAL, SKILL_4_CROUCH -> {
-                    tryOpenThrowSelect();
+                    if (isBallSpinning()) {
+                        tryOpenThrowSelect();
+                    }
                 }
             }
             return;
@@ -492,7 +516,7 @@ public class SpinGeneralPowers extends GeneralPowers {
         if(!((IPlayerEntity) this.self).rdbt$getSpinData().canLearnPaths()) {
             // general item throw
             if (context == PowerContext.SKILL_2_NORMAL) {
-                tryItemThrow();
+                tryPrimeItemClient();
             }
         }
         else {
@@ -507,7 +531,7 @@ public class SpinGeneralPowers extends GeneralPowers {
                 }
                 // general item throw
                 case SKILL_2_NORMAL -> {
-                    tryItemThrow();
+                    tryPrimeItemClient();
                 }
                 // spin flatten
                 case SKILL_2_CROUCH -> {
@@ -545,6 +569,12 @@ public class SpinGeneralPowers extends GeneralPowers {
         }
         if (move == SET_BOOMERANG_HOLD) {
             this.holdingBoomerangAttack = (passedInt == 1);
+            if (!this.self.level().isClientSide()
+                    && this.self.level() instanceof ServerLevel serverLevel
+                    && this.activeBoomerangUUID != null
+                    && serverLevel.getEntity(this.activeBoomerangUUID) instanceof SpinThrownItemEntity item) {
+                item.setBoomerangHold(this.holdingBoomerangAttack);
+            }
             return true;
         }
         if (move == TOGGLE_FLATTEN_SENSOR) {
@@ -564,6 +594,11 @@ public class SpinGeneralPowers extends GeneralPowers {
         if (move == SET_GOLDEN_RATIO) {
             this.goldenRatioActive = (passedInt == 1) && isBallSpinning() && !isHoldingWreckingBallSpecifically();
             return true;
+        }
+        if (move == ITEM_PRIME) {
+            int prevSlot = this.primedSlot;
+            this.primedSlot = passedInt;
+            return super.tryIntPower(move, forced, passedInt);
         }
         return super.tryIntPower(move, forced, passedInt);
     }
@@ -620,20 +655,55 @@ public class SpinGeneralPowers extends GeneralPowers {
             this.setPowerNone();
             return true;
         }
+        if (move == ITEM_PRIME) {
+            return executePrimeItem();
+        }
         return super.setPowerOther(move, lastMove);
     }
 
     @Override
     public boolean interceptAttack() {
-        return isControllingBoomerang();
+        return isControllingBoomerang() || isPrimingItem();
+    }
+
+    // the original version checked for if you had a STAND active. oh my god bruh.
+    @Override
+    public void preCheckButtonInputAttack(boolean keyIsDown, Options options) {
+        if (!DiscItemData.canUseAbilities(getSelf())) return;
+        if (hasActive(this.getSelf()) && !this.isGuarding()) {
+            buttonInputAttack(keyIsDown, options);
+        }
     }
 
     @Override
     public void buttonInputAttack(boolean keyIsDown, Options options) {
-        if (isControllingBoomerang()) {
+        boolean boom = isControllingBoomerang();
+        boolean priming = isPrimingItem();
+
+        if (boom) {
             syncBoomerangHoldClient(keyIsDown);
+            return;
         }
         syncBoomerangHoldClient(false);
+
+        if (keyIsDown && priming) {
+            if (this.freezeAttackInput > -1) {
+                this.freezeAttackInput = 1;
+                return;
+            }
+            this.freezeAttackInput = 1;
+            if (this.getAttackTimeDuring() >= PRIME_STARTUP_TICKS) {
+                tryItemThrow();
+            }
+        }
+    }
+
+    @Override
+    public boolean shouldReset(byte activeP) {
+        if (this.getActivePower() == ITEM_PRIME && this.getAttackTimeDuring() < PRIME_STARTUP_TICKS) {
+            return false;
+        }
+        return super.shouldReset(activeP);
     }
 
     private void tryToDashClient() {
@@ -1731,24 +1801,19 @@ public class SpinGeneralPowers extends GeneralPowers {
         return ball != null && this.activeBoomerangUUID != null && this.activeBoomerangUUID.equals(ball.getUUID());
     }
 
-    public boolean isControllingBoomerang() {
-        if (this.self == null || this.activeBoomerangUUID == null) {
-            return false;
-        }
-        if (this.self.level() instanceof ServerLevel serverLevel) {
-            if (serverLevel.getEntity(this.activeBoomerangUUID) instanceof SteelBallEntity ball && ball.isAlive() && ball.isBoomerangControllable()) {
-                return true;
-            }
+    public void setActiveBoomerang(SpinThrownItemEntity item) {
+        this.activeBoomerangUUID = item != null ? item.getUUID() : null;
+    }
+
+    public boolean isActiveBoomerang(SpinThrownItemEntity item) {
+        return item != null && this.activeBoomerangUUID != null && this.activeBoomerangUUID.equals(item.getUUID());
+    }
+
+    public void clearActiveBoomerang(SpinThrownItemEntity item) {
+        if (item != null && this.activeBoomerangUUID != null && this.activeBoomerangUUID.equals(item.getUUID())) {
             this.activeBoomerangUUID = null;
-            return false;
+            this.holdingBoomerangAttack = false;
         }
-        for (SteelBallEntity ball : this.self.level().getEntitiesOfClass(SteelBallEntity.class, this.self.getBoundingBox().inflate(96.0D))) {
-            if (this.activeBoomerangUUID.equals(ball.getUUID()) && ball.isAlive() && ball.isBoomerangControllable()) {
-                return true;
-            }
-        }
-        this.activeBoomerangUUID = null;
-        return false;
     }
 
     public void clearActiveBoomerang(SteelBallEntity ball) {
@@ -1756,6 +1821,34 @@ public class SpinGeneralPowers extends GeneralPowers {
             this.activeBoomerangUUID = null;
             this.holdingBoomerangAttack = false;
         }
+    }
+
+    public boolean isControllingBoomerang() {
+        if (this.self == null || this.activeBoomerangUUID == null) {
+            return false;
+        }
+        if (this.self.level() instanceof ServerLevel serverLevel) {
+            Entity ent = serverLevel.getEntity(this.activeBoomerangUUID);
+            if ((ent instanceof SteelBallEntity ball && ball.isAlive() && ball.isBoomerangControllable())
+                    || (ent instanceof SpinThrownItemEntity item && item.isAlive() && item.isBoomerangControllable())) {
+                return true;
+            }
+            this.activeBoomerangUUID = null;
+            return false;
+        }
+        AABB search = this.self.getBoundingBox().inflate(96.0D);
+        for (SteelBallEntity ball : this.self.level().getEntitiesOfClass(SteelBallEntity.class, search)) {
+            if (this.activeBoomerangUUID.equals(ball.getUUID()) && ball.isAlive() && ball.isBoomerangControllable()) {
+                return true;
+            }
+        }
+        for (SpinThrownItemEntity item : this.self.level().getEntitiesOfClass(SpinThrownItemEntity.class, search)) {
+            if (this.activeBoomerangUUID.equals(item.getUUID()) && item.isAlive() && item.isBoomerangControllable()) {
+                return true;
+            }
+        }
+        this.activeBoomerangUUID = null;
+        return false;
     }
 
     // for boomerang throw end
@@ -2100,14 +2193,29 @@ public class SpinGeneralPowers extends GeneralPowers {
         if (this.self.level().isClientSide()) {
             return false;
         }
+        if (this.self instanceof Player player && this.getActivePower() == ITEM_PRIME) {
+            if (this.getAttackTimeDuring() < PRIME_STARTUP_TICKS || player.getInventory().selected != this.primedSlot) {
+                return false;
+            }
+        }
+
         ItemStack heldItem = this.self.getMainHandItem();
         if (!SpinThrowRegistry.isValid(heldItem)) {
-            this.setPowerNone();
+            cancelItemPrime(-1);
             return false;
         }
 
+        byte throwType = this.getActivePower() == ITEM_PRIME ? this.selectedThrowType : THROW_STRAIGHT;
+        if (throwType != THROW_STRAIGHT && throwType != THROW_BOOMERANG && throwType != THROW_SPIRAL) {
+            throwType = THROW_STRAIGHT;
+        }
+
         Item thrownItem = heldItem.getItem();
-        if (SpinThrowRegistry.spawnThrownItem(this.self, heldItem)) {
+        SpinThrownItemEntity thrown = SpinThrowRegistry.spawnThrownItem(this.self, heldItem, throwType);
+        if (thrown != null) {
+            if (throwType == THROW_BOOMERANG) {
+                this.setActiveBoomerang(thrown);
+            }
             this.self.swing(InteractionHand.MAIN_HAND, true);
             playSoundIfPossible(this.self.level(), this.getSelf(), ModSounds.SPIN_ITEM_THROW_EVENT, SoundSource.PLAYERS, 0.9F, 1F);
 
@@ -2124,17 +2232,70 @@ public class SpinGeneralPowers extends GeneralPowers {
             if (!(this.self instanceof Player player && player.isCreative())) {
                 heldItem.shrink(1);
             }
-            this.setPowerNone();
+            cancelItemPrime(-10);
             return true;
         }
 
-        this.setPowerNone();
+        cancelItemPrime(-1);
         return false;
     }
 
     // checks to see if the player is holding a valid item to throw
     private boolean canItemThrow() {
         return SpinThrowRegistry.isValid(this.self.getMainHandItem());
+    }
+
+    public boolean isPrimingItem() {
+        return this.getActivePower() == ITEM_PRIME
+                && this.self instanceof Player
+                && SpinThrowRegistry.isValid(this.self.getMainHandItem());
+    }
+
+    public boolean isSpinThrowPrimed() {
+        return this.isBallSpinning() || this.isPrimingItem();
+    }
+
+    private void tryPrimeItemClient() {
+        if (!(this.self instanceof Player player)) {
+            return;
+        }
+        if (isControllingBoomerang()) {
+            return;
+        }
+        if (SpinThrowRegistry.isValid(player.getMainHandItem())) {
+            int slot = player.getInventory().selected;
+            this.primedSlot = slot;
+            ((StandUser) this.self).roundabout$tryIntPower(ITEM_PRIME, true, slot);
+            tryIntPowerPacket(ITEM_PRIME, slot);
+        }
+    }
+
+    private boolean executePrimeItem() {
+        if (!(this.self instanceof Player player) || this.primedSlot < 0 || this.primedSlot >= 9) {
+            this.setPowerNone();
+            return false;
+        }
+        ItemStack slotStack = player.getInventory().getItem(this.primedSlot);
+        if (!SpinThrowRegistry.isValid(slotStack)) {
+            this.setPowerNone();
+            return false;
+        }
+        this.setActivePower(ITEM_PRIME);
+        this.setAttackTimeDuring(0);
+        if (!this.self.level().isClientSide()) {
+            this.syncActivePower();
+        }
+        return true;
+    }
+
+    private void cancelItemPrime(int nextAtd) {
+        this.primedSlot = -1;
+        this.setActivePower(PowerIndex.NONE);
+        this.setAttackTimeDuring(nextAtd);
+        if (!this.self.level().isClientSide() && this.self instanceof ServerPlayer sp) {
+            S2CPacketUtil.sendGenericIntToClientPacket(sp, PacketDataIndex.S2C_INT_ATD, nextAtd);
+            this.syncActivePower();
+        }
     }
 
     // item throw end
@@ -2326,15 +2487,14 @@ public class SpinGeneralPowers extends GeneralPowers {
     @Override
     public ResourceLocation getIconYes(int slot){
         // used to highlight which throw is active
-        if(isBallSpinning()) {
-            if (slot == 1 && this.selectedThrowType == THROW_STRAIGHT && isBallSpinning()
-                || slot == 2 && this.selectedThrowType == THROW_BOOMERANG && isBallSpinning()
-                || slot == 3 && this.selectedThrowType == THROW_SPIRAL && isBallSpinning()) {
-                    if(isHoldingWreckingBallSpecifically()) {
-                        return StandIcons.SQUARE_ORANGE;
-                    } else {
-                        return StandIcons.SQUARE_GREEN;
-                    }
+        if (isSpinThrowPrimed()) {
+            if ((slot == 1 && this.selectedThrowType == THROW_STRAIGHT)
+                    || (slot == 2 && this.selectedThrowType == THROW_BOOMERANG)
+                    || (slot == 3 && this.selectedThrowType == THROW_SPIRAL)) {
+                if (isBallSpinning() && isHoldingWreckingBallSpecifically()) {
+                    return StandIcons.SQUARE_ORANGE;
+                }
+                return StandIcons.SQUARE_GREEN;
             }
         }
         return super.getIconYes(slot);
@@ -2342,7 +2502,7 @@ public class SpinGeneralPowers extends GeneralPowers {
 
     @Override
     public boolean isAttackIneptVisually(byte activeP, int slot) {
-        if (slot == 3 && !isBallSpinning() && getAvailableSpinDashCharges() <= 0) {
+        if (slot == 3 && !isSpinThrowPrimed() && getAvailableSpinDashCharges() <= 0) {
             return true;
         }
         return super.isAttackIneptVisually(activeP, slot);
@@ -2354,30 +2514,32 @@ public class SpinGeneralPowers extends GeneralPowers {
      */
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
-        if (isBallSpinning()) {
+        if (isSpinThrowPrimed()) {
             // Z: Straight throw
-            if(isHoldingWreckingBallSpecifically()) {
+            if(isHoldingWreckingBallSpecifically() && isBallSpinning()) {
                 setSkillIcon(context, x, y, 1, StandIcons.WB_SURFACE_THROW, PowerIndex.NO_CD);
             } else {
                 setSkillIcon(context, x, y, 1, StandIcons.SPIN_STRAIGHT_THROW, PowerIndex.NO_CD);
             }
             // X: Boomerang throw
-            if(isHoldingWreckingBallSpecifically()) {
+            if(isHoldingWreckingBallSpecifically() && isBallSpinning()) {
                 setSkillIcon(context, x, y, 2, StandIcons.WB_MOB_THROW, PowerIndex.NO_CD);
             } else {
                 setSkillIcon(context, x, y, 2, StandIcons.SPIN_BOOMERANG_THROW, PowerIndex.NO_CD);
             }
             // C: Spiral throw
-            if(isHoldingWreckingBallSpecifically()) {
+            if(isHoldingWreckingBallSpecifically() && isBallSpinning()) {
                 setSkillIcon(context, x, y, 3, StandIcons.WB_AIM_THROW, PowerIndex.NO_CD);
             } else {
                 setSkillIcon(context, x, y, 3, StandIcons.SPIN_SPIRAL_THROW, PowerIndex.NO_CD);
             }
             // V: Menu
-            if(isHoldingWreckingBallSpecifically()) {
-                setSkillIcon(context, x, y, 4, StandIcons.WB_THROW_MENU, PowerIndex.NO_CD);
-            } else {
-                setSkillIcon(context, x, y, 4, StandIcons.SPIN_THROW_MENU, PowerIndex.NO_CD);
+            if (isBallSpinning()) {
+                if(isHoldingWreckingBallSpecifically()) {
+                    setSkillIcon(context, x, y, 4, StandIcons.WB_THROW_MENU, PowerIndex.NO_CD);
+                } else {
+                    setSkillIcon(context, x, y, 4, StandIcons.SPIN_THROW_MENU, PowerIndex.NO_CD);
+                }
             }
             return;
         }
