@@ -10,6 +10,7 @@ import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.dynamic_dimensions.DimensionUtil;
 import net.hydra.jojomod.entity.*;
 import net.hydra.jojomod.entity.corpses.FallenMob;
+import net.hydra.jojomod.entity.mobs.Butterfly;
 import net.hydra.jojomod.entity.mobs.StrayCatEntity;
 import net.hydra.jojomod.entity.npcs.Aesthetician;
 import net.hydra.jojomod.entity.objects.FallingBannerEntity;
@@ -1544,6 +1545,11 @@ public class PowersD4C extends NewPunchingStand {
                 mb2.setDropChance(slot, 0.0F);
             }
 
+        }
+        if (original instanceof Butterfly ogfly
+                && copy instanceof Butterfly copyfly) {
+
+            copyfly.setVariantId(ogfly.getVariant());
         }
         // Cats
         if (original instanceof Cat originalCat

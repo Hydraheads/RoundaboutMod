@@ -240,6 +240,13 @@ public class Butterfly extends AmbientCreature {
     public DyeColor getBodyColor() {
         return DyeColor.byId(this.entityData.get(VARIANT_ID) & 255);
     }
+    public void setVariantId(int varient) {
+        this.entityData.set(VARIANT_ID, varient);
+    }
+    // Texture variants
+    public int getVariant() {
+        return this.entityData.get(VARIANT_ID);
+    }
 
     // Inner Wing Color
     public DyeColor getInnerWingColor() {
