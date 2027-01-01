@@ -1,6 +1,8 @@
 package net.hydra.jojomod.entity;
 
 import com.mojang.logging.LogUtils;
+import net.hydra.jojomod.client.ClientNetworking;
+import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.util.InflationUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.core.BlockPos;
@@ -8,22 +10,33 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.protocol.game.ClientboundSetEntityLinkPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.decoration.HangingEntity;
+import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.LeadItem;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -32,6 +45,7 @@ import org.slf4j.Logger;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public class BalloonedBlockEntity extends BlockWallEntity {
@@ -44,6 +58,16 @@ public class BalloonedBlockEntity extends BlockWallEntity {
     private UUID ownerUUID;
     @Nullable
     private Entity cachedOwner;
+
+    public static final String LEASH_TAG = "Leash";
+    @Nullable
+    public Entity leashHolder;
+    @Nullable
+    public UUID leashHolderUUID;
+
+    private int delayedLeashHolderId;
+    @Nullable
+    private CompoundTag leashInfoTag;
 
     protected static final EntityDataAccessor<BlockPos> DATA_START_POS;
     protected static final EntityDataAccessor<BlockState> DATA_LOOK_AND_BLOCK;
@@ -128,6 +152,7 @@ public class BalloonedBlockEntity extends BlockWallEntity {
             ItemEntity it = new ItemEntity(level(), this.position().x, this.position().y, this.position().z, this.getBlockState().getBlock().asItem().getDefaultInstance());
             level().addFreshEntity(it);
             discard();
+            this.dropLeash(true, true);
             //discardAndCreateBlock();
         }
         return true;
@@ -142,6 +167,7 @@ public class BalloonedBlockEntity extends BlockWallEntity {
                 getOnPos().above(),
                 Block.getId(getBlockState())
         );
+        this.dropLeash(true, true);
         discard();
     }
 
@@ -158,6 +184,8 @@ public class BalloonedBlockEntity extends BlockWallEntity {
 
 
     public void discardAndCreateBlock(){
+        this.dropLeash(true, true);
+
         if(level().isClientSide()){
             return;
         }
@@ -272,8 +300,111 @@ public class BalloonedBlockEntity extends BlockWallEntity {
                 } else {
                     pushTicks = 10;
                 }
+
+                if (!this.level().isClientSide) {
+                    this.tickLeash();
+                }
             }
       //  }
+    }
+
+    protected void tickLeash() {
+        if (this.leashInfoTag != null) {
+          //  this.restoreLeashFromSave();
+        }
+
+
+        if (this.leashHolder != null) {
+            if (!this.isAlive() || !this.leashHolder.isAlive()) {
+                this.dropLeash(true, true);
+            }
+
+        }
+    }
+
+    public boolean isLeashed() {
+        return this.leashHolder != null;
+    }
+
+    @Nullable
+    public Entity getLeashHolder() {
+        if (this.leashHolder != null && !leashHolder.isRemoved()) {
+            return leashHolder;
+        } else if (this.leashHolderUUID != null && this.level() instanceof ServerLevel){
+            this.leashHolder = ((ServerLevel)this.level()).getEntity(this.leashHolderUUID);
+            return leashHolder;
+        } else {
+            return null;
+        }
+    }
+
+    public void setLeashedTo(Entity p_21464_, boolean p_21465_) {
+        this.leashHolder = p_21464_;
+        this.leashHolderUUID = p_21464_.getUUID();
+        this.leashInfoTag = null;
+
+       // System.out.println(!this.level().isClientSide && p_21465_ && this.level() instanceof ServerLevel);
+
+        if (!this.level().isClientSide && p_21465_ && this.level() instanceof ServerLevel) {
+            ((ServerLevel)this.level()).getChunkSource().broadcast(this, new ClientboundSetEntityLinkPacket(this, this.leashHolder));
+        }
+
+        if (this.isPassenger()) {
+            this.stopRiding();
+        }
+
+    }
+
+    public void setDelayedLeashHolderId(int p_21507_) {
+        this.delayedLeashHolderId = p_21507_;
+        this.dropLeash(false, false);
+    }
+
+    public InteractionResult interact(Player $$0, InteractionHand $$1) {
+        if (!this.isAlive()) {
+            return InteractionResult.PASS;
+        } else if (this.getLeashHolder() == $$0) {
+            this.dropLeash(true, !$$0.getAbilities().instabuild);
+            return InteractionResult.SUCCESS;
+        }else {
+            InteractionResult interactionresult = this.checkAndHandleImportantInteractions($$0,$$1);
+            if (interactionresult.consumesAction()) {
+                this.gameEvent(GameEvent.ENTITY_INTERACT, $$0);
+                return interactionresult;
+            }
+        }
+        return InteractionResult.PASS;
+    }
+
+    private InteractionResult checkAndHandleImportantInteractions(Player p_21500_, InteractionHand p_21501_) {
+        ItemStack itemstack = p_21500_.getItemInHand(p_21501_);
+        if (itemstack.is(Items.LEAD) && this.canBeLeashed(p_21500_)) {
+            System.out.println(this.level());
+            this.setLeashedTo(p_21500_, true);
+            itemstack.shrink(1);
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
+        return InteractionResult.PASS;
+    }
+
+    public void dropLeash(boolean p_21456_, boolean p_21457_) {
+        if (this.leashHolder != null) {
+            this.leashHolder = null;
+            leashHolderUUID = null;
+            this.leashInfoTag = null;
+            if (!this.level().isClientSide && p_21457_) {
+                this.spawnAtLocation(Items.LEAD);
+            }
+
+            if (!this.level().isClientSide && p_21456_ && this.level() instanceof ServerLevel) {
+                ((ServerLevel)this.level()).getChunkSource().broadcast(this, new ClientboundSetEntityLinkPacket(this, (Entity)null));
+            }
+        }
+
+    }
+
+    protected Vec3 getLeashOffset() {
+        return new Vec3(0.0D, (double)this.getEyeHeight(), (double)(this.getBbWidth() * 0.4F));
     }
 
     public boolean isWhiteAlbumWall = false;

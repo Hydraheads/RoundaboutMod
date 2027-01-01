@@ -77,7 +77,7 @@ public class StandModel<T extends StandEntity> extends HierarchicalModel<T> {
         this.animate(entity.idleAnimationState2, StandAnimations.IDLE_2, animationProgress, 1f);
         this.animate(entity.idleAnimationState3, StandAnimations.FLOATY_IDLE, animationProgress, 1f);
         this.animate(entity.idleAnimationState4, StandAnimations.STAR_PLATINUM_IDLE, animationProgress, 1f);
-        this.animate(entity.idleAnimationStarPlat1, StandIdles.StarPlatinumIDLE, animationProgress, 1f);
+        this.animate(entity.idleAnimationStarPlat1, StandIdles.StarPlatinumIDLE, animationProgress, 0.2f);
         this.animate(entity.idleAnimationStarPlat2, StandIdles.StarPlatinumIDLE2, animationProgress, 1f);
         this.animate(entity.idleAnimationMagRed1, StandIdles.MagiciansRedIDLE, animationProgress, 1f);
         this.animate(entity.idleAnimationMagRed2, StandIdles.MagiciansRedIDLE2, animationProgress, 1f);
