@@ -31,7 +31,7 @@ public class DimensionUtil {
                 1.0,                                   // Coordinate scale
                 true,                                  // Beds work
                 false,                                 // Respawn anchors work
-                0,                                     // Min Y
+                -64,                                     // Min Y
                 384,                                   // Height
                 384,                                   // Logical height
                 BlockTags.INFINIBURN_OVERWORLD,         // Infiniburn
