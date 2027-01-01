@@ -6,6 +6,7 @@ import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.access.IGravityEntity;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.*;
+import net.hydra.jojomod.client.hud.StandHudRender;
 import net.hydra.jojomod.client.models.layers.animations.TuskAnimations;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.pathfinding.TuskHoleEntity;
@@ -1662,6 +1663,7 @@ public class PowersTusk extends NewDashPreset {
         MELEE = (byte) 1,
         RANGED = (byte) 2;
     public void clientChangeModes() {
+        if (isCharging()) return;
         if (!cantSomething()) {
             if (this.mode == MELEE) {
                 this.mode = RANGED;
@@ -1857,6 +1859,7 @@ public class PowersTusk extends NewDashPreset {
         this.attackTimeDuring = 0;
         this.setActivePower(PowersTusk.SLASH);
         this.setAttackTime(0);
+        setAnimation(PowersTusk.SLASH,true);
     }
 
     public void updateSlash() {
@@ -1864,10 +1867,9 @@ public class PowersTusk extends NewDashPreset {
             if (this.attackTimeDuring > this.attackTimeMax) {
                 this.attackTime = -1;
                 this.attackTimeMax = 0;
-                this.setPowerNone();
+                super.setPowerNone();
             } else {
-                if ((this.attackTimeDuring == 5 && this.activePowerPhase == 1)
-                        || this.attackTimeDuring == 8) {
+                if (this.attackTimeDuring == 5) {
                     beginSlashAttack();
                 }
             }
@@ -1876,16 +1878,18 @@ public class PowersTusk extends NewDashPreset {
 
     public void beginSlashAttack() {
         if (this.getSelf() instanceof Player){
-          //  this.setAnimation(PowersTusk.SLASH);
             this.getSelf().swing(InteractionHand.MAIN_HAND);
             if (isPacketPlayer()){
                 this.setAttackTimeDuring(-10);
-                C2SPacketUtil.standPunchPacket(getTargetEntityId2(3), this.activePowerPhase);
+                for (Entity entity : getTargetEntityList(this.getSelf(),3,40)) {
+                    C2SPacketUtil.standPunchPacket(entity.getId(), this.activePowerPhase);
+                }
             }
         } else {
             // Caps how far out the punch goes
-            Entity targetEntity = getTargetEntity(this.self,3,5.0F);
-            slashAttack(targetEntity);
+            for (Entity entity : getTargetEntityList(this.getSelf(),3,40)) {
+                slashAttack(entity);
+            }
         }
     }
 
@@ -1953,7 +1957,7 @@ public class PowersTusk extends NewDashPreset {
             Entity target = this.getTargetEntity(this.getSelf(),3,5);
             if (target != null && this.hasNail()) {
                 Vec3 kb = target.getDeltaMovement();
-                StandDamageEntityAttack(target,0.5F,0,this.getSelf());
+                StandDamageEntityAttack(target,0.55F,0,this.getSelf());
                 target.setDeltaMovement(kb);
             }
         }
@@ -2831,15 +2835,18 @@ public class PowersTusk extends NewDashPreset {
     public boolean shouldRenderPilotingHud() {return false;}
     @Override
     public boolean replaceHudActively() {
-        return ( (this.getUsedNails() > 0 && !(this.getSelf().getControlledVehicle() instanceof AbstractHorse) ) || isCharging() );
+        return ( (this.getUsedNails() > 0 && !(this.getSelf().getControlledVehicle() instanceof AbstractHorse) ) || isCharging() || isInHole() );
     }
 
     @Override
     public void getReplacementHUD(GuiGraphics context, Player playerEntity, int scaledWidth, int scaledHeight, int x, boolean removeNum) {
         StandUser SU = (StandUser) playerEntity;
         if (SU.roundabout$getStandPowers() instanceof PowersTusk PT) {
-
-            renderNailHud(context,PT,scaledWidth,scaledHeight,x);
+            /*if (isInHole() && !isCharging()) {
+                StandHudRender.renderNumberHUD(context,Minecraft.getInstance(),scaledWidth,scaledHeight,x,((TuskHoleEntity)this.getPilotingStand()).getLifeSpan(),150,StandIcons.JOJO_ICONS,0,100, 8372985);
+            } else {*/
+                renderNailHud(context, PT, scaledWidth, scaledHeight, x);
+            //}
         }
     }
 
@@ -2900,9 +2907,10 @@ public class PowersTusk extends NewDashPreset {
             case PowersTusk.CHARGE_NAILS -> this.getSelf().getMainArm() == HumanoidArm.RIGHT ? TuskAnimations.RaiseLeft : TuskAnimations.RaiseRight;
             case PowerIndex.SNEAK_MOVEMENT -> TuskAnimations.Launch;
             case PowersTusk.SPIN_LAUNCH,PowersTusk.BRIDGE -> TuskAnimations.SpinThrow;
-            case PowersTusk.DRILL -> TuskAnimations.Extend;
-            case PowersTusk.DRILL_FINISH -> TuskAnimations.ExtendPush;
+            case PowersTusk.DRILL -> TuskAnimations.Uppies;
+            case PowersTusk.DRILL_FINISH -> TuskAnimations.Uppies;
             case PowersTusk.BRUSHING,PowerIndex.MINING -> TuskAnimations.Extend;
+           case PowersTusk.SLASH -> activePowerPhase == 1 ? TuskAnimations.SLASH1 : TuskAnimations.SLASH2;
             default -> TuskAnimations.Shooting;
         };
     }

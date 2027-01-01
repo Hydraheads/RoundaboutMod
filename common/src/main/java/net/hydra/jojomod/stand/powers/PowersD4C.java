@@ -10,6 +10,7 @@ import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.dynamic_dimensions.DimensionUtil;
 import net.hydra.jojomod.entity.*;
 import net.hydra.jojomod.entity.corpses.FallenMob;
+import net.hydra.jojomod.entity.mobs.Butterfly;
 import net.hydra.jojomod.entity.mobs.StrayCatEntity;
 import net.hydra.jojomod.entity.npcs.Aesthetician;
 import net.hydra.jojomod.entity.objects.FallingBannerEntity;
@@ -1545,6 +1546,11 @@ public class PowersD4C extends NewPunchingStand {
             }
 
         }
+        if (original instanceof Butterfly ogfly
+                && copy instanceof Butterfly copyfly) {
+
+            copyfly.setVariantId(ogfly.getVariant());
+        }
         // Cats
         if (original instanceof Cat originalCat
                 && copy instanceof Cat copyCat) {
@@ -2129,6 +2135,9 @@ public class PowersD4C extends NewPunchingStand {
     public void taskMinion(D4CCloneEntity d4CCloneEntity){
         if ((MainUtil.getIsGamemodeApproriateForGrief(self))
         || (storedTask != FARMING && storedTask != MINING && storedTask != BUILDING)) {
+            self.setLastHurtMob(null);
+            self.setLastHurtByMob(null);
+            self.setLastHurtByPlayer(null);
             ((StandUser)d4CCloneEntity).roundabout$deeplyRemoveAttackTarget();
             d4CCloneEntity.resetBuildTask();
             d4CCloneEntity.altStartBlockPos = altStartBlockPos;
@@ -3152,6 +3161,9 @@ public class PowersD4C extends NewPunchingStand {
                  } else {
                      cloneInReach.storedTask = WANDER;
                  }
+                self.setLastHurtMob(null);
+                self.setLastHurtByMob(null);
+                self.setLastHurtByPlayer(null);
                 ((StandUser)cloneInReach).roundabout$deeplyRemoveAttackTarget();
             }
         }
@@ -3329,7 +3341,19 @@ public class PowersD4C extends NewPunchingStand {
                             ), self.getX(),
                             self.getY() + self.getEyeHeight(), self.getZ(),
                             20, 0.3, 0.3, 0.3, 0.3);
-                    self.getActiveEffects().clear();
+
+
+                    List<MobEffectInstance> selfEffects = self.getActiveEffects().stream()
+                            .filter(effect -> effect.getEffect() != ModEffects.IMPRINTING)
+                            .filter(effect -> effect.getEffect() != ModEffects.SWAPPED)
+                            .filter(effect -> effect.getEffect() != ModEffects.INFINITE_SPIN)
+                            .map(MobEffectInstance::new)
+                            .toList();
+
+                    for (MobEffectInstance effect : selfEffects) {
+                        self.removeEffect(effect.getEffect());
+                    }
+
                     if (self instanceof Player pl) {
                         pl.getFoodData().setFoodLevel(20);
                         pl.getFoodData().setSaturation(5.4F);

@@ -1,0 +1,31 @@
+{
+  "parent": "roundabout:roundabout/root",
+  "display": {
+    "icon": {
+      "item": "roundabout:aja"
+    },
+    "title": {
+      "translate": "advancements.roundabout.aja.title"
+    },
+    "description": {
+      "translate": "advancements.roundabout.aja.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "aja": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "roundabout:aja"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

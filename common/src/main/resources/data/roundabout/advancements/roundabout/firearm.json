@@ -1,0 +1,29 @@
+{
+  "parent": "roundabout:roundabout/root",
+  "display": {
+    "icon": {
+      "item": "roundabout:colt_revolver"
+    },
+    "title": {
+      "translate": "advancements.roundabout.firearm.title"
+    },
+    "description": {
+      "translate": "advancements.roundabout.firearm.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "firearm": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "tag": "roundabout:firearms"
+          }
+        ]
+      }
+    }
+  }
+}
