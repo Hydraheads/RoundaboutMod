@@ -1,14 +1,16 @@
-package net.hydra.jojomod.mixin.fabric.cmoon;
+package net.hydra.jojomod.mixin.cmoon;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.hydra.jojomod.client.cmoon.ClientEvents;
 import net.hydra.jojomod.client.models.cmoon.layers.InversionEchoLayer;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.*;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.world.entity.LivingEntity;
-import org.spongepowered.asm.mixin.*;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -19,9 +21,9 @@ public abstract class LivingRendererMixin<T extends LivingEntity, M extends Enti
     protected abstract boolean addLayer(RenderLayer<T, M> layer);
 
     @Inject(method = "<init>", at = @At("RETURN"))
-    @SuppressWarnings({"rawtypes", "unchecked"})
+    @SuppressWarnings("unchecked")
     private void cmoon$echo(EntityRendererProvider.Context context, M model, float shadow, CallbackInfo ci) {
-        addLayer(new InversionEchoLayer((LivingEntityRenderer) (Object) this));
+        addLayer(new InversionEchoLayer<>((LivingEntityRenderer<T, M>) (Object) this));
     }
 
     @Inject(method =
@@ -30,6 +32,6 @@ public abstract class LivingRendererMixin<T extends LivingEntity, M extends Enti
             shift = At.Shift.AFTER))
     private void cmoon$distortion(T entity, float yaw, float partial, PoseStack pose, MultiBufferSource buffers,
             int light, CallbackInfo ci) {
-                ClientEvents.beforeLiving(entity, pose, partial);
-            }
+        ClientEvents.beforeLiving(entity, pose, partial);
+    }
 }

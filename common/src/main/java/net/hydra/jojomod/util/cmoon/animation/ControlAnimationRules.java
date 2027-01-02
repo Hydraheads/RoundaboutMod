@@ -13,10 +13,14 @@ public final class ControlAnimationRules {
         return animation == 0 && walking <= .01f ? 0 : -1;
     }
 
-    public static float comboSeconds(int phase, float ticks, int meltLevel) {
+    public static float comboSeconds(int phase, float ticks, int meltLevel, boolean ultimate) {
         if (phase < 1 || phase > 3) return 0;
-        float contact = phase == 3 ? .45833f : .375f;
-        float length = phase == 3 ? .54167f : .45833f;
+        float contact = .375f;
+        float length = .45833f;
+        if (phase == 3) {
+            contact = ultimate ? .45833f : .38037f;
+            length = ultimate ? .54167f : .45653f;
+        }
         float impactTick = (phase == 1 ? 5 : 6) + Math.max(0, meltLevel);
         return Math.min(length, Math.max(0, ticks) * contact / impactTick);
     }

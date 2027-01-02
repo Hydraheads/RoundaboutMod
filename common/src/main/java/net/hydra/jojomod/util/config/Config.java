@@ -1634,6 +1634,8 @@ public class Config implements Cloneable {
         public Boolean cMoonGravityFieldAffectsFallingBlocks;
         @IntOption(group = "inherit", value = 3, min = 1, max = 20)
         public Integer cMoonGravityFieldCooldownMultiplier;
+        @IntOption(group = "inherit", value = 600, min = 0, max = 240000)
+        public Integer cMoonGravityFieldMinCooldownTicks;
         @IntOption(group = "inherit", value = 300, min = 1, max = 24000)
         public Integer cMoonGravityFieldBurstCooldownTicks;
         @IntOption(group = "inherit", value = 300, min = 1, max = 2400)
@@ -1672,7 +1674,7 @@ public class Config implements Cloneable {
         public Integer cMoonCooldownsDodgeTicks;
         @IntOption(group = "inherit", value = 200, min = 0, max = 72000)
         public Integer cMoonCooldownsLeapTicks;
-        @IntOption(group = "inherit", value = 60, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 80, min = 0, max = 72000)
         public Integer cMoonCooldownsGravityFlipTicks;
         @IntOption(group = "inherit", value = 120, min = 0, max = 72000)
         public Integer cMoonCooldownsDashTicks;

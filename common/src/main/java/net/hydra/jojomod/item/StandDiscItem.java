@@ -92,9 +92,6 @@ public class StandDiscItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level $$0, Player $$1, InteractionHand $$2) {
-        if (this == ModItems.MAX_STAND_DISC_C_MOON && !$$1.isCreative()) {
-            return InteractionResultHolder.fail($$1.getItemInHand($$2));
-        }
         ItemStack $$3;
         if ($$2.equals(InteractionHand.MAIN_HAND)){
             $$3 = $$1.getItemBySlot(EquipmentSlot.MAINHAND);

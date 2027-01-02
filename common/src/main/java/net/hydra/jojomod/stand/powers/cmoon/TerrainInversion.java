@@ -24,14 +24,19 @@ import java.util.function.Consumer;
 public final class TerrainInversion {
     private final List<PendingLift> pending = new ArrayList<>();
 
-    @Nullable
-    public Lift prepare(LivingEntity user, LivingEntity source, boolean piloting, boolean large) {
-        if (!(user.level() instanceof ServerLevel level)) return null;
-        BlockHitResult hit = SurfaceRaycast.trace(source, piloting ? Balance.PILOT_REACH : 6);
-        if (hit.getType() != HitResult.Type.BLOCK) return null;
+    public static boolean hasTarget(LivingEntity source, boolean piloting, boolean large) {
+        return !targets(source, trace(source, piloting), piloting, large).isEmpty();
+    }
+
+    private static BlockHitResult trace(LivingEntity source, boolean piloting) {
+        return SurfaceRaycast.trace(source, piloting ? Balance.PILOT_REACH : 6);
+    }
+
+    private static List<BlockPos> targets(LivingEntity source, BlockHitResult hit, boolean piloting, boolean large) {
+        if (hit.getType() != HitResult.Type.BLOCK) return List.of();
         BlockPos hitPos = hit.getBlockPos();
         Direction face = hit.getDirection();
-        List<BlockPos> positions = new ArrayList<>();
+        List<BlockPos> positions = new ArrayList<>(4);
         positions.add(hitPos);
         if (large) {
             Direction right = face.getAxis().isHorizontal() ? Direction.UP : Direction.fromYRot(source.getYRot()).getClockWise();
@@ -40,16 +45,26 @@ public final class TerrainInversion {
             positions.add(hitPos.relative(other));
             positions.add(hitPos.relative(right).relative(other));
         }
+        if (piloting) {
+            positions.removeIf(pos -> Vec3.atCenterOf(pos).distanceTo(source.position()) > 3.25);
+        }
+        return positions;
+    }
+
+    @Nullable
+    public Lift prepare(LivingEntity user, LivingEntity source, boolean piloting, boolean large) {
+        if (!(user.level() instanceof ServerLevel level)) return null;
+        BlockHitResult hit = trace(source, piloting);
         List<BlockPos> valid = new ArrayList<>();
         Set<BlockPos> structures = new HashSet<>();
-        for (BlockPos pos : positions) {
-            if (piloting && Vec3.atCenterOf(pos).distanceTo(source.position()) > 3.25) continue;
-            if (InvertedBlock.canSurfaceInvert(user, pos) && structures.add(InvertedBlock.distortionOrigin(level, pos))) {
-                valid.add(pos);
-            }
+        for (BlockPos pos : targets(source, hit, piloting, large)) {
+            if (InvertedBlock.surfaceAction(user, pos) == InvertedBlock.SurfaceAction.SKIP) continue;
+            if (structures.add(InvertedBlock.distortionOrigin(level, pos))) valid.add(pos);
         }
         if (valid.isEmpty()) return null;
 
+        BlockPos hitPos = hit.getBlockPos();
+        Direction face = hit.getDirection();
         int ticks = large ? 20 : 10;
         List<UUID> markers = new ArrayList<>();
         for (BlockPos pos : valid) {

@@ -4,12 +4,8 @@ public final class ControlLocomotion {
     private boolean initialized;
     private float previous, seconds, firstPersonSeconds, moving, running;
 
-    public void update(float time, float amount, boolean sprinting) {
-        update(time, amount, sprinting, 1);
-    }
-
-    public void update(float time, float amount, boolean sprinting, float phaseRate) {
-        if (!Float.isFinite(time) || !Float.isFinite(amount) || !Float.isFinite(phaseRate)) return;
+    public void update(float time, float amount, boolean sprinting, boolean sprintUsesWalk) {
+        if (!Float.isFinite(time) || !Float.isFinite(amount)) return;
         float target = Math.max(0, Math.min(1, amount / .2f));
         if (!initialized || time < previous || time - previous > 1) {
             previous = time;
@@ -21,8 +17,8 @@ public final class ControlLocomotion {
         float blend = (float) -Math.expm1(-dt / .12f);
         moving += (target - moving) * blend;
         running += ((sprinting ? 1 : 0) - running) * blend;
-        float step = dt * Math.max(.25f, Math.min(1.5f, amount)) * Math.max(0, Math.min(2, phaseRate));
-        seconds += step;
+        float step = dt * Math.max(.25f, Math.min(1.5f, amount));
+        seconds += sprintUsesWalk ? step * (1 + .55f * running) : step;
         // Change the pace without jumping to a different frame
         firstPersonSeconds += step * (sprinting ? 2 : 1);
     }
@@ -31,7 +27,7 @@ public final class ControlLocomotion {
         float dt = initialized && time >= previous && time - previous <= 1 ? time - previous : 0;
         float phase = seconds;
         float firstPersonPhase = firstPersonSeconds;
-        update(time, amount, false);
+        update(time, amount, false, false);
         if (Float.isFinite(time) && Float.isFinite(amount)) {
             float guardStep = dt * .85f * moving;
             firstPersonSeconds = firstPersonPhase + guardStep;

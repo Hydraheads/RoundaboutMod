@@ -688,11 +688,13 @@ public class AbilityScapeBasis {
     /**The Sound Event to cancel when your barrage is canceled*/
 
 
+    protected final boolean isStandVoiceMuted() {
+        return getSelf() instanceof Player player
+                && ((IPlayerEntity) player).roundabout$getMaskInventory().getItem(1).is(ModItems.BLANK_MASK);
+    }
+
     public final void playSoundsIfNearby(byte soundNo, double range, boolean onSelf, boolean isVoice) {
-        if (isVoice && this.getSelf() instanceof Player PE &&
-                ((IPlayerEntity) PE).roundabout$getMaskInventory().getItem(1).is(ModItems.BLANK_MASK)) {
-            return;
-        }
+        if (isVoice && isStandVoiceMuted()) return;
         if (!this.self.level().isClientSide) {
             ServerLevel serverWorld = ((ServerLevel) this.self.level());
             LivingEntity soundEmitter = getSoundEmitter(soundNo, onSelf);
@@ -791,10 +793,7 @@ public class AbilityScapeBasis {
     }
 
     public final void playStandUserOnlySoundsIfNearby(byte soundNo, double range, boolean onSelf, boolean isVoice) {
-        if (isVoice && this.getSelf() instanceof Player PE &&
-                ((IPlayerEntity)PE).roundabout$getMaskInventory().getItem(1).is(ModItems.BLANK_MASK)){
-            return;
-        }
+        if (isVoice && isStandVoiceMuted()) return;
         if (!this.self.level().isClientSide) {
             ServerLevel serverWorld = ((ServerLevel) this.self.level());
             Vec3 userLocation = new Vec3(this.self.getX(),  this.self.getY(), this.self.getZ());

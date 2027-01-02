@@ -147,7 +147,6 @@ public abstract class HeavenCutscenePlayerMixin implements HeavenCutsceneState {
             player.getEntityData().set(ROUNDABOUT$EVOLVING, false);
         }
         roundabout$tickFusion(player);
-        HeavenPlan.showNewMoonHint(player);
     }
 
     @Unique

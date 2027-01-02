@@ -1225,6 +1225,15 @@ public class AdvancedConfig implements Cloneable {
                     "mod_id:add_other_entry_here"
             )
     );
+    // Block IDs or #block tags excluded from Surface Inversion and Gravity Snare
+    public Set<String> cMoonLiftBlacklist = new HashSet<>(Arrays.asList(
+            "minecraft:bedrock", "minecraft:reinforced_deepslate", "minecraft:budding_amethyst",
+            "minecraft:barrier", "minecraft:light", "minecraft:end_portal_frame", "minecraft:end_portal",
+            "minecraft:end_gateway", "minecraft:nether_portal", "minecraft:moving_piston",
+            "minecraft:command_block", "minecraft:chain_command_block", "minecraft:repeating_command_block",
+            "minecraft:structure_block", "minecraft:jigsaw"
+    ));
+
     public Set<String> hypnotismMobBlackList = new HashSet<>(
             Arrays.asList(
                     "minecraft:ender_dragon",

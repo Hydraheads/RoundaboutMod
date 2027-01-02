@@ -1,8 +1,6 @@
 package net.hydra.jojomod.util.cmoon;
 
 import net.hydra.jojomod.platform.Services;
-
-
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EquipmentSlot;

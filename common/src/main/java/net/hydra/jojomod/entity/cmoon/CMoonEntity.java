@@ -39,6 +39,9 @@ public class CMoonEntity extends WhitesnakeEntity {
     public static final byte FALSE_IDOL_SKIN = 10;
     public static final byte HEAVENS_DREAM_SKIN = 11;
     public static final byte HALF_WAY_TO_HEAVEN_SKIN = 12;
+    public static final byte DEIMOS_SKIN = 13;
+    public static final byte AZURE_SKIN = 14;
+    public static final byte MINT_SKIN = 15;
 
     public static boolean isUltimateSkin(byte skin) {
         return skin == ULTIMATE_REQUIEM_SKIN || skin == JADE_ERA_SKIN || skin == FALSE_IDOL_SKIN;

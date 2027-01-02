@@ -1,4 +1,4 @@
-package net.hydra.jojomod.mixin.fabric.cmoon;
+package net.hydra.jojomod.mixin.cmoon;
 
 import net.hydra.jojomod.client.cmoon.Skill3KeyEvents;
 import net.minecraft.client.Minecraft;
@@ -7,7 +7,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// Fabric mouse button hook for the skill 3 binds
 @Mixin(MouseHandler.class)
 public abstract class MouseMixin {
     @Inject(method = "onPress", at = @At("TAIL"))

@@ -59,23 +59,18 @@ public final class PilotGravity {
         if (stand.level().isClientSide || !stand.isControlModeActive()) return false;
         Vec3 look = stand.getLookAngle();
         Direction direction = Direction.getNearest(look.x, look.y, look.z);
-        Direction old = GravityAPI.getGravityDirection(stand);
-        Vec3 position = stand.position();
         Vec3 center = stand.getBoundingBox().getCenter();
         Vec3 feet = center.add(Vec3.atLowerCornerOf(direction.getNormal()).scale(stand.getBbHeight() / 2));
+        Vec3 position = GravityPlacement.findPilotPosition(stand, feet, direction);
+        if (position == null) return false;
+
         WorldHooks.flip(stand, direction, 32);
         ((IGravityEntity) stand).roundabout$applyGravityChange();
-        if (!GravityPlacement.settle(stand, feet, direction)) {
-            WorldHooks.flip(stand, old, 40);
-            ((IGravityEntity) stand).roundabout$applyGravityChange();
-            stand.setPos(position);
-            Network.pilotGravity(stand);
-            return false;
-        }
+        stand.setPos(position);
         successfulHits = 0;
         transitionUntil = stand.level().getGameTime() + 10;
         active = direction != Direction.DOWN;
-        wall = false;
+        wall = direction.getAxis().isHorizontal();
         approachTicks = 20;
         contactTicks = 8;
         jumpTicks = 0;
@@ -83,6 +78,7 @@ public final class PilotGravity {
         stand.pilotSlowTicks(50);
         WorldHooks.protectFall(stand, 50, false);
         GravityAPI.setWorldVelocity(stand, Vec3.atLowerCornerOf(direction.getNormal()).scale(.16));
+        stand.setOnGround(wall);
         stand.hurtMarked = true;
         Network.pilotGravity(stand);
         return true;
@@ -95,6 +91,7 @@ public final class PilotGravity {
     public void tick(CMoonEntity stand) {
         Direction direction = GravityAPI.getGravityDirection(stand);
         limitMotion(stand);
+        updateGroundContact(stand);
         if (stand.level().isClientSide) return;
         if (stand.pilotSlowTicks() > 0) {
             if (direction == Direction.DOWN && stand.onGround() && touches(stand, direction)) stand.pilotSlowTicks(0);
@@ -111,7 +108,7 @@ public final class PilotGravity {
             active = wall = false;
             return;
         }
-        boolean contact = touches(stand, direction);
+        boolean contact = direction.getAxis().isHorizontal() ? touchesWall(stand, direction) : touches(stand, direction);
         if (contact) {
             wall = true;
             approachTicks = 0;
@@ -168,20 +165,28 @@ public final class PilotGravity {
         return !stand.level().noCollision(stand, GravityAPI.surfaceContactBox(stand, direction));
     }
 
+    private static boolean touchesWall(CMoonEntity stand, Direction direction) {
+        return stand.level().getBlockCollisions(stand, GravityAPI.surfaceContactBox(stand, direction))
+                .iterator().hasNext();
+    }
+
+    public static void updateGroundContact(CMoonEntity stand) {
+        Direction direction = GravityAPI.getGravityDirection(stand);
+        if (stand.isControlModeActive() && direction.getAxis().isHorizontal()) {
+            stand.setOnGround(stand.getDeltaMovement().y <= 0 && touchesWall(stand, direction));
+        }
+    }
+
     public void reset(CMoonEntity stand) {
         if (active) {
-            Vec3 position = stand.position();
-            Direction previous = GravityAPI.getGravityDirection(stand);
             Vec3 center = stand.getBoundingBox().getCenter();
+            Vec3 position = GravityPlacement.findPilotPosition(stand,
+                    center.add(0, -stand.getBbHeight() / 2, 0), Direction.DOWN);
+            if (position == null) return;
             WorldHooks.flip(stand, Direction.DOWN, 1);
             ((IGravityEntity) stand).roundabout$applyGravityChange();
-            if (!GravityPlacement.settle(stand, center.add(0, -stand.getBbHeight() / 2, 0), Direction.DOWN)) {
-                WorldHooks.flip(stand, previous, 40);
-                ((IGravityEntity) stand).roundabout$applyGravityChange();
-                stand.setPos(position);
-                Network.pilotGravity(stand);
-                return;
-            }
+            stand.setPos(position);
+            stand.setOnGround(false);
             stand.pilotSlowTicks(35);
             WorldHooks.protectFall(stand, 35, false);
             Network.pilotGravity(stand);

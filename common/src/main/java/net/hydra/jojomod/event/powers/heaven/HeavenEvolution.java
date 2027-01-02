@@ -6,6 +6,7 @@ import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.StandDiscItem;
 import net.hydra.jojomod.networking.cmoon.Network;
 import net.hydra.jojomod.sound.ModSounds;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
@@ -54,6 +55,9 @@ public final class HeavenEvolution {
         user.roundabout$summonStand(player.level(), true, false);
         if (!(user.roundabout$getStand() instanceof CMoonEntity summoned)) {
             return false;
+        }
+        if (HeavenPlan.secondPartEnabled()) {
+            player.displayClientMessage(Component.translatable(HeavenPlan.MOON_HINT), true);
         }
         moon = summoned;
         phase = Phase.SUMMONING;

@@ -20,24 +20,32 @@ import net.minecraft.resources.ResourceLocation;
 import org.joml.Quaternionf;
 
 public class CMoonRenderer extends StandRenderer<CMoonEntity> {
-    private static final ResourceLocation ORIGINAL = Roundabout.location("textures/entity/c_moon.png");
-    private static final ResourceLocation BLUE_MOON = Roundabout.location("textures/entity/c_moon_blue_moon.png");
-    private static final ResourceLocation SEA_MOON = Roundabout.location("textures/entity/c_moon_sea_moon.png");
-    private static final ResourceLocation NEGATIVE_MOON = Roundabout.location("textures/entity/c_moon_negative_moon.png");
-    private static final ResourceLocation GENTLEMAN = Roundabout.location("textures/entity/c_moon_gentleman.png");
-    private static final ResourceLocation GREY = Roundabout.location("textures/entity/c_moon_grey.png");
-    private static final ResourceLocation SUMMER_MOON = Roundabout.location("textures/entity/c_moon_summer_moon.png");
-    private static final ResourceLocation HEAVENS_DREAM = Roundabout.location("textures/entity/c_moon_heavens_dream.png");
-    private static final ResourceLocation HALF_WAY_TO_HEAVEN = Roundabout.location("textures/entity/c_moon_half_way_to_heaven.png");
+    private static final ResourceLocation ORIGINAL = texture("anime");
+    private static final ResourceLocation BLUE_MOON = texture("blue_moon");
+    private static final ResourceLocation SEA_MOON = texture("sea_moon");
+    private static final ResourceLocation NEGATIVE_MOON = texture("negative_moon");
+    private static final ResourceLocation GENTLEMAN = texture("gentleman");
+    private static final ResourceLocation GREY = texture("grey");
+    private static final ResourceLocation SUMMER_MOON = texture("summer_moon");
+    private static final ResourceLocation AZURE = texture("azure");
+    private static final ResourceLocation MINT = texture("mint");
+    private static final ResourceLocation DEIMOS = texture("deimos");
+    private static final ResourceLocation HEAVENS_DREAM = texture("heavens_dream");
+    private static final ResourceLocation HALF_WAY_TO_HEAVEN = texture("half_way_to_heaven");
 
-    private static final ResourceLocation ULTIMATE_REQUIEM = Roundabout.location("textures/entity/c_moon_ultimate_requiem.png");
-    private static final ResourceLocation JADE_ERA = Roundabout.location("textures/entity/c_moon_jade_era.png");
-    private static final ResourceLocation FALSE_IDOL = Roundabout.location("textures/entity/c_moon_false_idol.png");
-    private final CMoonModel baseModel, ultimateModel;
+    private static final ResourceLocation ULTIMATE_REQUIEM = texture("ultimate_requiem");
+    private static final ResourceLocation JADE_ERA = texture("jade_era");
+    private static final ResourceLocation FALSE_IDOL = texture("false_idol");
+    private final CMoonModel baseModel, ultimateModel, deimosModel;
+
+    private static ResourceLocation texture(String name) {
+        return Roundabout.location("textures/stand/cmoon/" + name + ".png");
+    }
 
     public CMoonRenderer(EntityRendererProvider.Context c) {
         super(c, new CMoonModel(c.bakeLayer(CMoonModel.LAYER)), 0);
         baseModel = (CMoonModel) getModel();
+        deimosModel = new CMoonModel(c.bakeLayer(CMoonModel.DEIMOS_LAYER), false, true);
         ultimateModel = new CMoonModel(c.bakeLayer(CMoonModel.ULTIMATE_LAYER), true);
         addLayer(new CMoonAfterimagesLayer(this));
         addLayer(new HeavenAscentRaysLayer(this));
@@ -45,7 +53,8 @@ public class CMoonRenderer extends StandRenderer<CMoonEntity> {
 
     @Override
     public void render(CMoonEntity e, float yaw, float partial, PoseStack poses, MultiBufferSource buffers, int light) {
-        this.model = CMoonEntity.isUltimateSkin(e.getSkin()) ? ultimateModel : baseModel;
+        this.model = CMoonEntity.isUltimateSkin(e.getSkin()) ? ultimateModel
+                : e.getSkin() == CMoonEntity.DEIMOS_SKIN ? deimosModel : baseModel;
         poses.pushPose();
         if (!e.getDisplay() && (e.getAnimation() == CMoonEntity.FLOAT || e.getAnimation() == CMoonEntity.FLOAT_HIT)) {
             var renderedGravity = ((IEntityAndData) e).roundabout$getExclusiveLayers()
@@ -88,6 +97,9 @@ public class CMoonRenderer extends StandRenderer<CMoonEntity> {
             case CMoonEntity.GENTLEMAN_SKIN -> GENTLEMAN;
             case CMoonEntity.GREY_SKIN -> GREY;
             case CMoonEntity.SUMMER_MOON_SKIN -> SUMMER_MOON;
+            case CMoonEntity.AZURE_SKIN -> AZURE;
+            case CMoonEntity.MINT_SKIN -> MINT;
+            case CMoonEntity.DEIMOS_SKIN -> DEIMOS;
             case CMoonEntity.HEAVENS_DREAM_SKIN -> HEAVENS_DREAM;
             case CMoonEntity.HALF_WAY_TO_HEAVEN_SKIN -> HALF_WAY_TO_HEAVEN;
             case CMoonEntity.ULTIMATE_REQUIEM_SKIN -> ULTIMATE_REQUIEM;

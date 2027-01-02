@@ -4,6 +4,7 @@ import net.hydra.jojomod.event.powers.heaven.HeavenPassword;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.networking.HeavenPasswordMessages;
 import net.hydra.jojomod.platform.Services;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -146,6 +147,7 @@ public class CursedSaplingBlock extends BushBlock implements EntityBlock {
             return HarvestResult.INVENTORY_FULL;
         }
         if (!level.mayInteract(player, pos) || !level.getWorldBorder().isWithinBounds(pos)
+                || !ClaimsCheck.canBreakBlock(level, player, pos)
                 || !Services.PLATFORM.allowBlockBreak(level, pos, sapling.getBlockState(), player)
                 || level.getBlockEntity(pos) != sapling) {
             return HarvestResult.UNAVAILABLE;

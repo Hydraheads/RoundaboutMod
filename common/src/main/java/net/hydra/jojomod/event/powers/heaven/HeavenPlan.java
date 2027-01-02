@@ -1,6 +1,7 @@
 package net.hydra.jojomod.event.powers.heaven;
 
 import net.hydra.jojomod.access.IPlayerEntity;
+import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.entity.stand.WhitesnakeEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.index.OffsetIndex;
@@ -33,6 +34,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.Vec3;
 
@@ -46,9 +49,6 @@ public final class HeavenPlan {
     public static final String MOON_HINT = "heaven_plan.roundabout.moon_hint";
     private static final String DATA = "HeavenPlan";
     private static final String FUSED = "Fused";
-    private static final String BONE_HINT_SHOWN = "BoneHintShown";
-    private static final String COMPASS_HINT_SHOWN = "CompassHintShown";
-    private static final String MOON_HINT_SHOWN = "MoonHintShown";
     private static final String ASCENT_DECLINED = "AscentDeclined";
     private static final String COMPASS_ORIGIN = "Origin";
     private static final String COMPASS_DIMENSION = "Dimension";
@@ -74,9 +74,11 @@ public final class HeavenPlan {
         return settings == null || !Boolean.TRUE.equals(settings.disableSecondPart);
     }
 
-    public static boolean cursedBoneCraftEnabled() {
-        var settings = ConfigManager.getConfig().heavenPlanSettings;
-        return settings == null || !Boolean.FALSE.equals(settings.disableCursedBoneCraft);
+    public static boolean blocksCursedBoneCraft(CraftingRecipe recipe, Level level) {
+        var config = level.isClientSide ? ClientNetworking.getAppropriateConfig() : ConfigManager.getConfig();
+        var settings = config.heavenPlanSettings;
+        return (settings == null || !Boolean.FALSE.equals(settings.disableCursedBoneCraft))
+                && recipe.getResultItem(level.registryAccess()).is(ModItems.CURSED_BONE);
     }
 
     public static boolean oreDistortionEnabled() {
@@ -213,71 +215,56 @@ public final class HeavenPlan {
         }
         IPlayerEntity progress = (IPlayerEntity) player;
         int level = progress.roundabout$getStandLevel();
-        if (!firstPartEnabled()) {
-            if (level == MAX_LEVEL) updateCompassProgress(player, user, disc);
-        } else if (!fused(disc)) {
-            if (level >= FUSION_LEVEL) updateBoneProgress(player, user, disc, progress, level);
-        } else if (level == MAX_LEVEL) {
-            updateCompassProgress(player, user, disc);
-        }
-    }
-
-    private static void updateBoneProgress(ServerPlayer player, StandUser user, ItemStack disc,
-            IPlayerEntity progress, int level) {
-        boolean correctLevel = level > FUSION_LEVEL;
-        if (correctLevel) {
+        if (fused(disc)) {
+            if (level == MAX_LEVEL) updateCompassProgress(player, disc);
+        } else if (level > FUSION_LEVEL) {
             progress.roundabout$setStandLevel((byte) FUSION_LEVEL);
             progress.roundabout$setStandExp(0);
-        }
-        CompoundTag data = disc.getTagElement(DATA);
-        boolean showHint = !hasFlag(data, BONE_HINT_SHOWN);
-        if (correctLevel || showHint) {
-            ItemStack updated = disc.copy();
-            updated.getOrCreateTagElement(DATA).putBoolean(BONE_HINT_SHOWN, true);
-            saveStandDisc(player, updated);
-        }
-        if (showHint) {
-            player.displayClientMessage(Component.translatable(BONE_HINT), true);
+            saveStandDisc(player, disc.copy());
         }
     }
 
-    private static void updateCompassProgress(ServerPlayer player, StandUser user, ItemStack disc) {
+    public static void onLevelUp(ServerPlayer player) {
+        if (!firstPartEnabled()) return;
+        ItemStack disc = ((StandUser) player).roundabout$getStandDisc();
+        if (!isWhitesnake(disc)) return;
+
+        int level = ((IPlayerEntity) player).roundabout$getStandLevel();
+        if (level == FUSION_LEVEL && !fused(disc)) {
+            player.displayClientMessage(Component.translatable(BONE_HINT), true);
+        } else if (level == MAX_LEVEL && fused(disc)) {
+            player.displayClientMessage(Component.translatable(COMPASS_HINT), true);
+        }
+    }
+
+    private static void updateCompassProgress(ServerPlayer player, ItemStack disc) {
         ServerLevel level = player.serverLevel();
         CompoundTag current = disc.getTagElement(DATA);
-        boolean showHint = !hasFlag(current, COMPASS_HINT_SHOWN);
         boolean first = current == null || !current.contains(COMPASS_ORIGIN);
         String dimension = level.dimension().location().toString();
         long day = Math.floorDiv(level.getServer().overworld().getDayTime(), 24000L);
         long moon = Math.floorDiv(day - NEW_MOON_PHASE, 8);
         boolean updateTarget = first || dimension.equals(current.getString(COMPASS_DIMENSION))
                 && compassTargetNeedsRefresh(player, current, moon);
-        if (!showHint && !updateTarget) {
+        if (!updateTarget) {
             return;
         }
 
         ItemStack updated = disc.copy();
         CompoundTag data = updated.getOrCreateTagElement(DATA);
-        if (showHint) {
-            data.putBoolean(COMPASS_HINT_SHOWN, true);
+        BlockPos origin = first ? player.blockPosition() : NbtUtils.readBlockPos(data.getCompound(COMPASS_ORIGIN));
+        if (first) {
+            data.put(COMPASS_ORIGIN, NbtUtils.writeBlockPos(origin));
+            data.putString(COMPASS_DIMENSION, dimension);
         }
-        if (updateTarget) {
-            BlockPos origin = first ? player.blockPosition() : NbtUtils.readBlockPos(data.getCompound(COMPASS_ORIGIN));
-            if (first) {
-                data.put(COMPASS_ORIGIN, NbtUtils.writeBlockPos(origin));
-                data.putString(COMPASS_DIMENSION, dimension);
-            }
-            BlockPos destination = pickTarget(level, origin);
-            if (destination == null) {
-                data.remove(COMPASS_TARGET);
-            } else {
-                data.put(COMPASS_TARGET, NbtUtils.writeBlockPos(destination));
-            }
-            data.putLong(COMPASS_MOON, moon);
+        BlockPos destination = pickTarget(level, origin);
+        if (destination == null) {
+            data.remove(COMPASS_TARGET);
+        } else {
+            data.put(COMPASS_TARGET, NbtUtils.writeBlockPos(destination));
         }
+        data.putLong(COMPASS_MOON, moon);
         saveStandDisc(player, updated);
-        if (showHint && firstPartEnabled()) {
-            player.displayClientMessage(Component.translatable(COMPASS_HINT), true);
-        }
     }
 
     private static boolean compassTargetNeedsRefresh(ServerPlayer player, CompoundTag data, long moon) {
@@ -298,25 +285,6 @@ public final class HeavenPlan {
         return distanceSquared < (long) minimum * minimum
                 || distanceSquared > (long) maximum * maximum
                 || !player.level().getWorldBorder().isWithinBounds(target);
-    }
-
-    public static void showNewMoonHint(ServerPlayer player) {
-        if (!secondPartEnabled()) return;
-        StandUser user = (StandUser) player;
-        ItemStack disc = user.roundabout$getStandDisc();
-        if (!(disc.is(ModItems.STAND_DISC_C_MOON) || disc.is(ModItems.MAX_STAND_DISC_C_MOON))
-                || !player.isAlive() || locksInput(player)) {
-            return;
-        }
-        CompoundTag data = disc.getTagElement(DATA);
-        if (hasFlag(data, MOON_HINT_SHOWN)) {
-            return;
-        }
-
-        ItemStack updated = disc.copy();
-        updated.getOrCreateTagElement(DATA).putBoolean(MOON_HINT_SHOWN, true);
-        saveStandDisc(player, updated);
-        player.displayClientMessage(Component.translatable(MOON_HINT), true);
     }
 
     public static boolean hasDeclinedAscent(Player player) {

@@ -6,6 +6,9 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(Particle.class)
 public interface AccessParticle {
+    @Accessor("alpha")
+    void roundabout$setAlpha(float value);
+
     @Accessor("xo")
     void roundabout$setPrevX(double value);
     @Accessor("yo")

@@ -2,8 +2,10 @@ package net.hydra.jojomod.mixin.whitesnake.control;
 
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.platform.Services;
-import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.stand.powers.PowersCMoon;
 import net.hydra.jojomod.stand.powers.PowersWhitesnake;
+import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
@@ -11,6 +13,7 @@ import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerPlayerGameMode;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -44,7 +47,11 @@ public abstract class WhitesnakePilotMiningMixin {
             return;
         }
 
-        if (!Services.PLATFORM.canControlMineBlock(player, pos, direction, action)) {
+        boolean deniedByClaim = powers instanceof PowersCMoon
+                && action == ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK
+                && !ClaimsCheck.canBreakBlock(level, player, InteractionHand.MAIN_HAND,
+                        player.getMainHandItem(), pos, direction);
+        if (deniedByClaim || !Services.PLATFORM.canControlMineBlock(player, pos, direction, action)) {
             isDestroyingBlock = false;
             hasDelayedDestroy = false;
             level.destroyBlockProgress(player.getId(), destroyPos, -1);

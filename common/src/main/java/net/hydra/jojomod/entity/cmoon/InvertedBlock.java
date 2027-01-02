@@ -22,6 +22,7 @@ import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.heaven.HeavenPlan;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.hydra.jojomod.util.gravity.GravityAPI;
 import net.hydra.jojomod.util.gravity.MovingPlatform;
 import net.hydra.jojomod.util.gravity.RotationUtil;
@@ -72,6 +73,7 @@ public class InvertedBlock extends Entity {
     private UUID owner;
     private UUID damageGroup = UUID.randomUUID();
     private boolean real, launched, falling, lightDropPending;
+    private boolean gridHover, formingRow;
     private List<ItemStack> distortionDrops;
     private int distortionExperience;
     private int age;
@@ -84,6 +86,8 @@ public class InvertedBlock extends Entity {
     private int shatterTicks;
     private static final EntityDataAccessor<Boolean> HOVER =
             SynchedEntityData.defineId(InvertedBlock.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Optional<BlockPos>> SOLID_POSITION =
+            SynchedEntityData.defineId(InvertedBlock.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
 
     public void damageGroup(UUID group) {
         damageGroup = group;
@@ -104,7 +108,12 @@ public class InvertedBlock extends Entity {
     }
 
     public boolean freeHover() {
-        return entityData.get(HOVER);
+        return entityData.get(HOVER) || entityData.get(SOLID_POSITION).isPresent();
+    }
+
+    private void clearHover() {
+        entityData.set(HOVER, false);
+        entityData.set(SOLID_POSITION, Optional.empty());
     }
 
     private static final EntityDataAccessor<Byte> POSE =
@@ -115,7 +124,7 @@ public class InvertedBlock extends Entity {
     }
 
     public void aimRise(LivingEntity target, boolean trap, int index) {
-        entityData.set(HOVER, false);
+        clearHover();
         this.strikeStart = position();
         this.strikeHit = false;
         this.noPhysics = true;
@@ -142,6 +151,7 @@ public class InvertedBlock extends Entity {
         trap = false;
         risingTarget = null;
         entityData.set(POSE, (byte) 0);
+        if (gridHover && hoverTarget != null) return;
         double height = hoverTarget != null && hoverTarget.y > source.getY() ? hoverTarget.y : source.getY() + 1.95;
         hoverTarget = new Vec3(getX(), Math.max(getY(), height), getZ());
     }
@@ -152,7 +162,7 @@ public class InvertedBlock extends Entity {
         captured = false;
         risingTarget = null;
         entityData.set(POSE, (byte) 0);
-        entityData.set(HOVER, false);
+        clearHover();
         BlockState block = state();
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, block), getX(), getY() + .45, getZ(), 28, .35,
                 .3, .35, .08);
@@ -169,8 +179,29 @@ public class InvertedBlock extends Entity {
 
     private Vec3 hoverTarget;
 
-    public void fanTo(Vec3 target) {
-        hoverTarget = target;
+    public static void arrangeRow(List<InvertedBlock> panels, Vec3 center, Direction right) {
+        if (panels.size() < 2) return;
+        Vec3 across = Vec3.atLowerCornerOf(right.getNormal());
+        double height = panels.stream().mapToDouble(panel -> panel.hoverTarget.y).max().orElseThrow();
+        panels.sort(Comparator.comparingDouble(panel -> panel.position().dot(across)));
+
+        List<Vec3> destinations = new ArrayList<>(panels.size());
+        for (int i = 0; i < panels.size(); i++) {
+            InvertedBlock panel = panels.get(i);
+            Vec3 offset = across.scale((i - (panels.size() - 1) / 2.0) * 1.6);
+            Vec3 slot = Vec3.atBottomCenterOf(BlockPos.containing(center.x + offset.x, height, center.z + offset.z));
+            Vec3 raised = new Vec3(panel.getX(), height, panel.getZ());
+            AABB sweep = panel.getBoundingBox().move(raised.subtract(panel.position()))
+                    .expandTowards(slot.subtract(raised));
+            if (panel.level().getBlockCollisions(panel, sweep).iterator().hasNext()) return;
+            destinations.add(slot);
+        }
+        for (int i = 0; i < panels.size(); i++) {
+            InvertedBlock panel = panels.get(i);
+            panel.hoverTarget = destinations.get(i);
+            panel.formingRow = true;
+            panel.setDeltaMovement(Vec3.ZERO);
+        }
     }
 
     private BlockPos source = BlockPos.ZERO;
@@ -184,6 +215,7 @@ public class InvertedBlock extends Entity {
     protected void defineSynchedData() {
         entityData.define(UPPER_STATE, -1);
         entityData.define(HOVER, false);
+        entityData.define(SOLID_POSITION, Optional.empty());
         entityData.define(OWNER, Optional.empty());
         entityData.define(PUNTABLE, false);
         entityData.define(HEAVEN_PLATFORM, false);
@@ -222,9 +254,24 @@ public class InvertedBlock extends Entity {
     }
 
     @Override
+    public boolean canCollideWith(Entity entity) {
+        if (gridHover && !freeHover() && !falling && !launched && entity instanceof InvertedBlock panel
+                && damageGroup.equals(panel.damageGroup)) return false;
+        return super.canCollideWith(entity);
+    }
+
+    @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
-        if (key.equals(HOVER) && level().isClientSide && freeHover()) {
+        if (!level().isClientSide) return;
+        if (key.equals(SOLID_POSITION)) {
+            // The final position and collision arrive in the same update
+            entityData.get(SOLID_POSITION).ifPresent(pos -> {
+                Vec3 location = Vec3.atBottomCenterOf(pos);
+                interpolation.accept(position(), location, 1, true);
+                setPos(location);
+            });
+        } else if (key.equals(HOVER) && entityData.get(HOVER)) {
             // Finish the rise before the client uses the block as support
             setPos(interpolation.finish(position()));
         }
@@ -281,6 +328,7 @@ public class InvertedBlock extends Entity {
     }
 
     public static boolean isInvertibleLight(BlockState state) {
+        if (state.isAir() || isOre(state)) return false;
         return state.getBlock() instanceof DoorBlock || state.getBlock() instanceof TrapDoorBlock
                 || ConfigBlocks.matches(state) || state.is(Blocks.LANTERN) || state.is(Blocks.SOUL_LANTERN)
                 || state.is(Blocks.TORCH) || state.is(Blocks.WALL_TORCH) || state.is(Blocks.SOUL_TORCH)
@@ -305,23 +353,29 @@ public class InvertedBlock extends Entity {
         return distortionParts(level, pos).get(0);
     }
 
-    public static boolean canSurfaceInvert(LivingEntity user, BlockPos pos) {
-        BlockState state = user.level().getBlockState(pos);
-        if (isInvertibleLight(state)) return canInvertLight(user, pos);
-        if (isOre(state) && HeavenPlan.oreDistortionEnabled() && canInvertLight(user, pos)) return true;
-        return canLift(user, pos);
+    public enum SurfaceAction {
+        SKIP, DISTORT, LIFT
     }
 
-    public static boolean canInvertLight(LivingEntity user, BlockPos p) {
-        if (!(user.level() instanceof ServerLevel level) || !level.hasChunkAt(p)) return false;
-        for (BlockPos part : distortionParts(level, p)) {
+    public static SurfaceAction surfaceAction(LivingEntity user, BlockPos pos) {
+        if (!(user.level() instanceof ServerLevel level) || !level.hasChunkAt(pos)) return SurfaceAction.SKIP;
+        BlockState state = level.getBlockState(pos);
+        if (isOre(state) ? canMineOre(user, state) : isInvertibleLight(state)) {
+            return canInvertLight(user, pos) ? SurfaceAction.DISTORT : SurfaceAction.SKIP;
+        }
+        return canLift(user, pos) ? SurfaceAction.LIFT : SurfaceAction.SKIP;
+    }
+
+    private static boolean canMineOre(LivingEntity user, BlockState state) {
+        return HeavenPlan.oreDistortionEnabled()
+                && (!HeavenPlan.oreDistortionRequiresPickaxe() || hasOrePickaxe(user, state));
+    }
+
+    private static boolean canInvertLight(LivingEntity user, BlockPos pos) {
+        if (!(user.level() instanceof ServerLevel level) || !level.hasChunkAt(pos)) return false;
+        for (BlockPos part : distortionParts(level, pos)) {
             BlockState state = level.getBlockState(part);
-            if (state.isAir() || (!isInvertibleLight(state) && !isOre(state)) || !state.getFluidState().isEmpty()
-                    || state.getDestroySpeed(level, part) < 0) return false;
-            if (isOre(state) && (!HeavenPlan.oreDistortionEnabled()
-                    || HeavenPlan.oreDistortionRequiresPickaxe() && !hasOrePickaxe(user, state))) return false;
-            if (user instanceof ServerPlayer player && (!level.mayInteract(player, part)
-                    || !Services.PLATFORM.allowBlockBreak(level, part, state, player))) return false;
+            if (state.isAir() || !state.getFluidState().isEmpty() || !canBreak(level, user, part, state)) return false;
         }
         return true;
     }
@@ -376,11 +430,17 @@ public class InvertedBlock extends Entity {
         discard();
     }
 
-    public static boolean canLift(LivingEntity user, BlockPos pos) {
-        if (!user.level().hasChunkAt(pos) || user.distanceToSqr(Vec3.atCenterOf(pos)) > 38 * 38) return false;
+    private static boolean canBreak(ServerLevel level, Entity user, BlockPos pos, BlockState state) {
+        return !ConfigBlocks.isProtectedBlock(state) && ClaimsCheck.canBreakBlock(level, user, pos)
+                && (!(user instanceof ServerPlayer player) || level.mayInteract(player, pos)
+                && Services.PLATFORM.allowBlockBreak(level, pos, state, player));
+    }
+
+    private static boolean canLift(LivingEntity user, BlockPos pos) {
+        if (!(user.level() instanceof ServerLevel level) || !level.hasChunkAt(pos)
+                || user.distanceToSqr(Vec3.atCenterOf(pos)) > 38 * 38) return false;
         BlockState s = user.level().getBlockState(pos);
-        if (s.isAir() || isInvertibleLight(s) || !s.getFluidState().isEmpty()
-                || s.getDestroySpeed(user.level(), pos) < 0) return false;
+        if (s.isAir() || isInvertibleLight(s) || !s.getFluidState().isEmpty()) return false;
         if (s.getBlock() instanceof FarmBlock) {
             BlockState above = user.level().getBlockState(pos.above());
             if (above.is(BlockTags.CROPS) || above.getBlock() instanceof BushBlock) return false;
@@ -388,14 +448,10 @@ public class InvertedBlock extends Entity {
                 && !s.isCollisionShapeFullBlock(user.level(), pos)) return false;
         if (user.level().getBlockEntity(pos) != null
                 && !(user.level().getBlockEntity(pos) instanceof BrushableBlockEntity)) return false;
-        if (user instanceof ServerPlayer p) {
-            if (!p.level().mayInteract(p, pos)) return false;
-            if (!Services.PLATFORM.allowBlockBreak(user.level(), pos, s, p)) return false;
-        }
-        return true;
+        return canBreak(level, user, pos, s);
     }
 
-    public static boolean isOre(BlockState state) {
+    private static boolean isOre(BlockState state) {
         return state.is(Blocks.COAL_ORE) || state.is(Blocks.DEEPSLATE_COAL_ORE)
                 || state.is(Blocks.IRON_ORE) || state.is(Blocks.DEEPSLATE_IRON_ORE)
                 || state.is(Blocks.COPPER_ORE) || state.is(Blocks.DEEPSLATE_COPPER_ORE)
@@ -418,8 +474,8 @@ public class InvertedBlock extends Entity {
     }
 
     public static InvertedBlock raise(
-            LivingEntity user, BlockPos p, boolean ceiling, boolean spread, Direction rise, double casterY) {
-        return raise(user, p, ceiling, spread, rise, casterY, false);
+            LivingEntity user, BlockPos p, boolean ceiling, boolean large, Direction rise, double casterY) {
+        return raise(user, p, ceiling, large, rise, casterY, false);
     }
 
     public static InvertedBlock raiseForHeaven(ServerPlayer player, BlockPos pos) {
@@ -439,7 +495,7 @@ public class InvertedBlock extends Entity {
         return level.addFreshEntity(lift) ? lift : null;
     }
 
-    private static InvertedBlock raise(LivingEntity user, BlockPos p, boolean ceiling, boolean spread,
+    private static InvertedBlock raise(LivingEntity user, BlockPos p, boolean ceiling, boolean large,
             Direction rise, double casterY, boolean heavenPlatform) {
         if (!(user.level() instanceof ServerLevel level) || !canLift(user, p)) return null;
         BlockState state = level.getBlockState(p);
@@ -461,16 +517,16 @@ public class InvertedBlock extends Entity {
         block.real = real;
         block.source = p.immutable();
         block.entityData.set(STATE, Block.getId(state));
-        Vec3 offset = spread && !rise.getAxis().isHorizontal()
-                ? new Vec3((p.getX() % 2 == 0 ? -.2 : .2), 0, (p.getZ() % 2 == 0 ? -.2 : .2)) : Vec3.ZERO;
-        block.setPos(Vec3.atBottomCenterOf(p).add(offset));
+        block.gridHover = large && !ceiling;
+        block.setPos(Vec3.atBottomCenterOf(p));
         if (rise.getAxis().isHorizontal()) {
             Vec3 outward = Vec3.atLowerCornerOf(rise.getNormal());
             block.setPos(block.position().add(outward));
             if (!level.noCollision(block, block.getBoundingBox())) return null;
-            block.hoverTarget = block.position().add(outward.scale(.95));
+            block.hoverTarget = block.position().add(outward.scale(block.gridHover ? 1 : .95));
         } else if (!ceiling && !heavenPlatform) {
-            block.hoverTarget = new Vec3(block.getX(), PanelMotion.hoverY(p.getY(), casterY), block.getZ());
+            double height = PanelMotion.hoverY(p.getY(), casterY);
+            block.hoverTarget = new Vec3(block.getX(), block.gridHover ? Math.round(height) : height, block.getZ());
         }
         if (real) {
             block.distortionDrops = blockLoot(state, level, p, null, user);
@@ -507,7 +563,7 @@ public class InvertedBlock extends Entity {
             captured = false;
             trap = false;
             noPhysics = false;
-            entityData.set(HOVER, false);
+            clearHover();
             risingTarget = null;
             hoverTarget = null;
             entityData.set(POSE, (byte) 0);
@@ -544,8 +600,10 @@ public class InvertedBlock extends Entity {
             super.lerpTo(x, y, z, yaw, pitch, steps, teleport);
             return;
         }
-        interpolation.accept(position(), new Vec3(x, y, z), canBeCollidedWith() ? 1 : steps, teleport);
-        if (interpolation.snapping()) setPos(interpolation.target());
+        if (entityData.get(SOLID_POSITION).isEmpty()) {
+            interpolation.accept(position(), new Vec3(x, y, z), canBeCollidedWith() ? 1 : steps, teleport);
+            if (interpolation.snapping()) setPos(interpolation.target());
+        }
         setYRot(yaw);
         setXRot(pitch);
     }
@@ -600,8 +658,19 @@ public class InvertedBlock extends Entity {
                 setDeltaMovement(destination.subtract(position()).scale(.3));
             } else if (hoverTarget != null && !freeHover()) {
                 Vec3 to = hoverTarget.subtract(position());
-                double length = to.length();
-                setDeltaMovement(length < .01 ? to : to.scale(Math.min(.3, length) / length));
+                if (formingRow) {
+                    Vec3 step = PanelMotion.rowStep(to, getDeltaMovement());
+                    // Finish the rise first when a block obstructs the diagonal approach
+                    if (step.y != 0 && step.horizontalDistanceSqr() > 0
+                            && level().getBlockCollisions(this, getBoundingBox().expandTowards(step)).iterator().hasNext()) {
+                        step = new Vec3(0, step.y, 0);
+                    }
+                    setDeltaMovement(step);
+                } else {
+                    if (gridHover && to.y > .0001) to = new Vec3(0, to.y, 0);
+                    double length = to.length();
+                    setDeltaMovement(length < .01 ? to : to.scale(Math.min(.3, length) / length));
+                }
             } else if (age < 12) {
                 double height = source.getY() + 1.95;
                 setDeltaMovement(0, Math.max(0, Math.min(.26, height - getY())), 0);
@@ -615,7 +684,7 @@ public class InvertedBlock extends Entity {
         if (falling) setDeltaMovement(getDeltaMovement().add(0, -.04, 0).scale(.98));
         boolean hovering = freeHover() && !falling && !launched;
         Vec3 velocity = getDeltaMovement();
-        if (hovering) {
+        if (hovering && !gridHover) {
             double bob = Mechanics.hoverOffset(age, true) - Mechanics.hoverOffset(age - 1, true);
             velocity = new Vec3(0, bob, 0);
         }
@@ -634,8 +703,20 @@ public class InvertedBlock extends Entity {
         if (!hovering && !falling && !launched && !trap && risingTarget == null && age >= 12
                 && (hoverTarget == null || hoverTarget.distanceToSqr(position()) < 1.0E-8)
                 && (!noPhysics || !level().getBlockCollisions(this, getBoundingBox()).iterator().hasNext())) {
+            if (gridHover) {
+                if (level().getBlockCollisions(this, getBoundingBox()).iterator().hasNext()
+                        || !level().getEntitiesOfClass(LivingEntity.class, getBoundingBox(),
+                        entity -> entity.isAlive() && !entity.isSpectator() && !entity.noPhysics).isEmpty()
+                        || !level().getEntitiesOfClass(InvertedBlock.class, getBoundingBox(),
+                        panel -> panel != this && panel.canBeCollidedWith()).isEmpty()) return;
+                BlockPos pos = BlockPos.containing(position().add(0, .5, 0));
+                setPos(Vec3.atBottomCenterOf(pos));
+                entityData.set(SOLID_POSITION, Optional.of(pos));
+                formingRow = false;
+            } else {
+                entityData.set(HOVER, true);
+            }
             noPhysics = false;
-            entityData.set(HOVER, true);
         }
         if (!trap && risingTarget != null && !falling && !launched) {
             LivingEntity target = ((ServerLevel) level()).getEntity(risingTarget) instanceof LivingEntity t ? t : null;
@@ -684,7 +765,7 @@ public class InvertedBlock extends Entity {
         launched = false;
         risingTarget = null;
         hoverTarget = null;
-        entityData.set(HOVER, false);
+        clearHover();
         entityData.set(PUNTABLE, false);
         entityData.set(POSE, (byte) 0);
         noPhysics = false;
@@ -783,13 +864,12 @@ public class InvertedBlock extends Entity {
         AABB swept = getBoundingBox().expandTowards(movement).deflate(.001);
         for (BlockPos at : BlockPos.betweenClosed(BlockPos.containing(swept.minX, swept.minY, swept.minZ),
                 BlockPos.containing(swept.maxX, swept.maxY, swept.maxZ))) {
-                    BlockPos pos = at.immutable();
-                    if (!level.hasChunkAt(pos) || !softObstacle(level, pos)) continue;
-                    BlockState state = level.getBlockState(pos);
-                    if (user instanceof Player player && (!level.mayInteract(player, pos)
-                            || !Services.PLATFORM.allowBlockBreak(level, pos, state, player))) continue;
-                    level.destroyBlock(pos, false, user);
-                }
+            BlockPos pos = at.immutable();
+            if (!level.hasChunkAt(pos) || !softObstacle(level, pos)) continue;
+            BlockState state = level.getBlockState(pos);
+            if (!canBreak(level, user, pos, state)) continue;
+            level.destroyBlock(pos, false, user);
+        }
     }
 
     private void settle(boolean place) {
@@ -812,8 +892,9 @@ public class InvertedBlock extends Entity {
         boolean soft = softObstacle(level, pos);
         if (user == null || !destination.getFluidState().isEmpty() || !destination.canBeReplaced() && !soft
                 || !block.canSurvive(level, pos)) return false;
-        if (user instanceof Player player && (!level.mayInteract(player, pos)
-                || !Services.PLATFORM.allowBlockBreak(level, pos, destination, player))) return false;
+        if (!ClaimsCheck.canPlaceBlock(level, user, pos, block)) return false;
+        if (!destination.isAir() && !canBreak(level, user, pos, destination)) return false;
+        if (user instanceof Player player && !level.mayInteract(player, pos)) return false;
         return Services.PLATFORM.allowBlockPlace(level, pos, user)
                 && (!soft || level.destroyBlock(pos, false, user)) && level.setBlock(pos, block, Block.UPDATE_ALL);
     }
@@ -911,6 +992,8 @@ public class InvertedBlock extends Entity {
         t.putBoolean("Launched", launched);
         t.putBoolean("Falling", falling);
         t.putBoolean("HeavenPlatform", isHeavenPlatform());
+        t.putBoolean("GridHover", gridHover);
+        t.putBoolean("FormingRow", formingRow);
         t.putInt("Age", age);
         t.putBoolean("Trap", trap);
         t.putBoolean("Captured", captured || shatterOnLoad);
@@ -929,6 +1012,8 @@ public class InvertedBlock extends Entity {
     @Override
     protected void readAdditionalSaveData(CompoundTag t) {
         entityData.set(HEAVEN_PLATFORM, t.getBoolean("HeavenPlatform"));
+        gridHover = t.getBoolean("GridHover");
+        formingRow = t.getBoolean("FormingRow");
         hoverTarget = t.contains("HoverX")
                 ? new Vec3(t.getDouble("HoverX"), t.getDouble("HoverY"), t.getDouble("HoverZ")) : null;
         entityData.set(STATE, Block.getId(NbtUtils.readBlockState(level().holderLookup(Registries.BLOCK),

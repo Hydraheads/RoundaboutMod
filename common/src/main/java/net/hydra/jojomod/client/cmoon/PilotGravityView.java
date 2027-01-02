@@ -3,6 +3,7 @@ package net.hydra.jojomod.client.cmoon;
 import net.hydra.jojomod.access.IGravityEntity;
 import net.hydra.jojomod.client.WhitesnakeControlClient;
 import net.hydra.jojomod.entity.cmoon.CMoonEntity;
+import net.hydra.jojomod.util.gravity.cmoon.PilotGravity;
 import net.hydra.jojomod.util.gravity.cmoon.PilotGravitySync;
 import net.hydra.jojomod.stand.powers.PowersCMoon;
 import net.hydra.jojomod.event.powers.StandUser;
@@ -25,6 +26,8 @@ public final class PilotGravityView {
         ((IGravityEntity) stand).roundabout$applyGravityChange();
         stand.setPos(state.position());
         stand.setDeltaMovement(state.velocity());
+        if (old != state.direction()) stand.setOnGround(false);
+        PilotGravity.updateGroundContact(stand);
         stand.pilotSlowTicks(state.slowTicks());
         stand.resetFallDistance();
         Direction view = previous == stand ? gravity : old;

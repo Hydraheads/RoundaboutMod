@@ -3916,6 +3916,14 @@ public class MainUtil {
     }
 
     public static void setSplatter(Level level, BlockPos pos, int offsetX, int offsetZ, BlockState state) {
+        BlockPos blockPos = splatterPosition(level, pos, offsetX, offsetZ);
+        if (blockPos != null) {
+            level.setBlockAndUpdate(blockPos, state);
+        }
+    }
+
+    @Nullable
+    public static BlockPos splatterPosition(Level level, BlockPos pos, int offsetX, int offsetZ) {
         BlockPos blockPos = null;
         if (canPlaceSplatter(level, pos, offsetX, +1, offsetZ)) {
             blockPos = new BlockPos(pos.getX() + offsetX, pos.getY() + 1, pos.getZ() + offsetZ);
@@ -3926,10 +3934,7 @@ public class MainUtil {
         } else if (canPlaceSplatter(level, pos, offsetX, -1, offsetZ)) {
             blockPos = new BlockPos(pos.getX() + offsetX, pos.getY() - 1, pos.getZ() + offsetZ);
         }
-        // if (this.level().getBlockState(pos).getBlock())
-        if (blockPos != null) {
-            level.setBlockAndUpdate(new BlockPos(blockPos.getX(), blockPos.getY(), blockPos.getZ()), state);
-        }
+        return blockPos;
     }
 
     public static final TargetingConditions OFFER_TARGER_CONTEXT = TargetingConditions.forNonCombat().range(64.0D);
