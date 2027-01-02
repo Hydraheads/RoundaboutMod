@@ -526,6 +526,12 @@ public class ForgeItems {
             addToWIPTab(ITEMS.register("superfly_block",
                     () -> new BlockItem(ForgeBlocks.SUPERFLY_BLOCK.get(),
                             new Item.Properties())));
+
+    public static final RegistryObject<BlockItem> DEFAULT_PLUSH_ITEM =
+            addToWIPTab(ITEMS.register("default_plush",
+                    () -> new BlockItem(ForgeBlocks.DEFAULT_PLUSH.get(),
+                            new Item.Properties())));
+
     public static final RegistryObject<BlockItem> CULTIVATION_POT_ITEM = addToBuildingTab(ITEMS.register("cultivation_pot",
             () -> new BlockItem(ForgeBlocks.CULTIVATION_POT.get(),
                     new Item.Properties()
