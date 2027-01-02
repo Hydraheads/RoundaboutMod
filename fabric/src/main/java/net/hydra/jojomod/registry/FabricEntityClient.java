@@ -173,7 +173,7 @@ public class FabricEntityClient {
         EntityRendererRegistry.register(FabricEntities.STEEL_BALL_PROJECTILE, SteelBallRenderer::new);
         EntityRendererRegistry.register(FabricEntities.WRECKING_BALL_PROJECTILE, WreckingBallRenderer::new);
         EntityRendererRegistry.register(FabricEntities.WRECKING_BALL_SATELLITE, WreckingBallSatelliteRenderer::new);
-        EntityRendererRegistry.register(FabricEntities.SPIN_THROWN_ITEM, ThrownItemRenderer::new);
+        EntityRendererRegistry.register(FabricEntities.SPIN_THROWN_ITEM, SpinThrownItemRenderer::new);
         EntityRendererRegistry.register(FabricEntities.CARVED_BALL, CarvedBallRenderer::new);
         EntityRendererRegistry.register(FabricEntities.AIR_LENS, AirLensRenderer::new);
         EntityRendererRegistry.register(FabricEntities.SPIN_DASH_VIBRATION, SpinDashVibrationRenderer::new);

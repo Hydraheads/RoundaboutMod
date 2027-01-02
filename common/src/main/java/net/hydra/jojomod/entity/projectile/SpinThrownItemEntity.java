@@ -28,6 +28,12 @@ public class SpinThrownItemEntity extends ThrowableItemProjectile {
             SynchedEntityData.defineId(SpinThrownItemEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> DATA_BOOMERANG_PHASE =
             SynchedEntityData.defineId(SpinThrownItemEntity.class, EntityDataSerializers.BYTE);
+    // generic behavior stuff that can be used in registry to do unique things. look at heart of the sea as an example
+    private static final EntityDataAccessor<Integer> DATA_BEHAVIOR_STATE =
+            SynchedEntityData.defineId(SpinThrownItemEntity.class, EntityDataSerializers.INT);
+
+    private int stateTicks = 0;
+    private Object behaviorData;
 
     public static final byte PHASE_OUTBOUND = 0;
     public static final byte PHASE_RETURNING = 1;
@@ -49,6 +55,7 @@ public class SpinThrownItemEntity extends ThrowableItemProjectile {
         super.defineSynchedData();
         this.entityData.define(DATA_THROW_TYPE, SpinGeneralPowers.THROW_STRAIGHT);
         this.entityData.define(DATA_BOOMERANG_PHASE, PHASE_OUTBOUND);
+        this.entityData.define(DATA_BEHAVIOR_STATE, 0);
     }
 
     @Override
@@ -67,35 +74,60 @@ public class SpinThrownItemEntity extends ThrowableItemProjectile {
 
     @Override
     protected float getGravity() {
+        SpinThrowBehavior behavior = getBehavior();
+        if (behavior != null && behavior.shouldHoldPosition(this)) {
+            return 0.0F;
+        }
         if (this.isBoomerang() || this.isSpiral()) {
             return 0.0F;
         }
-        SpinThrowBehavior behavior = getBehavior();
         return behavior != null ? behavior.getGravity() : super.getGravity();
     }
 
     @Override
     public void tick() {
-        super.tick();
+        this.stateTicks++;
+        SpinThrowBehavior behavior = getBehavior();
+        boolean held = behavior != null && behavior.shouldHoldPosition(this);
 
-        if (this.isBoomerang()) {
-            if (this.getOwner() instanceof Player player
-                    && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spinPowers) {
-                if (this.isBoomerangControllable()) {
-                    spinPowers.setActiveBoomerang(this);
-                } else {
-                    spinPowers.clearActiveBoomerang(this);
-                }
-            }
-            tickBoomerang();
-        } else if (this.isSpiral()) {
-            tickSpiral();
+        if (held) {
+            this.setDeltaMovement(Vec3.ZERO);
+            this.setNoGravity(true);
         }
 
-        if (!this.level().isClientSide()) {
-            SpinThrowBehavior behavior = getBehavior();
-            if (behavior != null) {
-                behavior.onTick(this);
+        super.tick();
+
+        if (this.isBoomerang() && this.getOwner() instanceof Player player
+                && ((IPowersPlayer) player).rdbt$getPowers() instanceof SpinGeneralPowers spinPowers) {
+            if (this.isBoomerangControllable()) {
+                spinPowers.setActiveBoomerang(this);
+            } else {
+                spinPowers.clearActiveBoomerang(this);
+            }
+        }
+
+        if (this.isReturning()) {
+            Entity owner = this.getOwner();
+            if (!(owner instanceof LivingEntity livingOwner) || !livingOwner.isAlive() || livingOwner.isRemoved() || this.stateTicks > 200) {
+                if (!this.level().isClientSide()) {
+                    finishOrDrop(behavior);
+                }
+            } else {
+                tickReturnToOwner(livingOwner);
+            }
+        } else if (!held) {
+            if (this.isBoomerang()) {
+                tickBoomerang();
+            } else if (this.isSpiral()) {
+                tickSpiral();
+            }
+        }
+
+        if (!this.level().isClientSide() && behavior != null) {
+            behavior.onTick(this);
+            int returnAfter = behavior.getReturnAfterTicks();
+            if (returnAfter >= 0 && !this.isReturning() && this.tickCount >= returnAfter) {
+                this.triggerReturn();
             }
         }
     }
@@ -196,7 +228,8 @@ public class SpinThrownItemEntity extends ThrowableItemProjectile {
 
     @Override
     protected void onHitEntity(EntityHitResult result) {
-        if (this.isReturning()) {
+        SpinThrowBehavior behavior = getBehavior();
+        if (this.isReturning() || (behavior != null && behavior.shouldHoldPosition(this))) {
             return;
         }
         super.onHitEntity(result);
@@ -204,9 +237,11 @@ public class SpinThrownItemEntity extends ThrowableItemProjectile {
             if (result.getEntity() == this.getOwner() && this.tickCount < 5) {
                 return;
             }
-            SpinThrowBehavior behavior = getBehavior();
             if (behavior != null) {
                 behavior.onHitEntity(this, result);
+                if (behavior.shouldHoldPosition(this)) {
+                    return;
+                }
                 finishOrDrop(behavior);
             } else {
                 this.discard();
@@ -216,14 +251,17 @@ public class SpinThrownItemEntity extends ThrowableItemProjectile {
 
     @Override
     protected void onHitBlock(BlockHitResult result) {
-        if (this.isReturning()) {
+        SpinThrowBehavior behavior = getBehavior();
+        if (this.isReturning() || (behavior != null && behavior.shouldHoldPosition(this))) {
             return;
         }
         super.onHitBlock(result);
         if (!this.level().isClientSide()) {
-            SpinThrowBehavior behavior = getBehavior();
             if (behavior != null) {
                 behavior.onHitBlock(this, result);
+                if (behavior.shouldHoldPosition(this)) {
+                    return;
+                }
                 if (this.bounces < behavior.getMaxBounces()) {
                     this.bounces++;
                     bounceOffFace(result.getDirection());
@@ -297,6 +335,8 @@ public class SpinThrownItemEntity extends ThrowableItemProjectile {
             tag.putDouble("SpinSpiralY", this.spiralAxis.y);
             tag.putDouble("SpinSpiralZ", this.spiralAxis.z);
         }
+        tag.putInt("SpinBehaviorState", this.getBehaviorState());
+        tag.putInt("SpinStateTicks", this.stateTicks);
     }
 
     @Override
@@ -312,6 +352,8 @@ public class SpinThrownItemEntity extends ThrowableItemProjectile {
                     tag.getDouble("SpinSpiralZ")
             );
         }
+        this.setBehaviorState(tag.getInt("SpinBehaviorState"));
+        this.stateTicks = tag.getInt("SpinStateTicks");
     }
 
     public byte getThrowType() {
@@ -333,12 +375,45 @@ public class SpinThrownItemEntity extends ThrowableItemProjectile {
         return this.getThrowType() == SpinGeneralPowers.THROW_SPIRAL;
     }
     public boolean isReturning() {
-        return (this.isBoomerang() || this.isSpiral()) && this.getBoomerangPhase() == PHASE_RETURNING;
+        return this.getBoomerangPhase() == PHASE_RETURNING;
     }
     public void setBoomerangHold(boolean held) {
         this.boomerangHold = held;
     }
     public boolean isBoomerangControllable() {
-        return this.isBoomerang() && !this.noPhysics && this.getBoomerangPhase() == PHASE_OUTBOUND;
+        SpinThrowBehavior behavior = getBehavior();
+        return this.isBoomerang()
+                && !this.noPhysics
+                && this.getBoomerangPhase() == PHASE_OUTBOUND
+                && !(behavior != null && behavior.shouldHoldPosition(this));
+    }
+    public int getBehaviorState() {
+        return this.entityData.get(DATA_BEHAVIOR_STATE);
+    }
+    public void setBehaviorState(int state) {
+        if (this.getBehaviorState() != state) {
+            this.entityData.set(DATA_BEHAVIOR_STATE, state);
+            this.stateTicks = 0;
+        }
+    }
+    public int getStateTicks() {
+        return this.stateTicks;
+    }
+    public Object getBehaviorData() {
+        return this.behaviorData;
+    }
+    public void setBehaviorData(Object data) {
+        this.behaviorData = data;
+    }
+    public void triggerReturn() {
+        this.setNoGravity(false);
+        this.startBoomerangReturn();
+    }
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_BEHAVIOR_STATE.equals(key)) {
+            this.stateTicks = 0;
+        }
     }
 }

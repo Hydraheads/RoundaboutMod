@@ -356,6 +356,21 @@ public class ThrownObjectEntity extends ThrowableItemProjectile implements ITrai
                         thrower.level().playSound(null, $$7, getThrowNoise(styleType), SoundSource.PLAYERS, 1.0F, 1.3F);
                     }
                 }
+            } else if (item.is(ModItems.BANANA_PEEL)) {
+                if (thrower instanceof Player PE && PE.getCooldowns().isOnCooldown(item.getItem())) {
+                    return false;
+                }
+                BananaPeelEntity $$7 = new BananaPeelEntity(thrower, thrower.level());
+                $$7.setThrown(true);
+                $$7.setPos(pos);
+                if (thrower instanceof Player PE) {
+                    PE.getCooldowns().addCooldown(ModItems.BANANA_PEEL, 10);
+                }
+                $$7.shootFromRotation(thrower, xRot, yRot, 0.0F, 3.0F * mult, getShotAccuracy);
+                thrower.level().addFreshEntity($$7);
+                if (playSounds) {
+                    thrower.level().playSound(null, $$7, getThrowNoise(styleType), SoundSource.PLAYERS, 1.0F, 1.3F);
+                }
             } else {
                 boolean canPlace = getCanPlace;
                 ThrownObjectEntity thrownBlockOrItem = new ThrownObjectEntity(thrower, thrower.level(), item, canPlace);
