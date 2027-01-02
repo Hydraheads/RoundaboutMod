@@ -166,7 +166,7 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
         }
         if (entity instanceof LivingEntity LE){
             StandUser user = ((StandUser) entity);
-            if(hasAllSexPistols) {
+            if(hasAllSexPistols && roundabout$getSexPistolAmount() > 3) {
                 MainUtil.knockShieldPlusStand(LE, 60);
             }
             StandPowers entityPowers = user.roundabout$getStandPowers();
