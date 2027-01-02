@@ -323,9 +323,9 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().kingNothingEntitySniffOverridesV3 != null) {
+        if (getAdvancedConfig().kingNothingEntitySniffOverridesV4 != null) {
             MainUtil.KING_NOTHING_ENTITY_SNIFF_OVERRIDES.clear();
-            for (String entry : getAdvancedConfig().kingNothingEntitySniffOverridesV3) {
+            for (String entry : getAdvancedConfig().kingNothingEntitySniffOverridesV4) {
                 try {
                     String[] split = entry.split(":");
 

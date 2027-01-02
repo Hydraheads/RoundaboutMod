@@ -255,6 +255,9 @@ public class ModBlocks {
     public static Block SUPERFLY_BLOCK;
     public static BlockEntityType<SuperflyBlockEntity> SUPERFLY_BLOCK_ENTITY;
 
+    public static Block DEFAULT_PLUSH;
+    public static Block STARPLATINUM_PLUSH;
+
     public static Block GAMBLING_TABLE;
     public static final EnumProperty<GamblingTablePart> GAMBLING_TABLE_PART = EnumProperty.create("part", GamblingTablePart.class);
     public static BlockEntityType<GamblingTableBlockEntity> GAMBLING_TABLE_BLOCK_ENTITY;
@@ -1356,6 +1359,24 @@ public class ModBlocks {
                     .instrument(NoteBlockInstrument.BASS)
                     .strength(2.0F)
                     .sound(SoundType.WOOD)
+                    .noOcclusion()
+                    .ignitedByLava()
+    );
+    public static Block DEFAULT_PLUSH_PROPERTIES = new PlushBlock(
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOL)
+                    .instrument(NoteBlockInstrument.FLUTE)
+                    .strength(0.5F)
+                    .sound(SoundType.WOOL)
+                    .noOcclusion()
+                    .ignitedByLava()
+    );
+    public static Block STARPLATINUM_PLUSH_PROPERTIES = new PlushBlock(
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOL)
+                    .instrument(NoteBlockInstrument.FLUTE)
+                    .strength(0.5F)
+                    .sound(SoundType.WOOL)
                     .noOcclusion()
                     .ignitedByLava()
     );

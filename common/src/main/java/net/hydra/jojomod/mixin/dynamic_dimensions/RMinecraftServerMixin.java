@@ -26,6 +26,7 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.serialization.DataResult;
 import io.netty.buffer.Unpooled;
+import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.dynamic_dimensions.DimensionData;
 import net.hydra.jojomod.dynamic_dimensions.DimensionSeedStorage;
 import net.hydra.jojomod.dynamic_dimensions.DynamicServerLevel;
@@ -33,6 +34,7 @@ import net.hydra.jojomod.dynamic_dimensions.api.*;
 import net.hydra.jojomod.dynamic_dimensions.impl.Constants;
 import net.hydra.jojomod.dynamic_dimensions.impl.PrimaryLevelDataAccessor;
 import net.hydra.jojomod.dynamic_dimensions.impl.RegistryUtil;
+import net.hydra.jojomod.networking.ModPacketHandler;
 import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.core.Holder;
 import net.minecraft.core.LayeredRegistryAccess;
@@ -58,14 +60,19 @@ import net.minecraft.server.players.PlayerList;
 import net.minecraft.tags.TagKey;
 import net.minecraft.tags.TagManager;
 import net.minecraft.tags.TagNetworkSerialization;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.border.BorderChangeListener;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.entity.EntityTickList;
 import net.minecraft.world.level.storage.DerivedLevelData;
 import net.minecraft.world.level.storage.LevelStorageSource;
+import net.minecraft.world.level.storage.ServerLevelData;
 import net.minecraft.world.level.storage.WorldData;
 import org.apache.commons.io.FileUtils;
 import org.jetbrains.annotations.NotNull;
@@ -78,6 +85,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.net.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -127,6 +135,9 @@ public abstract class RMinecraftServerMixin implements net.hydra.jojomod.dynamic
 
     @Shadow
     public abstract LayeredRegistryAccess<RegistryLayer> registries();
+
+    @Shadow
+    public abstract Iterable<ServerLevel> getAllLevels();
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void rdbt$initDynamicDimensions(Thread thread, LevelStorageSource.LevelStorageAccess levelStorageAccess, PackRepository packRepository, WorldStem worldStem, Proxy proxy, DataFixer dataFixer, Services services, ChunkProgressListenerFactory chunkProgressListenerFactory, CallbackInfo ci) {
@@ -215,10 +226,31 @@ public abstract class RMinecraftServerMixin implements net.hydra.jojomod.dynamic
 
     @Unique
     private void rdbt$registerLevel(ResourceKey<Level> key, ServerLevel level) {
+
         DimensionAddedCallback.invoke(key, level);
         this.levels.put(key, level);
         this.rdbt$dynamicDimensions.add(key);
         level.tick(() -> true);
+        if (!Objects.equals(ModPacketHandler.PLATFORM_ACCESS.getPlatformName(), "Fabric")) {
+            rdbt$InvalidateWorldArray();
+        }
+    }
+    @Unique
+    void rdbt$InvalidateWorldArray(){
+        /// invalidate neoforge level array cache or levels will not tick!!!
+        // Use Reflection to safely handle NeoForge-only fields
+        try {
+            // We look for the field by its exact name
+            Field worldArrayField = MinecraftServer.class.getDeclaredField("worldArray");
+            worldArrayField.setAccessible(true);
+            worldArrayField.set(this, null);
+            System.out.println("reset worldArray");
+        } catch (NoSuchFieldException e) {
+            // We are likely on Fabric/Vanilla; no worldArray to clear!
+            e.printStackTrace();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     @Inject(method = "tickChildren", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/ServerFunctionManager;tick()V", shift = At.Shift.AFTER))
@@ -313,7 +345,6 @@ public abstract class RMinecraftServerMixin implements net.hydra.jojomod.dynamic
                 this.storageSource,
                 key
         );
-        long seed = BiomeManager.obfuscateSeed(new Random().nextLong());
         final DynamicServerLevel level = new DynamicServerLevel(
                 (MinecraftServer) (Object) this,
                 this.executor,
@@ -328,7 +359,12 @@ public abstract class RMinecraftServerMixin implements net.hydra.jojomod.dynamic
                 false,
                 null,
                 dimData
-        );
+        ){
+            @Override
+            public long getSeed() {
+                return dimData.seed;
+            }
+        };
         overworld.getWorldBorder().addListener(new BorderChangeListener.DelegateBorderChangeListener(level.getWorldBorder()));
         level.getChunkSource().setSimulationDistance(((RDistanceManagerAccessor) ((RServerChunkCacheAccessor) overworld.getChunkSource()).rdbt$getDistanceManager()).getSimulationDistance());
         level.getChunkSource().setViewDistance(((RChunkMapAccessor) overworld.getChunkSource().chunkMap).rdbt$getViewDistance());

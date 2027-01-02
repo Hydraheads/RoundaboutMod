@@ -5,6 +5,8 @@ import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.block.SlimeBallPuddleBlock;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.projectile.SpinThrownItemEntity;
+import net.hydra.jojomod.entity.projectile.WreckingBallSatelliteEntity;
+import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.minecraft.core.BlockPos;
@@ -12,6 +14,8 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -19,7 +23,10 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.Chicken;
 import net.minecraft.world.entity.monster.Endermite;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -31,7 +38,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class SpinThrowRegistry {
@@ -279,6 +288,161 @@ public class SpinThrowRegistry {
                     return false;
                 }
                 return level.getEntities(mover, destBox, e -> e != other && mover.canCollideWith(e)).isEmpty();
+            }
+        });
+        register(Items.HEART_OF_THE_SEA, new SpinThrowBehavior() {
+            private static final int STATE_FLYING = 0;
+            private static final int STATE_OPEN = 1;
+            private static final int STATE_DONE = 2;
+
+            private static final int OPEN_AFTER_TICKS = 10;
+            private static final int CONDUIT_DURATION = 160;
+            private static final double BUFF_RANGE = 16.0D;
+            private static final double ATTACK_RANGE = 8.0D;
+            private static final ItemStack CONDUIT_DISPLAY = new ItemStack(Items.CONDUIT);
+
+            @Override
+            public float getSpeed() {
+                return 1.2F;
+            }
+
+            @Override
+            public float getGravity() {
+                return 0.02F;
+            }
+
+            @Override
+            public boolean shouldDropItemOnFinish() {
+                return true;
+            }
+
+            @Override
+            public boolean shouldHoldPosition(SpinThrownItemEntity projectile) {
+                return projectile.getBehaviorState() == STATE_OPEN;
+            }
+
+            @Override
+            public ItemStack getDisplayItem(SpinThrownItemEntity projectile) {
+                return projectile.getBehaviorState() == STATE_OPEN ? CONDUIT_DISPLAY : projectile.getItem();
+            }
+
+            @Override
+            public void onHitEntity(SpinThrownItemEntity projectile, EntityHitResult result) {
+                if (!projectile.level().isClientSide && !projectile.isReturning()
+                        && projectile.getBehaviorState() == STATE_FLYING) {
+                    open(projectile);
+                }
+            }
+
+            @Override
+            public void onHitBlock(SpinThrownItemEntity projectile, BlockHitResult result) {
+                if (!projectile.level().isClientSide && !projectile.isReturning()
+                        && projectile.getBehaviorState() == STATE_FLYING) {
+                    Vec3 pos = result.getLocation().add(
+                            result.getDirection().getStepX() * 0.4D,
+                            result.getDirection().getStepY() * 0.4D,
+                            result.getDirection().getStepZ() * 0.4D
+                    );
+                    projectile.setPos(pos.x, pos.y, pos.z);
+                    open(projectile);
+                }
+            }
+
+            @Override
+            public void onTick(SpinThrownItemEntity projectile) {
+                if (!(projectile.level() instanceof ServerLevel level)) {
+                    return;
+                }
+
+                int state = projectile.getBehaviorState();
+                if (state == STATE_FLYING && !projectile.isReturning() && projectile.tickCount >= OPEN_AFTER_TICKS) {
+                    open(projectile);
+                    return;
+                }
+                if (state != STATE_OPEN) {
+                    return;
+                }
+
+                int activeTicks = projectile.getStateTicks();
+                if (activeTicks % 5 == 0) {
+                    level.sendParticles(ParticleTypes.NAUTILUS,
+                            projectile.getX(), projectile.getY(), projectile.getZ(),
+                            4, 0.5D, 0.5D, 0.5D, 0.2D);
+                }
+                if (activeTicks % 20 == 0) {
+                    List<Player> players = level.getEntitiesOfClass(Player.class,
+                            projectile.getBoundingBox().inflate(BUFF_RANGE));
+                    for (Player player : players) {
+                        if (player.isInWaterOrRain()) {
+                            player.addEffect(new MobEffectInstance(MobEffects.CONDUIT_POWER, 260, 0, true, true));
+                        }
+                    }
+                }
+                if (activeTicks % 40 == 0) {
+                    List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class,
+                            projectile.getBoundingBox().inflate(ATTACK_RANGE),
+                            e -> e instanceof Enemy && e.isAlive() && e.isInWaterOrRain());
+                    targets.stream()
+                            .min(Comparator.comparingDouble(e -> e.distanceToSqr(projectile)))
+                            .ifPresent(target -> {
+                                target.hurt(level.damageSources().magic(), 4.0F);
+                                level.playSound(null, projectile.getX(), projectile.getY(), projectile.getZ(),
+                                        SoundEvents.CONDUIT_ATTACK_TARGET, SoundSource.PLAYERS, 1.0F, 1.0F);
+                            });
+                }
+                if (activeTicks >= CONDUIT_DURATION) {
+                    projectile.setBehaviorState(STATE_DONE);
+                    projectile.triggerReturn();
+                    level.playSound(null, projectile.getX(), projectile.getY(), projectile.getZ(),
+                            SoundEvents.CONDUIT_DEACTIVATE, SoundSource.PLAYERS, 1.0F, 1.0F);
+                }
+            }
+
+            private void open(SpinThrownItemEntity projectile) {
+                projectile.setBehaviorState(STATE_OPEN);
+                projectile.setDeltaMovement(Vec3.ZERO);
+                projectile.setNoGravity(true);
+                projectile.level().playSound(null, projectile.getX(), projectile.getY(), projectile.getZ(),
+                        SoundEvents.CONDUIT_ACTIVATE, SoundSource.PLAYERS, 1.0F, 1.0F);
+            }
+        });
+        register(Items.EGG, new SpinThrowBehavior() {
+            @Override
+            public void onHitEntity(SpinThrownItemEntity projectile, EntityHitResult result) {
+                if (!projectile.level().isClientSide) {
+                    Entity poorSod = result.getEntity();
+                    Entity owner = projectile.getOwner();
+                    poorSod.hurt(ModDamageTypes.of(projectile.level(), ModDamageTypes.SPIN, projectile, owner == null ? projectile : owner), 1.0F);
+                    Chicken chicken = EntityType.CHICKEN.create(projectile.level());
+                    if (chicken != null) {
+                        chicken.setAge(-24000);
+                        chicken.moveTo(projectile.getX(), projectile.getY(), projectile.getZ(), projectile.getYRot(), 0.0F);
+                        projectile.level().addFreshEntity(chicken);
+                    }
+                }
+            }
+
+            @Override
+            public void onHitBlock(SpinThrownItemEntity projectile, BlockHitResult result) {
+                if (!projectile.level().isClientSide) {
+                    Chicken chicken = EntityType.CHICKEN.create(projectile.level());
+                    if (chicken != null) {
+                        chicken.setAge(-24000);
+                        chicken.moveTo(projectile.getX(), projectile.getY(), projectile.getZ(), projectile.getYRot(), 0.0F);
+                        projectile.level().addFreshEntity(chicken);
+                    }
+                }
+            }
+
+            @Override
+            public EntityType<?> getDisplayEntityType(SpinThrownItemEntity projectile) {
+                return EntityType.CHICKEN;
+            }
+            @Override
+            public void configureDisplayEntity(SpinThrownItemEntity projectile, Entity displayEntity) {
+                if (displayEntity instanceof Chicken chicken) {
+                    chicken.setAge(-24000);
+                }
             }
         });
     }

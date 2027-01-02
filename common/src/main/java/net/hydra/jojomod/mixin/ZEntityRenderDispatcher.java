@@ -4,9 +4,11 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.access.IAbstractArrowAccess;
 import net.hydra.jojomod.access.IEntityAndData;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.access.NoHitboxRendering;
+import net.hydra.jojomod.client.ClientEffectUtil;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.entity.KingCrimsonCloneEntity;
 import net.hydra.jojomod.entity.badCompanyTroops.BCPlane;
@@ -35,10 +37,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -76,6 +80,16 @@ public abstract class ZEntityRenderDispatcher {
         if (entity instanceof Player PL && ClientUtil.isSpecialPilot(PL)) {
             ci.cancel();
             return;
+        }
+
+        if (entity instanceof AbstractArrow ABA) {
+            if (((IAbstractArrowAccess)ABA).roundabout$isBeingRedirected() && ((IAbstractArrowAccess)ABA).roundabout$getPlanedRedirection() != null) {
+                Vector3f color = new Vector3f(0.8f, 0.6f, 0.3f);
+
+                ClientEffectUtil.renderLine(
+                        $$6, $$7, Minecraft.getInstance().gameRenderer.getMainCamera(),
+                        color, 0.9f, ABA.position(), ABA.position().add(((IAbstractArrowAccess)ABA).roundabout$getPlanedRedirection().scale(12)));
+            }
         }
 
 

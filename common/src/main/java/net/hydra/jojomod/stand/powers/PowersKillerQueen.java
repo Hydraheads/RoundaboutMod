@@ -93,6 +93,8 @@ import java.util.*;
 public class PowersKillerQueen extends NewPunchingStand {
 	public PowersKillerQueen(LivingEntity self) {super(self);}
 
+    // I hate this code so much - DOGael
+
     //@Override public boolean isWip(){return true;}
     //@Override public Component ifWipListDevStatus(){ return Component.translatable(  "roundabout.dev_status.active").withStyle(ChatFormatting.AQUA);}
     //@Override public Component ifWipListDev(){ return Component.literal("DOGael Arts").withStyle(ChatFormatting.AQUA);}
@@ -1871,9 +1873,12 @@ public class PowersKillerQueen extends NewPunchingStand {
             return false;
 
 
-        if (this.getActivePower() == PowerIndex.POWER_2_BLOCK && move != PowerIndex.POWER_2_BLOCK && move != PowerIndex.POWER_2_EXTRA
-                && !(bubbleSendedSuccesfully)) {
-            this.stopSoundsIfNearby(AIRBUBBLE, 100, false);
+        if (this.getActivePower() == PowerIndex.POWER_2_BLOCK && move != PowerIndex.POWER_2_BLOCK && move != PowerIndex.POWER_2_EXTRA) {
+            if (!bubbleSendedSuccesfully) {
+                this.stopSoundsIfNearby(AIRBUBBLE, 100, false);
+            }
+
+            this.entityTargetBuffer = null;
         }
 
 
@@ -2070,6 +2075,7 @@ public class PowersKillerQueen extends NewPunchingStand {
     	super.updateUniqueMoves();
     }
 
+    private int lastInflationSended = -1;
     private void sendDetonationInflation(Entity target, int value) {
         if (!this.self.level().isClientSide && target instanceof LivingEntity LE) {
             ServerLevel serverWorld = ((ServerLevel) this.self.level());
@@ -2081,6 +2087,7 @@ public class PowersKillerQueen extends NewPunchingStand {
                 if (((ServerLevel) serverPlayerEntity.level()) != serverWorld) {
                     continue;
                 }
+                lastInflationSended = value;
 
                 S2CPacketUtil.syncKqInflaton(serverPlayerEntity, targetId, value);
             }
@@ -3621,16 +3628,16 @@ public class PowersKillerQueen extends NewPunchingStand {
             && proj == PKQ.bombEntity && PKQ.getCurrentBombStatus() == ARROW_BOMB)) {
             return;
         }
-        Roundabout.LOGGER.info("bomb contact handlering");
+        //Roundabout.LOGGER.info("bomb contact handlering");
         if (PKQ.isContactModeEnabled() || PKQ.detonateTimer != -1) {
             if (proj instanceof RoundaboutBulletEntity) {
-                Roundabout.LOGGER.info("bomb contact handlering: Bullet, bomb status:" + PKQ.getCurrentBombStatus());
+                //Roundabout.LOGGER.info("bomb contact handlering: Bullet, bomb status:" + PKQ.getCurrentBombStatus());
                 PKQ.bulletContacted(target);
             } else if (proj instanceof KnifeEntity) {
-                Roundabout.LOGGER.info("bomb contact handlering: Knife, bomb status:" + PKQ.getCurrentBombStatus());
+                //Roundabout.LOGGER.info("bomb contact handlering: Knife, bomb status:" + PKQ.getCurrentBombStatus());
                 PKQ.contactDetonate(target);
             }
-            Roundabout.LOGGER.info("bomb contact handlering: bomb status after:" + PKQ.getCurrentBombStatus());
+            //Roundabout.LOGGER.info("bomb contact handlering: bomb status after:" + PKQ.getCurrentBombStatus());
 
         }
     }
@@ -3640,7 +3647,7 @@ public class PowersKillerQueen extends NewPunchingStand {
             && proj == PKQ.bombEntity && PKQ.getCurrentBombStatus() == ARROW_BOMB)) {
             return;
         }
-        Roundabout.LOGGER.info("bomb defuse handlering");
+        //Roundabout.LOGGER.info("bomb defuse handlering");
 
         PKQ.defuseServer();
     }
@@ -3655,6 +3662,16 @@ public class PowersKillerQueen extends NewPunchingStand {
         else if (btdTicks >= 0){ btdTicks++; }
 
         if (!isClient()) {
+            if (bombEntity instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersD4C D4C && D4C.swapedTicks > 0) {
+                if (D4C.lastSwapedClone != null) {
+                    sendDetonationInflation(bombEntity, -1);
+                    sendDetonationInflation(D4C.lastSwapedClone, lastInflationSended);
+                    bombEntity = D4C.lastSwapedClone;
+                }else {
+                    defuseServer();
+                }
+            }
+
             StandEntity SE = this.getStandEntity(this.self);
 
             if(SE instanceof KillerQueenEntity KQE) {
@@ -4365,7 +4382,8 @@ public class PowersKillerQueen extends NewPunchingStand {
                     }
                 } else { return ent == this.getBombEntity() && PowerTypes.isExistentiallyElsewhereTogether(ent, self); }
             }
-            boolean shouldRenderBubbleTarget = (currentBombStatus == BOMB_BUBBLE && this.isGuarding() && this.bombBubble != null && !bombBubble.isRemoved())
+            boolean shouldRenderBubbleTarget = (currentBombStatus == BOMB_BUBBLE && this.isGuarding()
+                    && this.bombBubble != null && !bombBubble.isRemoved())
                     || this.activePower == PowerIndex.POWER_2_BLOCK;
 
             if (shouldRenderBubbleTarget) {
@@ -4796,11 +4814,7 @@ public class PowersKillerQueen extends NewPunchingStand {
             Vec3 vPos = Vec3.ZERO;
             Level level = this.getSelf().level();
 
-
-            boolean canDestroyBlocks = isBlockDestructionEnabled() &&
-                    ClientNetworking.getAppropriateConfig().killerQueenSettings.blocksDestruction &&
-                    level.getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING) &&
-                    this.getSelf() instanceof Player && MainUtil.getIsGamemodeApproriateForGrief(self);
+            byte layerOfExistence = PowerTypes.getPlaneOfExisting(self);
 
             Entity target = null;
             boolean success = false;
@@ -4824,10 +4838,10 @@ public class PowersKillerQueen extends NewPunchingStand {
                         target = pkc.activeClone;
                     }
                 }
+                layerOfExistence = PowerTypes.getPlaneOfExisting(target);
 
                 if (target != null) {
                     if (target instanceof LivingEntity) {
-                        //((StandUser) target).roundabout$setExplosionInflation(-1);
                         sendDetonationInflation(target, -1);
                     }
                     vPos = target.getPosition(1);
@@ -4847,6 +4861,7 @@ public class PowersKillerQueen extends NewPunchingStand {
                     vPos = this.bombBubble.getPosition(1);
                     bPos = new BlockPos(this.bombBubble.getBlockX(), this.bombBubble.getBlockY(), this.bombBubble.getBlockZ());
                     level = this.bombBubble.level();
+                    layerOfExistence = PowerTypes.getPlaneOfExisting(bombBubble);
                     this.bombBubble.discard();
                     success = true;
                 }
@@ -4855,6 +4870,7 @@ public class PowersKillerQueen extends NewPunchingStand {
                     vPos = bombPlantedItem.getPosition(1);
                     bPos = new BlockPos(bombPlantedItem.getBlockX(), bombPlantedItem.getBlockY(), bombPlantedItem.getBlockZ());
                     level = bombPlantedItem.level();
+                    layerOfExistence = PowerTypes.getPlaneOfExisting(bombPlantedItem);
                     bombPlantedItem.discard();
                     success = true;
                 }
@@ -4877,6 +4893,11 @@ public class PowersKillerQueen extends NewPunchingStand {
             float damage = config.explosionDetonateMaxDamage * getDamageModifier(bStatus);
             float rangeModifier = getRangeModifier(bStatus);
 
+            boolean canDestroyBlocks = isBlockDestructionEnabled() &&
+                    ClientNetworking.getAppropriateConfig().killerQueenSettings.blocksDestruction &&
+                    level.getGameRules().getBoolean(ModGamerules.ROUNDABOUT_STAND_GRIEFING) &&
+                    this.getSelf() instanceof Player && MainUtil.getIsGamemodeApproriateForGrief(self);
+
             if (canDestroyBlocks) {
                 float range = 0.2f + bombSize * 0.85f;
 
@@ -4890,7 +4911,7 @@ public class PowersKillerQueen extends NewPunchingStand {
                     config.sneakyKilling,
                     vPos, dmg, dmgSneak, level, damage,
                     0.1f + (0.3f * bombSize), (0.6f + (float)bombSize * 0.9f) * rangeModifier,
-                    multiplyPowerByStandConfigMobs(1.65f), multiplyPowerByStandConfigPlayers(1F), isItemDestructionEnabled()
+                    multiplyPowerByStandConfigMobs(1.65f), multiplyPowerByStandConfigPlayers(1F), isItemDestructionEnabled(), layerOfExistence
             )) {
 
                 if (target != null) {

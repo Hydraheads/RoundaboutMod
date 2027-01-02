@@ -1383,6 +1383,8 @@ public class Config implements Cloneable {
         public Integer worldBorderPerExp;
         @IntOption(group = "inherit", value = 3, min = 0, max = 72000)
         public Integer totalWorlds;
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean preloadWorlds;
         @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
         public Integer d4cAttackMultOnMobs;
         @IntOption(group = "inherit", value = 100, min = 0, max = 72000)

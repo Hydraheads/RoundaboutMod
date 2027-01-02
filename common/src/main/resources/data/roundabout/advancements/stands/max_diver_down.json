@@ -1,0 +1,46 @@
+{
+  "parent": "roundabout:stands/obtain_diver_down",
+  "display": {
+    "icon": {
+      "item": "roundabout:max_diver_down_disc"
+    },
+    "title": {
+      "translate": "advancements.roundabout.max_diver_down.title"
+    },
+    "description": {
+      "translate": "advancements.roundabout.max_diver_down.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "crit": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:all_of",
+            "terms": [
+              {
+                "condition": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "nbt": "{roundabout.power: 1b}"
+                }
+              },
+              {
+                "condition": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "nbt": "{roundabout.StandDisc: {id: \"roundabout:diver_down_disc\", tag: {Memory: {Level: 6b}}}}"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "sends_telemetry_event": false
+}

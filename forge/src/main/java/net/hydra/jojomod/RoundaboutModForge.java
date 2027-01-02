@@ -7,6 +7,7 @@ import net.hydra.jojomod.dynamic_dimensions.impl.DynamicDimensionsCommands;
 import net.hydra.jojomod.dynamic_dimensions.impl.DynamicDimensionsS2CPacketReceivers;
 import net.hydra.jojomod.networking.ForgeNetworkHandler;
 import net.hydra.jojomod.networking.ForgeJJFNetwork;
+import net.hydra.jojomod.platform.Services;
 import net.hydra.jojomod.registry.*;
 import net.hydra.jojomod.util.compat.MODS;
 import net.hydra.jojomod.util.compat.ModsAccess;
@@ -104,6 +105,8 @@ public class RoundaboutModForge {
 
         //ForgeItems.assignStupidForge();
         MinecraftForge.EVENT_BUS.addListener(this::registerCommands);
+        Services.PLATFORM.registerAddedEvent((key, level) -> level.getServer().markWorldsDirty());
+        Services.PLATFORM.registerRemovedEvent((key, level) -> level.getServer().markWorldsDirty());
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, DynamicDimensionsConfigImpl.SPEC);
 
         if (FMLEnvironment.dist.isClient()) {

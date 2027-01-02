@@ -120,6 +120,9 @@ public class PowersD4C extends NewPunchingStand {
 
     public boolean isInSelectionMode = false;
 
+    public D4CCloneEntity lastSwapedClone = null;
+    public int swapedTicks = -1;
+
     public static final byte WORLD_MERGE = 106;
     public static final byte PORTAL = 107;
     public static final byte FUSE = 108;
@@ -713,6 +716,8 @@ public class PowersD4C extends NewPunchingStand {
     @Override
     public void tickPower() {
         super.tickPower();
+        if (swapedTicks > -1) { swapedTicks--; }
+
         if (self.level().isClientSide()){
             if (gtimer > 0){
                 gtimer--;
@@ -3298,6 +3303,9 @@ public class PowersD4C extends NewPunchingStand {
                 setCooldown(PowerIndex.SKILL_2_SNEAK,length);
                 this.poseStand(OffsetIndex.BEHIND);
                 playStandUserOnlySoundsIfNearby(FUSE, 27, false, false);
+
+                lastSwapedClone = cloneInReach;
+                swapedTicks = 1;
 //                if (Math.random() < 0.5F){
 //                    playSoundsIfNearby(DOJONE, 27, false, true);
 //                } else {
@@ -3386,6 +3394,8 @@ public class PowersD4C extends NewPunchingStand {
                         setCommandPointsAndUpdate(commandPoints - getSummonCost());
                     }
                     resetCombatState(160);
+                    swapedTicks = 1;
+                    lastSwapedClone = null;
                 }
             }
         }
