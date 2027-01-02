@@ -322,7 +322,7 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
                 }
 
                 if (livingEntity.isAlive()) {
-                    
+                    doPostExtraDamage(livingEntity);
                 }
             } else {
                 boolean didDamage = livingEntity.hurt(ModDamageTypes.of(level(), getDamageType(), this, this.getOwner()), damageManhattan);
@@ -406,10 +406,10 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
     protected void doPostExtraDamage(LivingEntity target) {
         if (((IAbstractArrowAccess)this).roundabout$getSexPistolShoot()) {
             /* Bonus stand damage for Sex Pistols*/
-            float balanceDamage = 4f;
-            if (MainUtil.getReducedDamage(target)) { balanceDamage = 1.5F; }
+            float balanceDamage = 2f;
+            if (MainUtil.getReducedDamage(target)) { balanceDamage = 0.85F; }
 
-            balanceDamage += (0.5F * ((IAbstractArrowAccess)this).roundabout$getSexPistolAmount());
+            balanceDamage += (0.25F * ((IAbstractArrowAccess)this).roundabout$getSexPistolAmount());
 
             if (!((IAbstractArrowAccess)this).roundabout$getGotRedirected() && this.getOwner() != null) {
                 if (PowersSexPistols.hitFromTheBack(target, this)) {
