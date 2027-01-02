@@ -29,7 +29,6 @@ import io.netty.buffer.Unpooled;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.dynamic_dimensions.DimensionData;
 import net.hydra.jojomod.dynamic_dimensions.DimensionSeedStorage;
-import net.hydra.jojomod.dynamic_dimensions.DimensionUtil;
 import net.hydra.jojomod.dynamic_dimensions.DynamicServerLevel;
 import net.hydra.jojomod.dynamic_dimensions.api.*;
 import net.hydra.jojomod.dynamic_dimensions.impl.Constants;
@@ -45,7 +44,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateTagsPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -61,14 +59,19 @@ import net.minecraft.server.players.PlayerList;
 import net.minecraft.tags.TagKey;
 import net.minecraft.tags.TagManager;
 import net.minecraft.tags.TagNetworkSerialization;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.border.BorderChangeListener;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.entity.EntityTickList;
 import net.minecraft.world.level.storage.DerivedLevelData;
 import net.minecraft.world.level.storage.LevelStorageSource;
+import net.minecraft.world.level.storage.ServerLevelData;
 import net.minecraft.world.level.storage.WorldData;
 import org.apache.commons.io.FileUtils;
 import org.jetbrains.annotations.NotNull;
@@ -81,6 +84,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.net.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -91,15 +95,15 @@ import java.util.function.BooleanSupplier;
 import java.util.stream.Collectors;
 
 @Mixin(MinecraftServer.class)
-public abstract class MinecraftServerMixin implements net.hydra.jojomod.dynamic_dimensions.api.DynamicDimensionRegistry {
+public abstract class RMinecraftServerMixin implements net.hydra.jojomod.dynamic_dimensions.api.DynamicDimensionRegistry {
     @Unique
-    private final @NotNull Map<ResourceKey<Level>, ServerLevel> levelsAwaitingCreation = new HashMap<>();
+    private final @NotNull Map<ResourceKey<Level>, ServerLevel> rdbt$levelsAwaitingCreation = new HashMap<>();
     @Unique
-    private final @NotNull Map<ResourceKey<Level>, net.hydra.jojomod.dynamic_dimensions.api.PlayerRemover> levelsAwaitingDeletion = new HashMap<>();
+    private final @NotNull Map<ResourceKey<Level>, net.hydra.jojomod.dynamic_dimensions.api.PlayerRemover> rdbt$levelsAwaitingDeletion = new HashMap<>();
     @Unique
-    private final @NotNull List<ResourceKey<Level>> dynamicDimensions = new ArrayList<>();
+    private final @NotNull List<ResourceKey<Level>> rdbt$dynamicDimensions = new ArrayList<>();
     @Unique
-    private boolean tickingLevels = false;
+    private boolean rdbt$tickingLevels = false;
 
     @Shadow
     @Final
@@ -131,30 +135,33 @@ public abstract class MinecraftServerMixin implements net.hydra.jojomod.dynamic_
     @Shadow
     public abstract LayeredRegistryAccess<RegistryLayer> registries();
 
+    @Shadow
+    public abstract Iterable<ServerLevel> getAllLevels();
+
     @Inject(method = "<init>", at = @At("RETURN"))
-    private void initDynamicDimensions(Thread thread, LevelStorageSource.LevelStorageAccess levelStorageAccess, PackRepository packRepository, WorldStem worldStem, Proxy proxy, DataFixer dataFixer, Services services, ChunkProgressListenerFactory chunkProgressListenerFactory, CallbackInfo ci) {
-        ((PrimaryLevelDataAccessor) worldStem.worldData()).setDynamicList(this.dynamicDimensions);
+    private void rdbt$initDynamicDimensions(Thread thread, LevelStorageSource.LevelStorageAccess levelStorageAccess, PackRepository packRepository, WorldStem worldStem, Proxy proxy, DataFixer dataFixer, Services services, ChunkProgressListenerFactory chunkProgressListenerFactory, CallbackInfo ci) {
+        ((PrimaryLevelDataAccessor) worldStem.worldData()).rdbt$setDynamicList(this.rdbt$dynamicDimensions);
     }
 
     @Inject(method = "tickServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/MinecraftServer;tickChildren(Ljava/util/function/BooleanSupplier;)V", shift = At.Shift.BEFORE))
-    private void addLevels(BooleanSupplier shouldKeepTicking, CallbackInfo ci) {
-        if (!this.levelsAwaitingCreation.isEmpty()) {
-            for (Map.Entry<ResourceKey<Level>, ServerLevel> entry : this.levelsAwaitingCreation.entrySet()) {
-                this.registerLevel(entry.getKey(), entry.getValue());
+    private void rdbt$addLevels(BooleanSupplier shouldKeepTicking, CallbackInfo ci) {
+        if (!this.rdbt$levelsAwaitingCreation.isEmpty()) {
+            for (Map.Entry<ResourceKey<Level>, ServerLevel> entry : this.rdbt$levelsAwaitingCreation.entrySet()) {
+                this.rdbt$registerLevel(entry.getKey(), entry.getValue());
             }
-            this.levelsAwaitingCreation.clear();
+            this.rdbt$levelsAwaitingCreation.clear();
         }
 
-        if (!this.levelsAwaitingDeletion.isEmpty()) {
-            for (Map.Entry<ResourceKey<Level>, PlayerRemover> entry : this.levelsAwaitingDeletion.entrySet()) {
-                this.deleteLevel(entry.getKey(), entry.getValue());
+        if (!this.rdbt$levelsAwaitingDeletion.isEmpty()) {
+            for (Map.Entry<ResourceKey<Level>, PlayerRemover> entry : this.rdbt$levelsAwaitingDeletion.entrySet()) {
+                this.rdbt$deleteLevel(entry.getKey(), entry.getValue());
             }
-            this.levelsAwaitingDeletion.clear();
+            this.rdbt$levelsAwaitingDeletion.clear();
         }
     }
 
     @Unique
-    private void deleteLevel(ResourceKey<Level> key, PlayerRemover playerRemover) {
+    private void rdbt$deleteLevel(ResourceKey<Level> key, PlayerRemover playerRemover) {
         try (ServerLevel level = this.levels.remove(key)) {
             DimensionRemovedCallback.invoke(key, level);
 
@@ -168,11 +175,11 @@ public abstract class MinecraftServerMixin implements net.hydra.jojomod.dynamic_
             Constants.LOGGER.error("Failed to close level upon removal! Memory may have been leaked.", e);
         }
 
-        this.deleteLevelData(key);
+        this.rdbt$deleteLevelData(key);
 
         RegistryUtil.unregister(this.registries().compositeAccess().registryOrThrow(Registries.LEVEL_STEM), key.location());
         RegistryUtil.unregister(this.registries().compositeAccess().registryOrThrow(Registries.DIMENSION_TYPE), key.location());
-        this.dynamicDimensions.remove(key);
+        this.rdbt$dynamicDimensions.remove(key);
 
         for (ServerPlayer player : this.getPlayerList().getPlayers()) {
             S2CPacketUtil.deleteDynamicWorld(player,key.location());
@@ -180,7 +187,7 @@ public abstract class MinecraftServerMixin implements net.hydra.jojomod.dynamic_
     }
 
     @Unique
-    private void deleteLevelData(ResourceKey<Level> key) {
+    private void rdbt$deleteLevelData(ResourceKey<Level> key) {
         Path worldDir = this.storageSource.getDimensionPath(key);
         if (worldDir.toFile().exists()) {
             if (Constants.CONFIG.deleteRemovedDimensions()) {
@@ -217,25 +224,44 @@ public abstract class MinecraftServerMixin implements net.hydra.jojomod.dynamic_
     }
 
     @Unique
-    private void registerLevel(ResourceKey<Level> key, ServerLevel level) {
+    private void rdbt$registerLevel(ResourceKey<Level> key, ServerLevel level) {
+
         DimensionAddedCallback.invoke(key, level);
         this.levels.put(key, level);
-        this.dynamicDimensions.add(key);
+        this.rdbt$dynamicDimensions.add(key);
         level.tick(() -> true);
+        rdbt$InvalidateWorldArray();
+    }
+    @Unique
+    void rdbt$InvalidateWorldArray(){
+        /// invalidate neoforge level array cache or levels will not tick!!!
+        // Use Reflection to safely handle NeoForge-only fields
+        try {
+            // We look for the field by its exact name
+            Field worldArrayField = MinecraftServer.class.getDeclaredField("worldArray");
+            worldArrayField.setAccessible(true);
+            worldArrayField.set(this, null);
+            System.out.println("reset worldArray");
+        } catch (NoSuchFieldException e) {
+            // We are likely on Fabric/Vanilla; no worldArray to clear!
+            e.printStackTrace();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     @Inject(method = "tickChildren", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/ServerFunctionManager;tick()V", shift = At.Shift.AFTER))
-    private void markTickingLevels(BooleanSupplier booleanSupplier, CallbackInfo ci) {
-        this.tickingLevels = true;
+    private void rdbt$markTickingLevels(BooleanSupplier booleanSupplier, CallbackInfo ci) {
+        this.rdbt$tickingLevels = true;
     }
 
     @Inject(method = "tickChildren", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerConnectionListener;tick()V", shift = At.Shift.BEFORE))
-    private void markNotTickingLevels(BooleanSupplier booleanSupplier, CallbackInfo ci) {
-        this.tickingLevels = false;
+    private void rdbt$markNotTickingLevels(BooleanSupplier booleanSupplier, CallbackInfo ci) {
+        this.rdbt$tickingLevels = false;
     }
 
     @Inject(method = "loadLevel", at = @At("HEAD"))
-    private void loadDynamicDimensions(CallbackInfo ci) {
+    private void rdbt$loadDynamicDimensions(CallbackInfo ci) {
         final Registry<DimensionType> typeRegistry = this.registryAccess().registryOrThrow(Registries.DIMENSION_TYPE);
         final Registry<LevelStem> stemRegistry = this.registries().compositeAccess().registryOrThrow(Registries.LEVEL_STEM);
 
@@ -243,14 +269,14 @@ public abstract class MinecraftServerMixin implements net.hydra.jojomod.dynamic_
             Constants.LOGGER.debug("Loading dynamic dimension '{}'", id);
             Holder.Reference<DimensionType> ref = RegistryUtil.registerUnfreeze(typeRegistry, id, type);
             RegistryUtil.registerUnfreeze(stemRegistry, id, new LevelStem(ref, chunkGenerator));
-            this.dynamicDimensions.add(ResourceKey.create(Registries.DIMENSION, id));
+            this.rdbt$dynamicDimensions.add(ResourceKey.create(Registries.DIMENSION, id));
         });
     }
 
     @Override
-    public boolean createDynamicDimension(@NotNull ResourceLocation id, @NotNull ChunkGenerator generator, @NotNull DimensionType type) {
+    public boolean rdbt$createDynamicDimension(@NotNull ResourceLocation id, @NotNull ChunkGenerator generator, @NotNull DimensionType type) {
         ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION, id);
-        if (!this.canCreateDimension(id) || this.levelsAwaitingCreation.containsKey(key)) return false;
+        if (!this.rdbt$canCreateDimension(id) || this.rdbt$levelsAwaitingCreation.containsKey(key)) return false;
         final Registry<DimensionType> typeRegistry = this.registryAccess().registryOrThrow(Registries.DIMENSION_TYPE);
         final Registry<LevelStem> stemRegistry = this.registries().compositeAccess().registryOrThrow(Registries.LEVEL_STEM);
         Constants.LOGGER.debug("Attempting to create dynamic dimension '{}'", id);
@@ -267,14 +293,14 @@ public abstract class MinecraftServerMixin implements net.hydra.jojomod.dynamic_
 
         final CompoundTag serializedType = (CompoundTag) encodedType.get().orThrow();
 
-        this.createDynamicWorld(id, generator, type, typeRegistry, stemRegistry, serializedType, key, true);
+        this.rdbt$createDynamicWorld(id, generator, type, typeRegistry, stemRegistry, serializedType, key, true);
         return true;
     }
 
     @Override
-    public boolean loadDynamicDimension(@NotNull ResourceLocation id, @NotNull ChunkGenerator generator, @NotNull DimensionType type) {
+    public boolean rdbt$loadDynamicDimension(@NotNull ResourceLocation id, @NotNull ChunkGenerator generator, @NotNull DimensionType type) {
         ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION, id);
-        if (!this.canCreateDimension(id) || this.levelsAwaitingCreation.containsKey(key)) return false;
+        if (!this.rdbt$canCreateDimension(id) || this.rdbt$levelsAwaitingCreation.containsKey(key)) return false;
         final Registry<DimensionType> typeRegistry = this.registryAccess().registryOrThrow(Registries.DIMENSION_TYPE);
         final Registry<LevelStem> stemRegistry = this.registries().compositeAccess().registryOrThrow(Registries.LEVEL_STEM);
         Constants.LOGGER.debug("Attempting to create dynamic dimension '{}'", id);
@@ -291,13 +317,13 @@ public abstract class MinecraftServerMixin implements net.hydra.jojomod.dynamic_
 
         final CompoundTag serializedType = (CompoundTag) encodedType.get().orThrow();
 
-        this.createDynamicWorld(id, generator, type, typeRegistry, stemRegistry, serializedType, key, false);
+        this.rdbt$createDynamicWorld(id, generator, type, typeRegistry, stemRegistry, serializedType, key, false);
         return true;
     }
 
     @Unique
-    private void createDynamicWorld(@NotNull ResourceLocation id, @NotNull ChunkGenerator generator, @NotNull DimensionType type, Registry<DimensionType> typeRegistry, Registry<LevelStem> stemRegistry,
-                                    CompoundTag serializedType, ResourceKey<Level> key, boolean deleteOldData) {
+    private void rdbt$createDynamicWorld(@NotNull ResourceLocation id, @NotNull ChunkGenerator generator, @NotNull DimensionType type, Registry<DimensionType> typeRegistry, Registry<LevelStem> stemRegistry,
+                                         CompoundTag serializedType, ResourceKey<Level> key, boolean deleteOldData) {
         final WorldData worldData = this.getWorldData();
         final ServerLevel overworld = this.overworld();
         assert overworld != null;
@@ -310,13 +336,12 @@ public abstract class MinecraftServerMixin implements net.hydra.jojomod.dynamic_
 
         final DerivedLevelData data = new DerivedLevelData(worldData, worldData.overworldData()); //todo: do we want separate data?
         if (deleteOldData) {
-            this.deleteLevelData(key);
+            this.rdbt$deleteLevelData(key);
         }
         DimensionData dimData = DimensionSeedStorage.getOrCreateSeed(
                 this.storageSource,
                 key
         );
-        long seed = BiomeManager.obfuscateSeed(new Random().nextLong());
         final DynamicServerLevel level = new DynamicServerLevel(
                 (MinecraftServer) (Object) this,
                 this.executor,
@@ -331,15 +356,20 @@ public abstract class MinecraftServerMixin implements net.hydra.jojomod.dynamic_
                 false,
                 null,
                 dimData
-        );
+        ){
+            @Override
+            public long getSeed() {
+                return dimData.seed;
+            }
+        };
         overworld.getWorldBorder().addListener(new BorderChangeListener.DelegateBorderChangeListener(level.getWorldBorder()));
-        level.getChunkSource().setSimulationDistance(((DistanceManagerAccessor) ((ServerChunkCacheAccessor) overworld.getChunkSource()).getDistanceManager()).getSimulationDistance());
-        level.getChunkSource().setViewDistance(((ChunkMapAccessor) overworld.getChunkSource().chunkMap).getViewDistance());
+        level.getChunkSource().setSimulationDistance(((RDistanceManagerAccessor) ((RServerChunkCacheAccessor) overworld.getChunkSource()).rdbt$getDistanceManager()).getSimulationDistance());
+        level.getChunkSource().setViewDistance(((RChunkMapAccessor) overworld.getChunkSource().chunkMap).rdbt$getViewDistance());
 
-        if (this.tickingLevels) {
-            this.levelsAwaitingCreation.put(key, level); //prevent co-modification
+        if (this.rdbt$tickingLevels) {
+            this.rdbt$levelsAwaitingCreation.put(key, level); //prevent co-modification
         } else {
-            this.registerLevel(key, level);
+            this.rdbt$registerLevel(key, level);
         }
 
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
@@ -350,51 +380,51 @@ public abstract class MinecraftServerMixin implements net.hydra.jojomod.dynamic_
         for (ServerPlayer player : this.getPlayerList().getPlayers()) {
             S2CPacketUtil.createDynamicWorld(player,key.location(),typeRegistry.getId(type),serializedType);
         }
-        this.reloadTags();
+        this.rdbt$reloadTags();
     }
 
     @Override
-    public boolean dynamicDimensionExists(@NotNull ResourceLocation id) {
-        return this.dynamicDimensions.contains(ResourceKey.create(Registries.DIMENSION, id));
+    public boolean rdbt$dynamicDimensionExists(@NotNull ResourceLocation id) {
+        return this.rdbt$dynamicDimensions.contains(ResourceKey.create(Registries.DIMENSION, id));
     }
 
     @Override
-    public boolean anyDimensionExists(@NotNull ResourceLocation id) {
+    public boolean rdbt$anyDimensionExists(@NotNull ResourceLocation id) {
         return this.levels.containsKey(ResourceKey.create(Registries.DIMENSION, id)) || this.registryAccess().registryOrThrow(Registries.DIMENSION_TYPE).containsKey(id) || this.registries().compositeAccess().registryOrThrow(Registries.LEVEL_STEM).containsKey(id);
     }
 
     @Unique
-    private boolean canCreateDimensions() {
+    private boolean rdbt$canCreateDimensions() {
         return Constants.CONFIG.allowDimensionCreation();
     }
 
     @Override
-    public boolean canDeleteDimension(@NotNull ResourceLocation id) {
-        return this.dynamicDimensionExists(id) && (Constants.CONFIG.deleteDimensionsWithPlayers() || this.levels.get(ResourceKey.create(Registries.DIMENSION, id)).players().size() == 0);
+    public boolean rdbt$canDeleteDimension(@NotNull ResourceLocation id) {
+        return this.rdbt$dynamicDimensionExists(id) && (Constants.CONFIG.deleteDimensionsWithPlayers() || this.levels.get(ResourceKey.create(Registries.DIMENSION, id)).players().size() == 0);
     }
 
     @Override
-    public boolean canCreateDimension(@NotNull ResourceLocation id) {
-        return !this.anyDimensionExists(id) && !this.dynamicDimensionExists(id) && this.canCreateDimensions();
+    public boolean rdbt$canCreateDimension(@NotNull ResourceLocation id) {
+        return !this.rdbt$anyDimensionExists(id) && !this.rdbt$dynamicDimensionExists(id) && this.rdbt$canCreateDimensions();
     }
 
     @Override
-    public boolean removeDynamicDimension(@NotNull ResourceLocation id, @NotNull PlayerRemover remover) {
+    public boolean rdbt$removeDynamicDimension(@NotNull ResourceLocation id, @NotNull PlayerRemover remover) {
         ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION, id);
-        if (!this.canDeleteDimension(id) || this.levelsAwaitingDeletion.containsKey(key)) return false;
+        if (!this.rdbt$canDeleteDimension(id) || this.rdbt$levelsAwaitingDeletion.containsKey(key)) return false;
 
-        if (this.tickingLevels) {
-            this.levelsAwaitingDeletion.put(key, remover);
+        if (this.rdbt$tickingLevels) {
+            this.rdbt$levelsAwaitingDeletion.put(key, remover);
         } else {
-            this.deleteLevel(key, remover);
+            this.rdbt$deleteLevel(key, remover);
         }
 
         return true;
     }
 
     @Unique
-    private void reloadTags() {
-        for (TagManager.LoadResult<?> result : ((ReloadableServerResourcesAccessor) this.resources.managers()).getTagManager().getResult()) {
+    private void rdbt$reloadTags() {
+        for (TagManager.LoadResult<?> result : ((RReloadableServerResourcesAccessor) this.resources.managers()).rdbt$getTagManager().getResult()) {
             if (result.key() == Registries.DIMENSION_TYPE) {
                 Registry<DimensionType> types = this.registryAccess().registryOrThrow(Registries.DIMENSION_TYPE);
                 types.resetTags();

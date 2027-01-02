@@ -2,23 +2,18 @@ package net.hydra.jojomod.dynamic_dimensions;
 
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.dynamic_dimensions.api.DynamicDimensionRegistry;
-import net.minecraft.data.worldgen.BootstapContext;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
 
 import java.util.OptionalLong;
-import java.util.Random;
 
 public class DimensionUtil {
     public static DimensionType createCustomDimensionType() {
@@ -78,7 +73,7 @@ public class DimensionUtil {
     public static void generateD4CWorld(LivingEntity player, int dimensionSlot){
         if (player instanceof ServerPlayer sp && sp.level() instanceof ServerLevel sl){
             DynamicDimensionRegistry registry = DynamicDimensionRegistry.from(sl.getServer());
-            registry.loadDynamicDimension(new ResourceLocation(Roundabout.MOD_ID,"d4c_"+player.getUUID()+"_"+
+            registry.rdbt$loadDynamicDimension(new ResourceLocation(Roundabout.MOD_ID,"d4c_"+player.getUUID()+"_"+
                             dimensionSlot),
                 sl.getChunkSource().getGenerator(), createCustomDimensionType());
         }

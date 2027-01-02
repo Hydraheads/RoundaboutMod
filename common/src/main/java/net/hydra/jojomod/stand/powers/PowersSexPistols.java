@@ -9,7 +9,6 @@ import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.AbilityIconInstance;
 import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.event.powers.CooldownInstance;
-import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.FirearmItem;
@@ -22,8 +21,6 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -43,7 +40,8 @@ public class PowersSexPistols extends NewDashPreset {
     static final byte
             CLIENT_SYNC_REMOVE_TARGET = 100,
             CLIENT_SYNC_ADD_TARGET = 101,
-            CLIENT_SYNC_PROJECTIlE_BLOCKING = 102;
+            CLIENT_SYNC_PROJECTIlE_BLOCKING = 102,
+            CLIENT_SYNC_STRONGER_BULLET = 103;
     private long targetingFinishedTick = Long.MIN_VALUE;
 
     public LivingEntity sexPistolsTarget = null;
@@ -51,6 +49,7 @@ public class PowersSexPistols extends NewDashPreset {
     public boolean justFinishedTargeting = false;
     public boolean isProjectileBlocking = false;
     public boolean isAiming = false;
+    public boolean isNextBulletStronger = false;
 
     @Override
     public boolean isSecondaryStand() {return true;}
@@ -135,7 +134,11 @@ public class PowersSexPistols extends NewDashPreset {
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
         if(isAiming){
-            setSkillIcon(context, x, y, 1, StandIcons.ON_PLACEHOLDER, PowerIndex.SKILL_2);
+            if(isNextBulletStronger) {
+                setSkillIcon(context, x, y, 1, StandIcons.ON_PLACEHOLDER, PowerIndex.SKILL_1);
+            }else{
+                setSkillIcon(context, x, y, 1, StandIcons.OFF_PLACEHOLDER, PowerIndex.SKILL_1);
+            }
         }
 
         if (isTargeting){
@@ -165,6 +168,16 @@ public class PowersSexPistols extends NewDashPreset {
     public void powerActivate(PowerContext context) {
         switch (context)
         {
+            case SKILL_1_NORMAL -> {
+                if(isAiming){
+                    toggleAStrongerBullet();
+                }
+            }
+            case SKILL_1_CROUCH -> {
+                if(isAiming){
+                    toggleAStrongerBullet();
+                }
+            }
             case SKILL_2_NORMAL -> {
                 toggleTargetSelectClient();
             }
@@ -196,7 +209,7 @@ public class PowersSexPistols extends NewDashPreset {
 
         return super.tryPower(move, forced);
     }
-// syncs sexPistolsTarget and isProjectileBlocking to the server
+// syncs sexPistolsTarget and isProjectileBlocking and isNextBulletStronger to the server
     @Override
     public boolean tryIntPower(int move, boolean forced, int chargeTime){
         if (move == CLIENT_SYNC_ADD_TARGET) {
@@ -207,6 +220,9 @@ public class PowersSexPistols extends NewDashPreset {
         }
         if (move == CLIENT_SYNC_PROJECTIlE_BLOCKING){
             isProjectileBlocking = chargeTime != 0;
+        }
+        if (move == CLIENT_SYNC_STRONGER_BULLET){
+            isNextBulletStronger = chargeTime != 0;
         }
 
         return super.tryIntPower(move,forced,chargeTime);
@@ -445,12 +461,41 @@ public class PowersSexPistols extends NewDashPreset {
         isProjectileBlocking = !isProjectileBlocking;
         tryIntPowerPacket(CLIENT_SYNC_PROJECTIlE_BLOCKING, isProjectileBlocking ? 1 : 0);
     }
+    //toggles the boolean isNextBulletStronger for the move Z while aiming
+    public void toggleAStrongerBullet(){
+        isNextBulletStronger = !isNextBulletStronger;
+        tryIntPowerPacket(CLIENT_SYNC_STRONGER_BULLET, isNextBulletStronger ? 1 : 0);
+    }
     @Override
     public List<AbilityIconInstance> drawGUIIcons(GuiGraphics context, float delta, int mouseX, int mouseY, int leftPos, int topPos, byte level, boolean bypas){
         List<AbilityIconInstance> $$1 = Lists.newArrayList();
         int startPos = -8;
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+20+startPos,topPos+80,0, "ability.roundabout.punch",
-                "instruction.roundabout.press_attack", StandIcons.ON_PLACEHOLDER,0,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+20+startPos,topPos+80,0, "ability.roundabout.sex_pistols_passive_1",
+                "instruction.roundabout.passive", StandIcons.ON_PLACEHOLDER,0,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+20+startPos,topPos+99,0, "ability.roundabout.sex_pistols_passive_2",
+                "instruction.roundabout.passive", StandIcons.ON_PLACEHOLDER,0,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+20+startPos,topPos+118,0, "ability.roundabout.sex_pistols_passive_3",
+                "instruction.roundabout.passive", StandIcons.ON_PLACEHOLDER,0,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+39+startPos,topPos+80,0, "ability.roundabout.sex_pistols_passive_4",
+                "instruction.roundabout.passive", StandIcons.ON_PLACEHOLDER,0,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+39+startPos,topPos+99,0, "ability.roundabout.sex_pistols_send_item",
+                "instruction.roundabout.press_skill", StandIcons.ON_PLACEHOLDER,1,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+39+startPos,topPos+118,0, "ability.roundabout.sex_pistols_item_kick",
+                "instruction.roundabout.press_skill_crouch", StandIcons.ON_PLACEHOLDER,1,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+58+startPos,topPos+80,0, "ability.roundabout.sex_pistols_shot_empower",
+                "instruction.roundabout.press_skill_aiming", StandIcons.ON_PLACEHOLDER,1,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+58+startPos,topPos+99,0, "ability.roundabout.sex_pistols_target_select",
+                "instruction.roundabout.press_skill", StandIcons.SEX_PISTOLS_TARGETING,2,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+58+startPos,topPos+118,0, "ability.roundabout.sex_pistols_item_grab",
+                "instruction.roundabout.press_skill_crouch", StandIcons.ON_PLACEHOLDER,2,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+77+startPos,topPos+80,0, "ability.roundabout.dodge",
+                "instruction.roundabout.press_skill", StandIcons.DODGE,3,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+77+startPos,topPos+99,0, "ability.roundabout.sex_pistols_projectile_blocking",
+                "instruction.roundabout.press_skill_crouch", StandIcons.ON_PLACEHOLDER,3,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+77+startPos,topPos+118,0, "ability.roundabout.sex_pistols_feed",
+                "instruction.roundabout.press_skill", StandIcons.ON_PLACEHOLDER,4,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+96+startPos,topPos+80,0, "ability.roundabout.sex_pistols_recon",
+                "instruction.roundabout.press_skill_crouch", StandIcons.ON_PLACEHOLDER,4,level,bypas));
         return $$1;
     }
 

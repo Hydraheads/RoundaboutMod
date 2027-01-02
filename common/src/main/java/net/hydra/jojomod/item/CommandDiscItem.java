@@ -4,6 +4,7 @@ import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.entity.pathfinding.CommandDiscPossession;
 import net.hydra.jojomod.event.ModParticles;
+import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.whitesnake.disc.CommandDiscController;
@@ -92,7 +93,7 @@ public final class CommandDiscItem extends Item {
         ExplosionUtil.explosionHurtSneakyWithMulti(position,
                 ModDamageTypes.of(level, ModDamageTypes.EXPLOSIVE_STAND, user), ModDamageTypes.of(level, ModDamageTypes.EXPLOSIVE_STAND_SNEAK, user), level,
                 ClientNetworking.getAppropriateConfig().whitesnakeSettings.explosiveDiscDamage,
-                0.4F, 1.5F, 1.0F, 1.0F);
+                0.4F, 1.5F, 1.0F, 1.0F, PowerTypes.getPlaneOfExisting(target));
         ExplosionUtil.explodeEffects(position, target, ModParticles.KILLER_QUEEN_EXPLOSION, 0.55F);
         level.playSound(null, target.blockPosition(), ModSounds.KILLER_QUEEN_EXPLOSION_EVENT,
                 SoundSource.PLAYERS, 0.3F, 1.0F);

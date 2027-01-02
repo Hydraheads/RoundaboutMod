@@ -9,6 +9,7 @@ import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.access.NoHitboxRendering;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.entity.KingCrimsonCloneEntity;
+import net.hydra.jojomod.entity.badCompanyTroops.BCPlane;
 import net.hydra.jojomod.entity.objects.GentlyWeepsEntity;
 import net.hydra.jojomod.entity.stand.BlackSabbathEntity;
 import net.hydra.jojomod.entity.stand.KillerQueenEntity;
@@ -72,9 +73,41 @@ public abstract class ZEntityRenderDispatcher {
             return;
         }
 
+        if (entity instanceof Player PL && ClientUtil.isSpecialPilot(PL)) {
+            ci.cancel();
+            return;
+        }
+
+
         if (!roundabout$recurse){
             if (entity instanceof GentlyWeepsEntity gw) {
                 Entity attached = gw.level().getEntity(gw.getAttached());
+
+                if (attached != null && attached.isAlive()) {
+
+                    // Smooth interpolated position of the player
+                    Vec3 pos = attached.getPosition($$5);
+
+                    Camera camera = this.camera;
+                    Vec3 camPos = camera.getPosition();
+
+                    double rx = pos.x - camPos.x;
+                    double ry = pos.y - camPos.y;
+                    double rz = pos.z - camPos.z;
+
+                    // Render at the player's exact interpolated position
+                    roundabout$recurse = true;
+                    this.render(entity, rx, ry, rz, $$4, $$5, $$6, $$7, light);
+                    roundabout$recurse = false;
+
+                    ci.cancel();
+                }
+            }
+        }
+
+        if (!roundabout$recurse){
+            if (entity instanceof BCPlane PL && PL.getIsPiloting()) {
+                Entity attached = PL.getUser();
 
                 if (attached != null && attached.isAlive()) {
 

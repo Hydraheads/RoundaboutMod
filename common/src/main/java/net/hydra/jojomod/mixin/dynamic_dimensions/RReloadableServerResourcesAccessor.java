@@ -22,18 +22,13 @@
 
 package net.hydra.jojomod.mixin.dynamic_dimensions;
 
-import net.minecraft.core.Holder;
-import net.minecraft.core.HolderSet;
+import net.minecraft.server.ReloadableServerResources;
+import net.minecraft.tags.TagManager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-import java.util.List;
-
-@Mixin(HolderSet.Named.class)
-public interface HolderSetNamedAccessor<T> {
-    @Accessor("contents")
-    List<Holder<T>> getContents();
-
-    @Accessor("contents")
-    void setContents(List<Holder<T>> contents);
+@Mixin(ReloadableServerResources.class)
+public interface RReloadableServerResourcesAccessor {
+    @Accessor("tagManager")
+    TagManager rdbt$getTagManager();
 }

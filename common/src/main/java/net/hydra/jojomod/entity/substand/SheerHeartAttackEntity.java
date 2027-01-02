@@ -749,7 +749,7 @@ public class SheerHeartAttackEntity extends StandEntity {
 		float range = getRangeByWarm(getEntityWarm(target));
 
 		for (LivingEntity LE : ExplosionUtil.explosionHurtWithMulti(pos, dmg, this.level(), damage, 0.3f, range,
-				KQ.multiplyPowerByStandConfigMobs(1.3f), KQ.multiplyPowerByStandConfigPlayers(1.0f))) {
+				KQ.multiplyPowerByStandConfigMobs(1.3f), KQ.multiplyPowerByStandConfigPlayers(1.0f), PowerTypes.getPlaneOfExisting(this))) {
 			KQ.addEXP(1, LE);
 		}
 
@@ -800,7 +800,7 @@ public class SheerHeartAttackEntity extends StandEntity {
 
 			for (LivingEntity LE : ExplosionUtil.explosionHurtWithMulti(this.blockTarget.getCenter(), dmg, this.level(),
 					ClientNetworking.getAppropriateConfig().killerQueenSettings.SheerHeartAttackMaxDamage, 0.3f, range,
-					KQ.multiplyPowerByStandConfigMobs(1.3f), KQ.multiplyPowerByStandConfigPlayers(1.0f)
+					KQ.multiplyPowerByStandConfigMobs(1.3f), KQ.multiplyPowerByStandConfigPlayers(1.0f), PowerTypes.getPlaneOfExisting(this)
 			)) {
 				KQ.addEXP(1, LE);
 			}

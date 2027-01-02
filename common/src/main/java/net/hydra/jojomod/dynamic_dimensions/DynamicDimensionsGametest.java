@@ -77,15 +77,15 @@ public class DynamicDimensionsGametest {
             final ServerLevel overworld = server.overworld();
             final DimensionType dimensionType = createDimensionType();
             Assertions.assertNotNull(overworld);
-            Assertions.assertFalse(((DynamicDimensionRegistry) server).anyDimensionExists(TEST_LEVEL_0));
+            Assertions.assertFalse(((DynamicDimensionRegistry) server).rdbt$anyDimensionExists(TEST_LEVEL_0));
 
-            Assertions.assertTrue(((DynamicDimensionRegistry) server).createDynamicDimension(TEST_LEVEL_0, overworld.getChunkSource().getGenerator(), dimensionType));
+            Assertions.assertTrue(((DynamicDimensionRegistry) server).rdbt$createDynamicDimension(TEST_LEVEL_0, overworld.getChunkSource().getGenerator(), dimensionType));
             context.runAfterDelay(1, () -> {
                 ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, TEST_LEVEL_0));
                 Assertions.assertNotNull(level);
-                Assertions.assertTrue(((DynamicDimensionRegistry) server).dynamicDimensionExists(TEST_LEVEL_0));
-                Assertions.assertTrue(((DynamicDimensionRegistry) server).anyDimensionExists(TEST_LEVEL_0));
-                ((DynamicDimensionRegistry) server).removeDynamicDimension(TEST_LEVEL_0, (server1, player) -> player.disconnect()); // Forge loads the dimension even though it shouldn't
+                Assertions.assertTrue(((DynamicDimensionRegistry) server).rdbt$dynamicDimensionExists(TEST_LEVEL_0));
+                Assertions.assertTrue(((DynamicDimensionRegistry) server).rdbt$anyDimensionExists(TEST_LEVEL_0));
+                ((DynamicDimensionRegistry) server).rdbt$removeDynamicDimension(TEST_LEVEL_0, (server1, player) -> player.disconnect()); // Forge loads the dimension even though it shouldn't
                 resetLock();
                 context.runAfterDelay(1, context::succeed); // assert that the dimension is actually removed
             });
@@ -102,14 +102,14 @@ public class DynamicDimensionsGametest {
             final ServerLevel overworld = server.overworld();
             final DimensionType dimensionType = createDimensionType();
             Assertions.assertNotNull(overworld);
-            Assertions.assertFalse(((DynamicDimensionRegistry) server).anyDimensionExists(TEST_LEVEL_2));
+            Assertions.assertFalse(((DynamicDimensionRegistry) server).rdbt$anyDimensionExists(TEST_LEVEL_2));
 
-            Assertions.assertFalse(((DynamicDimensionRegistry) server).createDynamicDimension(TEST_LEVEL_2, overworld.getChunkSource().getGenerator(), dimensionType));
+            Assertions.assertFalse(((DynamicDimensionRegistry) server).rdbt$createDynamicDimension(TEST_LEVEL_2, overworld.getChunkSource().getGenerator(), dimensionType));
             context.runAfterDelay(1, () -> {
                 ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, TEST_LEVEL_2));
                 Assertions.assertNull(level);
-                Assertions.assertFalse(((DynamicDimensionRegistry) server).dynamicDimensionExists(TEST_LEVEL_0));
-                Assertions.assertFalse(((DynamicDimensionRegistry) server).anyDimensionExists(TEST_LEVEL_0));
+                Assertions.assertFalse(((DynamicDimensionRegistry) server).rdbt$dynamicDimensionExists(TEST_LEVEL_0));
+                Assertions.assertFalse(((DynamicDimensionRegistry) server).rdbt$anyDimensionExists(TEST_LEVEL_0));
                 context.succeed();
                 resetLock();
             });
@@ -124,13 +124,13 @@ public class DynamicDimensionsGametest {
             final ServerLevel overworld = server.overworld();
             final DimensionType dimensionType = createDimensionType();
             Assertions.assertNotNull(overworld);
-            Assertions.assertFalse(((DynamicDimensionRegistry) server).anyDimensionExists(TEST_LEVEL_1));
+            Assertions.assertFalse(((DynamicDimensionRegistry) server).rdbt$anyDimensionExists(TEST_LEVEL_1));
 
-            Assertions.assertTrue(((DynamicDimensionRegistry) server).createDynamicDimension(TEST_LEVEL_1, overworld.getChunkSource().getGenerator(), dimensionType));
+            Assertions.assertTrue(((DynamicDimensionRegistry) server).rdbt$createDynamicDimension(TEST_LEVEL_1, overworld.getChunkSource().getGenerator(), dimensionType));
             context.runAfterDelay(1, () -> {
                 ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, TEST_LEVEL_1));
                 Assertions.assertNotNull(level);
-                Assertions.assertTrue(((DynamicDimensionRegistry) server).removeDynamicDimension(TEST_LEVEL_1, (server1, player) -> player.changeDimension(overworld)));
+                Assertions.assertTrue(((DynamicDimensionRegistry) server).rdbt$removeDynamicDimension(TEST_LEVEL_1, (server1, player) -> player.changeDimension(overworld)));
                 context.runAfterDelay(1, () -> {
                     ServerLevel level2 = server.getLevel(ResourceKey.create(Registries.DIMENSION, TEST_LEVEL_1));
                     Assertions.assertNull(level2);
@@ -170,9 +170,9 @@ public class DynamicDimensionsGametest {
             }
 
             Assertions.assertNotNull(overworld);
-            Assertions.assertFalse(((DynamicDimensionRegistry) server).anyDimensionExists(TEST_LEVEL_3));
+            Assertions.assertFalse(((DynamicDimensionRegistry) server).rdbt$anyDimensionExists(TEST_LEVEL_3));
 
-            Assertions.assertTrue(((DynamicDimensionRegistry) server).createDynamicDimension(TEST_LEVEL_3, overworld.getChunkSource().getGenerator(), dimensionType));
+            Assertions.assertTrue(((DynamicDimensionRegistry) server).rdbt$createDynamicDimension(TEST_LEVEL_3, overworld.getChunkSource().getGenerator(), dimensionType));
             context.runAfterDelay(1, () -> {
                 ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, TEST_LEVEL_3));
                 Assertions.assertNotNull(level);
@@ -180,7 +180,7 @@ public class DynamicDimensionsGametest {
                 level.save(null, true, false);
                 Assertions.assertTrue(file.isDirectory());
 
-                Assertions.assertTrue(((DynamicDimensionRegistry) server).removeDynamicDimension(TEST_LEVEL_3, (server1, player) -> player.changeDimension(overworld)));
+                Assertions.assertTrue(((DynamicDimensionRegistry) server).rdbt$removeDynamicDimension(TEST_LEVEL_3, (server1, player) -> player.changeDimension(overworld)));
                 context.runAfterDelay(1, () -> {
                     ServerLevel level2 = server.getLevel(ResourceKey.create(Registries.DIMENSION, TEST_LEVEL_3));
                     Assertions.assertNull(level2);
@@ -221,9 +221,9 @@ public class DynamicDimensionsGametest {
             }
 
             Assertions.assertNotNull(overworld);
-            Assertions.assertFalse(((DynamicDimensionRegistry) server).anyDimensionExists(TEST_LEVEL_4));
+            Assertions.assertFalse(((DynamicDimensionRegistry) server).rdbt$anyDimensionExists(TEST_LEVEL_4));
 
-            Assertions.assertTrue(((DynamicDimensionRegistry) server).createDynamicDimension(TEST_LEVEL_4, overworld.getChunkSource().getGenerator(), dimensionType));
+            Assertions.assertTrue(((DynamicDimensionRegistry) server).rdbt$createDynamicDimension(TEST_LEVEL_4, overworld.getChunkSource().getGenerator(), dimensionType));
             context.runAfterDelay(1, () -> {
                 ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, TEST_LEVEL_4));
                 Assertions.assertNotNull(level);
@@ -231,7 +231,7 @@ public class DynamicDimensionsGametest {
                 level.save(null, true, false);
                 Assertions.assertTrue(file.isDirectory());
 
-                Assertions.assertTrue(((DynamicDimensionRegistry) server).removeDynamicDimension(TEST_LEVEL_4, (server1, player) -> player.changeDimension(overworld)));
+                Assertions.assertTrue(((DynamicDimensionRegistry) server).rdbt$removeDynamicDimension(TEST_LEVEL_4, (server1, player) -> player.changeDimension(overworld)));
                 context.runAfterDelay(1, () -> {
                     ServerLevel level2 = server.getLevel(ResourceKey.create(Registries.DIMENSION, TEST_LEVEL_4));
                     Assertions.assertNull(level2);

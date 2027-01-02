@@ -8,6 +8,7 @@ import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.StandIcons;
 import net.hydra.jojomod.client.StandIndicatorsRenderer;
 import net.hydra.jojomod.client.hud.StandHudRender;
+import net.hydra.jojomod.entity.BadCompanyClone;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.badCompanyTroops.*;
 import net.hydra.jojomod.entity.stand.StandEntity;
@@ -1426,5 +1427,22 @@ public class PowersBadCompany extends NewDashPreset {
 
     /// future pilot system:
     public EntityDimensions getEntityDimensions(Pose pose) {return pilotDimensions; }
+
+    BCPlane pilotingPlane = null;
+    int pilotingPlaneID = -1;
+
+    BadCompanyClone playerClone = null;
+
+    @Override
+    public boolean changingEntityDimensions(Pose pose) { return pilotingPlane != null; }
+
+    public void tickPowerEnd() {
+        super.tickPowerEnd();
+        if (self != null && pilotingPlane != null && pilotingPlane.isRemoved()) {
+            pilotingPlane.absMoveTo(self.getX(), self.getY(), self.getZ(), self.getYHeadRot(), self.getXRot());
+        }
+    }
+
+
 
 }

@@ -232,6 +232,8 @@ public class FabricBlocks {
     , 1);
     public static final Block MAGICIANS_STATUE_BLOCK = registerBlockUnstackable("magicians_statue",ModBlocks.MAGICIANS_STATUE_BLOCK_PROPERTIES
     , 1);
+    public static final Block METEORITE_OBELISK_BLOCK = registerBlockUnstackable("meteorite_obelisk", METEORITE_OBELISK_PROPERTIES
+            , 1);
     public static final Block STREET_SIGN_DIO = registerBlockUnstackableItemless("street_sign_dio",ModBlocks.getStreetSignBlockProperties()
             , 1);
     public static final Block STREET_SIGN_RIGHT = registerBlockUnstackableItemless("street_sign_right",ModBlocks.getStreetSignBlockProperties()
@@ -571,6 +573,7 @@ public class FabricBlocks {
         ModBlocks.WIRE_TRAP = WIRE_TRAP;
         ModBlocks.GODDESS_STATUE_BLOCK = GODDESS_STATUE_BLOCK;
         ModBlocks.MAGICIANS_STATUE_BLOCK = MAGICIANS_STATUE_BLOCK;
+        ModBlocks.METEORITE_OBELISK_BLOCK = METEORITE_OBELISK_BLOCK;
         ModBlocks.STREET_SIGN_DIO = STREET_SIGN_DIO;
         ModBlocks.STREET_SIGN_RIGHT = STREET_SIGN_RIGHT;
         ModBlocks.STREET_SIGN_STOP = STREET_SIGN_STOP;

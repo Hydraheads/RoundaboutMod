@@ -1656,6 +1656,11 @@ public class ClientUtil {
         return false;
     }
 
+    public static boolean isSpecialPilot(Player player) {
+
+        return false;
+    }
+
     public static boolean isFabulous(){
 
         OptionInstance<GraphicsStatus> $$2 = Minecraft.getInstance().options.graphicsMode();

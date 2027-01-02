@@ -25,8 +25,8 @@ package net.hydra.jojomod.dynamic_dimensions.impl;
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Lifecycle;
 import it.unimi.dsi.fastutil.objects.ObjectList;
-import net.hydra.jojomod.mixin.dynamic_dimensions.HolderSetNamedAccessor;
-import net.hydra.jojomod.mixin.dynamic_dimensions.MappedRegistryAccessor;
+import net.hydra.jojomod.mixin.dynamic_dimensions.RHolderSetNamedAccessor;
+import net.hydra.jojomod.mixin.dynamic_dimensions.RMappedRegistryAccessor;
 import net.minecraft.core.*;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -44,14 +44,14 @@ public final class RegistryUtil {
                     }
                 }
 
-                MappedRegistryAccessor<T> accessor = ((MappedRegistryAccessor<T>) registry);
+                RMappedRegistryAccessor<T> accessor = ((RMappedRegistryAccessor<T>) registry);
 
-                T type = accessor.getByLocation().get(id).value();
-                ObjectList<Holder.Reference<T>> byId = accessor.getById();
-                if (byId.size() <= accessor.getToId().getInt(type)) {
+                T type = accessor.rdbt$getByLocation().get(id).value();
+                ObjectList<Holder.Reference<T>> byId = accessor.rdbt$getById();
+                if (byId.size() <= accessor.rdbt$getToId().getInt(type)) {
                     Constants.LOGGER.warn("ID mismatch in registry '{}'", registry.key());
                 }
-                accessor.getToId().removeInt(type);
+                accessor.rdbt$getToId().removeInt(type);
 
                 boolean success = false;
                 for (int i = 0; i < byId.size(); i++) {
@@ -65,34 +65,34 @@ public final class RegistryUtil {
                                 max = byId.get(i1) != null ? i1 : max;
                             }
                             byId.size(max + 1);
-                            accessor.setNextId(max);
+                            accessor.rdbt$setNextId(max);
                             break;
                         }
                     }
                 }
 
                 assert success;
-                accessor.getByLocation().remove(id);
-                accessor.getByKey().remove(ResourceKey.create(registry.key(), id));
-                accessor.getByValue().remove(type);
-                accessor.getLifecycles().remove(type);
+                accessor.rdbt$getByLocation().remove(id);
+                accessor.rdbt$getByKey().remove(ResourceKey.create(registry.key(), id));
+                accessor.rdbt$getByValue().remove(type);
+                accessor.rdbt$getLifecycles().remove(type);
                 Lifecycle base = Lifecycle.stable();
-                for (Lifecycle value : accessor.getLifecycles().values()) {
+                for (Lifecycle value : accessor.rdbt$getLifecycles().values()) {
                     base.add(value);
                 }
-                accessor.setRegistryLifecycle(base);
-                for (HolderSet.Named<T> holderSet : accessor.tags().values()) {
-                    HolderSetNamedAccessor<T> set = (HolderSetNamedAccessor<T>) holderSet;
+                accessor.rdbt$setRegistryLifecycle(base);
+                for (HolderSet.Named<T> holderSet : accessor.rdbt$tags().values()) {
+                    RHolderSetNamedAccessor<T> set = (RHolderSetNamedAccessor<T>) holderSet;
                     ImmutableList.Builder<Holder<T>> list = ImmutableList.builder();
-                    for (Holder<T> content : set.getContents()) {
+                    for (Holder<T> content : set.rdbt$getContents()) {
                         if (!content.is(id)) list.add(content);
                     }
-                    set.setContents(list.build());
+                    set.rdbt$setContents(list.build());
                 }
-                if (accessor.getUnregisteredIntrusiveHolders() != null) {
-                    accessor.getUnregisteredIntrusiveHolders().remove(type);
+                if (accessor.rdbt$getUnregisteredIntrusiveHolders() != null) {
+                    accessor.rdbt$getUnregisteredIntrusiveHolders().remove(type);
                 }
-                accessor.setHoldersInOrder(null);
+                accessor.rdbt$setHoldersInOrder(null);
             }
         } else {
             Constants.LOGGER.warn("Tried to remove non-existent key {}", id);
@@ -103,12 +103,12 @@ public final class RegistryUtil {
         if (!registry.containsKey(id)) {
             if (registry.getClass() == MappedRegistry.class || registry.getClass() == DefaultedMappedRegistry.class) {
                 MappedRegistry<T> mapped = (MappedRegistry<T>) registry;
-                MappedRegistryAccessor<T> accessor = (MappedRegistryAccessor<T>) registry;
-                boolean frozen = accessor.isFrozen();
-                if (frozen) accessor.setFrozen(false);
+                RMappedRegistryAccessor<T> accessor = (RMappedRegistryAccessor<T>) registry;
+                boolean frozen = accessor.rdbt$isFrozen();
+                if (frozen) accessor.rdbt$setFrozen(false);
                 Holder.Reference<T> ref = mapped.register(ResourceKey.create(registry.key(), id), value, Lifecycle.stable());
                 if (frozen) registry.freeze();
-                assert accessor.getById().get(accessor.getToId().getInt(value)) != null;
+                assert accessor.rdbt$getById().get(accessor.rdbt$getToId().getInt(value)) != null;
                 return ref;
             } else {
                 throw new IllegalStateException("Dynamic Dimensions: Non-vanilla '" + registry.key().location() + "' registry! " + registry.getClass().getName());
@@ -123,9 +123,9 @@ public final class RegistryUtil {
         if (!registry.containsKey(id)) {
             if (registry.getClass() == MappedRegistry.class || registry.getClass() == DefaultedMappedRegistry.class) {
                 MappedRegistry<T> mapped = (MappedRegistry<T>) registry;
-                MappedRegistryAccessor<T> accessor = (MappedRegistryAccessor<T>) registry;
-                boolean frozen = accessor.isFrozen();
-                if (frozen) accessor.setFrozen(false);
+                RMappedRegistryAccessor<T> accessor = (RMappedRegistryAccessor<T>) registry;
+                boolean frozen = accessor.rdbt$isFrozen();
+                if (frozen) accessor.rdbt$setFrozen(false);
                 Holder.Reference<T> ref = mapped.registerMapping(rawId, ResourceKey.create(registry.key(), id), value, Lifecycle.stable());
                 if (frozen) registry.freeze();
                 return ref;
