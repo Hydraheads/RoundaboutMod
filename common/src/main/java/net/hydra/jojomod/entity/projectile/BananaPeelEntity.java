@@ -79,7 +79,7 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
 
         boolean isGrounded = false;
         Vec3 deltaMove = collideButICanUseIt(this.getDeltaMovement());
-        float wallFriction = deltaMove.equals(this.getDeltaMovement()) ? 0.0f : 0.5f;
+        float wallFriction = deltaMove.equals(this.getDeltaMovement()) ? 0.0f : 0.6f;
         Vec3 collisionVec = deltaMove.add(getPosition(1));
         double $$6 = collisionVec.x();
         double $$7 = collisionVec.y();
@@ -99,12 +99,9 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
         this.setDeltaMovement(collisionVec.subtract(getPosition(1)).scale((double)$$11));
         if (!this.isNoGravity()) {
             Vec3 $$13 = this.getDeltaMovement().subtract(0, this.getGravity(), 0);
-            if (level().clip(
-                    new ClipContext(getPosition(1), getPosition(1).add($$13), ClipContext.Block.COLLIDER,
-                            ClipContext.Fluid.ANY, this)).getType() != HitResult.Type.BLOCK) {
-                setDeltaMovement($$13);
-            }
-            else {
+            Vec3 deltaDown = collideButICanUseIt($$13);
+            setDeltaMovement(deltaDown);
+            if (!deltaDown.equals($$13)) {
                 isGrounded = true;
                 setDeltaMovement(Vec3.ZERO);
             }
