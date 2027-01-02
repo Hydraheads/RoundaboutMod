@@ -1,0 +1,45 @@
+{
+  "parent": "roundabout:stands/root",
+  "display": {
+    "icon": {
+      "item": "roundabout:magicians_red_disc"
+    },
+    "title": {
+      "translate": "advancements.roundabout.obtain_magicians_red.title"
+    },
+    "description": {
+      "translate": "advancements.roundabout.obtain_magicians_red.description"
+    },
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "crit": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:all_of",
+            "terms": [
+              {
+                "condition": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "nbt": "{roundabout.power: 1b}"
+                }
+              },
+              {
+                "condition": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "nbt": "{roundabout.StandDisc: {id: \"roundabout:magicians_red_disc\"}}"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "sends_telemetry_event": false
+}
