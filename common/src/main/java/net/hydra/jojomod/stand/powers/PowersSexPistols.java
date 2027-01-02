@@ -118,6 +118,50 @@ public class PowersSexPistols extends NewDashPreset {
             this.bulletCooldowns.add(new CooldownInstance(time,time));
         }
     }
+    public int usedBullets;
+    // there is def a better way to do this but i don't know what that would be
+    public void useAllBullets(){
+        usedBullets = bulletCooldowns.size();
+        switch (usedBullets){
+            case 0 ->{
+                this.bulletCooldowns.add(new CooldownInstance(BULLET_COOLDOWN,BULLET_COOLDOWN));
+                this.bulletCooldowns.add(new CooldownInstance(BULLET_COOLDOWN,BULLET_COOLDOWN));
+                this.bulletCooldowns.add(new CooldownInstance(BULLET_COOLDOWN,BULLET_COOLDOWN));
+                this.bulletCooldowns.add(new CooldownInstance(BULLET_COOLDOWN,BULLET_COOLDOWN));
+                this.bulletCooldowns.add(new CooldownInstance(BULLET_COOLDOWN,BULLET_COOLDOWN));
+                this.bulletCooldowns.add(new CooldownInstance(BULLET_COOLDOWN,BULLET_COOLDOWN));
+            }
+            case 1 ->{
+                this.bulletCooldowns.add(new CooldownInstance(BULLET_COOLDOWN,BULLET_COOLDOWN));
+                this.bulletCooldowns.add(new CooldownInstance(BULLET_COOLDOWN,BULLET_COOLDOWN));
+                this.bulletCooldowns.add(new CooldownInstance(BULLET_COOLDOWN,BULLET_COOLDOWN));
+                this.bulletCooldowns.add(new CooldownInstance(BULLET_COOLDOWN,BULLET_COOLDOWN));
+                this.bulletCooldowns.add(new CooldownInstance(BULLET_COOLDOWN,BULLET_COOLDOWN));
+            }
+            case 2 ->{
+                this.bulletCooldowns.add(new CooldownInstance(BULLET_COOLDOWN,BULLET_COOLDOWN));
+                this.bulletCooldowns.add(new CooldownInstance(BULLET_COOLDOWN,BULLET_COOLDOWN));
+                this.bulletCooldowns.add(new CooldownInstance(BULLET_COOLDOWN,BULLET_COOLDOWN));
+                this.bulletCooldowns.add(new CooldownInstance(BULLET_COOLDOWN,BULLET_COOLDOWN));
+            }
+            case 3 ->{
+                this.bulletCooldowns.add(new CooldownInstance(BULLET_COOLDOWN,BULLET_COOLDOWN));
+                this.bulletCooldowns.add(new CooldownInstance(BULLET_COOLDOWN,BULLET_COOLDOWN));
+                this.bulletCooldowns.add(new CooldownInstance(BULLET_COOLDOWN,BULLET_COOLDOWN));
+            }
+            case 4 ->{
+                this.bulletCooldowns.add(new CooldownInstance(BULLET_COOLDOWN,BULLET_COOLDOWN));
+                this.bulletCooldowns.add(new CooldownInstance(BULLET_COOLDOWN,BULLET_COOLDOWN));
+            }
+            case 5 ->{
+                this.bulletCooldowns.add(new CooldownInstance(BULLET_COOLDOWN,BULLET_COOLDOWN));
+            }
+            case 6->{
+
+            }
+        }
+
+    }
 
 // counts down the cooldowns on the pistols
     private void tickBullets() {
