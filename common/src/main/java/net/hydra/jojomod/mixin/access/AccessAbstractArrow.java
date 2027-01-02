@@ -152,7 +152,7 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
     private void roundabout$onHitEntity(EntityHitResult $$0, CallbackInfo ci) {
         Entity entity = $$0.getEntity();
         AbstractArrow ABA = (AbstractArrow) (Object) this;
-        isSexPistol = false;
+
 
         if (roundabout$redirectionTicks >= 0) {
             roundabout$redirectionTicks = -1;
@@ -166,7 +166,9 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
         }
         if (entity instanceof LivingEntity LE){
             StandUser user = ((StandUser) entity);
-
+            if(hasAllSexPistols) {
+                MainUtil.knockShieldPlusStand(LE, 60);
+            }
             StandPowers entityPowers = user.roundabout$getStandPowers();
 
             if (entityPowers.dealWithProjectile(this,$$0)){
@@ -202,7 +204,7 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
         }
 
 
-
+        isSexPistol = false;
     }
 
     @Inject(method = "onHitEntity", at = @At(value = "TAIL"),cancellable = true)
@@ -224,11 +226,7 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
         if (roundabout$getSexPistolAmount() > 0 || isSexPistol) {
             entity.invulnerableTime = 0;
             if (entity.isAlive()) {
-                if(hasAllSexPistols){
-                    roundabout$doBonusDamageAllSexPistol(entity);
-                }else {
                     roundabout$doBonusDamageSexPistol(entity);
-                }
             }
             isSexPistol = false;
             hasAllSexPistols = false;
@@ -292,7 +290,12 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
         AbstractArrow ABA = (AbstractArrow) (Object) this;
         Entity entity2 = ABA.getOwner();
         damageSource = ModDamageTypes.of(this.level(), ModDamageTypes.STAND, this, entity2);
-        float balanceDamage = 2f;//entity instanceof Player || MainUtil.isBossMob(entity) ? 5 / 2F : 5 / 1.5F;
+        float newSexPistolsDamage = 1F;
+        if (hasAllSexPistols) {
+            newSexPistolsDamage = (roundabout$getSexPistolAmount() * .25F + 1F);
+        }
+        float balanceDamage = 2f * newSexPistolsDamage;//entity instanceof Player || MainUtil.isBossMob(entity) ? 5 / 2F : 5 / 1.5F;
+
         if (MainUtil.getReducedDamage(entity)) { balanceDamage = .85F; }
 
         balanceDamage += (0.25F * roundabout$getSexPistolAmount());
@@ -302,27 +305,6 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
                 balanceDamage *= 4;
                 ABA.getOwner().playSound(ModSounds.HARPOON_CRIT_EVENT, 1F, 1.0F);
             }
-        }
-
-        if (entity instanceof Player || MainUtil.isBossMob(entity)) {
-            entity.hurt(damageSource, balanceDamage);
-        } else {
-            entity.hurt(damageSource, balanceDamage);
-        }
-
-    }
-    protected void roundabout$doBonusDamageAllSexPistol(Entity entity){
-        DamageSource damageSource;
-        AbstractArrow ABA = (AbstractArrow) (Object) this;
-        Entity entity2 = ABA.getOwner();
-        damageSource = ModDamageTypes.of(this.level(), ModDamageTypes.STAND, this, entity2);
-        float balanceDamage = (2f + roundabout$getSexPistolAmount());//entity instanceof Player || MainUtil.isBossMob(entity) ? 5 / 2F : 5 / 1.5F;
-        if (MainUtil.getReducedDamage(entity)) { balanceDamage = .85F; }
-
-        balanceDamage += (0.25F * roundabout$getSexPistolAmount());
-        if (PowersSexPistols.hitFromTheBack(entity, ABA)) {
-            balanceDamage *= 4;
-            ABA.getOwner().playSound(ModSounds.HARPOON_CRIT_EVENT, 1F, 1.0F);
         }
 
         if (entity instanceof Player || MainUtil.isBossMob(entity)) {
@@ -401,18 +383,22 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
 
     @Inject(method = "setOwner(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "TAIL"))
     private void roundabout$init(@Nullable Entity ent, CallbackInfo ci) {
-        if (ent instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersSexPistols SP && SP.hasBullet()) {
-            if(SP.isNextBulletStronger){
-                pistolsLeft = ( 6 - SP.bulletCooldowns.size());
-                this.roundabout$setSexPistolsAmount(pistolsLeft);
-                SP.useAllBullets();
-                this.isSexPistol = true;
-                this.hasAllSexPistols = true;
+        if (ent instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersSexPistols SP ) {
+            if (SP.hasBullet()) {
+                if (SP.isNextBulletStronger) {
+                    pistolsLeft = (6 - SP.bulletCooldowns.size());
+                    this.roundabout$setSexPistolsAmount(pistolsLeft);
+                    SP.useAllBullets();
+                    this.isSexPistol = true;
+                    this.hasAllSexPistols = true;
+                    SP.syncIsNextBulletStronger();
+                } else {
+                    this.roundabout$setSexPistolsAmount(SP.getSexBulletsCharged());
+                    SP.usedBullets();
+                    this.isSexPistol = true;
+                }
+            }else{
                 SP.syncIsNextBulletStronger();
-            }else {
-                this.roundabout$setSexPistolsAmount(SP.getSexBulletsCharged());
-                SP.usedBullets();
-                this.isSexPistol = true;
             }
         }
     }
