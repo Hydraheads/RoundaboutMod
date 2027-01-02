@@ -14,6 +14,7 @@ import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersSexPistols;
 import net.hydra.jojomod.util.DebugParticles;
 import net.hydra.jojomod.util.MainUtil;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
@@ -27,6 +28,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -36,6 +38,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import javax.annotation.Nullable;
 import java.util.List;
+
+import static net.hydra.jojomod.util.MainUtil.sendParticlesIfPossible;
 
 @Mixin(AbstractArrow.class)
 public abstract class AccessAbstractArrow extends Entity implements IAbstractArrowAccess {
@@ -225,10 +229,15 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
     @Unique
     private Vec3 roundabout$planedRedirection = Vec3.ZERO;
 
+    public Vec3 roundabout$getPlanedRedirection() {
+        return roundabout$planedRedirection;
+    }
+
     @Unique
-    private void roundabout$startRedirection(AbstractArrow ABA, LivingEntity target) {
-        roundabout$redirectionTicks = 9;
-        wasNoGravity = ABA.isNoGravity();
+    public void roundabout$startRedirection(LivingEntity target) {
+        AbstractArrow ABA = (AbstractArrow) (Object) this;
+        this.roundabout$redirectionTicks = 7;
+        this.wasNoGravity = ABA.isNoGravity();
         ABA.setDeltaMovement(new Vec3(0, 0, 0));
         ABA.setNoGravity(true);
 
@@ -307,6 +316,24 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
     @Unique
     private boolean wasNoGravity = false;
 
+    @Unique
+    private static final DustParticleOptions SEX_PISTOL_TRAJECTORY_PARTICLE = new DustParticleOptions(new Vector3f(0.63F, 0.89F, 0.41F), 1.2F);
+
+    @Unique
+    private void roundabout$spawnAimLine(Vec3 dir, double distance) {
+        if (!(this.level() instanceof ServerLevel) || dir.lengthSqr() <= 1.0E-6D) {
+            return;
+        }
+        AbstractArrow ABA = (AbstractArrow) (Object) this;
+
+        for (double d = 0.8D; d <= distance; d += 1.2D) {
+            Vec3 p = ABA.position().add(dir.scale(d));
+            MainUtil.sendParticlesIfPossible(ABA, this.level(), SEX_PISTOL_TRAJECTORY_PARTICLE,
+                    p.x, p.y, p.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+        }
+    }
+
+
     @Inject(method = "tick", at = @At(value = "HEAD"))
     public void roundabout$tick(CallbackInfo ci) {
         AbstractArrow ABA = (AbstractArrow) (Object) this;
@@ -320,16 +347,14 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
             if (SU.roundabout$getStandPowers() instanceof PowersSexPistols SP && SP.sexPistolsTarget != null
                     && !SP.sexPistolsTarget.isDeadOrDying() && !SP.sexPistolsTarget.isRemoved()) {
                 if (flyingTicks > 3 || ABA.distanceTo(ABA.getOwner()) > 3.5) {
-                    if (roundabout$redirectionTicks >= 0) {
+                    if (this.roundabout$redirectionTicks >= 0) {
                         ABA.setDeltaMovement(new Vec3(0, 0, 0));
                         ABA.setNoGravity(true);
-                        if (roundabout$redirectionTicks == 0) {
+                        if (this.roundabout$redirectionTicks == 0) {
                             roundabout$redirectToTarget(ABA, SP.sexPistolsTarget);
                         }
-                        roundabout$redirectionTicks--;
-                        if (roundabout$planedRedirection != null) {
-                            DebugParticles.drawLine(ABA.level(), ABA.getPosition(1), ABA.getPosition(1).add(roundabout$planedRedirection.scale(8)));
-                        }
+                        this.roundabout$redirectionTicks--;
+
                     } else {
                         double distance = ABA.distanceTo(SP.sexPistolsTarget);
                         double distanceFromOwner = ABA.distanceTo(SP.self);
@@ -339,17 +364,17 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
                             Vec3 $$9 = $$8.add(ABA.getDeltaMovement().scale(8));
                             HitResult hit = ABA.level().clip(new ClipContext($$8, $$9, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, ABA));
                             if (hit.getType() != HitResult.Type.ENTITY && SP.sexPistolsTarget.hasLineOfSight(ABA)) {
-                                roundabout$startRedirection(ABA, SP.sexPistolsTarget);
+                                this.roundabout$startRedirection(SP.sexPistolsTarget);
                             }
                         } else if (distanceFromOwner - distanceTargetFromOwner > 3.5) {
                             if (SP.sexPistolsTarget.hasLineOfSight(ABA)) {
-                                roundabout$startRedirection(ABA, SP.sexPistolsTarget);
+                                this.roundabout$startRedirection(SP.sexPistolsTarget);
                             }
                         }
                     }
                 }
-            } else if (roundabout$redirectionTicks >= 0) {
-                roundabout$redirectionTicks = -1;
+            } else if (this.roundabout$redirectionTicks >= 0) {
+                this.roundabout$redirectionTicks = -1;
                 ABA.setNoGravity(wasNoGravity);
             }
             
@@ -392,8 +417,11 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
 
         arrow.setNoGravity(wasNoGravity);
 
-        Vec3 direction = roundabout$planedRedirection != null ? roundabout$planedRedirection : target.getEyePosition(1).subtract(arrow.getPosition(1));
-        arrow.shoot(direction.x, direction.y, direction.z, 3F * isSexPistolAmount, 1); // config for power and precision?
+        if (roundabout$planedRedirection == null) {
+            roundabout$planedRedirection = target.getEyePosition(1).subtract(arrow.getPosition(1));
+        }
+
+        arrow.shoot(roundabout$planedRedirection.x, roundabout$planedRedirection.y, roundabout$planedRedirection.z, 3F * isSexPistolAmount, 1); // config for power and precision?
 
         roundabout$setGotRedirected();
 

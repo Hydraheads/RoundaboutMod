@@ -2,6 +2,7 @@ package net.hydra.jojomod.access;
 
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,6 +42,8 @@ public interface IAbstractArrowAccess {
     int roundabout$getSexPistolAmount();
     /// so people dont cheese sniper bullets (it takes 8 ticks to redirect, more than enough to deal full damage)
     boolean roundabout$isBeingRedirected();
+    void roundabout$startRedirection(LivingEntity target);
+    Vec3 roundabout$getPlanedRedirection();
 
     @Nullable
     EntityHitResult roundabout$FindHitEntity(Vec3 $$0, Vec3 $$1);

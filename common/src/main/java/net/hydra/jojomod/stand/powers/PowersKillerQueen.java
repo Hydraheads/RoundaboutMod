@@ -93,6 +93,8 @@ import java.util.*;
 public class PowersKillerQueen extends NewPunchingStand {
 	public PowersKillerQueen(LivingEntity self) {super(self);}
 
+    // I hate this code so much - DOGael
+
     //@Override public boolean isWip(){return true;}
     //@Override public Component ifWipListDevStatus(){ return Component.translatable(  "roundabout.dev_status.active").withStyle(ChatFormatting.AQUA);}
     //@Override public Component ifWipListDev(){ return Component.literal("DOGael Arts").withStyle(ChatFormatting.AQUA);}
@@ -1871,9 +1873,12 @@ public class PowersKillerQueen extends NewPunchingStand {
             return false;
 
 
-        if (this.getActivePower() == PowerIndex.POWER_2_BLOCK && move != PowerIndex.POWER_2_BLOCK && move != PowerIndex.POWER_2_EXTRA
-                && !(bubbleSendedSuccesfully)) {
-            this.stopSoundsIfNearby(AIRBUBBLE, 100, false);
+        if (this.getActivePower() == PowerIndex.POWER_2_BLOCK && move != PowerIndex.POWER_2_BLOCK && move != PowerIndex.POWER_2_EXTRA) {
+            if (!bubbleSendedSuccesfully) {
+                this.stopSoundsIfNearby(AIRBUBBLE, 100, false);
+            }
+
+            this.entityTargetBuffer = null;
         }
 
 
@@ -4377,7 +4382,8 @@ public class PowersKillerQueen extends NewPunchingStand {
                     }
                 } else { return ent == this.getBombEntity() && PowerTypes.isExistentiallyElsewhereTogether(ent, self); }
             }
-            boolean shouldRenderBubbleTarget = (currentBombStatus == BOMB_BUBBLE && this.isGuarding() && this.bombBubble != null && !bombBubble.isRemoved())
+            boolean shouldRenderBubbleTarget = (currentBombStatus == BOMB_BUBBLE && this.isGuarding()
+                    && this.bombBubble != null && !bombBubble.isRemoved())
                     || this.activePower == PowerIndex.POWER_2_BLOCK;
 
             if (shouldRenderBubbleTarget) {
