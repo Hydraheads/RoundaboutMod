@@ -540,6 +540,8 @@ public class ForgeBlocks {
 
     public static final RegistryObject<Block> DEFAULT_PLUSH = BLOCKS.register("default_plush",
             () -> DEFAULT_PLUSH_PROPERTIES);
+    public static final RegistryObject<Block> STARPLATINUM_PLUSH = BLOCKS.register("starplatinum_plush",
+            () -> STARPLATINUM_PLUSH_PROPERTIES);
 
     public static final RegistryObject<BlockEntityType<OasisMudBlockEntity>> OASIS_MUD_BLOCK_ENTITY = BLOCK_ENTITIES.register("oasis_mud_block",
             () -> BlockEntityType.Builder.of(OasisMudBlockEntity::new, OASIS_MUD_BLOCK.get()).build(Util.fetchChoiceType(References.BLOCK_ENTITY, "oasis_mud_block")));

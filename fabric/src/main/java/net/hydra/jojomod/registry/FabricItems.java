@@ -384,6 +384,7 @@ public class FabricItems {
     public static Item SUPERFLY_BLOCK = ModBlocks.SUPERFLY_BLOCK.asItem();
 
     public static Item DEFAULT_PLUSH = ModBlocks.DEFAULT_PLUSH.asItem();
+    public static Item STARPLATINUM_PLUSH = ModBlocks.STARPLATINUM_PLUSH.asItem();
 
     public static Item CHAMOMILE_SEEDS = registerItem("chamomile_seeds", new ItemNameBlockItem(ModBlocks.CHAMOMILE, new Item.Properties()));
     public static Item CHAMOMILE = registerItem("chamomile", new Item(new Item.Properties()
@@ -1088,6 +1089,7 @@ public class FabricItems {
                         entries.accept(STAND_DISC_MADE_IN_HEAVEN);
                         entries.accept(MAX_STAND_DISC_MADE_IN_HEAVEN);
                         entries.accept(ModBlocks.DEFAULT_PLUSH);
+                        entries.accept(ModBlocks.STARPLATINUM_PLUSH);
                     }).build());
     public static final CreativeModeTab FOG_BLOCK_ITEMS = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB,
             new ResourceLocation(Roundabout.MOD_ID, "justice_fog_items"),

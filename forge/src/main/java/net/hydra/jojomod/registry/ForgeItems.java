@@ -531,6 +531,10 @@ public class ForgeItems {
             addToWIPTab(ITEMS.register("default_plush",
                     () -> new BlockItem(ForgeBlocks.DEFAULT_PLUSH.get(),
                             new Item.Properties())));
+    public static final RegistryObject<BlockItem> STARPLATINUM_PLUSH_ITEM =
+            addToWIPTab(ITEMS.register("starplatinum_plush",
+                    () -> new BlockItem(ForgeBlocks.STARPLATINUM_PLUSH.get(),
+                            new Item.Properties())));
 
     public static final RegistryObject<BlockItem> CULTIVATION_POT_ITEM = addToBuildingTab(ITEMS.register("cultivation_pot",
             () -> new BlockItem(ForgeBlocks.CULTIVATION_POT.get(),
