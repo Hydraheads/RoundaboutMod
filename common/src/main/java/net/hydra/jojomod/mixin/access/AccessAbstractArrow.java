@@ -399,7 +399,7 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
     }
 
 
-    @Inject(method = "setOwner(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "TAIl"))
+    @Inject(method = "setOwner(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "TAIL"))
     private void roundabout$init(@Nullable Entity ent, CallbackInfo ci) {
         if (ent instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersSexPistols SP && SP.hasBullet()) {
             if(SP.isNextBulletStronger){
@@ -408,7 +408,6 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
                 SP.useAllBullets();
                 this.isSexPistol = true;
                 this.hasAllSexPistols = true;
-                SP.isNextBulletStronger = false;
                 SP.syncIsNextBulletStronger();
             }else {
                 this.roundabout$setSexPistolsAmount(SP.getSexBulletsCharged());

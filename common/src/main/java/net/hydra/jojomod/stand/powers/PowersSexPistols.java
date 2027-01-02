@@ -163,6 +163,7 @@ public class PowersSexPistols extends NewDashPreset {
 
     }
     public void syncIsNextBulletStronger(){
+        isNextBulletStronger = false;
         tryIntPowerPacket(CLIENT_SYNC_STRONGER_BULLET, isNextBulletStronger ? 1 : 0);
     }
 
