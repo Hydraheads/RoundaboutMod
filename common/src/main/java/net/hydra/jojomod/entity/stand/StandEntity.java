@@ -350,12 +350,14 @@ public abstract class StandEntity extends Mob implements NoVibrationEntity {
         this.idleAnimationMagRed2.animateWhen(idle == 7 && isIdle, this.tickCount);
 
 
+        this.idleAnimationTheWorld2.animateWhen(idle == 9 && isIdle, this.tickCount);
+
         this.idleAnimationKillerQueen1.animateWhen(idle == 10 && isIdle, this.tickCount);
         this.idleAnimationKillerQueen2.animateWhen(idle == 11 && isIdle, this.tickCount);
 
         
         this.idleAnimationKingCrimson1.animateWhen(idle == 14 && isIdle, this.tickCount);
-
+        this.idleAnimationKingCrimson2.animateWhen(idle == 15 && isIdle, this.tickCount);
 
         this.idleAnimationWhiteSnake1.animateWhen(idle == 16 && isIdle, this.tickCount);
         this.idleAnimationWhiteSnake2.animateWhen(idle == 17 && isIdle, this.tickCount);
@@ -365,17 +367,10 @@ public abstract class StandEntity extends Mob implements NoVibrationEntity {
 
         /* mendes animations down there*/
 
-
-
         this.idleAnimationTheWorld1.animateWhen(idle == 8 && isIdle, this.tickCount);
-        this.idleAnimationTheWorld2.animateWhen(idle == 9 && isIdle, this.tickCount);
-
 
         this.idleAnimationPurpleHaze1.animateWhen(idle == 12 && isIdle, this.tickCount);
         this.idleAnimationPurpleHaze2.animateWhen(idle == 13 && isIdle, this.tickCount);
-
-
-        this.idleAnimationKingCrimson2.animateWhen(idle == 15 && isIdle, this.tickCount);
 
         this.idleAnimationDiverDown1.animateWhen(idle == 18 && isIdle, this.tickCount);
         this.idleAnimationDiverDown2.animateWhen(idle == 19 && isIdle, this.tickCount);
