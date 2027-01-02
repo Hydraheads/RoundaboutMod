@@ -2126,10 +2126,8 @@ public class SpinGeneralPowers extends GeneralPowers {
 
         ItemStack slotStack = inv.getItem(foundSlot);
         ItemStack taken = slotStack.copyWithCount(1);
-        if (!player.getAbilities().instabuild) {
-            slotStack.shrink(1);
-            inv.setChanged();
-        }
+        slotStack.shrink(1);
+        inv.setChanged();
         return new TakenSteelBall(taken, foundSlot);
     }
 
