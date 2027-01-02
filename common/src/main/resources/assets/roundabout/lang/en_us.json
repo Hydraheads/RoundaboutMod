@@ -1088,7 +1088,8 @@
   "block.roundabout.ge_vine": "Vines",
   "block.roundabout.divination_table": "Divination Table",
   "block.roundabout.superfly_block": "Superfly Block",
-  "block.roundabout.default_plush": "Default Plush",
+  "block.roundabout.default_plush": "Simple Plushie",
+  "block.roundabout.starplatinum_plush": "Stand Plushie",
 
   "itemgroup.jojo": "Roundabout",
   "itemgroup.jojo_discs": "Stand Discs",

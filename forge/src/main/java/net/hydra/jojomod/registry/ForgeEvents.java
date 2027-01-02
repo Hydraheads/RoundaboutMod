@@ -453,6 +453,7 @@ public class ForgeEvents {
         ModBlocks.SUPERFLY_BLOCK_ENTITY = ForgeBlocks.SUPERFLY_BLOCK_ENTITY.get();
 
         ModBlocks.DEFAULT_PLUSH  = ForgeBlocks.DEFAULT_PLUSH.get();
+        ModBlocks.STARPLATINUM_PLUSH  = ForgeBlocks.STARPLATINUM_PLUSH.get();
 
         ModBlocks.ORANGE_FIRE = ForgeBlocks.ORANGE_FIRE.get();
         ModBlocks.BLUE_FIRE = ForgeBlocks.BLUE_FIRE.get();

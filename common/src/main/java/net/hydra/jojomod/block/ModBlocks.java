@@ -256,6 +256,7 @@ public class ModBlocks {
     public static BlockEntityType<SuperflyBlockEntity> SUPERFLY_BLOCK_ENTITY;
 
     public static Block DEFAULT_PLUSH;
+    public static Block STARPLATINUM_PLUSH;
 
     public static Block GAMBLING_TABLE;
     public static final EnumProperty<GamblingTablePart> GAMBLING_TABLE_PART = EnumProperty.create("part", GamblingTablePart.class);
@@ -1370,7 +1371,15 @@ public class ModBlocks {
                     .noOcclusion()
                     .ignitedByLava()
     );
-    //truppo ----> think of the properties here, this are the ones i thought about and took from other already registered blocks
+    public static Block STARPLATINUM_PLUSH_PROPERTIES = new PlushBlock(
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOL)
+                    .instrument(NoteBlockInstrument.FLUTE)
+                    .strength(0.5F)
+                    .sound(SoundType.WOOL)
+                    .noOcclusion()
+                    .ignitedByLava()
+    );
 
     public static Block SUPERFLY_BLOCK_PROPERTIES = new SuperflyBlock(
             BlockBehaviour.Properties.of()
