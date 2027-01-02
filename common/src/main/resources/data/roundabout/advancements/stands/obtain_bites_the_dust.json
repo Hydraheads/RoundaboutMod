@@ -1,0 +1,52 @@
+{
+  "parent": "roundabout:stands/obtain_killer_queen",
+  "display": {
+    "icon": {
+      "item": "roundabout:stand_arrow"
+    },
+    "title": {
+      "translate": "advancements.roundabout.obtain_bites_the_dust.title"
+    },
+    "description": {
+      "translate": "advancements.roundabout.obtain_bites_the_dust.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "crit": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:all_of",
+            "terms": [
+              {
+                "condition": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "nbt": "{roundabout.power: 1b}"
+                }
+              },
+              {
+                "condition": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "nbt": "{roundabout.StandDisc: {id: \"roundabout:killer_queen_disc\", tag: {Memory: {hasBTD: 1b}}}}"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "crit"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

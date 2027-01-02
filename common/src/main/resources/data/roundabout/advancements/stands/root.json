@@ -1,0 +1,33 @@
+{
+  "criteria": {
+    "power": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": {
+          "nbt": "{roundabout.power: 1b}"
+        }
+      }
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "minecraft:textures/gui/advancements/backgrounds/stone.png",
+    "description": {
+      "translate": "advancements.roundabout.stands_root.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "roundabout:stand_disc"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.roundabout.stands_root.title"
+    }
+  },
+  "requirements": [
+    [
+      "power"
+    ]
+  ]
+}
