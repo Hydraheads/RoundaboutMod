@@ -7,7 +7,7 @@ import net.minecraft.client.animation.Keyframe;
 import net.minecraft.client.animation.KeyframeAnimations;
 
 public class StandIdles {
-    public static final AnimationDefinition StarPlatinumIDLE = AnimationDefinition.Builder.withLength(1.0417F).looping()
+    public static final AnimationDefinition StarPlatinumIDLE2 = AnimationDefinition.Builder.withLength(1.0417F).looping()
             .addAnimation("stand2", new AnimationChannel(AnimationChannel.Targets.ROTATION,
                     new Keyframe(0.0F, KeyframeAnimations.degreeVec(0.0F, -37.5F, 0.0F), AnimationChannel.Interpolations.CATMULLROM),
                     new Keyframe(1.0417F, KeyframeAnimations.degreeVec(0.0F, -37.5F, 0.0F), AnimationChannel.Interpolations.CATMULLROM)
@@ -78,7 +78,7 @@ public class StandIdles {
             ))
             .build();
 
-    public static final AnimationDefinition StarPlatinumIDLE2 = AnimationDefinition.Builder.withLength(5.0F).looping()
+    public static final AnimationDefinition StarPlatinumIDLE = AnimationDefinition.Builder.withLength(5.0F).looping()
             .addAnimation("stand2", new AnimationChannel(AnimationChannel.Targets.ROTATION,
                     new Keyframe(0.0F, KeyframeAnimations.degreeVec(0.0F, 45.0F, 0.0F), AnimationChannel.Interpolations.CATMULLROM),
                     new Keyframe(2.5F, KeyframeAnimations.degreeVec(0.0F, 45.0F, 0.0F), AnimationChannel.Interpolations.CATMULLROM),
@@ -559,7 +559,7 @@ public class StandIdles {
             ))
             .build();
 
-    public static final AnimationDefinition KillerQueenIDLE2 = AnimationDefinition.Builder.withLength(5.0F)
+    public static final AnimationDefinition KillerQueenIDLE2 = AnimationDefinition.Builder.withLength(5.0F).looping()
             .addAnimation("stand2", new AnimationChannel(AnimationChannel.Targets.ROTATION,
                     new Keyframe(0.0F, KeyframeAnimations.degreeVec(0.0F, 22.5F, 0.0F), AnimationChannel.Interpolations.LINEAR)
             ))
@@ -1005,7 +1005,7 @@ public class StandIdles {
             ))
             .build();
 
-    public static final AnimationDefinition WhiteSnakeIDLE = AnimationDefinition.Builder.withLength(5.0F)
+    public static final AnimationDefinition WhiteSnakeIDLE = AnimationDefinition.Builder.withLength(5.0F).looping()
             .addAnimation("head2", new AnimationChannel(AnimationChannel.Targets.ROTATION,
                     new Keyframe(0.0F, KeyframeAnimations.degreeVec(0.0F, 0.0F, 17.5F), AnimationChannel.Interpolations.CATMULLROM),
                     new Keyframe(2.5F, KeyframeAnimations.degreeVec(2.5F, 0.0F, 17.5F), AnimationChannel.Interpolations.CATMULLROM),

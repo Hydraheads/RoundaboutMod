@@ -88,7 +88,7 @@ public abstract class ZEntityRenderDispatcher {
 
                 ClientEffectUtil.renderLine(
                         $$6, $$7, Minecraft.getInstance().gameRenderer.getMainCamera(),
-                        color, 0.8f, ABA.position(), ABA.position().add(((IAbstractArrowAccess)ABA).roundabout$getPlanedRedirection().scale(12)));
+                        color, 0.9f, ABA.position(), ABA.position().add(((IAbstractArrowAccess)ABA).roundabout$getPlanedRedirection().scale(12)));
             }
         }
 

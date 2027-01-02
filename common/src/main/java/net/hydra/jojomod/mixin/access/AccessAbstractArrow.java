@@ -320,7 +320,7 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
 
     @Unique
     private boolean wasNoGravity = false;
-    
+
 
     @Inject(method = "tick", at = @At(value = "HEAD"))
     public void roundabout$tick(CallbackInfo ci) {
