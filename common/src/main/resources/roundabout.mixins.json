@@ -131,6 +131,7 @@
     "dynamic_dimensions.RPrimaryLevelDataMixin",
     "dynamic_dimensions.RReloadableServerResourcesAccessor",
     "dynamic_dimensions.RServerChunkCacheAccessor",
+    "dynamic_dimensions.RServerLevelAccessor",
     "effects.bleed.BleedFoodData",
     "effects.bleed.BleedPotionItem",
     "effects.hex.HexItem",
