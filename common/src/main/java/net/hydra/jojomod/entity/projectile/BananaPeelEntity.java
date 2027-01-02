@@ -171,4 +171,9 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
     public void setThrown(boolean thrown) {
         entityData.set(IS_THROWN, thrown);
     }
+
+    @Override
+    protected float getGravity() {
+        return 0.06f;
+    }
 }
