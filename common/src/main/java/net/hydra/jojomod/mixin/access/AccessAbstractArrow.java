@@ -224,9 +224,14 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
         if (roundabout$getSexPistolAmount() > 0 || isSexPistol) {
             entity.invulnerableTime = 0;
             if (entity.isAlive()) {
-                roundabout$doBonusDamageSexPistol(entity);
+                if(hasAllSexPistols){
+                    roundabout$doBonusDamageAllSexPistol(entity);
+                }else {
+                    roundabout$doBonusDamageSexPistol(entity);
+                }
             }
             isSexPistol = false;
+            hasAllSexPistols = false;
         }
 
     }
@@ -306,6 +311,27 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
         }
 
     }
+    protected void roundabout$doBonusDamageAllSexPistol(Entity entity){
+        DamageSource damageSource;
+        AbstractArrow ABA = (AbstractArrow) (Object) this;
+        Entity entity2 = ABA.getOwner();
+        damageSource = ModDamageTypes.of(this.level(), ModDamageTypes.STAND, this, entity2);
+        float balanceDamage = (2f + roundabout$getSexPistolAmount());//entity instanceof Player || MainUtil.isBossMob(entity) ? 5 / 2F : 5 / 1.5F;
+        if (MainUtil.getReducedDamage(entity)) { balanceDamage = .85F; }
+
+        balanceDamage += (0.25F * roundabout$getSexPistolAmount());
+        if (PowersSexPistols.hitFromTheBack(entity, ABA)) {
+            balanceDamage *= 4;
+            ABA.getOwner().playSound(ModSounds.HARPOON_CRIT_EVENT, 1F, 1.0F);
+        }
+
+        if (entity instanceof Player || MainUtil.isBossMob(entity)) {
+            entity.hurt(damageSource, balanceDamage);
+        } else {
+            entity.hurt(damageSource, balanceDamage);
+        }
+
+    }
 
     @Unique
     public int roundabout$redirectionTicks = -1;
@@ -329,44 +355,46 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
         if (roundabout$GetInGround()) {
             roundabout$setSexPistolsAmount(0);
             isSexPistol = false;
+            hasAllSexPistols = false;
         }
-
-        if (!level().isClientSide /*&& tickCount % 3 == 0*/ && isSexPistol && !roundabout$hadRedirected && ABA.getOwner() instanceof StandUser SU) {
-            if (SU.roundabout$getStandPowers() instanceof PowersSexPistols SP && SP.sexPistolsTarget != null
-                    && !SP.sexPistolsTarget.isDeadOrDying() && !SP.sexPistolsTarget.isRemoved()) {
-                if (flyingTicks > 3 || ABA.distanceTo(ABA.getOwner()) > 3.5) {
-                    if (this.roundabout$redirectionTicks >= 0) {
-                        ABA.setDeltaMovement(new Vec3(0, 0, 0));
-                        ABA.setNoGravity(true);
-                        if (this.roundabout$redirectionTicks == 0) {
-                            roundabout$redirectToTarget(ABA, SP.sexPistolsTarget);
-                        }
-                        this.roundabout$redirectionTicks--;
-
-                    } else {
-                        double distance = ABA.distanceTo(SP.sexPistolsTarget);
-                        double distanceFromOwner = ABA.distanceTo(SP.self);
-                        double distanceTargetFromOwner = SP.sexPistolsTarget.distanceTo(SP.self);
-                        if (distance > 2 && distance < 6) {
-                            Vec3 $$8 = ABA.position();
-                            Vec3 $$9 = $$8.add(ABA.getDeltaMovement().scale(8));
-                            HitResult hit = ABA.level().clip(new ClipContext($$8, $$9, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, ABA));
-                            if (hit.getType() != HitResult.Type.ENTITY && SP.sexPistolsTarget.hasLineOfSight(ABA)) {
-                                this.roundabout$startRedirection(SP.sexPistolsTarget);
+        if(!hasAllSexPistols) {
+            if (!level().isClientSide /*&& tickCount % 3 == 0*/ && isSexPistol && !roundabout$hadRedirected && ABA.getOwner() instanceof StandUser SU) {
+                if (SU.roundabout$getStandPowers() instanceof PowersSexPistols SP && SP.sexPistolsTarget != null
+                        && !SP.sexPistolsTarget.isDeadOrDying() && !SP.sexPistolsTarget.isRemoved()) {
+                    if (flyingTicks > 3 || ABA.distanceTo(ABA.getOwner()) > 3.5) {
+                        if (this.roundabout$redirectionTicks >= 0) {
+                            ABA.setDeltaMovement(new Vec3(0, 0, 0));
+                            ABA.setNoGravity(true);
+                            if (this.roundabout$redirectionTicks == 0) {
+                                roundabout$redirectToTarget(ABA, SP.sexPistolsTarget);
                             }
-                        } else if (distanceFromOwner - distanceTargetFromOwner > 3.5) {
-                            if (SP.sexPistolsTarget.hasLineOfSight(ABA)) {
-                                this.roundabout$startRedirection(SP.sexPistolsTarget);
+                            this.roundabout$redirectionTicks--;
+
+                        } else {
+                            double distance = ABA.distanceTo(SP.sexPistolsTarget);
+                            double distanceFromOwner = ABA.distanceTo(SP.self);
+                            double distanceTargetFromOwner = SP.sexPistolsTarget.distanceTo(SP.self);
+                            if (distance > 2 && distance < 6) {
+                                Vec3 $$8 = ABA.position();
+                                Vec3 $$9 = $$8.add(ABA.getDeltaMovement().scale(8));
+                                HitResult hit = ABA.level().clip(new ClipContext($$8, $$9, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, ABA));
+                                if (hit.getType() != HitResult.Type.ENTITY && SP.sexPistolsTarget.hasLineOfSight(ABA)) {
+                                    this.roundabout$startRedirection(SP.sexPistolsTarget);
+                                }
+                            } else if (distanceFromOwner - distanceTargetFromOwner > 3.5) {
+                                if (SP.sexPistolsTarget.hasLineOfSight(ABA)) {
+                                    this.roundabout$startRedirection(SP.sexPistolsTarget);
+                                }
                             }
                         }
                     }
+                } else if (this.roundabout$redirectionTicks >= 0) {
+                    this.roundabout$redirectionTicks = -1;
+                    ABA.setNoGravity(wasNoGravity);
                 }
-            } else if (this.roundabout$redirectionTicks >= 0) {
-                this.roundabout$redirectionTicks = -1;
-                ABA.setNoGravity(wasNoGravity);
+
+                flyingTicks++;
             }
-            
-            flyingTicks++;
         }
     }
 
