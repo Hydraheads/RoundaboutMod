@@ -399,7 +399,7 @@ public class FabricBlocks {
             registerBlock("superfly_block", SUPERFLY_BLOCK_PROPERTIES);
     public static final BlockEntityType<SuperflyBlockEntity> SUPERFLY_BLOCK_ENTITY  =
             registerBE("superfly_block", BlockEntityType.Builder.of(SuperflyBlockEntity::new, SUPERFLY_BLOCK));
-
+    public static final Block DEFAULT_PLUSH = registerBlock("default_plush",ModBlocks.DEFAULT_PLUSH_PROPERTIES);
 
     private static <T extends BlockEntity> BlockEntityType<T> registerBE(String $$0, BlockEntityType.Builder<T> $$1) {
         Type<?> $$2 = Util.fetchChoiceType(References.BLOCK_ENTITY, $$0);
@@ -704,6 +704,7 @@ public class FabricBlocks {
         ModBlocks.SUPERFLY_BLOCK = SUPERFLY_BLOCK;
         ModBlocks.SUPERFLY_BLOCK_ENTITY = SUPERFLY_BLOCK_ENTITY;
 
+        ModBlocks.DEFAULT_PLUSH = DEFAULT_PLUSH;
         //ModBlocks.CHESSBOARD_BLOCK = CHESSBOARD_BLOCK;
 
         FireBlock fire = (FireBlock) Blocks.FIRE;
