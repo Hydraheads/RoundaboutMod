@@ -43,18 +43,11 @@ public class InflationUtil {
         return 0;
     }
 
-    public static boolean shouldFloat(Entity entity){
-        if(entity instanceof LivingEntity LE) {
-            return getBalloonsLevel(LE) == 6;
-        }
-        return false;
-    }
-
     public static void resetBalloon(Entity entity) {
         if (entity instanceof LivingEntity LE) {
             StandUser su = ((StandUser) LE);
             su.roundabout$setBalloonLevel(0);
-           // su.roundabout$setBalloonFloating(false);
+            su.roundabout$setBalloonFloating(false);
         }
     }
 
@@ -143,9 +136,11 @@ public class InflationUtil {
             StandUser su = ((StandUser)LE);
             int heat = su.roundabout$getBalloonLevel();
             if(LE instanceof Mob mob && mob.getTarget() != null || LE instanceof Player){
-                if(entity.tickCount % 5 == 0) {
-                    heat = Mth.clamp(heat - 1, 0, 110);
-                    su.roundabout$setBalloonLevel(heat);
+                if(entity.tickCount % 10 == 0) {
+                    if(LE.hurtTime <= 0) {
+                        heat = Mth.clamp(heat - 1, 0, 110);
+                        su.roundabout$setBalloonLevel(heat);
+                    }
                 }
             }
             if(su.roundabout$getBalloonLevel() >= 110){

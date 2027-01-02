@@ -379,6 +379,10 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             EntityDataSerializers.INT);
 
     @Unique
+    private static final EntityDataAccessor<Boolean> ROUNDABOUT$FLOATINGBALLOON = SynchedEntityData.defineId(LivingEntity.class,
+            EntityDataSerializers.BOOLEAN);
+
+    @Unique
     private StandPowers roundabout$Powers;
     @Unique
     private boolean roundabout$changingStandPowers;
@@ -1344,20 +1348,17 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     public int roundabout$getZappedTicks() {
         return roundabout$zappedTicks;
     }
-
-    @Unique
-    public boolean roundabout$balloonFloating = false;
     
     @Unique
     @Override
     public void roundabout$setBalloonFloating(boolean bool){
-        roundabout$balloonFloating = bool;
+        entityData.set(ROUNDABOUT$FLOATINGBALLOON, bool);
     }
 
     @Unique
     @Override
     public boolean roundabout$getBalloonFloating(){
-       return roundabout$balloonFloating;
+       return entityData.get(ROUNDABOUT$FLOATINGBALLOON);
     }
 
     @Unique
@@ -1491,7 +1492,6 @@ public abstract class StandUserEntity extends Entity implements StandUser {
     }
 
     /// From 0 to 110
-
     @Unique
     @Override
     public void roundabout$setBalloonLevel(int e) {
@@ -1810,9 +1810,9 @@ public abstract class StandUserEntity extends Entity implements StandUser {
 
         float maxFinalFloatingHeight = rdbt$this() instanceof Mob m && m.isLeashed() ? maxFloatingHeightLeash : maxFloatingHeight;
 
-        if(!(rdbt$this() instanceof Player) && this.roundabout$getBalloonFloating()) {
+        if((rdbt$this() instanceof Player) && this.roundabout$getBalloonFloating()) {
           //  System.out.println((rdbt$this() instanceof Mob m && m.isLeashed()) + "   " + level());
-           // System.out.println(maxFinalFloatingHeight + "  " + level());
+          //  System.out.println(maxFinalFloatingHeight + "  " + level());
         }
 
         if(this.roundabout$getBalloonFloating()){
@@ -1820,7 +1820,8 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                 if (this.getY() < maxFinalFloatingHeight) {
                     if (InflationUtil.getBalloonsLevel(rdbt$this()) < 4) {
                         if(!onGround() && rdbt$this().getDeltaMovement().y < 0f) {
-                            setDeltaMovement(rdbt$this().getDeltaMovement().x, rdbt$this().getDeltaMovement().y / 2, rdbt$this().getDeltaMovement().z);
+                            float deltaY = rdbt$this().getDeltaMovement().y < 0 ? (float) rdbt$this().getDeltaMovement().y / 2f : (float) rdbt$this().getDeltaMovement().y;
+                            setDeltaMovement(rdbt$this().getDeltaMovement().x, deltaY, rdbt$this().getDeltaMovement().z);
                         }
                     } else if (InflationUtil.getBalloonsLevel(rdbt$this()) >= 4 && InflationUtil.getBalloonsLevel(rdbt$this()) != 0) {
                         setDeltaMovement(rdbt$this().getDeltaMovement().x, 0.015F * ((float) InflationUtil.getBalloonsLevel(rdbt$this()) / 2.5f), rdbt$this().getDeltaMovement().z);
@@ -1829,7 +1830,8 @@ public abstract class StandUserEntity extends Entity implements StandUser {
                     if(this.getY() <= maxFinalFloatingHeight){
                         setDeltaMovement(rdbt$this().getDeltaMovement().x, 0, rdbt$this().getDeltaMovement().z);
                     } else {
-                        setDeltaMovement(rdbt$this().getDeltaMovement().x, rdbt$this().getDeltaMovement().y / 1.5, rdbt$this().getDeltaMovement().z);
+                        float deltaY = rdbt$this().getDeltaMovement().y < 0 ? (float) rdbt$this().getDeltaMovement().y / 1.5f : (float) rdbt$this().getDeltaMovement().y;
+                        setDeltaMovement(rdbt$this().getDeltaMovement().x, deltaY, rdbt$this().getDeltaMovement().z);
                     }
                 }
             } else {
@@ -4181,6 +4183,7 @@ public abstract class StandUserEntity extends Entity implements StandUser {
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$HEAT, 0);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$PRESSURE, 0);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$BALLOON, 0);
+            ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$FLOATINGBALLOON, false);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$IS_BOUND_TO, -1);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$IS_ZAPPED_TO_ATTACK, -1);
             ((LivingEntity) (Object) this).getEntityData().define(ROUNDABOUT$TRUE_INVISIBILITY, -1);

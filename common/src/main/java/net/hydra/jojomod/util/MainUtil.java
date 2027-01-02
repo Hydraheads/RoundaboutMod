@@ -1863,6 +1863,7 @@ public class MainUtil {
         mob.roundabout$setBubbleEncased(compoundtag.getByte("bubbleEncased"));
         mob.roundabout$setHeat(compoundtag.getByte("heat"));
         mob.roundabout$setBalloonLevel(compoundtag.getByte("balloonLevel"));
+        mob.roundabout$setBalloonFloating(compoundtag.getBoolean("balloonFloat"));
         mob.roundabout$setPressure(compoundtag.getInt("pressure"));
         if (compoundtag.contains("sealedTicks")) {
             mob.roundabout$setSealedTicksAgnostic(compoundtag.getInt("sealedTicks"));
@@ -1908,6 +1909,7 @@ public class MainUtil {
         compoundtag.putByte("bubbleEncased", mob.roundabout$getBubbleEncased());
         compoundtag.putInt("heat", mob.roundabout$getHeat());
         compoundtag.putInt("balloonLevel", mob.roundabout$getBalloonLevel());
+        compoundtag.putBoolean("balloonFloating", mob.roundabout$getBalloonFloating());
         compoundtag.putInt("pressure", mob.roundabout$getPressure());
         compoundtag.putBoolean("expTaken", mob.rdbt$getExperienceTaken());
 
