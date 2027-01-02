@@ -205,7 +205,7 @@ public class ClientForgeEvents {
         event.registerEntityRenderer(ForgeEntities.STEEL_BALL_PROJECTILE.get(), SteelBallRenderer::new);
         event.registerEntityRenderer(ForgeEntities.WRECKING_BALL_PROJECTILE.get(), WreckingBallRenderer::new);
         event.registerEntityRenderer(ForgeEntities.WRECKING_BALL_SATELLITE.get(), WreckingBallSatelliteRenderer::new);
-        event.registerEntityRenderer(ForgeEntities.SPIN_THROWN_ITEM.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(ForgeEntities.SPIN_THROWN_ITEM.get(), SpinThrownItemRenderer::new);
         event.registerEntityRenderer(ForgeEntities.CARVED_BALL.get(), CarvedBallRenderer::new);
         event.registerEntityRenderer(ForgeEntities.AIR_LENS.get(), AirLensRenderer::new);
         event.registerEntityRenderer(ForgeEntities.SPIN_DASH_VIBRATION.get(), SpinDashVibrationRenderer::new);
