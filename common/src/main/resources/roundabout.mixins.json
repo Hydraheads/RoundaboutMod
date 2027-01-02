@@ -123,6 +123,7 @@
     "data_and_structures.FishingLootMixin",
     "data_and_structures.LootPoolMixin",
     "dynamic_dimensions.BeamWorldBorder",
+    "dynamic_dimensions.DiamondOreFeature",
     "dynamic_dimensions.RChunkMapAccessor",
     "dynamic_dimensions.RDistanceManagerAccessor",
     "dynamic_dimensions.RHolderSetNamedAccessor",
