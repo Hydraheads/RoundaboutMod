@@ -134,7 +134,11 @@ public class PowersSexPistols extends NewDashPreset {
     @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
         if(isAiming){
-            setSkillIcon(context, x, y, 1, StandIcons.ON_PLACEHOLDER, PowerIndex.SKILL_2);
+            if(isNextBulletStronger) {
+                setSkillIcon(context, x, y, 1, StandIcons.ON_PLACEHOLDER, PowerIndex.SKILL_1);
+            }else{
+                setSkillIcon(context, x, y, 1, StandIcons.OFF_PLACEHOLDER, PowerIndex.SKILL_1);
+            }
         }
 
         if (isTargeting){
@@ -466,8 +470,32 @@ public class PowersSexPistols extends NewDashPreset {
     public List<AbilityIconInstance> drawGUIIcons(GuiGraphics context, float delta, int mouseX, int mouseY, int leftPos, int topPos, byte level, boolean bypas){
         List<AbilityIconInstance> $$1 = Lists.newArrayList();
         int startPos = -8;
-        $$1.add(drawSingleGUIIcon(context,18,leftPos+20+startPos,topPos+80,0, "ability.roundabout.punch",
-                "instruction.roundabout.press_attack", StandIcons.ON_PLACEHOLDER,0,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+20+startPos,topPos+80,0, "ability.roundabout.sex_pistols_passive_1",
+                "instruction.roundabout.passive", StandIcons.ON_PLACEHOLDER,0,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+20+startPos,topPos+99,0, "ability.roundabout.sex_pistols_passive_2",
+                "instruction.roundabout.passive", StandIcons.ON_PLACEHOLDER,0,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+20+startPos,topPos+118,0, "ability.roundabout.sex_pistols_passive_3",
+                "instruction.roundabout.passive", StandIcons.ON_PLACEHOLDER,0,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+39+startPos,topPos+80,0, "ability.roundabout.sex_pistols_passive_4",
+                "instruction.roundabout.passive", StandIcons.ON_PLACEHOLDER,0,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+39+startPos,topPos+99,0, "ability.roundabout.sex_pistols_send_item",
+                "instruction.roundabout.press_skill", StandIcons.ON_PLACEHOLDER,1,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+39+startPos,topPos+118,0, "ability.roundabout.sex_pistols_item_kick",
+                "instruction.roundabout.press_skill_crouch", StandIcons.ON_PLACEHOLDER,1,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+58+startPos,topPos+80,0, "ability.roundabout.sex_pistols_shot_empower",
+                "instruction.roundabout.press_skill_aiming", StandIcons.ON_PLACEHOLDER,1,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+58+startPos,topPos+99,0, "ability.roundabout.sex_pistols_target_select",
+                "instruction.roundabout.press_skill", StandIcons.SEX_PISTOLS_TARGETING,2,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+58+startPos,topPos+118,0, "ability.roundabout.sex_pistols_item_grab",
+                "instruction.roundabout.press_skill_crouch", StandIcons.ON_PLACEHOLDER,2,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+77+startPos,topPos+80,0, "ability.roundabout.dodge",
+                "instruction.roundabout.press_skill", StandIcons.DODGE,3,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+77+startPos,topPos+99,0, "ability.roundabout.sex_pistols_projectile_blocking",
+                "instruction.roundabout.press_skill_crouch", StandIcons.ON_PLACEHOLDER,3,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+77+startPos,topPos+118,0, "ability.roundabout.sex_pistols_feed",
+                "instruction.roundabout.press_skill", StandIcons.ON_PLACEHOLDER,4,level,bypas));
+        $$1.add(drawSingleGUIIcon(context,18,leftPos+96+startPos,topPos+80,0, "ability.roundabout.sex_pistols_recon",
+                "instruction.roundabout.press_skill_crouch", StandIcons.ON_PLACEHOLDER,4,level,bypas));
         return $$1;
     }
 

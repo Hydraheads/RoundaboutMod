@@ -258,10 +258,10 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
         AbstractArrow ABA = (AbstractArrow) (Object) this;
         Entity entity2 = ABA.getOwner();
         damageSource = ModDamageTypes.of(this.level(), ModDamageTypes.STAND, this, entity2);
-        float balanceDamage = 4f;//entity instanceof Player || MainUtil.isBossMob(entity) ? 5 / 2F : 5 / 1.5F;
-        if (MainUtil.getReducedDamage(entity)) { balanceDamage = 1.5F; }
+        float balanceDamage = 2f;//entity instanceof Player || MainUtil.isBossMob(entity) ? 5 / 2F : 5 / 1.5F;
+        if (MainUtil.getReducedDamage(entity)) { balanceDamage = .85F; }
 
-        balanceDamage += (0.5F * roundabout$getSexPistolAmount());
+        balanceDamage += (0.25F * roundabout$getSexPistolAmount());
 
         if (!this.roundabout$getGotRedirected()) {
             if (PowersSexPistols.hitFromTheBack(entity, ABA)) {

@@ -28,7 +28,6 @@ public class DynamicServerLevel extends ServerLevel {
     public DynamicServerLevel(MinecraftServer $$0, Executor $$1, LevelStorageSource.LevelStorageAccess $$2, ServerLevelData $$3, ResourceKey<Level> $$4, LevelStem $$5, ChunkProgressListener $$6, boolean $$7, long $$8, List<CustomSpawner> $$9, boolean $$10, @Nullable RandomSequences $$11,
                               DimensionData dimensionData) {
         super($$0, $$1, $$2, $$3, $$4, $$5, $$6, $$7, $$8, $$9, $$10, $$11);
-        this.newSeed = $$8;
         ChunkGenerator $$12 = $$5.generator();
         DataFixer $$14 = $$0.getFixerUpper();
         this.structureCheck2 = new StructureCheck(this.getChunkSource().chunkScanner(), this.registryAccess(), $$0.getStructureManager(), $$4, $$12, this.getChunkSource().randomState(), this, $$12.getBiomeSource(), $$8, $$14);
@@ -49,16 +48,6 @@ public class DynamicServerLevel extends ServerLevel {
     public final DimensionData dimensionData;
     private final StructureManager structureManager2;
     private final StructureCheck structureCheck2;
-    public final long newSeed;
-
-    @Override
-    public long getSeed() {
-        if (newSeed != 0){
-            return newSeed;
-        } else {
-            return DimensionUtil.storeIt;
-        }
-    }
 
     @Override
     public StructureManager structureManager() {
