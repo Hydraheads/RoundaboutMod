@@ -5,6 +5,8 @@ import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.block.SlimeBallPuddleBlock;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.projectile.SpinThrownItemEntity;
+import net.hydra.jojomod.entity.projectile.WreckingBallSatelliteEntity;
+import net.hydra.jojomod.event.powers.ModDamageTypes;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.minecraft.core.BlockPos;
@@ -21,6 +23,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.Chicken;
 import net.minecraft.world.entity.monster.Endermite;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -401,6 +404,45 @@ public class SpinThrowRegistry {
                 projectile.setNoGravity(true);
                 projectile.level().playSound(null, projectile.getX(), projectile.getY(), projectile.getZ(),
                         SoundEvents.CONDUIT_ACTIVATE, SoundSource.PLAYERS, 1.0F, 1.0F);
+            }
+        });
+        register(Items.EGG, new SpinThrowBehavior() {
+            @Override
+            public void onHitEntity(SpinThrownItemEntity projectile, EntityHitResult result) {
+                if (!projectile.level().isClientSide) {
+                    Entity poorSod = result.getEntity();
+                    Entity owner = projectile.getOwner();
+                    poorSod.hurt(ModDamageTypes.of(projectile.level(), ModDamageTypes.SPIN, projectile, owner == null ? projectile : owner), 1.0F);
+                    Chicken chicken = EntityType.CHICKEN.create(projectile.level());
+                    if (chicken != null) {
+                        chicken.setAge(-24000);
+                        chicken.moveTo(projectile.getX(), projectile.getY(), projectile.getZ(), projectile.getYRot(), 0.0F);
+                        projectile.level().addFreshEntity(chicken);
+                    }
+                }
+            }
+
+            @Override
+            public void onHitBlock(SpinThrownItemEntity projectile, BlockHitResult result) {
+                if (!projectile.level().isClientSide) {
+                    Chicken chicken = EntityType.CHICKEN.create(projectile.level());
+                    if (chicken != null) {
+                        chicken.setAge(-24000);
+                        chicken.moveTo(projectile.getX(), projectile.getY(), projectile.getZ(), projectile.getYRot(), 0.0F);
+                        projectile.level().addFreshEntity(chicken);
+                    }
+                }
+            }
+
+            @Override
+            public EntityType<?> getDisplayEntityType(SpinThrownItemEntity projectile) {
+                return EntityType.CHICKEN;
+            }
+            @Override
+            public void configureDisplayEntity(SpinThrownItemEntity projectile, Entity displayEntity) {
+                if (displayEntity instanceof Chicken chicken) {
+                    chicken.setAge(-24000);
+                }
             }
         });
     }
