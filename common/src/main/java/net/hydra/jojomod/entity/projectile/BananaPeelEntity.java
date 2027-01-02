@@ -16,16 +16,17 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -77,27 +78,23 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
         }
 
         boolean isGrounded = false;
-        Vec3 $$5 = this.getDeltaMovement();
-        Vec3 collisionVec = $$5.add(getPosition(1));
-        BlockHitResult hitResult = level().clip(
-                new ClipContext(getPosition(1), getPosition(1).add($$5), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this));
-        if (hitResult.getType() == HitResult.Type.BLOCK) {
-            isGrounded = true;
-            collisionVec = hitResult.getLocation();
-        }
+        Vec3 deltaMove = collideButICanUseIt(this.getDeltaMovement());
+        float wallFriction = deltaMove.equals(this.getDeltaMovement()) ? 0.0f : 0.5f;
+        Vec3 collisionVec = deltaMove.add(getPosition(1));
         double $$6 = collisionVec.x();
         double $$7 = collisionVec.y();
         double $$8 = collisionVec.z();
         float $$11;
         if (this.isInWater()) {
             for (int $$9 = 0; $$9 < 4; $$9++) {
-                this.level().addParticle(ParticleTypes.BUBBLE, $$6 - $$5.x * 0.25, $$7 - $$5.y * 0.25, $$8 - $$5.z * 0.25, $$5.x, $$5.y, $$5.z);
+                this.level().addParticle(ParticleTypes.BUBBLE, $$6 - deltaMove.x * 0.25, $$7 - deltaMove.y * 0.25, $$8 - deltaMove.z * 0.25, deltaMove.x, deltaMove.y, deltaMove.z);
             }
 
             $$11 = 0.8F;
         } else {
             $$11 = 0.99F;
         }
+        $$11 -= wallFriction;
 
         this.setDeltaMovement(collisionVec.subtract(getPosition(1)).scale((double)$$11));
         if (!this.isNoGravity()) {
@@ -175,5 +172,12 @@ public class BananaPeelEntity extends ThrowableItemProjectile {
     @Override
     protected float getGravity() {
         return 0.06f;
+    }
+
+    private Vec3 collideButICanUseIt(Vec3 deltaMove) {
+        AABB aabb = this.getBoundingBox();
+        List<VoxelShape> list = this.level().getEntityCollisions(this, aabb.expandTowards(deltaMove));
+
+        return deltaMove.lengthSqr() == 0.0D ? deltaMove : collideBoundingBox(this, deltaMove, aabb, this.level(), list);
     }
 }
