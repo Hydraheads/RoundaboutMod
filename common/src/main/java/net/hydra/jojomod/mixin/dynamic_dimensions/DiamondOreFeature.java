@@ -1,18 +1,9 @@
 package net.hydra.jojomod.mixin.dynamic_dimensions;
 
-import com.mojang.datafixers.DataFixer;
-import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.block.ModBlocks;
-import net.hydra.jojomod.dynamic_dimensions.DimensionSeedStorage;
-import net.hydra.jojomod.dynamic_dimensions.DynamicServerLevel;
-import net.hydra.jojomod.dynamic_dimensions.impl.PrimaryLevelDataAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.Services;
-import net.minecraft.server.WorldStem;
-import net.minecraft.server.level.progress.ChunkProgressListenerFactory;
-import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
@@ -21,18 +12,14 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.BulkSectionAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
-import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.feature.OreFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
-import net.minecraft.world.level.storage.LevelStorageSource;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.net.Proxy;
 import java.util.BitSet;
 import java.util.Objects;
 import java.util.function.Function;
