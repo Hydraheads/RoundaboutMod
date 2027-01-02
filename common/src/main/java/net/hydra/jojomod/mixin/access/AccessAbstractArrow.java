@@ -374,6 +374,8 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
                 SP.useAllBullets();
                 this.isSexPistol = true;
                 this.hasAllSexPistols = true;
+                SP.isNextBulletStronger = false;
+                SP.syncIsNextBulletStronger();
             }else {
                 this.roundabout$setSexPistolsAmount(SP.getSexBulletsCharged());
                 SP.usedBullets();

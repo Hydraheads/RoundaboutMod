@@ -162,6 +162,9 @@ public class PowersSexPistols extends NewDashPreset {
         }
 
     }
+    public void syncIsNextBulletStronger(){
+        tryIntPowerPacket(CLIENT_SYNC_STRONGER_BULLET, isNextBulletStronger ? 1 : 0);
+    }
 
 // counts down the cooldowns on the pistols
     private void tickBullets() {
