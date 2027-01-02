@@ -12,11 +12,21 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class SpinThrownItemRenderer extends EntityRenderer<SpinThrownItemEntity> {
     private final ItemRenderer itemRenderer;
+    private final Map<SpinThrowBehavior, DisplayEntry> displayEntities = new HashMap<>();
+    private Level cachedLevel;
+    private record DisplayEntry(EntityType<?> type, Entity entity) {}
 
     public SpinThrownItemRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -32,8 +42,34 @@ public class SpinThrownItemRenderer extends EntityRenderer<SpinThrownItemEntity>
 
         ItemStack baseStack = entity.getItem();
         SpinThrowBehavior behavior = SpinThrowRegistry.get(baseStack.getItem());
-        ItemStack renderStack = behavior != null ? behavior.getDisplayItem(entity) : baseStack;
         boolean held = behavior != null && behavior.shouldHoldPosition(entity);
+
+        EntityType<?> displayEntityType = behavior != null ? behavior.getDisplayEntityType(entity) : null;
+        if (displayEntityType != null && displayEntityType != entity.getType()) {
+            Entity display = getOrCreateDisplayEntity(behavior, displayEntityType, entity);
+            if (display != null) {
+                EntityRenderer<? super Entity> renderer = this.entityRenderDispatcher.getRenderer(display);
+                if (renderer != null) {
+                    syncDisplayEntity(display, entity);
+                    poseStack.pushPose();
+                    if (held) {
+                        float openProgress = Math.min((entity.getStateTicks() + partialTick) / 6.0F, 1.0F);
+                        float scale = 0.75F + 0.4F * openProgress;
+                        poseStack.scale(scale, scale, scale);
+                        poseStack.mulPose(Axis.YP.rotationDegrees((entity.tickCount + partialTick) * 60.0F));
+                    } else {
+                        poseStack.mulPose(Axis.YP.rotationDegrees((entity.tickCount + partialTick) * 90.0F));
+                    }
+                    poseStack.translate(0.0F, -display.getBbHeight() * 0.5F, 0.0F);
+                    renderer.render(display, 0.0F, partialTick, poseStack, buffer, packedLight);
+                    poseStack.popPose();
+                    super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
+                    return;
+                }
+            }
+        }
+
+        ItemStack renderStack = behavior != null ? behavior.getDisplayItem(entity) : baseStack;
 
         poseStack.pushPose();
         ItemDisplayContext context;
@@ -62,6 +98,43 @@ public class SpinThrownItemRenderer extends EntityRenderer<SpinThrownItemEntity>
         );
         poseStack.popPose();
         super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
+    }
+
+    private Entity getOrCreateDisplayEntity(SpinThrowBehavior behavior, EntityType<?> type, SpinThrownItemEntity source) {
+        Level level = source.level();
+        if (this.cachedLevel != level) {
+            this.displayEntities.clear();
+            this.cachedLevel = level;
+        }
+        DisplayEntry existing = this.displayEntities.get(behavior);
+        if (existing != null && existing.type() == type) {
+            return existing.entity();
+        }
+        Entity created = type.create(level);
+        if (created != null) {
+            behavior.configureDisplayEntity(source, created);
+            created.refreshDimensions();
+        }
+        this.displayEntities.put(behavior, new DisplayEntry(type, created));
+        return created;
+    }
+
+    private void syncDisplayEntity(Entity display, SpinThrownItemEntity source) {
+        display.tickCount = source.tickCount;
+        display.setPos(source.getX(), source.getY(), source.getZ());
+        display.xo = source.xo;
+        display.yo = source.yo;
+        display.zo = source.zo;
+        display.setYRot(0.0F);
+        display.yRotO = 0.0F;
+        display.setXRot(0.0F);
+        display.xRotO = 0.0F;
+        if (display instanceof LivingEntity living) {
+            living.yBodyRot = 0.0F;
+            living.yBodyRotO = 0.0F;
+            living.yHeadRot = 0.0F;
+            living.yHeadRotO = 0.0F;
+        }
     }
 
     @Override
