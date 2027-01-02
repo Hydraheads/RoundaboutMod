@@ -298,7 +298,7 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
                 }
             }
 
-            if (!isHattan && !((IAbstractArrowAccess)this).roundabout$getSexPistolShoot()) {
+            if (!isHattan) {
                 boolean didDamage = livingEntity.hurt(ModDamageTypes.of(level(), getDamageType(), this, this.getOwner()), damage);
 
                 if (didDamage) {
@@ -319,6 +319,10 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
                 if (didDamage && getAmmoType() == SNUBNOSE || getAmmoType() == BERETTA && outsideOfTimeStop == 0) {
                     livingEntity.invulnerableTime = 10;
                     livingEntity.hurtTime = 10;
+                }
+
+                if (livingEntity.isAlive()) {
+                    doPostExtraDamage(livingEntity);
                 }
             } else {
                 boolean didDamage = livingEntity.hurt(ModDamageTypes.of(level(), getDamageType(), this, this.getOwner()), damageManhattan);
@@ -396,12 +400,16 @@ public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEnt
             float mult = this.getAmmoType() == TOMMY_GUN ? 0.25F : 1F;
 
             target.hurt(ModDamageTypes.of(level(), ModDamageTypes.STAND, this, this.getOwner()), Math.min(balanceDamage, 8) * mult);
-        }else if (((IAbstractArrowAccess)this).roundabout$getSexPistolShoot()) {
-            /* Bonus stand damage for Sex Pistols*/
-            float balanceDamage = 4f;
-            if (MainUtil.getReducedDamage(target)) { balanceDamage = 1.5F; }
+        }
+    }
 
-            balanceDamage += (0.5F * ((IAbstractArrowAccess)this).roundabout$getSexPistolAmount());
+    protected void doPostExtraDamage(LivingEntity target) {
+        if (((IAbstractArrowAccess)this).roundabout$getSexPistolShoot()) {
+            /* Bonus stand damage for Sex Pistols*/
+            float balanceDamage = 2f;
+            if (MainUtil.getReducedDamage(target)) { balanceDamage = 0.85F; }
+
+            balanceDamage += (0.25F * ((IAbstractArrowAccess)this).roundabout$getSexPistolAmount());
 
             if (!((IAbstractArrowAccess)this).roundabout$getGotRedirected() && this.getOwner() != null) {
                 if (PowersSexPistols.hitFromTheBack(target, this)) {
