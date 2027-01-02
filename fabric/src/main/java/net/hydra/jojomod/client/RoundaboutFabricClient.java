@@ -94,7 +94,7 @@ public class RoundaboutFabricClient implements ClientModInitializer {
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.translucent(), ModBlocks.WHITE_ALBUM_ICE_BLOCK,
                 ModBlocks.COLD_AIR,ModBlocks.D4C_PORTAL, ModBlocks.FREEZING_AIR, ModBlocks.STICKY_ICE,
                 ModBlocks.WHITE_ALBUM_ICE_SLAB, ModBlocks.HALLUCINATORY_ACID,ModBlocks.OZON_BABY,
-                ModBlocks.HALLUCINATORY_ACID_WALL);
+                ModBlocks.HALLUCINATORY_ACID_WALL,ModBlocks.DEFAULT_PLUSH,ModBlocks.STARPLATINUM_PLUSH);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.translucent(), ModBlocks.CURSED_SAPLING);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), ModBlocks.WALL_LANTERN, ModBlocks.GREEN_BABY_SAPLING,
                 ModBlocks.SMALL_GREEN_BABY_SAPLING, ModBlocks.MEDIUM_GREEN_BABY_SAPLING,

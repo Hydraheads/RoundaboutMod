@@ -35,4 +35,16 @@ public interface SpinThrowBehavior {
 
     default void onHitBlock(SpinThrownItemEntity projectile, BlockHitResult result) {
     }
+
+    default int getReturnAfterTicks() {
+        return -1;
+    }
+
+    default boolean shouldHoldPosition(SpinThrownItemEntity projectile) {
+        return false;
+    }
+
+    default ItemStack getDisplayItem(SpinThrownItemEntity projectile) {
+        return projectile.getItem();
+    }
 }

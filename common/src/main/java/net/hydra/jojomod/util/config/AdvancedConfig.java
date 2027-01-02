@@ -823,7 +823,7 @@ public class AdvancedConfig implements Cloneable {
             )
     );
 
-    public Set<String> kingNothingEntitySniffOverridesV3 = new HashSet<>(
+    public Set<String> kingNothingEntitySniffOverridesV4 = new HashSet<>(
             Arrays.asList(
                     "roundabout:ge_fish:minecraft:salmon",
                     "roundabout:ge_piranha:roundabout:piranha",
@@ -833,11 +833,11 @@ public class AdvancedConfig implements Cloneable {
                     "roundabout:ge_frog:minecraft:frog",
                     "roundabout:ge_butterfly:roundabout:butterfly",
                     "roundabout:ge_bat:minecraft:bat",
-                    "minion:roundabout:axolotl_minion:roundabout:villager_minion",
-                    "minion:roundabout:dog_minion:roundabout:villager_minion",
-                    "minion:roundabout:parrot_minion:roundabout:villager_minion",
-                    "minion:roundabout:chicken_minion:roundabout:villager_minion",
-                    "minion:roundabout:ocelot_minion:roundabout:villager_minion"
+                    "roundabout:axolotl_minion:roundabout:villager_minion",
+                    "roundabout:dog_minion:roundabout:villager_minion",
+                    "roundabout:parrot_minion:roundabout:villager_minion",
+                    "roundabout:chicken_minion:roundabout:villager_minion",
+                    "roundabout:ocelot_minion:roundabout:villager_minion"
             )
     );
 

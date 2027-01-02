@@ -1142,9 +1142,9 @@ public class PowersPurpleHaze extends NewPunchingStand {
                                 withStyle(ChatFormatting.AQUA), true);
                     }
                 }
-                super.levelUp();
 
             }
+            super.levelUp();
         }
     }
 

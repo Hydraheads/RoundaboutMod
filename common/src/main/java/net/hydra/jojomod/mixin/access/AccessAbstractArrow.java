@@ -39,7 +39,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import javax.annotation.Nullable;
 import java.util.List;
 
-import static net.hydra.jojomod.util.MainUtil.sendParticlesIfPossible;
 
 @Mixin(AbstractArrow.class)
 public abstract class AccessAbstractArrow extends Entity implements IAbstractArrowAccess {
@@ -132,6 +131,12 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
 
     @Unique
     public boolean isSexPistol = false;
+
+    @Unique
+    public boolean hasAllSexPistols = false;
+
+    @Unique
+    public int pistolsLeft;
 
     @Override
     public boolean roundabout$getSexPistolShoot() { return isSexPistol; }
@@ -386,9 +391,19 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
     @Inject(method = "setOwner(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "TAIl"))
     private void roundabout$init(@Nullable Entity ent, CallbackInfo ci) {
         if (ent instanceof LivingEntity LE && ((StandUser)LE).roundabout$getStandPowers() instanceof PowersSexPistols SP && SP.hasBullet()) {
-            this.roundabout$setSexPistolsAmount(SP.getSexBulletsCharged());
-            SP.usedBullets();
-            this.isSexPistol = true;
+            if(SP.isNextBulletStronger){
+                pistolsLeft = ( 6 - SP.bulletCooldowns.size());
+                this.roundabout$setSexPistolsAmount(pistolsLeft);
+                SP.useAllBullets();
+                this.isSexPistol = true;
+                this.hasAllSexPistols = true;
+                SP.isNextBulletStronger = false;
+                SP.syncIsNextBulletStronger();
+            }else {
+                this.roundabout$setSexPistolsAmount(SP.getSexBulletsCharged());
+                SP.usedBullets();
+                this.isSexPistol = true;
+            }
         }
     }
 
