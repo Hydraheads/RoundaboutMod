@@ -320,24 +320,7 @@ public abstract class AccessAbstractArrow extends Entity implements IAbstractArr
 
     @Unique
     private boolean wasNoGravity = false;
-
-    @Unique
-    private static final DustParticleOptions SEX_PISTOL_TRAJECTORY_PARTICLE = new DustParticleOptions(new Vector3f(0.63F, 0.89F, 0.41F), 1.2F);
-
-    @Unique
-    private void roundabout$spawnAimLine(Vec3 dir, double distance) {
-        if (!(this.level() instanceof ServerLevel) || dir.lengthSqr() <= 1.0E-6D) {
-            return;
-        }
-        AbstractArrow ABA = (AbstractArrow) (Object) this;
-
-        for (double d = 0.8D; d <= distance; d += 1.2D) {
-            Vec3 p = ABA.position().add(dir.scale(d));
-            MainUtil.sendParticlesIfPossible(ABA, this.level(), SEX_PISTOL_TRAJECTORY_PARTICLE,
-                    p.x, p.y, p.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
-        }
-    }
-
+    
 
     @Inject(method = "tick", at = @At(value = "HEAD"))
     public void roundabout$tick(CallbackInfo ci) {
