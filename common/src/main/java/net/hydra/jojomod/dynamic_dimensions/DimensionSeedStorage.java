@@ -23,20 +23,20 @@ public class DimensionSeedStorage {
         Path file = folder.resolve(FILE_NAME);
 
         try {
+            String prefix = getDimensionPrefix(key);
             if (Files.exists(file)) {
                 CompoundTag tag = NbtIo.readCompressed(
                         file.toFile()
                 );
                 long seed = tag.getLong("Seed");
                 int border = tag.getInt("Border");
-                String prefix = getDimensionPrefix(key);
                 if (prefix.equals("d4c")){
                     int min = ClientNetworking.getAppropriateConfig().d4cSettings.worldBorderRadius;
                     int max = min+ClientNetworking.getAppropriateConfig().d4cSettings.worldBorderRadiusExpanded;
                     border = Math.max(min,border);
                     border = Math.min(max,border);
                 }
-                return new DimensionData(seed,border,false);
+                return new DimensionData(seed,border,false,prefix);
             }
 
             long seed = RandomSource.create().nextLong();
@@ -49,19 +49,18 @@ public class DimensionSeedStorage {
             NbtIo.writeCompressed(tag, file.toFile());
 
             int border;
-            String prefix = getDimensionPrefix(key);
             if (prefix.equals("d4c")){
                 border = ClientNetworking.getAppropriateConfig().d4cSettings.worldBorderRadius;
             } else {
                 border = 50;
             }
 
-            return new DimensionData(seed,border,true);
+            return new DimensionData(seed,border,true,prefix);
 
         } catch (Exception e) {
             Roundabout.LOGGER.info("Failed to load or create dimension seed for " + key.location(), e);
         }
-        return new DimensionData(0,50, false);
+        return new DimensionData(0,50, false, "");
     }
 
     public static String getDimensionPrefix(ResourceKey<Level> key) {
