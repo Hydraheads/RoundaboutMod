@@ -4,8 +4,10 @@ public class DimensionData {
 
     public long seed;
     public int border;
-    public DimensionData(long seed, int border){
+    public boolean generated;
+    public DimensionData(long seed, int border, boolean generated){
         this.seed = seed;
         this.border = border;
+        this.generated = generated;
     }
 }

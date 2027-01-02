@@ -1,6 +1,8 @@
 package net.hydra.jojomod.dynamic_dimensions;
 
 import com.mojang.datafixers.DataFixer;
+import net.hydra.jojomod.client.ClientNetworking;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundSetBorderSizePacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -8,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.progress.ChunkProgressListener;
 import net.minecraft.world.RandomSequences;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.StructureManager;
@@ -18,10 +21,13 @@ import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.structure.StructureCheck;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.ServerLevelData;
+import org.apache.commons.compress.utils.Lists;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.Executor;
+import java.util.function.BooleanSupplier;
 
 public class DynamicServerLevel extends ServerLevel {
 
@@ -34,7 +40,21 @@ public class DynamicServerLevel extends ServerLevel {
         this.structureManager2 = new StructureManager(this, $$0.getWorldData().worldGenOptions(), this.structureCheck2);
         this.dimensionData = dimensionData;
         applyBorder();
+        if (!dimensionData.generated){
+            if (ClientNetworking.getAppropriateConfig().d4cSettings.preloadWorlds) {
+                DimensionPreloadTask task = new DimensionPreloadTask(
+                        this.getServer(),
+                        $$4,
+                        this,
+                        new BlockPos(0, 0, 0),
+                        8
+                );
+            rdbt$preloadTasks = Lists.newArrayList();
+            rdbt$preloadTasks.add(task);
+            }
+        }
     }
+    List<DimensionPreloadTask> rdbt$preloadTasks = Lists.newArrayList();
     public void applyBorder(){
         this.getWorldBorder().setCenter(0,0);
         this.getWorldBorder().setSize(dimensionData.border*2);
@@ -44,7 +64,27 @@ public class DynamicServerLevel extends ServerLevel {
             );
         }
     }
+    @Override
+    public void tick(BooleanSupplier hasTimeLeft) {
+        if (rdbt$preloadTasks != null && !rdbt$preloadTasks.isEmpty()) {
+            tickPregenerator();
+        }
 
+        super.tick(hasTimeLeft);
+    }
+    public void tickPregenerator(){
+        Iterator<DimensionPreloadTask> iterator =
+                rdbt$preloadTasks.iterator();
+        while (iterator.hasNext()) {
+            DimensionPreloadTask task = iterator.next();
+
+            task.tick();
+
+            if (task.isFinished()) {
+                iterator.remove();
+            }
+        }
+    }
     public final DimensionData dimensionData;
     private final StructureManager structureManager2;
     private final StructureCheck structureCheck2;

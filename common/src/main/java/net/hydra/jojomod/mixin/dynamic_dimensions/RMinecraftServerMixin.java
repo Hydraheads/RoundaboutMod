@@ -34,6 +34,7 @@ import net.hydra.jojomod.dynamic_dimensions.api.*;
 import net.hydra.jojomod.dynamic_dimensions.impl.Constants;
 import net.hydra.jojomod.dynamic_dimensions.impl.PrimaryLevelDataAccessor;
 import net.hydra.jojomod.dynamic_dimensions.impl.RegistryUtil;
+import net.hydra.jojomod.networking.ModPacketHandler;
 import net.hydra.jojomod.util.S2CPacketUtil;
 import net.minecraft.core.Holder;
 import net.minecraft.core.LayeredRegistryAccess;
@@ -230,7 +231,9 @@ public abstract class RMinecraftServerMixin implements net.hydra.jojomod.dynamic
         this.levels.put(key, level);
         this.rdbt$dynamicDimensions.add(key);
         level.tick(() -> true);
-        rdbt$InvalidateWorldArray();
+        if (!Objects.equals(ModPacketHandler.PLATFORM_ACCESS.getPlatformName(), "Fabric")) {
+            rdbt$InvalidateWorldArray();
+        }
     }
     @Unique
     void rdbt$InvalidateWorldArray(){

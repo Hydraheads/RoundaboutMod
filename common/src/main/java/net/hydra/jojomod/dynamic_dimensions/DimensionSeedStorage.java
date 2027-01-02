@@ -36,7 +36,7 @@ public class DimensionSeedStorage {
                     border = Math.max(min,border);
                     border = Math.min(max,border);
                 }
-                return new DimensionData(seed,border);
+                return new DimensionData(seed,border,false);
             }
 
             long seed = RandomSource.create().nextLong();
@@ -56,12 +56,12 @@ public class DimensionSeedStorage {
                 border = 50;
             }
 
-            return new DimensionData(seed,border);
+            return new DimensionData(seed,border,true);
 
         } catch (Exception e) {
             Roundabout.LOGGER.info("Failed to load or create dimension seed for " + key.location(), e);
         }
-        return new DimensionData(0,50);
+        return new DimensionData(0,50, false);
     }
 
     public static String getDimensionPrefix(ResourceKey<Level> key) {
