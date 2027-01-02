@@ -22,7 +22,6 @@ import net.hydra.jojomod.event.cmoon.WorldHooks;
 import net.hydra.jojomod.util.cmoon.animation.DashRules;
 import net.hydra.jojomod.client.cmoon.GravityHud;
 import net.hydra.jojomod.util.cmoon.HeldItemLock;
-import net.hydra.jojomod.util.cmoon.PanelMotion;
 import net.hydra.jojomod.util.cmoon.SurfacePlacement;
 import net.hydra.jojomod.util.cmoon.SurfaceTargets;
 import net.hydra.jojomod.util.cmoon.TrapHold;
@@ -96,6 +95,12 @@ import net.minecraft.world.phys.*;
 /** C-Moon stand powers: skills, field, piloting and cooldowns */
 public class PowersCMoon extends PowersWhitesnake {
     // Ability slots shared by the C-Moon HUD and input handlers
+    private static final byte GRUNT_1 = 24;
+    private static final byte GRUNT_2 = 25;
+    private static final byte GRUNT_3 = 26;
+    private static final byte TARGET_VOICE = 27;
+    private static final byte PILOT_VOICE = 28;
+
     private static final byte SURFACE = PowerIndex.POWER_2;
     private static final byte TRAP = PowerIndex.POWER_2_SNEAK;
     private static final byte LAUNCH = PowerIndex.POWER_1_BONUS;
@@ -110,8 +115,10 @@ public class PowersCMoon extends PowersWhitesnake {
     private static final int PILOT_JUMP_ANIMATION_COOLDOWN_TICKS = 10;
     private static final String HALF_WAY_TO_HEAVEN = "HalfWayToHeaven";
     private static final List<Byte> SKINS = List.of(CMoonEntity.ORIGINAL_SKIN, CMoonEntity.BLUE_MOON_SKIN,
-            CMoonEntity.SEA_MOON_SKIN, CMoonEntity.NEGATIVE_MOON_SKIN, CMoonEntity.GREY_SKIN,
-            CMoonEntity.GENTLEMAN_SKIN, CMoonEntity.SUMMER_MOON_SKIN, CMoonEntity.HEAVENS_DREAM_SKIN);
+            CMoonEntity.SEA_MOON_SKIN, CMoonEntity.AZURE_SKIN, CMoonEntity.MINT_SKIN,
+            CMoonEntity.NEGATIVE_MOON_SKIN, CMoonEntity.GREY_SKIN,
+            CMoonEntity.GENTLEMAN_SKIN, CMoonEntity.SUMMER_MOON_SKIN, CMoonEntity.HEAVENS_DREAM_SKIN,
+            CMoonEntity.DEIMOS_SKIN);
 
     // Cooldown slots mirror the common Roundabout skill layout
     private static final byte FIELD_COOLDOWN = PowerIndex.SKILL_1;
@@ -277,9 +284,9 @@ public class PowersCMoon extends PowersWhitesnake {
         }
         if (accepted && !self.level().isClientSide && (isPiloting() || isAutoMode())
                 && getActivePower() == PowerIndex.ATTACK && getAttackTimeDuring() == 0) {
-                    int clip = comboVoice.attack(getActivePowerPhase(), self.getRandom()::nextInt);
-                    if (clip > 0) abilitySound(getGruntSound(clip), origin(), 1f, 1f);
-                }
+            int clip = comboVoice.attack(getActivePowerPhase(), self.getRandom()::nextInt);
+            if (clip > 0) playSoundsIfNearby((byte) (GRUNT_1 + clip - 1), 16, false, true);
+        }
         return accepted;
     }
 
@@ -294,7 +301,8 @@ public class PowersCMoon extends PowersWhitesnake {
         if (getActivePower() == PowerIndex.BARRAGE && getAttackTimeDuring() >= 0) return;
         barrageFinisherPlayed = false;
         super.setPowerBarrage();
-        if (!self.level().isClientSide && moon() != null) moon().startBarrageVoice();
+        CMoonEntity stand = moon();
+        if (!self.level().isClientSide && stand != null && !isStandVoiceMuted()) stand.startBarrageVoice();
         if (forwardRush.takeQueued()) requestForwardBarrage();
     }
 
@@ -302,7 +310,7 @@ public class PowersCMoon extends PowersWhitesnake {
         if (self.level().isClientSide || !isAutoMode() || target == null || !validAutoTarget(target)
                 || target.getUUID().equals(lastAutoVoiceTarget)) return;
         lastAutoVoiceTarget = target.getUUID();
-        abilitySound(ModSounds.C_MOON_TARGET_LINE_EVENT, moon(), 1f, 1f);
+        playSoundsIfNearby(TARGET_VOICE, 16, false, true);
     }
 
     @Override
@@ -312,16 +320,15 @@ public class PowersCMoon extends PowersWhitesnake {
 
     @Override
     public List<Byte> getSkinList() {
-        // Secret skins are visible only after their matching unlock state
         if (!(self instanceof Player player)) return SKINS;
-        boolean golden = hasGoldenDisc();
+        boolean allSkinsAvailable = hasGoldenDisc() || player.isCreative();
         List<Byte> skins = new ArrayList<>(SKINS);
-        if (golden || ((IPlayerEntity) player).roundabout$getUnlockedBonusSkin()) {
+        if (allSkinsAvailable || ((IPlayerEntity) player).roundabout$getUnlockedBonusSkin()) {
             skins.add(CMoonEntity.ULTIMATE_REQUIEM_SKIN);
             skins.add(CMoonEntity.JADE_ERA_SKIN);
             skins.add(CMoonEntity.FALSE_IDOL_SKIN);
         }
-        if (golden || halfWayToHeavenUnlocked) skins.add(CMoonEntity.HALF_WAY_TO_HEAVEN_SKIN);
+        if (allSkinsAvailable || halfWayToHeavenUnlocked) skins.add(CMoonEntity.HALF_WAY_TO_HEAVEN_SKIN);
         return skins;
     }
 
@@ -335,7 +342,7 @@ public class PowersCMoon extends PowersWhitesnake {
     public void readAdditionalSaveData(CompoundTag memory) {
         halfWayToHeavenUnlocked = memory.getBoolean(HALF_WAY_TO_HEAVEN);
         super.readAdditionalSaveData(memory);
-        if (!(self instanceof Player) || hasGoldenDisc()) return;
+        if (!(self instanceof Player player) || hasGoldenDisc() || player.isCreative()) return;
 
         boolean lockedUltimate = CMoonEntity.isUltimateSkin(standSkin) && !memory.getBoolean("BonusSkin");
         boolean lockedHalfWay = standSkin == CMoonEntity.HALF_WAY_TO_HEAVEN_SKIN && !halfWayToHeavenUnlocked;
@@ -351,6 +358,9 @@ public class PowersCMoon extends PowersWhitesnake {
             case CMoonEntity.GENTLEMAN_SKIN -> "skin.roundabout.c_moon.gentleman";
             case CMoonEntity.GREY_SKIN -> "skin.roundabout.c_moon.grey";
             case CMoonEntity.SUMMER_MOON_SKIN -> "skin.roundabout.c_moon.summer_moon";
+            case CMoonEntity.AZURE_SKIN -> "skin.roundabout.c_moon.azure";
+            case CMoonEntity.MINT_SKIN -> "skin.roundabout.c_moon.mint";
+            case CMoonEntity.DEIMOS_SKIN -> "skin.roundabout.c_moon.deimos";
             case CMoonEntity.HEAVENS_DREAM_SKIN -> "skin.roundabout.c_moon.heavens_dream";
             case CMoonEntity.HALF_WAY_TO_HEAVEN_SKIN -> "skin.roundabout.c_moon.half_way_to_heaven";
             case CMoonEntity.ULTIMATE_REQUIEM_SKIN -> "skin.roundabout.c_moon.ultimate_requiem";
@@ -368,7 +378,7 @@ public class PowersCMoon extends PowersWhitesnake {
     }
 
     public void unlockHalfWayToHeaven(ServerPlayer player) {
-        if (hasGoldenDisc() || halfWayToHeavenUnlocked) return;
+        if (hasGoldenDisc() || player.isCreative() || halfWayToHeavenUnlocked) return;
         halfWayToHeavenUnlocked = true;
         unlockSecretSkin(player, CMoonEntity.HALF_WAY_TO_HEAVEN_SKIN, "unlock_skin.roundabout.c_moon.half_way_to_heaven");
     }
@@ -668,7 +678,21 @@ public class PowersCMoon extends PowersWhitesnake {
 
     @Override
     public SoundEvent getSoundFromByte(byte choice) {
-        return choice == SoundIndex.SUMMON_SOUND ? ModSounds.C_MOON_SUMMON_EVENT : super.getSoundFromByte(choice);
+        return switch (choice) {
+            case SoundIndex.SUMMON_SOUND -> ModSounds.C_MOON_SUMMON_EVENT;
+            case GRUNT_1 -> ModSounds.C_MOON_GRUNT_1_EVENT;
+            case GRUNT_2 -> ModSounds.C_MOON_GRUNT_2_EVENT;
+            case GRUNT_3 -> ModSounds.C_MOON_GRUNT_3_EVENT;
+            case TARGET_VOICE -> ModSounds.C_MOON_TARGET_LINE_EVENT;
+            case PILOT_VOICE -> ModSounds.C_MOON_PILOT_MODE_EVENT;
+            default -> super.getSoundFromByte(choice);
+        };
+    }
+
+    @Override
+    protected LivingEntity getSoundEmitter(byte soundNo, boolean onSelf) {
+        if (!onSelf && soundNo >= GRUNT_1 && soundNo <= PILOT_VOICE) return origin();
+        return super.getSoundEmitter(soundNo, onSelf);
     }
 
     @Override
@@ -750,7 +774,10 @@ public class PowersCMoon extends PowersWhitesnake {
     public boolean playSoundIfPossible(Level level, Player except, net.minecraft.core.BlockPos position,
             SoundEvent sound, SoundSource source, float volume, float pitch) {
         if (sound == ModSounds.DODGE_EVENT && dispatchingPilotDash) return false;
-        if (sound == ModSounds.WHITESNAKE_CONTROL_MODE_ENTER_EVENT) sound = ModSounds.C_MOON_PILOT_MODE_EVENT;
+        if (sound == ModSounds.WHITESNAKE_CONTROL_MODE_ENTER_EVENT) {
+            playSoundsIfNearby(PILOT_VOICE, 16, false, true);
+            return true;
+        }
         if (sound == ModSounds.WHITESNAKE_CONTROL_MODE_EXIT_EVENT) {
             if (isAutoMode()) return false;
             remoteReturnSound();
@@ -785,7 +812,8 @@ public class PowersCMoon extends PowersWhitesnake {
     }
 
     private LivingEntity origin() {
-        return (isPiloting() || isAutoMode()) && moon() != null ? moon() : self;
+        CMoonEntity stand = moon();
+        return (isPiloting() || isAutoMode()) && stand != null ? stand : self;
     }
 
     @Override
@@ -851,8 +879,10 @@ public class PowersCMoon extends PowersWhitesnake {
     private void stopField(int recovery) {
         fieldArrows.clear(self);
         boolean wasField = field;
-        int actualCooldown = field ? FieldRules.cooldown(fieldElapsed, fieldCooldownFactor)
-                : fieldChargeTicks > 0 ? ClientNetworking.getAppropriateConfig().cMoonSettings.cMoonGravityFieldInterruptedCooldownTicks : 0;
+        var settings = ClientNetworking.getAppropriateConfig().cMoonSettings;
+        int actualCooldown = field
+                ? Math.max(settings.cMoonGravityFieldMinCooldownTicks, FieldRules.cooldown(fieldElapsed, fieldCooldownFactor))
+                : fieldChargeTicks > 0 ? settings.cMoonGravityFieldInterruptedCooldownTicks : 0;
         boolean wasFlyingVehicle = vehicleFlightActive;
         field = false;
         vehicleFlightActive = false;
@@ -935,7 +965,8 @@ public class PowersCMoon extends PowersWhitesnake {
         moon().fieldRadius((float) fieldRadius);
         moon().fieldActive(true);
         moon().fieldCharge(0);
-        if (self instanceof ServerPlayer player && getStandUserSelf().roundabout$getStandDisc().is(ModItems.STAND_DISC_C_MOON)
+        if (self instanceof ServerPlayer player && !player.isCreative()
+                && getStandUserSelf().roundabout$getStandDisc().is(ModItems.STAND_DISC_C_MOON)
                 && !((IPlayerEntity) player).roundabout$getUnlockedBonusSkin()) {
             fieldArrows.start(player, fieldRadius);
         }
@@ -1058,6 +1089,16 @@ public class PowersCMoon extends PowersWhitesnake {
         }
     }
 
+    @Override
+    public boolean canUseMiningStand() {
+        return !isRetreating() && super.canUseMiningStand();
+    }
+
+    private boolean isRetreating() {
+        CMoonEntity stand = moon();
+        return stand != null && stand.isRetreatActive();
+    }
+
     private boolean basicPower(int move) {
         return move == PowerIndex.MOVEMENT || move == PowerIndex.VAULT || move == PowerIndex.MINING
                 || move == PowerIndex.NONE || move == PowerIndex.ATTACK || move == PowerIndex.GUARD
@@ -1070,6 +1111,7 @@ public class PowersCMoon extends PowersWhitesnake {
     public boolean tryPower(int move, boolean forced) {
         // Server-side gates keep cutscenes, pilot actions and field charge exclusive
         if (move != PowerIndex.NONE && heavenInputLocked()) return false;
+        if (move == PowerIndex.MINING && isRetreating()) return false;
         if (move == TIME_FOR_HEAVEN) {
             return self instanceof ServerPlayer player && HeavenAscent.availableOnFoot(player, this)
                     && tryHeavenAscent(player);
@@ -1202,7 +1244,7 @@ public class PowersCMoon extends PowersWhitesnake {
         boolean accepted = super.tryIntPower(move, forced, value);
         if (accepted) {
             if (!wasAuto && isAutoMode()) {
-                abilitySound(ModSounds.C_MOON_PILOT_MODE_EVENT, origin());
+                playSoundsIfNearby(PILOT_VOICE, 16, false, true);
             } else if (wasAuto && !isAutoMode()) {
                 if (!isPiloting()) {
                     remoteReturnSound();
@@ -1467,8 +1509,10 @@ public class PowersCMoon extends PowersWhitesnake {
 
     @Override
     public void buttonInput3(boolean pressed, Options options) {
-        boolean sneak = isHoldingSneak();
+        boolean locked = remoteLeapLocked(options);
+        boolean sneak = locked || isHoldingSneak();
         if (!skill3Chord.update(pressed, sneak, self.tickCount)) return;
+        if (locked) return;
         if (sneak && !isBarraging() && self instanceof Player player && HeavenAscent.availableOnFoot(player, this)) {
             if (!heavenInputLocked()) tryPowerPacket(TIME_FOR_HEAVEN);
             return;
@@ -1899,7 +1943,9 @@ public class PowersCMoon extends PowersWhitesnake {
             stopField(0);
             return;
         }
-        if (self instanceof ServerPlayer player && fieldArrows.tick(player, moon())) unlockUltimate(player);
+        if (self instanceof ServerPlayer player && fieldArrows.tick(player, moon()) && !player.isCreative()) {
+            unlockUltimate(player);
+        }
         Set<LivingEntity> current = Collections.newSetFromMap(new IdentityHashMap<>());
         Set<Entity> currentObjects = Collections.newSetFromMap(new IdentityHashMap<>());
         for (Entity target : self.level().getEntities(self,
@@ -2130,13 +2176,15 @@ public class PowersCMoon extends PowersWhitesnake {
         CMoonEntity s = moon();
         int age = launchTick++;
         s.flightAlpha(1);
-        if (age < 18) {
+        if (age < Balance.LAUNCH_TRAVEL_TICKS) {
             s.setDeltaMovement(Vec3.ZERO);
             s.move(MoverType.SELF, launchDirection.scale(Balance.LAUNCH_SPEED));
-            if (!flightTargets(s, .5).isEmpty() || s.horizontalCollision || s.verticalCollision) launchTick = 18;
-        } else if (age == 20) {
+            if (!flightTargets(s, .5).isEmpty() || s.horizontalCollision || s.verticalCollision) {
+                launchTick = Balance.LAUNCH_TRAVEL_TICKS;
+            }
+        } else if (age == Balance.LAUNCH_TRAVEL_TICKS + 2) {
             if (!flightTargets(s, 1.2).isEmpty()) s.setAnimation(CMoonEntity.FLOAT_HIT);
-        } else if (age == 23) {
+        } else if (age == Balance.LAUNCH_HIT_TICK) {
             LivingEntity target = flightTargets(s, 1.2).stream()
                     .min(Comparator.comparingDouble(s::distanceToSqr)).orElse(null);
             if (target != null && StandDamageEntityAttack(
@@ -2148,7 +2196,7 @@ public class PowersCMoon extends PowersWhitesnake {
                         .add(0, .65, 0).normalize();
                 WorldHooks.launch(target, away, 20);
             }
-        } else if (age >= 30) finishFlight();
+        } else if (age >= Balance.LAUNCH_FINISH_TICK) finishFlight();
     }
 
     private List<LivingEntity> flightTargets(CMoonEntity stand, double horizontalReach) {
@@ -2200,7 +2248,7 @@ public class PowersCMoon extends PowersWhitesnake {
         if (age == Balance.PILOT_IMPACT) {
             Vec3 start = stand.getEyePosition(), end = start.add(stand.getLookAngle().scale(Balance.PILOT_REACH));
             var hit = ProjectileUtil.getEntityHitResult(self.level(), stand, start, end, stand.getBoundingBox()
-                    .expandTowards(stand.getLookAngle().scale(Balance.PILOT_REACH)).inflate(.5), e ->
+                    .expandTowards(stand.getLookAngle().scale(Balance.PILOT_REACH)).inflate(.8), e ->
                     e instanceof LivingEntity && e != self && e != stand && e.isAlive() && (!autoThrust
                     || autoSpecialTarget != null && autoSpecialTarget.equals(e.getUUID())));
             if (hit != null && hit.getEntity() instanceof LivingEntity target && stand.hasLineOfSight(target)
@@ -2338,21 +2386,20 @@ public class PowersCMoon extends PowersWhitesnake {
                 .scale(1.0 / lift.positions().size());
         LivingEntity selected = SurfaceTargets.select(self, middle);
         LivingEntity trapped = lift.large() && !ceiling ? selected : null;
+        boolean arrangeRow = lift.large() && selected == null && !ceiling && !lift.rise().getAxis().isHorizontal();
         int index = 0;
-        List<InvertedBlock> cage = new ArrayList<>();
+        List<InvertedBlock> panels = new ArrayList<>();
         Set<BlockPos> collapsed = new HashSet<>();
         boolean applied = false;
         for (BlockPos p : lift.positions()) {
-            var state = self.level().getBlockState(p);
-            if (InvertedBlock.isInvertibleLight(state) || InvertedBlock.isOre(state)) {
-                if (InvertedBlock.canInvertLight(self, p)) {
-                    if (collapsed.add(InvertedBlock.distortionOrigin(self.level(), p)))
-                        applied |= InvertedBlock.invertLight(self, p);
-                    continue;
+            var action = InvertedBlock.surfaceAction(self, p);
+            if (action == InvertedBlock.SurfaceAction.SKIP) continue;
+            if (action == InvertedBlock.SurfaceAction.DISTORT) {
+                if (collapsed.add(InvertedBlock.distortionOrigin(self.level(), p))) {
+                    applied |= InvertedBlock.invertLight(self, p);
                 }
-                if (!InvertedBlock.isOre(state)) continue;
+                continue;
             }
-            if (!InvertedBlock.canLift(self, p)) continue;
             LivingEntity target = selected;
             if (target != null && affected.add(target.getUUID()) && ceiling) {
                 StandDamageEntityAttack(target, getAbilityStrength(target, 5, 2), 0, self);
@@ -2364,25 +2411,19 @@ public class PowersCMoon extends PowersWhitesnake {
                 block.damageGroup(volley);
                 if (target != null && !ceiling) {
                     block.aimRise(target, lift.large(), index++);
-                    if (lift.large()) cage.add(block);
-                } else if (lift.large() && !ceiling && !lift.rise().getAxis().isHorizontal()) {
-                    Vec3 look = origin().getLookAngle();
-                    Vec3 flat = new Vec3(look.x, 0, look.z);
-                    if (flat.lengthSqr() < .01) flat = Vec3.directionFromRotation(0, origin().getYRot());
-                    flat = flat.normalize();
-                    Vec3 right = new Vec3(flat.z, 0, -flat.x);
-
-                    Vec3 center = new Vec3(middle.x, PanelMotion.hoverY(p.getY(), lift.casterY()), middle.z);
-                    Vec3 slot = center.add(right.scale(Mechanics.panelLane(index++)));
-                    if (self.level()
-                            .noCollision(block, block.getBoundingBox().move(slot.subtract(block.position()))))
-                        block.fanTo(slot);
+                    if (lift.large()) panels.add(block);
+                } else if (arrangeRow) {
+                    panels.add(block);
                 }
             }
         }
         if (applied) addEXP(lift.large() ? 3 : 2);
-        if (trapped != null && !TrapHold.capture(trapped, cage, 45))
-            for (InvertedBlock block : cage) block.releaseCapture();
+        if (arrangeRow) {
+            Direction right = Direction.fromYRot(origin().getYRot()).getCounterClockWise();
+            InvertedBlock.arrangeRow(panels, middle, right);
+        }
+        if (trapped != null && !TrapHold.capture(trapped, panels, 45))
+            for (InvertedBlock block : panels) block.releaseCapture();
     }
 
     private byte getStandMode() {
@@ -2709,13 +2750,33 @@ public class PowersCMoon extends PowersWhitesnake {
     }
 
     @Override
+    public boolean isAttackIneptVisually(byte activePower, int slot) {
+        boolean piloting = isPiloting();
+        boolean sneak = isHoldingSneak();
+        if (slot == 2 && !isGuarding() && !isAutoMode() && !showsHeavenAscent(2)
+                && (sneak || piloting || !VehicleFlight.supports(self.getVehicle()))
+                && !TerrainInversion.hasTarget(origin(), piloting, sneak)) {
+            return true;
+        }
+        return super.isAttackIneptVisually(activePower, slot);
+    }
+
+    private boolean remoteLeapLocked(Options options) {
+        return (isPiloting() || isAutoMode()) && (isHoldingSneak() || options.keyShift.isDown());
+    }
+
+    @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
         boolean sneak = isHoldingSneak();
+        boolean leapLocked = remoteLeapLocked(Minecraft.getInstance().options);
         if (isAutoMode()) {
             setSkillIcon(context, x, y, 1, sneak ? autoFollowIcon() : StandIcons.C_MOON_AUTO_MOVE, PowerIndex.NO_CD);
             setSkillIcon(context, x, y, 2, sneak ? autoAttackToggleIcon() : StandIcons.C_MOON_AUTO_ATTACK, PowerIndex.NO_CD);
-            setSkillIcon(context, x, y, 3, sneak ? StandIcons.LOCKED : StandIcons.DODGE,
-                    sneak ? PowerIndex.NO_CD : PowerIndex.GLOBAL_DASH, sneak);
+            if (leapLocked) {
+                setSkillIcon(context, x, y, 3, StandIcons.UNUSABLE, PowerIndex.NO_CD);
+            } else {
+                setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.GLOBAL_DASH);
+            }
             setSkillIcon(context, x, y, 4, sneak ? StandIcons.C_MOON_CONTROL : StandIcons.C_MOON_CONTROL_EXIT, PowerIndex.NO_CD);
             return;
         }
@@ -2743,8 +2804,8 @@ public class PowersCMoon extends PowersWhitesnake {
 
         if (showsHeavenAscent(3)) {
             setSkillIcon(context, x, y, 3, StandIcons.C_MOON_HEAVEN_TIME, PowerIndex.NO_CD);
-        } else if (sneak && piloting) {
-            setSkillIcon(context, x, y, 3, StandIcons.LOCKED, PowerIndex.NO_CD, true);
+        } else if (leapLocked) {
+            setSkillIcon(context, x, y, 3, StandIcons.UNUSABLE, PowerIndex.NO_CD);
         } else if (sneak) {
             setSkillIcon(context, x, y, 3, StandIcons.C_MOON_FLOAT_LEAP, LEAP_COOLDOWN);
         } else if (origin().onGround() && GravityAPI.getGravityDirection(origin()) == Direction.DOWN) {
@@ -2874,10 +2935,5 @@ public class PowersCMoon extends PowersWhitesnake {
     private SoundEvent getPunchSound(int phase) {
         return phase <= 1 ? ModSounds.C_MOON_HIT_1_EVENT
                 : phase == 2 ? ModSounds.C_MOON_HIT_2_EVENT : ModSounds.C_MOON_HIT_3_EVENT;
-    }
-
-    private SoundEvent getGruntSound(int phase) {
-        return phase <= 1 ? ModSounds.C_MOON_GRUNT_1_EVENT
-                : phase == 2 ? ModSounds.C_MOON_GRUNT_2_EVENT : ModSounds.C_MOON_GRUNT_3_EVENT;
     }
 }

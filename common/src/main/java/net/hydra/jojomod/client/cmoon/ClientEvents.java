@@ -25,10 +25,10 @@ public final class ClientEvents {
         CMoonEntity c = moon(entity);
         if (c != null && (c.mode() == CMoonEntity.MODE_DODGE || (c.mode() == CMoonEntity.MODE_PILOT_STRIKE
                 && ((StandUser) entity).roundabout$getStandPowers().isPiloting()))) {
-                    input.forwardImpulse = 0;
-                    input.leftImpulse = 0;
-                    input.jumping = false;
-                }
+            input.forwardImpulse = 0;
+            input.leftImpulse = 0;
+            input.jumping = false;
+        }
     }
 
     public static void beforeLiving(LivingEntity target, PoseStack pose, float partialTick) {

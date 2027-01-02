@@ -65,10 +65,6 @@ public final class Mechanics {
         return Math.sin(t * .075) * .055 * Math.min(1, t / 12);
     }
 
-    public static double panelLane(int index) {
-        return (Math.floorMod(index, 4) - 1.5) * 1.6;
-    }
-
     public static int band(int charge, int maximum) {
         return charge >= maximum ? 2 : charge * 2 >= maximum ? 1 : 0;
     }

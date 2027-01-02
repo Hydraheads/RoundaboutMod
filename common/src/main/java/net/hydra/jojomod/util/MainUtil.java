@@ -1863,6 +1863,7 @@ public class MainUtil {
         mob.roundabout$setBubbleEncased(compoundtag.getByte("bubbleEncased"));
         mob.roundabout$setHeat(compoundtag.getByte("heat"));
         mob.roundabout$setBalloonLevel(compoundtag.getByte("balloonLevel"));
+        mob.roundabout$setBalloonFloating(compoundtag.getBoolean("balloonFloat"));
         mob.roundabout$setPressure(compoundtag.getInt("pressure"));
         if (compoundtag.contains("sealedTicks")) {
             mob.roundabout$setSealedTicksAgnostic(compoundtag.getInt("sealedTicks"));
@@ -1908,6 +1909,7 @@ public class MainUtil {
         compoundtag.putByte("bubbleEncased", mob.roundabout$getBubbleEncased());
         compoundtag.putInt("heat", mob.roundabout$getHeat());
         compoundtag.putInt("balloonLevel", mob.roundabout$getBalloonLevel());
+        compoundtag.putBoolean("balloonFloating", mob.roundabout$getBalloonFloating());
         compoundtag.putInt("pressure", mob.roundabout$getPressure());
         compoundtag.putBoolean("expTaken", mob.rdbt$getExperienceTaken());
 
@@ -3914,6 +3916,14 @@ public class MainUtil {
     }
 
     public static void setSplatter(Level level, BlockPos pos, int offsetX, int offsetZ, BlockState state) {
+        BlockPos blockPos = splatterPosition(level, pos, offsetX, offsetZ);
+        if (blockPos != null) {
+            level.setBlockAndUpdate(blockPos, state);
+        }
+    }
+
+    @Nullable
+    public static BlockPos splatterPosition(Level level, BlockPos pos, int offsetX, int offsetZ) {
         BlockPos blockPos = null;
         if (canPlaceSplatter(level, pos, offsetX, +1, offsetZ)) {
             blockPos = new BlockPos(pos.getX() + offsetX, pos.getY() + 1, pos.getZ() + offsetZ);
@@ -3924,10 +3934,7 @@ public class MainUtil {
         } else if (canPlaceSplatter(level, pos, offsetX, -1, offsetZ)) {
             blockPos = new BlockPos(pos.getX() + offsetX, pos.getY() - 1, pos.getZ() + offsetZ);
         }
-        // if (this.level().getBlockState(pos).getBlock())
-        if (blockPos != null) {
-            level.setBlockAndUpdate(new BlockPos(blockPos.getX(), blockPos.getY(), blockPos.getZ()), state);
-        }
+        return blockPos;
     }
 
     public static final TargetingConditions OFFER_TARGER_CONTEXT = TargetingConditions.forNonCombat().range(64.0D);

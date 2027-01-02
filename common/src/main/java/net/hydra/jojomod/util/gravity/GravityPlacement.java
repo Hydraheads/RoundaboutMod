@@ -11,6 +11,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public final class GravityPlacement {
+    private static final double WALL_CLEARANCE = .002;
+
     private GravityPlacement() {}
 
     @Nullable
@@ -21,14 +23,28 @@ public final class GravityPlacement {
         return offset == null ? null : feet.add(offset);
     }
 
-    public static boolean settle(Entity entity, Vec3 feet, Direction gravity) {
-        AABB box = entity.getBoundingBox().move(feet.subtract(entity.position())).deflate(.001);
-        Vec3 away = Vec3.atLowerCornerOf(gravity.getOpposite().getNormal()).scale(1.2);
+    @Nullable
+    public static Vec3 findPilotPosition(Entity entity, Vec3 feet, Direction gravity) {
+        AABB upright = entity.getDimensions(entity.getPose()).makeBoundingBox(Vec3.ZERO);
+        AABB box = RotationUtil.boxPlayerToWorld(upright, gravity).move(feet).inflate(WALL_CLEARANCE);
+        Vec3 direction = Vec3.atLowerCornerOf(gravity.getNormal());
+        Vec3 away = direction.scale(-1.2);
         AABB search = AABB.ofSize(box.getCenter(), 2.4, 2.4, 2.4).expandTowards(away);
         Vec3 offset = findOffset(entity, box, search, true);
-        if (offset == null) return false;
-        entity.setPos(feet.add(offset));
-        return true;
+        if (offset == null) return null;
+        Vec3 position = feet.add(offset);
+        if (!gravity.getAxis().isHorizontal()) return position;
+
+        // Stop just short of the wall so the rotated hitbox can slide along it
+        AABB moved = box.move(offset);
+        double reach = 1.25;
+        int sign = gravity.getAxisDirection().getStep();
+        double distance = Shapes.collide(gravity.getAxis(), moved,
+                entity.level().getBlockCollisions(entity, moved.expandTowards(direction.scale(reach))), reach * sign);
+        if (Math.abs(distance) >= reach) return null;
+        Vec3 step = direction.scale(Math.abs(distance));
+        return isClear(entity.level(), entity, moved.move(step).deflate(WALL_CLEARANCE), true)
+                ? position.add(step) : null;
     }
 
     @Nullable

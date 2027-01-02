@@ -4,6 +4,8 @@ import net.hydra.jojomod.entity.cmoon.CMoonEntity;
 import net.hydra.jojomod.entity.cmoon.InvertedBlock;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.whitesnake.disc.DiscItemData;
+import net.hydra.jojomod.item.ModItems;
+import net.hydra.jojomod.item.StandDiscItem;
 import net.hydra.jojomod.networking.HeavenAscentMessages;
 import net.hydra.jojomod.platform.Services;
 import net.hydra.jojomod.stand.powers.PowersCMoon;
@@ -13,6 +15,7 @@ import net.hydra.jojomod.util.gravity.cmoon.VehicleFlight;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -20,6 +23,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -74,9 +79,14 @@ public final class HeavenAscent {
 
     private static boolean settledTransport(Entity vehicle) {
         double verticalSpeed = vehicle.getDeltaMovement().y;
-        if (VehicleFlight.controller(vehicle) != null || verticalSpeed > CLEARANCE) {
+        if (VehicleFlight.controller(vehicle) != null) {
             return false;
         }
+        // A floating boat has no solid support and bobs with the water
+        if (vehicle instanceof Boat boat && boat.isInWater() && !boat.isUnderWater()) {
+            return Math.abs(verticalSpeed) <= 0.1;
+        }
+        if (verticalSpeed > CLEARANCE) return false;
         // A settled cart can rest on rails without touching the block below
         if (vehicle instanceof AbstractMinecart cart) {
             Vec3 rail = cart.getPos(cart.getX(), cart.getY(), cart.getZ());
@@ -157,7 +167,8 @@ public final class HeavenAscent {
         if (Math.abs(player.getY() - floor) > 0.06) {
             return null;
         }
-        boolean liftBlock = MainUtil.getIsGamemodeApproriateForGrief(player);
+        boolean liftBlock = !state.is(BlockTags.LEAVES)
+                && MainUtil.getIsGamemodeApproriateForGrief(player);
         AABB standing = standingBox(player, player.position());
         if (liftBlock) {
             Vec3 center = new Vec3(source.getX() + 0.5, floor, source.getZ() + 0.5);
@@ -286,6 +297,10 @@ public final class HeavenAscent {
         if (choice == Choice.DECLINE) {
             HeavenPlan.declineAscent(player);
             powers.unlockHalfWayToHeaven(player);
+        } else if (ModItems.STAND_DISC_MADE_IN_HEAVEN instanceof StandDiscItem disc && disc.standPowers.isStandEnabled()) {
+            powers.onStandSwitch();
+            disc.convertStuff(new ItemStack(disc), player);
+            user.roundabout$summonStand(player.level(), true, false);
         }
         return true;
     }

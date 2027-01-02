@@ -5,6 +5,7 @@ import net.hydra.jojomod.event.powers.heaven.HeavenPassword;
 import net.hydra.jojomod.platform.Services;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -34,6 +35,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -202,13 +205,16 @@ public class CursedSaplingBlockEntity extends BlockEntity {
     }
 
     private void absorb(ServerLevel level, ServerPlayer killer) {
+        BlockState state = getBlockState();
+        int stage = souls + 1 >= soulsRequired() ? CursedSaplingBlock.HATCHED : CursedSaplingBlock.EGG;
+        BlockState egg = state.setValue(CursedSaplingBlock.STAGE, stage);
+        if (state != egg && killer != null && (killer.level() != level
+                || !mayPlaceGrowth(level, killer, worldPosition, egg))) return;
+
         souls++;
         level.playSound(null, worldPosition, ModSounds.SINNER_SOUL_COLLECT_EVENT, SoundSource.BLOCKS, 1, 1);
         setChanged();
-        int stage = isMature() ? CursedSaplingBlock.HATCHED : CursedSaplingBlock.EGG;
-        BlockState state = getBlockState();
-        if (state.getValue(CursedSaplingBlock.STAGE) != stage) {
-            BlockState egg = state.setValue(CursedSaplingBlock.STAGE, stage);
+        if (state != egg) {
             level.setBlock(worldPosition, Block.pushEntitiesUp(state, egg, level, worldPosition), Block.UPDATE_ALL);
         } else {
             level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
@@ -235,6 +241,7 @@ public class CursedSaplingBlockEntity extends BlockEntity {
         BlockState state = level.getBlockState(pos);
         if (!state.is(Blocks.MOSS_BLOCK) && level.getBlockEntity(pos) == null
                 && state.getDestroySpeed(level, pos) >= 0 && level.mayInteract(player, pos)
+                && ClaimsCheck.canBreakBlock(level, player, pos)
                 && Services.PLATFORM.allowBlockBreak(level, pos, state, player)) {
             placeGrowth(level, player, pos, Blocks.MOSS_BLOCK.defaultBlockState());
         }
@@ -329,8 +336,10 @@ public class CursedSaplingBlockEntity extends BlockEntity {
     private boolean growTallSapling(ServerLevel level, ServerPlayer player, BlockPos pos) {
         BlockPos top = pos.above();
         BlockState tall = ModBlocks.TALL_GREEN_BABY_SAPLING.defaultBlockState();
+        BlockState upper = tall.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER);
         if (level.isOutsideBuildHeight(top) || !level.isLoaded(top) || !level.isEmptyBlock(top)
-                || !canPlaceGrowth(level, player, pos, tall) || !mayPlaceGrowth(level, player, top)) {
+                || !canPlaceGrowth(level, player, pos, tall)
+                || !mayPlaceGrowth(level, player, top, upper)) {
             return false;
         }
         DoublePlantBlock.placeAt(level, tall, pos, Block.UPDATE_ALL);
@@ -372,7 +381,8 @@ public class CursedSaplingBlockEntity extends BlockEntity {
         }
         for (BlockPos spot : spots) {
             BlockState state = level.getBlockState(spot);
-            if ((!state.is(Blocks.MOSS_CARPET) || Services.PLATFORM.allowBlockBreak(level, spot, state, player))
+            if ((!state.is(Blocks.MOSS_CARPET) || ClaimsCheck.canBreakBlock(level, player, spot)
+                    && Services.PLATFORM.allowBlockBreak(level, spot, state, player))
                     && plantSapling(level, player, spot)) {
                 return true;
             }
@@ -481,11 +491,12 @@ public class CursedSaplingBlockEntity extends BlockEntity {
     }
 
     private boolean canPlaceGrowth(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state) {
-        return state.canSurvive(level, pos) && mayPlaceGrowth(level, player, pos);
+        return state.canSurvive(level, pos) && mayPlaceGrowth(level, player, pos, state);
     }
 
-    private boolean mayPlaceGrowth(ServerLevel level, ServerPlayer player, BlockPos pos) {
+    private boolean mayPlaceGrowth(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state) {
         return level.getWorldBorder().isWithinBounds(pos) && level.mayInteract(player, pos)
+                && ClaimsCheck.canPlaceBlock(level, player, pos, state)
                 && Services.PLATFORM.allowBlockPlace(level, pos, player);
     }
 

@@ -1617,6 +1617,7 @@ public class PowersWhitesnake extends BlockGrabPreset {
         super.levelUp();
         if (usesWhitesnakeAbilities() && self instanceof ServerPlayer player) {
             HeavenPlan.updateProgress(player);
+            HeavenPlan.onLevelUp(player);
         }
     }
 

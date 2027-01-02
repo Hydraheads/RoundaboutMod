@@ -19,6 +19,22 @@ public final class PanelMotion {
         return from.lerp(target, s).add(0, Math.sin(Math.PI * t) * .65, 0);
     }
 
+    public static Vec3 rowStep(Vec3 remaining, Vec3 velocity) {
+        double height = Math.abs(remaining.y);
+        double vertical = Math.copySign(approachStep(height, Math.abs(velocity.y)), remaining.y);
+        double lateral = remaining.horizontalDistance();
+        if (lateral < 1.0E-6) return new Vec3(remaining.x, vertical, remaining.z);
+
+        double blend = Mechanics.smooth(1 - (float) (height / .55));
+        double speed = approachStep(lateral, velocity.horizontalDistance()) * blend;
+        return new Vec3(remaining.x * speed / lateral, vertical, remaining.z * speed / lateral);
+    }
+
+    private static double approachStep(double distance, double previousSpeed) {
+        double speed = Math.min(.32, Math.min(previousSpeed + .075, Math.max(.035, distance * .38)));
+        return Math.min(distance, speed);
+    }
+
     public static Vec3 legSlot(Vec3 feet, double width, int index) {
         double angle = Math.floorMod(index, 4) * Math.PI / 2;
         double radius = Math.max(.66, width / 2 + .35);

@@ -1,8 +1,6 @@
 package net.hydra.jojomod.event.cmoon;
 
 import net.hydra.jojomod.stand.powers.cmoon.Balance;
-
-import java.util.*;
 import net.hydra.jojomod.access.IGravityEntity;
 import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.util.cmoon.HeldItemLock;
@@ -22,6 +20,7 @@ import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.compat.opac.ClaimsCheck;
 import net.hydra.jojomod.util.gravity.GravityAPI;
 import net.minecraft.core.*;
 import net.minecraft.core.particles.*;
@@ -38,10 +37,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.*;
-import net.minecraft.world.phys.HitResult;
+
+import java.util.*;
 
 public final class WorldHooks {
     private static final String INVERSION_GROUND_UNTIL = "cmoon_inversion_ground_until";
+
+    private WorldHooks() {}
 
     private static PowersCMoon powers(LivingEntity e) {
         return ((StandUser) e).roundabout$getStandPowers() instanceof PowersCMoon c ? c : null;
@@ -77,12 +79,12 @@ public final class WorldHooks {
         var block = MainUtil.hasBlueBlood(target) ? ModBlocks.BLUE_BLOOD_SPLATTER : MainUtil.hasEnderBlood(target)
                 ? ModBlocks.ENDER_BLOOD_SPLATTER : ModBlocks.BLOOD_SPLATTER;
         BlockPos floor = target.getOnPos();
+        var state = block.defaultBlockState().setValue(ModBlocks.BLOOD_LEVEL, 1);
         for (int dx : new int[] {0, 1}) {
-            BlockPos at = floor.offset(dx, 1, 0);
-            if (user instanceof ServerPlayer player && (!level.mayInteract(player, at) || !Services.PLATFORM
-                    .allowBlockBreak(level, floor.offset(dx, 0, 0), level.getBlockState(floor.offset(dx, 0, 0)),
-                    player))) continue;
-            MainUtil.setSplatter(level, floor, dx, 0, block.defaultBlockState().setValue(ModBlocks.BLOOD_LEVEL, 1));
+            BlockPos at = MainUtil.splatterPosition(level, floor, dx, 0);
+            if (at == null || user instanceof ServerPlayer player && !level.mayInteract(player, at)) continue;
+            if (ClaimsCheck.canPlaceBlock(level, user, at, state) && Services.PLATFORM.allowBlockPlace(level, at, user))
+                level.setBlockAndUpdate(at, state);
         }
     }
 
@@ -159,24 +161,24 @@ public final class WorldHooks {
             .putLong("cmoon_wall_extend_until", e.level().getGameTime() + 20);
     }
 
-    public void logout(Player player) {
+    public static void logout(Player player) {
         PowersCMoon p = powers(player);
         if (p != null) p.shutdown();
         TrapHold.release(player);
     }
 
-    public void dimension(Player player) {
+    public static void dimension(Player player) {
         PowersCMoon p = powers(player);
         if (p != null) p.shutdown();
     }
 
-    public void death(LivingEntity entity) {
+    public static void death(LivingEntity entity) {
         TrapHold.release(entity);
         PowersCMoon p = powers(entity);
         if (p != null) p.shutdown();
     }
 
-    public void stop(MinecraftServer server) {
+    public static void stop(MinecraftServer server) {
         FieldGravity.clear();
         FieldObjectGravity.clear();
         TrapHold.clear();
@@ -186,28 +188,27 @@ public final class WorldHooks {
         }
     }
 
-    public void join(Entity e, boolean clientSide) {
-        if (!clientSide) FieldObjectGravity.restore(e);
-        if (!clientSide && e instanceof LivingEntity living) FieldGravity.restore(living);
-        if (!clientSide && Services.PLATFORM.entityData(e).contains("cmoon_float_restore")) {
-            e.setNoGravity(Services.PLATFORM.entityData(e).getBoolean("cmoon_float_restore"));
-            Services.PLATFORM.entityData(e).remove("cmoon_float_restore");
+    public static void join(Entity entity) {
+        restoreGravity(entity);
+        var data = Services.PLATFORM.entityData(entity);
+        if (data.contains("cmoon_float_restore")) {
+            entity.setNoGravity(data.getBoolean("cmoon_float_restore"));
+            data.remove("cmoon_float_restore");
         }
     }
 
-    public void leave(Entity entity, boolean clientSide) {
-        if (!clientSide) FieldObjectGravity.restore(entity);
-        if (!clientSide && entity instanceof LivingEntity target) FieldGravity.restore(target);
+    public static void restoreGravity(Entity entity) {
+        FieldObjectGravity.restore(entity);
+        if (entity instanceof LivingEntity living) FieldGravity.restore(living);
     }
 
-    public void removed(LivingEntity entity, MobEffect effect, MobEffectInstance instance) {
+    public static void removed(LivingEntity entity, MobEffectInstance instance) {
         if (entity.level().isClientSide) return;
-        if (instance != null) {
-            int kind = effect == ModEffects.C_MOON_DISTORTION ? VisualCue.INVERSION : effect == ModEffects.C_MOON_REPULSION
-                    ? VisualCue.REPULSION : effect == ModEffects.C_MOON_DAZE ? VisualCue.DAZE : -1;
-            if (kind >= 0) Network.visual(entity, VisualCue.CLEAR_BASE + kind, 1, 0, Vec3.ZERO);
-        }
-        if (instance != null && effect == ModEffects.GRAVITY_FLIP) {
+        MobEffect effect = instance.getEffect();
+        int kind = effect == ModEffects.C_MOON_DISTORTION ? VisualCue.INVERSION : effect == ModEffects.C_MOON_REPULSION
+                ? VisualCue.REPULSION : effect == ModEffects.C_MOON_DAZE ? VisualCue.DAZE : -1;
+        if (kind >= 0) Network.visual(entity, VisualCue.CLEAR_BASE + kind, 1, 0, Vec3.ZERO);
+        if (effect == ModEffects.GRAVITY_FLIP) {
             var data = Services.PLATFORM.entityData(entity);
             if (data.getBoolean("cmoon_gravity")) {
                 data.remove("cmoon_gravity");
@@ -224,30 +225,29 @@ public final class WorldHooks {
         }
     }
 
-    public boolean knockback(LivingEntity entity) {
+    public static boolean knockback(LivingEntity entity) {
         return TrapHold.isHeld(entity);
     }
 
-    public boolean interact(Player player) {
+    public static boolean blocked(Player player, ItemStack stack) {
         PowersCMoon p = powers(player);
-        return p != null && p.isDodging();
+        return HeldItemLock.blocked(player, stack) || p != null && p.isDodging();
     }
 
-    public boolean vanillaAttack(Player player, Entity target) {
-        PowersCMoon p = powers(player);
-        return p != null && p.isDodging()
+    public static boolean vanillaAttack(Player player, Entity target) {
+        return blocked(player, player.getMainHandItem())
                 || target instanceof InvertedBlock && ((StandUser) player).roundabout$getActive();
     }
 
-    public boolean startItem(LivingEntity entity, ItemStack item) {
-        if (entity instanceof Mob && HeldItemLock.blocked(entity, item)) return true;
+    public static boolean startItem(LivingEntity entity, ItemStack item) {
+        if (HeldItemLock.blocked(entity, item)) return true;
         PowersCMoon p = powers(entity);
         if (p != null && p.isDodging()) return true;
         if (p != null && !entity.level().isClientSide && item.isEdible()) p.onItemUse();
         return false;
     }
 
-    public boolean markTarget(LivingEntity target, DamageSource damage) {
+    public static boolean markTarget(LivingEntity target, DamageSource damage) {
         if (target.level().isClientSide) return false;
         Entity source = damage.getEntity();
         if (source instanceof StandEntity stand) source = stand.getUser();
@@ -258,9 +258,10 @@ public final class WorldHooks {
         return false;
     }
 
-    public boolean attacked(LivingEntity target, DamageSource damage) {
-        if (damage.is(DamageTypes.MOB_ATTACK)
-                && damage.getDirectEntity() instanceof Mob mob && HeldItemLock.blocked(mob, mob.getMainHandItem())) {
+    public static boolean attacked(LivingEntity target, DamageSource damage) {
+        if ((damage.is(DamageTypes.MOB_ATTACK) || damage.is(DamageTypes.PLAYER_ATTACK))
+                && damage.getDirectEntity() instanceof LivingEntity attacker
+                && HeldItemLock.blocked(attacker, attacker.getMainHandItem())) {
             return true;
         }
         PowersCMoon p = powers(target);
@@ -270,7 +271,7 @@ public final class WorldHooks {
         return false;
     }
 
-    public boolean impact(HitResult hit) {
+    public static boolean impact(HitResult hit) {
         if (hit instanceof EntityHitResult entityHit && entityHit.getEntity() instanceof LivingEntity e) {
             PowersCMoon p = powers(e);
             return p != null && p.isDodging();
@@ -315,13 +316,13 @@ public final class WorldHooks {
         }
     }
 
-    public boolean preventFallDamage(LivingEntity e) {
+    public static boolean preventFallDamage(LivingEntity e) {
         return Services.PLATFORM.entityData(e).contains("cmoon_field_landing")
                 || Services.PLATFORM.entityData(e).getLong("cmoon_safe_until") >= e.level().getGameTime()
                 || !(e instanceof Player) && Services.PLATFORM.entityData(e).contains("cmoon_landing_until");
     }
 
-    public void tick(LivingEntity e) {
+    public static void tick(LivingEntity e) {
         if (e.level().isClientSide) return;
         LeapAirUse.tick(e);
         PlayerLaunch.tick(e);

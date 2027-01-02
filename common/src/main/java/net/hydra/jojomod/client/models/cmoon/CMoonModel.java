@@ -27,8 +27,6 @@ import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.event.index.OffsetIndex;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.TimeStop;
-import net.hydra.jojomod.util.gravity.GravityAPI;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.client.animation.KeyframeAnimations;
@@ -50,9 +48,10 @@ public class CMoonModel extends StandModel<CMoonEntity> {
             new ResourceLocation("roundabout", "c_moon"), "main");
     public static final ModelLayerLocation ULTIMATE_LAYER = new ModelLayerLocation(
             new ResourceLocation("roundabout", "c_moon_ultimate_requiem"), "main");
-    private final boolean ultimate;
+    public static final ModelLayerLocation DEIMOS_LAYER = new ModelLayerLocation(
+            new ResourceLocation("roundabout", "c_moon_deimos"), "main");
+    private final boolean ultimate, deimos;
     private final ModelPart leftArm, rightArm, leftLeg, rightLeg;
-    private final FirstPersonAim firstPersonAim = new FirstPersonAim();
     private boolean firstPerson, authoredEffects, charging, barraging;
     private CMoonModel strikeGhost;
     private float strikeTicks = -1;
@@ -64,6 +63,11 @@ public class CMoonModel extends StandModel<CMoonEntity> {
     }
 
     public CMoonModel(ModelPart root, boolean ultimate) {
+        this(root, ultimate, false);
+    }
+
+    public CMoonModel(ModelPart root, boolean ultimate, boolean deimos) {
+        this.deimos = deimos;
         this.ultimate = ultimate;
         stand = root.getChild("stand");
         ModelPart s = stand.getChild("stand2");
@@ -107,6 +111,7 @@ public class CMoonModel extends StandModel<CMoonEntity> {
     }
 
     public void authorPose(AnimationDefinition clip, float seconds) {
+        if (deimos && clip == AuthorAnimations.BARRAGE) clip = DeimosModelMesh.BARRAGE;
         if (ultimate) clip = UltimateAnimations.forClip(clip);
         strikeTicks = -1;
         stand.getAllParts().forEach(ModelPart::resetPose);
@@ -433,16 +438,27 @@ public class CMoonModel extends StandModel<CMoonEntity> {
             boolean piloting, boolean crouching) {
         authorPose(ControlAnimations.IDLE_2, idleSeconds);
         var idle = ModelPose.capture(stand);
-        authorPose(LocomotionAnimations.WALK, motionSeconds);
-        if (!firstPerson) {
+        authorPose(ultimate ? UltimateAnimations.WALK : LocomotionAnimations.WALK, motionSeconds);
+        if (ultimate && !firstPerson) {
             var walk = ModelPose.capture(stand);
-            authorPose(LocomotionAnimations.RUN, motionSeconds);
+            authorPose(UltimateAnimations.RUN, motionSeconds);
             ModelPose.mix(stand, walk, running);
+        } else if (!ultimate) {
+            float stride = 1 + .35f * running;
+            rightLeg.xRot *= stride;
+            leftLeg.xRot *= stride;
+            if (!firstPerson) {
+                rightArm.xRot *= stride;
+                leftArm.xRot *= stride;
+            }
         }
         ModelPose.mix(stand, idle, moving);
         if (piloting) {
             ModelPart torso = body.getChild("body2").getChild("torso");
             torso.xRot = Mth.lerp(moving * .65f, torso.xRot, torso.getInitialPose().xRot);
+            if (!ultimate && firstPerson) {
+                torso.yRot = Mth.lerp(moving * .65f, torso.yRot, torso.getInitialPose().yRot);
+            }
         }
         if (crouching) controlledCrouch();
         frameLocomotionFirstPerson(moving);
@@ -476,7 +492,6 @@ public class CMoonModel extends StandModel<CMoonEntity> {
         var mc = Minecraft.getInstance();
         if (e.getDisplay()) {
             viewVisibility(false);
-            firstPersonAim.reset();
             authoredEffects = charging = barraging = false;
             defaultModifiers(e);
             defaultAnimations(e, age, 1);
@@ -563,9 +578,7 @@ public class CMoonModel extends StandModel<CMoonEntity> {
                                 var aim = detached || e.isRemoteControlled() || e.getUser() == null ? e : e.getUser();
                                 barrageAimPitch = aim.getViewXRot(mc.getFrameTime());
                             }
-                    var barrageSource = e.isRemoteControlled() || e.getUser() == null ? e : e.getUser();
-                    AnimationDefinition clip = ultimate && !e.isRemoteControlled() && !barrageSource.onGround()
-                            ? UltimateAnimations.AERIAL_BARRAGE : AuthorAnimations.BARRAGE;
+                    AnimationDefinition clip = AuthorAnimations.BARRAGE;
                     if (e.getOffsetType() == OffsetIndex.LOOSE && !e.isRemoteControlled()) {
                         authorPose(clip, e.barrageAnimationState.getAccumulatedTime() / 1000f);
                         defaultModifiers(e);
@@ -579,14 +592,15 @@ public class CMoonModel extends StandModel<CMoonEntity> {
                     if (controlLocomotion) {
                         e.controlIdle.startIfStopped(e.tickCount);
                         e.controlIdle.updateTime(age, 1);
-                        e.controlMotion.update(age / 20f, controlAmount, e.isSprinting());
-                        float motion = firstPerson ? e.controlMotion.firstPersonSeconds() : e.controlMotion.seconds();
+                        e.controlMotion.update(age / 20f, controlAmount, e.isSprinting(), !ultimate);
+                        float motion = ultimate && firstPerson
+                                ? e.controlMotion.firstPersonSeconds() : e.controlMotion.seconds();
                         locomotionPose(e.controlIdle.getAccumulatedTime() / 1000f, motion,
                                 e.controlMotion.moving(), e.controlMotion.running(),
                                 e.isRemoteControlled() && !e.isAutoModeActive() && !e.isRetreatActive(), controlCrouch);
                     } else {
                         controlPose(controlClip, ControlAnimationRules.comboSeconds(
-                                controlClip, e.controlCombo.ticks(age), e.getMeltLevel()));
+                                controlClip, e.controlCombo.ticks(age), e.getMeltLevel(), ultimate));
                     }
                     author = true;
                     controlAuthored = true;
@@ -614,20 +628,27 @@ public class CMoonModel extends StandModel<CMoonEntity> {
             if ((!author || controlAuthored) && controlCrouch) controlledCrouch();
             if (controlLocomotion) frameLocomotionFirstPerson(e.controlMotion.moving());
         }
-        if (firstPerson) {
+        if (firstPerson && !e.fieldPreparationActive() && supportsPilotAim(e.getAnimation())) {
+            // Use the same look angles as the pilot camera
             boolean cameraLook = WhitesnakeControlClient.hasCameraLook();
-            float cameraYaw = cameraLook ? WhitesnakeControlClient.getCameraYaw() : e.getViewYRot(mc.getFrameTime());
-            float cameraPitch = cameraLook ? WhitesnakeControlClient.getCameraPitch()
-                    : e.getViewXRot(mc.getFrameTime());
-
-            float bodyYaw = Mth.rotLerp(mc.getFrameTime(), e.yBodyRotO, e.yBodyRot);
-            boolean sampled = firstPersonAim.update(e.getId(), GravityAPI.getGravityDirection(e).ordinal(), cameraYaw,
-                    cameraPitch, Util.getNanos());
-            if (sampled && !e.fieldPreparationActive() && FirstPersonAim.supports(e.getAnimation()))
-                aimControlFirstPerson(firstPersonAim.relativeYaw(bodyYaw), firstPersonAim.pitch(), e.getEyeHeight(),
-                        Mechanics.standScale(e.getSizePercent(), e.isBaby(), firstPerson));
-        } else if (e.getUser() == mc.player) firstPersonAim.reset();
+            float partial = age - e.tickCount;
+            float cameraYaw = cameraLook ? WhitesnakeControlClient.getCameraYaw() : e.getViewYRot(partial);
+            float cameraPitch = cameraLook ? WhitesnakeControlClient.getCameraPitch() : e.getViewXRot(partial);
+            float bodyYaw = Mth.rotLerp(partial, e.yBodyRotO, e.yBodyRot);
+            aimControlFirstPerson(cameraYaw - bodyYaw, cameraPitch, e.getEyeHeight(),
+                    Mechanics.standScale(e.getSizePercent(), e.isBaby(), true));
+        }
         if (!author) stand.getChild("stand2").getChild("BAM").visible = false;
+    }
+
+    private static boolean supportsPilotAim(int animation) {
+        return switch (animation) {
+            case StandEntity.IDLE, StandEntity.FIRST_PUNCH, StandEntity.SECOND_PUNCH, StandEntity.THIRD_PUNCH,
+                    StandEntity.BLOCK, StandEntity.BARRAGE_CHARGE, StandEntity.BARRAGE, StandEntity.BARRAGE_FINISHER,
+                    StandEntity.MINING_BARRAGE, StandEntity.FINAL_ATTACK_WINDUP, StandEntity.FINAL_ATTACK,
+                    CMoonEntity.PILOT_STRIKE -> true;
+            default -> false;
+        };
     }
 
     public void renderShoulders(PoseStack poses, MultiBufferSource buffers, int light, ResourceLocation texture) {
@@ -636,7 +657,7 @@ public class CMoonModel extends StandModel<CMoonEntity> {
     }
 
     public void drawShoulders(PoseStack poses, VertexConsumer vertices, int light) {
-        if (ultimate || opacity <= .025f) return;
+        if (ultimate || deimos || opacity <= .025f) return;
         ModelPart s = stand.getChild("stand2"), b = body.getChild("body2"), torso = b.getChild("torso"),
                 chest = torso.getChild("upper_chest");
         poses.pushPose();
@@ -671,7 +692,7 @@ public class CMoonModel extends StandModel<CMoonEntity> {
     public void renderToBuffer(PoseStack poses, VertexConsumer vertices, int light, int overlay, float red, float green,
             float blue, float alpha) {
                 stand.getChild("stand2").getChild("BAM").visible = false;
-                if (ultimate) {
+                if (ultimate || deimos) {
                     super.renderToBuffer(poses, vertices, light, overlay, red, green, blue, alpha);
                     return;
                 }
@@ -712,7 +733,7 @@ public class CMoonModel extends StandModel<CMoonEntity> {
 
     private void drawStrikeEchoes(PoseStack poses, VertexConsumer vertices, int light) {
         if (strikeGhost == null) strikeGhost = new CMoonModel(
-                (ultimate ? UltimateModelMesh.layer() : layer()).bakeRoot(), ultimate);
+                (ultimate ? UltimateModelMesh.layer() : deimos ? DeimosModelMesh.layer() : layer()).bakeRoot(), ultimate, deimos);
         ModelPart s = stand.getChild("stand2");
         float strength = AuthorTiming.strikeEchoStrength(strikeTicks);
         for (int i = 1; i <= 2; i++) {

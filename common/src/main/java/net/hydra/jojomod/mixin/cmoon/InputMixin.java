@@ -1,4 +1,4 @@
-package net.hydra.jojomod.mixin.fabric.cmoon;
+package net.hydra.jojomod.mixin.cmoon;
 
 import net.hydra.jojomod.client.cmoon.ClientEvents;
 import net.minecraft.client.player.LocalPlayer;
